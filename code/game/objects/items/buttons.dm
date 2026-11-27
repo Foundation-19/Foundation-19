@@ -88,10 +88,10 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 /obj/item/frame/button
 	name = "button frame"
 	desc = "Used for building a button. Use it on a wall or a table to mount it, then add components."
-	icon = 'icons/obj/objects.dmi'
-	icon_state = "launcherbtt"
+	icon = 'icons/obj/stationobjs.dmi'
+	icon_state = "blastctrl"
 	w_class = ITEM_SIZE_SMALL
-	build_machine_type = /obj/machinery/button
+	build_machine_type = /obj/machinery/button/blast_door
 	refund_amt = 1
 	var/datum/build_preview/preview
 
@@ -115,9 +115,9 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	button.pixel_y = (on_wall.y - T.y) * 24
 	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [on_wall]."))
 
-// Wall buttons go on the holder's own tile, shifted towards the wall.
-/obj/item/frame/button/proc/can_mount_on_wall(turf/on_wall, mob/user, silent = FALSE)
-	var/turf/T = get_turf(user)
+// Wall buttons go on the holder's own tile (or from_turf, for previews), shifted towards the wall.
+/obj/item/frame/button/proc/can_mount_on_wall(turf/on_wall, mob/user, silent = FALSE, turf/from_turf)
+	var/turf/T = from_turf || get_turf(user)
 	var/wall_dir = get_dir(T, on_wall)
 	if(!(wall_dir in GLOB.cardinal))
 		if(!silent)
@@ -151,7 +151,7 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	return TRUE
 
 /obj/item/frame/button/proc/try_build_on_table(obj/structure/table/table, mob/user)
-	if(!user.Adjacent(table) || !can_mount_on_table(table, user))
+	if(get_dist(get_turf(user), get_turf(table)) > 1 || !can_mount_on_table(table, user))
 		return
 	var/obj/machinery/button/button = build_button(get_turf(table), user)
 	if(!button)
@@ -182,22 +182,28 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	. = ..()
 	preview?.attach(M)
 
-// Shows the button, see-through, where it would go: on the wall or the table the holder is facing.
-/obj/item/frame/button/get_build_preview(mob/user)
-	var/turf/T = get_turf(user)
-	var/turf/facing = get_step(user, user.dir)
-	if(!T || !facing || !isturf(user.loc))
-		return
+// Shows the button, see-through, where it would go: on the wall or table under the holder's mouse.
+// A wall button is shown on the wall's side facing the holder, which is where they would stand to mount it.
+/obj/item/frame/button/get_build_preview(mob/user, turf/target)
 	var/obj/machinery/button/button_type = build_machine_type
 	var/image/I
-	if(istype(facing, /turf/simulated/wall))
-		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), T, can_mount_on_wall(facing, user, TRUE), preview_layer = ABOVE_OBJ_LAYER)
-		I.pixel_x = (facing.x - T.x) * 24
-		I.pixel_y = (facing.y - T.y) * 24
+	if(istype(target, /turf/simulated/wall))
+		var/turf/user_turf = get_turf(user)
+		var/dx = user_turf.x - target.x
+		var/dy = user_turf.y - target.y
+		if(!dx && !dy)
+			return
+		var/side = (abs(dx) >= abs(dy)) ? (dx > 0 ? EAST : WEST) : (dy > 0 ? NORTH : SOUTH)
+		var/turf/stand = get_step(target, side)
+		if(!stand)
+			return
+		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), stand, can_mount_on_wall(target, user, TRUE, stand), preview_layer = ABOVE_OBJ_LAYER)
+		I.pixel_x = (target.x - stand.x) * 24
+		I.pixel_y = (target.y - stand.y) * 24
 		return I
-	var/obj/structure/table/table = locate() in facing
+	var/obj/structure/table/table = locate() in target
 	if(table)
-		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), facing, can_mount_on_table(table, user, TRUE), preview_layer = ABOVE_OBJ_LAYER)
+		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), target, can_mount_on_table(table, user, TRUE), preview_layer = ABOVE_OBJ_LAYER)
 		I.pixel_y = 4
 		return I
 
@@ -206,6 +212,7 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 		return
 	var/obj/machinery/button/button = new build_machine_type(T, 0, FALSE)
 	button.strip_for_construction()
+	button.update_icon()
 	button.add_fingerprint(user)
 	qdel(src)
 	return button

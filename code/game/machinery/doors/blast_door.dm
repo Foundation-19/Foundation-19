@@ -157,6 +157,9 @@
 		else
 			to_chat(user, SPAN_NOTICE("[src]'s motors resist your effort."))
 		return
+	if(isMultitool(C) && assembly_type)
+		try_set_id(C, user)
+		return
 	if(isWelder(C) && assembly_type)
 		try_deconstruct(C, user)
 		return
@@ -201,6 +204,20 @@
 	assembly.set_from_door(src)
 	user.visible_message(SPAN_NOTICE("\The [user] cuts \the [src] out of its housing."), SPAN_NOTICE("You cut \the [src] out of its housing."))
 	qdel(src)
+
+// Proc: try_set_id()
+// Parameters: 2 (M - multitool used, user - Mob setting the ID)
+// Description: Lets a player change which ID the door answers to. Only while open, so closed (security) doors
+// cannot be cut off from their buttons from the outside.
+/obj/machinery/door/blast/proc/try_set_id(obj/item/M, mob/user)
+	if(density || operating)
+		to_chat(user, SPAN_WARNING("\The [src] must be open to reach its electronics."))
+		return
+	var/new_id = sanitizeSafe(input(user, "Enter the ID this door will answer to. Buttons and blast door chips with the same ID will control it.", name, id_tag) as null|text, MAX_NAME_LEN)
+	if(!new_id || QDELETED(src) || density || user.incapacitated() || get_dist(get_turf(user), get_turf(src)) > 1 || user.get_active_hand() != M)
+		return
+	set_id_tag(new_id)
+	to_chat(user, SPAN_NOTICE("You set the ID of \the [src] to \"[id_tag]\"."))
 
 // Proc: set_id_tag()
 // Parameters: 1 (new_id - ID this door should answer to)
@@ -283,7 +300,9 @@
 	frequency = BLAST_DOORS_FREQ
 
 /obj/machinery/button/blast_door/on_update_icon()
-	if(operating)
+	if(panel_open)
+		icon_state = "doorctrl-open"
+	else if(operating)
 		icon_state = "blastctrl1"
 	else
 		icon_state = "blastctrl"

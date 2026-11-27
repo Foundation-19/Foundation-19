@@ -155,7 +155,9 @@
 	icon_state = "doorctrl"
 
 /obj/machinery/button/alternate/on_update_icon()
-	if(operating)
+	if(panel_open)
+		icon_state = "doorctrl-open"
+	else if(operating)
 		icon_state = "doorctrl"
 	else
 		icon_state = "doorctrl2"
@@ -183,7 +185,9 @@
 	icon_state = "doorctrl"
 
 /obj/machinery/button/toggle/alternate/on_update_icon()
-	if(active)
+	if(panel_open)
+		icon_state = "doorctrl-open"
+	else if(active)
 		icon_state = "doorctrl"
 	else
 		icon_state = "doorctrl2"
@@ -205,7 +209,9 @@
 	stock_part_presets = list(/decl/stock_part_preset/radio/basic_transmitter/button/door)
 
 /obj/machinery/button/alternate/door/on_update_icon()
-	if(operating)
+	if(panel_open)
+		icon_state = "doorctrl-open"
+	else if(operating)
 		icon_state = "[initial(icon_state)]1"
 	else
 		icon_state = "[initial(icon_state)]"

@@ -3,7 +3,7 @@
 // Plasteel sheets make a blast door or shutter frame item. Using the frame on a free tile (or on a
 // tile holding a regular door or a window) places an unfinished assembly, drawn above doors and windows.
 // Construction steps, in order:
-//   wrench (secure) -> cable coil (wire) -> radio receiver (electronics) -> multitool (set ID) -> screwdriver (finish)
+//   wrench (secure) -> cable coil (wire) -> airlock electronics -> multitool (set ID) -> screwdriver (finish)
 // Each step can be reversed with the matching tool: wrench, wirecutters, crowbar.
 // A finished blast door can be cut back down into an assembly with a welder, but only while it is open.
 
@@ -54,13 +54,15 @@
 	. = ..()
 	preview?.attach(M)
 
-// Shows the closed door, see-through, on the tile the holder is facing.
-/obj/item/blast_door_frame/get_build_preview(mob/user)
-	var/turf/T = get_step(user, user.dir)
-	if(!T || !isturf(user.loc))
-		return
+// Shows the closed door, see-through, on the tile under the holder's mouse.
+/obj/item/blast_door_frame/get_build_preview(mob/user, turf/target)
 	var/obj/structure/blast_door_assembly/assembly = assembly_type
-	return make_build_preview(initial(assembly.icon), initial(assembly.icon_state), T, can_place_on(T, user, TRUE))
+	return make_build_preview(initial(assembly.icon), initial(assembly.preview_icon_state), target, can_place_on(target, user, TRUE))
+
+// Things a blast door frame can share a tile with: doors (including windoors and emergency shutters),
+// windows and what they stand on, and tables.
+/obj/item/blast_door_frame/proc/is_allowed_obstacle(obj/O)
+	return istype(O, /obj/machinery/door) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille) || istype(O, /obj/structure/wall_frame) || istype(O, /obj/structure/table)
 
 /obj/item/blast_door_frame/shutters
 	name = "shutter frame"
@@ -80,8 +82,9 @@
 	return ..()
 
 /obj/item/blast_door_frame/resolve_attackby(atom/A, mob/user, click_params)
-	// Intercept clicks on turfs, doors and windows before their own attackby (which would bash the window, etc.)
-	if(isturf(A) || istype(A, /obj/machinery/door) || istype(A, /obj/structure/window) || istype(A, /obj/structure/grille) || istype(A, /obj/structure/wall_frame))
+	// Intercept clicks on turfs, doors, windows and tables before their own attackby (which would bash the window,
+	// put the frame on the table, etc.)
+	if(isturf(A) || (isobj(A) && is_allowed_obstacle(A)))
 		try_place(get_turf(A), user)
 		return TRUE
 	return ..()
@@ -98,7 +101,7 @@
 	for(var/obj/O in T)
 		if(!O.density)
 			continue
-		if(istype(O, /obj/machinery/door) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille) || istype(O, /obj/structure/wall_frame))
+		if(is_allowed_obstacle(O))
 			continue
 		if(!silent)
 			to_chat(user, SPAN_WARNING("\The [O] is in the way."))
@@ -111,7 +114,7 @@
 	user.visible_message(SPAN_NOTICE("\The [user] starts setting \the [src] in place."), SPAN_NOTICE("You start setting \the [src] in place."))
 	if(!do_after(user, 3 SECONDS, T, bonus_percentage = 25))
 		return
-	if(QDELETED(src) || user.get_active_hand() != src || !user.Adjacent(T) || !can_place_on(T, user))
+	if(QDELETED(src) || user.get_active_hand() != src || get_dist(get_turf(user), T) > 1 || !can_place_on(T, user))
 		return
 	if(!user.unEquip(src, T))
 		return
@@ -124,44 +127,30 @@
 	name = "blast door frame"
 	desc = "An unfinished blast door."
 	icon = 'icons/obj/doors/rapid_pdoor.dmi'
-	icon_state = "pdoor1"
+	icon_state = "pdoor0" // The open door: just the housing, which is what the frame is.
 	anchored = FALSE
 	density = FALSE
-	alpha = 170
+	var/preview_icon_state = "pdoor1" // The closed door, shown as the placement preview.
 	// Drawn above doors and windows, the same way closed blast doors are.
 	plane = OBJ_PLANE
 	layer = ABOVE_WINDOW_LAYER
 	var/state = BLAST_ASSEMBLY_LOOSE
 	var/frame_type = /obj/item/blast_door_frame
 	var/door_type = /obj/machinery/door/blast/regular/open
-	var/obj/item/stock_parts/radio/receiver/receiver
+	var/obj/item/airlock_electronics/electronics
 	var/id_tag
 
 /obj/structure/blast_door_assembly/shutters
 	name = "shutter frame"
 	desc = "An unfinished set of shutters."
-	icon_state = "shutter1"
+	icon_state = "shutter0"
+	preview_icon_state = "shutter1"
 	frame_type = /obj/item/blast_door_frame/shutters
 	door_type = /obj/machinery/door/blast/shutters/open
 
-/obj/structure/blast_door_assembly/Initialize()
-	. = ..()
-	update_icon()
-
 /obj/structure/blast_door_assembly/Destroy()
-	QDEL_NULL(receiver)
+	QDEL_NULL(electronics)
 	return ..()
-
-/obj/structure/blast_door_assembly/on_update_icon()
-	switch(state)
-		if(BLAST_ASSEMBLY_LOOSE)
-			alpha = 140
-		if(BLAST_ASSEMBLY_SECURED)
-			alpha = 170
-		if(BLAST_ASSEMBLY_WIRED)
-			alpha = 200
-		else
-			alpha = 230
 
 /obj/structure/blast_door_assembly/examine(mob/user, distance)
 	. = ..()
@@ -173,9 +162,9 @@
 		if(BLAST_ASSEMBLY_SECURED)
 			to_chat(user, "It is secured to the floor, but needs <b>wiring</b>.")
 		if(BLAST_ASSEMBLY_WIRED)
-			to_chat(user, "It is wired, but has no <b>radio receiver</b> installed.")
+			to_chat(user, "It is wired, but has no <b>airlock electronics</b> installed.")
 		if(BLAST_ASSEMBLY_ELECTRONICS)
-			to_chat(user, "Its receiver is installed. Its ID is [id_tag ? "\"[id_tag]\"" : "not set; use a <b>multitool</b>"]. A <b>screwdriver</b> would finish it.")
+			to_chat(user, "Its electronics are installed. Its ID is [id_tag ? "\"[id_tag]\"" : "not set"]; a <b>multitool</b> sets it, now or once the door is built and open. A <b>screwdriver</b> would finish it.")
 
 /obj/structure/blast_door_assembly/attackby(obj/item/W, mob/user)
 	switch(state)
@@ -239,14 +228,14 @@
 				to_chat(user, SPAN_NOTICE("You cut the wires out of \the [src]."))
 				update_icon()
 				return TRUE
-			if(istype(W, /obj/item/stock_parts/radio/receiver))
+			if(istype(W, /obj/item/airlock_electronics))
 				user.visible_message(SPAN_NOTICE("\The [user] starts installing \the [W] into \the [src]."), SPAN_NOTICE("You start installing \the [W] into \the [src]."))
-				if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25) || state != BLAST_ASSEMBLY_WIRED || receiver)
+				if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25) || state != BLAST_ASSEMBLY_WIRED || electronics)
 					return TRUE
 				if(!user.unEquip(W, src))
 					return TRUE
 				playsound(loc, 'sounds/items/Screwdriver.ogg', 100, 1)
-				receiver = W
+				electronics = W
 				state = BLAST_ASSEMBLY_ELECTRONICS
 				to_chat(user, SPAN_NOTICE("You install \the [W] into \the [src]."))
 				update_icon()
@@ -255,28 +244,25 @@
 		if(BLAST_ASSEMBLY_ELECTRONICS)
 			if(isCrowbar(W))
 				playsound(loc, 'sounds/items/Crowbar.ogg', 100, 1)
-				user.visible_message(SPAN_NOTICE("\The [user] starts removing the receiver from \the [src]."), SPAN_NOTICE("You start removing the receiver from \the [src]."))
+				user.visible_message(SPAN_NOTICE("\The [user] starts removing the electronics from \the [src]."), SPAN_NOTICE("You start removing the electronics from \the [src]."))
 				if(!do_after(user, 3 SECONDS, src, bonus_percentage = 25) || state != BLAST_ASSEMBLY_ELECTRONICS)
 					return TRUE
 				state = BLAST_ASSEMBLY_WIRED
-				if(receiver)
-					receiver.dropInto(loc)
-					user.put_in_hands(receiver)
-					receiver = null
-				to_chat(user, SPAN_NOTICE("You remove the receiver from \the [src]."))
+				if(electronics)
+					electronics.dropInto(loc)
+					user.put_in_hands(electronics)
+					electronics = null
+				to_chat(user, SPAN_NOTICE("You remove the electronics from \the [src]."))
 				update_icon()
 				return TRUE
 			if(isMultitool(W))
 				var/new_id = sanitizeSafe(input(user, "Enter the ID this door will answer to. Buttons and blast door chips with the same ID will control it.", name, id_tag) as null|text, MAX_NAME_LEN)
-				if(!new_id || QDELETED(src) || state != BLAST_ASSEMBLY_ELECTRONICS || user.incapacitated() || !user.Adjacent(src) || user.get_active_hand() != W)
+				if(!new_id || QDELETED(src) || state != BLAST_ASSEMBLY_ELECTRONICS || user.incapacitated() || get_dist(get_turf(user), get_turf(src)) > 1 || user.get_active_hand() != W)
 					return TRUE
 				id_tag = new_id
 				to_chat(user, SPAN_NOTICE("You set the ID of \the [src] to \"[id_tag]\"."))
 				return TRUE
 			if(isScrewdriver(W))
-				if(!id_tag)
-					to_chat(user, SPAN_WARNING("\The [src] has no ID set. Use a multitool to set one first."))
-					return TRUE
 				playsound(loc, 'sounds/items/Screwdriver.ogg', 100, 1)
 				user.visible_message(SPAN_NOTICE("\The [user] starts closing up \the [src]."), SPAN_NOTICE("You start closing up \the [src]."))
 				if(!do_after(user, 5 SECONDS, src, bonus_percentage = 25) || state != BLAST_ASSEMBLY_ELECTRONICS || QDELETED(src))
@@ -287,9 +273,10 @@
 
 /obj/structure/blast_door_assembly/proc/finish(mob/user)
 	var/obj/machinery/door/blast/door = new door_type(get_turf(src))
-	door.set_id_tag(id_tag)
-	to_chat(user, SPAN_NOTICE("You finish \the [door]."))
-	// The receiver becomes the door's integrated receiver; deconstruction gives a fresh one back.
+	if(id_tag)
+		door.set_id_tag(id_tag)
+	to_chat(user, SPAN_NOTICE("You finish \the [door].[id_tag ? "" : " It has no ID yet; use a multitool on it while it is open to set one."]"))
+	// The electronics are used up by the door; deconstruction gives a fresh board back.
 	qdel(src)
 
 // Called by a finished blast door when it is cut apart.
@@ -297,7 +284,7 @@
 	state = BLAST_ASSEMBLY_ELECTRONICS
 	anchored = TRUE
 	id_tag = door.id_tag
-	receiver = new /obj/item/stock_parts/radio/receiver/buildable(src)
+	electronics = new /obj/item/airlock_electronics(src)
 	update_icon()
 
 #undef BLAST_ASSEMBLY_LOOSE
