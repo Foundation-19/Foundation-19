@@ -93,6 +93,7 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	w_class = ITEM_SIZE_SMALL
 	build_machine_type = /obj/machinery/button
 	refund_amt = 1
+	var/datum/build_preview/preview
 
 /obj/item/frame/button/resolve_attackby(atom/A, mob/user, click_params)
 	if(istype(A, /obj/structure/table))
@@ -104,42 +105,101 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	var/mob/user = usr
 	if(!istype(user) || get_dist(on_wall, user) > 1)
 		return
+	if(!can_mount_on_wall(on_wall, user))
+		return
+	var/turf/T = get_turf(user)
+	var/obj/machinery/button/button = build_button(T, user)
+	if(!button)
+		return
+	button.pixel_x = (on_wall.x - T.x) * 24
+	button.pixel_y = (on_wall.y - T.y) * 24
+	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [on_wall]."))
+
+// Wall buttons go on the holder's own tile, shifted towards the wall.
+/obj/item/frame/button/proc/can_mount_on_wall(turf/on_wall, mob/user, silent = FALSE)
 	var/turf/T = get_turf(user)
 	var/wall_dir = get_dir(T, on_wall)
 	if(!(wall_dir in GLOB.cardinal))
-		to_chat(user, SPAN_WARNING("You need to stand right next to the wall to mount \the [src]."))
-		return
+		if(!silent)
+			to_chat(user, SPAN_WARNING("You need to stand right next to the wall to mount \the [src]."))
+		return FALSE
 	if(!istype(T, /turf/simulated/floor))
-		to_chat(user, SPAN_WARNING("\The [src] cannot be placed on this spot."))
-		return
+		if(!silent)
+			to_chat(user, SPAN_WARNING("\The [src] cannot be placed on this spot."))
+		return FALSE
 	if(gotwallitem(T, GLOB.reverse_dir[wall_dir]))
-		to_chat(user, SPAN_WARNING("There's already an item on this wall!"))
-		return
+		if(!silent)
+			to_chat(user, SPAN_WARNING("There's already an item on this wall!"))
+		return FALSE
 	var/new_pixel_x = (on_wall.x - T.x) * 24
 	var/new_pixel_y = (on_wall.y - T.y) * 24
 	for(var/obj/machinery/button/other in T)
 		if(other.pixel_x == new_pixel_x && other.pixel_y == new_pixel_y)
-			to_chat(user, SPAN_WARNING("There's already a button there!"))
-			return
-	var/obj/machinery/button/button = build_button(T, user)
-	if(!button)
-		return
-	button.pixel_x = new_pixel_x
-	button.pixel_y = new_pixel_y
-	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [on_wall]."))
+			if(!silent)
+				to_chat(user, SPAN_WARNING("There's already a button there!"))
+			return FALSE
+	return TRUE
+
+/obj/item/frame/button/proc/can_mount_on_table(obj/structure/table/table, mob/user, silent = FALSE)
+	var/turf/T = get_turf(table)
+	if(!T)
+		return FALSE
+	if(locate(/obj/machinery/button) in T)
+		if(!silent)
+			to_chat(user, SPAN_WARNING("There's already a button on \the [table]."))
+		return FALSE
+	return TRUE
 
 /obj/item/frame/button/proc/try_build_on_table(obj/structure/table/table, mob/user)
-	var/turf/T = get_turf(table)
-	if(!T || !user.Adjacent(table))
+	if(!user.Adjacent(table) || !can_mount_on_table(table, user))
 		return
-	if(locate(/obj/machinery/button) in T)
-		to_chat(user, SPAN_WARNING("There's already a button on \the [table]."))
-		return
-	var/obj/machinery/button/button = build_button(T, user)
+	var/obj/machinery/button/button = build_button(get_turf(table), user)
 	if(!button)
 		return
 	button.pixel_y = 4
 	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [table]."))
+
+/obj/item/frame/button/Initialize()
+	. = ..()
+	preview = new(src)
+
+/obj/item/frame/button/Destroy()
+	QDEL_NULL(preview)
+	return ..()
+
+/obj/item/frame/button/equipped(mob/user, slot)
+	. = ..()
+	if(slot == slot_l_hand || slot == slot_r_hand)
+		preview?.attach(user)
+	else
+		preview?.detach()
+
+/obj/item/frame/button/dropped(mob/user)
+	. = ..()
+	preview?.detach()
+
+/obj/item/frame/button/on_active_hand(mob/M)
+	. = ..()
+	preview?.attach(M)
+
+// Shows the button, see-through, where it would go: on the wall or the table the holder is facing.
+/obj/item/frame/button/get_build_preview(mob/user)
+	var/turf/T = get_turf(user)
+	var/turf/facing = get_step(user, user.dir)
+	if(!T || !facing || !isturf(user.loc))
+		return
+	var/obj/machinery/button/button_type = build_machine_type
+	var/image/I
+	if(istype(facing, /turf/simulated/wall))
+		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), T, can_mount_on_wall(facing, user, TRUE), preview_layer = ABOVE_OBJ_LAYER)
+		I.pixel_x = (facing.x - T.x) * 24
+		I.pixel_y = (facing.y - T.y) * 24
+		return I
+	var/obj/structure/table/table = locate() in facing
+	if(table)
+		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), facing, can_mount_on_table(table, user, TRUE), preview_layer = ABOVE_OBJ_LAYER)
+		I.pixel_y = 4
+		return I
 
 /obj/item/frame/button/proc/build_button(turf/T, mob/user)
 	if(QDELETED(src) || !user.unEquip(src, T))

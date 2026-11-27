@@ -27,11 +27,40 @@
 	throw_range = 2
 	var/assembly_type = /obj/structure/blast_door_assembly
 	var/refund_amount = 8
+	var/datum/build_preview/preview
 
 /obj/item/blast_door_frame/Initialize()
 	. = ..()
 	// The sprite is a full door; shrink it so the item reads as an object you can carry.
 	transform = matrix(0.6, 0, 0, 0, 0.6, 0)
+	preview = new(src)
+
+/obj/item/blast_door_frame/Destroy()
+	QDEL_NULL(preview)
+	return ..()
+
+/obj/item/blast_door_frame/equipped(mob/user, slot)
+	. = ..()
+	if(slot == slot_l_hand || slot == slot_r_hand)
+		preview?.attach(user)
+	else
+		preview?.detach()
+
+/obj/item/blast_door_frame/dropped(mob/user)
+	. = ..()
+	preview?.detach()
+
+/obj/item/blast_door_frame/on_active_hand(mob/M)
+	. = ..()
+	preview?.attach(M)
+
+// Shows the closed door, see-through, on the tile the holder is facing.
+/obj/item/blast_door_frame/get_build_preview(mob/user)
+	var/turf/T = get_step(user, user.dir)
+	if(!T || !isturf(user.loc))
+		return
+	var/obj/structure/blast_door_assembly/assembly = assembly_type
+	return make_build_preview(initial(assembly.icon), initial(assembly.icon_state), T, can_place_on(T, user, TRUE))
 
 /obj/item/blast_door_frame/shutters
 	name = "shutter frame"
@@ -57,19 +86,22 @@
 		return TRUE
 	return ..()
 
-/obj/item/blast_door_frame/proc/can_place_on(turf/T, mob/user)
+/obj/item/blast_door_frame/proc/can_place_on(turf/T, mob/user, silent = FALSE)
 	if(!istype(T, /turf/simulated/floor))
-		to_chat(user, SPAN_WARNING("\The [src] needs to stand on a floor."))
+		if(!silent)
+			to_chat(user, SPAN_WARNING("\The [src] needs to stand on a floor."))
 		return FALSE
 	if((locate(/obj/machinery/door/blast) in T) || (locate(/obj/structure/blast_door_assembly) in T))
-		to_chat(user, SPAN_WARNING("There is already a blast door or shutter there."))
+		if(!silent)
+			to_chat(user, SPAN_WARNING("There is already a blast door or shutter there."))
 		return FALSE
 	for(var/obj/O in T)
 		if(!O.density)
 			continue
 		if(istype(O, /obj/machinery/door) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille) || istype(O, /obj/structure/wall_frame))
 			continue
-		to_chat(user, SPAN_WARNING("\The [O] is in the way."))
+		if(!silent)
+			to_chat(user, SPAN_WARNING("\The [O] is in the way."))
 		return FALSE
 	return TRUE
 
