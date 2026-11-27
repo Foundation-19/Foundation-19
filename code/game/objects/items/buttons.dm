@@ -83,3 +83,69 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 		else
 			qdel(S)
 	else ..()
+
+// Button frame. Mounts on a wall (through the wall's frame handling) or on a table.
+/obj/item/frame/button
+	name = "button frame"
+	desc = "Used for building a button. Use it on a wall or a table to mount it, then add components."
+	icon = 'icons/obj/objects.dmi'
+	icon_state = "launcherbtt"
+	w_class = ITEM_SIZE_SMALL
+	build_machine_type = /obj/machinery/button
+	refund_amt = 1
+
+/obj/item/frame/button/resolve_attackby(atom/A, mob/user, click_params)
+	if(istype(A, /obj/structure/table))
+		try_build_on_table(A, user)
+		return TRUE
+	return ..()
+
+/obj/item/frame/button/try_build(turf/on_wall)
+	var/mob/user = usr
+	if(!istype(user) || get_dist(on_wall, user) > 1)
+		return
+	var/turf/T = get_turf(user)
+	var/wall_dir = get_dir(T, on_wall)
+	if(!(wall_dir in GLOB.cardinal))
+		to_chat(user, SPAN_WARNING("You need to stand right next to the wall to mount \the [src]."))
+		return
+	if(!istype(T, /turf/simulated/floor))
+		to_chat(user, SPAN_WARNING("\The [src] cannot be placed on this spot."))
+		return
+	if(gotwallitem(T, GLOB.reverse_dir[wall_dir]))
+		to_chat(user, SPAN_WARNING("There's already an item on this wall!"))
+		return
+	var/new_pixel_x = (on_wall.x - T.x) * 24
+	var/new_pixel_y = (on_wall.y - T.y) * 24
+	for(var/obj/machinery/button/other in T)
+		if(other.pixel_x == new_pixel_x && other.pixel_y == new_pixel_y)
+			to_chat(user, SPAN_WARNING("There's already a button there!"))
+			return
+	var/obj/machinery/button/button = build_button(T, user)
+	if(!button)
+		return
+	button.pixel_x = new_pixel_x
+	button.pixel_y = new_pixel_y
+	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [on_wall]."))
+
+/obj/item/frame/button/proc/try_build_on_table(obj/structure/table/table, mob/user)
+	var/turf/T = get_turf(table)
+	if(!T || !user.Adjacent(table))
+		return
+	if(locate(/obj/machinery/button) in T)
+		to_chat(user, SPAN_WARNING("There's already a button on \the [table]."))
+		return
+	var/obj/machinery/button/button = build_button(T, user)
+	if(!button)
+		return
+	button.pixel_y = 4
+	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [table]."))
+
+/obj/item/frame/button/proc/build_button(turf/T, mob/user)
+	if(QDELETED(src) || !user.unEquip(src, T))
+		return
+	var/obj/machinery/button/button = new build_machine_type(T, 0, FALSE)
+	button.strip_for_construction()
+	button.add_fingerprint(user)
+	qdel(src)
+	return button

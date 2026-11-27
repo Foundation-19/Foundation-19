@@ -712,6 +712,7 @@
 	var/id
 	var/range = 7
 	stock_part_presets = null // This isn't a radio-enabled button; it communicates with nearby structures in view.
+	construct_state = null // Deconstructed with a screwdriver into its own frame, below.
 	uncreated_component_parts = list(
 		/obj/item/stock_parts/power/apc
 	)

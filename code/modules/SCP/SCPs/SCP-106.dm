@@ -670,6 +670,7 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	name = "Femur Breaker Button"
 	icon = 'icons/obj/objects.dmi'
 	id_tag = 2
+	construct_state = null // Part of SCP-106's containment procedure; not deconstructable.
 
 /obj/machinery/button/femur_breaker/activate(mob/user)
 	for(var/obj/structure/femur_breaker/C in GLOB.femur_breakers)

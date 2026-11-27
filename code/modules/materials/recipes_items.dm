@@ -129,6 +129,25 @@
 	req_amount = 1
 	difficulty = 2
 
+/datum/stack_recipe/button_frame
+	title = "button frame"
+	result_type = /obj/item/frame/button
+	req_amount = 1
+	difficulty = 2
+
+/datum/stack_recipe/blast_door_frame
+	title = "blast door frame"
+	result_type = /obj/item/blast_door_frame
+	req_amount = 8
+	time = 40
+	difficulty = 2
+
+/datum/stack_recipe/blast_door_frame/shutters
+	title = "shutter frame"
+	result_type = /obj/item/blast_door_frame/shutters
+	req_amount = 4
+	time = 30
+
 /datum/stack_recipe/apc
 	title = "APC frame"
 	result_type = /obj/item/frame/apc

@@ -40,6 +40,7 @@
 
 	var/begins_closed = TRUE
 	var/material/implicit_material
+	var/assembly_type = /obj/structure/blast_door_assembly // What is left behind when the door is cut apart. Null to forbid deconstruction.
 	autoset_access = FALSE // Uses different system with buttons.
 	pry_mod = 1.35
 
@@ -156,6 +157,9 @@
 		else
 			to_chat(user, SPAN_NOTICE("[src]'s motors resist your effort."))
 		return
+	if(isWelder(C) && assembly_type)
+		try_deconstruct(C, user)
+		return
 	if(istype(C, /obj/item/stack/material) && C.get_material_name() == MATERIAL_PLASTEEL)
 		var/amt = Ceiling((maxhealth - health)/150)
 		if(!amt)
@@ -177,6 +181,34 @@
 	check_force(C, user)
 
 
+
+// Proc: try_deconstruct()
+// Parameters: 2 (WT - welding tool used, user - Mob cutting the door apart)
+// Description: Cuts an open blast door back down into a finished-but-unsealed assembly.
+/obj/machinery/door/blast/proc/try_deconstruct(obj/item/weldingtool/WT, mob/user)
+	if(density || operating)
+		to_chat(user, SPAN_WARNING("\The [src] must be open before you can cut it apart."))
+		return
+	if(!WT.remove_fuel(0, user))
+		return
+	playsound(loc, 'sounds/items/Welder2.ogg', 50, 1)
+	user.visible_message(SPAN_WARNING("\The [user] starts cutting \the [src] out of its housing."), SPAN_NOTICE("You start cutting \the [src] out of its housing."))
+	if(!do_after(user, 10 SECONDS, src, bonus_percentage = 25))
+		return
+	if(QDELETED(src) || density || operating || !WT.isOn())
+		return
+	var/obj/structure/blast_door_assembly/assembly = new assembly_type(get_turf(src))
+	assembly.set_from_door(src)
+	user.visible_message(SPAN_NOTICE("\The [user] cuts \the [src] out of its housing."), SPAN_NOTICE("You cut \the [src] out of its housing."))
+	qdel(src)
+
+// Proc: set_id_tag()
+// Parameters: 1 (new_id - ID this door should answer to)
+// Description: Sets the door's ID and the ID of its radio receiver.
+/obj/machinery/door/blast/proc/set_id_tag(new_id)
+	id_tag = new_id
+	for(var/obj/item/stock_parts/radio/radio in component_parts)
+		radio.id_tag = new_id
 
 // Proc: open()
 // Parameters: None
@@ -275,6 +307,7 @@
 
 /obj/machinery/door/blast/regular/escape_pod
 	name = "Escape Pod release Door"
+	assembly_type = null // Part of the evacuation system; do not allow it to be cut apart.
 
 /obj/machinery/door/blast/regular/escape_pod/Process()
 	if(evacuation_controller.emergency_evacuation && evacuation_controller.state >= EVAC_LAUNCHING && src.icon_state == icon_state_closed)
@@ -299,6 +332,7 @@
 	icon_state_open_broken = "shutter_open_broken"
 	icon_state_closed_broken = "shutter_closed_broken"
 
+	assembly_type = /obj/structure/blast_door_assembly/shutters
 	open_sound = 'sounds/machines/shutters_open.ogg'
 	close_sound = 'sounds/machines/shutters_close.ogg'
 	open_plane = OBJ_PLANE

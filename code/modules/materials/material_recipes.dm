@@ -88,6 +88,7 @@
 	. += new/datum/stack_recipe/light_large(src)
 	. += new/datum/stack_recipe/light_switch(src)
 	. += new/datum/stack_recipe/light_switch/windowtint(src)
+	. += new/datum/stack_recipe/button_frame(src)
 	. += new/datum/stack_recipe/apc(src)
 	. += new/datum/stack_recipe/air_alarm(src)
 	. += new/datum/stack_recipe/fire_alarm(src)
@@ -99,6 +100,8 @@
 	if(reinforce_material)	//recipies below don't support composite materials
 		return
 	. += new/datum/stack_recipe/ai_core(src)
+	. += new/datum/stack_recipe/blast_door_frame(src)
+	. += new/datum/stack_recipe/blast_door_frame/shutters(src)
 	. += new/datum/stack_recipe/furniture/crate(src)
 	. += new/datum/stack_recipe/grip(src)
 

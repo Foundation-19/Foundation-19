@@ -17,6 +17,9 @@
 		/obj/item/stock_parts/radio/transmitter/basic
 	)
 
+	construct_state = /decl/machine_construction/default/panel_closed/button
+	frame_type = /obj/item/frame/button
+
 	var/active = FALSE
 	var/operating = FALSE
 	var/cooldown = 1 SECOND
@@ -25,8 +28,63 @@
 	. = ..()
 	update_icon()
 
+/obj/machinery/button/Destroy()
+	// Destroyed buttons drop whatever players put in them. Dismantling already removed these, so this only matters for destruction.
+	if(get_turf(src))
+		for(var/obj/item/stock_parts/part in component_parts)
+			if(part.part_flags & PART_FLAG_HAND_REMOVE)
+				uninstall_component(part, refresh_parts = FALSE)
+	return ..()
+
 /obj/machinery/button/attackby(obj/item/W, mob/user as mob)
+	if(component_attackby(W, user))
+		return TRUE
 	return attack_hand(user)
+
+/obj/machinery/button/examine(mob/user, distance)
+	. = ..()
+	if(distance <= 1 && construct_state)
+		to_chat(user, "Its maintenance panel is [panel_open ? "open" : "closed"].")
+
+// Only let the button be taken apart once its removable components are out.
+/obj/machinery/button/cannot_transition_to(state_path, mob/user)
+	if(ispath(state_path, /decl/machine_construction/default/deconstructed))
+		for(var/obj/item/stock_parts/part in component_parts)
+			if(part.part_flags & PART_FLAG_HAND_REMOVE)
+				return SPAN_WARNING("You need to remove \the [part] from \the [src] first.")
+	return ..()
+
+// Removes the integrated radio parts of a freshly built button, so the builder decides what goes in it.
+/obj/machinery/button/proc/strip_for_construction()
+	for(var/obj/item/stock_parts/radio/radio in component_parts)
+		uninstall_component(radio, refresh_parts = FALSE)
+		if(!QDELETED(radio))
+			qdel(radio)
+	if(uncreated_component_parts)
+		for(var/path in uncreated_component_parts)
+			if(ispath(path, /obj/item/stock_parts/radio))
+				uncreated_component_parts -= path
+	RefreshParts()
+	construct_state.post_construct(src)
+
+/decl/machine_construction/default/panel_closed/button
+	needs_board = null
+	down_state = /decl/machine_construction/default/panel_open/button
+
+/decl/machine_construction/default/panel_closed/button/mechanics_info()
+	. = list()
+	. += "Use a screwdriver to open the panel."
+
+/decl/machine_construction/default/panel_open/button
+	needs_board = null
+	up_state = /decl/machine_construction/default/panel_closed/button
+
+/decl/machine_construction/default/panel_open/button/mechanics_info()
+	. = list()
+	. += "Use a screwdriver to close the panel."
+	. += "Insert a component (such as a radio transmitter or a blast door assembly chip) to install it."
+	. += "Remove installed components with a wrench."
+	. += "Once the components are out, use a crowbar to take the button apart."
 
 /obj/machinery/button/interface_interact(user)
 	if(!allowed(user))
