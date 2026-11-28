@@ -1,21 +1,6 @@
 
 
-#define CONTAINMENT_STATE_SECURE 0
-#define CONTAINMENT_STATE_STABLE 1
-#define CONTAINMENT_STATE_DEGRADING 2
-#define CONTAINMENT_STATE_CRITICAL 3
-#define CONTAINMENT_STATE_BREACHED 4
 
-#define RESOURCE_TENSION "tension"
-#define RESOURCE_CORROSION "corrosion"
-#define RESOURCE_HACK_PROGRESS "hack_progress"
-#define RESOURCE_ADAPTATION "adaptation"
-#define RESOURCE_INFECTION "infection"
-#define RESOURCE_FUEL "fuel"
-#define RESOURCE_VOICE_DATA "voice_data"
-#define RESOURCE_OFFSPRING "offspring"
-#define RESOURCE_VISIBILITY "visibility"
-#define RESOURCE_HUNGER "hunger"
 
 /datum/scp_containment_system
 	var/mob/living/owner

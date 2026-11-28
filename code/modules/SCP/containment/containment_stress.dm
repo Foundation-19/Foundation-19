@@ -1,20 +1,6 @@
 
-#define CONTAINMENT_STRESS_NONE 0
-#define CONTAINMENT_STRESS_LOW 1
-#define CONTAINMENT_STRESS_MODERATE 2
-#define CONTAINMENT_STRESS_HIGH 3
-#define CONTAINMENT_STRESS_CRITICAL 4
-#define CONTAINMENT_STRESS_BREACH 5
 
-#define WORK_TYPE_OBSERVATION "observation"
-#define WORK_TYPE_INTERACTION "interaction"
-#define WORK_TYPE_REPRESSION "repression"
-#define WORK_TYPE_INSIGHT "insight"
-#define WORK_TYPE_ATTACHMENT "attachment"
-#define WORK_TYPE_INSTINCT "instinct"
 
-#define STRESS_DECAY_BASE 0.05
-#define STRESS_GAIN_BASE 0.1
 
 /datum/containment_stress
 	var/mob/living/owner

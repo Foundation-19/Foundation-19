@@ -116,6 +116,10 @@
 	if(!ishuman(examinee))
 		return
 	var/mob/living/carbon/human/H = examinee
+	// Anomalies are immune to each other: an SCP examining itself (or
+	// any SCP examining an SCP) must not take exposure sanity damage.
+	if(H.SCP)
+		return
 	// Gazing upon an anomaly is stressful. Keter SCPs are worse.
 	if(H.sanity)
 		var/exposure_sev = (classification == SCP_KETER) ? 8 : 4

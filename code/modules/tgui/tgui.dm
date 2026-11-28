@@ -276,6 +276,10 @@
 		"status" = status,
 		"interface" = interface,
 		"refreshing" = refreshing,
+		// Only config/data/shared survive the frontend reducer — anything
+		// outside those three keys is dropped, so per-user flags must ride
+		// inside config (see Layout.js light-mode override).
+		"light_mode" = user.client ? (user.client.get_preference_value(/datum/client_preference/tgui_light_mode) == GLOB.PREF_YES) : FALSE,
 		"window" = list(
 			"key" = window_key,
 			"fancy" = user.client ? (user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES) : FALSE,
