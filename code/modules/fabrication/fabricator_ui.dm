@@ -3,7 +3,7 @@
 /obj/machinery/fabricator/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if (!ui)
-		ui = new(user, src, "Fabricator", "[capitalize(name)]", 480, 410)
+		ui = new(user, src, "Fabricator", "[capitalize(name)]", 480, 560)
 		ui.open()
 
 /obj/machinery/fabricator/tgui_data(mob/user)
@@ -11,6 +11,8 @@
 
 	data["category"] =   show_category
 	data["functional"] = is_functioning()
+	data["paused"] = paused
+	data["max_queue"] = max_queue
 
 	if(is_functioning())	
 

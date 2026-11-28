@@ -9,6 +9,10 @@ var/list/default_material_composition = list(MATERIAL_STEEL = 0, MATERIAL_ALUMIN
 	uncreated_component_parts = null
 	stat_immune = 0
 	var/busy = 0
+	/// Paused lathes keep their queue but don't work on it.
+	var/paused = FALSE
+	/// Most designs the build queue will hold, so bulk orders can't grow it forever.
+	var/max_queue = 50
 	var/obj/machinery/computer/rdconsole/linked_console
 
 	var/list/materials = list()

@@ -1,7 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
 import { Box, Button, Flex, LabeledList, NoticeBox, ProgressBar, Section, Tabs } from '../components';
 import { Window } from '../layouts';
-import { CostList, matchesSearch, RecipeSearch } from './common/LatheHelpers';
+import { AmountButtons, CostList, matchesSearch, RecipeSearch } from './common/LatheHelpers';
 
 export const RoboticsFabricator = (props, context) => {
   const { act, data } = useBackend(context);
@@ -154,6 +154,7 @@ export const RoboticsFabricator = (props, context) => {
                     icon="plus"
                     content="Add"
                     onClick={() => act('build', { build: design.id })} />
+                  <AmountButtons onBuild={amount => act('build', { build: design.id, amount })} />
                 </Flex.Item>
               </Flex>
             </Box>

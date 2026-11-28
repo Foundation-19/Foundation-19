@@ -23,6 +23,8 @@
 
 	var/datum/research/files
 	var/list/datum/design/queue = list()
+	/// Most designs the build queue will hold, so bulk orders can't grow it forever.
+	var/max_queue = 50
 	var/progress = 0
 	var/busy = 0
 
@@ -113,7 +115,11 @@
 		return TRUE
 
 	if(action == "build")
-		add_to_queue(text2num(params["build"]))
+		var/build_index = text2num(params["build"])
+		var/build_amount = sanitize_integer(text2num(params["amount"]), 1, 25, 1)
+		for(var/i in 1 to build_amount)
+			if(!add_to_queue(build_index))
+				break
 
 	if(action == "remove")
 		remove_from_queue(text2num(params["remove"]))
@@ -200,9 +206,15 @@
 		busy = 0
 
 /obj/machinery/robotics_fabricator/proc/add_to_queue(index)
+	// The index comes from the client, so check it points at a design this fab can make.
+	if(!isnum(index) || !is_valid_index(index, files.known_designs) || length(queue) >= max_queue)
+		return FALSE
 	var/datum/design/D = files.known_designs[index]
+	if(!D.build_path || !(D.build_type & MECHFAB))
+		return FALSE
 	queue += D
 	update_busy()
+	return TRUE
 
 /obj/machinery/robotics_fabricator/proc/remove_from_queue(index)
 	if(index == 1)

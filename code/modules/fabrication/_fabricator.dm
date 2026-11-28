@@ -24,6 +24,10 @@
 	var/image/panel_image
 
 	var/list/queued_orders = list()
+	/// Paused fabricators keep their queue but don't work on it.
+	var/paused = FALSE
+	/// Most orders the queue will hold, so bulk orders can't grow it forever.
+	var/max_queue = 50
 	var/datum/fabricator_build_order/currently_building
 
 	var/fabricator_class = FABRICATOR_CLASS_GENERAL
@@ -95,7 +99,7 @@
 
 /obj/machinery/fabricator/Process(wait)
 	..()
-	if(use_power == POWER_USE_ACTIVE && (fab_status_flags & FAB_BUSY))
+	if(use_power == POWER_USE_ACTIVE && (fab_status_flags & FAB_BUSY) && !paused)
 		update_current_build(wait)
 
 /obj/machinery/fabricator/on_update_icon()

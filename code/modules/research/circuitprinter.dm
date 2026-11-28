@@ -35,7 +35,7 @@ using metal and glass, it uses glass and reagents (usually sulphuric acid).
 	if(stat & (BROKEN | NOPOWER))
 		update_icon()
 		return
-	if(queue.len == 0)
+	if(queue.len == 0 || paused)
 		busy = 0
 		update_icon()
 		return
@@ -140,8 +140,10 @@ using metal and glass, it uses glass and reagents (usually sulphuric acid).
 	updateUsrDialog()
 
 /obj/machinery/r_n_d/circuit_imprinter/proc/addToQueue(datum/design/D)
+	if(length(queue) >= max_queue)
+		return FALSE
 	queue += D
-	return
+	return TRUE
 
 /obj/machinery/r_n_d/circuit_imprinter/proc/removeFromQueue(index)
 	if(!is_valid_index(index, queue))

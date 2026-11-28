@@ -347,7 +347,10 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					being_built = D
 					break
 			if(being_built)
-				linked_lathe.addToQueue(being_built)
+				var/build_amount = sanitize_integer(text2num(params["amount"]), 1, 25, 1)
+				for(var/i in 1 to build_amount)
+					if(!linked_lathe.addToQueue(being_built))
+						break
 			screen = 3.1
 			return TRUE
 
@@ -359,8 +362,21 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					being_built = D
 					break
 			if(being_built)
-				linked_imprinter.addToQueue(being_built)
+				var/build_amount = sanitize_integer(text2num(params["amount"]), 1, 25, 1)
+				for(var/i in 1 to build_amount)
+					if(!linked_imprinter.addToQueue(being_built))
+						break
 			screen = 4.1
+			return TRUE
+
+		if("pauseP")
+			CHECK_LATHE
+			linked_lathe.paused = !linked_lathe.paused
+			return TRUE
+
+		if("pauseI")
+			CHECK_IMPRINTER
+			linked_imprinter.paused = !linked_imprinter.paused
 			return TRUE
 
 		if("disposeP")
@@ -597,13 +613,18 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	for(var/datum/reagent/R in machine.reagents.reagent_list)
 		fp += "[R.type][R.volume]"
 	var/queue_len = 0
+	var/list/machine_queue
 	if(is_lathe)
 		var/obj/machinery/r_n_d/protolathe/PL = machine
-		queue_len = PL.queue.len
+		machine_queue = PL.queue
 	else
 		var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
-		queue_len = CI.queue.len
-	fp += "|[queue_len][machine.busy]"
+		machine_queue = CI.queue
+	queue_len = length(machine_queue)
+	// Queue contents too, so removing one design and adding another refreshes the list.
+	for(var/datum/design/QD in machine_queue)
+		fp += "[QD.id],"
+	fp += "|[queue_len][machine.busy][machine.paused]"
 	if(!is_lathe)
 		var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
 		fp += "|[CI.mat_efficiency]"
@@ -699,6 +720,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	out["chem_volume"] = machine.reagents.total_volume
 	out["chem_max"] = machine.reagents.maximum_volume
 	out["busy"] = machine.busy
+	out["paused"] = machine.paused
+	out["max_queue"] = machine.max_queue
 
 	var/list/mats = list()
 	for(var/M in machine.materials)

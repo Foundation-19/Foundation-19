@@ -1,7 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
 import { Box, Button, LabeledList, ProgressBar, Section } from '../components';
 import { Window } from '../layouts';
-import { BackButton, CostList, matchesSearch, NavButton, RecipeSearch } from './common/LatheHelpers';
+import { AmountButtons, BackButton, CostList, LatheQueue, matchesSearch, NavButton, RecipeSearch } from './common/LatheHelpers';
 
 const C = {
   bg: '#0a0a0c',
@@ -267,6 +267,7 @@ const LatheImprinter = (props, context) => {
   const disposeAllAction = isLathe ? 'disposeallP' : 'disposeallI';
   const ejectAction = isLathe ? 'lathe_ejectsheet' : 'imprinter_ejectsheet';
   const buildables = (d.buildables || []).filter((design) => matchesSearch(design.name, search));
+  const [head, ...rest] = d.queue || [];
   return (
     <>
       <Section
@@ -277,27 +278,40 @@ const LatheImprinter = (props, context) => {
           <LabeledList.Item label="Chemicals">{d.chem_volume} / {d.chem_max}</LabeledList.Item>
         </LabeledList>
         <Box mt={1}>
-          <LatheNavButton screen={isLathe ? '3.4' : '4.4'} icon="list" label={`View Queue (${(d.queue || []).length})`} />
           <LatheNavButton screen={isLathe ? '3.2' : '4.3'} icon="cubes" label="Material Storage" />
           <LatheNavButton screen={isLathe ? '3.3' : '4.2'} icon="flask" label="Chemical Storage" />
         </Box>
       </Section>
-      <LatheSubScreens device={device} d={d} removeAction={removeAction} disposeAction={disposeAction} disposeAllAction={disposeAllAction} ejectAction={ejectAction} />
+      <LatheQueue
+        stateKey={`rd_${device}`}
+        current={head ? head.name : null}
+        currentLabel={head && !head.busy ? 'Waiting for materials:' : null}
+        onRemoveCurrent={head && !head.busy ? () => act(removeAction, { remove: head.index }) : null}
+        items={rest.map((item) => ({ name: item.name, onRemove: () => act(removeAction, { remove: item.index }) }))}
+        paused={d.paused}
+        max={d.max_queue}
+        onTogglePause={() => act(isLathe ? 'pauseP' : 'pauseI')} />
+      <LatheSubScreens device={device} d={d} disposeAction={disposeAction} disposeAllAction={disposeAllAction} ejectAction={ejectAction} />
       <Section title="Designs">
         <RecipeSearch value={search} onChange={setSearch} />
         {buildables.length === 0 && (
           <Box style={{ color: C.textDim }}>{search ? 'No designs match.' : 'No designs available.'}</Box>
         )}
         {buildables.map((design) => (
-          <Box key={design.id} mb={0.5}>
-            {design.can_build ? (
-              <Button inline content={design.name} onClick={() => act(buildAction, { [buildAction]: design.id })} />
-            ) : (
-              <Box inline style={{ color: C.textDim }}>{design.name}</Box>
-            )}
-            <Box inline ml={1} style={{ fontSize: '10px' }}>
-              [<CostList items={design.cost_list} fallback={design.cost} />]
+          <Box key={design.id} mb={0.5} style={{ display: 'flex', alignItems: 'center' }}>
+            <Box style={{ flex: '1 1 0' }}>
+              {design.can_build ? (
+                <Button inline content={design.name} onClick={() => act(buildAction, { [buildAction]: design.id })} />
+              ) : (
+                <Box inline style={{ color: C.textDim }}>{design.name}</Box>
+              )}
+              <Box inline ml={1} style={{ fontSize: '10px' }}>
+                [<CostList items={design.cost_list} fallback={design.cost} />]
+              </Box>
             </Box>
+            <AmountButtons
+              disabled={!design.can_build}
+              onBuild={(amount) => act(buildAction, { [buildAction]: design.id, amount })} />
           </Box>
         ))}
       </Section>
@@ -307,37 +321,10 @@ const LatheImprinter = (props, context) => {
 
 const LatheSubScreens = (props, context) => {
   const { act, data } = useBackend(context);
-  const { device, d, removeAction, disposeAction, disposeAllAction, ejectAction } = props;
+  const { device, d, disposeAction, disposeAllAction, ejectAction } = props;
   const screen = String(data.screen);
-  const queueScreen = device === 'lathe' ? '3.4' : '4.4';
   const matsScreen = device === 'lathe' ? '3.2' : '4.3';
   const chemScreen = device === 'lathe' ? '3.3' : '4.2';
-  if (screen === queueScreen) {
-    return (
-      <Section title="Queue">
-        {(d.queue || []).length === 0 ? (
-          <Box style={{ color: C.textDim }}>Empty</Box>
-        ) : (
-          d.queue.map((item) => (
-            <Box key={item.index} mb={0.5}>
-              {item.busy ? (
-                <Box inline bold>{item.index}: {item.name}</Box>
-              ) : (
-                <>
-                  <Box inline bold>{item.index}: {item.name}</Box>
-                  {' '}
-                  <Button inline ml={1} content="(Remove)" onClick={() => act(removeAction, { remove: item.index })} />
-                </>
-              )}
-            </Box>
-          ))
-        )}
-        <Box mt={1}>
-          <BackButton content={device === 'lathe' ? 'Protolathe Menu' : 'Imprinter Menu'} onClick={() => act('menu', { menu: device === 'lathe' ? '3.1' : '4.1' })} />
-        </Box>
-      </Section>
-    );
-  }
   if (screen === matsScreen) {
     return (
       <Section title="Material Storage">
