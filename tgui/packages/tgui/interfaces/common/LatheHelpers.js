@@ -1,5 +1,5 @@
 import { useLocalState } from '../../backend';
-import { Box, Button, Icon, Input, ProgressBar, Section } from '../../components';
+import { Box, Button, Icon, Input, Section } from '../../components';
 
 /**
  * A recipe's ingredients, with the ones the machine is short of in red.
@@ -86,12 +86,17 @@ export const AmountButtons = (props) => {
 // Rows shown before a long queue folds away behind a "show all" toggle.
 const QUEUE_FOLD_AT = 5;
 
-// Queue rows: name (flexible) | count (fixed) | remove (fixed).
-const rowStyle = { display: 'flex', alignItems: 'center', minHeight: '1.9em' };
+// Queue rows: name and count together on the left, remove on the right.
+// Rows are striped (theme candystripe) so each name stays tied to its button.
+const rowStyle = { display: 'flex', alignItems: 'center', minHeight: '1.9em', padding: '0 0.4em' };
 const nameCell = { flex: '1 1 0', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
-const countCell = { flex: '0 0 3.5em', textAlign: 'right', marginRight: '0.5em' };
-const actionCell = { flex: '0 0 6.5em', textAlign: 'right' };
-const progressCell = { flex: '0 0 10.5em' };
+
+// Thin progress line under the item being built.
+const ProgressLine = (props) => (
+  <div className="LatheProgress">
+    <div className="LatheProgress__fill" style={{ width: `${Math.max(0, Math.min(100, props.percent))}%` }} />
+  </div>
+);
 
 /**
  * Build queue with pause/resume and clear. Back-to-back copies of the same item
@@ -141,37 +146,31 @@ export const LatheQueue = (props, context) => {
       {!!paused && <Box color="average" mb={0.5}>Paused. Nothing is built until you resume.</Box>}
       {!current && <Box color="label">Queue is empty.</Box>}
       {!!current && (
-        <Box style={rowStyle}>
-          <Box style={nameCell}>
-            <Box inline color="label" mr={1}>{paused ? 'On hold' : (currentLabel || 'Building')}</Box>
-            {current}
-          </Box>
-          {progress ? (
-            // Progress spans the count and button columns so the row ends flush.
-            <Box style={progressCell}>
-              <ProgressBar value={(parseFloat(progress) || 0) / 100}>{progress}</ProgressBar>
+        <Box mb={0.25}>
+          <Box style={rowStyle}>
+            <Box style={nameCell}>
+              <Box inline color="label" mr={1}>{paused ? 'On hold' : (currentLabel || 'Building')}</Box>
+              {current}
+              {!!progress && <Box inline color="label" ml={1}>{progress}</Box>}
             </Box>
-          ) : (
-            <>
-              <Box style={countCell} />
-              <Box style={actionCell}>
-                {!!onRemoveCurrent && <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />}
-              </Box>
-            </>
-          )}
+            {!!onRemoveCurrent && <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />}
+          </Box>
+          {!!progress && <ProgressLine percent={parseFloat(progress) || 0} />}
         </Box>
       )}
-      {shown.map((group, i) => (
-        <Box key={i} style={rowStyle}>
-          <Box style={nameCell}>{group.name}</Box>
-          <Box color="label" style={countCell}>{group.count > 1 ? `x${group.count}` : ''}</Box>
-          <Box style={actionCell}>
+      <Box>
+        {shown.map((group, i) => (
+          <Box key={i} className="candystripe" style={rowStyle}>
+            <Box style={nameCell}>
+              {group.name}
+              {group.count > 1 && <Box inline color="label" ml={1}>x{group.count}</Box>}
+            </Box>
             {!!group.onRemove && (
               <Button icon="times" content="Remove" tooltip={group.count > 1 ? `Remove all ${group.count}` : null} onClick={() => group.onRemove(group.count)} />
             )}
           </Box>
-        </Box>
-      ))}
+        ))}
+      </Box>
       {groups.length > QUEUE_FOLD_AT && (
         <Button
           mt={0.5}
