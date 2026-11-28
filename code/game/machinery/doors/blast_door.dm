@@ -7,6 +7,11 @@
 // as they lack any ID scanning system, they just handle remote control signals. Subtypes have
 // different icons, which are defined by set of variables. Subtypes are on bottom of this file.
 
+// How far a blast door has been taken apart (see maintenance_attackby()).
+#define BLAST_DECON_INTACT		0
+#define BLAST_DECON_UNWELDED	1
+#define BLAST_DECON_UNPLATED	2
+
 /obj/machinery/door/blast
 	name = "blast door"
 	desc = "That looks like it doesn't open easily."
@@ -41,6 +46,9 @@
 	var/begins_closed = TRUE
 	var/material/implicit_material
 	var/assembly_type = /obj/structure/blast_door_assembly // What is left behind when the door is cut apart. Null to forbid deconstruction.
+	var/panel_time = 6 SECONDS // How long the maintenance panel takes to unscrew.
+	var/heavy_plating = TRUE // Blast doors have armour plates to cut and pry off before they can be unbolted; shutters do not.
+	var/decon_stage = BLAST_DECON_INTACT
 	autoset_access = FALSE // Uses different system with buttons.
 	pry_mod = 1.35
 
@@ -72,6 +80,13 @@
 	. = ..()
 	if((stat & BROKEN))
 		to_chat(user, "It's broken.")
+	if(panel_open)
+		to_chat(user, "Its maintenance panel is open.")
+	switch(decon_stage)
+		if(BLAST_DECON_UNWELDED)
+			to_chat(user, "The welds holding its armour plates have been cut.")
+		if(BLAST_DECON_UNPLATED)
+			to_chat(user, "Its armour plates have been pried loose, exposing the bolts holding it in its housing.")
 
 // Proc: Bumped()
 // Parameters: 1 (AM - Atom that tried to walk through this object)
@@ -149,6 +164,8 @@
 // This only works on broken doors or doors without power. Also allows repair with Plasteel.
 /obj/machinery/door/blast/attackby(obj/item/C as obj, mob/user as mob)
 	add_fingerprint(user, 0, C)
+	if(assembly_type && maintenance_attackby(C, user))
+		return
 	if(isCrowbar(C) || (istype(C, /obj/item/material/twohanded/fireaxe) && C:wielded == 1))
 		if(((stat & NOPOWER) || (stat & BROKEN)) && !( operating ))
 			to_chat(user, SPAN_NOTICE("You begin prying at \the [src]..."))
@@ -156,12 +173,6 @@
 				force_toggle()
 		else
 			to_chat(user, SPAN_NOTICE("[src]'s motors resist your effort."))
-		return
-	if(isMultitool(C) && assembly_type)
-		try_set_id(C, user)
-		return
-	if(isWelder(C) && assembly_type)
-		try_deconstruct(C, user)
 		return
 	if(istype(C, /obj/item/stack/material) && C.get_material_name() == MATERIAL_PLASTEEL)
 		var/amt = Ceiling((maxhealth - health)/150)
@@ -185,36 +196,124 @@
 
 
 
-// Proc: try_deconstruct()
-// Parameters: 2 (WT - welding tool used, user - Mob cutting the door apart)
-// Description: Cuts an open blast door back down into a finished-but-unsealed assembly.
-/obj/machinery/door/blast/proc/try_deconstruct(obj/item/weldingtool/WT, mob/user)
+// Proc: maintenance_attackby()
+// Parameters: 2 (C - Item used, user - Mob using it)
+// Description: Handles the maintenance panel, changing the ID and taking the door apart. Returns TRUE if the
+// item was handled. All of it needs the door open, so closed (security) doors cannot be cut off from their
+// buttons or taken apart from the outside, and an open panel keeps the door from closing.
+// With the panel unscrewed (screwdriver; slower on blast doors):
+//   multitool: set the ID
+//   shutters:    welder (cut out of the housing)
+//   blast doors: welder (cut the plate welds) -> crowbar (pry the plates loose) -> wrench (unbolt from the housing)
+// The blast door steps undo in reverse with the same tools, and the panel only closes once they are undone.
+/obj/machinery/door/blast/proc/maintenance_attackby(obj/item/C, mob/user)
+	if(isScrewdriver(C))
+		toggle_panel(user)
+		return TRUE
+	var/maintenance_tool = isMultitool(C) || isWelder(C) || (panel_open && (isCrowbar(C) || isWrench(C)))
+	if(!maintenance_tool)
+		return FALSE
+	if(isWelder(C) && !panel_open && user.a_intent == I_HURT)
+		return FALSE // Let people still bash a door with a welder.
 	if(density || operating)
-		to_chat(user, SPAN_WARNING("\The [src] must be open before you can cut it apart."))
+		to_chat(user, SPAN_WARNING("\The [src] must be open to reach its maintenance panel."))
+		return TRUE
+	if(!panel_open)
+		to_chat(user, SPAN_WARNING("You need to unscrew the maintenance panel of \the [src] first."))
+		return TRUE
+	if(isMultitool(C))
+		try_set_id(C, user)
+		return TRUE
+	if(!heavy_plating)
+		if(isWelder(C) && maintenance_step(C, user, 6 SECONDS, "cutting \the [src] out of its housing", 'sounds/items/Welder2.ogg', BLAST_DECON_INTACT))
+			dismantle_into_assembly(user)
+		return TRUE
+	switch(decon_stage)
+		if(BLAST_DECON_INTACT)
+			if(isWelder(C))
+				if(maintenance_step(C, user, 8 SECONDS, "cutting the welds holding the armour plates of \the [src]", 'sounds/items/Welder2.ogg', BLAST_DECON_INTACT))
+					set_decon_stage(BLAST_DECON_UNWELDED, user, "You cut through the welds holding the armour plates of \the [src].")
+				return TRUE
+		if(BLAST_DECON_UNWELDED)
+			if(isWelder(C))
+				if(maintenance_step(C, user, 8 SECONDS, "welding the armour plates of \the [src] back in place", 'sounds/items/Welder2.ogg', BLAST_DECON_UNWELDED))
+					set_decon_stage(BLAST_DECON_INTACT, user, "You weld the armour plates of \the [src] back in place.")
+				return TRUE
+			if(isCrowbar(C))
+				if(maintenance_step(C, user, 6 SECONDS, "prying the armour plates of \the [src] loose", 'sounds/items/Crowbar.ogg', BLAST_DECON_UNWELDED))
+					set_decon_stage(BLAST_DECON_UNPLATED, user, "You pry the armour plates of \the [src] loose, exposing the bolts holding it in its housing.")
+				return TRUE
+		if(BLAST_DECON_UNPLATED)
+			if(isCrowbar(C))
+				if(maintenance_step(C, user, 4 SECONDS, "levering the armour plates of \the [src] back into place", 'sounds/items/Crowbar.ogg', BLAST_DECON_UNPLATED))
+					set_decon_stage(BLAST_DECON_UNWELDED, user, "You lever the armour plates of \the [src] back into place. They still need welding.")
+				return TRUE
+			if(isWrench(C))
+				if(maintenance_step(C, user, 6 SECONDS, "unbolting \the [src] from its housing", 'sounds/items/Ratchet.ogg', BLAST_DECON_UNPLATED))
+					dismantle_into_assembly(user)
+				return TRUE
+	to_chat(user, SPAN_WARNING("That will not help right now. Examine \the [src] to see how far it has been taken apart."))
+	return TRUE
+
+// Proc: maintenance_step()
+// Description: Runs one timed maintenance step. Returns TRUE if it finished with the door still in the expected state.
+/obj/machinery/door/blast/proc/maintenance_step(obj/item/C, mob/user, duration, action, sound, expected_stage)
+	if(isWelder(C))
+		var/obj/item/weldingtool/WT = C
+		if(!WT.remove_fuel(0, user))
+			return FALSE
+	playsound(loc, sound, 50, 1)
+	user.visible_message(SPAN_WARNING("\The [user] starts [action]."), SPAN_NOTICE("You start [action]."))
+	if(!do_after(user, duration, src, bonus_percentage = 25))
+		return FALSE
+	if(QDELETED(src) || density || operating || !panel_open || decon_stage != expected_stage || user.get_active_hand() != C)
+		return FALSE
+	if(isWelder(C))
+		var/obj/item/weldingtool/WT = C
+		if(!WT.isOn())
+			return FALSE
+	return TRUE
+
+/obj/machinery/door/blast/proc/set_decon_stage(new_stage, mob/user, message)
+	decon_stage = new_stage
+	to_chat(user, SPAN_NOTICE(message))
+
+// Proc: toggle_panel()
+// Description: Screws the maintenance panel open or shut. Only while the door is open.
+/obj/machinery/door/blast/proc/toggle_panel(mob/user)
+	if(density || operating)
+		to_chat(user, SPAN_WARNING("\The [src] must be open to reach its maintenance panel."))
 		return
-	if(!WT.remove_fuel(0, user))
+	if(decon_stage != BLAST_DECON_INTACT)
+		to_chat(user, SPAN_WARNING("The armour plates of \the [src] need to be back in place and welded before the panel will close."))
 		return
-	playsound(loc, 'sounds/items/Welder2.ogg', 50, 1)
-	user.visible_message(SPAN_WARNING("\The [user] starts cutting \the [src] out of its housing."), SPAN_NOTICE("You start cutting \the [src] out of its housing."))
-	if(!do_after(user, 10 SECONDS, src, bonus_percentage = 25))
+	var/opening = !panel_open
+	playsound(loc, 'sounds/items/Screwdriver.ogg', 50, 1)
+	user.visible_message(SPAN_NOTICE("\The [user] starts [opening ? "unscrewing" : "screwing shut"] the maintenance panel of \the [src]."), SPAN_NOTICE("You start [opening ? "unscrewing" : "screwing shut"] the maintenance panel of \the [src]."))
+	if(!do_after(user, panel_time, src, bonus_percentage = 25))
 		return
-	if(QDELETED(src) || density || operating || !WT.isOn())
+	if(QDELETED(src) || density || operating || panel_open == opening || decon_stage != BLAST_DECON_INTACT)
 		return
+	panel_open = opening
+	if(opening)
+		to_chat(user, SPAN_NOTICE("You open the maintenance panel of \the [src]. It will not close until the panel is shut again."))
+	else
+		to_chat(user, SPAN_NOTICE("You close the maintenance panel of \the [src]."))
+
+// Proc: dismantle_into_assembly()
+// Description: Turns the door back into a finished-but-unsealed assembly.
+/obj/machinery/door/blast/proc/dismantle_into_assembly(mob/user)
 	var/obj/structure/blast_door_assembly/assembly = new assembly_type(get_turf(src))
 	assembly.set_from_door(src)
-	user.visible_message(SPAN_NOTICE("\The [user] cuts \the [src] out of its housing."), SPAN_NOTICE("You cut \the [src] out of its housing."))
+	user.visible_message(SPAN_NOTICE("\The [user] takes \the [src] out of its housing."), SPAN_NOTICE("You take \the [src] out of its housing."))
 	qdel(src)
 
 // Proc: try_set_id()
 // Parameters: 2 (M - multitool used, user - Mob setting the ID)
-// Description: Lets a player change which ID the door answers to. Only while open, so closed (security) doors
-// cannot be cut off from their buttons from the outside.
+// Description: Lets a player change which ID the door answers to. Needs the door open and its panel unscrewed.
 /obj/machinery/door/blast/proc/try_set_id(obj/item/M, mob/user)
-	if(density || operating)
-		to_chat(user, SPAN_WARNING("\The [src] must be open to reach its electronics."))
-		return
 	var/new_id = sanitizeSafe(input(user, "Enter the ID this door will answer to. Buttons and blast door chips with the same ID will control it.", name, id_tag) as null|text, MAX_NAME_LEN)
-	if(!new_id || QDELETED(src) || density || user.incapacitated() || get_dist(get_turf(user), get_turf(src)) > 1 || user.get_active_hand() != M)
+	if(!new_id || QDELETED(src) || density || !panel_open || user.incapacitated() || get_dist(get_turf(user), get_turf(src)) > 1 || user.get_active_hand() != M)
 		return
 	set_id_tag(new_id)
 	to_chat(user, SPAN_NOTICE("You set the ID of \the [src] to \"[id_tag]\"."))
@@ -243,12 +342,12 @@
 // Parameters: None
 // Description: Closes the door. Does necessary checks.
 /obj/machinery/door/blast/close()
-	if (operating || (stat & BROKEN || stat & NOPOWER))
+	if (operating || panel_open || (stat & BROKEN || stat & NOPOWER))
 		return
 	force_close()
 
 /obj/machinery/door/blast/toggle()
-	if (operating || (stat & BROKEN || stat & NOPOWER))
+	if (operating || (panel_open && !density) || (stat & BROKEN || stat & NOPOWER))
 		return
 	force_toggle()
 
@@ -352,6 +451,8 @@
 	icon_state_closed_broken = "shutter_closed_broken"
 
 	assembly_type = /obj/structure/blast_door_assembly/shutters
+	panel_time = 2 SECONDS
+	heavy_plating = FALSE
 	open_sound = 'sounds/machines/shutters_open.ogg'
 	close_sound = 'sounds/machines/shutters_close.ogg'
 	open_plane = OBJ_PLANE

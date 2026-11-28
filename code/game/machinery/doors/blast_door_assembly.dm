@@ -5,7 +5,8 @@
 // Construction steps, in order:
 //   wrench (secure) -> cable coil (wire) -> airlock electronics -> multitool (set ID) -> screwdriver (finish)
 // Each step can be reversed with the matching tool: wrench, wirecutters, crowbar.
-// A finished blast door can be cut back down into an assembly with a welder, but only while it is open.
+// A finished door can only be worked on while it is open: unscrew its maintenance panel (slower on blast doors),
+// then set its ID with a multitool or take it apart (see /obj/machinery/door/blast/proc/maintenance_attackby()).
 
 #define BLAST_ASSEMBLY_LOOSE		0
 #define BLAST_ASSEMBLY_SECURED		1
@@ -89,6 +90,16 @@
 		return TRUE
 	return ..()
 
+// A click through a window's glass lands on the grille or floor under it, which the click code does not count as
+// reachable from the next tile (the window is in the way), so it arrives here as a ranged click. Place it anyway.
+/obj/item/blast_door_frame/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	if(!proximity_flag && isturf(user.loc) && (isturf(target) || (isobj(target) && is_allowed_obstacle(target))))
+		var/turf/T = get_turf(target)
+		if(T && get_dist(user.loc, T) <= 1)
+			try_place(T, user)
+			return
+	return ..()
+
 /obj/item/blast_door_frame/proc/can_place_on(turf/T, mob/user, silent = FALSE)
 	if(!istype(T, /turf/simulated/floor))
 		if(!silent)
@@ -164,7 +175,7 @@
 		if(BLAST_ASSEMBLY_WIRED)
 			to_chat(user, "It is wired, but has no <b>airlock electronics</b> installed.")
 		if(BLAST_ASSEMBLY_ELECTRONICS)
-			to_chat(user, "Its electronics are installed. Its ID is [id_tag ? "\"[id_tag]\"" : "not set"]; a <b>multitool</b> sets it, now or once the door is built and open. A <b>screwdriver</b> would finish it.")
+			to_chat(user, "Its electronics are installed. Its ID is [id_tag ? "\"[id_tag]\"" : "not set"]; a <b>multitool</b> sets it, now or later through the finished door's maintenance panel. A <b>screwdriver</b> would finish it.")
 
 /obj/structure/blast_door_assembly/attackby(obj/item/W, mob/user)
 	switch(state)
@@ -275,7 +286,7 @@
 	var/obj/machinery/door/blast/door = new door_type(get_turf(src))
 	if(id_tag)
 		door.set_id_tag(id_tag)
-	to_chat(user, SPAN_NOTICE("You finish \the [door].[id_tag ? "" : " It has no ID yet; use a multitool on it while it is open to set one."]"))
+	to_chat(user, SPAN_NOTICE("You finish \the [door].[id_tag ? "" : " It has no ID yet; while it is open, unscrew its maintenance panel and use a multitool to set one."]"))
 	// The electronics are used up by the door; deconstruction gives a fresh board back.
 	qdel(src)
 
