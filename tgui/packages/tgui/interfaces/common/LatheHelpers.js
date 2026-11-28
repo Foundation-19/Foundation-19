@@ -1,5 +1,5 @@
 import { useLocalState } from '../../backend';
-import { Box, Button, Icon, Input, Section } from '../../components';
+import { Box, Button, Icon, Input, ProgressBar, Section } from '../../components';
 
 /**
  * A recipe's ingredients, with the ones the machine is short of in red.
@@ -91,6 +91,7 @@ const rowStyle = { display: 'flex', alignItems: 'center', minHeight: '1.9em' };
 const nameCell = { flex: '1 1 0', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
 const countCell = { flex: '0 0 3.5em', textAlign: 'right', marginRight: '0.5em' };
 const actionCell = { flex: '0 0 6.5em', textAlign: 'right' };
+const progressCell = { flex: '0 0 10.5em' };
 
 /**
  * Build queue with pause/resume and clear. Back-to-back copies of the same item
@@ -145,10 +146,19 @@ export const LatheQueue = (props, context) => {
             <Box inline color="label" mr={1}>{paused ? 'On hold' : (currentLabel || 'Building')}</Box>
             {current}
           </Box>
-          <Box color="label" style={countCell}>{progress || ''}</Box>
-          <Box style={actionCell}>
-            {!!onRemoveCurrent && <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />}
-          </Box>
+          {progress ? (
+            // Progress spans the count and button columns so the row ends flush.
+            <Box style={progressCell}>
+              <ProgressBar value={(parseFloat(progress) || 0) / 100}>{progress}</ProgressBar>
+            </Box>
+          ) : (
+            <>
+              <Box style={countCell} />
+              <Box style={actionCell}>
+                {!!onRemoveCurrent && <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />}
+              </Box>
+            </>
+          )}
         </Box>
       )}
       {shown.map((group, i) => (
