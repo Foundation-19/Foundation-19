@@ -104,6 +104,15 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     &:hover { color: $scp-highlight; border-color: $scp-amber; background-color: rgba($scp-amber, 0.2); }
   }
 
+  // Recipes you can't build yet stay readable (just dimmed), so the list
+  // still scans; the red ingredient says what's missing.
+  .Button.LatheRecipe.Button--disabled {
+    opacity: 1;
+    color: color.mix($scp-text, $scp-dim-text, 45%) !important;
+    background-color: transparent !important;
+    border-color: $scp-border;
+  }
+
   .Section {
     color: var(--tgui-font-color, #c8c8c8);
     border: 1px solid $scp-border;

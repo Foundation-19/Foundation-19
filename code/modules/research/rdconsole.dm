@@ -394,9 +394,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("removeP")
 			CHECK_LATHE
-			var/to_remove = text2num(params["remove"])
-			if(sanitize_integer(to_remove, 1, length(linked_lathe.queue), 1) == to_remove)
-				linked_lathe.removeFromQueue(to_remove)
+			remove_queue_run(linked_lathe, linked_lathe.queue, text2num(params["remove"]), text2num(params["count"]))
+			return TRUE
+
+		if("clearP")
+			CHECK_LATHE
+			linked_lathe.queue.Cut()
+			linked_lathe.progress = 0
 			return TRUE
 
 		if("lathe_ejectsheet")
@@ -419,7 +423,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("removeI")
 			CHECK_IMPRINTER
-			linked_imprinter.removeFromQueue(text2num(params["remove"]))
+			remove_queue_run(linked_imprinter, linked_imprinter.queue, text2num(params["remove"]), text2num(params["count"]))
+			return TRUE
+
+		if("clearI")
+			CHECK_IMPRINTER
+			linked_imprinter.queue.Cut()
+			linked_imprinter.progress = 0
 			return TRUE
 
 		if("imprinter_ejectsheet")
@@ -707,6 +717,25 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		data["imprinter"] = build_lathe_imprinter_data(linked_imprinter, FALSE)
 
 	return data
+
+// Removes up to [count] entries from [machine_queue] starting at [index], stopping
+// at the first entry that isn't the same design (the UI groups repeats into one row).
+/obj/machinery/computer/rdconsole/proc/remove_queue_run(obj/machinery/r_n_d/machine, list/machine_queue, index, count)
+	if(!isnum(index) || !is_valid_index(index, machine_queue))
+		return
+	count = sanitize_integer(count, 1, length(machine_queue), 1)
+	var/datum/design/first = machine_queue[index]
+	var/run_length = 0
+	while(run_length < count && index + run_length <= length(machine_queue) && machine_queue[index + run_length] == first)
+		run_length++
+	machine_queue.Cut(index, index + run_length)
+	if(index == 1)
+		if(istype(machine, /obj/machinery/r_n_d/protolathe))
+			var/obj/machinery/r_n_d/protolathe/PL = machine
+			PL.progress = 0
+		else if(istype(machine, /obj/machinery/r_n_d/circuit_imprinter))
+			var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
+			CI.progress = 0
 
 /obj/machinery/computer/rdconsole/proc/build_lathe_imprinter_data(obj/machinery/r_n_d/machine, is_lathe)
 	var/key = is_lathe ? "lathe" : "imprinter"

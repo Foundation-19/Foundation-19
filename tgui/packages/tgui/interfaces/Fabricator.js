@@ -1,7 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
 import { Box, Button, LabeledList, Section, ProgressBar } from '../components';
 import { Window } from '../layouts';
-import { AmountButtons, CostList, LatheQueue, matchesSearch, RecipeSearch } from './common/LatheHelpers';
+import { LatheQueue, matchesSearch, RecipeRow, RecipeSearch } from './common/LatheHelpers';
 
 export const Fabricator = (props, context) => {
   const { act, data } = useBackend(context);
@@ -22,11 +22,11 @@ export const Fabricator = (props, context) => {
     .filter(order => !!order.reference)
     .map(order => ({
       name: orderName(order),
-      onRemove: () => act('cancel', { reference: order.reference }),
+      onRemove: () => act('cancel_group', { reference: order.reference }),
     }));
   const building = current_build && current_build.multiplier !== '-';
   return (
-    <Window width={480} height={560} resizable>
+    <Window width={560} height={600} resizable>
       <Window.Content scrollable>
         {!functional && <Box color="bad">Fabricator is non-functional.</Box>}
         {!!functional && (
@@ -50,22 +50,19 @@ export const Fabricator = (props, context) => {
               items={queueItems}
               paused={paused}
               max={max_queue}
-              onTogglePause={() => act('pause')} />
+              onTogglePause={() => act('pause')}
+              onClear={() => act('clear_queue')} />
             <Section title="Build Options">
               <RecipeSearch value={search} onChange={setSearch} />
               {options.length === 0 && <Box color="label">No recipes match.</Box>}
               {options.map(option => (
-                <Box key={option.reference} mb={0.5} style={{ display: 'flex', alignItems: 'center' }}>
-                  <Box style={{ flex: '1 1 0' }}>
-                    <Button
-                      content={option.name}
-                      onClick={() => act('build', { reference: option.reference })} />
-                    <Box inline ml={1}>
-                      <CostList items={option.cost_list} fallback={option.cost} />
-                    </Box>
-                  </Box>
-                  <AmountButtons onBuild={amount => act('build', { reference: option.reference, amount })} />
-                </Box>
+                <RecipeRow
+                  key={option.reference}
+                  name={option.name}
+                  canBuild={!option.unavailable}
+                  costItems={option.cost_list}
+                  costText={option.cost}
+                  onBuild={amount => act('build', { reference: option.reference, amount })} />
               ))}
             </Section>
           </>

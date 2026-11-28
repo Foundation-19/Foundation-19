@@ -86,25 +86,34 @@ export const AmountButtons = (props) => {
 // Rows shown before a long queue folds away behind a "show all" toggle.
 const QUEUE_FOLD_AT = 5;
 
+// Queue rows: name (flexible) | count (fixed) | remove (fixed).
+const rowStyle = { display: 'flex', alignItems: 'center', minHeight: '1.9em' };
+const nameCell = { flex: '1 1 0', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const countCell = { flex: '0 0 3.5em', textAlign: 'right', marginRight: '0.5em' };
+const actionCell = { flex: '0 0 6.5em', textAlign: 'right' };
+
 /**
- * Build queue with pause/resume. Back-to-back copies of the same item collapse
- * into one "x N" row (its remove button takes one off the end), and a long
- * queue folds after a few rows unless expanded.
+ * Build queue with pause/resume and clear. Back-to-back copies of the same item
+ * collapse into one row with a count; its Remove takes the whole row out.
+ * A long queue folds after a few rows unless expanded.
  *
- * items: [{ name, count?, onRemove? }] in queue order, excluding the item
- * currently being built, which goes in `current`.
+ * items: [{ name, onRemove(count) }] in queue order, excluding the item being
+ * built, which goes in `current`. onRemove is called on a row's first item
+ * with the row's count.
  */
 export const LatheQueue = (props, context) => {
-  const { stateKey, current, currentLabel, progress, onRemoveCurrent, items, paused, onTogglePause, max } = props;
+  const {
+    stateKey, current, currentLabel, progress, onRemoveCurrent,
+    items, paused, onTogglePause, onClear, max,
+  } = props;
   const [expanded, setExpanded] = useLocalState(context, `${stateKey}_queue_expanded`, false);
   const groups = [];
   for (const item of items || []) {
     const last = groups[groups.length - 1];
     if (last && last.name === item.name) {
-      last.count += item.count || 1;
-      last.onRemove = item.onRemove || last.onRemove;
+      last.count += 1;
     } else {
-      groups.push({ ...item, count: item.count || 1 });
+      groups.push({ ...item, count: 1 });
     }
   }
   const total = (items || []).length + (current ? 1 : 0);
@@ -115,38 +124,42 @@ export const LatheQueue = (props, context) => {
     <Section
       title={`Queue (${total}${max ? `/${max}` : ''})`}
       buttons={(
-        <Button
-          icon={paused ? 'play' : 'pause'}
-          color={paused ? 'good' : undefined}
-          selected={!!paused}
-          content={paused ? 'Resume' : 'Pause'}
-          onClick={() => onTogglePause()} />
+        <>
+          <Button
+            icon={paused ? 'play' : 'pause'}
+            selected={!!paused}
+            content={paused ? 'Resume' : 'Pause'}
+            onClick={() => onTogglePause()} />
+          <Button
+            icon="trash"
+            content="Clear all"
+            disabled={!total}
+            onClick={() => onClear()} />
+        </>
       )}>
-      {!!paused && <Box color="average" mb={0.5}>Paused. The queue is held until you resume.</Box>}
-      {current ? (
-        <Box mb={0.5} style={{ display: 'flex', alignItems: 'center' }}>
-          <Box style={{ flex: '1 1 0' }}>
-            <Box inline color={paused ? 'label' : 'good'}>{paused ? 'On hold:' : (currentLabel || 'Building:')}</Box>
-            <Box inline ml={1} bold>{current}</Box>
-            {!!progress && <Box inline ml={1} color="label">{progress}</Box>}
+      {!!paused && <Box color="average" mb={0.5}>Paused. Nothing is built until you resume.</Box>}
+      {!current && <Box color="label">Queue is empty.</Box>}
+      {!!current && (
+        <Box style={rowStyle}>
+          <Box style={nameCell}>
+            <Box inline color="label" mr={1}>{paused ? 'On hold' : (currentLabel || 'Building')}</Box>
+            {current}
           </Box>
-          {!!onRemoveCurrent && <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />}
+          <Box color="label" style={countCell}>{progress || ''}</Box>
+          <Box style={actionCell}>
+            {!!onRemoveCurrent && <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />}
+          </Box>
         </Box>
-      ) : (
-        <Box color="label">Queue is empty.</Box>
       )}
       {shown.map((group, i) => (
-        <Box key={i} mb={0.25} style={{ display: 'flex', alignItems: 'center' }}>
-          <Box style={{ flex: '1 1 0' }}>
-            {group.name}
-            {group.count > 1 && <Box inline ml={1} color="label">x{group.count}</Box>}
+        <Box key={i} style={rowStyle}>
+          <Box style={nameCell}>{group.name}</Box>
+          <Box color="label" style={countCell}>{group.count > 1 ? `x${group.count}` : ''}</Box>
+          <Box style={actionCell}>
+            {!!group.onRemove && (
+              <Button icon="times" content="Remove" tooltip={group.count > 1 ? `Remove all ${group.count}` : null} onClick={() => group.onRemove(group.count)} />
+            )}
           </Box>
-          {!!group.onRemove && (
-            <Button
-              icon="times"
-              content={group.count > 1 ? 'Remove 1' : 'Remove'}
-              onClick={() => group.onRemove()} />
-          )}
         </Box>
       ))}
       {groups.length > QUEUE_FOLD_AT && (
@@ -157,5 +170,34 @@ export const LatheQueue = (props, context) => {
           onClick={() => setExpanded(!expanded)} />
       )}
     </Section>
+  );
+};
+
+/**
+ * One recipe line in fixed columns so names, costs and order buttons each line
+ * up down the list. Unbuildable recipes keep their place as a disabled button.
+ */
+export const RecipeRow = (props) => {
+  const { name, canBuild, costItems, costText, onBuild, extra } = props;
+  return (
+    <Box style={{ display: 'flex', alignItems: 'center', minHeight: '1.9em' }}>
+      <Box style={{ flex: '0 0 38%', minWidth: 0, overflow: 'hidden', marginRight: '0.75em' }}>
+        <Button
+          fluid
+          ellipsis
+          className="LatheRecipe"
+          content={name}
+          disabled={!canBuild}
+          tooltip={canBuild ? null : 'Missing materials'}
+          onClick={() => onBuild(1)} />
+      </Box>
+      <Box style={{ flex: '1 1 0', minWidth: 0, fontSize: '0.9em', marginRight: '0.5em' }}>
+        <CostList items={costItems} fallback={costText} />
+        {extra}
+      </Box>
+      <Box style={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}>
+        <AmountButtons disabled={!canBuild} onBuild={(amount) => onBuild(amount)} />
+      </Box>
+    </Box>
   );
 };

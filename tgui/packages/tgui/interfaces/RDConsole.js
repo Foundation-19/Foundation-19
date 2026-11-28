@@ -1,7 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
 import { Box, Button, LabeledList, ProgressBar, Section } from '../components';
 import { Window } from '../layouts';
-import { AmountButtons, BackButton, CostList, LatheQueue, matchesSearch, NavButton, RecipeSearch } from './common/LatheHelpers';
+import { BackButton, LatheQueue, matchesSearch, NavButton, RecipeRow, RecipeSearch } from './common/LatheHelpers';
 
 const C = {
   bg: '#0a0a0c',
@@ -286,11 +286,12 @@ const LatheImprinter = (props, context) => {
         stateKey={`rd_${device}`}
         current={head ? head.name : null}
         currentLabel={head && !head.busy ? 'Waiting for materials:' : null}
-        onRemoveCurrent={head && !head.busy ? () => act(removeAction, { remove: head.index }) : null}
-        items={rest.map((item) => ({ name: item.name, onRemove: () => act(removeAction, { remove: item.index }) }))}
+        onRemoveCurrent={head && !head.busy ? () => act(removeAction, { remove: head.index, count: 1 }) : null}
+        items={rest.map((item) => ({ name: item.name, onRemove: (count) => act(removeAction, { remove: item.index, count }) }))}
         paused={d.paused}
         max={d.max_queue}
-        onTogglePause={() => act(isLathe ? 'pauseP' : 'pauseI')} />
+        onTogglePause={() => act(isLathe ? 'pauseP' : 'pauseI')}
+        onClear={() => act(isLathe ? 'clearP' : 'clearI')} />
       <LatheSubScreens device={device} d={d} disposeAction={disposeAction} disposeAllAction={disposeAllAction} ejectAction={ejectAction} />
       <Section title="Designs">
         <RecipeSearch value={search} onChange={setSearch} />
@@ -298,21 +299,13 @@ const LatheImprinter = (props, context) => {
           <Box style={{ color: C.textDim }}>{search ? 'No designs match.' : 'No designs available.'}</Box>
         )}
         {buildables.map((design) => (
-          <Box key={design.id} mb={0.5} style={{ display: 'flex', alignItems: 'center' }}>
-            <Box style={{ flex: '1 1 0' }}>
-              {design.can_build ? (
-                <Button inline content={design.name} onClick={() => act(buildAction, { [buildAction]: design.id })} />
-              ) : (
-                <Box inline style={{ color: C.textDim }}>{design.name}</Box>
-              )}
-              <Box inline ml={1} style={{ fontSize: '10px' }}>
-                [<CostList items={design.cost_list} fallback={design.cost} />]
-              </Box>
-            </Box>
-            <AmountButtons
-              disabled={!design.can_build}
-              onBuild={(amount) => act(buildAction, { [buildAction]: design.id, amount })} />
-          </Box>
+          <RecipeRow
+            key={design.id}
+            name={design.name}
+            canBuild={!!design.can_build}
+            costItems={design.cost_list}
+            costText={design.cost}
+            onBuild={(amount) => act(buildAction, { [buildAction]: design.id, amount })} />
         ))}
       </Section>
     </>

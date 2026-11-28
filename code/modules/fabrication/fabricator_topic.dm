@@ -41,6 +41,25 @@
 		if("cancel")
 			try_cancel_build(locate(params["reference"]))
 			return TRUE
+		if("cancel_group")
+			// Cancels the given order and the run of same-recipe orders right after it.
+			var/datum/fabricator_build_order/first = locate(params["reference"])
+			var/start = istype(first) ? queued_orders.Find(first) : 0
+			if(!start)
+				return TRUE
+			var/list/to_cancel = list()
+			for(var/i in start to length(queued_orders))
+				var/datum/fabricator_build_order/order = queued_orders[i]
+				if(order.target_recipe != first.target_recipe || order.multiplier != first.multiplier)
+					break
+				to_cancel += order
+			for(var/datum/fabricator_build_order/order in to_cancel)
+				try_cancel_build(order)
+			return TRUE
+		if("clear_queue")
+			for(var/datum/fabricator_build_order/order in queued_orders.Copy())
+				try_cancel_build(order)
+			return TRUE
 		if("eject")
 			try_dump_material(params["eject_key"])
 			return TRUE
