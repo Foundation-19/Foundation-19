@@ -36,7 +36,10 @@
 	. = ..()
 
 /datum/progbar_booster_manager/Destroy(force)
-	if(fadein_timer_id)
+	// addtimer returns -1 (TIMER_ID_NULL) on failure; deltimer(-1) is a
+	// runtime. Only stoppable timers (TIMER_STOPPABLE flag below) can be
+	// deleted at all.
+	if(isnum(fadein_timer_id) && fadein_timer_id > 0)
 		deltimer(fadein_timer_id)
 		fadein_timer_id = null
 	QDEL_NULL(booster)
@@ -61,7 +64,13 @@
 	booster.regenerate_image()
 	trap.regenerate_image()
 
-	fadein_timer_id = addtimer(CALLBACK(src, PROC_REF(handle_fadein)), focus_frequency)
+	// Kill the previous fadein timer before scheduling a new one: every
+	// booster click re-randomizes, and unreplaced TIMER_UNIQUE-less timers
+	// each hold a CALLBACK reference to this datum — that accumulation is
+	// what produced the "unable to be GC'd" flood on manager/booster/trap.
+	if(isnum(fadein_timer_id) && fadein_timer_id > 0)
+		deltimer(fadein_timer_id)
+	fadein_timer_id = addtimer(CALLBACK(src, PROC_REF(handle_fadein)), focus_frequency, TIMER_STOPPABLE)
 
 /datum/progbar_booster_manager/proc/handle_fadein()
 	if(booster)

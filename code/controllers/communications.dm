@@ -130,7 +130,10 @@ var/const/SEC_I_FREQ = 1475
 
 // Away Site Channels
 var/list/AWAY_FREQS_UNASSIGNED = list(1491, 1493, 1495, 1497, 1499, 1501, 1503, 1505, 1507)
-var/list/AWAY_FREQS_ASSIGNED = list(1509)
+// Must start EMPTY: this is an associative map (channel -> freq). A numeric
+// seed like list(1509) makes frequency_span_class() iterate the number
+// itself and index past the list bounds (the 1459 runtime flood).
+var/list/AWAY_FREQS_ASSIGNED = list()
 
 // Device signal frequencies
 var/const/ATMOS_ENGINE_FREQ = 1438 // Used by atmos monitoring in the engine.

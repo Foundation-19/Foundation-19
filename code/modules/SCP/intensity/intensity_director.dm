@@ -160,7 +160,9 @@ SUBSYSTEM_DEF(intensity_director)
 			candidates += H
 	if(length(candidates))
 		var/mob/living/carbon/human/H = pick(candidates)
-		SSengagement?.get_player(H.ckey)?.award_xp(25, "calm_period")
+		// get_player() lives on SSengagement (subsystem), NOT on the mob.
+		var/datum/engagement_data/E = SSengagement?.get_player(H.ckey)
+		E?.award_xp(25, "calm_period")
 		to_chat(H, SPAN_NOTICE("You find a quiet moment at Site-53. <b>+25 XP</b>"))
 	else
 		priority_announcement.Announce("Facility systems nominal. Scheduled maintenance proceeding.", "Automated Systems")

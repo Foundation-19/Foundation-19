@@ -286,6 +286,9 @@
 		if("printmessage")
 			. = TRUE
 			if(is_authenticated(usr) && ntn_comm)
+				if(!current_viewing_message)
+					to_chat(usr, SPAN_WARNING("No message is selected. View a message before printing it."))
+					return
 				if(!program.computer.nano_printer)
 					to_chat(usr, SPAN_WARNING("Missing Hardware: Your computer does not have required hardware to complete this operation."))
 					return
