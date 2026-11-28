@@ -66,14 +66,18 @@
 			else
 				//Make sure it's buildable and list required resources.
 				var/list/material_components = list()
+				var/list/cost_list = list()
 				for(var/material in R.resources)
 					var/sheets = round(stored_material[material]/round(R.resources[material]*mat_efficiency))
 					if(isnull(max_sheets) || max_sheets > sheets)
 						max_sheets = sheets
-					if(stored_material[material] < round(R.resources[material]*mat_efficiency))
+					var/missing = stored_material[material] < round(R.resources[material]*mat_efficiency)
+					if(missing)
 						build_option["unavailable"] = 1
 					material_components += "[round(R.resources[material] * mat_efficiency)] [stored_substances_to_names[material]]"
+					cost_list += list(list("name" = stored_substances_to_names[material], "amount" = round(R.resources[material] * mat_efficiency), "missing" = missing))
 				build_option["cost"] = "[capitalize(jointext(material_components, ", "))]."
+				build_option["cost_list"] = cost_list
 			if(ispath(R.path, /obj/item/stack) && max_sheets >= PRINT_MULTIPLIER_DIVISOR)
 				var/obj/item/stack/R_stack = R.path
 				build_option["multipliers"] = list()

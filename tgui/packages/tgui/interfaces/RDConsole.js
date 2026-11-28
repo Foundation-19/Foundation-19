@@ -1,6 +1,7 @@
-import { useBackend } from '../backend';
+import { useBackend, useLocalState } from '../backend';
 import { Box, Button, LabeledList, ProgressBar, Section } from '../components';
 import { Window } from '../layouts';
+import { BackButton, CostList, matchesSearch, NavButton, RecipeSearch } from './common/LatheHelpers';
 
 const C = {
   bg: '#0a0a0c',
@@ -70,7 +71,7 @@ const Settings = (props, context) => {
         <Button inline mr={0.5} content="Lock Console" onClick={() => act('lock', { lock: '0.2' })} />
         <Button inline content="Reset R&D Database" color="red" onClick={() => act('reset')} />
       </Box>
-      <Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+      <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
     </Section>
   );
 };
@@ -106,7 +107,7 @@ const DeviceLinkage = (props, context) => {
           <Box mb={0.5}>(No Circuit Imprinter Linked)</Box>
         )}
       </Box>
-      <Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+      <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
     </Section>
   );
 };
@@ -151,7 +152,7 @@ const TechDiskLoad = (props, context) => {
           </Box>
         ))}
       </Box>
-      <Button content="< Disk Operations" onClick={() => act('menu', { menu: '1.2' })} />
+      <BackButton content="Disk Operations" onClick={() => act('menu', { menu: '1.2' })} />
     </Section>
   );
 };
@@ -201,7 +202,7 @@ const DesignDiskLoad = (props, context) => {
           </Box>
         ))}
       </Box>
-      <Button content="< Disk Operations" onClick={() => act('menu', { menu: '1.4' })} />
+      <BackButton content="Disk Operations" onClick={() => act('menu', { menu: '1.4' })} />
     </Section>
   );
 };
@@ -213,7 +214,7 @@ const DestroyScreen = (props, context) => {
     return (
       <Section title="Deconstruction Menu">
         <Box mb={1} style={{ color: C.textDim }}>No Item Loaded. Standing-by...</Box>
-        <Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+        <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
       </Section>
     );
   }
@@ -234,48 +235,72 @@ const DestroyScreen = (props, context) => {
         <Button inline mr={0.5} content="Deconstruct Item" color="red" onClick={() => act('deconstruct')} />
         <Button content="Eject Item" onClick={() => act('eject_item')} />
       </Box>
-      <Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+      <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
     </Section>
+  );
+};
+
+// Sub-menu buttons on the lathe screens: styled as navigation so they read apart
+// from the recipes. The current sub-screen shows as selected.
+const LatheNavButton = (props, context) => {
+  const { act, data } = useBackend(context);
+  const { screen, label, icon } = props;
+  return (
+    <NavButton
+      inline
+      mr={0.5}
+      mb={0.5}
+      icon={icon}
+      selected={String(data.screen) === screen}
+      content={label}
+      onClick={() => act('menu', { menu: screen })} />
   );
 };
 
 const LatheImprinter = (props, context) => {
   const { act } = useBackend(context);
   const { device, d, isLathe } = props;
+  const [search, setSearch] = useLocalState(context, `rd_${device}_search`, '');
   const buildAction = isLathe ? 'build' : 'imprint';
   const removeAction = isLathe ? 'removeP' : 'removeI';
   const disposeAction = isLathe ? 'disposeP' : 'disposeI';
   const disposeAllAction = isLathe ? 'disposeallP' : 'disposeallI';
   const ejectAction = isLathe ? 'lathe_ejectsheet' : 'imprinter_ejectsheet';
+  const buildables = (d.buildables || []).filter((design) => matchesSearch(design.name, search));
   return (
     <>
-      <Section title={isLathe ? 'Protolathe Menu' : 'Circuit Imprinter Menu'}>
+      <Section
+        title={isLathe ? 'Protolathe Menu' : 'Circuit Imprinter Menu'}
+        buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
         <LabeledList>
           <LabeledList.Item label="Materials">{d.materials} cm³</LabeledList.Item>
           <LabeledList.Item label="Chemicals">{d.chem_volume} / {d.chem_max}</LabeledList.Item>
         </LabeledList>
         <Box mt={1}>
-          <MenuButton screen={isLathe ? '3.4' : '4.4'} label="View Queue" />
-          <MenuButton screen={isLathe ? '3.2' : '4.3'} label="Material Storage" />
-          <MenuButton screen={isLathe ? '3.3' : '4.2'} label="Chemical Storage" />
-        </Box>
-        <Box mt={1}>
-          {(d.buildables || []).map((design) => (
-            <Box key={design.id} mb={0.5}>
-              {design.can_build ? (
-                <Button inline content={design.name} onClick={() => act(buildAction, { [buildAction]: design.id })} />
-              ) : (
-                <Box inline style={{ color: C.textDim }}>{design.name}</Box>
-              )}
-              <Box inline ml={1} style={{ color: C.textDim, fontSize: '10px' }}>[{design.cost}]</Box>
-            </Box>
-          ))}
-        </Box>
-        <Box mt={1}>
-          <Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+          <LatheNavButton screen={isLathe ? '3.4' : '4.4'} icon="list" label={`View Queue (${(d.queue || []).length})`} />
+          <LatheNavButton screen={isLathe ? '3.2' : '4.3'} icon="cubes" label="Material Storage" />
+          <LatheNavButton screen={isLathe ? '3.3' : '4.2'} icon="flask" label="Chemical Storage" />
         </Box>
       </Section>
       <LatheSubScreens device={device} d={d} removeAction={removeAction} disposeAction={disposeAction} disposeAllAction={disposeAllAction} ejectAction={ejectAction} />
+      <Section title="Designs">
+        <RecipeSearch value={search} onChange={setSearch} />
+        {buildables.length === 0 && (
+          <Box style={{ color: C.textDim }}>{search ? 'No designs match.' : 'No designs available.'}</Box>
+        )}
+        {buildables.map((design) => (
+          <Box key={design.id} mb={0.5}>
+            {design.can_build ? (
+              <Button inline content={design.name} onClick={() => act(buildAction, { [buildAction]: design.id })} />
+            ) : (
+              <Box inline style={{ color: C.textDim }}>{design.name}</Box>
+            )}
+            <Box inline ml={1} style={{ fontSize: '10px' }}>
+              [<CostList items={design.cost_list} fallback={design.cost} />]
+            </Box>
+          </Box>
+        ))}
+      </Section>
     </>
   );
 };
@@ -308,7 +333,7 @@ const LatheSubScreens = (props, context) => {
           ))
         )}
         <Box mt={1}>
-          <MenuButton screen={device === 'lathe' ? '3.1' : '4.1'} label="< Lathe Menu" />
+          <BackButton content={device === 'lathe' ? 'Protolathe Menu' : 'Imprinter Menu'} onClick={() => act('menu', { menu: device === 'lathe' ? '3.1' : '4.1' })} />
         </Box>
       </Section>
     );
@@ -331,7 +356,7 @@ const LatheSubScreens = (props, context) => {
           </Box>
         ))}
         <Box mt={1}>
-          <MenuButton screen={device === 'lathe' ? '3.1' : '4.1'} label="< Lathe Menu" />
+          <BackButton content={device === 'lathe' ? 'Protolathe Menu' : 'Imprinter Menu'} onClick={() => act('menu', { menu: device === 'lathe' ? '3.1' : '4.1' })} />
         </Box>
       </Section>
     );
@@ -347,7 +372,7 @@ const LatheSubScreens = (props, context) => {
         ))}
         <Button mt={1} content="Dispose of ALL Chemicals" color="red" onClick={() => act(disposeAllAction)} />
         <Box mt={1}>
-          <MenuButton screen={device === 'lathe' ? '3.1' : '4.1'} label="< Lathe Menu" />
+          <BackButton content={device === 'lathe' ? 'Protolathe Menu' : 'Imprinter Menu'} onClick={() => act('menu', { menu: device === 'lathe' ? '3.1' : '4.1' })} />
         </Box>
       </Section>
     );
@@ -392,7 +417,7 @@ export const RDConsole = (props, context) => {
         ))}
         <Box mt={1}>
           <Button inline mr={0.5} content="Print This Page" onClick={() => act('print', { print: '1' })} />
-          <Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+          <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
         </Box>
       </Section>
     );
@@ -410,19 +435,19 @@ export const RDConsole = (props, context) => {
     body = <DeviceLinkage />;
   } else if (screen === '2.0' || screen === '2.1' || screen === '2.2') {
     body = data.has_destroy ? <DestroyScreen /> : (
-      <Section title="Destructive Analyzer"><Box style={{ color: C.bad }}>NO DESTRUCTIVE ANALYZER LINKED TO CONSOLE</Box><Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>
+      <Section title="Destructive Analyzer"><Box style={{ color: C.bad }}>NO DESTRUCTIVE ANALYZER LINKED TO CONSOLE</Box><BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>
     );
   } else if (screen === '3.0') {
-    body = <Section title="Protolathe"><Box style={{ color: C.bad }}>NO PROTOLATHE LINKED TO CONSOLE</Box><Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>;
+    body = <Section title="Protolathe"><Box style={{ color: C.bad }}>NO PROTOLATHE LINKED TO CONSOLE</Box><BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>;
   } else if (screen >= '3' && screen <= '3.9') {
     body = data.has_lathe ? <LatheImprinter device="lathe" d={data.lathe || {}} isLathe /> : (
-      <Section title="Protolathe"><Box style={{ color: C.bad }}>NO PROTOLATHE LINKED TO CONSOLE</Box><Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>
+      <Section title="Protolathe"><Box style={{ color: C.bad }}>NO PROTOLATHE LINKED TO CONSOLE</Box><BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>
     );
   } else if (screen === '4.0') {
-    body = <Section title="Circuit Imprinter"><Box style={{ color: C.bad }}>NO CIRCUIT IMPRINTER LINKED TO CONSOLE</Box><Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>;
+    body = <Section title="Circuit Imprinter"><Box style={{ color: C.bad }}>NO CIRCUIT IMPRINTER LINKED TO CONSOLE</Box><BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>;
   } else if (screen >= '4' && screen <= '4.9') {
     body = data.has_imprinter ? <LatheImprinter device="imprinter" d={data.imprinter || {}} isLathe={false} /> : (
-      <Section title="Circuit Imprinter"><Box style={{ color: C.bad }}>NO CIRCUIT IMPRINTER LINKED TO CONSOLE</Box><Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>
+      <Section title="Circuit Imprinter"><Box style={{ color: C.bad }}>NO CIRCUIT IMPRINTER LINKED TO CONSOLE</Box><BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>
     );
   } else if (screen === '5.0') {
     body = (
@@ -435,12 +460,12 @@ export const RDConsole = (props, context) => {
         ))}
         <Box mt={1}>
           <Button inline mr={0.5} content="Print This Page" onClick={() => act('print', { print: '2' })} />
-          <Button content="< Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+          <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
         </Box>
       </Section>
     );
   } else {
-    body = <Section title="Fabrication Console"><Box style={{ color: C.textDim }}>Unknown screen: {screen}</Box><Button content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>;
+    body = <Section title="Fabrication Console"><Box style={{ color: C.textDim }}>Unknown screen: {screen}</Box><BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} /></Section>;
   }
 
   return (

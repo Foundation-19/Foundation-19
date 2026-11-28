@@ -96,6 +96,14 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     &--color-good { color: $scp-bright-green; }
   }
 
+  // Lathe navigation (back / sub-menu buttons): amber, so they stand out
+  // from the recipe buttons around them.
+  .Button.LatheNav {
+    color: $scp-amber;
+    border-color: rgba($scp-amber, 0.6);
+    &:hover { color: $scp-highlight; border-color: $scp-amber; background-color: rgba($scp-amber, 0.2); }
+  }
+
   .Section {
     color: var(--tgui-font-color, #c8c8c8);
     border: 1px solid $scp-border;

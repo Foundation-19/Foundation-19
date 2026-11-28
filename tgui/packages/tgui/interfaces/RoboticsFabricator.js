@@ -1,6 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
 import { Box, Button, Flex, LabeledList, NoticeBox, ProgressBar, Section, Tabs } from '../components';
 import { Window } from '../layouts';
+import { CostList, matchesSearch, RecipeSearch } from './common/LatheHelpers';
 
 export const RoboticsFabricator = (props, context) => {
   const { act, data } = useBackend(context);
@@ -19,6 +20,11 @@ export const RoboticsFabricator = (props, context) => {
   } = data;
 
   const [selectedCategory, setSelectedCategory] = useLocalState(context, 'selectedCategory', category);
+  const [search, setSearch] = useLocalState(context, 'exofab_search', '');
+  // A search looks through every category, so you don't have to know where a part lives.
+  const shown = (buildable || []).filter(d => (search
+    ? matchesSearch(d.name, search)
+    : d.category === selectedCategory));
 
   return (
     <Window width={800} height={600} resizable>
@@ -117,35 +123,41 @@ export const RoboticsFabricator = (props, context) => {
             {categories && categories.map((cat, i) => (
               <Tabs.Tab
                 key={i}
-                selected={selectedCategory === cat}
+                selected={!search && selectedCategory === cat}
                 onClick={() => {
                   setSelectedCategory(cat);
+                  setSearch('');
                   act('category', { category: cat });
                 }}>
                 {cat}
               </Tabs.Tab>
             ))}
           </Tabs>
-          {buildable && buildable
-            .filter(d => d.category === selectedCategory)
-            .map((design, i) => (
-              <Box key={i} mb={1}>
-                <Flex align="center" justify="space-between">
-                  <Flex.Item grow={1}>
-                    <Box bold>{design.name}</Box>
-                    <Box fontSize="11px" color="label">
-                      {design.resourses} | {design.time}
-                    </Box>
-                  </Flex.Item>
-                  <Flex.Item>
-                    <Button
-                      icon="plus"
-                      content="Add"
-                      onClick={() => act('build', { build: design.id })} />
-                  </Flex.Item>
-                </Flex>
-              </Box>
-            ))}
+          <RecipeSearch value={search} onChange={setSearch} />
+          {shown.length === 0 && (
+            <Box color="label">{search ? 'No designs match.' : 'No designs in this category.'}</Box>
+          )}
+          {shown.map(design => (
+            <Box key={design.id} mb={1}>
+              <Flex align="center" justify="space-between">
+                <Flex.Item grow={1}>
+                  <Box bold>
+                    {design.name}
+                    {!!search && <Box inline ml={1} color="label" bold={false}>({design.category})</Box>}
+                  </Box>
+                  <Box fontSize="11px" color="label">
+                    <CostList items={design.cost_list} fallback={design.resourses} /> | {design.time}
+                  </Box>
+                </Flex.Item>
+                <Flex.Item>
+                  <Button
+                    icon="plus"
+                    content="Add"
+                    onClick={() => act('build', { build: design.id })} />
+                </Flex.Item>
+              </Flex>
+            </Box>
+          ))}
         </Section>
       </Window.Content>
     </Window>

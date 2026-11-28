@@ -1,6 +1,7 @@
-import { useBackend } from '../backend';
-import { Box, Button, LabeledList, Section, ProgressBar, Flex, Tabs } from '../components';
+import { useBackend, useLocalState } from '../backend';
+import { Box, Button, LabeledList, Section, ProgressBar } from '../components';
 import { Window } from '../layouts';
+import { CostList, matchesSearch, RecipeSearch } from './common/LatheHelpers';
 
 export const Fabricator = (props, context) => {
   const { act, data } = useBackend(context);
@@ -12,6 +13,8 @@ export const Fabricator = (props, context) => {
     build_queue,
     build_options,
   } = data;
+  const [search, setSearch] = useLocalState(context, 'fabricator_search', '');
+  const options = (build_options || []).filter(option => matchesSearch(option.name, search));
   return (
     <Window width={480} height={410} resizable>
       <Window.Content scrollable>
@@ -52,13 +55,17 @@ export const Fabricator = (props, context) => {
                 ))}
               </Section>
               <Section title="Build Options" level={2}>
-                {(build_options || []).map((option, i) => (
-                  <Box key={i} mb={1}>
+                <RecipeSearch value={search} onChange={setSearch} />
+                {options.length === 0 && <Box color="label">No recipes match.</Box>}
+                {options.map(option => (
+                  <Box key={option.reference} mb={1}>
                     <Button content={option.name} onClick={() => act('build', { reference: option.reference })} />
-                    {!!option.unavailable && <Box inline color="bad" ml={1}>Insufficient materials</Box>}
-                    <Box inline ml={1} color="label">{option.cost}</Box>
+                    {!!option.unavailable && <Box inline color="bad" ml={1}>Insufficient materials:</Box>}
+                    <Box inline ml={1}>
+                      <CostList items={option.cost_list} fallback={option.cost} />
+                    </Box>
                     {(option.multipliers || []).map(mult => (
-                      <Button key={mult.multiplier} content={mult.label} onClick={() => act('build', { reference: option.reference, multiplier: mult.multiplier })} />
+                      <Button key={mult.multiplier} ml={1} content={mult.label} onClick={() => act('build', { reference: option.reference, multiplier: mult.multiplier })} />
                     ))}
                   </Box>
                 ))}

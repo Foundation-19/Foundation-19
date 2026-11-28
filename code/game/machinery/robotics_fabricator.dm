@@ -250,7 +250,11 @@
 		var/datum/design/D = files.known_designs[i]
 		if(!D.build_path || !(D.build_type & MECHFAB))
 			continue
-		. += list(list("name" = D.name, "id" = i, "category" = D.category, "resourses" = get_design_resourses(D), "time" = get_design_time(D)))
+		var/list/cost_list = list()
+		for(var/M in D.materials)
+			// Same test as can_build(), so a flagged material is what blocks the build.
+			cost_list += list(list("name" = capitalize(M), "amount" = D.materials[M] * mat_efficiency, "missing" = materials[M] <= D.materials[M] * mat_efficiency))
+		. += list(list("name" = D.name, "id" = i, "category" = D.category, "resourses" = get_design_resourses(D), "cost_list" = cost_list, "time" = get_design_time(D)))
 
 /obj/machinery/robotics_fabricator/proc/get_design_resourses(datum/design/D)
 	var/list/F = list()

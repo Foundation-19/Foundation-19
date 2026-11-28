@@ -744,10 +744,18 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
 			mat_efficiency = CI.mat_efficiency
 		var/list/cost_parts = list()
+		// Per-ingredient breakdown so the UI can flag what's short. The checks
+		// mirror each machine's canBuild(), so the flags agree with can_build.
+		var/list/cost_list = list()
 		for(var/M in D.materials)
-			cost_parts += "[D.materials[M]*(is_lathe ? 1 : mat_efficiency)] [CallMaterialName(M)]"
+			var/mat_amount = D.materials[M]*(is_lathe ? 1 : mat_efficiency)
+			cost_parts += "[mat_amount] [CallMaterialName(M)]"
+			var/mat_missing = is_lathe ? (machine.materials[M] < D.materials[M]) : (machine.materials[M] <= D.materials[M] * mat_efficiency)
+			cost_list += list(list("name" = CallMaterialName(M), "amount" = mat_amount, "missing" = mat_missing))
 		for(var/T in D.chemicals)
+			var/chem_amount = D.chemicals[T] * (is_lathe ? 1 : mat_efficiency)
 			cost_parts += "[D.chemicals[T]*mat_efficiency] [CallReagentName(T)]"
+			cost_list += list(list("name" = CallReagentName(T), "amount" = chem_amount, "missing" = !machine.reagents.has_reagent(T, chem_amount)))
 		var/can_build = FALSE
 		if(is_lathe)
 			var/obj/machinery/r_n_d/protolathe/PL = machine
@@ -759,6 +767,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			"name" = D.name,
 			"id" = D.id,
 			"cost" = jointext(cost_parts, ", "),
+			"cost_list" = cost_list,
 			"can_build" = can_build
 		))
 	out["buildables"] = buildables
