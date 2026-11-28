@@ -251,7 +251,15 @@
 	if(!force && !COOLDOWN_FINISHED(src, send_cooldown))
 		if(!refreshing)
 			refreshing = TRUE
-			addtimer(CALLBACK(src, PROC_REF(send_update)), TGUI_SEND_UPDATE_COOLDOWN, TIMER_UNIQUE)
+			// Anchor the trailing send to when the cooldown EXPIRES, not
+			// a full cooldown measured from this click: send_cooldown is
+			// the end timestamp (COOLDOWN_START stores world.time +
+			// duration). Delaying by the full cooldown per click made a
+			// click landing 0.05s into the window wait 0.3s+tick — the
+			// ~500ms input-lag report. With TIMER_UNIQUE later clicks are
+			// ignored, so the fire time stays at the first suppression.
+			var/remaining = max(0, send_cooldown - world.time)
+			addtimer(CALLBACK(src, PROC_REF(send_update)), remaining, TIMER_UNIQUE)
 		return
 	refreshing = FALSE
 	var/should_update_data = force || status >= UI_UPDATE
@@ -280,6 +288,7 @@
 		// outside those three keys is dropped, so per-user flags must ride
 		// inside config (see Layout.js light-mode override).
 		"light_mode" = user.client ? (user.client.get_preference_value(/datum/client_preference/tgui_light_mode) == GLOB.PREF_YES) : FALSE,
+		"font_color" = user.client?.prefs?.tgui_font_color || null,
 		"window" = list(
 			"key" = window_key,
 			"fancy" = user.client ? (user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES) : FALSE,

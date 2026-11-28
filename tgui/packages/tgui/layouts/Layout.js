@@ -21,6 +21,16 @@ export const Layout = (props, context) => {
   const lightMode = config?.light_mode;
   const effectiveTheme = lightMode ? 'scp_lightmode' : theme;
   document.documentElement.className = `theme-${effectiveTheme}`;
+  // User "TGUI Font Color" preference: an inline CSS variable on the root
+  // beats the theme stylesheets, so all theme text rules use
+  // var(--tgui-font-color, <default>) and cascade automatically. Empty/
+  // unset means "theme default" (remove the override).
+  const fontColor = config?.font_color;
+  if (fontColor) {
+    document.documentElement.style.setProperty('--tgui-font-color', fontColor);
+  } else {
+    document.documentElement.style.removeProperty('--tgui-font-color');
+  }
 
   return (
     <div className={'theme-' + effectiveTheme}>

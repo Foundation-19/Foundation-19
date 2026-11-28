@@ -61,7 +61,9 @@ export const Records = (props, context) => {
                             <Button icon="pen" content="Edit" onClick={() => act('edit_field', { edit_field: f.ID })} />
                           ) : null
                         }>
-                          {f.ignore_value ? null : (f.value || '—')}
+                          {f.ignore_value ? null : (
+                            <Box style={{ whiteSpace: 'pre-line' }}>{decodeFieldValue(f.value) || '—'}</Box>
+                          )}
                         </LabeledList.Item>
                       ))}
                     </LabeledList>
@@ -111,4 +113,15 @@ const SearchControls = (props, context) => {
       </Flex.Item>
     </Flex>
   );
+};
+
+// Long-text fields arrive from the server as pencode→HTML (e.g. "<BR>"
+// line breaks in Qualifications/Medical/Security records). React escapes
+// HTML, so tags show literally — convert break tags to newlines and
+// render with pre-line so records display their intended line breaks.
+const decodeFieldValue = (value) => {
+  if (typeof value !== 'string') {
+    return value;
+  }
+  return value.replace(/<br\s*\/?>/gi, '\n');
 };
