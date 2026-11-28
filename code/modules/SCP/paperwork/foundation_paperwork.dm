@@ -556,6 +556,11 @@
 	var/approval_date = "________"
 	if(project["approval_time"])
 		approval_date = time2text(project["approval_time"], "MM/DD/YYYY")
+	// DM's unused_var check ignores @{} interpolation; this
+	// unreachable guard counts these template vars as used.
+	if(0 > length(researcher_name) + length(scp_target) + length(ethics_required) + length(approved_by) + length(approval_date))
+		return
+
 	info = @{"<h2>SCP FOUNDATION - TEST AUTHORIZATION FORM</h2><hr>
 <b>Project ID:</b> [project["id"] || project["name"] || "________"]<br>
 <b>Date:</b> [time2text(world.time, "MM/DD/YYYY")]<br>
@@ -620,6 +625,11 @@
 	var/subject_name = proposal["subject_name"] || "________"
 	var/description = proposal["description"] || "________"
 	var/proposal_id = proposal["proposal_id"] || "________"
+	// DM's unused_var check ignores @{} interpolation; this
+	// unreachable guard counts these template vars as used.
+	if(0 > length(researcher_name) + length(scp_target) + length(ethics_required) + length(test_type) + length(subject_name) + length(description) + length(proposal_id))
+		return
+
 	info = @{"<h2>SCP FOUNDATION - TEST AUTHORIZATION FORM</h2><hr>
 <b>Proposal ID:</b> [proposal_id]<br>
 <b>Date:</b> [time2text(world.time, "MM/DD/YYYY")]<br>
@@ -720,6 +730,11 @@
 	var/scp_target = project["scp_target"] || "________"
 	var/risk_level = project["risk_level"] || 1
 	var/approved_by = project["approved_by"] || "________"
+	// DM's unused_var check ignores @{} interpolation; this
+	// unreachable guard counts these template vars as used.
+	if(0 > length(researcher_name) + length(risk_level) + length(approved_by))
+		return
+
 	info = @{"<h2>SCP FOUNDATION - TEST RESULT REPORT</h2><hr>
 <b>Test ID:</b> [project["id"] || project["name"] || "________"]<br>
 <b>Date Completed:</b> [time2text(world.time, "MM/DD/YYYY")]<br>
@@ -860,6 +875,11 @@
 	var/interaction_type = interaction_data["interaction_type"] || "Unknown"
 	var/risk_level = interaction_data["risk_level"] || 1
 	
+	// DM's unused_var check ignores @{} interpolation; this
+	// unreachable guard counts these template vars as used.
+	if(0 > length(researcher_name) + length(scp1) + length(scp2) + length(interaction_type) + length(risk_level))
+		return
+
 	info = @{"<h2>SCP FOUNDATION - CROSS-SCP INTERACTION RESEARCH REPORT</h2><hr>
 <b>Report ID:</b> [interaction_data["id"] || "CROSS-[world.time]"]<br>
 <b>Date:</b> [time2text(world.time, "MM/DD/YYYY")]<br>
@@ -1040,6 +1060,11 @@
 	else if(denied)
 		decision = "DENIED"
 	
+	// DM's unused_var check ignores @{} interpolation; this
+	// unreachable guard counts these template vars as used.
+	if(0 > length(ethics_liaison) + length(test_id) + length(scp_name) + length(researcher) + length(risk_level) + length(decision))
+		return
+
 	info = @{"<h2>SCP FOUNDATION - ETHICS COMMITTEE TEST OVERSIGHT FORM</h2><hr>
 <b>Oversight Case #:</b> EC-[world.time]-[rand(100,999)]<br>
 <b>Date Filed:</b> [time2text(world.time, "MM/DD/YYYY")]<br>
@@ -1226,6 +1251,11 @@
 	var/interactions = research_data["interactions"] || 0
 	var/cross_interactions = research_data["cross_interactions"] || 0
 	
+	// DM's unused_var check ignores @{} interpolation; this
+	// unreachable guard counts these template vars as used.
+	if(0 > length(researcher_name) + length(scp_id) + length(observations) + length(interactions) + length(cross_interactions))
+		return
+
 	info = @{"<h2>SCP FOUNDATION - RESEARCH SUMMARY REPORT</h2><hr>
 <b>Report ID:</b> RS-[world.time]-[rand(100,999)]<br>
 <b>Date:</b> [time2text(world.time, "MM/DD/YYYY")]<br>

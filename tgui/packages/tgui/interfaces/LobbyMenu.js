@@ -58,8 +58,11 @@ const APPS = {
     title: 'CREW MANIFEST',
     sub: 'SCP FOUNDATION — SITE-53 PERSONNEL ROSTER',
     sub2: 'LIVE FEED | CLASSIFIED',
-    label: 'Manifest',
+    label: 'Manifest ↗',
     icon: '▤',
+    // Opens the separate CrewManifest tgui window (handled in the lobby's
+    // ui_act on the DM side) instead of an in-screen window.
+    action: 'crew_manifest',
     left: 112,
     top: 40,
     width: 450,
@@ -261,69 +264,6 @@ const AppWindow = (props) => {
       </Box>
       <Box style={{ padding: '10px' }}>
         {props.children}
-      </Box>
-    </Box>
-  );
-};
-
-// Manifest app body: departmental table.
-const ManifestBody = (props) => {
-  const { manifest, manifest_count } = props.data;
-  const deptColor = {
-    'Command': C.amber,
-    'Security': '#d46a6a',
-    'Research': '#7ab8d4',
-    'Medical': '#d4a0a0',
-    'Engineering': '#d4b87a',
-  };
-  if (!manifest || !manifest.length) {
-    return (
-      <Box style={{ color: C.textDim, fontSize: '11px' }}>
-        NO CREW RECORDS ON FILE.<br />
-        Manifest populates once the crew is assigned and spawned.
-      </Box>
-    );
-  }
-  return (
-    <Box>
-      <SectionLabel>Active personnel — {manifest_count}</SectionLabel>
-      <Box style={{ maxHeight: '190px', overflowY: 'auto', border: '1px solid ' + C.border, padding: '6px' }}>
-        {manifest.map((dept, di) => (
-          <Box key={di} mb={2}>
-            <Box style={{
-              color: deptColor[dept.name] || C.textDim,
-              fontSize: '10px',
-              letterSpacing: '0.1em',
-              borderBottom: '1px solid ' + C.redLine,
-              marginBottom: '3px',
-              paddingBottom: '1px',
-            }}>
-              {dept.name.toUpperCase()}
-            </Box>
-            {dept.members.map((member, mi) => (
-              <Box key={mi} style={{
-                display: 'flex',
-                fontSize: '11px',
-                padding: '1px 4px',
-                background: mi % 2 ? 'rgba(255,255,255,0.025)' : 'transparent',
-                color: member.active ? C.text : C.textDim,
-              }}>
-                <Box style={{ width: '46%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-                  {member.name}
-                </Box>
-                <Box style={{ width: '40%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', color: C.textDim }}>
-                  {member.rank}
-                </Box>
-                <Box style={{ width: '14%', textAlign: 'right', color: member.active ? C.good : C.textDim, fontSize: '10px' }}>
-                  {member.active ? '●' : '○'}
-                </Box>
-              </Box>
-            ))}
-          </Box>
-        ))}
-      </Box>
-      <Box style={{ color: C.textDim, fontSize: '9px', marginTop: '4px' }}>
-        ● ACTIVE &nbsp; ○ INACTIVE
       </Box>
     </Box>
   );
@@ -627,6 +567,11 @@ export const LobbyMenu = (props, context) => {
   const front = open.length ? open[open.length - 1] : null;
 
   const openApp = (id) => {
+    if (APPS[id] && APPS[id].action) {
+      setMenuOpen(false);
+      act(APPS[id].action);
+      return;
+    }
     setOpen(open.filter((x) => x !== id).concat([id]));
     setMinimized(minimized.filter((x) => x !== id));
     setMenuOpen(false);
@@ -730,7 +675,9 @@ export const LobbyMenu = (props, context) => {
     } else if (cmd === 'open') {
       if (arg && APPS[arg]) {
         openApp(arg);
-        out = [L('Launching ' + APPS[arg].title + '...', C.good)];
+        out = [L((APPS[arg].action
+          ? 'Opening ' + APPS[arg].title + ' in a new window...'
+          : 'Launching ' + APPS[arg].title + '...'), C.good)];
       } else {
         out = [L("Usage: open <app>. Type 'ls' for programs.", C.redBright)];
       }
@@ -800,9 +747,6 @@ export const LobbyMenu = (props, context) => {
           </Box>
         </Box>
       );
-    }
-    if (id === 'manifest') {
-      return <ManifestBody data={data} />;
     }
     return (
       <Box>

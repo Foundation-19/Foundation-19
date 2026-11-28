@@ -179,6 +179,15 @@
 		tgui_interact(parent)
 		return TRUE
 
+	// Frontend's Manifest desktop app sends 'crew_manifest' (the lobby
+	// rework renamed the act; same behavior as manifest_window).
+	if(action == "crew_manifest")
+		manifest_mode = TRUE
+		if(ui)
+			ui.close()
+		tgui_interact(parent)
+		return TRUE
+
 	if(action == "manifest_window_close")
 		manifest_mode = FALSE
 		if(ui)

@@ -502,7 +502,7 @@
 			break
 
 	// Which option was clicked (already the index-th), and flip it on.
-	var/clear_to = index // radio semantics: clear the whole line, set this one
+	// Radio semantics: every sibling on the line is cleared.
 	var/second_pass = 0
 	laststart = 1
 	count = 0
@@ -519,7 +519,7 @@
 			if(count == index)
 				flip_index = i
 			else
-				to_clear += i
+				to_clear += i // clear_to: sweep the whole line up to the pick
 	if(!flip_index)
 		return FALSE
 

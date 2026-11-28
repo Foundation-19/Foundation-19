@@ -43,7 +43,6 @@
 /datum/computer_file/program/scp_database/tgui_act(act, params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
 		return TRUE
-	var/mob/user = ui?.user || usr
 	switch(act)
 		if("PRG_select_scp")
 			selected_scp = params["designation"]
