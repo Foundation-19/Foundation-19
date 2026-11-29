@@ -243,7 +243,10 @@ const DestroyScreen = (props, context) => {
               </LabeledList.Item>
             ))}
           </LabeledList>
-          {!gains.length && <Box mt={0.5} color="label">Nothing new to learn from this item.</Box>}
+          {/* Only once the analyzer is idle, not while it's still analyzing. */}
+          {!gains.length && !destroy.busy && (
+            <Box mt={0.5} color="label">Nothing new to learn from this item.</Box>
+          )}
           <Box mt={1}>
             <Button
               inline
