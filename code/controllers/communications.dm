@@ -350,7 +350,9 @@ var/global/datum/controller/radio/radio_controller
 		frequency.remove_listener(device)
 
 		if(frequency.devices.len == 0)
-			qdel(frequency)
+			// Do NOT qdel: other live devices may still hold this datum in
+			// their stored radio_connection vars, so deleting it fails GC
+			// ("unable to be GC'd"). Leftover empty freqs are harmless.
 			frequencies -= f_text
 
 	return 1
@@ -434,6 +436,14 @@ var/global/datum/controller/radio/radio_controller
 	var/encryption
 
 	var/frequency = 0
+
+// Signals carry references to mobs/radios/frequency datums in data and are
+// relayed through many machines; nothing nulls them, so the explicit
+// teardown is what keeps one-off signal datums off the GC failure list.
+/datum/signal/Destroy()
+	source = null
+	data = null
+	return ..()
 
 /datum/signal/proc/copy_from(datum/signal/model)
 	source = model.source

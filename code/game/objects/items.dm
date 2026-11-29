@@ -108,15 +108,26 @@
 
 /obj/item/Destroy()
 	QDEL_NULL(hidden_uplink)
+	var/obj/item/storage/current_storage = istype(loc, /obj/item/storage) ? loc : null
 	if(ismob(loc))
 		var/mob/m = loc
-		m.drop_from_inventory(src)
-	var/obj/item/storage/storage = loc
-	if(istype(storage))
+		// Clear the slot WITHOUT dropping: drop_from_inventory() forceMoves
+		// us to the turf, and the turf then holds a ref to this deleted
+		// item ("unable to be GC'd" on every deleted worn item).
+		if(m.client)
+			m.client.screen -= src
+		m.u_equip(src)
+	if(current_storage)
 		// some ui cleanup needs to be done
-		storage.on_item_pre_deletion(src) // must be done before deletion
+		current_storage.on_item_pre_deletion(src) // must be done before deletion
+	// Detach from any holder before finalizing: a deleted item left in a
+	// mob's contents, a turf, or a container keeps that holder referencing
+	// the deleted datum and fails GC. Historic code dropped equipped items
+	// to the turf here, which produced the worn-gear GC floods.
+	loc = null
+	if(current_storage)
 		. = ..()
-		storage.on_item_post_deletion(src) // must be done after deletion
+		current_storage.on_item_post_deletion(src) // must be done after deletion
 	else
 		return ..()
 

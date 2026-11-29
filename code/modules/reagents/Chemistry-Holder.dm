@@ -16,13 +16,15 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 	GLOB.reagents_datums += src
 
 /datum/reagents/Destroy()
-	. = ..()
+	// Unregister BEFORE ..(): the destroy path may re-enter atom code
+	// (atom_del_callbacks etc.) that still expects a valid holder.
 	UNQUEUE_REACTIONS(src) // While marking for reactions should be avoided just before deleting if possible, the async nature means it might be impossible.
+	GLOB.reagents_datums -= src
 	QDEL_NULL_LIST(reagent_list)
 	if(my_atom && my_atom.reagents == src)
 		my_atom.reagents = null
 	my_atom = null
-	GLOB.reagents_datums -= src
+	return ..()
 
 /* Internal procs */
 /datum/reagents/proc/get_free_space() // Returns free space.

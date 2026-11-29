@@ -295,6 +295,11 @@
 		GLOB.admins -= src
 	GLOB.ckey_directory -= ckey
 	GLOB.clients -= src
+	// Release the per-client skybox explicitly: a lingering screen/var ref
+	// can outlive the client datum and fail GC.
+	if(skybox)
+		screen -= skybox
+		skybox = null
 	return ..()
 
 /client/Destroy()

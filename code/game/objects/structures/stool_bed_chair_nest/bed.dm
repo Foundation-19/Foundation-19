@@ -236,6 +236,14 @@
 	new item_form_type(get_turf(src))
 	qdel(src)
 
+/obj/structure/bed/roller/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	// drop the IV bag so a live beaker isn't pinned by this deleting bed
+	if(beaker)
+		beaker.dropInto(get_turf(src))
+		beaker = null
+	return ..()
+
 /obj/structure/bed/roller/post_buckle_mob(mob/living/M)
 	. = ..()
 	if(M == buckled_mob)

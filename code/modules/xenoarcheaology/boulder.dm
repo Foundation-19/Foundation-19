@@ -17,9 +17,9 @@
 	excavation_level = rand(5, 50)
 
 /obj/structure/boulder/Destroy()
-	qdel(geological_data)
-	qdel(artifact_find)
-	..()
+	QDEL_NULL(geological_data)
+	QDEL_NULL(artifact_find)
+	return ..()
 
 /obj/structure/boulder/attackby(obj/item/I, mob/user)
 	if(istype(I, /obj/item/device/core_sampler))
