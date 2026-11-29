@@ -56,7 +56,11 @@ module.exports = (env = {}, argv) => {
     },
     resolve: {
       extensions: ['.tsx', '.ts', '.js'],
-      alias: {},
+      alias: {
+        // Static assets referenced by scss url() in the goon chat styles
+        // (e.g. link_select.cur)
+        shared_assets: path.resolve(__dirname, 'packages/common/assets'),
+      },
     },
     module: {
       rules: [
@@ -93,6 +97,18 @@ module.exports = (env = {}, argv) => {
         },
         {
           test: /\.(png|jpg|svg)$/,
+          use: [
+            {
+              loader: require.resolve('url-loader'),
+              options: {
+                esModule: false,
+              },
+            },
+          ],
+        },
+        {
+          // Binary cursors referenced by the goon chat styles
+          test: /\.(cur|ico)$/,
           use: [
             {
               loader: require.resolve('url-loader'),
