@@ -89,7 +89,7 @@
 	if(!owner || user != owner)
 		return
 	switch(action)
-		if("select")
+		if("select", "attempt_possession") // frontend sends attempt_possession
 			var/atom/selected = locate(params["ref"]) in GLOB.SCP_list
 			if(!istype(selected) || !owner.canBecomeSCP(selected))
 				var/datum/scp/PSCP = selected?.SCP

@@ -292,18 +292,27 @@
 	// Their kin's presence is their normal environment, not a stressor.
 	if(owner.SCP)
 		return
-	// SCPs within sight are deeply stressful.
+	// SCPs within sight are deeply stressful. Group by designation:
+	// swarm SCPs (118 SCP-1507 flamingos in one pen) otherwise multiply
+	// the per-atom drain to the cap instantly and accrue +2 trauma per
+	// tick, which dropped anyone entering the chamber to breakdown in
+	// seconds. One designation = one stressor, with a mild scaling bonus
+	// for crowds so a lone flamingo is calmer than a pecking flock.
+	var/list/seen_designations = list()
 	for(var/atom/scp_atom in view(7, owner))
 		if(scp_atom == owner)
 			continue
 		if(scp_atom.SCP)
-			environmental_sanity_drain += 0.3 * scp_exposure_multiplier
-			// record exposure for trauma accumulation
 			var/desg = scp_atom.SCP.designation || "unknown"
-			scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
-			if(scp_exposures[desg] > 30)
-				add_trauma(TRAUMA_SCP_EXPOSURE, 2)
-				scp_exposures[desg] = 0
+			seen_designations[desg] = (seen_designations[desg] || 0) + 1
+	for(var/desg in seen_designations)
+		var/count = seen_designations[desg]
+		environmental_sanity_drain += (0.3 + min(count - 1, 5) * 0.1) * scp_exposure_multiplier
+		// record exposure once per tick per designation
+		scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
+		if(scp_exposures[desg] > 30)
+			add_trauma(TRAUMA_SCP_EXPOSURE, 2)
+			scp_exposures[desg] = 0
 
 /datum/sanity/proc/update_sanity()
 	var/sanity_change = sanity_recovery_rate
