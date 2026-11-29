@@ -1,169 +1,202 @@
 import { useBackend, useLocalState } from '../backend';
-import { Box, Button, Input, Section } from '../components';
+import { Box, Button, Icon, Input, Section, Stack } from '../components';
 import { Window } from '../layouts';
 
-type ScpEntry = {
-  name: string;
-  ref: string;
-  icon: string | null;
-  roleplay: boolean;
+const CLASS_COLORS = {
+  safe: '#35d035',
+  euclid: '#f0a020',
+  keter: '#ff5b5b',
+  thaumiel: '#5aa7ff',
 };
 
-type ScpCategory = {
-  name: string;
-  entries: ScpEntry[];
-};
+const CLASS_ORDER = ['safe', 'euclid', 'keter', 'thaumiel'];
 
-type ScpSelectData = {
-  categories: ScpCategory[];
-  available: boolean;
-};
-
-const CATEGORY_COLOR: Record<string, string> = {
-  Safe: 'rgba(114, 196, 255, 0.9)',
-  Euclid: 'rgba(212, 160, 23, 0.9)',
-  Keter: 'rgba(255, 96, 96, 0.9)',
-};
-
-const CATEGORY_ORDER_HINT = ['Keter', 'Euclid', 'Safe'];
-
-export const ScpSelectMenu = (props, context) => {
-  const { act, data } = useBackend<ScpSelectData>(context);
-  const { categories = [] } = data;
-  const [search, setSearch] = useLocalState<string>(
-    context,
-    'scpselect_search',
-    ''
-  );
-  const [collapsed, setCollapsed] = useLocalState<Record<string, boolean>>(
-    context,
-    'scpselect_collapsed',
-    {}
-  );
-  const needle = search.toLowerCase().trim();
-
-  const filtered = categories
-    .map((cat) => ({
-      ...cat,
-      entries: needle
-        ? cat.entries.filter((entry) =>
-            entry.name.toLowerCase().includes(needle)
-          )
-        : cat.entries,
-    }))
-    .filter((cat) => cat.entries.length > 0);
-
-  const ordered = [...filtered].sort((a, b) => {
-    const ai = CATEGORY_ORDER_HINT.indexOf(a.name);
-    const bi = CATEGORY_ORDER_HINT.indexOf(b.name);
-    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-  });
-
-  const matchCount = filtered.reduce((n, cat) => n + cat.entries.length, 0);
-
-  const toggleCollapsed = (name: string) => {
-    setCollapsed({ ...collapsed, [name]: !collapsed[name] });
-  };
-
-  const allCollapsed =
-    ordered.length > 0 && ordered.every((cat) => collapsed[cat.name]);
-
-  const setAll = (value: boolean) => {
-    const next: Record<string, boolean> = {};
-    for (const cat of ordered) {
-      next[cat.name] = value;
+// Derive a lowercase class key from the server's classification string
+const classKey = (classification: string) => {
+  const lower = String(classification || '').toLowerCase();
+  for (let key of CLASS_ORDER) {
+    if (lower.includes(key)) {
+      return key;
     }
-    setCollapsed({ ...collapsed, ...next });
-  };
+  }
+  return 'safe';
+};
+
+type ScpData = {
+  designation: string;
+  name: string;
+  classification: string;
+  roleplay: boolean;
+  locked: boolean;
+  lock_reasons: string[];
+  ref: string;
+  occupied: boolean;
+};
+
+const ScpCard = (props: { scp: ScpData }, context) => {
+  const { act } = useBackend(context);
+  const { scp } = props;
+  const key = classKey(scp.classification);
+  const color = CLASS_COLORS[key] || '#c8c8c8';
+  const locked = scp.locked;
 
   return (
-    <Window width={420} height={580}>
-      <Window.Content scrollable>
-        <Box>
-          <Section
-            title={needle ? `${matchCount} MATCHES` : 'AVAILABLE SCPS'}
-            buttons={
-              <>
-                <Input
-                  width="140px"
-                  value={search}
-                  placeholder="Search..."
-                  onInput={(e, value) => setSearch(value || '')}
-                  alignSelf="center"
-                />
-                <Button
-                  icon={allCollapsed ? 'expand' : 'compress'}
-                  content={allCollapsed ? 'Expand' : 'Collapse'}
-                  tooltip="Collapse or expand all classifications"
-                  onClick={() => setAll(!allCollapsed)}
-                />
-                <Button
-                  icon="sync"
-                  content="Refresh"
-                  tooltip="Rebuild the SCP list"
-                  onClick={() => act('refresh')}
-                />
-              </>
-            }
-          >
-            {ordered.length === 0 && (
-              <Box color="label" p={1}>
-                No SCPs available{needle ? ` for "${search}"` : ''}. Not all
-                SCPs are available round start — more may open up later. Use
-                Refresh to rebuild the list.
-              </Box>
-            )}
-            {ordered.map((cat) => {
-              const isCollapsed = !!collapsed[cat.name];
-              return (
-                <Box key={cat.name} mb={1}>
-                  <Button
-                    fluid
-                    icon={isCollapsed ? 'chevron-right' : 'chevron-down'}
-                    onClick={() => toggleCollapsed(cat.name)}
-                    style={{
-                      textAlign: 'left',
-                      color: CATEGORY_COLOR[cat.name] || 'rgba(200,200,200,0.9)',
-                      fontWeight: 'bold',
-                      background: 'rgba(255,255,255,0.04)',
-                    }}
-                  >
-                    {cat.name} ({cat.entries.length})
-                  </Button>
-                  {!isCollapsed &&
-                    cat.entries.map((entry) => (
-                      <Button
-                        key={entry.ref}
-                        fluid
-                        onClick={() => act('select', { atom: entry.ref })}
-                        style={{
-                          textAlign: 'left',
-                          paddingLeft: '14px',
-                          background: 'rgba(255,255,255,0.02)',
-                        }}
-                      >
-                        <Box
-                          component="span"
-                          dangerouslySetInnerHTML={{ __html: entry.icon || '' }}
-                          style={{ marginRight: '4px' }}
-                        />
-                        {entry.name}
-                        {entry.roleplay ? (
-                          <Box
-                            component="span"
-                            color="violet"
-                            style={{ marginLeft: '4px' }}
-                          >
-                            [Roleplay]
-                          </Box>
-                        ) : null}
-                      </Button>
-                    ))}
+    <Box mb={1} style={{ borderBottom: '1px solid #2a2a30', paddingBottom: '6px' }}>
+      <Stack align="center">
+        <Stack.Item basis="50%" grow={1}>
+          <Stack vertical>
+            <Stack.Item>
+              <Box bold style={{ color }}>
+                SCP-{scp.designation}
+                <Box inline ml={1} color="label" fontSize="0.85em">
+                  {String(scp.classification).toUpperCase()}
+                  {scp.roleplay ? ' | RP' : ''}
                 </Box>
-              );
-            })}
-          </Section>
-        </Box>
+              </Box>
+            </Stack.Item>
+            <Stack.Item>
+              <Box fontSize="0.85em" color="label">
+                {scp.name}
+              </Box>
+            </Stack.Item>
+          </Stack>
+        </Stack.Item>
+        <Stack.Item basis="34%">
+          {locked ? (
+            <Box fontSize="0.8em" color="bad" style={{ whiteSpace: 'pre-line' }}>
+              <Icon name="lock" mr={1} />
+              {scp.lock_reasons.join('\n')}
+            </Box>
+          ) : (
+            <Box fontSize="0.8em" color="good">
+              <Icon name="lock-open" mr={1} />
+              Available
+            </Box>
+          )}
+        </Stack.Item>
+        <Stack.Item basis="12%">
+          <Button
+            fluid
+            icon="skull"
+            disabled={locked}
+            content="Take"
+            tooltip={locked ? 'Requirements not met' : undefined}
+            tooltipPosition="left"
+            onClick={() => act('attempt_possession', { ref: scp.ref })}
+          />
+        </Stack.Item>
+      </Stack>
+    </Box>
+  );
+};
+
+export const ScpSelectMenu = (props, context) => {
+  const { act, data } = useBackend(context);
+  const scps: ScpData[] = data.scps || [];
+  const playerCount = data.player_count || 0;
+
+  const [filter, setFilter] = useLocalState<string>(context, 'scp_filter', '');
+  const [showLocked, setShowLocked] = useLocalState<boolean>(context, 'scp_show_locked', true);
+  const [collapsed, setCollapsed] = useLocalState<Record<string, boolean>>(
+    context,
+    'scp_collapsed',
+    {}
+  );
+
+  const filtered = scps.filter((scp) => {
+    if (!showLocked && scp.locked) {
+      return false;
+    }
+    if (filter) {
+      const haystack = ('SCP-' + scp.designation + ' ' + scp.name + ' ' + scp.classification).toLowerCase();
+      if (!haystack.includes(filter.toLowerCase())) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  // Group by classification for sectioned display
+  const grouped: Record<string, ScpData[]> = {};
+  for (let scp of filtered) {
+    const key = classKey(scp.classification);
+    if (!grouped[key]) {
+      grouped[key] = [];
+    }
+    grouped[key].push(scp);
+  }
+
+  const availableCount = scps.filter((s) => !s.locked).length;
+
+  return (
+    <Window width={560} height={640} theme="scp_terminal">
+      <Window.Content scrollable>
+        <Section
+          title="Become an SCP"
+          buttons={
+            <Box>
+              <Box inline color="label" mr={1}>
+                {availableCount}/{scps.length} available | {playerCount} players joined
+              </Box>
+              <Button
+                icon="refresh"
+                tooltip="Refresh list"
+                onClick={() => act('refresh')} />
+            </Box>
+          }>
+          <Stack mb={1}>
+            <Stack.Item grow>
+              <Input
+                fluid
+                placeholder="Search by number, name or class..."
+                value={filter}
+                onInput={(e, v) => setFilter(v)}
+              />
+            </Stack.Item>
+            <Stack.Item ml={1}>
+              <Button
+                icon={showLocked ? 'lock-open' : 'lock'}
+                selected={showLocked}
+                content={showLocked ? 'Show locked' : 'Hide locked'}
+                onClick={() => setShowLocked(!showLocked)}
+              />
+            </Stack.Item>
+          </Stack>
+          {!scps.length && (
+            <Box color="label" textAlign="center">
+              No playable SCPs exist in this round.
+            </Box>
+          )}
+          {CLASS_ORDER.map((key) => {
+            const group = grouped[key];
+            if (!group || !group.length) {
+              return null;
+            }
+            const isCollapsed = collapsed[key];
+            return (
+              <Section
+                key={key}
+                title={key.toUpperCase()}
+                buttons={
+                  <Button
+                    icon={isCollapsed ? 'chevron-down' : 'chevron-up'}
+                    color="transparent"
+                    onClick={() =>
+                      setCollapsed({ ...collapsed, [key]: !isCollapsed })
+                    }
+                  />
+                }>
+                {!isCollapsed &&
+                  group.map((scp) => <ScpCard key={scp.ref} scp={scp} />)}
+              </Section>
+            );
+          })}
+          {scps.length > 0 && filtered.length === 0 && (
+            <Box color="label" textAlign="center">
+              No SCPs match your filter.
+            </Box>
+          )}
+        </Section>
       </Window.Content>
     </Window>
   );

@@ -4,9 +4,13 @@
 
 /decl/hierarchy/outfit/job/command/facilitydir
 	name = OUTFIT_JOB_NAME("Facility Director")
-	uniform = /obj/item/clothing/under/scp/suittie
-	shoes = /obj/item/clothing/shoes/dress
-	suit = /obj/item/clothing/suit/armor/director_coat
+	// Thematically correct Site Director: black suit with gold-trimmed
+	// command coat (matching the O5/Overwatch authority aesthetic) and
+	// formal shoes. Keeps the sidearm and ammo on the belt per policy.
+	uniform = /obj/item/clothing/under/suit_jacket/really_black
+	shoes = /obj/item/clothing/shoes/laceup
+	suit = /obj/item/clothing/suit/armor/overseer
+	glasses = /obj/item/clothing/glasses/sunglasses
 	id_type = /obj/item/card/id/adminlvl5
 	l_ear = /obj/item/device/radio/headset/heads/captain
 	backpack_contents = list(/obj/item/ammo_magazine/scp/m1911 = 1)
