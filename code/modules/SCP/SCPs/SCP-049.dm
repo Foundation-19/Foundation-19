@@ -30,7 +30,7 @@
 	var/anger_timer = 0
 	/// How high can anger_timer go
 	var/anger_timer_max = 40
-	/// Last speech heard up close
+	/// Last speech heard up closed
 	var/last_interaction_time = 0
 	/// How much time should pass without interactions to be able to get up and leave
 	var/patience_limit = 15 MINUTES
@@ -193,6 +193,13 @@
 	var/heal_amount = -max((base_regen * (cured_count * regen_multiply)), base_regen)
 	adjustBruteLoss(heal_amount)
 
+	// Bones knit themselves back together over time. mend_fracture() only
+	// succeeds once the limb has regenerated past the re-break threshold,
+	// so freshly-broken bones stay broken until the regen catches up.
+	for(var/obj/item/organ/external/E in organs)
+		if((E.status & ORGAN_BROKEN) && E.mend_fracture())
+			to_chat(src, SPAN_NOTICE("You feel the shattered bones in your [E.name] knit back together."))
+
 /mob/living/carbon/human/scp049/UnarmedAttack(atom/target as obj|mob)
 	if(!istype(target))
 		return
@@ -283,6 +290,12 @@
 /mob/living/carbon/human/scp049/GetUnbuckleTime()
 	return 15 SECONDS
 
+// SCP-049 wrenches his way out of restraints with unnatural strength.
+// Routes through the standard cuff-break path (7 second still-stand, cuffs
+// destroyed) instead of the slow fiddle-escape.
+/mob/living/carbon/human/scp049/can_break_cuffs()
+	return TRUE
+
 /mob/living/carbon/human/scp049/examinate(atom/A)
 	. = ..()
 	if(!ishuman(A))
@@ -354,6 +367,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_1.ogg', 30)
+	say("Greetings.")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/YetAnotherVictim()
@@ -364,6 +378,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_2.ogg', 30)
+	say("Oh my, yet another victim of the disease...")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/YouAreNotDoctor()
@@ -374,6 +389,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_3.ogg', 30)
+	say("You are not a doctor...")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/SenseDiseaseInYou()
@@ -384,6 +400,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_4.ogg', 30)
+	say("I sense the disease in you.")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/HereToCureYou()
@@ -394,6 +411,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_5.ogg', 30)
+	say("Stop resisting... I'm here to cure you.")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/proc/CanSpecialEmote()

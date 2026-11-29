@@ -1,3 +1,3 @@
-#define COMMANDED_STOP 6 //basically 'do nothing'
-#define COMMANDED_FOLLOW 7 //follows a target
-#define COMMANDED_MISC 8 //catch all state for misc commands that need one.
+// This file is intentionally excluded from the dme (disabled or
+// superseded content). Kept for reference; see tools/validate_dme.py
+// INTENTIONALLY_EXCLUDED.
