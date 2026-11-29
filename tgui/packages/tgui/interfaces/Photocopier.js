@@ -23,9 +23,9 @@ export const Photocopier = (props, context) => {
   const {
     has_item,
     item_name,
-    copies,
-    max_copies,
-    toner,
+    copies = 1,
+    max_copies = 10,
+    toner = 0,
     can_copy,
     is_silicon,
     templates = [],
@@ -50,8 +50,8 @@ export const Photocopier = (props, context) => {
   });
 
   return (
-    <Window theme="scp_terminal">
-      <Window.Content>
+    <Window theme="scp_terminal" width={420} height={720}>
+      <Window.Content scrollable>
         <Box style={{ background: C.bg, fontFamily: C.mono, fontSize: '12px', color: C.text, minHeight: '100%', padding: '10px' }}>
           <Box style={{ borderBottom: `2px solid ${C.borderRed}`, paddingBottom: '6px', marginBottom: '10px' }}>
             <Box style={{ color: C.amber, letterSpacing: '0.15em', fontWeight: 'bold' }}>PHOTOCOPIER — DOCUMENT REPRODUCTION UNIT</Box>
@@ -115,54 +115,46 @@ export const Photocopier = (props, context) => {
             </Section>
           )}
 
-          {forms_exist !== false && (
+          {forms_exist && blank_categories.length > 0 && (
             <Section
               title="Form Blanks"
               style={term({ border: `1px solid ${C.border}`, marginTop: '8px' })}>
               <Box style={term({ color: C.textDim, fontSize: '10px', marginBottom: '6px' })}>
                 DEPARTMENT FORMS — 1 TONER UNIT EACH
               </Box>
-              {blank_categories.length > 0 ? (
-                <>
-                  <Dropdown
-                    width="100%"
-                    selected={blank_category || 'Select category...'}
-                    options={blank_categories}
-                    onSelected={(value) => act('choose_blank_category', { category: value })}
-                    style={term({ fontSize: '11px' })} />
-                  <Box mt={1} mb={1}>
-                    <Input
+              <Dropdown
+                width="100%"
+                selected={blank_category}
+                options={blank_categories}
+                onSelected={(value) => act('choose_blank_category', { category: value })}
+                style={term({ fontSize: '11px' })} />
+              <Box mt={1} mb={1}>
+                <Input
+                  fluid
+                  placeholder="Filter forms..."
+                  value={blankFilter}
+                  onInput={(e, v) => setBlankFilter(v)}
+                  style={term({ fontSize: '11px' })} />
+              </Box>
+              <Box>
+                {visibleBlanks.map((b) => (
+                  <Box key={b.code} mb={1}>
+                    <Button
                       fluid
-                      placeholder="Filter forms..."
-                      value={blankFilter}
-                      onInput={(e, v) => setBlankFilter(v)}
-                      style={term({ fontSize: '11px' })} />
+                      disabled={toner <= 0}
+                      onClick={() => act('print_blank', { code: b.code })}
+                      style={term({ fontSize: '11px', textAlign: 'left' })}>
+                      <Box style={{ color: C.amber }}>{b.code}</Box>
+                      <Box style={{ color: C.textDim, fontSize: '9px' }}>{b.name}</Box>
+                    </Button>
                   </Box>
-                  <Box>
-                    {visibleBlanks.map((b) => (
-                      <Box key={b.code} mb={1}>
-                        <Button
-                          fluid
-                          disabled={toner <= 0}
-                          onClick={() => act('print_blank', { code: b.code })}
-                          style={term({ fontSize: '11px', textAlign: 'left' })}>
-                          <Box style={{ color: C.amber }}>{b.code}</Box>
-                          <Box style={{ color: C.textDim, fontSize: '9px' }}>{b.name}</Box>
-                        </Button>
-                      </Box>
-                    ))}
-                    {visibleBlanks.length === 0 && (
-                      <Box style={term({ color: C.textDim, textAlign: 'center' })}>
-                        No forms match this category/filter.
-                      </Box>
-                    )}
+                ))}
+                {visibleBlanks.length === 0 && (
+                  <Box style={term({ color: C.textDim, textAlign: 'center' })}>
+                    No forms match this category/filter.
                   </Box>
-                </>
-              ) : (
-                <Box style={term({ color: C.textDim })}>
-                  No form blanks found on this installation.
-                </Box>
-              )}
+                )}
+              </Box>
             </Section>
           )}
 

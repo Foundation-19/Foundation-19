@@ -74,6 +74,9 @@
 	// Medication: reagent name -> remaining effect ticks
 	var/list/active_medications = list()
 
+	// Vice cooldowns: vice_key -> ready world.time
+	var/list/vice_cooldowns = list()
+
 	// Stats
 	var/total_sanity_lost = 0
 	var/total_sanity_gained = 0
@@ -90,13 +93,65 @@
 		TRAUMA_PSYCHOLOGICAL = 1.0,
 		TRAUMA_PHYSICAL = 1.0
 	)
+	// Job-based resistance: people trained for this site weather the
+	// horrors better. Multipliers on incoming trauma (lower = tougher).
+	apply_job_resistances()
 	// Witness-death hook: any mob dying anywhere the owner can see.
 	// Global signal via SSdcs (COMSIG_GLOB_MOB_DEATH args: mob, gibbed).
 	if(H)
 		RegisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH, PROC_REF(handle_mob_death))
+		// Vice hooks: creature comforts mend the mind. Eating, drinking,
+		// and smoking each grant a small sanity lift (cooldown per vice).
+		RegisterSignal(H, COMSIG_REAGENT_INGESTED, PROC_REF(handle_vice_ingested))
+		RegisterSignal(H, COMSIG_SMOKED_SMOKABLE, PROC_REF(handle_vice_smoked))
 
-/datum/sanity/proc/handle_mob_death(datum/source, mob/dead_mob, gibbed)
-	// signal handler
+/// Job-based trauma resistances: what you do on this site shapes what
+/// breaks you. Multiplier applied to incoming trauma severity (0.5 =
+/// half trauma, 1.0 = normal, >1 = worse). Every trauma type scales by
+/// the same factor; per-type overrides can go in the switch below.
+/datum/sanity/proc/apply_job_resistances()
+	var/role = owner?.mind?.assigned_role
+	if(!role)
+		return
+
+	// Guard-heavy / dangerous-site jobs see this stuff routinely.
+	var/static/list/hardened_jobs = list(
+		"Security Guard", "Senior Security Guard", "Heavy Containment Security Guard",
+		"Light Containment Security Guard", "Entrance Zone Security Guard",
+		"Mobile Task Force Operative", "Epsilon-11 Operative", "Recontainment Specialist",
+	)
+	// Medical staff get partial hardening — they chose the site but not the combat.
+	var/static/list/medical_jobs = list(
+		"Medical Doctor", "Senior Doctor", "Medical Director", "Assistant Medical Director",
+		"Surgeon", "Psychiatrist", "Counselor", "Paramedic", "Emergency Medical Technician",
+	)
+	// Site leadership signed up for the nightmare.
+	var/static/list/command_jobs = list(
+		"Site Director", "Security Chief", "Research Director",
+		"Medical Director", "Assistant Medical Director",
+	)
+	// D-Classes have nothing left to lose and nerves of desperation.
+	var/static/list/dclass_jobs = list(
+		"Class D",
+	)
+	// Administrative/support roles: normal people in an abnormal place.
+	// (No entry = default 1.0.)
+
+	var/resist_factor
+	if(role in command_jobs)
+		resist_factor = 0.6
+	else if(role in hardened_jobs)
+		resist_factor = 0.65
+	else if(role in medical_jobs)
+		resist_factor = 0.8
+	else if(role in dclass_jobs)
+		resist_factor = 0.85
+
+	if(resist_factor && resist_factor != 1.0)
+		for(var/trauma_type in trauma_resistances)
+			trauma_resistances[trauma_type] = resist_factor
+
+/datum/sanity/proc/handle_mob_death(datum/source, mob/dead_mob, gibbed) // signal handler
 	if(!owner || owner.stat == DEAD)
 		return
 	if(dead_mob == owner)
@@ -112,9 +167,55 @@
 
 /datum/sanity/Destroy()
 	UnregisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH)
+	// Mob vars may already be nulled mid-destroy; harmless either way.
+	UnregisterSignal(owner, COMSIG_REAGENT_INGESTED)
+	UnregisterSignal(owner, COMSIG_SMOKED_SMOKABLE)
 	remove_skill_debuff()
 	owner = null
 	return ..()
+
+// ---------------------------------------------------------------------------
+// Vice system: small comfort rituals that restore sanity.
+// Each vice has its own cooldown so huffing cigarettes / chain-drinking
+// isn't a sanity fountain, but a break room visit genuinely helps.
+
+#define SANITY_VICE_COOLDOWN	(45 SECONDS)
+#define SANITY_VICE_EATING		2	// a bite of food settles you
+#define SANITY_VICE_DRINKING	3	// a warm drink soothes
+#define SANITY_VICE_SMOKING		3	// a drag steadies the nerves
+#define SANITY_VICE_ALCOHOL		5	// liquor dulls it all (worth it)
+/datum/sanity/proc/handle_vice_ingested(datum/source, reagent_type)
+	if(!owner || owner.stat == DEAD)
+		return
+	var/datum/reagent/R = reagent_type
+	var/boost = 0
+	var/vice_key
+	if(istype(R, /datum/reagent/nutriment))
+		// Eating something — any food counts.
+		boost = SANITY_VICE_EATING
+		vice_key = "eating"
+	else if(istype(R, /datum/reagent/drink))
+		boost = SANITY_VICE_DRINKING
+		vice_key = "drinking"
+	else if(istype(R, /datum/reagent/ethanol))
+		// Alcohol: better relief, but repeated heavy drinking starts to
+		// cost (liver doesn't care about your feelings).
+		boost = SANITY_VICE_ALCOHOL
+		vice_key = "drinking"
+	if(!boost)
+		return
+	apply_vice(vice_key, boost, reagent_type)
+
+/datum/sanity/proc/handle_vice_smoked(datum/source, obj/item/clothing/mask/smokable/smokable, amount)
+	if(!owner || owner.stat == DEAD)
+		return
+	apply_vice("smoking", SANITY_VICE_SMOKING, "smoking")
+
+/datum/sanity/proc/apply_vice(vice_key, boost, source)
+	if(world.time < (vice_cooldowns[vice_key] || 0))
+		return
+	vice_cooldowns[vice_key] = world.time + SANITY_VICE_COOLDOWN
+	adjust_sanity(boost, source)
 
 // Called from the owner's Life() in human_life.dm.
 /datum/sanity/proc/process_sanity()
