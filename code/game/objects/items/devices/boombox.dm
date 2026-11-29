@@ -17,7 +17,7 @@
 
 /obj/item/boombox/Initialize()
 	. = ..()
-	jukebox = new(src, "boombox.tmpl", "HEXABEATRON&trade;", 400, 150)
+	jukebox = new(src, "boombox.tmpl", "HEXABEATRON SCP-OS", 400, 150)
 
 
 /obj/item/boombox/Destroy()
@@ -33,11 +33,11 @@
 	playsound(src, SFX_MACHINE_SWITCH, 30)
 	if (GET_FLAGS(boombox_flags, BOOMBOX_BROKEN))
 		return
-	jukebox.ui_interact(user)
+	jukebox.tgui_interact(user)
 
 
 /obj/item/boombox/MouseDrop(atom/over)
-	jukebox.ui_interact(usr)
+	jukebox.tgui_interact(usr)
 
 
 /obj/item/boombox/emp_act(severity)
