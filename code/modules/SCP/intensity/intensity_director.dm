@@ -156,12 +156,20 @@ SUBSYSTEM_DEF(intensity_director)
 /datum/controller/subsystem/intensity_director/proc/trigger_calm_event()
 	var/list/candidates = list()
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(H.stat != DEAD && H.client && H.mind)
+		if(H.stat != DEAD && H.client && H.mind && H.ckey)
 			candidates += H
 	if(length(candidates))
 		var/mob/living/carbon/human/H = pick(candidates)
-		var/xp = SSengagement?.get_player(H.ckey)?.award_xp(25, "calm_period")
-		to_chat(H, SPAN_NOTICE("You find a quiet moment at Site-53. <b>+25 XP</b>"))
+		if(!SSengagement)
+			log_game("Intensity Director: unable to award calm-period XP; engagement subsystem is unavailable.")
+			return
+		var/datum/engagement_data/E = SSengagement.get_player(H.ckey)
+		if(!E)
+			log_game("Intensity Director: unable to award calm-period XP to [H.ckey]; no engagement record was returned.")
+			return
+		var/xp = E.award_xp(25, "calm_period")
+		SSengagement.save_data()
+		to_chat(H, SPAN_NOTICE("You find a quiet moment at Site-53. <b>+[xp] XP</b>"))
 	else
 		priority_announcement.Announce("Facility systems nominal. Scheduled maintenance proceeding.", "Automated Systems")
 
