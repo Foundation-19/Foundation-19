@@ -28,8 +28,10 @@ GLOBAL_DATUM_INIT(informants, /datum/antagonist/informant, new)
 
 /datum/antagonist/informant/add_antagonist(datum/mind/player, ignore_role, do_not_equip, move_to_spawn, do_not_announce, preserve_appearance)
 	. = ..()
-	BITSET(player.current, WANTED_HUD)
+	if(player?.current)
+		BITSET(player.current.hud_updateflag, WANTED_HUD)
 
 /datum/antagonist/informant/remove_antagonist(datum/mind/player, show_message, implanted)
 	. = ..()
-	BITSET(player.current, WANTED_HUD)
+	if(player?.current)
+		BITSET(player.current.hud_updateflag, WANTED_HUD)

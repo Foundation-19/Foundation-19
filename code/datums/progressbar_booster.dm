@@ -44,6 +44,7 @@
 		fadein_timer_id = null
 	QDEL_NULL(booster)
 	QDEL_NULL(trap)
+	linked_bar = null // drop the ref before ..(): linked_bar may outlive us by a tic
 	. = ..()
 
 /datum/progbar_booster_manager/proc/randomize_location()

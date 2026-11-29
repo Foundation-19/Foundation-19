@@ -13,6 +13,9 @@
 	UnregisterSignal(parent, COMSIG_MIND_POST_INIT)
 
 /datum/component/goalcontainer/Destroy()
+	// New() registered on SSdcs; without this, SSdcs comp_lookup pins the
+	// component and it fails GC ("unable to be GC'd" flood).
+	UnregisterSignal(SSdcs, COMSIG_ROUND_ENDED)
 	QDEL_LIST_ASSOC_VAL(goal_list)
 	goal_list = null
 	return ..()

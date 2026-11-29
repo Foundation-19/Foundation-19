@@ -46,7 +46,7 @@
 
 ///Returns a turf based on text inputs, original turf and viewing client
 /proc/parse_caught_click_modifiers(list/modifiers, turf/origin, client/viewing_client)
-	if(!modifiers)
+	if(!modifiers || !origin) // ghost clicks can arrive with a null turf after reentry/del
 		return null
 
 	var/screen_loc = splittext(LAZYACCESS(modifiers, SCREEN_LOC), ",")

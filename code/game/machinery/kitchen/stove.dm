@@ -95,7 +95,7 @@
 		return TRUE
 	switch(action)
 		if ("empty_stove")
-			if (is_processing)
+			if (cooking)
 				to_chat(usr, SPAN_WARNING("Turn off \the [src] first."))
 				return TRUE
 			else if (length(ingredients) || reagents?.total_volume)
@@ -106,6 +106,8 @@
 				reagents?.clear_reagents()
 			return TRUE
 		if ("start_cooking")
+			if (cooking) // already a cycle running; guard against timer spam
+				return TRUE
 			usr.visible_message(
 				SPAN_NOTICE("\The [usr] turns on \the [src]."),
 				SPAN_NOTICE("You turn on \the [src] and set the timer."),
@@ -216,14 +218,18 @@
 /obj/machinery/stove/proc/cook()
 	var/datum/recipe/recipe
 	var/obj/item/cooked
-	for (var/obj/item/tray/baking/tray in ingredients)
+	// iterate a copy: LAZYREMOVE during a for-in shifts the list and skips trays
+	for (var/obj/item/tray/baking/tray in ingredients.Copy())
 		if (LAZYLEN(tray.carrying))
 			recipe = select_recipe(SScuisine.stove_recipes, tray)
 			if (recipe)
 				cooked = recipe.make_food(tray)
 				recipe = null
 			else
+				// burned: consume everything that was on the sheet, not just the recipe
 				cooked = new /obj/item/reagent_containers/food/snacks/badrecipe (tray)
+				for (var/obj/item/I in tray.carrying)
+					qdel(I)
 			if (cooked)
 				cooked.dropInto(loc)
 				cooked = null
@@ -235,7 +241,10 @@
 	if (recipe)
 		cooked = recipe.make_food(src)
 	else if (LAZYLEN(ingredients))
+		// burned: consume the ingredients instead of leaving them orphaned in machine contents
 		cooked = new /obj/item/reagent_containers/food/snacks/badrecipe (src)
+		for (var/obj/item/I in ingredients)
+			qdel(I)
 	for (var/mob/living/L in contents) // mob holder ended up in a stove. RIP
 		L.death()
 		qdel(L)

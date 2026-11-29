@@ -145,7 +145,8 @@ SUBSYSTEM_DEF(tgui)
 /datum/controller/subsystem/tgui/proc/force_close_window(mob/user, window_id)
 	log_tgui(user, context = "SStgui/force_close_window")
 	// Close all tgui datums based on window_id.
-	for(var/datum/tgui/ui in user.tgui_open_uis)
+	// iterate a copy: ui.close() removes itself from the list (SStgui.on_close)
+	for(var/datum/tgui/ui in user.tgui_open_uis.Copy())
 		if(ui.window && ui.window.id == window_id)
 			ui.close(can_be_suspended = FALSE)
 	// Unset machine just to be sure.
@@ -301,7 +302,10 @@ SUBSYSTEM_DEF(tgui)
 	var/count = 0
 	if(length(user?.tgui_open_uis) == 0)
 		return count
-	for(var/datum/tgui/ui in user.tgui_open_uis)
+	// iterate a copy: ui.close() removes itself from the list (SStgui.on_close),
+	// and removing during a DM for-in skips the next entry — half the UIs
+	// leaked on every logout
+	for(var/datum/tgui/ui in user.tgui_open_uis.Copy())
 		if(isnull(src_object) || ui.src_object == src_object)
 			ui.close()
 			count++

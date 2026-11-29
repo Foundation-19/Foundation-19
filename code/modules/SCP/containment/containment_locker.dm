@@ -38,7 +38,7 @@
 	if(istype(W, /obj/item/card/id))
 		if(locked)
 			var/obj/item/card/id/id = W
-			if(id.check_access(required_access))
+			if(id.check_access_list(list(required_access))) // access ids are strings; check_access() wants an atom
 				locked = !locked
 				to_chat(user, SPAN_NOTICE("You [locked ? "lock" : "unlock"] \the [src]."))
 			else
@@ -64,4 +64,4 @@
 	var/obj/item/card/id/id = user.GetIdCard()
 	if(!id)
 		return FALSE
-	return id.check_access(required_access)
+	return id.check_access_list(list(required_access))
