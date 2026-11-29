@@ -328,7 +328,7 @@ const LatheImprinter = (props, context) => {
         current={head ? head.name : null}
         currentLabel={head && !head.busy ? 'Waiting' : null}
         onRemoveCurrent={head && !head.busy ? () => act(removeAction, { remove: head.index, count: 1 }) : null}
-        items={rest.map((item) => ({ name: item.name, onRemove: (count) => act(removeAction, { remove: item.index, count }) }))}
+        items={rest.map((item) => ({ name: item.name, onRemove: () => act(removeAction, { remove: item.index, count: 1 }) }))}
         paused={d.paused}
         max={d.max_queue}
         onTogglePause={() => act(isLathe ? 'pauseP' : 'pauseI')}

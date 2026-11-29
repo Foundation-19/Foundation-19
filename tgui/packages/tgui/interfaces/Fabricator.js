@@ -22,7 +22,7 @@ export const Fabricator = (props, context) => {
     .filter(order => !!order.reference)
     .map(order => ({
       name: orderName(order),
-      onRemove: () => act('cancel_group', { reference: order.reference }),
+      onRemove: () => act('cancel', { reference: order.reference }),
     }));
   const building = current_build && current_build.multiplier !== '-';
   return (

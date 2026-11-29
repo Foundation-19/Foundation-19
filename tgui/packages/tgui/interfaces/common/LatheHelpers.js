@@ -86,7 +86,7 @@ export const AmountButtons = (props) => {
 // Rows shown before a long queue folds away behind a "show all" toggle.
 const QUEUE_FOLD_AT = 5;
 
-// Queue rows are three fixed columns: count | name | status or remove.
+// Queue rows are three fixed columns: position | name | status or remove.
 // Fixed widths keep every name starting at the same place and every right-hand
 // item ending at the same edge. Rows are striped (theme candystripe).
 const rowStyle = { display: 'flex', alignItems: 'center', minHeight: '1.9em', padding: '0 0.4em' };
@@ -110,13 +110,12 @@ const ProgressLine = (props) => (
 );
 
 /**
- * Build queue with pause/resume and clear. Back-to-back copies of the same item
- * collapse into one row with a count; its Remove takes the whole row out.
- * A long queue folds after a few rows unless expanded.
+ * Build queue with pause/resume and clear. One row per queued item, numbered
+ * in build order, each with its own Remove. A long queue folds after a few
+ * rows unless expanded.
  *
- * items: [{ name, onRemove(count) }] in queue order, excluding the item being
- * built, which goes in `current`. onRemove is called on a row's first item
- * with the row's count.
+ * items: [{ name, onRemove() }] in queue order, excluding the item being
+ * built, which goes in `current`.
  */
 export const LatheQueue = (props, context) => {
   const {
@@ -124,19 +123,13 @@ export const LatheQueue = (props, context) => {
     items, paused, onTogglePause, onClear, max,
   } = props;
   const [expanded, setExpanded] = useLocalState(context, `${stateKey}_queue_expanded`, false);
-  const groups = [];
-  for (const item of items || []) {
-    const last = groups[groups.length - 1];
-    if (last && last.name === item.name) {
-      last.count += 1;
-    } else {
-      groups.push({ ...item, count: 1 });
-    }
-  }
+  const rows = items || [];
   const total = (items || []).length + (current ? 1 : 0);
-  const folded = !expanded && groups.length > QUEUE_FOLD_AT;
-  const shown = folded ? groups.slice(0, QUEUE_FOLD_AT) : groups;
-  const hiddenCount = groups.slice(QUEUE_FOLD_AT).reduce((n, g) => n + g.count, 0);
+  const folded = !expanded && rows.length > QUEUE_FOLD_AT;
+  const shown = folded ? rows.slice(0, QUEUE_FOLD_AT) : rows;
+  const hiddenCount = rows.length - shown.length;
+  // Positions count the item being built as #1.
+  const offset = current ? 2 : 1;
   return (
     <Section
       title={`Queue (${total}${max ? `/${max}` : ''})`}
@@ -159,7 +152,7 @@ export const LatheQueue = (props, context) => {
       {!!current && (
         <Box mb={0.25}>
           <Box style={rowStyle}>
-            <Box color="label" style={countCell}><Right>1x</Right></Box>
+            <Box color="label" style={countCell}><Right>1.</Right></Box>
             <Box style={gapCell} />
             <Box style={nameCell}>{current}</Box>
             <Box style={endCell}>
@@ -178,22 +171,22 @@ export const LatheQueue = (props, context) => {
         </Box>
       )}
       <Box>
-        {shown.map((group, i) => (
+        {shown.map((item, i) => (
           <Box key={i} className="candystripe" style={rowStyle}>
-            <Box color="label" style={countCell}><Right>{group.count}x</Right></Box>
+            <Box color="label" style={countCell}><Right>{i + offset}.</Right></Box>
             <Box style={gapCell} />
-            <Box style={nameCell}>{group.name}</Box>
+            <Box style={nameCell}>{item.name}</Box>
             <Box style={endCell}>
               <Right>
-                {!!group.onRemove && (
-                  <Button icon="times" content="Remove" tooltip={group.count > 1 ? `Remove all ${group.count}` : null} onClick={() => group.onRemove(group.count)} />
+                {!!item.onRemove && (
+                  <Button icon="times" content="Remove" onClick={() => item.onRemove()} />
                 )}
               </Right>
             </Box>
           </Box>
         ))}
       </Box>
-      {groups.length > QUEUE_FOLD_AT && (
+      {rows.length > QUEUE_FOLD_AT && (
         <Button
           mt={0.5}
           icon={folded ? 'chevron-down' : 'chevron-up'}
