@@ -234,37 +234,35 @@ const DestroyScreen = (props, context) => {
   const techs = destroy.origin_tech || [];
   const gains = techs.filter((tech) => tech.after !== null && tech.after !== undefined);
   return (
-    <>
-      <Section
-        title="Destructive Analyzer"
-        buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
-        {destroy.item_name ? (
-          <>
-            <LabeledList>
-              <LabeledList.Item label="Loaded">{destroy.item_name}</LabeledList.Item>
-              {techs.map((tech, i) => (
-                <LabeledList.Item key={i} label={tech.name}>
-                  <TechChange from={tech.current} to={tech.after} />
-                </LabeledList.Item>
-              ))}
-            </LabeledList>
-            {!gains.length && <Box mt={0.5} color="label">Nothing new to learn from this item.</Box>}
-            <Box mt={1}>
-              <Button
-                inline
-                mr={0.5}
-                content={destroy.busy ? 'Analyzing...' : 'Deconstruct'}
-                color="red"
-                disabled={!!destroy.busy}
-                onClick={() => act('deconstruct')} />
-              <Button content="Eject" disabled={!!destroy.busy} onClick={() => act('eject_item')} />
-            </Box>
-          </>
-        ) : (
-          <Box color="label">No item loaded.</Box>
-        )}
-      </Section>
-    </>
+    <Section
+      title="Destructive Analyzer"
+      buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
+      {destroy.item_name ? (
+        <>
+          <LabeledList>
+            <LabeledList.Item label="Loaded">{destroy.item_name}</LabeledList.Item>
+            {techs.map((tech, i) => (
+              <LabeledList.Item key={i} label={tech.name}>
+                <TechChange from={tech.current} to={tech.after} />
+              </LabeledList.Item>
+            ))}
+          </LabeledList>
+          {!gains.length && <Box mt={0.5} color="label">Nothing new to learn from this item.</Box>}
+          <Box mt={1}>
+            <Button
+              inline
+              mr={0.5}
+              content={destroy.busy ? 'Analyzing...' : 'Deconstruct'}
+              color="red"
+              disabled={!!destroy.busy}
+              onClick={() => act('deconstruct')} />
+            <Button content="Eject" disabled={!!destroy.busy} onClick={() => act('eject_item')} />
+          </Box>
+        </>
+      ) : (
+        <Box color="label">No item loaded.</Box>
+      )}
+    </Section>
   );
 };
 
