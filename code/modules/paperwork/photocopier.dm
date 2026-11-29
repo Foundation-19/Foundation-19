@@ -185,6 +185,9 @@
 			// engine uses [field] pencode spans instead — convert inline
 			// (attributes like maxlength/size are irrelevant here since
 			// field writes are prompted separately and clamped by free_space).
+			// [circle] markers (fixed-choice rows in blanks.json) pass
+			// through untouched; set_content_direct converts them to the
+			// interactive paper_circle spans.
 			var/flat = jointext(rawinfo, "")
 			// generic conversion: any <input ...> becomes [field]
 			var/p = 1
