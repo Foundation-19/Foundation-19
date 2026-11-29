@@ -17,6 +17,9 @@ const initialState = {
   lineHeight: 1.2,
   maxMessages: 2500,
   theme: 'light',
+  // 'new' = daedalus goon/SCP-terminal chat, 'old' = previous tgchat look.
+  // Both are shipped in the bundle; Panel.js scopes them via classes.
+  chatStyle: 'new',
   adminMusicVolume: 0.5,
   // Keep these two state vars for compatibility with other servers
   highlightText: '',

@@ -1,0 +1,1117 @@
+// SCP TERMINAL CHAT MESSAGE STYLES
+// Replaces goonchat dark theme with terminal-palette colors
+
+$scp-red: #8b0000;
+$scp-dark-red: #5c0000;
+$scp-amber: #d4a017;
+$scp-green: #0a6e0a;
+$scp-dark-bg: #0a0a0c;
+$scp-panel-bg: #111114;
+$scp-border: #2a2a30;
+$scp-text: #c8c8c8;
+$scp-dim-text: #6a6a70;
+$scp-highlight: #e8e8e8;
+
+em {
+  font-style: normal;
+  font-weight: bold;
+}
+
+img {
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  -ms-interpolation-mode: nearest-neighbor;
+  image-rendering: pixelated;
+}
+
+img.icon {
+  height: 1em;
+  min-height: 16px;
+  min-width: 16px;
+  width: auto;
+  vertical-align: bottom;
+}
+
+a {
+  color: #5a9ec2;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+a.visited {
+  color: #7c6ea5;
+}
+
+a:visited {
+  color: #7c6ea5;
+}
+
+a.popt {
+  text-decoration: none;
+}
+
+/* POPUPS */
+
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  background: $scp-panel-bg;
+  border: 1px solid $scp-border;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.popup .close {
+  position: absolute;
+  background: $scp-dark-red;
+  top: 0;
+  right: 0;
+  color: $scp-highlight;
+  text-decoration: none;
+  z-index: 2;
+  padding: 0 10px;
+  height: 30px;
+  line-height: 30px;
+  text-transform: uppercase;
+}
+
+.popup .close:hover {
+  background: $scp-red;
+}
+
+.popup .head {
+  background: $scp-dark-red;
+  color: $scp-highlight;
+  padding: 0 10px;
+  height: 30px;
+  line-height: 30px;
+  text-transform: uppercase;
+  font-size: 0.9em;
+  font-weight: bold;
+  border-bottom: 2px solid $scp-red;
+  font-family: 'Consolas', 'Courier New', monospace;
+  letter-spacing: 0.05em;
+}
+
+.popup input {
+  border: 1px solid $scp-border;
+  background: $scp-dark-bg;
+  margin: 0;
+  padding: 5px;
+  outline: none;
+  color: $scp-text;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.popup input[type='text']:hover,
+.popup input[type='text']:active,
+.popup input[type='text']:focus {
+  border-color: $scp-amber;
+}
+
+.popup input[type='submit'] {
+  padding: 5px 10px;
+  background: $scp-dark-red;
+  color: $scp-highlight;
+  text-transform: uppercase;
+  font-size: 0.9em;
+  font-weight: bold;
+  font-family: 'Consolas', 'Courier New', monospace;
+  border: 1px solid $scp-red;
+  border-radius: 0;
+}
+
+.popup input[type='submit']:hover,
+.popup input[type='submit']:focus,
+.popup input[type='submit']:active {
+  background: $scp-red;
+  cursor: url('shared_assets/link_select.cur'), auto;
+}
+
+.changeFont {
+  padding: 10px;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.changeFont a {
+  display: block;
+  text-decoration: none;
+  padding: 3px;
+  color: $scp-text;
+}
+
+.changeFont a:hover {
+  background: rgba($scp-amber, 0.15);
+  color: $scp-amber;
+}
+
+.highlightPopup {
+  padding: 10px;
+  text-align: center;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.highlightPopup input[type='text'] {
+  display: block;
+  width: 215px;
+  text-align: left;
+  margin-top: 5px;
+  background: $scp-dark-bg;
+  border: 1px solid $scp-border;
+  color: $scp-text;
+}
+
+.highlightPopup input.highlightColor {
+  background-color: $scp-amber;
+  color: $scp-dark-bg;
+}
+
+.highlightPopup input.highlightTermSubmit {
+  margin-top: 5px;
+}
+
+/* ADMIN CONTEXT MENU */
+
+.contextMenu {
+  background-color: $scp-panel-bg;
+  position: fixed;
+  margin: 2px;
+  width: 150px;
+  border: 1px solid $scp-border;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.contextMenu a {
+  display: block;
+  padding: 2px 5px;
+  text-decoration: none;
+  color: $scp-text;
+}
+
+.contextMenu a:hover {
+  background-color: rgba($scp-red, 0.3);
+  color: $scp-highlight;
+}
+
+/* ADMIN FILTER MESSAGES MENU */
+
+.filterMessages {
+  padding: 5px;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.filterMessages div {
+  padding: 2px 0;
+}
+
+.icon-stack {
+  height: 1em;
+  line-height: 1em;
+  width: 1em;
+  vertical-align: middle;
+  margin-top: -2px;
+}
+
+/*****************************************
+*
+* TERMINAL-STYLED MESSAGE OUTPUT
+*
+******************************************/
+
+// Base message text shadow — subtle CRT glow
+$terminal-glow: 0 0 0.08em;
+
+/* MOTD */
+
+.motd {
+  color: $scp-dim-text;
+  font-family: 'Consolas', 'Courier New', monospace;
+  white-space: normal;
+  border-left: 2px solid $scp-amber;
+  padding-left: 8px;
+}
+
+.motd h1,
+.motd h2,
+.motd h3,
+.motd h4,
+.motd h5,
+.motd h6 {
+  color: $scp-amber;
+  text-decoration: underline;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.motd a,
+.motd a:link,
+.motd a:visited,
+.motd a:active,
+.motd a:hover {
+  color: $scp-amber;
+}
+
+/* BOLD */
+
+.bold,
+.name,
+.prefix,
+.admin,
+.medal,
+.yell {
+  font-weight: bold;
+}
+
+/* ITALIC */
+
+.italic,
+.italics {
+  font-style: italic;
+}
+
+/* OUTPUT COLORS */
+
+.highlight {
+  background: $scp-amber;
+  color: $scp-dark-bg;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: $scp-amber;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+h1.alert,
+h2.alert {
+  color: #ff6b6b;
+}
+
+em {
+  font-style: normal;
+  font-weight: bold;
+}
+
+// System messages — green terminal text
+.system {
+  color: #3a8a3a;
+  font-family: 'Consolas', 'Courier New', monospace;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.systemfont {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+// OOC — amber
+.ooc {
+  color: $scp-amber;
+  font-family: 'Consolas', 'Courier New', monospace;
+  text-shadow: $terminal-glow $scp-amber;
+}
+
+.oocplain {
+  font-weight: bold;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+// LOOC — cyan
+.looc {
+  color: #3a9a9a;
+  font-family: 'Consolas', 'Courier New', monospace;
+  text-shadow: $terminal-glow #3a9a9a;
+}
+
+.adminobserverooc {
+  color: #3a9a9a;
+  text-shadow: $terminal-glow #3a9a9a;
+}
+
+.adminooc {
+  color: #4a6aaa;
+  text-shadow: $terminal-glow #4a6aaa;
+}
+
+.adminsay {
+  color: $scp-amber;
+  font-weight: bold;
+  text-shadow: $terminal-glow $scp-amber;
+}
+
+.mentorsay {
+  color: #5ec4a0;
+  font-weight: bold;
+  text-shadow: $terminal-glow #5ec4a0;
+}
+
+.admin {
+  color: #5a7aaa;
+  font-weight: bold;
+  text-shadow: $terminal-glow #5a7aaa;
+}
+
+.name {
+  font-weight: bold;
+}
+
+.deadsay {
+  color: #8a6aaa;
+  text-shadow: $terminal-glow #8a6aaa;
+}
+
+.binarysay {
+  color: #2a8a2a;
+  font-family: 'Consolas', 'Courier New', monospace;
+  text-shadow: $terminal-glow #2a8a2a;
+}
+
+.binarysay a {
+  color: #4aba4a;
+}
+
+.binarysay a:active,
+.binarysay a:visited {
+  color: #6ada6a;
+}
+
+/* RADIO COLORS — muted terminal palette */
+
+.radio {
+  color: #4a8a4a;
+  text-shadow: $terminal-glow #4a8a4a;
+}
+
+.sciradio {
+  color: #8a6aaa;
+  text-shadow: $terminal-glow #8a6aaa;
+}
+
+.comradio {
+  color: #aa8a2a;
+  text-shadow: $terminal-glow #aa8a2a;
+}
+
+.secradio {
+  color: #aa3a3a;
+  text-shadow: $terminal-glow #aa3a3a;
+}
+
+.medradio {
+  color: #2a8a8a;
+  text-shadow: $terminal-glow #2a8a8a;
+}
+
+.engradio {
+  color: #aa6a3a;
+  text-shadow: $terminal-glow #aa6a3a;
+}
+
+.suppradio {
+  color: #8a6a2a;
+  text-shadow: $terminal-glow #8a6a2a;
+}
+
+.servradio {
+  color: #5a8a2a;
+  text-shadow: $terminal-glow #5a8a2a;
+}
+
+.syndradio {
+  color: #7a3a3a;
+  text-shadow: $terminal-glow #7a3a3a;
+}
+
+.gangradio {
+  color: #8a2a7a;
+  text-shadow: $terminal-glow #8a2a7a;
+}
+
+.centcomradio {
+  color: #3a7a9a;
+  text-shadow: $terminal-glow #3a7a9a;
+}
+
+.aiprivradio {
+  color: #9a4a7a;
+  text-shadow: $terminal-glow #9a4a7a;
+}
+
+.redteamradio {
+  color: #aa4444;
+  text-shadow: $terminal-glow #aa4444;
+}
+
+.blueteamradio {
+  color: #4444aa;
+  text-shadow: $terminal-glow #4444aa;
+}
+
+.greenteamradio {
+  color: #44aa44;
+  text-shadow: $terminal-glow #44aa44;
+}
+
+.yellowteamradio {
+  color: #aaaa44;
+  text-shadow: $terminal-glow #aaaa44;
+}
+
+.yell {
+  font-weight: bold;
+}
+
+// Danger/alert — red terminal
+.alert {
+  color: #cc4444;
+  text-shadow: $terminal-glow #cc4444;
+}
+
+.userdanger {
+  color: #ee3333;
+  font-weight: bold;
+  font-size: 185%;
+  text-shadow: 0 0 0.2em #ee3333;
+}
+
+.bolddanger {
+  color: #ee3333;
+  text-shadow: 0 0 0.2em #ff0000;
+  font-weight: bold;
+}
+
+.danger {
+  color: #ee3333;
+  text-shadow: 0 0 0.2em #ff0000;
+}
+
+.warning {
+  color: #cc6644;
+  font-style: italic;
+  text-shadow: $terminal-glow #cc6644;
+}
+
+.alertwarning {
+  color: #cc6644;
+  font-weight: bold;
+  text-shadow: $terminal-glow #cc6644;
+}
+
+.boldwarning {
+  color: #cc6644;
+  font-style: italic;
+  font-weight: bold;
+  text-shadow: $terminal-glow #cc6644;
+}
+
+.announce {
+  color: #cc4444;
+  font-weight: bold;
+  text-shadow: $terminal-glow #cc4444;
+}
+
+.boldannounce {
+  color: #cc4444;
+  font-weight: bold;
+  text-shadow: $terminal-glow #cc4444;
+}
+
+.minorannounce {
+  font-weight: bold;
+  font-size: 185%;
+  text-shadow: $terminal-glow currentColor;
+}
+
+.greenannounce {
+  color: #3a8a3a;
+  font-weight: bold;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.rose {
+  color: #cc5555;
+  text-shadow: $terminal-glow #cc5555;
+}
+
+// Info — cyan terminal
+.info {
+  color: #5a8aaa;
+  text-shadow: $terminal-glow #5a8aaa;
+}
+
+.subtle {
+  color: #6a5a9a;
+  font-style: italic;
+  font-size: 85%;
+  text-shadow: $terminal-glow #6a5a9a;
+}
+
+.notice {
+  color: $scp-dim-text;
+}
+
+.obviousnotice {
+  color: #4aaa8a;
+  text-shadow: $terminal-glow #4aaa8a;
+}
+.obviousnotice a {
+  text-shadow: none;
+}
+
+.tinynotice {
+  color: #5a7aaa;
+  font-size: 85%;
+  text-shadow: $terminal-glow #5a7aaa;
+}
+
+.tinynoticeital {
+  color: #5a7aaa;
+  font-style: italic;
+  font-size: 85%;
+  text-shadow: $terminal-glow #5a7aaa;
+}
+
+.smallnotice {
+  color: #5a7aaa;
+  font-size: 90%;
+  text-shadow: $terminal-glow #5a7aaa;
+}
+
+.smallnoticeital {
+  color: #5a7aaa;
+  font-style: italic;
+  font-size: 90%;
+  text-shadow: $terminal-glow #5a7aaa;
+}
+
+.boldnotice {
+  color: #5a7aaa;
+  font-weight: bold;
+  text-shadow: $terminal-glow #5a7aaa;
+}
+
+.hear {
+  color: $scp-dim-text;
+  font-style: italic;
+  text-shadow: $terminal-glow $scp-dim-text;
+}
+
+.adminnotice {
+  color: #4a5aaa;
+  text-shadow: $terminal-glow #4a5aaa;
+}
+
+.adminhelp {
+  color: $scp-amber;
+  font-weight: bold;
+  text-shadow: $terminal-glow $scp-amber;
+}
+
+.mentorhelp {
+  color: #5ec4a0;
+  font-weight: bold;
+  text-shadow: $terminal-glow #5ec4a0;
+}
+
+.unconscious {
+  color: $scp-dim-text;
+  font-weight: bold;
+  text-shadow: $terminal-glow $scp-dim-text;
+}
+
+.suicide {
+  color: #cc5555;
+  font-style: italic;
+  text-shadow: $terminal-glow #cc5555;
+}
+
+.green {
+  color: #3a8a3a;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.grey {
+  color: #6a6a6a;
+  text-shadow: $terminal-glow #6a6a6a;
+}
+
+.red {
+  color: #cc3333;
+  text-shadow: $terminal-glow #cc3333;
+}
+
+.blue {
+  color: #3a5acc;
+  text-shadow: $terminal-glow #3a5acc;
+}
+
+.nicegreen {
+  color: #3a8a3a;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.boldnicegreen {
+  color: #3a8a3a;
+  font-weight: bold;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.cult {
+  color: #7a3a3a;
+  text-shadow: $terminal-glow #7a3a3a;
+}
+
+.cultitalic {
+  color: #7a3a3a;
+  font-style: italic;
+  text-shadow: $terminal-glow #7a3a3a;
+}
+
+.cultbold {
+  color: #7a3a3a;
+  font-style: italic;
+  font-weight: bold;
+  text-shadow: $terminal-glow #7a3a3a;
+}
+
+.cultboldtalic {
+  color: #7a3a3a;
+  font-weight: bold;
+  font-size: 185%;
+  text-shadow: $terminal-glow #7a3a3a;
+}
+
+.cultlarge {
+  color: #7a3a3a;
+  font-weight: bold;
+  font-size: 185%;
+  text-shadow: $terminal-glow #7a3a3a;
+}
+
+.narsie {
+  color: #7a3a3a;
+  font-weight: bold;
+  font-size: 925%;
+  text-shadow: 0 0 0.2em #7a3a3a;
+}
+
+.narsiesmall {
+  color: #7a3a3a;
+  font-weight: bold;
+  font-size: 370%;
+  text-shadow: $terminal-glow #7a3a3a;
+}
+
+.colossus {
+  color: #6a2a2a;
+  font-size: 310%;
+  text-shadow: $terminal-glow #6a2a2a;
+}
+
+.hierophant {
+  color: #8a3aaa;
+  font-weight: bold;
+  font-style: italic;
+  text-shadow: $terminal-glow #8a3aaa;
+}
+
+.hierophant_warning {
+  color: #9a5aba;
+  font-style: italic;
+  text-shadow: $terminal-glow #9a5aba;
+}
+
+.purple {
+  color: #7a4aaa;
+  text-shadow: $terminal-glow #7a4aaa;
+}
+
+.holoparasite {
+  color: #6a6a7a;
+  text-shadow: $terminal-glow #6a6a7a;
+}
+
+.revennotice {
+  color: #8a6a9a;
+  text-shadow: $terminal-glow #8a6a9a;
+}
+
+.revenboldnotice {
+  color: #8a6a9a;
+  font-weight: bold;
+  text-shadow: $terminal-glow #8a6a9a;
+}
+
+.revenbignotice {
+  color: #8a6a9a;
+  font-weight: bold;
+  font-size: 185%;
+  text-shadow: $terminal-glow #8a6a9a;
+}
+
+.revenminor {
+  color: #6a3a8a;
+  text-shadow: $terminal-glow #6a3a8a;
+}
+
+.revenwarning {
+  color: #6a1a8a;
+  font-style: italic;
+  text-shadow: $terminal-glow #6a1a8a;
+}
+
+.revendanger {
+  color: #6a1a8a;
+  font-weight: bold;
+  font-size: 185%;
+  text-shadow: $terminal-glow #6a1a8a;
+}
+
+.deconversion_message {
+  color: #8a4aaa;
+  font-size: 185%;
+  font-style: italic;
+  text-shadow: $terminal-glow #8a4aaa;
+}
+
+.ghostalert {
+  color: #5a3a8a;
+  font-style: italic;
+  font-weight: bold;
+  text-shadow: $terminal-glow #5a3a8a;
+}
+
+.alien {
+  color: #6a4a6a;
+  text-shadow: $terminal-glow #6a4a6a;
+}
+
+.noticealien {
+  color: #3a8a3a;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.alertalien {
+  color: #3a8a3a;
+  font-weight: bold;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.changeling {
+  color: #3a8a3a;
+  font-style: italic;
+  text-shadow: $terminal-glow #3a8a3a;
+}
+
+.alertsyndie {
+  color: #cc3333;
+  font-size: 185%;
+  font-weight: bold;
+  text-shadow: 0 0 0.2em #cc3333;
+}
+
+.spider {
+  color: #6a2a8a;
+  font-weight: bold;
+  font-size: 185%;
+  text-shadow: $terminal-glow #6a2a8a;
+}
+
+.interface {
+  color: #6a1a6a;
+  text-shadow: $terminal-glow #6a1a6a;
+}
+
+.sans {
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+}
+
+.papyrus {
+  font-family: 'Papyrus', cursive, sans-serif;
+}
+
+.robot {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.tape_recorder {
+  color: #cc3333;
+  font-family: 'Consolas', 'Courier New', monospace;
+  text-shadow: $terminal-glow #cc3333;
+}
+
+.command_headset {
+  font-weight: bold;
+  font-size: 160%;
+}
+
+.small {
+  font-size: 60%;
+}
+
+.big {
+  font-size: 185%;
+}
+
+.reallybig {
+  font-size: 245%;
+}
+
+.extremelybig {
+  font-size: 310%;
+}
+
+.greentext {
+  color: #3a8a3a;
+  font-size: 185%;
+}
+
+.redtext {
+  color: #cc3333;
+  font-size: 185%;
+}
+
+.clown {
+  color: #cc66aa;
+  font-size: 160%;
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  font-weight: bold;
+  text-shadow: $terminal-glow #cc66aa;
+}
+
+.singing {
+  font-family: 'Trebuchet MS', cursive, sans-serif;
+  font-style: italic;
+}
+
+.his_grace {
+  color: #3aaa3a;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-style: italic;
+  text-shadow: $terminal-glow #3aaa3a;
+}
+
+.hypnophrase {
+  color: $scp-dim-text;
+  font-weight: bold;
+}
+
+// Removed @keyframes hypnocolor to avoid DM compile issues
+
+.doyourjobidiot {
+  color: #cc3333;
+  text-shadow: 0 0 4px #ee3333;
+  font-size: 125%;
+  font-weight: bold;
+}
+
+.phobia {
+  color: #cc3333;
+  font-weight: bold;
+}
+
+.icon {
+  height: 1em;
+  width: auto;
+}
+
+.bigicon {
+  font-size: 2.5em;
+}
+
+.memo {
+  color: #5a7a3a;
+  text-align: center;
+  text-shadow: $terminal-glow #5a7a3a;
+}
+
+.memoedit {
+  text-align: center;
+  font-size: 125%;
+}
+
+.abductor {
+  color: #9a2a9a;
+  font-style: italic;
+  text-shadow: $terminal-glow #9a2a9a;
+}
+
+.mind_control {
+  color: #aa3a8a;
+  font-size: 100%;
+  font-weight: bold;
+  font-style: italic;
+  text-shadow: $terminal-glow #aa3a8a;
+}
+
+.slime {
+  color: #2aaaba;
+  text-shadow: $terminal-glow #2aaaba;
+}
+
+.drone {
+  color: #6a6a6a;
+  text-shadow: $terminal-glow #6a6a6a;
+}
+
+.monkey {
+  color: #8a5a3a;
+  text-shadow: $terminal-glow #8a5a3a;
+}
+
+.swarmer {
+  color: #3a6aaa;
+  text-shadow: $terminal-glow #3a6aaa;
+}
+
+.resonate {
+  color: #2a7a7a;
+  text-shadow: $terminal-glow #2a7a7a;
+}
+
+.monkeyhive {
+  color: #8a5a1a;
+  text-shadow: $terminal-glow #8a5a1a;
+}
+
+.monkeylead {
+  color: #8a5a1a;
+  font-size: 80%;
+  text-shadow: $terminal-glow #8a5a1a;
+}
+
+.connectionClosed,
+.fatalError {
+  background: $scp-red;
+  color: $scp-highlight;
+  padding: 5px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  text-transform: uppercase;
+  border: 1px solid $scp-dark-red;
+}
+
+.connectionClosed.restored {
+  background: $scp-green;
+}
+
+.internal {
+  color: #6a8aaa;
+  text-shadow: $terminal-glow #6a8aaa;
+}
+
+/* HELPER CLASSES */
+
+.text-normal {
+  color: $scp-text;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.hidden {
+  display: none;
+  visibility: hidden;
+}
+
+.ml-1 {
+  margin-left: 1em;
+}
+
+.ml-2 {
+  margin-left: 2em;
+}
+
+.ml-3 {
+  margin-left: 3em;
+}
+
+.tooltip {
+  font-style: italic;
+  border-bottom: 1px dashed $scp-dim-text;
+}
+
+.examine_block {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid $scp-border;
+  margin: 7px 4px;
+  padding: 8px 12px;
+  width: 34.375em;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.examine_block hr {
+  border: none;
+  background: $scp-border;
+  height: 1px;
+  margin: 8px 16px 8px 16px;
+}
+
+.sayverb {
+  color: $scp-dim-text;
+  font-style: italic;
+  text-shadow: $terminal-glow $scp-dim-text;
+}
+
+.emote {
+  color: $scp-dim-text;
+  text-shadow: $terminal-glow $scp-dim-text;
+}
+
+.debug {
+  color: #4aaa3a;
+  font-weight: bold;
+  text-shadow: $terminal-glow #4aaa3a;
+}
+
+.adminpmbox {
+  color: $scp-highlight;
+  text-align: center;
+  box-shadow: none;
+  font-weight: bold;
+  display: flex;
+  flex-direction: column;
+  font-size: 110%;
+  font-family: 'Consolas', 'Courier New', monospace;
+  border: 2px solid $scp-red;
+  background-color: rgba($scp-red, 0.15);
+}
+
+.statsGood {
+  color: #3aaa8a;
+  text-shadow: $terminal-glow #3aaa8a;
+  font-style: italic;
+}
+
+.statsBad {
+  color: #aa4a3a;
+  text-shadow: $terminal-glow #aa4a3a;
+  font-style: italic;
+}
+
+.flocksay {
+  color: #5a9a8a;
+  text-shadow: $terminal-glow #5a9a8a;
+}
+
+.flocksay a {
+  color: #5aaa9a;
+}
+
+.flocksay a:visited {
+  color: #5aaa9a;
+}
+
+.flocksay.sentient {
+  color: $scp-dark-bg;
+  background-color: #5aaa9a;
+}
+
+.flocksay.sentient.flockmind {
+  font-size: 120%;
+}
+
+.flocknpc {
+  color: #7a9a8a;
+  text-shadow: $terminal-glow #7a9a8a;
+}

@@ -51,7 +51,7 @@ export const SettingsPanel = (props, context) => {
 };
 
 export const SettingsGeneral = (props, context) => {
-  const { theme, fontFamily, fontSize, lineHeight, maxMessages } = useSelector(
+  const { theme, fontFamily, fontSize, lineHeight, maxMessages, chatStyle } = useSelector(
     context,
     selectSettings
   );
@@ -60,6 +60,19 @@ export const SettingsGeneral = (props, context) => {
   return (
     <Section>
       <LabeledList>
+        <LabeledList.Item label="Chat style">
+          <Dropdown
+            selected={chatStyle === 'old' ? 'Old Chat' : 'Daedalus Chat'}
+            options={['Daedalus Chat', 'Old Chat']}
+            onSelected={(value) =>
+              dispatch(
+                updateSettings({
+                  chatStyle: value === 'Old Chat' ? 'old' : 'new',
+                })
+              )
+            }
+          />
+        </LabeledList.Item>
         <LabeledList.Item label="Theme">
           <Dropdown
             selected={theme}
