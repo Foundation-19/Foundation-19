@@ -292,12 +292,11 @@
 	// Their kin's presence is their normal environment, not a stressor.
 	if(owner.SCP)
 		return
-	// SCPs within sight are deeply stressful. Group by designation:
-	// swarm SCPs (118 SCP-1507 flamingos in one pen) otherwise multiply
-	// the per-atom drain to the cap instantly and accrue +2 trauma per
-	// tick, which dropped anyone entering the chamber to breakdown in
-	// seconds. One designation = one stressor, with a mild scaling bonus
-	// for crowds so a lone flamingo is calmer than a pecking flock.
+	// SCPs within sight are deeply stressful — but only when they're out
+	// of containment. A properly contained SCP is behind glass, crew work
+	// around it daily, so being in sight of one barely registers. Once it
+	// BREACHES, the raw anomaly is loose: full drain. Group by designation
+	// so swarm SCPs (118 SCP-1507 flamingos) count as one stressor.
 	var/list/seen_designations = list()
 	for(var/atom/scp_atom in view(7, owner))
 		if(scp_atom == owner)
@@ -307,12 +306,17 @@
 			seen_designations[desg] = (seen_designations[desg] || 0) + 1
 	for(var/desg in seen_designations)
 		var/count = seen_designations[desg]
-		environmental_sanity_drain += (0.3 + min(count - 1, 5) * 0.1) * scp_exposure_multiplier
-		// record exposure once per tick per designation
-		scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
-		if(scp_exposures[desg] > 30)
-			add_trauma(TRAUMA_SCP_EXPOSURE, 2)
-			scp_exposures[desg] = 0
+		// Contained (or never-registered) SCPs: token drain only.
+		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(desg)
+		var/status_factor = (research && research.containment_status == SCP_BREACHED) ? 1.0 : 0.1
+		environmental_sanity_drain += (0.3 + min(count - 1, 5) * 0.1) * status_factor * scp_exposure_multiplier
+		// Trauma accrues only from breached SCPs: contained anomalies are
+		// the workplace routine, not fresh horror.
+		if(status_factor >= 1.0)
+			scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
+			if(scp_exposures[desg] > 30)
+				add_trauma(TRAUMA_SCP_EXPOSURE, 2)
+				scp_exposures[desg] = 0
 
 /datum/sanity/proc/update_sanity()
 	var/sanity_change = sanity_recovery_rate
@@ -367,6 +371,12 @@
 		severity = round(severity * (1 - GLOB.scp_research_director.tech_tree.get_sanity_resist()), 1)
 		if(severity <= 0)
 			return
+	// A contained anomaly examined through its window is part of the daily
+	// routine: token impact. The same anomaly loose in the halls is the
+	// real thing: full impact.
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(designation)
+	if(research && research.containment_status != SCP_BREACHED)
+		severity = max(1, round(severity * 0.1, 1))
 	add_trauma(TRAUMA_SCP_EXPOSURE, severity)
 	hallucination_level = clamp(hallucination_level + severity, 0, 100)
 	adjust_sanity(-severity * scp_exposure_multiplier)
