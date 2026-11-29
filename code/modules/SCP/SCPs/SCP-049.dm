@@ -30,7 +30,7 @@
 	var/anger_timer = 0
 	/// How high can anger_timer go
 	var/anger_timer_max = 40
-	/// Last speech heard up close
+	/// Last speech heard up closed
 	var/last_interaction_time = 0
 	/// How much time should pass without interactions to be able to get up and leave
 	var/patience_limit = 15 MINUTES
@@ -367,6 +367,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_1.ogg', 30)
+	say("Greetings.")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/YetAnotherVictim()
@@ -377,6 +378,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_2.ogg', 30)
+	say("Oh my, yet another victim of the disease...")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/YouAreNotDoctor()
@@ -387,6 +389,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_3.ogg', 30)
+	say("You are not a doctor...")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/SenseDiseaseInYou()
@@ -397,6 +400,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_4.ogg', 30)
+	say("I sense the disease in you.")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/verb/HereToCureYou()
@@ -407,6 +411,7 @@
 		return
 
 	playsound(src, 'sounds/scp/voice/SCP049_5.ogg', 30)
+	say("Stop resisting... I'm here to cure you.")
 	show_sound_effect(loc, src)
 
 /mob/living/carbon/human/scp049/proc/CanSpecialEmote()
