@@ -232,7 +232,6 @@ const DestroyScreen = (props, context) => {
   const { act, data } = useBackend(context);
   const destroy = data.destroy || {};
   const techs = destroy.origin_tech || [];
-  const last = destroy.last_analysis;
   const gains = techs.filter((tech) => tech.after !== null && tech.after !== undefined);
   return (
     <>
@@ -265,19 +264,6 @@ const DestroyScreen = (props, context) => {
           <Box color="label">No item loaded.</Box>
         )}
       </Section>
-      {!!last && (
-        <Section title="Last analysis">
-          <LabeledList>
-            <LabeledList.Item label="Item">{last.item}</LabeledList.Item>
-            {(last.gains || []).map((gain, i) => (
-              <LabeledList.Item key={i} label={gain.name}>
-                <TechChange from={gain.from} to={gain.to} />
-              </LabeledList.Item>
-            ))}
-          </LabeledList>
-          {!(last.gains || []).length && <Box mt={0.5} color="label">Nothing new learned.</Box>}
-        </Section>
-      )}
     </>
   );
 };

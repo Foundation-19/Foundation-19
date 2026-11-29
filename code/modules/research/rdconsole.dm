@@ -76,8 +76,6 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/list/cached_copyable_designs = null
 	/// One-line result of the last settings action (sync, relink, reset).
 	var/status_message
-	/// Result of the last destructive analysis: list("item" = name, "gains" = list of list(name, from, to)).
-	var/list/last_analysis
 	var/list/cached_buildables = null	// "lathe"/"imprinter" -> built list
 	var/list/cached_build_fp = null		// "lathe"/"imprinter" -> fingerprint
 
@@ -299,7 +297,6 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			// No confirm and no lock screen: the console stays usable while the
 			// analyzer works, and the result shows on the analyzer screen.
 			linked_destroy.busy = 1
-			last_analysis = null
 			flick("d_analyzer_process", linked_destroy)
 			addtimer(CALLBACK(src, PROC_REF(finish_deconstruct), weakref(usr)), 24)
 			return TRUE
@@ -513,14 +510,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		to_chat(user, SPAN_NOTICE("The destructive analyzer appears to be empty."))
 		SStgui.update_uis(src)
 		return
-	var/list/gains = list()
 	for(var/T in linked_destroy.loaded_item.origin_tech)
-		var/old_level = get_known_tech_level(T)
 		files.UpdateTech(T, linked_destroy.loaded_item.origin_tech[T])
-		var/new_level = get_known_tech_level(T)
-		if(!isnull(old_level) && new_level > old_level)
-			gains += list(list("name" = CallTechName(T), "from" = old_level, "to" = new_level))
-	last_analysis = list("item" = "[linked_destroy.loaded_item.name]", "gains" = gains)
 	if(linked_lathe && linked_destroy.loaded_item.matter) // Also sends salvaged materials to a linked protolathe, if any.
 		for(var/t in linked_destroy.loaded_item.matter)
 			if(t in linked_lathe.materials)
@@ -547,13 +538,6 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	if(screen == 0.1) // Legacy "processing" screen; send them to the analyzer.
 		screen = 2.2
 	SStgui.update_uis(src)
-
-/// The console's current level in a tech, or null if it doesn't know it.
-/obj/machinery/computer/rdconsole/proc/get_known_tech_level(tech_id)
-	for(var/datum/tech/KT in files.known_tech)
-		if(KT.id == tech_id)
-			return KT.level
-	return null
 
 /obj/machinery/computer/rdconsole/proc/GetResearchLevelsInfo()
 	var/dat
@@ -723,7 +707,6 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	if(linked_destroy)
 		var/list/destroy_data = list()
 		destroy_data["busy"] = linked_destroy.busy
-		destroy_data["last_analysis"] = last_analysis
 		if(linked_destroy.loaded_item)
 			var/list/origin = list()
 			for(var/T in linked_destroy.loaded_item.origin_tech)
