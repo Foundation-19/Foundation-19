@@ -55,7 +55,7 @@
 
 
 /obj/machinery/jukebox/interface_interact(mob/user)
-	jukebox.ui_interact(user)
+	jukebox.tgui_interact(user)
 	return TRUE
 
 

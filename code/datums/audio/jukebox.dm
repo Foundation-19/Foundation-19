@@ -103,14 +103,18 @@
 		token.SetVolume(volume)
 
 
-/jukebox/nano_host()
+/jukebox/tgui_host(mob/user)
 	return owner
 
 
-/jukebox/tgui_interact(mob/user, datum/tgui/ui, datum/tgui_state/state = GLOB.default_tgui_state)
+/jukebox/tgui_state(mob/user)
+	return GLOB.default_tgui_state
+
+
+/jukebox/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if (!ui)
-		ui = new (user, src, "Jukebox", ui_title, ui_width, ui_height, state = state)
+		ui = new (user, src, "Jukebox", ui_title)
 		ui.open()
 
 /jukebox/tgui_data(mob/user)
@@ -128,6 +132,9 @@
 	return data
 
 /jukebox/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if (..())
+		return TRUE
+
 	switch ("[action]")
 		if ("next") Next()
 		if ("last") Last()
