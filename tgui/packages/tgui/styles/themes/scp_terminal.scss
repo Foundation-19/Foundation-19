@@ -140,15 +140,17 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     background-color: transparent;
     &:hover { color: $scp-highlight; }
   }
-  // Unaffordable: the whole group dims evenly and stops reacting to hover.
+  // Unaffordable: the group keeps its normal styling and recedes as one, at a
+  // flat 30% opacity, with no hover reaction.
+  .LatheSeg--disabled { opacity: 0.3; }
   .LatheSeg--disabled .Button,
   .LatheSeg--disabled .Button:hover {
-    opacity: 0.35;
-    color: $scp-dim-text !important;
-    background-color: transparent !important;
-    border-color: $scp-border !important;
+    opacity: 1;
+    border-color: $scp-border;
     cursor: default;
   }
+  .LatheSeg--disabled .Button.LatheSeg__primary { color: $scp-highlight !important; background-color: $scp-elevated-bg !important; }
+  .LatheSeg--disabled .Button.LatheSeg__more { color: $scp-dim-text !important; background-color: transparent !important; }
 
   // Destructive settings actions share the crimson Deconstruct styling.
   .Button.LatheDanger {
@@ -160,16 +162,19 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
   // List rows (queues, recipes): one flat background split by hairlines;
   // shading only on hover, so it never competes with the affordability dimming.
   .LatheRow {
-    border-bottom: 1px solid rgba($scp-text, 0.07);
-    &:hover { background-color: rgba($scp-text, 0.035); }
+    background-color: #0a0c0b;
+    border-bottom: 1px solid #1a1e1c;
+    &:hover { background-color: #151817; }
   }
-  .LatheRecipe__name { color: $scp-highlight; font-weight: bold; }
-  .LatheRecipe__cost { color: #8e9690; font-size: 0.9em; }
+  // Each recipe reads as one unit: roomy rows, cost tucked 2px under the name.
+  .LatheRecipe { padding-top: 12px !important; padding-bottom: 12px !important; }
+  .LatheRecipe__name { color: $scp-highlight; font-weight: bold; line-height: 1.2; }
+  .LatheRecipe__cost { color: #8e9690; font-size: 0.9em; line-height: 1.2; margin-top: 2px; }
   .LatheCost--missing { color: #d33; font-weight: bold; }
   // Unaffordable: name a readable mid-grey, cost a step dimmer, the missing
   // material a softer red so it doesn't outshout the name.
   .LatheRecipe--off {
-    .LatheRecipe__name { color: #7a807c; font-weight: normal; }
+    .LatheRecipe__name { color: #8a908c; font-weight: normal; }
     .LatheRecipe__cost { color: #555b57; }
     .LatheCost--missing { color: #a33a3a; }
   }
