@@ -15,7 +15,21 @@ export const Fabricator = (props, context) => {
     max_queue,
   } = data;
   const [search, setSearch] = useLocalState(context, 'fabricator_search', '');
-  const options = (build_options || []).filter(option => matchesSearch(option.name, search));
+  // Recipes come once in static data; what's missing is worked out here from the
+  // live material counts, so updates only carry materials and the queue.
+  const stored = {};
+  for (const mat of material_storage || []) {
+    stored[mat.eject_key] = mat.stored;
+  }
+  const options = (build_options || [])
+    .filter(option => matchesSearch(option.name, search))
+    .map(option => {
+      const costList = (option.cost_list || []).map(item => ({
+        ...item,
+        missing: (stored[item.name] || 0) < item.amount,
+      }));
+      return { ...option, cost_list: costList, unavailable: costList.some(item => item.missing) };
+    });
   // Stacks come out as one pile, so the pile size is part of the order's name.
   const orderName = order => (order.multiplier > 1 ? `${order.name} (${order.multiplier})` : order.name);
   const queueItems = (build_queue || [])

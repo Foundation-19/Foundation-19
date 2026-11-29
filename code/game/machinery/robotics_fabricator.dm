@@ -76,6 +76,7 @@
 
 	T += total_component_rating_of_type(/obj/item/stock_parts/micro_laser)// Not resetting T is intended; speed is affected by both
 	speed = T / 2 // 1 -> 3
+	update_static_data_for_all_viewers() // costs and build times changed
 
 /obj/machinery/robotics_fabricator/interface_interact(mob/user)
 	tgui_interact(user)
@@ -94,9 +95,7 @@
 	if(current)
 		data["current"] = current.name
 	data["queue"] = get_queue_names()
-	data["buildable"] = get_build_options()
 	data["category"] = category
-	data["categories"] = categories
 	if(all_robolimbs)
 		var/list/T = list()
 		for(var/A in all_robolimbs)
@@ -115,6 +114,15 @@
 	data["paused"] = paused
 	data["max_queue"] = max_queue
 
+	return data
+
+// The design list only changes on a research sync or a parts change, so it goes
+// in static data (sent once) instead of every update. The UI works out what's
+// missing from the live material counts in tgui_data.
+/obj/machinery/robotics_fabricator/tgui_static_data(mob/user)
+	var/list/data = list()
+	data["buildable"] = get_build_options()
+	data["categories"] = categories
 	return data
 
 /obj/machinery/robotics_fabricator/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
@@ -290,7 +298,7 @@
 		var/list/cost_list = list()
 		for(var/M in D.materials)
 			// Same test as can_build(), so a flagged material is what blocks the build.
-			cost_list += list(list("name" = capitalize(M), "amount" = D.materials[M] * mat_efficiency, "missing" = materials[M] <= D.materials[M] * mat_efficiency))
+			cost_list += list(list("name" = capitalize(M), "amount" = D.materials[M] * mat_efficiency))
 		. += list(list("name" = D.name, "id" = i, "category" = D.category, "resourses" = get_design_resourses(D), "cost_list" = cost_list, "time" = get_design_time(D)))
 
 /obj/machinery/robotics_fabricator/proc/get_design_resourses(datum/design/D)
@@ -313,6 +321,7 @@
 		categories |= D.category
 	if(!category || !(category in categories))
 		category = categories[1]
+	update_static_data_for_all_viewers() // designs may have changed (sync)
 
 /obj/machinery/robotics_fabricator/proc/get_materials()
 	. = list()
@@ -349,8 +358,11 @@
 		else
 			return
 	var/obj/item/stack/material/S = new mattype(loc)
+	// The amount comes from the client: whole sheets, at most one full stack.
+	amount = round(amount)
 	if(amount <= 0)
 		amount = S.max_amount
+	amount = min(amount, S.max_amount)
 	var/ejected = min(round(materials[material] / S.perunit), amount)
 	S.amount = min(ejected, amount)
 	if(S.amount <= 0)

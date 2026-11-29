@@ -4,6 +4,7 @@
 		if(!choice || !CanUseTopic(user, state))
 			return TOPIC_HANDLED
 		show_category = choice
+		recipes_changed()
 		. = TOPIC_REFRESH
 	else if(href_list["make"])
 		try_queue_build(locate(href_list["make"]), text2num(href_list["multiplier"]))

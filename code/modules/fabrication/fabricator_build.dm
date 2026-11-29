@@ -10,7 +10,8 @@
 
 	// Print the item.
 	if(ispath(currently_building.target_recipe.path, /obj/item/stack))
-		new currently_building.target_recipe.path(get_turf(src), amount = currently_building.multiplier)
+		// Positional: stack subtypes name this argument differently (cable coil calls it length).
+		new currently_building.target_recipe.path(get_turf(src), currently_building.multiplier)
 	else
 		new currently_building.target_recipe.path(get_turf(src))
 	QDEL_NULL(currently_building)
@@ -48,6 +49,9 @@
 
 	// Do some basic sanity checking.
 	if(!is_functioning() || !istype(recipe) || !(recipe in SSfabrication.get_recipes(fabricator_class)))
+		return
+	// Hidden recipes need a hacked lathe; the reference comes from the client.
+	if(recipe.hidden && !(fab_status_flags & FAB_HACKED))
 		return
 	if(length(queued_orders) >= max_queue)
 		return

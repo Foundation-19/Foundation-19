@@ -533,7 +533,9 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	if(linked_lathe && linked_destroy.loaded_item.matter) // Also sends salvaged materials to a linked protolathe, if any.
 		for(var/t in linked_destroy.loaded_item.matter)
 			if(t in linked_lathe.materials)
-				linked_lathe.materials[t] += min(linked_lathe.max_material_storage - linked_lathe.TotalMaterials(), linked_destroy.loaded_item.matter[t] * linked_destroy.decon_mod)
+				// Never negative: a lathe can hold more than its max (e.g. after swapping in
+				// worse matter bins), and salvage must not then drain it.
+				linked_lathe.materials[t] += max(0, min(linked_lathe.max_material_storage - linked_lathe.TotalMaterials(), linked_destroy.loaded_item.matter[t] * linked_destroy.decon_mod))
 
 	linked_destroy.loaded_item = null
 	for(var/obj/I in linked_destroy.contents)

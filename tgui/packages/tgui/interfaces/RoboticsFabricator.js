@@ -25,9 +25,20 @@ export const RoboticsFabricator = (props, context) => {
   const [selectedCategory, setSelectedCategory] = useLocalState(context, 'selectedCategory', category);
   const [search, setSearch] = useLocalState(context, 'exofab_search', '');
   // A search looks through every category, so you don't have to know where a part lives.
-  const shown = (buildable || []).filter(d => (search
-    ? matchesSearch(d.name, search)
-    : d.category === selectedCategory));
+  // Designs come once in static data; what's missing is worked out here from the
+  // live material counts (same test as the server's can_build: stored <= cost).
+  const stored = {};
+  for (const mat of materials || []) {
+    stored[mat.mat] = mat.amt;
+  }
+  const shown = (buildable || [])
+    .filter(d => (search
+      ? matchesSearch(d.name, search)
+      : d.category === selectedCategory))
+    .map(d => ({
+      ...d,
+      cost_list: (d.cost_list || []).map(item => ({ ...item, missing: (stored[item.name] || 0) <= item.amount })),
+    }));
 
   return (
     <Window width={800} height={600} resizable>
