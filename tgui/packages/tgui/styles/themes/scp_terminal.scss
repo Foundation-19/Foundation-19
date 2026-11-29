@@ -104,39 +104,55 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     &:hover { color: $scp-highlight; border-color: $scp-amber; background-color: rgba($scp-amber, 0.2); }
   }
 
-  // Recipe name buttons fill their column and clip long names with an
-  // ellipsis instead of running into the border (full name in the tooltip).
-  .Button.LatheRecipe {
-    display: block;
-    box-sizing: border-box;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    .Button__content { overflow: hidden; text-overflow: ellipsis; }
-  }
 
-  // Recipes you can't build yet stay readable (just dimmed), so the list
-  // still scans; the red ingredient says what's missing.
-  .Button.LatheRecipe.Button--disabled {
-    opacity: 1;
-    color: color.mix($scp-text, $scp-dim-text, 45%) !important;
-    background-color: transparent !important;
-    border-color: $scp-border;
-  }
-
-  // Status tag for the item a lathe is working on; matches the Remove
-  // buttons in size and type, but outlined in amber and not clickable.
+  // Status badge for the item a lathe is working on: flat amber text on a
+  // faint amber tint, sized like the Remove buttons but plainly not a button.
   .LatheStatus {
     display: inline-block;
     width: 6.5em;
     box-sizing: border-box;
     text-align: center;
-    border: 1px solid rgba($scp-amber, 0.5);
+    background-color: rgba($scp-amber, 0.12);
     color: $scp-amber;
     font-size: 0.85em;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     line-height: 1.667em;
+  }
+
+  // [ BUILD | 5X | 10X | 25X ]: one flush group with shared borders. Build is
+  // the primary action; the bulk amounts are quieter until hovered.
+  .LatheSeg {
+    display: inline-flex;
+    white-space: nowrap;
+    .Button { margin: 0; }
+    .Button + .Button { margin-left: -1px; }
+  }
+  .LatheSeg .Button.LatheSeg__primary {
+    color: $scp-highlight;
+    background-color: $scp-elevated-bg;
+    padding: 0 0.75em;
+  }
+  .LatheSeg .Button.LatheSeg__more {
+    color: $scp-dim-text;
+    background-color: transparent;
+    &:hover { color: $scp-highlight; }
+  }
+  // Unaffordable: the whole group dims evenly and stops reacting to hover.
+  .LatheSeg--disabled .Button,
+  .LatheSeg--disabled .Button:hover {
+    opacity: 0.35;
+    color: $scp-dim-text !important;
+    background-color: transparent !important;
+    border-color: $scp-border !important;
+    cursor: default;
+  }
+
+  // Destructive settings actions share the crimson Deconstruct styling.
+  .Button.LatheDanger {
+    background-color: $scp-dark-red;
+    border-color: $scp-red;
+    color: $scp-highlight;
   }
 
   // Thin progress line under the item a lathe is building.

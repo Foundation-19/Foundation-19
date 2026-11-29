@@ -63,23 +63,33 @@ export const BackButton = (props) => (
   <NavButton icon="arrow-left" {...props} />
 );
 
-/** Bulk order buttons next to a recipe: queue 5, 10 or 25 at once. */
+/** Order amounts offered next to every recipe, after the single Build. */
 export const BUILD_AMOUNTS = [5, 10, 25];
 
-export const AmountButtons = (props) => {
+/**
+ * One connected button group: [ BUILD | 5X | 10X | 25X ]. Build is the
+ * primary action; the bulk amounts are quieter until hovered. The whole group
+ * dims together when the recipe can't be built.
+ */
+export const BuildGroup = (props) => {
   const { onBuild, disabled } = props;
   return (
-    <>
+    <Box className={disabled ? 'LatheSeg LatheSeg--disabled' : 'LatheSeg'}>
+      <Button
+        className="LatheSeg__primary"
+        content="Build"
+        disabled={disabled}
+        onClick={() => onBuild(1)} />
       {BUILD_AMOUNTS.map((amount) => (
         <Button
           key={amount}
-          ml={0.5}
+          className="LatheSeg__more"
           content={`${amount}x`}
           disabled={disabled}
-          tooltip={`Queue ${amount}`}
+          tooltip={disabled ? null : `Queue ${amount}`}
           onClick={() => onBuild(amount)} />
       ))}
-    </>
+    </Box>
   );
 };
 
@@ -201,30 +211,27 @@ export const LatheQueue = (props, context) => {
 };
 
 /**
- * One recipe line in fixed columns so names, costs and order buttons each line
- * up down the list. Unbuildable recipes keep their place as a disabled button.
+ * One recipe: name on the first line, cost (and anything in `extra`, such as
+ * build time) on the second, and the build group on the right. Recipes you
+ * can't afford keep their place with a dimmed name and build group.
  */
 export const RecipeRow = (props) => {
-  const { name, canBuild, costItems, costText, onBuild, extra } = props;
+  const { name, note, canBuild, costItems, costText, extra, onBuild } = props;
   return (
-    <Box style={{ display: 'flex', alignItems: 'center', minHeight: '1.9em' }}>
-      <Box style={{ flex: '0 0 38%', minWidth: 0, maxWidth: '38%', overflow: 'hidden' }}>
-        <Button
-          fluid
-          className="LatheRecipe"
-          content={name}
-          disabled={!canBuild}
-          tooltip={canBuild ? name : `${name} (missing materials)`}
-          onClick={() => onBuild(1)} />
+    <Box className="candystripe" style={{ display: 'flex', alignItems: 'center', minHeight: '2.6em', padding: '0.15em 0.4em' }}>
+      <Box style={{ flex: '1 1 0', minWidth: 0 }}>
+        <Box bold={canBuild} color={canBuild ? null : 'label'}>
+          {name}
+          {!!note && <Box inline ml={1} color="label" bold={false}>{note}</Box>}
+        </Box>
+        <Box style={{ fontSize: '0.9em' }}>
+          <CostList items={costItems} fallback={costText} />
+          {extra}
+        </Box>
       </Box>
       <Box style={{ flex: '0 0 0.75em' }} />
-      <Box style={{ flex: '1 1 0', minWidth: 0, fontSize: '0.9em' }}>
-        <CostList items={costItems} fallback={costText} />
-        {extra}
-      </Box>
-      <Box style={{ flex: '0 0 0.5em' }} />
-      <Box style={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}>
-        <AmountButtons disabled={!canBuild} onBuild={(amount) => onBuild(amount)} />
+      <Box style={{ flex: '0 0 auto' }}>
+        <BuildGroup disabled={!canBuild} onBuild={(amount) => onBuild(amount)} />
       </Box>
     </Box>
   );

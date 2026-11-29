@@ -1,7 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
-import { Box, Button, Flex, LabeledList, NoticeBox, ProgressBar, Section, Tabs } from '../components';
+import { Box, Button, Flex, LabeledList, ProgressBar, Section, Tabs } from '../components';
 import { Window } from '../layouts';
-import { AmountButtons, CostList, matchesSearch, RecipeSearch } from './common/LatheHelpers';
+import { matchesSearch, RecipeRow, RecipeSearch } from './common/LatheHelpers';
 
 export const RoboticsFabricator = (props, context) => {
   const { act, data } = useBackend(context);
@@ -138,26 +138,15 @@ export const RoboticsFabricator = (props, context) => {
             <Box color="label">{search ? 'No designs match.' : 'No designs in this category.'}</Box>
           )}
           {shown.map(design => (
-            <Box key={design.id} mb={1}>
-              <Flex align="center" justify="space-between">
-                <Flex.Item grow={1}>
-                  <Box bold>
-                    {design.name}
-                    {!!search && <Box inline ml={1} color="label" bold={false}>({design.category})</Box>}
-                  </Box>
-                  <Box fontSize="11px" color="label">
-                    <CostList items={design.cost_list} fallback={design.resourses} /> | {design.time}
-                  </Box>
-                </Flex.Item>
-                <Flex.Item>
-                  <Button
-                    icon="plus"
-                    content="Add"
-                    onClick={() => act('build', { build: design.id })} />
-                  <AmountButtons onBuild={amount => act('build', { build: design.id, amount })} />
-                </Flex.Item>
-              </Flex>
-            </Box>
+            <RecipeRow
+              key={design.id}
+              name={design.name}
+              note={search ? `(${design.category})` : null}
+              canBuild={!(design.cost_list || []).some(item => item.missing)}
+              costItems={design.cost_list}
+              costText={design.resourses}
+              extra={<Box inline color="label">{' | '}{design.time}</Box>}
+              onBuild={amount => act('build', { build: design.id, amount })} />
           ))}
         </Section>
       </Window.Content>
