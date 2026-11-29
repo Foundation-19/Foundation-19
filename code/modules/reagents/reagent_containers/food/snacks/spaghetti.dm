@@ -1,22 +1,25 @@
 /obj/item/reagent_containers/food/snacks/spagetti
 	name = "spaghetti"
-	desc = "A bundle of raw spaghetti."
+	desc = "A bundle of raw spaghetti. Boil it in a stove, or microwave it in water."
 	icon_state = "spagetti"
 	filling_color = "#eddd00"
 	center_of_mass = "x=16;y=16"
 	nutriment_desc = list("noodles" = 2)
 	nutriment_amt = 1
 	bitesize = 1
+	// Microwaving pasta in its own water cooks it (stove path uses the
+	// boiledspagetti recipe with 10u water; both produce the same dish).
+	cooks_into_type = /obj/item/reagent_containers/food/snacks/boiledspagetti
 
 /obj/item/reagent_containers/food/snacks/boiledspagetti
 	name = "boiled spaghetti"
-	desc = "A plain dish of noodles, this sucks."
+	desc = "A plain dish of noodles, properly cooked. Plain, but edible."
 	icon_state = "spagettiboiled"
 	trash = /obj/item/trash/plate
 	filling_color = "#fcee81"
 	center_of_mass = "x=16;y=10"
 	nutriment_desc = list("noodles" = 2)
-	nutriment_amt = 2
+	nutriment_amt = 4
 	bitesize = 2
 
 /obj/item/reagent_containers/food/snacks/pastatomato
