@@ -297,7 +297,6 @@
 				input = copytext(input, (closetag + 1))
 		else
 			break
-			break
 
 	return input
 
