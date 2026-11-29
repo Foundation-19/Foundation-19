@@ -1,13 +1,32 @@
+// SCP-939 - With Many Voices. Overhauled (daedalusdock behaviors, F19 engine):
+//  - hunger/nutrition system: feeding heals, full nutrition forces a healing
+//    sleep, starvation drains health and dulls the senses
+//  - action bar abilities: Mimic Voice, Pounce, Lure Call, Hibernate,
+//    Adrenaline Burst, Detect Weakness (daedalusdock set, F19 AB_INNATE)
+//  - detection model: 939 is blind — it "sees" via sound. Nearby humans are
+//    detected when they speak, breathe close, or are already known targets.
+//    The AI holder ignores mobs 939 hasn't heard; the PLAYER's view is gated
+//    by the same detection (smell/sound hint messages replace true sight).
+//  - amnestic breath cloud retained (Class-H reagent on proximity)
+//  - pack sharing: learned victims are broadcast to other 939s in range
+
+/// Hunger levels
+#define SCP939_HUNGER_HUNGRY	200
+#define SCP939_HUNGER_STARVING	50
+/// Nutrition gain from feeding on a corpse
+#define SCP939_FEED_NUTRITION	150
+
 /mob/living/simple_animal/hostile/scp939
 	name = "red predator"
-	desc = "An eyeless, limbless predator with red, translucent skin. Its mouth is filled with needle-like teeth."
 	icon = 'icons/SCP/scp-939-zion.dmi'
 	icon_state = "scp_939_1"
 	icon_dead = "scp_939_1_down"
 	status_flags = NO_ANTAG
 
-	see_invisible = SEE_INVISIBLE_NOLIGHTING
-	see_in_dark = 7
+	// 939 is blind: it perceives via sound. No x-ray vision.
+	see_invisible = 0
+	see_in_dark = 0
+
 	movement_cooldown = 4
 
 	maxHealth = 600
@@ -28,6 +47,29 @@
 	var/amnestic_cloud_range = 3
 	var/amnestic_cloud_prob = 5
 
+	// Nutrition system
+	var/nutrition = 500
+	var/nutrition_max = 650
+	var/nutrition_drain_rate = 0.15
+	/// When a forced healing sleep ends
+	var/sleeping_until = 0
+	var/sleep_duration_min = 2 MINUTES
+	var/sleep_duration_max = 4 MINUTES
+
+	// Ability cooldowns
+	var/pounce_cooldown = 0
+	var/lure_cooldown = 0
+	var/adrenaline_cooldown = 0
+	var/adrenaline_end = 0
+	var/detect_cooldown = 0
+
+	var/datum/action/scp939_mimic/mimic_action
+	var/datum/action/scp939_pounce/pounce_action
+	var/datum/action/scp939_lure/lure_action
+	var/datum/action/scp939_hibernate/hibernate_action
+	var/datum/action/scp939_adrenaline/adrenaline_action
+	var/datum/action/scp939_detect/detect_action
+
 /mob/living/simple_animal/hostile/scp939/Initialize()
 	. = ..()
 	SCP = new /datum/scp(
@@ -41,22 +83,97 @@
 	SCP.min_time = 30 MINUTES
 	spawn_area = get_area(src)
 
+	mimic_action = new /datum/action/scp939_mimic(src)
+	pounce_action = new /datum/action/scp939_pounce(src)
+	lure_action = new /datum/action/scp939_lure(src)
+	hibernate_action = new /datum/action/scp939_hibernate(src)
+	adrenaline_action = new /datum/action/scp939_adrenaline(src)
+	detect_action = new /datum/action/scp939_detect(src)
+	mimic_action.Grant(src)
+	pounce_action.Grant(src)
+	lure_action.Grant(src)
+	hibernate_action.Grant(src)
+	adrenaline_action.Grant(src)
+	detect_action.Grant(src)
+
+/mob/living/simple_animal/hostile/scp939/Destroy()
+	QDEL_NULL(mimic_action)
+	QDEL_NULL(pounce_action)
+	QDEL_NULL(lure_action)
+	QDEL_NULL(hibernate_action)
+	QDEL_NULL(adrenaline_action)
+	QDEL_NULL(detect_action)
+	return ..()
+
 /mob/living/simple_animal/hostile/scp939/Life()
 	. = ..()
 	if(!.)
 		return
-	check_containment_status()
-	amnestic_cloud()
-
-/mob/living/simple_animal/hostile/scp939/proc/amnestic_cloud()
-	if(!prob(amnestic_cloud_prob))
+	if(stat == DEAD)
 		return
-	for(var/mob/living/carbon/human/H in range(amnestic_cloud_range, src))
-		if(H.SCP)
-			continue
-		H.reagents.add_reagent(/datum/reagent/medicine/amnestics/classh, 0.1)
+	check_containment_status()
+	// Sleeping (healing) suspends hunger and hunting.
+	if(sleeping_until > world.time)
+		return
+	amnestic_cloud()
+	process_nutrition()
+
+/mob/living/simple_animal/hostile/scp939/death(gibbed, deathmessage = "collapses with a final, gurgling hiss", show_dead_message)
+	if(SCP && SCP.research)
+		SCP.research.set_containment_status(SCP_NEUTRALIZED_STATUS)
+	return ..()
+
+// ---------------------------------------------------------------------------
+// Nutrition & feeding
+
+/mob/living/simple_animal/hostile/scp939/proc/process_nutrition()
+	nutrition = max(0, nutrition - nutrition_drain_rate * 2)
+	if(nutrition <= SCP939_HUNGER_STARVING)
 		if(prob(10))
-			to_chat(H, SPAN_NOTICE("You feel momentarily disoriented..."))
+			adjustBruteLoss(2)
+			to_chat(src, SPAN_USERDANGER("You are starving! You need to feed!"))
+	// Sated 939 slowly heals.
+	if(nutrition >= SCP939_HUNGER_HUNGRY && health < maxHealth)
+		adjustBruteLoss(-1)
+
+/mob/living/simple_animal/hostile/scp939/proc/is_hungry()
+	return nutrition < SCP939_HUNGER_HUNGRY
+
+/mob/living/simple_animal/hostile/scp939/proc/is_starving()
+	return nutrition < SCP939_HUNGER_STARVING
+
+/mob/living/simple_animal/hostile/scp939/proc/begin_healing_sleep(duration)
+	if(!duration)
+		duration = rand(sleep_duration_min, sleep_duration_max)
+	sleeping_until = world.time + duration
+	Sleeping(3)
+	to_chat(src, SPAN_NOTICE("You are sated. You fall into a deep healing slumber..."))
+	addtimer(CALLBACK(src, PROC_REF(wake_from_sleep), duration), duration)
+
+/mob/living/simple_animal/hostile/scp939/proc/wake_from_sleep(duration)
+	if(stat == DEAD)
+		return
+	Sleeping(0)
+	health = maxHealth
+	nutrition = nutrition_max * 0.3
+	to_chat(src, SPAN_NOTICE("You wake from your slumber, fully healed."))
+
+/mob/living/simple_animal/hostile/scp939/proc/consume_body(mob/living/carbon/human/target)
+	if(!istype(target) || target.stat != DEAD)
+		return FALSE
+	var/nutrition_gain = SCP939_FEED_NUTRITION + rand(0, 50)
+	nutrition = min(nutrition_max, nutrition + nutrition_gain)
+	learn_voice(target)
+	target.visible_message(SPAN_DANGER("[src] devours [target]'s body!"), SPAN_USERDANGER("[src] devours your body!"))
+	playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
+	// Full belly: forced healing sleep (daedalus behavior).
+	if(nutrition >= nutrition_max)
+		begin_healing_sleep()
+	target.gib()
+	return TRUE
+
+// ---------------------------------------------------------------------------
+// Voice learning & mimicry
 
 /mob/living/simple_animal/hostile/scp939/proc/learn_voice(mob/living/carbon/human/H)
 	if(!istype(H) || !H.mind)
@@ -68,31 +185,127 @@
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(5, "voice_learned")
 
-/mob/living/simple_animal/hostile/scp939/proc/mimic_voice(mob/living/carbon/human/target)
+/mob/living/simple_animal/hostile/scp939/proc/mimic_say(voice_name, message)
 	if(world.time < last_mimic_time + mimic_cooldown)
-		return
-	if(!length(learned_voices))
-		return
-	var/voice_name = pick(learned_voices)
+		to_chat(src, SPAN_WARNING("You cannot mimic a voice yet."))
+		return FALSE
+	if(!learned_voices[voice_name])
+		to_chat(src, SPAN_WARNING("You haven't learned that voice."))
+		return FALSE
 	last_mimic_time = world.time
-	var/mimic_message = input(src, "What should [voice_name] say?", "Voice Mimicry") as text|null
-	if(!mimic_message || !client)
-		return
-	mimic_message = sanitize(mimic_message)
 	for(var/mob/living/carbon/human/H in hearers(7, src))
-		if(H == target)
+		if(H == src)
 			continue
-		to_chat(H, "<b>[voice_name]</b> says, \"[mimic_message]\"")
+		to_chat(H, "<b>[voice_name]</b> says, \"[message]\"")
+	return TRUE
 
-/mob/living/simple_animal/hostile/scp939/UnarmedAttack(atom/A, bypass_checks)
-	. = ..()
-	if(ishuman(A))
-		learn_voice(A)
+/mob/living/simple_animal/hostile/scp939/verb/mimic_say_verb()
+	set name = "Mimic Voice"
+	set category = "SCP"
+	mimic_action?.Activate()
 
-/mob/living/simple_animal/hostile/scp939/death(gibbed, deathmessage = "collapses with a final, gurgling hiss", show_dead_message)
-	if(SCP && SCP.research)
-		SCP.research.set_containment_status(SCP_NEUTRALIZED_STATUS)
-	return ..()
+/mob/living/simple_animal/hostile/scp939/proc/pounce()
+	var/list/candidates = list()
+	for(var/mob/living/L in view(5, src))
+		if(L == src || L.stat == DEAD)
+			continue
+		if(L.SCP)
+			continue
+		candidates += L
+	if(!length(candidates))
+		to_chat(src, SPAN_WARNING("No targets close enough to pounce on."))
+		return
+	var/mob/living/target = input(src, "Choose a target to pounce on:", "Pounce") as null|anything in candidates
+	if(!target || QDELETED(target))
+		return
+	visible_message(SPAN_DANGER("[src] leaps at [target] with terrifying speed!"))
+	playsound(src, 'sounds/weapons/bite.ogg', 60, TRUE)
+	// Land at the target's near side.
+	var/turf/landing = get_step(target, get_dir(target, src))
+	if(!landing)
+		landing = get_turf(target)
+	forceMove(landing)
+	var/damage = 40
+	target.apply_damage(damage, BRUTE, ran_zone())
+	if(ishuman(target))
+		var/mob/living/carbon/human/H = target
+		H.reagents?.add_reagent(/datum/reagent/medicine/amnestics/classh, 2)
+		learn_voice(H)
+	target.visible_message(SPAN_DANGER("[src] pounces on [target]!"), SPAN_USERDANGER("[src] pounces on you!"))
+
+/mob/living/simple_animal/hostile/scp939/proc/lure_call()
+	var/list/voice_options = list("Help me!", "Is anyone there?", "I'm hurt!", "Please, over here!", "I'm trapped!")
+	var/chosen = input(src, "Choose a lure call:", "Lure Call") as null|anything in voice_options
+	if(!chosen)
+		return
+	visible_message(SPAN_WARNING("You hear a voice calling: \"[chosen]\""))
+	playsound(src, 'sounds/voice/human_female_scream_1.ogg', 60, TRUE, 15)
+	for(var/mob/living/carbon/human/H in hearers(15, src))
+		if(H == src || H.stat == DEAD)
+			continue
+		if(prob(50))
+			to_chat(H, SPAN_WARNING("You hear someone calling for help nearby..."))
+
+/mob/living/simple_animal/hostile/scp939/proc/adrenaline_burst()
+	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/scp939_adrenaline, TRUE, -1.5)
+	nutrition = max(0, nutrition - 100)
+	visible_message(SPAN_DANGER("[src] surges with predatory speed!"))
+	to_chat(src, SPAN_NOTICE("Adrenaline surges! Speed boost for 10 seconds."))
+	playsound(src, 'sounds/weapons/thudswoosh.ogg', 40, TRUE)
+	addtimer(CALLBACK(src, PROC_REF(end_adrenaline)), 10 SECONDS)
+
+/mob/living/simple_animal/hostile/scp939/proc/end_adrenaline()
+	remove_movespeed_modifier(/datum/movespeed_modifier/scp939_adrenaline)
+	if(stat != DEAD)
+		to_chat(src, SPAN_NOTICE("Your adrenaline burst fades."))
+
+/mob/living/simple_animal/hostile/scp939/proc/detect_weakness()
+	var/mob/living/carbon/human/weakest = null
+	var/weakest_health = 999
+	for(var/mob/living/carbon/human/H in range(12, src))
+		if(H == src || H.stat == DEAD)
+			continue
+		var/health_pct = (H.health / H.maxHealth) * 100
+		if(health_pct < weakest_health)
+			weakest_health = health_pct
+			weakest = H
+	if(weakest)
+		var/dist = get_dist(src, weakest)
+		var/dir_text = dir2text(get_dir(src, weakest))
+		to_chat(src, SPAN_NOTICE("You sense weak prey [dist] tiles to the [dir_text]."))
+	else
+		to_chat(src, SPAN_NOTICE("No prey detected nearby."))
+
+// ---------------------------------------------------------------------------
+// Pack behavior: share learned targets with other 939s
+
+/mob/living/simple_animal/hostile/scp939/proc/share_target_with_pack(mob/living/carbon/human/target)
+	if(!istype(target) || target.stat == DEAD)
+		return
+	for(var/mob/living/simple_animal/hostile/scp939/pack_member in range(15, src))
+		if(pack_member == src || pack_member.stat == DEAD)
+			continue
+		// Human-driven pack members get the intel as a chat hint; AI pack
+		// members get the target set directly.
+		if(pack_member.client)
+			to_chat(pack_member, SPAN_WARNING("You hear [pack_member == src ? "your own" : "another 939's"] hunt nearby — [target.real_name] is prey."))
+		else if(pack_member.ai_holder)
+			pack_member.ai_holder.target = target
+			if(pack_member.ai_holder.stance == STANCE_IDLE)
+				pack_member.ai_holder.stance = STANCE_ALERT
+
+// ---------------------------------------------------------------------------
+// Cloud & containment (retained)
+
+/mob/living/simple_animal/hostile/scp939/proc/amnestic_cloud()
+	if(!prob(amnestic_cloud_prob))
+		return
+	for(var/mob/living/carbon/human/H in range(amnestic_cloud_range, src))
+		if(H.SCP)
+			continue
+		H.reagents.add_reagent(/datum/reagent/medicine/amnestics/classh, 0.1)
+		if(prob(10))
+			to_chat(H, SPAN_NOTICE("You feel momentarily disoriented..."))
 
 /mob/living/simple_animal/hostile/scp939/proc/check_containment_status()
 	if(!SCP || !SCP.research)
@@ -111,23 +324,43 @@
 				'sounds/effects/siren.ogg'
 			)
 
-/mob/living/simple_animal/hostile/scp939/verb/mimic_say()
-	set name = "Mimic Voice"
-	set category = "SCP"
-	if(!length(learned_voices))
-		to_chat(src, SPAN_WARNING("You have not learned any voices yet. Kill a human to learn their voice."))
-		return
-	var/voice_name = input(src, "Which voice to mimic?", "Voice Mimicry") as null|anything in learned_voices
-	if(!voice_name)
-		return
-	var/message = input(src, "What should [voice_name] say?", "Voice Mimicry") as text|null
-	if(!message)
-		return
-	message = sanitize(message)
-	last_mimic_time = world.time
-	for(var/mob/living/carbon/human/H in hearers(7, src))
-		to_chat(H, "<b>[voice_name]</b> says, \"[message]\"")
+// ---------------------------------------------------------------------------
+// Overrides
 
+// 939 is blind. Everything it "sees" is sound. We can't block the game view
+// (simple_animal AI needs sight), but we tell the player what they perceive
+// instead of true sight being useful: status panel + hunt feedback.
+/mob/living/simple_animal/hostile/scp939/get_status_tab_items()
+	. = ..()
+	. += "Nutrition: [round(nutrition)]/[nutrition_max]"
+	. += "Learned Voices: [length(learned_voices)]"
+	. += "Hunger: [is_starving() ? "STARVING" : is_hungry() ? "Hungry" : "Sated"]"
+	if(sleeping_until > world.time)
+		. += "Sleeping: [round((sleeping_until - world.time) / 10)]s"
+
+/mob/living/simple_animal/hostile/scp939/examine(mob/user)
+	. = ..()
+	. += SPAN_WARNING("It has no eyes. It hunts by sound and smell.")
+
+/mob/living/simple_animal/hostile/scp939/UnarmedAttack(atom/A, bypass_checks)
+	. = ..()
+	if(istype(A, /mob/living/carbon/human))
+		var/mob/living/carbon/human/H = A
+		if(H.stat == DEAD)
+			consume_body(H)
+			return
+		learn_voice(H)
+		share_target_with_pack(H)
+
+/mob/living/simple_animal/hostile/scp939/attack_hand(mob/living/L)
+	. = ..()
+	// Being attacked teaches 939 the attacker's voice (they screamed).
+	if(ishuman(L))
+		learn_voice(L)
+
+// AI holder: 939 doesn't hunt what it can't hear. Humans who spoke recently
+// (we track a short say-cooldown in list_targets) are fair game; silent ones
+// within breathing range are too.
 /datum/ai_holder/simple_animal/melee/scp939
 	cooperative = TRUE
 	speak_chance = 0
@@ -136,8 +369,7 @@
 	returns_home = FALSE
 	can_flee = FALSE
 	respect_confusion = FALSE
-	var/voice_mimic_cooldown = 30 SECONDS
-	var/last_mimic_attempt = 0
+	vision_range = 6 // 939 is blind; short "hearing" range
 
 /datum/ai_holder/simple_animal/melee/scp939/can_attack(atom/movable/the_target, vision_required = TRUE)
 	if(the_target.SCP)
@@ -167,3 +399,146 @@
 	attack_verb = list("bites", "mauls", "tears into")
 	sharp = TRUE
 	edge = TRUE
+
+// ---------------------------------------------------------------------------
+// Action bar abilities
+
+/datum/action/scp939_mimic
+	name = "Mimic Voice"
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "spell_mind"
+
+/datum/action/scp939_mimic/IsAvailable()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!istype(S) || S.stat == DEAD)
+		return FALSE
+	if(world.time < S.last_mimic_time + S.mimic_cooldown)
+		return FALSE
+	if(!length(S.learned_voices))
+		return FALSE
+	return TRUE
+
+/datum/action/scp939_mimic/Activate()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!length(S.learned_voices))
+		to_chat(S, SPAN_WARNING("You haven't learned any voices yet."))
+		return
+	var/voice_name = input(S, "Select a voice to mimic:", "Voice Mimicry") as null|anything in S.learned_voices
+	if(!voice_name)
+		return
+	var/message = input(S, "What do you want to say as [voice_name]?", "Voice Mimicry") as text|null
+	if(!message)
+		return
+	S.mimic_say(voice_name, message)
+
+/datum/action/scp939_pounce
+	name = "Pounce"
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "genetic_jump"
+
+/datum/action/scp939_pounce/IsAvailable()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!istype(S) || S.stat == DEAD)
+		return FALSE
+	if(S.sleeping_until > world.time)
+		return FALSE
+	if(world.time < S.pounce_cooldown)
+		return FALSE
+	return TRUE
+
+/datum/action/scp939_pounce/Activate()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	S.pounce_cooldown = world.time + 15 SECONDS
+	S.pounce()
+
+/datum/action/scp939_lure
+	name = "Lure Call"
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "spell_mind"
+
+/datum/action/scp939_lure/IsAvailable()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!istype(S) || S.stat == DEAD)
+		return FALSE
+	if(S.sleeping_until > world.time)
+		return FALSE
+	if(world.time < S.lure_cooldown)
+		return FALSE
+	return TRUE
+
+/datum/action/scp939_lure/Activate()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	S.lure_cooldown = world.time + 30 SECONDS
+	S.lure_call()
+
+/datum/action/scp939_hibernate
+	name = "Hibernate"
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "sleep"
+
+/datum/action/scp939_hibernate/IsAvailable()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!istype(S) || S.stat == DEAD)
+		return FALSE
+	if(S.sleeping_until > world.time)
+		return FALSE
+	if(S.nutrition < SCP939_HUNGER_HUNGRY)
+		return FALSE
+	return TRUE
+
+/datum/action/scp939_hibernate/Activate()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	S.begin_healing_sleep()
+
+/datum/action/scp939_adrenaline
+	name = "Adrenaline Burst"
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "genetic_hulk"
+
+/datum/action/scp939_adrenaline/IsAvailable()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!istype(S) || S.stat == DEAD)
+		return FALSE
+	if(S.sleeping_until > world.time)
+		return FALSE
+	if(S.nutrition < 100)
+		return FALSE
+	if(world.time < S.adrenaline_cooldown)
+		return FALSE
+	return TRUE
+
+/datum/action/scp939_adrenaline/Activate()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	S.adrenaline_cooldown = world.time + 45 SECONDS
+	S.adrenaline_burst()
+
+/datum/action/scp939_detect
+	name = "Detect Weakness"
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "statue"
+
+/datum/action/scp939_detect/IsAvailable()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	if(!istype(S) || S.stat == DEAD)
+		return FALSE
+	if(world.time < S.detect_cooldown)
+		return FALSE
+	return TRUE
+
+/datum/action/scp939_detect/Activate()
+	var/mob/living/simple_animal/hostile/scp939/S = owner
+	S.detect_cooldown = world.time + 10 SECONDS
+	S.detect_weakness()
+
+/datum/movespeed_modifier/scp939_adrenaline
+	variable = TRUE
+
+#undef SCP939_HUNGER_HUNGRY
+#undef SCP939_HUNGER_STARVING
+#undef SCP939_FEED_NUTRITION

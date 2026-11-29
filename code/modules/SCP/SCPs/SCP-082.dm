@@ -60,6 +60,20 @@
 	COOLDOWN_DECLARE(patience_cooldown_track)
 	/// Cooldown for going into hunger. It will take longer than the cooldown, but this is the minimum time
 	COOLDOWN_DECLARE(hunger_cooldown_track)
+	/// Cooldown for the hospitality offer verb
+	COOLDOWN_DECLARE(offer_cooldown_track)
+	/// Cooldown for greeting chatter
+	COOLDOWN_DECLARE(greet_cooldown_track)
+
+	// Hospitality system (ported from daedalusdock): polite lures, guest
+	// tracking, and the eat-when-isolated rule. All behavior on top of
+	// the existing F19 hunger/patience mechanics.
+	/// The human we recently offered hospitality to
+	var/mob/living/carbon/human/current_guest
+	/// Lifetime counters for the status panel
+	var/meals_consumed = 0
+	var/conversations_held = 0
+	var/offers_made = 0
 
 /mob/living/carbon/human/scp082/Initialize(mapload, new_species = "SCP-082")
 	. = ..()
@@ -86,6 +100,7 @@
 
 /mob/living/carbon/human/scp082/Destroy()
 	home_area = null
+	current_guest = null
 	return ..()
 
 // This code makes me want to drink
@@ -233,6 +248,7 @@
 	else
 		to_chat(src, SPAN_WARNING("You feel sated. Your hunger recedes."))
 	hungering = FALSE
+	current_guest = null
 	var/total_damage_taken = 0
 	for(var/obj/item/organ/external/external in organs)
 		if(BP_IS_ROBOTIC(external) && !external.vital)
@@ -242,6 +258,141 @@
 	COOLDOWN_START(src, hunger_cooldown_track, hunger_cooldown_time * (1 - (total_damage_taken / (practical_max_health * 1.5))))
 
 //Overrides
+
+/mob/living/carbon/human/scp082/hear_say(message, verb = "says", datum/language/language = null, alt_name = "", italics = 0, mob/speaker = null, sound/speech_sound, sound_vol)
+	. = ..()
+	// Someone speaking TO (or near) us is social interaction. This resets
+	// the patience timer — conversation keeps Fernand content in his cell.
+	if(speaker && speaker != src && ishuman(speaker))
+		last_interaction_time = world.time
+		conversations_held++
+
+// ---------------------------------------------------------------------------
+// Hospitality system (daedalusdock port)
+
+/// Phrases used for the formal hospitality offer
+/mob/living/carbon/human/scp082/proc/get_offer_phrases()
+	return list(
+		"Please, come in. I have prepared a meal for you.",
+		"Would you care for some wine? I insist.",
+		"You look tired, mon ami. Sit with me a while.",
+		"I have been so lonely. Will you not stay for dinner?",
+		"Allow me to be a proper host. Please, enjoy my hospitality.",
+		"You must try this dish. I prepared it with great care.",
+		"Join me, won't you? It has been so long since I had company.",
+	)
+
+/mob/living/carbon/human/scp082/proc/offer_hospitality(mob/living/carbon/human/target)
+	if(!istype(target) || target == src || target.stat == DEAD)
+		return
+	if(!COOLDOWN_FINISHED(src, offer_cooldown_track))
+		to_chat(src, SPAN_WARNING("You have offered hospitality too recently."))
+		return
+	if(!target.Adjacent(src))
+		to_chat(src, SPAN_WARNING("You must be closer to extend an invitation."))
+		return
+
+	COOLDOWN_START(src, offer_cooldown_track, 30 SECONDS)
+	current_guest = target
+	offers_made++
+	last_interaction_time = world.time
+
+	var/phrase = pick(get_offer_phrases())
+	visible_message(SPAN_NOTICE("<b>[src]</b> says to [target], \"[phrase]\""))
+	to_chat(target, SPAN_NOTICE("[src] seems genuinely pleased to see you."))
+
+	// A hungry Fernand eyeing a lone, isolated guest has... plans.
+	if(hungering && is_isolated(target))
+		addtimer(CALLBACK(src, PROC_REF(consider_attacking_guest), target), 30)
+
+/mob/living/carbon/human/scp082/proc/consider_attacking_guest(mob/living/carbon/human/target)
+	if(!target || QDELETED(target) || target.stat == DEAD)
+		return
+	if(!hungering || !is_isolated(target))
+		return
+	if(!target.Adjacent(src))
+		return
+	to_chat(src, SPAN_DANGER("No one would see. No one would help. [target.p_they(TRUE)] [target.p_are()] alone with you."))
+	setClickCooldown(CLICK_CD_ATTACK)
+	// The actual attack goes through UnarmedAttack (grab/tear flow).
+	target.attack_hand(src)
+
+/// A target is "isolated" if fewer than 2 living witnesses (besides us) can see them
+/mob/living/carbon/human/scp082/proc/is_isolated(mob/living/carbon/human/target)
+	var/witness_count = 0
+	for(var/mob/living/carbon/human/W in viewers(5, target))
+		if(W == src || W == target || W.stat == DEAD)
+			continue
+		witness_count++
+	return witness_count <= 1
+
+/mob/living/carbon/human/scp082/proc/greet_nearby()
+	if(!COOLDOWN_FINISHED(src, greet_cooldown_track))
+		to_chat(src, SPAN_WARNING("You have greeted people too recently."))
+		return
+	COOLDOWN_START(src, greet_cooldown_track, 15 SECONDS)
+
+	var/list/nearby = list()
+	for(var/mob/living/carbon/human/H in range(5, src))
+		if(H != src && H.stat != DEAD)
+			nearby += H
+
+	if(!length(nearby))
+		to_chat(src, SPAN_WARNING("There is no one nearby to greet."))
+		return
+
+	var/greeting = pick(get_greetings())
+	say(greeting)
+	last_interaction_time = world.time
+	conversations_held += length(nearby)
+
+/mob/living/carbon/human/scp082/proc/get_greetings()
+	return list(
+		"Bonjour, mes amis!",
+		"Ah, welcome! Entrez, entrez.",
+		"Good evening. Bonsoir to you all.",
+		"Ah, visitors! Comment allez-vous?",
+		"Enchanté! It is so good to see you.",
+		"Bonjour! I hope you are well today.",
+	)
+
+// Verbs for the player
+
+/mob/living/carbon/human/scp082/verb/offer_hospitality_verb()
+	set name = "Offer Hospitality"
+	set category = "SCP"
+	var/list/candidates = list()
+	for(var/mob/living/carbon/human/H in range(3, src))
+		if(H != src && H.stat != DEAD)
+			candidates += H
+	if(!length(candidates))
+		to_chat(src, SPAN_WARNING("There is no one nearby to offer hospitality."))
+		return
+	var/target = input(src, "Whom do you wish to invite?", "Offer Hospitality") as null|anything in candidates
+	if(!target)
+		return
+	offer_hospitality(target)
+
+/mob/living/carbon/human/scp082/verb/greet_nearby_verb()
+	set name = "Greet Nearby"
+	set category = "SCP"
+	greet_nearby()
+
+// NOTE: No "Speak French" verb — 082 has the French language added on init
+// and the player can speak it natively (language prefix or Set Default
+// Language in the IC tab). Canned phrases would be a crutch and would
+// bypass the language system's scrambling for non-speakers.
+
+//Overrides
+
+/mob/living/carbon/human/scp082/get_status_tab_items()
+	. = ..()
+	. += "Hunger: [hungering ? "HUNGERING" : "Sated"]"
+	. += "Meals Consumed: [meals_consumed]"
+	. += "Conversations: [conversations_held]"
+	. += "Offers Made: [offers_made]"
+	if(current_guest)
+		. += "Current Guest: [current_guest.real_name]"
 
 /mob/living/carbon/human/scp082/Life()
 	. = ..()
@@ -312,6 +463,7 @@
 		heal_overall_damage(torso_heal_amount / 2, torso_heal_amount / 2)
 		vessel.add_reagent(/datum/reagent/blood, torso_heal_amount * eat_blood_regen_mult)
 		adjust_nutrition(400)
+		meals_consumed++
 		qdel(grabbed)
 	else
 		if(istype(grab.affecting.organs_by_name[limb_to_tear], /obj/item/organ/external/stump))
@@ -332,6 +484,7 @@
 			heal_overall_damage(limb_heal_amount / 2, limb_heal_amount / 2)
 			vessel.add_reagent(/datum/reagent/blood, limb_heal_amount * eat_blood_regen_mult)
 		adjust_nutrition(200)
+		meals_consumed++
 
 // Override for footstep volume
 /mob/living/carbon/human/scp082/handle_footsteps()

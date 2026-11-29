@@ -1,8 +1,24 @@
-#define STATE_096_IDLE		(1<<0)
-#define STATE_096_SCREAMING	(1<<1)
-#define STATE_096_CHASING	(1<<2)
-#define STATE_096_SLAUGHTER	(1<<3)
-#define STATE_096_STAGGERED	(1<<4)
+// SCP-096 - The Shy Guy. Overhauled (daedalusdock behaviors, F19 engine):
+//  - scream phase is a real timer with visible/audible distress, not instant
+//  - target queue survives through screaming; docile grace after calm-down
+//  - camera/AI viewing triggers rage (096 is memetic via MINSPECT|MPHOTO|MCAMERA)
+//  - observer stats + kill tracking on the status panel
+//  - stagger system retained (heavy bullets/explosions pause pursuit)
+//  - duplicate handle_AI block from the old file removed; pursuit loop unified
+//  - photo-examining still triggers 096 for the viewer
+
+#define STATE_096_IDLE			(1<<0)
+#define STATE_096_SCREAMING		(1<<1)
+#define STATE_096_CHASING		(1<<2)
+#define STATE_096_SLAUGHTER		(1<<3)
+#define STATE_096_STAGGERED		(1<<4)
+
+/// How long the scream phase lasts
+#define SCP096_SCREAM_TIME		(15 SECONDS)
+/// Grace period after calming down before anyone can re-trigger
+#define SCP096_DOCILE_GRACE		(10 SECONDS)
+/// Range at which faces can be seen (cameras use it too)
+#define SCP096_FACE_RANGE		7
 
 /mob/living/scp096
 	name = "????"
@@ -55,6 +71,12 @@
 	///How long 096 is staggered for
 	var/stagger_counter
 	var/seedarkness  =  1
+	///When the docile grace period ends (no re-triggers until then)
+	var/docile_grace_until = 0
+	///Lifetime kill counter
+	var/kills_count = 0
+	///Lifetime rage activation counter
+	var/rage_activations = 0
 
 /mob/living/scp096/verb/toggle_darkness()
 	set name = "Toggle Darkness"
@@ -66,12 +88,8 @@
 /mob/living/scp096/verb/stop_screaming()
 	set name = "Stop scream"
 	set category = "IC"
+	return_to_docile(TRUE)
 
-	target = null
-	LAZYCLEARLIST(targets)
-	current_state = STATE_096_IDLE
-	icon_state = "scp"
-	update_icon()
 /mob/living/scp096/Initialize()
 	. = ..()
 	SCP = new /datum/scp(
@@ -106,10 +124,14 @@
 
 ///Triggers 096 on a target
 /mob/living/scp096/proc/trigger(mob/living/carbon/human/Ptarget)
+	if(!istype(Ptarget) || Ptarget.stat == DEAD)
+		return
 	if(Ptarget in targets)
 		return
+	if(world.time < docile_grace_until)
+		return
 
-	if(istype(Ptarget.client.eye, /obj/machinery/camera))
+	if(istype(Ptarget.client?.eye, /obj/machinery/camera))
 		to_chat(Ptarget, SPAN_DANGER("You catch a glimpse of [SPAN_BOLD("its face")] through the monitor!"))
 
 	switch(current_state)
@@ -120,9 +142,18 @@
 
 			target = Ptarget
 			targets += Ptarget
+			rage_activations++
 
 			playsound(src, 'sounds/scp/096/096-rage.ogg', 100, ignore_walls = TRUE)
-			addtimer(CALLBACK(src, PROC_REF(finish_screaming)), 30 SECONDS)
+			// Distant hearers get the dread without the context.
+			for(var/mob/living/carbon/human/H in hearers(25, src))
+				if(H == Ptarget || H == src)
+					continue
+				if(prob(60))
+					to_chat(H, SPAN_DANGER("You hear a horrifying scream echoing from somewhere nearby!"))
+			// Scream phase: a real timeout before pursuit begins. Targets added
+			// mid-scream still queue up (the switch above handles it).
+			addtimer(CALLBACK(src, PROC_REF(finish_screaming)), SCP096_SCREAM_TIME)
 		if(STATE_096_SCREAMING, STATE_096_CHASING, STATE_096_SLAUGHTER, STATE_096_STAGGERED)
 			targets += Ptarget
 
@@ -133,10 +164,22 @@
 	chase_noise()
 
 /mob/living/scp096/proc/chase_noise()
-	if(current_state == STATE_096_IDLE)
+	if(current_state != STATE_096_CHASING && current_state != STATE_096_SLAUGHTER)
 		return
 	playsound(src, 'sounds/scp/096/096-chase.ogg', 100, ignore_walls = TRUE)
 	addtimer(CALLBACK(src, PROC_REF(chase_noise)), 10 SECONDS)
+
+/mob/living/scp096/proc/return_to_docile(admin_override = FALSE)
+	current_state = STATE_096_IDLE
+	icon_state = "scp"
+	target = null
+	LAZYCLEARLIST(targets)
+	current_path = null
+	docile_grace_until = world.time + SCP096_DOCILE_GRACE
+	//This resets the screaming noise for everyone.
+	for(var/mob/living/carbon/human/hearer in hearers(world.view, src))
+		sound_to(hearer, sound(null))
+	update_icon()
 
 /mob/living/scp096/proc/OpenDoor(obj/machinery/door/A)
 	if(!istype(A))
@@ -184,16 +227,6 @@
 // AI procs
 
 ///Handles 096 AI
-/mob/living/scp096/get_status_tab_items()
-	. = ..()
-	for(var/mob/living/carbon/human/Ptarget in targets)
-		if(Ptarget != null)
-			. += "Real Name: [Ptarget.real_name]"
-			. += "Job: [Ptarget.job]"
-			. += "Locate X: [Ptarget.x]"
-			. += "Locate Y: [Ptarget.y]"
-			. += "Locate Z: [Ptarget.z]"
-//
 /mob/living/scp096/proc/handle_AI()
 	switch(current_state)
 		if(STATE_096_IDLE)
@@ -202,69 +235,26 @@
 				playsound(src, 'sounds/scp/096/096-idle.ogg', 80, ignore_walls = TRUE)
 				emote_cooldown_track = world.time
 		if(STATE_096_CHASING)
-			//Find path to target
-			for(var/mob/living/carbon/human/Ptarget in targets)
-				if(LAZYLEN(current_path))
-					break
-				target = Ptarget
-				lastTargetTurf = get_turf(target)
-				current_path = get_path_to(src, target, maxJPSdistance)
 			//If we have no more targets, we go back to idle
 			if(!LAZYLEN(targets))
-				current_state = STATE_096_IDLE
-				icon_state = "scp"
-				target = null
-				current_path = null
-				//This resets the screaming noise for everyone.
-				for(var/mob/living/carbon/human/hearer in hearers(world.view, src))
-					sound_to(hearer, sound(null))
-				update_icon()
+				return_to_docile()
+				return
+			//Pick the first living target
+			for(var/mob/living/carbon/human/Ptarget in targets)
+				if(Ptarget && Ptarget.stat != DEAD)
+					target = Ptarget
+					break
+			//All targets dead -> calm down
+			if(!target || target.stat == DEAD)
+				return_to_docile()
 				return
 			//If we havent found a path for any of our targets, we notify admins and switch ourselves to the first target in our list. Path code will also use byond's inherent pathfinding for this life call.
 			if(!LAZYLEN(current_path))
-				log_and_message_staff("Instance of SCP-[SCP.designation] failed to find paths for targets. Switching to byond pathfinding for current life iteration.", src, loc)
-				target = targets[1]
-				lastTargetTurf = get_turf(target)
-			//If the target moved, we must regenerate the path list
-			if(get_turf(target) != lastTargetTurf)
 				current_path = get_path_to(src, target, maxJPSdistance)
-				//if we cant path to target we reset the target
 				if(!LAZYLEN(current_path))
-					target = null
+					log_and_message_staff("Instance of SCP-[SCP.designation] failed to find paths for targets. Switching to byond pathfinding for current life iteration.", src, loc)
+					lastTargetTurf = get_turf(target)
 					return
-				lastTargetTurf = get_turf(target)
-		if(STATE_096_STAGGERED)
-			if(world.time > stagger_counter)
-				current_state = STATE_096_CHASING
-	switch(current_state)
-		if(STATE_096_IDLE)
-			if(prob(45) && ((world.time - emote_cooldown_track) > emote_cooldown))
-				audible_message(pick("[src] cries.", "[src] sobs.", "[src] wails."))
-				playsound(src, 'sounds/scp/096/096-idle.ogg', 80, ignore_walls = TRUE)
-				emote_cooldown_track = world.time
-		if(STATE_096_CHASING)
-			//Find path to target
-			for(var/mob/living/carbon/human/Ptarget in targets)
-				if(LAZYLEN(current_path))
-					break
-				target = Ptarget
-				lastTargetTurf = get_turf(target)
-				current_path = get_path_to(src, target, maxJPSdistance)
-			//If we have no more targets, we go back to idle
-			if(!LAZYLEN(targets))
-				current_state = STATE_096_IDLE
-				icon_state = "scp"
-				target = null
-				current_path = null
-				//This resets the screaming noise for everyone.
-				for(var/mob/living/carbon/human/hearer in hearers(world.view, src))
-					sound_to(hearer, sound(null))
-				update_icon()
-				return
-			//If we havent found a path for any of our targets, we notify admins and switch ourselves to the first target in our list. Path code will also use byond's inherent pathfinding for this life call.
-			if(!LAZYLEN(current_path))
-				log_and_message_staff("Instance of SCP-[SCP.designation] failed to find paths for targets. Switching to byond pathfinding for current life iteration.", src, loc)
-				target = targets[1]
 				lastTargetTurf = get_turf(target)
 			//If the target moved, we must regenerate the path list
 			if(get_turf(target) != lastTargetTurf)
@@ -393,6 +383,7 @@
 
 		log_admin("[target] ([target.ckey]) has been torn apart by an active SCP-[SCP.designation].")
 		message_staff("ALERT: [target.real_name] [ADMIN_JMP(target)] has been torn apart by an active SCP-[SCP.designation].")
+		kills_count++
 		targets -= target
 		target = null
 		current_path = null
@@ -434,13 +425,10 @@
 
 /mob/living/scp096/get_status_tab_items()
 	. = ..()
-	for(var/mob/living/carbon/human/Ptarget in targets)
-		if(Ptarget != null)
-			. += "Real Name: [Ptarget.real_name]"
-			. += "Job: [Ptarget.job]"
-			. += "Locate X: [Ptarget.x]"
-			. += "Locate Y: [Ptarget.y]"
-			. += "Locate Z: [Ptarget.z]"
+	. += "State: [current_state == STATE_096_IDLE ? "Docile" : current_state == STATE_096_SCREAMING ? "Screaming" : current_state == STATE_096_STAGGERED ? "Staggered" : "Enraged"]"
+	. += "Targets Remaining: [length(targets)]"
+	. += "Total Kills: [kills_count]"
+	. += "Rage Activations: [rage_activations]"
 
 /obj/item/photo/scp096/scp096_photo
 	name =  "???? photo"
@@ -462,3 +450,6 @@
 #undef STATE_096_CHASING
 #undef STATE_096_SLAUGHTER
 #undef STATE_096_STAGGERED
+#undef SCP096_SCREAM_TIME
+#undef SCP096_DOCILE_GRACE
+#undef SCP096_FACE_RANGE
