@@ -104,8 +104,16 @@
 		var/turf/T = get_turf(owner)
 		if(T && T.get_lumcount() < 0.2)
 			environmental_sanity_drain += 0.15
+	// Playable SCPs are anomalies themselves: their own body is an SCP
+	// atom inside view(), so without this gate every SCP passively
+	// drained its OWN sanity (0.3/tick + self-exposure trauma accrual).
+	// Their kin's presence is their normal environment, not a stressor.
+	if(owner.SCP)
+		return
 	// SCPs within sight are deeply stressful.
 	for(var/atom/scp_atom in view(7, owner))
+		if(scp_atom == owner)
+			continue
 		if(scp_atom.SCP)
 			environmental_sanity_drain += 0.3 * scp_exposure_multiplier
 			// record exposure for trauma accumulation

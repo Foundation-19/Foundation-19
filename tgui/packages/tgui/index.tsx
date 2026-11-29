@@ -16,6 +16,7 @@ import './styles/themes/ntos.scss';
 import './styles/themes/ntos_cat.scss';
 import './styles/themes/ntos_darkmode.scss';
 import './styles/themes/ntos_lightmode.scss';
+import './styles/themes/scp_lightmode.scss';
 import './styles/themes/ntOS95.scss';
 import './styles/themes/ntos_synth.scss';
 import './styles/themes/ntos_terminal.scss';

@@ -5,6 +5,8 @@
 	var/UI_style = "Midnight"
 	var/UI_style_color = "#ffffff"
 	var/UI_style_alpha = 255
+	// Custom base font color for tgui windows ("" = theme default).
+	var/tgui_font_color = ""
 
 /datum/category_item/player_setup_item/player_global/ui
 	name = "UI"
@@ -16,6 +18,7 @@
 	pref.UI_style_alpha = R.read("UI_style_alpha")
 	pref.ooccolor = R.read("ooccolor")
 	pref.clientfps = R.read("clientfps")
+	pref.tgui_font_color = R.read("tgui_font_color")
 
 /datum/category_item/player_setup_item/player_global/ui/save_preferences(datum/pref_record_writer/W)
 	W.write("UI_style", pref.UI_style)
@@ -23,6 +26,7 @@
 	W.write("UI_style_alpha", pref.UI_style_alpha)
 	W.write("ooccolor", pref.ooccolor)
 	W.write("clientfps", pref.clientfps)
+	W.write("tgui_font_color", pref.tgui_font_color)
 
 /datum/category_item/player_setup_item/player_global/ui/sanitize_preferences()
 	pref.UI_style			= sanitize_inlist(pref.UI_style, all_ui_styles, initial(pref.UI_style))
@@ -30,6 +34,11 @@
 	pref.UI_style_alpha		= sanitize_integer(pref.UI_style_alpha, 0, 255, initial(pref.UI_style_alpha))
 	pref.ooccolor			= sanitize_hexcolor(pref.ooccolor, initial(pref.ooccolor))
 	pref.clientfps	   		= sanitize_integer(pref.clientfps, CLIENT_MIN_FPS, CLIENT_MAX_FPS, initial(pref.clientfps))
+	// Empty string = "use theme default"; otherwise require a #hex color.
+	if(!istext(pref.tgui_font_color))
+		pref.tgui_font_color = ""
+	else if(length(pref.tgui_font_color) && copytext(pref.tgui_font_color, 1, 2) != "#")
+		pref.tgui_font_color = ""
 
 /datum/category_item/player_setup_item/player_global/ui/get_setup_data(mob/user)
 	var/list/data = list()
@@ -40,6 +49,7 @@
 	data["ooccolor_is_default"] = (pref.ooccolor == initial(pref.ooccolor))
 	data["can_select_ooc_color"] = can_select_ooc_color(user)
 	data["clientfps"] = pref.clientfps
+	data["tgui_font_color"] = pref.tgui_font_color
 	data["UI_styles"] = all_ui_styles
 	return data
 
@@ -70,6 +80,12 @@
 			return TRUE
 		return FALSE
 
+	else if(action == "select_font_color")
+		var/new_font_color = input(user, "Choose TGUI font color (applies to all tgui windows):", "Global Preference", pref.tgui_font_color || "#c8c8c8") as color|null
+		if(isnull(new_font_color) || !CanUseTopic(user)) return FALSE
+		pref.tgui_font_color = new_font_color
+		return TRUE
+
 	else if(action == "select_fps")
 		var/version_message
 		if(user.client && user.client.byond_version < 511)
@@ -90,6 +106,7 @@
 			if("ui") pref.UI_style_color = initial(pref.UI_style_color)
 			if("alpha") pref.UI_style_alpha = initial(pref.UI_style_alpha)
 			if("ooc") pref.ooccolor = initial(pref.ooccolor)
+			if("fontcolor") pref.tgui_font_color = ""
 		return TRUE
 
 	return FALSE
@@ -100,6 +117,11 @@
 	. += "<b>Custom UI</b> (recommended for White UI):<br>"
 	. += "-Color: <a href='byond://?src=\ref[src];select_color=1'><b>[pref.UI_style_color]</b></a> <table style='display:inline;' bgcolor='[pref.UI_style_color]'><tr><td>__</td></tr></table> <a href='byond://?src=\ref[src];reset=ui'>reset</a><br>"
 	. += "-Alpha(transparency): <a href='byond://?src=\ref[src];select_alpha=1'><b>[pref.UI_style_alpha]</b></a> <a href='byond://?src=\ref[src];reset=alpha'>reset</a><br>"
+	. += "<b>TGUI Font Color:</b> "
+	if(pref.tgui_font_color)
+		. += "<a href='byond://?src=\ref[src];select_font_color=1'><b>[pref.tgui_font_color]</b></a> <table style='display:inline;' bgcolor='[pref.tgui_font_color]'><tr><td>__</td></tr></table> <a href='byond://?src=\ref[src];reset=fontcolor'>reset</a><br>"
+	else
+		. += "<a href='byond://?src=\ref[src];select_font_color=1'><b>Theme Default</b></a><br>"
 	if(can_select_ooc_color(user))
 		. += "<b>OOC Color:</b> "
 		if(pref.ooccolor == initial(pref.ooccolor))
@@ -133,6 +155,12 @@
 			pref.ooccolor = new_ooccolor
 			return TOPIC_REFRESH
 
+	else if(href_list["select_font_color"])
+		var/new_font_color = input(user, "Choose TGUI font color (applies to all tgui windows):", "Global Preference", pref.tgui_font_color || "#c8c8c8") as color|null
+		if(isnull(new_font_color) || !CanUseTopic(user)) return TOPIC_NOACTION
+		pref.tgui_font_color = new_font_color
+		return TOPIC_REFRESH
+
 	else if(href_list["select_fps"])
 		var/version_message
 		if (user.client && user.client.byond_version < 511)
@@ -156,6 +184,8 @@
 				pref.UI_style_alpha = initial(pref.UI_style_alpha)
 			if("ooc")
 				pref.ooccolor = initial(pref.ooccolor)
+			if("fontcolor")
+				pref.tgui_font_color = ""
 		return TOPIC_REFRESH
 
 	return ..()
