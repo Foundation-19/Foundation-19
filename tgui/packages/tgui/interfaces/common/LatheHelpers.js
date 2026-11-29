@@ -205,20 +205,21 @@ export const RecipeRow = (props) => {
   const { name, canBuild, costItems, costText, onBuild, extra } = props;
   return (
     <Box style={{ display: 'flex', alignItems: 'center', minHeight: '1.9em' }}>
-      <Box style={{ flex: '0 0 38%', minWidth: 0, overflow: 'hidden', marginRight: '0.75em' }}>
+      <Box style={{ flex: '0 0 38%', minWidth: 0, maxWidth: '38%', overflow: 'hidden' }}>
         <Button
           fluid
-          ellipsis
           className="LatheRecipe"
           content={name}
           disabled={!canBuild}
-          tooltip={canBuild ? null : 'Missing materials'}
+          tooltip={canBuild ? name : `${name} (missing materials)`}
           onClick={() => onBuild(1)} />
       </Box>
-      <Box style={{ flex: '1 1 0', minWidth: 0, fontSize: '0.9em', marginRight: '0.5em' }}>
+      <Box style={{ flex: '0 0 0.75em' }} />
+      <Box style={{ flex: '1 1 0', minWidth: 0, fontSize: '0.9em' }}>
         <CostList items={costItems} fallback={costText} />
         {extra}
       </Box>
+      <Box style={{ flex: '0 0 0.5em' }} />
       <Box style={{ flex: '0 0 auto', whiteSpace: 'nowrap' }}>
         <AmountButtons disabled={!canBuild} onBuild={(amount) => onBuild(amount)} />
       </Box>

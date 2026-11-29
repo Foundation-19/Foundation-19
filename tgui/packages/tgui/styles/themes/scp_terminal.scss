@@ -104,6 +104,17 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     &:hover { color: $scp-highlight; border-color: $scp-amber; background-color: rgba($scp-amber, 0.2); }
   }
 
+  // Recipe name buttons fill their column and clip long names with an
+  // ellipsis instead of running into the border (full name in the tooltip).
+  .Button.LatheRecipe {
+    display: block;
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    .Button__content { overflow: hidden; text-overflow: ellipsis; }
+  }
+
   // Recipes you can't build yet stay readable (just dimmed), so the list
   // still scans; the red ingredient says what's missing.
   .Button.LatheRecipe.Button--disabled {

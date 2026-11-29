@@ -76,8 +76,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/list/cached_copyable_designs = null
 	/// One-line result of the last settings action (sync, relink, reset).
 	var/status_message
-	/// One-line result of the last destructive analysis.
-	var/last_analysis
+	/// Result of the last destructive analysis: list("item" = name, "gains" = list of list(name, from, to)).
+	var/list/last_analysis
 	var/list/cached_buildables = null	// "lathe"/"imprinter" -> built list
 	var/list/cached_build_fp = null		// "lathe"/"imprinter" -> fingerprint
 
@@ -403,8 +403,12 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("clearP")
 			CHECK_LATHE
-			linked_lathe.queue.Cut()
-			linked_lathe.progress = 0
+			// The item being built stays, like the autolathe; everything after it goes.
+			if(linked_lathe.busy && length(linked_lathe.queue))
+				linked_lathe.queue.Cut(2)
+			else
+				linked_lathe.queue.Cut()
+				linked_lathe.progress = 0
 			return TRUE
 
 		if("lathe_ejectsheet")
@@ -432,8 +436,12 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("clearI")
 			CHECK_IMPRINTER
-			linked_imprinter.queue.Cut()
-			linked_imprinter.progress = 0
+			// The item being built stays, like the autolathe; everything after it goes.
+			if(linked_imprinter.busy && length(linked_imprinter.queue))
+				linked_imprinter.queue.Cut(2)
+			else
+				linked_imprinter.queue.Cut()
+				linked_imprinter.progress = 0
 			return TRUE
 
 		if("imprinter_ejectsheet")
@@ -511,9 +519,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		files.UpdateTech(T, linked_destroy.loaded_item.origin_tech[T])
 		var/new_level = get_known_tech_level(T)
 		if(!isnull(old_level) && new_level > old_level)
-			gains += "[CallTechName(T)] [old_level] > [new_level]"
-	var/item_name = "[linked_destroy.loaded_item.name]"
-	last_analysis = length(gains) ? "Analyzed [item_name]: [jointext(gains, ", ")]." : "Analyzed [item_name]: nothing new learned."
+			gains += list(list("name" = CallTechName(T), "from" = old_level, "to" = new_level))
+	last_analysis = list("item" = "[linked_destroy.loaded_item.name]", "gains" = gains)
 	if(linked_lathe && linked_destroy.loaded_item.matter) // Also sends salvaged materials to a linked protolathe, if any.
 		for(var/t in linked_destroy.loaded_item.matter)
 			if(t in linked_lathe.materials)

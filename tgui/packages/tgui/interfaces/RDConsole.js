@@ -1,5 +1,5 @@
 import { useBackend, useLocalState } from '../backend';
-import { Box, Button, LabeledList, ProgressBar, Section } from '../components';
+import { Box, Button, LabeledList, Section, Table } from '../components';
 import { Window } from '../layouts';
 import { BackButton, LatheQueue, matchesSearch, NavButton, RecipeRow, RecipeSearch } from './common/LatheHelpers';
 
@@ -218,53 +218,70 @@ const StatusLine = (props, context) => {
   return <Box mb={1} color="average">{'> '}{data.status_message}</Box>;
 };
 
+// Result of the last analysis: which item, and each tech it raised.
+const AnalysisResult = (props) => {
+  const { result } = props;
+  if (!result) {
+    return null;
+  }
+  const gains = result.gains || [];
+  return (
+    <Box mb={1} p={0.5} style={{ border: `1px solid ${C.border}` }}>
+      <Box color="label">Last analysis: <Box inline color="average">{result.item}</Box></Box>
+      {gains.length ? gains.map((gain, i) => (
+        <Box key={i} ml={1} color="good">+ {gain.name} {gain.from} &gt; {gain.to}</Box>
+      )) : <Box ml={1} color="label">Nothing new learned.</Box>}
+    </Box>
+  );
+};
+
 const DestroyScreen = (props, context) => {
   const { act, data } = useBackend(context);
   const destroy = data.destroy || {};
   const techs = destroy.origin_tech || [];
   const gains = techs.filter((tech) => tech.after !== null && tech.after !== undefined);
-  const result = destroy.last_analysis
-    ? <Box mb={1} color="average">{'> '}{destroy.last_analysis}</Box>
-    : null;
+  const backButton = <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />;
   if (!destroy.item_name) {
     return (
-      <Section
-        title="Destructive Analyzer"
-        buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
-        {result}
-        <Box style={{ color: C.textDim }}>No item loaded. Standing by.</Box>
+      <Section title="Destructive Analyzer" buttons={backButton}>
+        <AnalysisResult result={destroy.last_analysis} />
+        <Box color="label">No item loaded. Standing by.</Box>
       </Section>
     );
   }
   return (
-    <Section
-      title="Destructive Analyzer"
-      buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
-      {result}
+    <Section title="Destructive Analyzer" buttons={backButton}>
+      <AnalysisResult result={destroy.last_analysis} />
       <LabeledList>
         <LabeledList.Item label="Loaded">{destroy.item_name}</LabeledList.Item>
         <LabeledList.Item label="Research">
           {gains.length
-            ? <Box color="good">Raises {gains.map((tech) => tech.name).join(', ')}</Box>
-            : <Box color="label">Nothing new to learn from this item.</Box>}
+            ? <Box color="good">Raises {gains.length} of {techs.length} tech{techs.length === 1 ? '' : 's'}</Box>
+            : <Box color="label">Nothing new to learn from this item</Box>}
         </LabeledList.Item>
       </LabeledList>
-      <Box mt={1} mb={1}>
+      <Table mt={1} mb={1}>
+        <Table.Row header>
+          <Table.Cell>Tech</Table.Cell>
+          <Table.Cell collapsing textAlign="center">Item</Table.Cell>
+          <Table.Cell collapsing textAlign="center">Yours</Table.Cell>
+          <Table.Cell collapsing textAlign="center">After</Table.Cell>
+        </Table.Row>
         {techs.map((tech, i) => {
           const known = tech.current !== null && tech.current !== undefined;
           const gain = tech.after !== null && tech.after !== undefined;
           return (
-            <Box key={i} className="candystripe" style={{ display: 'flex', alignItems: 'center', minHeight: '1.7em', padding: '0 0.4em' }}>
-              <Box style={{ flex: '1 1 0' }}>{tech.name}</Box>
-              <Box color="label" style={{ flex: '0 0 6em', display: 'flex' }}><Box style={{ flex: '1 1 0' }} />item {tech.value}</Box>
-              <Box style={{ flex: '0 0 9em', display: 'flex' }} color={gain ? 'good' : 'label'}>
-                <Box style={{ flex: '1 1 0' }} />
-                {!known ? 'unknown' : gain ? `${tech.current} > ${tech.after}` : `known ${tech.current}`}
-              </Box>
-            </Box>
+            <Table.Row key={i} className="candystripe">
+              <Table.Cell>{tech.name}</Table.Cell>
+              <Table.Cell collapsing textAlign="center" color="label">{tech.value}</Table.Cell>
+              <Table.Cell collapsing textAlign="center" color="label">{known ? tech.current : '-'}</Table.Cell>
+              <Table.Cell collapsing textAlign="center" color={gain ? 'good' : 'label'} bold={gain}>
+                {gain ? tech.after : '-'}
+              </Table.Cell>
+            </Table.Row>
           );
         })}
-      </Box>
+      </Table>
       <Box>
         <Button
           inline
