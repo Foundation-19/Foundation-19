@@ -905,3 +905,267 @@
 	name = "Mullet-Hawk"
 	icon_state = "hair_mullethawk"
 	gender = MALE
+
+// Ported hairstyles from /tg/station, Monkestation 2.0, and BeeStation-Hornet
+
+/datum/sprite_accessory/hair/balding2
+	name = "Balding 2"
+	icon_state = "hair_bald2"
+	blend = ICON_MULTIPLY
+	flags = VERY_SHORT
+
+/datum/sprite_accessory/hair/mullet
+	name = "Mullet"
+	icon_state = "hair_mullet"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/alchemist_ponytail
+	name = "Alchemist Ponytail"
+	icon_state = "hair_alchemist"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/tight_ponytail
+	name = "Tight Ponytail"
+	icon_state = "hair_tightponytail"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/short_afro
+	name = "Short Afro"
+	icon_state = "hair_shortafro"
+	blend = ICON_MULTIPLY
+	flags = VERY_SHORT
+
+/datum/sprite_accessory/hair/afropuff_double
+	name = "Double Afropuff"
+	icon_state = "hair_afropuffdouble"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/beachwave
+	name = "Beachwave"
+	icon_state = "hair_beachwave"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/combed
+	name = "Combed"
+	icon_state = "hair_combed"
+	blend = ICON_MULTIPLY
+	flags = VERY_SHORT
+
+/datum/sprite_accessory/hair/combed_bob
+	name = "Combed Bob"
+	icon_state = "hair_combedbob"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/country_sidebraid
+	name = "Country Side-Braid"
+	icon_state = "hair_country_sidebraid"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/diagonal_bangs
+	name = "Diagonal Bangs"
+	icon_state = "hair_diagonal_bangs"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/elegant_bun
+	name = "Elegant Bun"
+	icon_state = "hair_elegantbun"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/flippy_fringe
+	name = "Flippy Fringe"
+	icon_state = "hair_flippy_fringe"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/gentle_bun
+	name = "Gentle Bun"
+	icon_state = "hair_gentle_bun"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/halfshaved_curly
+	name = "Half-Shaved Curly"
+	icon_state = "hair_halfshaved_curly"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/halfshaved_long
+	name = "Half-Shaved Long"
+	icon_state = "hair_halfshaved_long"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/long_undercut
+	name = "Long Undercut"
+	icon_state = "hair_long_undercut"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/loose_slicked
+	name = "Loose Slicked"
+	icon_state = "hair_loose_slicked"
+	blend = ICON_MULTIPLY
+	flags = VERY_SHORT
+
+/datum/sprite_accessory/hair/low_ponytail
+	name = "Low Ponytail"
+	icon_state = "hair_low_ponytail"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/researcher
+	name = "Researcher"
+	icon_state = "hair_researcher"
+	blend = ICON_MULTIPLY
+	flags = VERY_SHORT
+
+/datum/sprite_accessory/hair/runner
+	name = "Runner"
+	icon_state = "hair_runner"
+	blend = ICON_MULTIPLY
+	flags = VERY_SHORT
+
+/datum/sprite_accessory/hair/short_bedhead
+	name = "Short Bedhead"
+	icon_state = "hair_shortbedhead"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/styled_ponytail
+	name = "Styled Ponytail"
+	icon_state = "hair_styledponytail"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/viper
+	name = "Viper"
+	icon_state = "hair_viper"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/afro_overeyes
+	name = "Afro Over Eyes"
+	icon_state = "hair_afro_over_eyes"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/bob4
+	name = "Bob Hair 4"
+	icon_state = "hair_bob4"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/braided
+	name = "Braided"
+	icon_state = "hair_braided"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/large_bun
+	name = "Large Bun"
+	icon_state = "hair_largebun"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/coily
+	name = "Coily"
+	icon_state = "hair_coily"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/curtains
+	name = "Curtains"
+	icon_state = "hair_curtains"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/hightop_slant
+	name = "Hightop Slant"
+	icon_state = "hair_hightop_slant"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/keanu
+	name = "Keanu"
+	icon_state = "hair_keanu"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/killmonger
+	name = "Killmonger"
+	icon_state = "hair_killmonger"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/long_dreads
+	name = "Long Dreadlocks"
+	icon_state = "hair_long_dreads"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/long_sidepart
+	name = "Long Side Part"
+	icon_state = "hair_longsidepart"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/long_sidecut
+	name = "Long Sidecut"
+	icon_state = "hair_long_sidecut"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/long_wavy
+	name = "Long Wavy"
+	icon_state = "hair_long_wavy"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/oxton
+	name = "Oxton"
+	icon_state = "hair_oxton"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/pixie_cut
+	name = "Pixie Cut"
+	icon_state = "hair_pixie"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/country_ponytail
+	name = "Country Ponytail"
+	icon_state = "hair_country"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/ponytail_fro
+	name = "Afro Ponytail"
+	icon_state = "hair_ponytail_fro"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/side_ponytail3
+	name = "Side Ponytail 3"
+	icon_state = "hair_sidetail"
+	blend = ICON_MULTIPLY
+	flags = HAIR_TIEABLE
+
+/datum/sprite_accessory/hair/short_80s
+	name = "Short Hair 80s"
+	icon_state = "hair_80s"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/short_wavy
+	name = "Short Wavy"
+	icon_state = "hair_short_wavy"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/sidecut
+	name = "Sidecut"
+	icon_state = "hair_sidecut"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/wolfcut
+	name = "Wolfcut"
+	icon_state = "hair_wolfcut"
+	blend = ICON_MULTIPLY
+
+/datum/sprite_accessory/hair/ziegler
+	name = "Ziegler"
+	icon_state = "hair_ziegler"
+	blend = ICON_MULTIPLY
