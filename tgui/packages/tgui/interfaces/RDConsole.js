@@ -18,6 +18,13 @@ const C = {
   mono: 'Consolas, monospace',
 };
 
+// The server sends the screen as a number, so 5.0 arrives as "5" and 1.0 as
+// "1". Normalise to one decimal place before comparing with '5.0' etc.
+const screenId = (screen) => {
+  const num = parseFloat(screen);
+  return Number.isNaN(num) ? String(screen) : num.toFixed(1);
+};
+
 const MenuButton = (props, context) => {
   const { act } = useBackend(context);
   const { screen, label, ...rest } = props;
@@ -277,7 +284,7 @@ const LatheNavButton = (props, context) => {
       mr={0.5}
       mb={0.5}
       icon={icon}
-      selected={String(data.screen) === screen}
+      selected={screenId(data.screen) === screen}
       content={label}
       onClick={() => act('menu', { menu: screen })} />
   );
@@ -341,7 +348,7 @@ const LatheImprinter = (props, context) => {
 const LatheSubScreens = (props, context) => {
   const { act, data } = useBackend(context);
   const { device, d, disposeAction, disposeAllAction, ejectAction } = props;
-  const screen = String(data.screen);
+  const screen = screenId(data.screen);
   const matsScreen = device === 'lathe' ? '3.2' : '4.3';
   const chemScreen = device === 'lathe' ? '3.3' : '4.2';
   if (screen === matsScreen) {
@@ -382,7 +389,7 @@ const LatheSubScreens = (props, context) => {
 
 export const RDConsole = (props, context) => {
   const { act, data } = useBackend(context);
-  const screen = String(data.screen);
+  const screen = screenId(data.screen);
 
   let body = null;
   if (screen === '0' || screen === '0.0' || screen === '0.1') {

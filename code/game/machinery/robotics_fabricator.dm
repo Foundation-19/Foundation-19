@@ -27,6 +27,8 @@
 	var/max_queue = 50
 	var/progress = 0
 	var/busy = 0
+	/// Paused fabricators keep their queue but don't work on it.
+	var/paused = FALSE
 
 	var/list/categories = list()
 	var/category = null
@@ -109,6 +111,9 @@
 	data["sync"] = sync_message
 	if(current)
 		data["builtperc"] = round((progress / current.time) * 100)
+	data["busy"] = busy
+	data["paused"] = paused
+	data["max_queue"] = max_queue
 
 	return data
 
@@ -125,6 +130,19 @@
 
 	if(action == "remove")
 		remove_from_queue(text2num(params["remove"]))
+
+	if(action == "pause")
+		paused = !paused
+		update_busy()
+
+	if(action == "clear_queue")
+		// The design being built stays, like the other lathes; the rest goes.
+		if(busy && length(queue))
+			queue.Cut(2)
+		else
+			queue.Cut()
+			progress = 0
+		update_busy()
 
 	if(action == "category")
 		if(params["category"] in categories)
@@ -199,7 +217,9 @@
 	return 1
 
 /obj/machinery/robotics_fabricator/proc/update_busy()
-	if(queue.len)
+	if(paused)
+		busy = 0
+	else if(queue.len)
 		if(can_build(queue[1]))
 			busy = 1
 		else

@@ -1,7 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
 import { Box, Button, Flex, LabeledList, ProgressBar, Section, Tabs } from '../components';
 import { Window } from '../layouts';
-import { matchesSearch, RecipeRow, RecipeSearch } from './common/LatheHelpers';
+import { LatheQueue, matchesSearch, RecipeRow, RecipeSearch } from './common/LatheHelpers';
 
 export const RoboticsFabricator = (props, context) => {
   const { act, data } = useBackend(context);
@@ -17,6 +17,9 @@ export const RoboticsFabricator = (props, context) => {
     maxres,
     sync,
     builtperc,
+    busy,
+    paused,
+    max_queue,
   } = data;
 
   const [selectedCategory, setSelectedCategory] = useLocalState(context, 'selectedCategory', category);
@@ -55,25 +58,17 @@ export const RoboticsFabricator = (props, context) => {
                 <Box mt={1} color="label">{sync}</Box>
               )}
             </Section>
-            <Section title="Build Queue">
-              {queue && queue.length > 0 && queue.map((name, i) => (
-                <Box key={i} mb={1}>
-                  <Flex align="center" justify="space-between">
-                    <Flex.Item>{name}</Flex.Item>
-                    <Flex.Item>
-                      <Button
-                        icon="trash"
-                        color="bad"
-                        content="Remove"
-                        onClick={() => act('remove', { remove: i + 2 })} />
-                    </Flex.Item>
-                  </Flex>
-                </Box>
-              ))}
-              {(!queue || queue.length === 0) && (
-                <Box color="label">Queue is empty.</Box>
-              )}
-            </Section>
+            <LatheQueue
+              stateKey="exofab"
+              current={current}
+              currentLabel={!busy ? 'Waiting' : null}
+              progress={busy && builtperc !== undefined ? `${builtperc}%` : null}
+              onRemoveCurrent={current && !busy ? () => act('remove', { remove: 1 }) : null}
+              items={(queue || []).map((name, i) => ({ name, onRemove: () => act('remove', { remove: i + 2 }) }))}
+              paused={paused}
+              max={max_queue}
+              onTogglePause={() => act('pause')}
+              onClear={() => act('clear_queue')} />
           </Flex.Item>
           <Flex.Item basis="35%" grow={1} m={0.5}>
             <Section title="Materials">

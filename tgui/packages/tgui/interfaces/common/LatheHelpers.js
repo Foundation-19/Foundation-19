@@ -161,7 +161,6 @@ export const LatheQueue = (props, context) => {
             onClick={() => onClear()} />
         </>
       )}>
-      {!!paused && <Box color="average" mb={0.5}>Paused. Nothing is built until you resume.</Box>}
       {!current && <Box color="label">Queue is empty.</Box>}
       {!!current && (
         <Box mb={0.25}>
@@ -171,11 +170,11 @@ export const LatheQueue = (props, context) => {
             <Box style={nameCell}>{current}</Box>
             <Box style={endCell}>
               <Right>
-                {onRemoveCurrent
+                {onRemoveCurrent && !paused
                   ? <Button width="6.5em" textAlign="center" icon="times" content="Remove" onClick={() => onRemoveCurrent()} />
                   : (
                     // A tag the size of the Remove buttons, so the column stays even.
-                    <Box className="LatheStatus">{paused ? 'On hold' : (currentLabel || 'Building')}</Box>
+                    <Box className="LatheStatus">{paused ? 'Paused' : (currentLabel || 'Building')}</Box>
                   )}
               </Right>
             </Box>
