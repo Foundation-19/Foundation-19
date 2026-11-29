@@ -100,6 +100,7 @@
 #include "code\__defines\rust_g.dm"
 #include "code\__defines\rust_g_overrides.dm"
 #include "code\__defines\SCP.dm"
+#include "code\__defines\SCP_sanity.dm"
 #include "code\__defines\shields.dm"
 #include "code\__defines\shuttle.dm"
 #include "code\__defines\skills.dm"

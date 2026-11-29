@@ -1,5 +1,5 @@
-import { useBackend } from '../backend';
-import { Button, Box, Flex, ProgressBar, Section, LabeledList } from '../components';
+import { useBackend, useLocalState } from '../backend';
+import { Button, Box, Dropdown, Flex, ProgressBar, Section, LabeledList, Input } from '../components';
 import { Window } from '../layouts';
 
 const C = {
@@ -29,7 +29,25 @@ export const Photocopier = (props, context) => {
     can_copy,
     is_silicon,
     templates = [],
+    blanks = [],
+    blank_categories = [],
+    blank_category,
+    forms_exist = true,
   } = data;
+  const [blankFilter, setBlankFilter] = useLocalState(context, 'blank_filter', '');
+
+  const visibleBlanks = blanks.filter((b) => {
+    if (blank_category && b.category !== blank_category) {
+      return false;
+    }
+    if (blankFilter) {
+      const hay = (b.code + ' ' + b.name).toLowerCase();
+      if (!hay.includes(blankFilter.toLowerCase())) {
+        return false;
+      }
+    }
+    return true;
+  });
 
   return (
     <Window theme="scp_terminal">
@@ -94,6 +112,57 @@ export const Photocopier = (props, context) => {
                 content="Print photo from database"
                 disabled={toner < 5}
                 onClick={() => act('aipic')} />
+            </Section>
+          )}
+
+          {forms_exist !== false && (
+            <Section
+              title="Form Blanks"
+              style={term({ border: `1px solid ${C.border}`, marginTop: '8px' })}>
+              <Box style={term({ color: C.textDim, fontSize: '10px', marginBottom: '6px' })}>
+                DEPARTMENT FORMS — 1 TONER UNIT EACH
+              </Box>
+              {blank_categories.length > 0 ? (
+                <>
+                  <Dropdown
+                    width="100%"
+                    selected={blank_category || 'Select category...'}
+                    options={blank_categories}
+                    onSelected={(value) => act('choose_blank_category', { category: value })}
+                    style={term({ fontSize: '11px' })} />
+                  <Box mt={1} mb={1}>
+                    <Input
+                      fluid
+                      placeholder="Filter forms..."
+                      value={blankFilter}
+                      onInput={(e, v) => setBlankFilter(v)}
+                      style={term({ fontSize: '11px' })} />
+                  </Box>
+                  <Box>
+                    {visibleBlanks.map((b) => (
+                      <Box key={b.code} mb={1}>
+                        <Button
+                          fluid
+                          disabled={toner <= 0}
+                          onClick={() => act('print_blank', { code: b.code })}
+                          style={term({ fontSize: '11px', textAlign: 'left' })}>
+                          <Box style={{ color: C.amber }}>{b.code}</Box>
+                          <Box style={{ color: C.textDim, fontSize: '9px' }}>{b.name}</Box>
+                        </Button>
+                      </Box>
+                    ))}
+                    {visibleBlanks.length === 0 && (
+                      <Box style={term({ color: C.textDim, textAlign: 'center' })}>
+                        No forms match this category/filter.
+                      </Box>
+                    )}
+                  </Box>
+                </>
+              ) : (
+                <Box style={term({ color: C.textDim })}>
+                  No form blanks found on this installation.
+                </Box>
+              )}
             </Section>
           )}
 

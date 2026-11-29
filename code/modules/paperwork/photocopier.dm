@@ -40,6 +40,29 @@
 		"Arrest and Detainment Report"		= /obj/item/paper/foundation/arrest_report,
 	)
 
+	// Form-blank system (ported from daedalusdock): forms live in
+	// config/blanks.json, grouped by "category" and printed by "code".
+	// The tgui dropdown filters by category (see Photocopier.js).
+	var/form_category
+
+	// Loads config/blanks.json. Returns the decoded list, or null.
+	// Cached after first read — the file doesn't change during a round.
+	var/static/list/blank_forms_cache
+
+/obj/machinery/photocopier/proc/get_blank_forms()
+	if(islist(blank_forms_cache))
+		return blank_forms_cache
+	try
+		var/raw = file2text("config/blanks.json")
+		if(copytext(raw, 1, 2) == "\[BEF\]")
+			raw = copytext(raw, 2) // strip UTF-8 BOM if present
+		var/list/blanks = json_decode(raw)
+		if(islist(blanks))
+			blank_forms_cache = blanks
+			return blanks
+	catch
+	return null
+
 /obj/machinery/photocopier/interface_interact(mob/user)
 	tgui_interact(user)
 	return TRUE
@@ -64,6 +87,26 @@
 	for(var/form_name in form_templates)
 		templates += list(list("name" = form_name))
 	data["templates"] = templates
+
+	// Blank forms from config/blanks.json (daedalusdock system)
+	var/list/blanks = get_blank_forms()
+	if(islist(blanks))
+		var/list/blank_entries = list()
+		var/list/categories = list()
+		for(var/list/blank in blanks)
+			blank_entries += list(list(
+				"code" = blank["code"],
+				"name" = blank["name"],
+				"category" = blank["category"],
+			))
+			if(!(blank["category"] in categories))
+				categories += blank["category"]
+		data["blanks"] = blank_entries
+		data["blank_categories"] = categories
+		data["blank_category"] = (form_category && (form_category in categories)) ? form_category : (length(categories) ? categories[1] : null)
+		data["forms_exist"] = TRUE
+	else
+		data["forms_exist"] = FALSE
 	return data
 
 /obj/machinery/photocopier/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
@@ -113,6 +156,59 @@
 				visible_message(SPAN_NOTICE("A red light on \the [src] flashes, indicating that it is out of toner."))
 			use_power_oneoff(active_power_usage)
 			sleep(15)
+		if("choose_blank_category")
+			form_category = params["category"]
+			return TRUE
+		if("print_blank")
+			// daedalusdock-style blank forms from config/blanks.json
+			if(toner <= 0)
+				return
+			var/print_code = params["code"]
+			if(!print_code)
+				return
+			var/list/blanks = get_blank_forms()
+			if(!islist(blanks))
+				return
+			var/list/found_blank
+			for(var/list/blank in blanks)
+				if(blank["code"] == print_code)
+					found_blank = blank
+					break
+			if(!found_blank)
+				return
+			var/obj/item/paper/printblank = new(loc)
+			printblank.SetName(found_blank["name"])
+			var/list/rawinfo = found_blank["info"]
+			if(!islist(rawinfo))
+				rawinfo = list(rawinfo)
+			// daedalus forms carry <input type=text> markers; F19's paper
+			// engine uses [field] pencode spans instead — convert inline
+			// (attributes like maxlength/size are irrelevant here since
+			// field writes are prompted separately and clamped by free_space).
+			var/flat = jointext(rawinfo, "")
+			// generic conversion: any <input ...> becomes [field]
+			var/p = 1
+			var/result = ""
+			while(TRUE)
+				var/i = findtext(flat, "<input", p)
+				if(!i)
+					result += copytext(flat, p)
+					break
+				var/gt = findtext(flat, ">", i)
+				if(!gt)
+					result += copytext(flat, p)
+					break
+				result += copytext(flat, p, i) + "\[field\]"
+				p = gt + 1
+			flat = result
+			// keep the ASCII underline separators daedalus prints via CSS
+			// (F19's paper renderer styles .paper_field itself)
+			printblank.set_content_direct(flat)
+			toner--
+			if(toner == 0)
+				visible_message(SPAN_NOTICE("A red light on \the [src] flashes, indicating that it is out of toner."))
+			use_power_oneoff(active_power_usage)
+			sleep(15)
 		if("aipic")
 			if(!istype(usr, /mob/living/silicon))
 				return FALSE
@@ -139,6 +235,18 @@
 		user.put_in_hands(copyitem)
 		to_chat(user, SPAN_NOTICE("You take \the [copyitem] out of \the [src]."))
 		copyitem = null
+
+// Sets the paper's content from raw template text and performs the same
+// initialization steps the Foundation templates do in their Initialize:
+// convert interactive markers, count fields, rebuild links, count space.
+/obj/item/paper/proc/set_content_direct(text)
+	info = text
+	if(findtext(info, "\[field\]") || findtext(info, "\[check\]") || findtext(info, "\[circle\]"))
+		info = convert_interactive_pencode(info)
+	fields = count_fields_from_html(info)
+	update_space(info)
+	updateinfolinks()
+	update_icon()
 
 /obj/machinery/photocopier/attackby(obj/item/O as obj, mob/user as mob)
 	if(istype(O, /obj/item/paper) || istype(O, /obj/item/photo) || istype(O, /obj/item/paper_bundle))

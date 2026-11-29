@@ -13,8 +13,9 @@
 	var/has_nutrition = TRUE
 	/// Draw the bodytemp indicator.
 	var/has_bodytemp = TRUE
-	/// Draw the sanity indicator.
-	var/has_sanity = FALSE
+	/// Draw the sanity indicator (driven by /datum/sanity psychological
+	/// state; SCP exposure, traumas, isolation).
+	var/has_sanity = TRUE
 	/// Draw the facedir button.
 	var/has_facedir = TRUE
 	/// Set to draw hands.
