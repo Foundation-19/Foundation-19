@@ -124,15 +124,6 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     border-color: $scp-border;
   }
 
-  // Destructive analyzer lines; techs the item would raise get a faint green tint.
-  .RDTechRow {
-    display: flex;
-    align-items: center;
-    min-height: 1.7em;
-    padding: 0 0.4em;
-  }
-  .RDTechRow--gain { background-color: rgba($scp-bright-green, 0.07); }
-
   // Thin progress line under the item a lathe is building.
   .LatheProgress {
     height: 2px;

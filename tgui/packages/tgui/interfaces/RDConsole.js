@@ -218,18 +218,14 @@ const StatusLine = (props, context) => {
   return <Box mb={1} color="average">{'> '}{data.status_message}</Box>;
 };
 
-// One analyzer line: label column, tech name, then level and change on the
-// right. Rows that would gain get a faint green tint (theme RDTechRow--gain).
-const TechRow = (props) => {
-  const { label, name, level, after, gain } = props;
-  return (
-    <Box className={gain ? 'RDTechRow RDTechRow--gain' : 'RDTechRow'}>
-      <Box color="label" style={{ flex: '0 0 5em' }}>{label}</Box>
-      <Box style={{ flex: '1 1 0', minWidth: 0 }}>{name}</Box>
-      <Box color="label" style={{ flex: '0 0 4.5em' }}>{level}</Box>
-      <Box style={{ flex: '0 0 5.5em' }} color={gain ? 'good' : 'label'}>{after}</Box>
-    </Box>
-  );
+// A tech level and what analysis would make it: "2 → 3" in green when it
+// rises, otherwise just the current level, dimmed.
+const TechChange = (props) => {
+  const { from, to } = props;
+  if (to === null || to === undefined) {
+    return <Box color="label">{from === null || from === undefined ? 'unknown' : from}</Box>;
+  }
+  return <Box color="good">{from} → {to}</Box>;
 };
 
 const DestroyScreen = (props, context) => {
@@ -237,61 +233,52 @@ const DestroyScreen = (props, context) => {
   const destroy = data.destroy || {};
   const techs = destroy.origin_tech || [];
   const last = destroy.last_analysis;
-  const isGain = (tech) => tech.after !== null && tech.after !== undefined;
+  const gains = techs.filter((tech) => tech.after !== null && tech.after !== undefined);
   return (
-    <Section
-      title="Destructive Analyzer"
-      buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
-      {destroy.item_name ? (
-        <>
-          <TechRow label="Item:" name={destroy.item_name} />
-          {techs.map((tech, i) => {
-            const known = tech.current !== null && tech.current !== undefined;
-            return (
-              <TechRow
-                key={i}
-                label={i === 0 ? 'Tech:' : ''}
-                name={tech.name}
-                level={known ? `LV ${tech.current}` : 'LV ?'}
-                after={isGain(tech) ? `▲ LV ${tech.after}` : '—'}
-                gain={isGain(tech)} />
-            );
-          })}
-          {!techs.some(isGain) && (
-            <TechRow label="" name={<Box color="label">No research gain from this item.</Box>} />
-          )}
-          <Box mt={0.75}>
-            <Button
-              inline
-              mr={0.5}
-              content={destroy.busy ? 'Analyzing...' : 'Deconstruct'}
-              color="red"
-              disabled={!!destroy.busy}
-              onClick={() => act('deconstruct')} />
-            <Button content="Eject" disabled={!!destroy.busy} onClick={() => act('eject_item')} />
-          </Box>
-        </>
-      ) : (
-        <TechRow label="" name={<Box color="label">No item loaded. Standing by.</Box>} />
-      )}
+    <>
+      <Section
+        title="Destructive Analyzer"
+        buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
+        {destroy.item_name ? (
+          <>
+            <LabeledList>
+              <LabeledList.Item label="Loaded">{destroy.item_name}</LabeledList.Item>
+              {techs.map((tech, i) => (
+                <LabeledList.Item key={i} label={tech.name}>
+                  <TechChange from={tech.current} to={tech.after} />
+                </LabeledList.Item>
+              ))}
+            </LabeledList>
+            {!gains.length && <Box mt={0.5} color="label">Nothing new to learn from this item.</Box>}
+            <Box mt={1}>
+              <Button
+                inline
+                mr={0.5}
+                content={destroy.busy ? 'Analyzing...' : 'Deconstruct'}
+                color="red"
+                disabled={!!destroy.busy}
+                onClick={() => act('deconstruct')} />
+              <Button content="Eject" disabled={!!destroy.busy} onClick={() => act('eject_item')} />
+            </Box>
+          </>
+        ) : (
+          <Box color="label">No item loaded.</Box>
+        )}
+      </Section>
       {!!last && (
-        <Box mt={1}>
-          <TechRow label="Last:" name={last.item} />
-          {(last.gains || []).map((gain, i) => (
-            <TechRow
-              key={i}
-              label=""
-              name={gain.name}
-              level={`LV ${gain.from}`}
-              after={`▲ LV ${gain.to}`}
-              gain />
-          ))}
-          {!(last.gains || []).length && (
-            <TechRow label="" name={<Box color="label">Nothing new learned.</Box>} />
-          )}
-        </Box>
+        <Section title="Last analysis">
+          <LabeledList>
+            <LabeledList.Item label="Item">{last.item}</LabeledList.Item>
+            {(last.gains || []).map((gain, i) => (
+              <LabeledList.Item key={i} label={gain.name}>
+                <TechChange from={gain.from} to={gain.to} />
+              </LabeledList.Item>
+            ))}
+          </LabeledList>
+          {!(last.gains || []).length && <Box mt={0.5} color="label">Nothing new learned.</Box>}
+        </Section>
       )}
-    </Section>
+    </>
   );
 };
 
