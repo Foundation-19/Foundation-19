@@ -171,13 +171,6 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
   .LatheRecipe__name { color: $scp-highlight; font-weight: bold; line-height: 1.2; }
   .LatheRecipe__cost { color: #8e9690; font-size: 0.9em; line-height: 1.2; margin-top: 2px; }
   .LatheCost--missing { color: #d33; font-weight: bold; }
-  // Unaffordable: name a readable mid-grey, cost a step dimmer, the missing
-  // material a softer red so it doesn't outshout the name.
-  .LatheRecipe--off {
-    .LatheRecipe__name { color: #8a908c; font-weight: normal; }
-    .LatheRecipe__cost { color: #555b57; }
-    .LatheCost--missing { color: #a33a3a; }
-  }
 
   // Thin progress line under the item a lathe is building.
   .LatheProgress {
