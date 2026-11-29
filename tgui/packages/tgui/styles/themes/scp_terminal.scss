@@ -124,6 +124,21 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     border-color: $scp-border;
   }
 
+  // Status tag for the item a lathe is working on; matches the Remove
+  // buttons in size and type, but outlined in amber and not clickable.
+  .LatheStatus {
+    display: inline-block;
+    width: 6.5em;
+    box-sizing: border-box;
+    text-align: center;
+    border: 1px solid rgba($scp-amber, 0.5);
+    color: $scp-amber;
+    font-size: 0.85em;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.667em;
+  }
+
   // Thin progress line under the item a lathe is building.
   .LatheProgress {
     height: 2px;

@@ -136,11 +136,15 @@ export const LatheQueue = (props, context) => {
       buttons={(
         <>
           <Button
+            width="7em"
+            textAlign="center"
             icon={paused ? 'play' : 'pause'}
             selected={!!paused}
             content={paused ? 'Resume' : 'Pause'}
             onClick={() => onTogglePause()} />
           <Button
+            width="7em"
+            textAlign="center"
             icon="trash"
             content="Clear all"
             disabled={!total}
@@ -158,11 +162,10 @@ export const LatheQueue = (props, context) => {
             <Box style={endCell}>
               <Right>
                 {onRemoveCurrent
-                  ? <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />
+                  ? <Button width="6.5em" textAlign="center" icon="times" content="Remove" onClick={() => onRemoveCurrent()} />
                   : (
-                    <Box inline color={paused ? 'average' : 'label'}>
-                      {paused ? 'On hold' : (progress || currentLabel || 'Building')}
-                    </Box>
+                    // A tag the size of the Remove buttons, so the column stays even.
+                    <Box className="LatheStatus">{paused ? 'On hold' : (currentLabel || 'Building')}</Box>
                   )}
               </Right>
             </Box>
@@ -179,7 +182,7 @@ export const LatheQueue = (props, context) => {
             <Box style={endCell}>
               <Right>
                 {!!item.onRemove && (
-                  <Button icon="times" content="Remove" onClick={() => item.onRemove()} />
+                  <Button width="6.5em" textAlign="center" icon="times" content="Remove" onClick={() => item.onRemove()} />
                 )}
               </Right>
             </Box>
