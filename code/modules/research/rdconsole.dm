@@ -184,10 +184,21 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 /obj/machinery/computer/rdconsole/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
 		return TRUE
+	// tgui sends any action from any client regardless of what's on screen, so
+	// access is checked here rather than trusted to the UI.
+	// A locked console takes nothing but an unlock from someone with access.
+	if(screen == 0.2 && !(action == "lock" && allowed(usr)))
+		return TRUE
+	// Settings actions need the same access as the settings screen.
+	if((action in list("lock", "togglesync", "sync", "disconnect", "find_device", "reset")) && !allowed(usr))
+		to_chat(usr, "Unauthorized Access.")
+		return TRUE
 	// Access gate mirroring legacy CanUseTopic: everything except the main menu
 	// (1.0), research viewer (1.1) and lathe/imprinter screens (3.x/4.x) needs access.
-	if(action == "menu" && params["menu"])
+	if(action == "menu")
 		var/temp_screen = text2num(params["menu"])
+		if(isnull(temp_screen))
+			return TRUE
 		if(!((temp_screen <= 1.1) || (3 <= temp_screen && 4.9 >= temp_screen) || allowed(usr)))
 			to_chat(usr, "Unauthorized Access.")
 			return TRUE
@@ -298,7 +309,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			// analyzer works, and the result shows on the analyzer screen.
 			linked_destroy.busy = 1
 			flick("d_analyzer_process", linked_destroy)
-			addtimer(CALLBACK(src, PROC_REF(finish_deconstruct), weakref(usr)), 24)
+			addtimer(CALLBACK(src, PROC_REF(finish_deconstruct), weakref(usr), linked_destroy), 24)
 			return TRUE
 
 		if("lock")
@@ -502,7 +513,14 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					SStgui.update_uis(src)
 			return TRUE
 	return FALSE
-/obj/machinery/computer/rdconsole/proc/finish_deconstruct(weakref/W)
+/obj/machinery/computer/rdconsole/proc/finish_deconstruct(weakref/W, obj/machinery/r_n_d/destructive_analyzer/analyzer)
+	// The analyzer was unlinked (or swapped) mid-analysis: release it instead of
+	// leaving it busy forever.
+	if(analyzer && analyzer != linked_destroy)
+		if(!QDELETED(analyzer))
+			analyzer.busy = 0
+		SStgui.update_uis(src)
+		return
 	CHECK_DESTROY
 	var/mob/user = W.resolve()
 	linked_destroy.busy = 0

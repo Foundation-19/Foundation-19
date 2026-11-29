@@ -32,6 +32,8 @@
 	var/category = null
 	var/manufacturer = null
 	var/sync_message = ""
+	/// world.time of the last research sync; syncing scans the whole area, so it's rate limited.
+	var/last_sync = 0
 
 /obj/machinery/robotics_fabricator/Initialize()
 	files = new /datum/research(src) //Setup the research data holder.
@@ -217,6 +219,9 @@
 	return TRUE
 
 /obj/machinery/robotics_fabricator/proc/remove_from_queue(index)
+	// The index comes from the client.
+	if(!isnum(index) || !is_valid_index(index, queue))
+		return
 	if(index == 1)
 		progress = 0
 	if (length(queue) >= index)
@@ -337,7 +342,12 @@
 	update_busy()
 
 /obj/machinery/robotics_fabricator/proc/sync()
+	if(world.time < last_sync + 3 SECONDS)
+		sync_message = "Sync in progress, try again in a moment."
+		return
+	last_sync = world.time
 	sync_message = "Error: no console found."
+	var/synced = FALSE
 	for(var/obj/machinery/computer/rdconsole/RDC in get_area_all_atoms(get_area(src)))
 		if(!RDC.sync)
 			continue
@@ -345,6 +355,8 @@
 			files.AddTech2Known(T)
 		for(var/datum/design/D in RDC.files.known_designs)
 			files.AddDesign2Known(D)
-		files.RefreshResearch()
+		synced = TRUE
 		sync_message = "Sync complete."
+	if(synced)
+		files.RefreshResearch()
 	update_categories()
