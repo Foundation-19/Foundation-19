@@ -74,6 +74,10 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/cached_designs_fp = null
 	var/list/cached_known_designs = null
 	var/list/cached_copyable_designs = null
+	/// One-line result of the last settings action (sync, relink, reset).
+	var/status_message
+	/// One-line result of the last destructive analysis.
+	var/last_analysis
 	var/list/cached_buildables = null	// "lathe"/"imprinter" -> built list
 	var/list/cached_build_fp = null		// "lathe"/"imprinter" -> fingerprint
 
@@ -193,6 +197,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	switch(action)
 		if("menu")
 			screen = text2num(params["menu"])
+			status_message = null
 			return TRUE
 
 		if("updt_tech")
@@ -289,12 +294,12 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			if(linked_destroy.busy)
 				to_chat(usr, SPAN_NOTICE("The destructive analyzer is busy at the moment."))
 				return TRUE
-			var/choice = alert("Proceeding will destroy loaded item. Continue?", "Destructive analyzer confirmation", "Yes", "No")
-			if(choice == "No")
+			if(!linked_destroy.loaded_item)
 				return TRUE
-			CHECK_DESTROY
+			// No confirm and no lock screen: the console stays usable while the
+			// analyzer works, and the result shows on the analyzer screen.
 			linked_destroy.busy = 1
-			screen = 0.1
+			last_analysis = null
 			flick("d_analyzer_process", linked_destroy)
 			addtimer(CALLBACK(src, PROC_REF(finish_deconstruct), weakref(usr)), 24)
 			return TRUE
@@ -307,32 +312,31 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return TRUE
 
 		if("sync")
-			screen = 0.0
 			if(!sync)
-				to_chat(usr, SPAN_NOTICE("You must connect to the network first."))
-			else
-				spawn(30)
-					if(src)
-						for(var/obj/machinery/r_n_d/server/S in SSmachines.machinery)
-							var/server_processed = 0
-							if((id in S.id_with_upload) || istype(S, /obj/machinery/r_n_d/server/centcom))
-								for(var/datum/tech/T in files.known_tech)
-									S.files.AddTech2Known(T)
-								for(var/datum/design/D in files.known_designs)
-									S.files.AddDesign2Known(D)
-								S.files.RefreshResearch()
-								server_processed = 1
-							if((id in S.id_with_download) && !istype(S, /obj/machinery/r_n_d/server/centcom))
-								for(var/datum/tech/T in S.files.known_tech)
-									files.AddTech2Known(T)
-								for(var/datum/design/D in S.files.known_designs)
-									files.AddDesign2Known(D)
-								files.RefreshResearch()
-								server_processed = 1
-							if(!istype(S, /obj/machinery/r_n_d/server/centcom) && server_processed)
-								S.produce_heat()
-						screen = 1.6
-						SStgui.update_uis(src)
+				status_message = "Connect to the fabrication network first."
+				return TRUE
+			// Runs immediately instead of locking the console for a few seconds.
+			var/servers = 0
+			for(var/obj/machinery/r_n_d/server/S in SSmachines.machinery)
+				var/server_processed = 0
+				if((id in S.id_with_upload) || istype(S, /obj/machinery/r_n_d/server/centcom))
+					for(var/datum/tech/T in files.known_tech)
+						S.files.AddTech2Known(T)
+					for(var/datum/design/D in files.known_designs)
+						S.files.AddDesign2Known(D)
+					S.files.RefreshResearch()
+					server_processed = 1
+				if((id in S.id_with_download) && !istype(S, /obj/machinery/r_n_d/server/centcom))
+					for(var/datum/tech/T in S.files.known_tech)
+						files.AddTech2Known(T)
+					for(var/datum/design/D in S.files.known_designs)
+						files.AddDesign2Known(D)
+					files.RefreshResearch()
+					server_processed = 1
+				if(!istype(S, /obj/machinery/r_n_d/server/centcom) && server_processed)
+					S.produce_heat()
+					servers++
+			status_message = servers ? "Database synced with [servers] server\s." : "Database synced. No research servers answered."
 			return TRUE
 
 		if("togglesync")
@@ -438,11 +442,15 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return TRUE
 
 		if("find_device")
-			screen = 0.0
-			spawn(10)
-				SyncRDevices()
-				screen = 1.7
-				SStgui.update_uis(src)
+			SyncRDevices()
+			var/list/linked = list()
+			if(linked_destroy)
+				linked += "destructive analyzer"
+			if(linked_lathe)
+				linked += "protolathe"
+			if(linked_imprinter)
+				linked += "circuit imprinter"
+			status_message = length(linked) ? "Linked: [english_list(linked)]." : "No devices found nearby."
 			return TRUE
 
 		if("disconnect")
@@ -464,12 +472,9 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		if("reset")
 			var/choice = alert("R&D Console Database Reset", "Are you sure you want to reset the R&D console's database? Data lost cannot be recovered.", "Continue", "Cancel")
 			if(choice == "Continue")
-				screen = 0.0
 				qdel(files)
 				files = new /datum/research(src)
-				spawn(20)
-					screen = 1.6
-					SStgui.update_uis(src)
+				status_message = "R&D database reset."
 			return TRUE
 
 		if("print")
@@ -498,10 +503,17 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	linked_destroy.busy = 0
 	if(!linked_destroy.loaded_item)
 		to_chat(user, SPAN_NOTICE("The destructive analyzer appears to be empty."))
-		screen = 1.0
+		SStgui.update_uis(src)
 		return
+	var/list/gains = list()
 	for(var/T in linked_destroy.loaded_item.origin_tech)
+		var/old_level = get_known_tech_level(T)
 		files.UpdateTech(T, linked_destroy.loaded_item.origin_tech[T])
+		var/new_level = get_known_tech_level(T)
+		if(!isnull(old_level) && new_level > old_level)
+			gains += "[CallTechName(T)] [old_level] > [new_level]"
+	var/item_name = "[linked_destroy.loaded_item.name]"
+	last_analysis = length(gains) ? "Analyzed [item_name]: [jointext(gains, ", ")]." : "Analyzed [item_name]: nothing new learned."
 	if(linked_lathe && linked_destroy.loaded_item.matter) // Also sends salvaged materials to a linked protolathe, if any.
 		for(var/t in linked_destroy.loaded_item.matter)
 			if(t in linked_lathe.materials)
@@ -525,8 +537,16 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				linked_destroy.icon_state = "d_analyzer"
 
 	use_power_oneoff(linked_destroy.active_power_usage)
-	screen = 1.0
+	if(screen == 0.1) // Legacy "processing" screen; send them to the analyzer.
+		screen = 2.2
 	SStgui.update_uis(src)
+
+/// The console's current level in a tech, or null if it doesn't know it.
+/obj/machinery/computer/rdconsole/proc/get_known_tech_level(tech_id)
+	for(var/datum/tech/KT in files.known_tech)
+		if(KT.id == tech_id)
+			return KT.level
+	return null
 
 /obj/machinery/computer/rdconsole/proc/GetResearchLevelsInfo()
 	var/dat
@@ -650,6 +670,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/list/data = list()
 	data["screen"] = "[screen]"
 	data["sync"] = sync
+	data["status_message"] = status_message
 	data["can_analyze"] = can_analyze
 	data["t_disk"] = t_disk ? 1 : 0
 	data["d_disk"] = d_disk ? 1 : 0
@@ -695,6 +716,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	if(linked_destroy)
 		var/list/destroy_data = list()
 		destroy_data["busy"] = linked_destroy.busy
+		destroy_data["last_analysis"] = last_analysis
 		if(linked_destroy.loaded_item)
 			var/list/origin = list()
 			for(var/T in linked_destroy.loaded_item.origin_tech)
@@ -703,7 +725,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					if(F.name == CallTechName(T))
 						current = F.level
 						break
-				origin += list(list("name" = CallTechName(T), "value" = linked_destroy.loaded_item.origin_tech[T], "current" = current))
+				// Mirrors /datum/research/proc/UpdateTech: a tech rises when the
+				// item's level is at or above what we know.
+				var/item_level = linked_destroy.loaded_item.origin_tech[T]
+				var/after = null
+				if(!isnull(current) && current <= item_level)
+					after = max(current + 1, item_level - 1)
+				origin += list(list("name" = CallTechName(T), "value" = item_level, "current" = current, "after" = after))
 			destroy_data["item_name"] = linked_destroy.loaded_item.name
 			destroy_data["origin_tech"] = origin
 		data["destroy"] = destroy_data

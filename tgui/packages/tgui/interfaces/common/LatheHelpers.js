@@ -86,10 +86,21 @@ export const AmountButtons = (props) => {
 // Rows shown before a long queue folds away behind a "show all" toggle.
 const QUEUE_FOLD_AT = 5;
 
-// Queue rows: name and count together on the left, remove on the right.
-// Rows are striped (theme candystripe) so each name stays tied to its button.
+// Queue rows are three fixed columns: count | name | status or remove.
+// Fixed widths keep every name starting at the same place and every right-hand
+// item ending at the same edge. Rows are striped (theme candystripe).
 const rowStyle = { display: 'flex', alignItems: 'center', minHeight: '1.9em', padding: '0 0.4em' };
+const countCell = { flex: '0 0 3em', display: 'flex' };
+const gapCell = { flex: '0 0 0.75em' };
 const nameCell = { flex: '1 1 0', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const endCell = { flex: '0 0 7em', display: 'flex' };
+// Right-aligns a cell's content: a growing spacer, then the content.
+const Right = (props) => (
+  <>
+    <Box style={{ flex: '1 1 0' }} />
+    <Box>{props.children}</Box>
+  </>
+);
 
 // Thin progress line under the item being built.
 const ProgressLine = (props) => (
@@ -148,12 +159,20 @@ export const LatheQueue = (props, context) => {
       {!!current && (
         <Box mb={0.25}>
           <Box style={rowStyle}>
-            <Box style={nameCell}>
-              <Box inline color="label" mr={1}>{paused ? 'On hold' : (currentLabel || 'Building')}</Box>
-              {current}
-              {!!progress && <Box inline color="label" ml={1}>{progress}</Box>}
+            <Box color="label" style={countCell}><Right>1x</Right></Box>
+            <Box style={gapCell} />
+            <Box style={nameCell}>{current}</Box>
+            <Box style={endCell}>
+              <Right>
+                {onRemoveCurrent
+                  ? <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />
+                  : (
+                    <Box inline color={paused ? 'average' : 'label'}>
+                      {paused ? 'On hold' : (progress || currentLabel || 'Building')}
+                    </Box>
+                  )}
+              </Right>
             </Box>
-            {!!onRemoveCurrent && <Button icon="times" content="Remove" onClick={() => onRemoveCurrent()} />}
           </Box>
           {!!progress && <ProgressLine percent={parseFloat(progress) || 0} />}
         </Box>
@@ -161,13 +180,16 @@ export const LatheQueue = (props, context) => {
       <Box>
         {shown.map((group, i) => (
           <Box key={i} className="candystripe" style={rowStyle}>
-            <Box style={nameCell}>
-              {group.name}
-              {group.count > 1 && <Box inline color="label" ml={1}>x{group.count}</Box>}
+            <Box color="label" style={countCell}><Right>{group.count}x</Right></Box>
+            <Box style={gapCell} />
+            <Box style={nameCell}>{group.name}</Box>
+            <Box style={endCell}>
+              <Right>
+                {!!group.onRemove && (
+                  <Button icon="times" content="Remove" tooltip={group.count > 1 ? `Remove all ${group.count}` : null} onClick={() => group.onRemove(group.count)} />
+                )}
+              </Right>
             </Box>
-            {!!group.onRemove && (
-              <Button icon="times" content="Remove" tooltip={group.count > 1 ? `Remove all ${group.count}` : null} onClick={() => group.onRemove(group.count)} />
-            )}
           </Box>
         ))}
       </Box>

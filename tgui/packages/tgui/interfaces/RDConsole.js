@@ -56,6 +56,7 @@ const Settings = (props, context) => {
   const { act, data } = useBackend(context);
   return (
     <Section title="R&D Console Settings">
+      <StatusLine />
       <Box mb={1}>
         {data.sync ? (
           <>
@@ -80,6 +81,7 @@ const DeviceLinkage = (props, context) => {
   const { act, data } = useBackend(context);
   return (
     <Section title="Device Linkage">
+      <StatusLine />
       <Box mb={1}>
         <Button content="Re-sync with Nearby Devices" onClick={() => act('find_device')} />
       </Box>
@@ -207,35 +209,74 @@ const DesignDiskLoad = (props, context) => {
   );
 };
 
+// Result of the last sync / relink / reset, shown under the settings buttons.
+const StatusLine = (props, context) => {
+  const { data } = useBackend(context);
+  if (!data.status_message) {
+    return null;
+  }
+  return <Box mb={1} color="average">{'> '}{data.status_message}</Box>;
+};
+
 const DestroyScreen = (props, context) => {
   const { act, data } = useBackend(context);
   const destroy = data.destroy || {};
+  const techs = destroy.origin_tech || [];
+  const gains = techs.filter((tech) => tech.after !== null && tech.after !== undefined);
+  const result = destroy.last_analysis
+    ? <Box mb={1} color="average">{'> '}{destroy.last_analysis}</Box>
+    : null;
   if (!destroy.item_name) {
     return (
-      <Section title="Deconstruction Menu">
-        <Box mb={1} style={{ color: C.textDim }}>No Item Loaded. Standing-by...</Box>
-        <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
+      <Section
+        title="Destructive Analyzer"
+        buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
+        {result}
+        <Box style={{ color: C.textDim }}>No item loaded. Standing by.</Box>
       </Section>
     );
   }
   return (
-    <Section title="Deconstruction Menu">
+    <Section
+      title="Destructive Analyzer"
+      buttons={<BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />}>
+      {result}
       <LabeledList>
-        <LabeledList.Item label="Name">{destroy.item_name}</LabeledList.Item>
+        <LabeledList.Item label="Loaded">{destroy.item_name}</LabeledList.Item>
+        <LabeledList.Item label="Research">
+          {gains.length
+            ? <Box color="good">Raises {gains.map((tech) => tech.name).join(', ')}</Box>
+            : <Box color="label">Nothing new to learn from this item.</Box>}
+        </LabeledList.Item>
       </LabeledList>
       <Box mt={1} mb={1}>
-        <Box style={{ color: C.textDim }}>Origin Tech:</Box>
-        {(destroy.origin_tech || []).map((tech, i) => (
-          <Box key={i} style={{ color: C.text }}>
-            {tech.name}: {tech.value}{tech.current !== null && tech.current !== undefined ? ` (Current: ${tech.current})` : ''}
-          </Box>
-        ))}
+        {techs.map((tech, i) => {
+          const known = tech.current !== null && tech.current !== undefined;
+          const gain = tech.after !== null && tech.after !== undefined;
+          return (
+            <Box key={i} className="candystripe" style={{ display: 'flex', alignItems: 'center', minHeight: '1.7em', padding: '0 0.4em' }}>
+              <Box style={{ flex: '1 1 0' }}>{tech.name}</Box>
+              <Box color="label" style={{ flex: '0 0 6em', display: 'flex' }}><Box style={{ flex: '1 1 0' }} />item {tech.value}</Box>
+              <Box style={{ flex: '0 0 9em', display: 'flex' }} color={gain ? 'good' : 'label'}>
+                <Box style={{ flex: '1 1 0' }} />
+                {!known ? 'unknown' : gain ? `${tech.current} > ${tech.after}` : `known ${tech.current}`}
+              </Box>
+            </Box>
+          );
+        })}
       </Box>
-      <Box mb={1}>
-        <Button inline mr={0.5} content="Deconstruct Item" color="red" onClick={() => act('deconstruct')} />
-        <Button content="Eject Item" onClick={() => act('eject_item')} />
+      <Box>
+        <Button
+          inline
+          mr={0.5}
+          icon={destroy.busy ? 'spinner' : null}
+          iconSpin={!!destroy.busy}
+          content={destroy.busy ? 'Analyzing...' : 'Deconstruct Item'}
+          color="red"
+          disabled={!!destroy.busy}
+          onClick={() => act('deconstruct')} />
+        <Button content="Eject Item" disabled={!!destroy.busy} onClick={() => act('eject_item')} />
       </Box>
-      <BackButton content="Main Menu" onClick={() => act('menu', { menu: '1.0' })} />
     </Section>
   );
 };
@@ -285,7 +326,7 @@ const LatheImprinter = (props, context) => {
       <LatheQueue
         stateKey={`rd_${device}`}
         current={head ? head.name : null}
-        currentLabel={head && !head.busy ? 'Waiting for materials:' : null}
+        currentLabel={head && !head.busy ? 'Waiting' : null}
         onRemoveCurrent={head && !head.busy ? () => act(removeAction, { remove: head.index, count: 1 }) : null}
         items={rest.map((item) => ({ name: item.name, onRemove: (count) => act(removeAction, { remove: item.index, count }) }))}
         paused={d.paused}
