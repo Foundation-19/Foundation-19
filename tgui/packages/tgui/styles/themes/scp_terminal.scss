@@ -125,8 +125,10 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
   .LatheSeg {
     display: inline-flex;
     white-space: nowrap;
-    .Button { margin: 0; }
+    .Button { margin: 0; position: relative; }
     .Button + .Button { margin-left: -1px; }
+    // The hovered button sits on top so its outline isn't hidden by a neighbour.
+    .Button:hover { z-index: 1; }
   }
   .LatheSeg .Button.LatheSeg__primary {
     color: $scp-highlight;
@@ -153,6 +155,23 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     background-color: $scp-dark-red;
     border-color: $scp-red;
     color: $scp-highlight;
+  }
+
+  // List rows (queues, recipes): one flat background split by hairlines;
+  // shading only on hover, so it never competes with the affordability dimming.
+  .LatheRow {
+    border-bottom: 1px solid rgba($scp-text, 0.07);
+    &:hover { background-color: rgba($scp-text, 0.035); }
+  }
+  .LatheRecipe__name { color: $scp-highlight; font-weight: bold; }
+  .LatheRecipe__cost { color: #8e9690; font-size: 0.9em; }
+  .LatheCost--missing { color: #d33; font-weight: bold; }
+  // Unaffordable: name a readable mid-grey, cost a step dimmer, the missing
+  // material a softer red so it doesn't outshout the name.
+  .LatheRecipe--off {
+    .LatheRecipe__name { color: #7a807c; font-weight: normal; }
+    .LatheRecipe__cost { color: #555b57; }
+    .LatheCost--missing { color: #a33a3a; }
   }
 
   // Thin progress line under the item a lathe is building.

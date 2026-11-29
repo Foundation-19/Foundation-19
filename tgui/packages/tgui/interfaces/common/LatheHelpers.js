@@ -9,15 +9,15 @@ import { Box, Button, Icon, Input, Section } from '../../components';
 export const CostList = (props) => {
   const { items, fallback } = props;
   if (!items || !items.length) {
-    return <Box inline color="label">{fallback}</Box>;
+    return <Box inline>{fallback}</Box>;
   }
   return (
-    <Box inline color="label">
+    <Box inline>
       {items.map((item, i) => (
         <span key={item.name}>
           {i > 0 && ', '}
           {item.missing ? (
-            <span className="LatheCost--missing" style={{ color: '#d33', fontWeight: 'bold' }}>
+            <span className="LatheCost--missing">
               {item.amount} {item.name}
             </span>
           ) : `${item.amount} ${item.name}`}
@@ -98,7 +98,7 @@ const QUEUE_FOLD_AT = 5;
 
 // Queue rows are three fixed columns: position | name | status or remove.
 // Fixed widths keep every name starting at the same place and every right-hand
-// item ending at the same edge. Rows are striped (theme candystripe).
+// item ending at the same edge. Rows are flat, split by hairlines (LatheRow).
 const rowStyle = { display: 'flex', alignItems: 'center', minHeight: '1.9em', padding: '0 0.4em' };
 const countCell = { flex: '0 0 3em', display: 'flex' };
 const gapCell = { flex: '0 0 0.75em' };
@@ -185,7 +185,7 @@ export const LatheQueue = (props, context) => {
       )}
       <Box>
         {shown.map((item, i) => (
-          <Box key={i} className="candystripe" style={rowStyle}>
+          <Box key={i} className="LatheRow" style={rowStyle}>
             <Box color="label" style={countCell}><Right>{i + offset}.</Right></Box>
             <Box style={gapCell} />
             <Box style={nameCell}>{item.name}</Box>
@@ -218,13 +218,15 @@ export const LatheQueue = (props, context) => {
 export const RecipeRow = (props) => {
   const { name, note, canBuild, costItems, costText, extra, onBuild } = props;
   return (
-    <Box className="candystripe" style={{ display: 'flex', alignItems: 'center', minHeight: '2.6em', padding: '0.15em 0.4em' }}>
+    <Box
+      className={canBuild ? 'LatheRow LatheRecipe' : 'LatheRow LatheRecipe LatheRecipe--off'}
+      style={{ display: 'flex', alignItems: 'center', minHeight: '2.6em', padding: '0.15em 0.4em' }}>
       <Box style={{ flex: '1 1 0', minWidth: 0 }}>
-        <Box bold={canBuild} color={canBuild ? null : 'label'}>
+        <Box className="LatheRecipe__name">
           {name}
           {!!note && <Box inline ml={1} color="label" bold={false}>{note}</Box>}
         </Box>
-        <Box style={{ fontSize: '0.9em' }}>
+        <Box className="LatheRecipe__cost">
           <CostList items={costItems} fallback={costText} />
           {extra}
         </Box>

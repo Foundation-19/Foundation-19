@@ -145,7 +145,7 @@ export const RoboticsFabricator = (props, context) => {
               canBuild={!(design.cost_list || []).some(item => item.missing)}
               costItems={design.cost_list}
               costText={design.resourses}
-              extra={<Box inline color="label">{' | '}{design.time}</Box>}
+              extra={<Box inline ml={0.5}>| {design.time}</Box>}
               onBuild={amount => act('build', { build: design.id, amount })} />
           ))}
         </Section>
