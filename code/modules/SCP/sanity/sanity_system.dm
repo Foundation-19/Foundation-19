@@ -5,6 +5,7 @@
 //  - hallucinations ride F19's existing adjust_hallucination() pipeline
 //  - medications hook into existing reagents/amnestics
 //  - no TG quirks/mood dependencies
+//  - state/trauma/insanity defines live in sanity_defines.dm (dme order)
 
 #define SANITY_NEUTRAL "neutral"
 #define SANITY_GOOD "good"
@@ -29,6 +30,7 @@
 #define INSANITY_DISSOCIATION "dissociation"
 
 // Core sanity datum, attached to humans on init.
+// (State/trauma/insanity defines are in sanity_defines.dm.)
 /datum/sanity
 	var/mob/living/carbon/human/owner
 	var/sanity_level = 100
@@ -61,6 +63,14 @@
 	// Social isolation 0..100
 	var/social_isolation = 0
 
+	// Mechanical teeth: skill debuff datum + panic/collapse cooldowns.
+	// The skill suppression is a persistent buff datum that is added on
+	// DISTRESSED+ and removed when the state recovers, so the skill UI
+	// and all skill_check() calls read the reduced values everywhere.
+	var/datum/skill_buff/sanity/skill_debuff
+	var/panic_pulse_cooldown = 0
+	var/collapse_cooldown = 0
+
 	// Medication: reagent name -> remaining effect ticks
 	var/list/active_medications = list()
 
@@ -80,8 +90,29 @@
 		TRAUMA_PSYCHOLOGICAL = 1.0,
 		TRAUMA_PHYSICAL = 1.0
 	)
+	// Witness-death hook: any mob dying anywhere the owner can see.
+	// Global signal via SSdcs (COMSIG_GLOB_MOB_DEATH args: mob, gibbed).
+	if(H)
+		RegisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH, PROC_REF(handle_mob_death))
+
+/datum/sanity/proc/handle_mob_death(datum/source, mob/dead_mob, gibbed)
+	// signal handler
+	if(!owner || owner.stat == DEAD)
+		return
+	if(dead_mob == owner)
+		return
+	// Only witnessing counts: view distance of the owner.
+	if(!(dead_mob in view(7, owner)))
+		return
+	// Gibs hit harder.
+	var/severity = 15
+	if(gibbed)
+		severity = 25
+	on_witness_death(severity)
 
 /datum/sanity/Destroy()
+	UnregisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH)
+	remove_skill_debuff()
 	owner = null
 	return ..()
 
@@ -89,12 +120,46 @@
 /datum/sanity/proc/process_sanity()
 	if(!owner || owner.stat == DEAD)
 		return
+	update_isolation()
 	update_environmental_factors()
 	update_sanity()
 	update_hallucinations()
 	update_insanity_effects()
 	check_sanity_state_change()
 	apply_behavioral_effects()
+
+// Social isolation tracking: humans near other humans count as social
+// contact, sustained solitude builds isolation. D-Class locked alone in
+// cells, hermit researchers, lost explorers — all naturally covered by
+// this shared Life-tick path (no per-job special-casing needed).
+/datum/sanity/proc/update_isolation()
+	// Playable SCPs live alone by nature of their containment; isolation
+	// would be a meaningless constant drain on them.
+	if(owner.SCP)
+		social_isolation = 0
+		return
+	var/nearby_humans = 0
+	var/nearby_therapists = 0
+	for(var/mob/living/carbon/human/H in view(7, owner))
+		if(H == owner || H.stat == DEAD)
+			continue
+		nearby_humans++
+		if(H.mind && (H.mind.assigned_role == "Psychiatrist" || H.mind.assigned_role == "Counselor"))
+			nearby_therapists++
+	if(nearby_humans)
+		on_social_contact(1 + nearby_humans)
+	else
+		// ~10 ticks alone (20s) to climb 1 point, capped at 100.
+		social_isolation = clamp(social_isolation + 0.1, 0, 100)
+		// D-Class in isolation cells get flagged for the behavior console.
+		if(social_isolation >= 60 && owner.mind && owner.mind.assigned_role == "Class D")
+			SSdclass_behavior.record_incident(owner.ckey, "isolation_report", 0.1)
+	// Talking things out with a professional: passive therapy aura. Each
+	// nearby psychiatrist/counselor recovers an extra 0.25 sanity/tick
+	// and slowly coaxes down SCP-exposure trauma.
+	if(nearby_therapists)
+		adjust_sanity(0.25 * nearby_therapists, "therapy")
+		hallucination_level = max(0, hallucination_level - 0.5 * nearby_therapists)
 
 /datum/sanity/proc/update_environmental_factors()
 	environmental_sanity_drain = 0
@@ -252,6 +317,92 @@
 	if(current_sanity_state == SANITY_PANIC || current_sanity_state == SANITY_INSANE)
 		owner.hallucination_duration = max(owner.hallucination_duration, 5)
 
+	update_skill_suppression()
+	update_panic_pulse()
+	update_collapse()
+
+// ---------------------------------------------------------------------------
+// Mechanical teeth
+
+// Skill suppression: one skill_buff datum whose debuff depth scales with
+// how far the owner has descended. Reads naturally through every
+// skill_check()/get_skill_value() in the codebase (surgery, tgui-skill
+// gates, do_skilled delays...).
+/datum/sanity/proc/skill_debuff_amount()
+	switch(current_sanity_state)
+		if(SANITY_GOOD, SANITY_NEUTRAL)
+			return 0
+		if(SANITY_STRESSED)
+			return 0
+		if(SANITY_DISTRESSED)
+			return -1
+		if(SANITY_PANIC)
+			return -2
+		if(SANITY_INSANE)
+			return -3
+		else // CATASTROPHIC
+			return -4
+
+/datum/sanity/proc/update_skill_suppression()
+	var/depth = skill_debuff_amount()
+	if(depth == 0)
+		remove_skill_debuff()
+		return
+	if(skill_debuff && !QDELETED(skill_debuff))
+		if(skill_debuff.buffs && skill_debuff.buffs[SKILL_MEDICAL] == depth)
+			return // already correct
+		skill_debuff.recalculate(sanity_debuff_list(depth))
+		return
+	// Apply a fresh one. limit = 1 prevents stacking duplicates.
+	skill_debuff = owner.buff_skill(sanity_debuff_list(depth), 0, /datum/skill_buff/sanity)
+	if(!skill_debuff) // skillset missing or clamp made it a no-op
+		skill_debuff = null
+
+/datum/sanity/proc/remove_skill_debuff()
+	if(skill_debuff && !QDELETED(skill_debuff))
+		skill_debuff.remove()
+	skill_debuff = null
+
+// Suppress EVERY skill equally — fear doesn't pick what it eats.
+/datum/sanity/proc/sanity_debuff_list(depth)
+	var/list/debuffs = list()
+	for(var/decl/hierarchy/skill/S in GLOB.skills)
+		debuffs[S.type] = depth
+	return debuffs
+
+/datum/skill_buff/sanity
+	limit = 1
+
+// Panic pulse: surging adrenaline feedback while PANIC/INSANE — a burst
+// of screen-descriptor symptoms and stamina loss. Cooldown keeps it a
+// pulse, not constant harassment.
+/datum/sanity/proc/update_panic_pulse()
+	if(current_sanity_state != SANITY_PANIC && current_sanity_state != SANITY_INSANE)
+		return
+	if(world.time < panic_pulse_cooldown)
+		return
+	panic_pulse_cooldown = world.time + 45 SECONDS
+	owner.adjust_stamina(-30)
+	owner.adjust_eye_blur(4 SECONDS)
+	owner.adjust_stutter(4 SECONDS)
+	to_chat(owner, SPAN_USERDANGER(pick(
+		"Your heart is racing out of control!",
+		"You can't breathe — everything is closing in!",
+		"Your hands are shaking too badly to hold steady!",
+		"You feel like you're about to lose it completely!",
+	)))
+
+// Collapse tier: CATASTROPHIC sanity periodically drops the owner where
+// they stand. Pain-crit-style repetition, but driven by the mind.
+/datum/sanity/proc/update_collapse()
+	if(current_sanity_state != SANITY_CATASTROPHIC)
+		return
+	if(world.time < collapse_cooldown)
+		return
+	collapse_cooldown = world.time + 60 SECONDS
+	owner.visible_message(SPAN_DANGER("[owner] crumples to the floor, overwhelmed by [pick("hysteria", "uncontrollable sobbing", "sheer terror", "blinding panic")]!"))
+	owner.Weaken(6)
+
 /datum/sanity/proc/get_data()
 	return list(
 		"sanity_level" = round(sanity_level),
@@ -263,8 +414,8 @@
 
 // ---------------------------------------------------------------------------
 // Hooks into human Life.
-
-/mob/living/carbon/human/var/datum/sanity/sanity
+// (The /mob/living/carbon/human/var/datum/sanity/sanity declaration lives in
+// human_defines.dm so files loaded before this one can reference .sanity.)
 
 /mob/living/carbon/human/New()
 	sanity = new /datum/sanity(src)
