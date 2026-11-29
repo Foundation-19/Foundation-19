@@ -48,6 +48,11 @@
 	var/list/traumas = list()
 	var/list/trauma_resistances = list()
 
+	// Per-stressor resistance (1.0 = normal). Isolation/darkness are the
+	// grinding drains LCZ staff train against; set in apply_job_resistances.
+	var/isolation_resist_factor = 1.0
+	var/darkness_resist_factor = 1.0
+
 	// Hallucination pressure (0..100); feeds into F19 hallucinations when high.
 	var/hallucination_level = 0
 	var/hallucination_cooldown = 0
@@ -151,6 +156,15 @@
 		for(var/trauma_type in trauma_resistances)
 			trauma_resistances[trauma_type] = resist_factor
 
+	// Zone hardening: LCZ staff patrol the bright containment blocks where
+	// isolation cells and dark corridors are routine, so they train to
+	// endure solitude and darkness better than their trauma resistances
+	// alone suggest. Job datum lookup via assigned_job (fallback: title).
+	var/datum/job/J = owner?.mind?.assigned_job || (owner?.mind?.assigned_role && SSjobs.get_by_title(owner.mind.assigned_role))
+	if(J && (J.department_flag & LCZ))
+		isolation_resist_factor = 0.6
+		darkness_resist_factor = 0.6
+
 /datum/sanity/proc/handle_mob_death(datum/source, mob/dead_mob, gibbed) // signal handler
 	if(!owner || owner.stat == DEAD)
 		return
@@ -251,7 +265,9 @@
 		on_social_contact(1 + nearby_humans)
 	else
 		// ~10 ticks alone (20s) to climb 1 point, capped at 100.
-		social_isolation = clamp(social_isolation + 0.1, 0, 100)
+		// Zone staff (LCZ) resist the climb — patrols of empty corridors
+		// are their day job.
+		social_isolation = clamp(social_isolation + 0.1 * isolation_resist_factor, 0, 100)
 		// D-Class in isolation cells get flagged for the behavior console.
 		if(social_isolation >= 60 && owner.mind && owner.mind.assigned_role == "Class D")
 			SSdclass_behavior.record_incident(owner.ckey, "isolation_report", 0.1)
@@ -266,10 +282,10 @@
 	environmental_sanity_drain = 0
 	var/area/A = get_area(owner)
 	if(A)
-		// Darkness erodes nerves.
+		// Darkness erodes nerves. Zone staff (LCZ) are used to it.
 		var/turf/T = get_turf(owner)
 		if(T && T.get_lumcount() < 0.2)
-			environmental_sanity_drain += 0.15
+			environmental_sanity_drain += 0.15 * darkness_resist_factor
 	// Playable SCPs are anomalies themselves: their own body is an SCP
 	// atom inside view(), so without this gate every SCP passively
 	// drained its OWN sanity (0.3/tick + self-exposure trauma accrual).
