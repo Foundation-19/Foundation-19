@@ -1001,6 +1001,10 @@
 	dir = 6
 	},
 /obj/machinery/light,
+/obj/machinery/floodlight{
+	dir = 1
+	},
+/obj/effect/floor_decal/industrial/outline/red,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "akH" = (
@@ -1839,7 +1843,10 @@
 /turf/simulated/wall/titanium,
 /area/site53/uhcz/commanderoffice)
 "atZ" = (
-/obj/machinery/light,
+/obj/machinery/door/blast/regular{
+	id_tag = "SCP173in";
+	name = "SCP-173 Inner Containment Chamber Blast Door"
+	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "auj" = (
@@ -13441,6 +13448,12 @@
 /obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/checkequip)
+"cNJ" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/ulcz/scp173)
 "cNK" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 9
@@ -13970,12 +13983,9 @@
 /turf/simulated/floor/tiled,
 /area/site53/engineering/sleeproom)
 "cRE" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/obj/machinery/alarm{
-	dir = 4;
-	pixel_x = -23
+/obj/machinery/door/blast/regular{
+	id_tag = "SCP173out";
+	name = "SCP-173 Outer Containment Chamber Blast Door"
 	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
@@ -20899,9 +20909,10 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "enq" = (
-/obj/machinery/door/blast/regular{
-	id_tag = "SCP173";
-	name = "SCP-173 Containment Chamber Blast Door"
+/obj/item/device/radio/intercom/locked{
+	dir = 4;
+	name = "intercom (SCP-173)";
+	pixel_x = -25
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/ulcz/scp173)
@@ -24624,10 +24635,7 @@
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp096)
 "fco" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 5
-	},
-/obj/machinery/light{
+/obj/effect/floor_decal/corner/yellow/bordercorner{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -52773,12 +52781,6 @@
 	},
 /obj/structure/table/reinforced,
 /obj/machinery/button/blast_door{
-	id_tag = "SCP173";
-	name = "SCP-173 Containment Chamber Access Control";
-	pixel_y = 7;
-	req_access = list(list("ACCESS_SECURITY_LEVEL2","ACCESS_SCIENCE_LEVEL3"))
-	},
-/obj/machinery/button/blast_door{
 	id_tag = "SCP173Lock";
 	name = "SCP-173 Emergency Lockdown Control";
 	pixel_y = -2;
@@ -56352,10 +56354,11 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/reswing/psionic)
 "lzm" = (
-/obj/effect/floor_decal/corner/yellow/mono,
-/obj/effect/floor_decal/industrial/outline/red,
-/obj/machinery/floodlight,
-/turf/simulated/floor/tiled/monotile/white,
+/obj/effect/paint_stripe/gray,
+/obj/machinery/alarm{
+	dir = 1
+	},
+/turf/simulated/wall/r_wall/prepainted,
 /area/site53/ulcz/scp173)
 "lzE" = (
 /obj/structure/filingcabinet,
@@ -57112,7 +57115,6 @@
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 5
 	},
-/obj/item/clothing/mask/scp035,
 /turf/simulated/floor/tiled/corner{
 	dir = 4
 	},
@@ -79673,13 +79675,7 @@
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/infirmary)
 "qtM" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 9
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/monotile/white,
+/turf/simulated/floor/tiled/dark/small,
 /area/site53/ulcz/scp173)
 "qtN" = (
 /obj/effect/floor_decal/corner/yellow/border{
@@ -99877,6 +99873,7 @@
 	name = "SCP-035 Containment Podium"
 	},
 /obj/structure/table/steel_reinforced,
+/obj/item/clothing/mask/scp035,
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp035room)
 "uvd" = (
@@ -114734,8 +114731,18 @@
 	dir = 4
 	},
 /obj/structure/table/reinforced,
-/obj/item/device/camera,
-/obj/item/device/camera_film,
+/obj/machinery/button/blast_door{
+	id_tag = "SCP173in";
+	name = "SCP-173 Inner Containment Blast Doors";
+	pixel_y = 7;
+	req_access = list(list("ACCESS_SECURITY_LEVEL2","ACCESS_SCIENCE_LEVEL3"))
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "SCP173out";
+	name = "SCP-173 Outer Containment Blast Doors";
+	pixel_y = -2;
+	req_access = list(list("ACCESS_SECURITY_LEVEL2","ACCESS_SCIENCE_LEVEL3"))
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp173)
 "xBV" = (
@@ -185276,7 +185283,7 @@ nTq
 pVm
 nTq
 jRX
-idj
+nkq
 nkq
 nkq
 nkq
@@ -185534,7 +185541,7 @@ nTq
 nTq
 nTq
 atZ
-nkq
+enq
 qtM
 cRE
 iYf
@@ -185790,11 +185797,11 @@ nTq
 nTq
 nTq
 nTq
-nTq
-enq
-tOg
+atZ
+qtM
+qtM
+cRE
 idj
-nTq
 ljQ
 tPE
 mpg
@@ -186047,13 +186054,13 @@ nTq
 hWt
 nTq
 nTq
-nTq
-enq
-tOg
+atZ
+qtM
+qtM
+cRE
 idj
-nTq
 ljQ
-nkq
+lzm
 nkq
 nkq
 nkq
@@ -186304,11 +186311,11 @@ nTq
 nTq
 nTq
 nTq
-nTq
-enq
-tOg
+atZ
+qtM
+qtM
+cRE
 idj
-nTq
 ljQ
 lvy
 vim
@@ -186562,9 +186569,9 @@ nTq
 nTq
 nTq
 atZ
-nkq
-fco
-oSH
+cNJ
+qtM
+cRE
 nTq
 itp
 nkq
@@ -186818,11 +186825,11 @@ nTq
 oXU
 nTq
 tkP
-idj
 nkq
-lzm
+nkq
+nkq
+nkq
 tOg
-nTq
 gxw
 nkq
 jeO
@@ -187078,8 +187085,8 @@ nkq
 nkq
 nkq
 nwP
-tOg
-nTq
+jeO
+fco
 wIL
 dKS
 gim
