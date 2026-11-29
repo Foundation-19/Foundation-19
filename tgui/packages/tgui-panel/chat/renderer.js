@@ -7,7 +7,7 @@
 import { EventEmitter } from 'common/events';
 import { classes } from 'common/react';
 import { createLogger } from 'tgui/logging';
-import { COMBINE_MAX_MESSAGES, COMBINE_MAX_TIME_WINDOW, IMAGE_RETRY_DELAY, IMAGE_RETRY_LIMIT, IMAGE_RETRY_MESSAGE_AGE, MESSAGE_TYPES, MESSAGE_TYPE_INTERNAL, MESSAGE_TYPE_UNKNOWN } from './constants';
+import { COMBINE_MAX_MESSAGES, COMBINE_MAX_TIME_WINDOW, IMAGE_RETRY_DELAY, IMAGE_RETRY_LIMIT, IMAGE_RETRY_MESSAGE_AGE, MESSAGE_TYPES, MESSAGE_TYPE_COMBAT, MESSAGE_TYPE_INTERNAL, MESSAGE_TYPE_LOCALCHAT, MESSAGE_TYPE_UNKNOWN } from './constants';
 import { render } from 'inferno';
 import { canPageAcceptType, createMessage, isSameMessage } from './model';
 import { highlightNode, linkifyNode } from './replaceInTextNode';
@@ -114,6 +114,9 @@ class ChatRenderer {
     this.messages = [];
     this.visibleMessages = [];
     this.page = null;
+    // Goonchat behavior (daedalusdock): repeated combat/localchat
+    // messages grow in font size. Toggled by Panel.js via chat style.
+    this.fontGrowth = false;
     this.events = new EventEmitter();
     // Scroll handler
     /** @type {HTMLElement} */
@@ -334,6 +337,23 @@ class ChatRenderer {
       if (combinable) {
         combinable.times = (combinable.times || 1) + 1;
         updateMessageBadge(combinable);
+        // Goonchat-style growth of repeated messages (daedalusdock).
+        if (
+          this.fontGrowth
+          && (combinable.type === MESSAGE_TYPE_COMBAT
+            || (combinable.type === MESSAGE_TYPE_LOCALCHAT
+              && combinable.times < 10))
+        ) {
+          const fontSize = parseInt(
+            document.documentElement.style.getPropertyValue('font-size')
+            || '13px',
+            10,
+          );
+          combinable.node.style.setProperty(
+            'font-size',
+            fontSize + combinable.times + 'px',
+          );
+        }
         continue;
       }
       // Reuse message node

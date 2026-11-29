@@ -46,9 +46,19 @@ export const BodyScanner = (props, context) => {
         </Section>
         {scan && (
           <Section title="Scan Results">
-            <Box dangerouslySetInnerHTML={{ __html: html_scan_header }} />
-            <Box dangerouslySetInnerHTML={{ __html: html_scan_health }} />
-            <Box dangerouslySetInnerHTML={{ __html: html_scan_body }} />
+            {/* The three report fragments form ONE html document: the
+                header opens <table class='block'> and never closes it,
+                health/body continue with orphan <tr> rows that the parser
+                groups into that same table (same behavior as the printed
+                paper). Splitting them into separate boxes breaks that
+                grouping — hence a single dangerouslySetInnerHTML div. */}
+            <div
+              className="medscan"
+              dangerouslySetInnerHTML={{
+                __html:
+                  html_scan_header + html_scan_health + html_scan_body,
+              }}
+            />
           </Section>
         )}
         {!scan && (

@@ -1,0 +1,112 @@
+@use 'sass:math';
+
+$scp-red: #8b0000 !default;
+$scp-dark-red: #5c0000 !default;
+$scp-amber: #d4a017 !default;
+$scp-dark-bg: #0a0a0c !default;
+$scp-panel-bg: #111114 !default;
+$scp-border: #2a2a30 !default;
+$scp-text: #c8c8c8 !default;
+$scp-dim-text: #6a6a70 !default;
+$scp-highlight: #e8e8e8 !default;
+$text-color: $scp-text !default;
+
+.Chat {
+  color: $text-color;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.Chat__badge {
+  display: inline-block;
+  min-width: 0.5em;
+  font-size: 0.7em;
+  padding: 0.2em 0.3em;
+  line-height: 1;
+  color: $scp-highlight;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  background-color: $scp-red;
+  border-radius: 0;
+  border: 1px solid $scp-dark-red;
+  font-family: 'Consolas', 'Courier New', monospace;
+  transition: font-size 200ms ease-out;
+
+  &:before {
+    content: 'x';
+  }
+}
+
+.Chat__badge--animate {
+  font-size: 0.9em;
+  transition: font-size 0ms;
+}
+
+.Chat__scrollButton {
+  position: fixed;
+  right: 2em;
+  bottom: 1em;
+}
+
+.Chat__reconnected {
+  font-size: 0.85em;
+  text-align: center;
+  margin: 1em 0 2em;
+  font-family: 'Consolas', 'Courier New', monospace;
+
+  &:before {
+    content: '// RECONNECTED';
+    display: inline-block;
+    border-radius: 0;
+    padding: 0 0.7em;
+    color: $scp-red;
+    background-color: $scp-panel-bg;
+    border: 1px solid $scp-dark-red;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  &:after {
+    content: '';
+    display: block;
+    margin-top: -0.75em;
+    border-bottom: math.div(1em, 6) solid $scp-red;
+  }
+}
+
+.Chat__highlight {
+  color: $scp-dark-bg;
+  background-color: $scp-amber;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.Chat__highlight--restricted {
+  color: $scp-highlight;
+  background-color: $scp-red;
+  font-weight: bold;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+
+.ChatMessage {
+  word-wrap: break-word;
+  font-family: 'Consolas', 'Courier New', monospace;
+  text-shadow: 0 0 0.05em rgba($scp-amber, 0.1);
+}
+
+.ChatMessage--highlighted {
+  position: relative;
+  border-left: math.div(1em, 6) solid $scp-amber;
+  padding-left: 0.5em;
+  background-color: rgba($scp-amber, 0.05);
+
+  &:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba($scp-amber, 0.05);
+    pointer-events: none;
+  }
+}
