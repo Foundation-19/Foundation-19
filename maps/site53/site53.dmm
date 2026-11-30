@@ -3902,6 +3902,7 @@
 /obj/effect/floor_decal/corner/yellow/mono,
 /obj/structure/closet/toolcloset,
 /obj/item/storage/toolbox/electrical,
+/obj/item/storage/toolbox/mechanical,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp106containment)
 "aQs" = (
@@ -15622,10 +15623,17 @@
 	},
 /turf/simulated/floor/tiled/freezer,
 /area/site53/uez/bridge)
+"djR" = (
+/obj/effect/floor_decal/corner/euclid/bordercorner{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "dkd" = (
 /obj/structure/closet/toolcloset,
 /obj/effect/floor_decal/corner/yellow/mono,
 /obj/item/storage/toolbox/electrical,
+/obj/item/storage/toolbox/mechanical,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp106containment)
 "dkh" = (
@@ -25377,31 +25385,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/medical/morgue)
-"fme" = (
-/obj/machinery/light,
-/obj/effect/floor_decal/corner/beige/border{
-	dir = 10
-	},
-/obj/effect/floor_decal/industrial/outline{
-	color = "#8bbbd5"
-	},
-/obj/structure/closet/secure_closet{
-	req_access = list("ACCESS_MEDICAL_LEVEL3")
-	},
-/obj/item/storage/pill_bottle/amnesticsi,
-/obj/item/storage/pill_bottle/amnesticsi,
-/obj/item/reagent_containers/ivbag/amnesticsf,
-/obj/item/storage/pill_bottle/amnesticsh,
-/obj/item/storage/pill_bottle/amnesticsh,
-/obj/item/reagent_containers/syringe/amnesticsg,
-/obj/item/storage/pill_bottle/amnesticsb,
-/obj/item/reagent_containers/syringe/amnesticse,
-/obj/item/reagent_containers/syringe/amnesticsc,
-/obj/item/storage/pill_bottle/amnesticsb,
-/obj/item/storage/pill_bottle/amnesticsa,
-/obj/item/storage/pill_bottle/amnesticsa,
-/turf/simulated/floor/tiled/white/horizontal,
-/area/site53/medical/chemistry)
 "fmg" = (
 /obj/effect/floor_decal/corner/orange/half,
 /obj/structure/closet/crate/bin{
@@ -32312,9 +32295,12 @@
 /turf/simulated/floor,
 /area/site53/lhcz/maintenance)
 "gGx" = (
-/obj/effect/paint_stripe/red,
-/turf/space,
-/area/site53/uhcz/scp895)
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 8
+	},
+/obj/effect/wallframe_spawn/reinforced,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "gGz" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 6
@@ -33247,9 +33233,10 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/ulcz/scp914)
 "gPX" = (
-/obj/effect/floor_decal/corner/euclid/bordercorner{
-	dir = 1
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 4
 	},
+/obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
 "gPY" = (
@@ -33864,11 +33851,9 @@
 /turf/simulated/floor/plating,
 /area/site53/engineering/maintenance/llczmaint)
 "gVD" = (
-/obj/machinery/door/airlock/multi_tile/security{
-	req_access = list("ACCESS_SECURITY_LEVEL3")
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/ulcz/scp082/observation)
+/obj/effect/floor_decal/corner/black/mono,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/isolation)
 "gVF" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/r_titanium,
@@ -46927,7 +46912,7 @@
 "jFx" = (
 /obj/machinery/door/airlock/glass/security{
 	name = "Riot Control Unit Division";
-	req_access = list("ACCESS_SECURITY_LEVEL2","ACCESS_ARMORY")
+	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
 /obj/machinery/door/blast/shutters{
 	id_tag = "LCZ RCU";
@@ -52194,9 +52179,6 @@
 	dir = 8
 	},
 /area/site53/uhcz/scp106containment)
-"kGo" = (
-/turf/simulated/floor/tiled/white/horizontal,
-/area/site53/medical/chemistry)
 "kGw" = (
 /turf/simulated/wall/r_titanium,
 /area/site53/upper_surface/entrancehallway2)
@@ -54036,9 +54018,30 @@
 /turf/simulated/floor/tiled/vertical,
 /area/site53/logistics/logistics)
 "lax" = (
-/obj/effect/floor_decal/corner/black/mono,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/llcz/dclass/isolation)
+/obj/machinery/light,
+/obj/effect/floor_decal/corner/beige/border{
+	dir = 10
+	},
+/obj/effect/floor_decal/industrial/outline{
+	color = "#8bbbd5"
+	},
+/obj/structure/closet/secure_closet{
+	req_access = list("ACCESS_MEDICAL_LEVEL3")
+	},
+/obj/item/storage/pill_bottle/amnesticsi,
+/obj/item/storage/pill_bottle/amnesticsi,
+/obj/item/reagent_containers/ivbag/amnesticsf,
+/obj/item/storage/pill_bottle/amnesticsh,
+/obj/item/storage/pill_bottle/amnesticsh,
+/obj/item/reagent_containers/syringe/amnesticsg,
+/obj/item/storage/pill_bottle/amnesticsb,
+/obj/item/reagent_containers/syringe/amnesticse,
+/obj/item/reagent_containers/syringe/amnesticsc,
+/obj/item/storage/pill_bottle/amnesticsb,
+/obj/item/storage/pill_bottle/amnesticsa,
+/obj/item/storage/pill_bottle/amnesticsa,
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/chemistry)
 "lay" = (
 /obj/effect/floor_decal/corner/red/mono,
 /obj/structure/closet/secure_closet{
@@ -56249,7 +56252,7 @@
 "lyq" = (
 /obj/machinery/door/airlock/glass/security{
 	name = "Combat Medic Division";
-	req_access = list("ACCESS_SECURITY_LEVEL2","ACCESS_MEDICAL_LEVEL1")
+	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
 /obj/machinery/door/blast/shutters{
 	dir = 4;
@@ -60754,9 +60757,8 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp8containment)
 "mvs" = (
-/obj/machinery/light/small,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/uhcz/scp895)
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/chemistry)
 "mvt" = (
 /obj/effect/floor_decal/corner/safe/border{
 	dir = 10
@@ -67944,6 +67946,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/item/storage/toolbox/mechanical,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp106containment)
 "nWX" = (
@@ -69982,9 +69985,11 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/lhcz/hallway)
 "ovt" = (
-/obj/machinery/photocopier,
-/turf/simulated/floor/carpet/blue3,
-/area/site53/llcz/dclass/medicalpost)
+/obj/machinery/door/airlock/multi_tile/security{
+	req_access = list("ACCESS_SECURITY_LEVEL3")
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "ovx" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -72994,12 +72999,9 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "pbW" = (
-/obj/effect/floor_decal/corner/euclid/border{
-	dir = 4
-	},
-/obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/ulcz/scp082/observation)
+/obj/machinery/light/small,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/uhcz/scp895)
 "pca" = (
 /obj/machinery/alarm{
 	dir = 8;
@@ -89062,7 +89064,7 @@
 "slX" = (
 /obj/machinery/door/airlock/glass/medical{
 	name = "Secure Amnestics Storage";
-	req_access = list(ACCESS_MEDICAL_LEVEL2)
+	req_access = list("ACCESS_MEDICAL_LEVEL2")
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -107598,6 +107600,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/item/storage/toolbox/mechanical,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp106containment)
 "wej" = (
@@ -117300,12 +117303,9 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/equipmentroom)
 "yeI" = (
-/obj/effect/floor_decal/corner/euclid/border{
-	dir = 8
-	},
-/obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/ulcz/scp082/observation)
+/obj/machinery/photocopier,
+/turf/simulated/floor/carpet/blue3,
+/area/site53/llcz/dclass/medicalpost)
 "yeK" = (
 /obj/machinery/shieldwallgen/online{
 	max_range = 10;
@@ -184317,28 +184317,28 @@ gLj
 snW
 wgU
 gKF
-lax
+gVD
 fDs
 gKF
-lax
+gVD
 fDs
 gKF
-lax
+gVD
 fDs
 gKF
-lax
+gVD
 fDs
 gKF
-lax
+gVD
 fDs
 gKF
-lax
+gVD
 fDs
 gKF
-lax
+gVD
 fDs
 gKF
-lax
+gVD
 fDs
 gLj
 elm
@@ -194598,7 +194598,7 @@ lqc
 mXz
 dlS
 sCn
-ovt
+yeI
 nAK
 ial
 ngX
@@ -222785,9 +222785,9 @@ bDP
 bDP
 bxY
 bDP
-yeI
+gGx
 bDP
-gPX
+djR
 ajC
 meV
 efO
@@ -223042,7 +223042,7 @@ ajC
 igw
 ajC
 ajC
-gVD
+ovt
 ajC
 ajC
 ajC
@@ -223556,7 +223556,7 @@ ajC
 pcG
 cIp
 xoZ
-pbW
+gPX
 xoZ
 xoZ
 nud
@@ -231290,7 +231290,7 @@ mpg
 mpg
 mpg
 mpg
-mpg
+plm
 rFo
 plm
 plm
@@ -231547,8 +231547,8 @@ mpg
 mpg
 mpg
 mpg
-mpg
-gGx
+plm
+xLn
 xLn
 xLn
 xLn
@@ -231804,8 +231804,8 @@ kOp
 mpg
 mpg
 mpg
-mpg
 plm
+xLn
 xLn
 xLn
 xLn
@@ -232061,11 +232061,11 @@ kOp
 mpg
 mpg
 mpg
-mpg
 plm
 xLn
 xLn
-mvs
+xLn
+pbW
 plm
 mpg
 mpg
@@ -232318,8 +232318,8 @@ kOp
 mpg
 mpg
 mpg
-mpg
 plm
+xLn
 xLn
 xLn
 xLn
@@ -232575,8 +232575,8 @@ kOp
 mpg
 mpg
 mpg
-mpg
 plm
+xLn
 xLn
 xLn
 xLn
@@ -232832,8 +232832,8 @@ kOp
 mpg
 mpg
 mpg
-mpg
-rFo
+plm
+xLn
 xLn
 xLn
 xLn
@@ -233089,8 +233089,8 @@ mpg
 mpg
 mpg
 mpg
-mpg
 plm
+xLn
 xLn
 xLn
 psy
@@ -233346,7 +233346,7 @@ mpg
 mpg
 mpg
 mpg
-mpg
+plm
 plm
 plm
 plm
@@ -274931,7 +274931,7 @@ wwz
 kJh
 ttZ
 oOK
-fme
+lax
 kJB
 bwC
 oMq
@@ -275186,8 +275186,8 @@ bMI
 udt
 laM
 sGB
-kGo
-kGo
+mvs
+mvs
 ivp
 kJB
 fZU
@@ -275443,8 +275443,8 @@ gck
 udt
 laM
 wLq
-kGo
-kGo
+mvs
+mvs
 jKH
 kJB
 jXH
