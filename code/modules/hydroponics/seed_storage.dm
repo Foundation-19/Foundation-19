@@ -184,6 +184,9 @@
 		/obj/item/seeds/random = 2
 	)
 
+/obj/machinery/seed_storage/DefaultTopicState()
+	return GLOB.physical_state
+
 /obj/machinery/seed_storage/interface_interact(mob/user)
 	interact(user)
 	return TRUE
@@ -321,10 +324,9 @@
 					piles -= N
 					qdel(N)
 			else if (task == "purge")
-				for (var/obj/O in N.seeds)
-					qdel(O)
-					piles -= N
-					qdel(N)
+				QDEL_LIST(N.seeds)
+				piles -= N
+				qdel(N)
 			break
 	updateUsrDialog()
 
