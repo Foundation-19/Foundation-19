@@ -1886,6 +1886,7 @@
 #include "code\modules\cooking\machines\microwave.dm"
 #include "code\modules\cooking\machines\oven.dm"
 #include "code\modules\cooking\machines\stove.dm"
+#include "code\modules\cooking\recipes_ported\recipes_f19_stove.dm"
 #include "code\modules\cooking\recipes_ported\recipes_recipes_baked.dm"
 #include "code\modules\cooking\recipes_ported\recipes_recipes_breads.dm"
 #include "code\modules\cooking\recipes_ported\recipes_recipes_burger.dm"
