@@ -1,5 +1,5 @@
 import { useBackend } from '../backend';
-import { Box, Button, NoticeBox, Section } from '../components';
+import { Box, Button, LabeledList, NoticeBox, Section } from '../components';
 import { Window } from '../layouts';
 import { ProgramExitButtons } from './common/ProgramExitButtons';
 
@@ -33,16 +33,19 @@ export const Scanner = (props, context) => {
                 <LabeledList.Item label="Status">
                   <Box color={scanner_enabled ? '#44ff44' : '#cc2222'}>{scanner_enabled ? 'ONLINE' : 'OFFLINE'}</Box>
                 </LabeledList.Item>
+                <LabeledList.Item label="Connected">
+                  <Box color={using_scanner ? '#44ff44' : '#6a6a70'}>{using_scanner ? 'YES' : 'NO'}</Box>
+                </LabeledList.Item>
               </LabeledList>
               <Box mt={1}>
                 <Button
-                  icon={using_scanner ? 'user-slash' : 'user-check'}
-                  content={using_scanner ? 'Disconnect Patient' : 'Connect Patient'}
+                  icon={using_scanner ? 'unlink' : 'link'}
+                  content={using_scanner ? 'Disconnect' : 'Connect'}
                   color={using_scanner ? 'bad' : 'good'}
                   onClick={() => act('connect_scanner')}
                 />
                 <Button
-                  icon="heartbeat"
+                  icon="copy"
                   content="Scan"
                   disabled={!using_scanner || !scanner_enabled}
                   onClick={() => act('scan')}

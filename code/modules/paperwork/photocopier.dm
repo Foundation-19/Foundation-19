@@ -12,37 +12,14 @@
 	obj_flags = OBJ_FLAG_ANCHORABLE
 	var/obj/item/copyitem = null	//what's in the copier!
 	var/copies = 1	//how many copies to print!
-	var/toner = 30 //how much toner is left! woooooo~
+	var/toner = 60 //how much toner is left! woooooo~ (doubled: form blanks made paperwork the primary copier use)
+	var/max_toner = 60
 	var/maxcopies = 10	//how many copies can be copied at once- idea shamelessly stolen from bs12's copier!
-
-	// Blank Foundation form templates the copier can print directly.
-	var/list/form_templates = list(
-		"Blank Paper"						= /obj/item/paper,
-		"Incident Report"					= /obj/item/paper/foundation/incident_report,
-		"SCP Testing Request"				= /obj/item/paper/foundation/testing_request,
-		"Test Authorization"				= /obj/item/paper/foundation/test_authorization,
-		"Test Result Report"				= /obj/item/paper/foundation/test_result,
-		"Cross-SCP Interaction Report"		= /obj/item/paper/foundation/cross_scp_interaction_report,
-		"Amnesticization Record"			= /obj/item/paper/foundation/amnestic_record,
-		"Containment Breach Report"			= /obj/item/paper/foundation/breach_report,
-		"D-Class Transfer Order"			= /obj/item/paper/foundation/dclass_transfer,
-		"SCP Document Template"				= /obj/item/paper/foundation/scp_document,
-		"Budget Request"					= /obj/item/paper/foundation/budget_request,
-		"Ethics Violation Report"			= /obj/item/paper/foundation/ethics_violation,
-		"Ethics Test Oversight"				= /obj/item/paper/foundation/ethics_test_oversight,
-		"Psychological Evaluation"			= /obj/item/paper/foundation/psych_evaluation,
-		"Anomalous Investigation Report"	= /obj/item/paper/foundation/investigation_report,
-		"Intelligence Report"				= /obj/item/paper/foundation/intel_report,
-		"GOI Communique"					= /obj/item/paper/foundation/goi_communique,
-		"Research Summary"					= /obj/item/paper/foundation/research_summary,
-		"Zone Visitation Request"			= /obj/item/paper/foundation/visitation_request,
-		"Area Entry Permit"					= /obj/item/paper/foundation/entry_permit,
-		"Arrest and Detainment Report"		= /obj/item/paper/foundation/arrest_report,
-	)
 
 	// Form-blank system (ported from daedalusdock): forms live in
 	// config/blanks.json, grouped by "category" and printed by "code".
-	// The tgui dropdown filters by category (see Photocopier.js).
+	// The tgui dropdown filters by category (see Photocopier.js). This
+	// superseded the old hardcoded form_templates list, which is gone.
 	var/form_category
 
 	// Loads config/blanks.json. Returns the decoded list, or null.
@@ -81,12 +58,9 @@
 	data["copies"] = copies
 	data["max_copies"] = maxcopies
 	data["toner"] = toner
+	data["max_toner"] = max_toner
 	data["can_copy"] = copyitem && toner > 0
 	data["is_silicon"] = istype(user, /mob/living/silicon)
-	var/list/templates = list()
-	for(var/form_name in form_templates)
-		templates += list(list("name" = form_name))
-	data["templates"] = templates
 
 	// Blank forms from config/blanks.json (daedalusdock system)
 	var/list/blanks = get_blank_forms()
@@ -143,19 +117,6 @@
 		if("add")
 			if(copies < maxcopies)
 				copies++
-		if("print_template")
-			var/form_name = params["template"]
-			var/form_type = form_templates[form_name]
-			if(!form_type || toner <= 0)
-				return
-			var/obj/item/paper/P = new form_type(loc)
-			if(istype(P) && !istype(P, /obj/item/paper/foundation))
-				P.SetName("paper") // blank stock shouldn't be called "photocopier paper"
-			toner--
-			if(toner == 0)
-				visible_message(SPAN_NOTICE("A red light on \the [src] flashes, indicating that it is out of toner."))
-			use_power_oneoff(active_power_usage)
-			sleep(15)
 		if("choose_blank_category")
 			form_category = params["category"]
 			return TRUE
@@ -263,12 +224,12 @@
 		else
 			to_chat(user, SPAN_NOTICE("There is already something in \the [src]."))
 	else if(istype(O, /obj/item/device/toner))
-		if(toner <= 10) //allow replacing when low toner is affecting the print darkness
+		if(toner <= max_toner / 2) //allow replacing when half empty
 			if(!user.unEquip(O, src))
 				return
 			to_chat(user, SPAN_NOTICE("You insert the toner cartridge into \the [src]."))
 			var/obj/item/device/toner/T = O
-			toner += T.toner_amount
+			toner = min(toner + T.toner_amount, max_toner)
 			qdel(O)
 			SStgui.update_uis(src)
 		else
@@ -382,4 +343,4 @@
 /obj/item/device/toner
 	name = "toner cartridge"
 	icon_state = "tonercartridge"
-	var/toner_amount = 30
+	var/toner_amount = 60

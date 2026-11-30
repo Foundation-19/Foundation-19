@@ -119,7 +119,7 @@ Basic field subtypes.
 		value = sanitize(given_value) || ""
 
 /datum/report_field/simple_text/ask_value(mob/user)
-	var/input = input(user, "[display_name()]:", "Form Input", html_decode(get_value())) as null|text
+	var/input = tgui_input_text(user, "[display_name()]:", "Form Input", html_decode(get_value()))
 	set_value(input)
 
 //Inteded for sizable text blocks.
@@ -135,7 +135,7 @@ Basic field subtypes.
 		value = sanitize(replacetext(given_value, "\n", "\[br\]"), MAX_PAPER_MESSAGE_LEN) || ""
 
 /datum/report_field/pencode_text/ask_value(mob/user)
-	set_value(input(user, "[display_name()] (You may use HTML paper formatting tags):", "Form Input", replacetext(html_decode(value), "\[br\]", "\n")) as null|message)
+	set_value(tgui_input_text(user, "[display_name()] (You may use HTML paper formatting tags):", "Form Input", replacetext(html_decode(value), "\[br\]", "\n"), multiline = TRUE))
 
 //Uses hh:mm format for times.
 /datum/report_field/time
@@ -145,7 +145,7 @@ Basic field subtypes.
 	value = sanitize_time(given_value, value, "hh:mm")
 
 /datum/report_field/time/ask_value(mob/user)
-	set_value(input(user, "[display_name()] (time as hh:mm):", "Form Input", get_value()) as null|text)
+	set_value(tgui_input_text(user, "[display_name()] (time as hh:mm):", "Form Input", get_value()))
 
 //Uses YYYY-MM-DD format for dates.
 /datum/report_field/date/New()
@@ -156,7 +156,7 @@ Basic field subtypes.
 	value = sanitize_time(given_value, value, "YEAR-MM-DD")
 
 /datum/report_field/date/ask_value(mob/user)
-	set_value(input(user, "[display_name()] (date as YYYY-MM-DD):", "Form Input", get_value()) as null|text)
+	set_value(tgui_input_text(user, "[display_name()] (date as YYYY-MM-DD):", "Form Input", get_value()))
 
 //Will prompt for numbers.
 /datum/report_field/number
@@ -167,7 +167,7 @@ Basic field subtypes.
 		value = given_value
 
 /datum/report_field/number/ask_value(mob/user)
-	set_value(input(user, "[display_name()]:", "Form Input", get_value()) as null|num)
+	set_value(tgui_input_number(user, "[display_name()]:", "Form Input", get_value()))
 
 //Gives a list of choices to pick one from.
 /datum/report_field/options/proc/get_options()
@@ -177,7 +177,7 @@ Basic field subtypes.
 		value = given_value
 
 /datum/report_field/options/ask_value(mob/user)
-	set_value(input(user, "[display_name()] (select one):", "Form Input", get_value()) as null|anything in get_options())
+	set_value(tgui_input_list(user, "[display_name()] (select one):", "Form Input", get_options(), get_value()))
 
 //Yes or no field.
 /datum/report_field/options/yes_no
