@@ -285,7 +285,9 @@
 		// initialize() re-shows the window when a UI claims it again.
 		// Client can vanish mid-close (logout racing this call).
 		if(client && !QDELETED(client))
-			winset(client, id, "is-visible=false")
+			// A disconnecting client can pass the ref checks above but still
+			// fail any window operation ("bad client"); tolerate it.
+			safe_winset(client, id, "is-visible=false")
 			addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 3 SECONDS)
 		return
 	log_tgui(client,
@@ -302,7 +304,10 @@
 	// Do not close the window to give user some time
 	// to read the error message.
 	if(!fatally_errored && client && !QDELETED(client))
-		client << browse(null, "window=[id]")
+		try
+			client << browse(null, "window=[id]")
+		catch
+			return
 
 /**
  * public
@@ -472,8 +477,23 @@
 		return
 	// Only force-show if a UI is actually holding the lock (someone is using
 	// this window). Suspended-but-unused windows stay hidden for pooling.
-	if(locked && locked_by && C.mob)
-		winset(C, id, "is-visible=true")
+	if(!locked || !locked_by)
+		return
+	// A disconnecting client can pass the ref checks but still fail any
+	// window operation ("bad client"); tolerate it.
+	try
+		if(C.mob)
+			winset(C, id, "is-visible=true")
+	catch
+		return
+
+/// winset that tolerates a disconnecting client ("bad client")
+/datum/tgui_window/proc/safe_winset(client/C, control, params)
+	try
+		winset(C, control, params)
+	catch
+		return FALSE
+	return TRUE
 
 /datum/tgui_window/proc/set_mouse_macro()
 	if(mouse_event_macro_set)

@@ -133,7 +133,7 @@ const IdEditor = (props, context) => {
                 selected={tabIndex === 0}
                 onClick={() => setTabIndex(0)}
               >
-                Area
+                Own Access
               </Tabs.Tab>
               <Tabs.Tab
                 selected={tabIndex === 1}
@@ -167,7 +167,12 @@ const IdEditor = (props, context) => {
                   });
                 }}
               />
-            ))) || <NoticeBox>No area access available.</NoticeBox>)}
+            ))) || (
+              <NoticeBox>
+                No accesses from your own ID available. Check the Special tab
+                for access you can grant via clearance prerequisites.
+              </NoticeBox>
+            ))}
         {tabIndex === 1 &&
           ((special_access &&
             special_access.length &&

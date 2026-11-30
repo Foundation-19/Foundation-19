@@ -1,0 +1,123 @@
+/**
+ * Medical scan report styling (body scanner console, scan displays).
+ *
+ * The server emits legacy medical-report HTML fragments:
+ *   <table class='block'>, <span class='bad'>, <span class='average'>,
+ *   <span class='mild'>, <span class='oxyloss'>, nested <table border='1'>
+ * Those classes are only defined in the legacy browser stylesheet
+ * (html/browser/common.css), so an unscoped render inside tgui shows as
+ * unstyled "broken paperwork". This file mirrors that palette, scoped
+ * under .medscan, adapted for the dark terminal themes.
+ *
+ * NOTE: fragments are intentionally joined into ONE container div by the
+ * interfaces (BodyScanner.js) — the header opens <table class='block'>
+ * and never closes it; the parser groups the following orphan <tr> rows
+ * into that same table, exactly like the printed paper document does.
+ */
+
+.medscan {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d0d4da;
+
+  // Outer report table (opened in the header fragment, auto-closed)
+  table.block {
+    padding: 6px 8px;
+    margin: 4px;
+    border: 1px solid #40628a;
+    border-collapse: collapse;
+    background-color: rgba(32, 32, 32, 0.65);
+  }
+
+  table.block td {
+    padding: 1px 6px;
+    vertical-align: top;
+  }
+
+  // Nested body-status table (border='1' attribute styling override)
+  table table {
+    border-collapse: collapse;
+  }
+
+  table table td,
+  table table th {
+    border: 1px solid #40628a;
+    padding: 2px 6px;
+  }
+
+  table table th {
+    color: #8fb4d9;
+    font-weight: bold;
+    background-color: rgba(64, 98, 138, 0.25);
+  }
+
+  // Severity / status spans (palette from common.css, dark-adapted)
+  span.bad {
+    color: #ff5b5b;
+    font-weight: bold;
+  }
+
+  span.average {
+    color: #f09000;
+  }
+
+  span.mild {
+    color: #e0d000;
+  }
+
+  span.good {
+    color: #35d035;
+  }
+
+  span.oxyloss {
+    color: #5aa7ff;
+  }
+
+  span.brute {
+    color: #ff5b5b;
+  }
+
+  span.burn {
+    color: #f09000;
+  }
+
+  // Preserve the \t indentation used in severity/disease rows
+  td {
+    white-space: pre-wrap;
+  }
+
+  center {
+    display: block;
+    text-align: center;
+  }
+
+  strong {
+    color: #e8eaed;
+  }
+
+  // SCAN READOUT ERROR banner
+  .bad strong,
+  strong .bad {
+    color: #ff5b5b;
+  }
+}
+
+// Light theme variant — same structure, paper-accurate colors
+.theme-light .medscan,
+.Panel .theme-light .medscan {
+  color: #1a1a1a;
+
+  table.block {
+    background-color: #f5f5f0;
+  }
+
+  table table th {
+    color: #2a4a6a;
+    background-color: rgba(64, 98, 138, 0.12);
+  }
+
+  strong {
+    color: #000000;
+  }
+}

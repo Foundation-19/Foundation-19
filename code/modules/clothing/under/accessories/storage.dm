@@ -22,6 +22,10 @@
 	else
 		container = new /obj/item/storage/internal/pockets (src, slots, max_w_class)
 
+/obj/item/clothing/accessory/storage/Destroy()
+	QDEL_NULL(container)
+	return ..()
+
 /obj/item/clothing/accessory/storage/attack_hand(mob/user)
 	if (container)
 		if (has_suit)

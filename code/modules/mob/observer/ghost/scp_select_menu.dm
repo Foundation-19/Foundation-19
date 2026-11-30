@@ -1,3 +1,39 @@
+/// SCP Select menu (Become an SCP).
+/// Lists EVERY playable SCP — locked entries stay visible, greyed, with
+/// their exact unlock requirements inline (player count, round time,
+/// already-possessed, occupied, banned categories) so ghosts can plan
+/// what to unlock and when, instead of guessing.
+
+/datum/scp/proc/get_lock_reasons(mob/observer/ghost/asker)
+	var/list/reasons = list()
+	if(!(metaFlags & SCP_PLAYABLE))
+		return list("Not playable")
+	if(world.time < min_time)
+		var/minutes_left = round((min_time - world.time) / (1 MINUTES), 0.1)
+		reasons += "Round time: [minutes_left] min remaining"
+	if(!has_minimum_players())
+		reasons += "Players: [GLOB.round_player_list.len]/[min_playercount] online"
+	if(possessed)
+		reasons += "Already taken"
+	if(ismob(parent))
+		var/mob/M = parent
+		if(M.client)
+			reasons += "Controlled by player"
+		if(M.stat == DEAD)
+			reasons += "Deceased"
+	if(classification == SCP_SAFE)
+		if(asker && jobban_isbanned(asker, "Safe SCP"))
+			reasons += "You are banned from Safe SCPs"
+	else if(asker && jobban_isbanned(asker, "Non-Safe SCP"))
+		reasons += "You are banned from Non-Safe SCPs"
+	// Round-affecting SCPs require an admin-granted possession whitelist.
+	if(metaFlags & SCP_WHITELISTED)
+		if(asker && SSscp_whitelist.manager.has_whitelist(asker.ckey, designation))
+			reasons += "Whitelisted: YES"
+		else
+			reasons += "Requires admin whitelist"
+	return reasons
+
 /datum/scp_select_menu
 	var/mob/observer/ghost/owner
 
@@ -6,8 +42,10 @@
 		qdel(src)
 		return
 	owner = G
+	GLOB.open_scp_select_menus += src
 
 /datum/scp_select_menu/Destroy()
+	GLOB.open_scp_select_menus -= src
 	owner = null
 	return ..()
 
@@ -16,8 +54,9 @@
 		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "ScpSelectMenu", "Become an SCP")
-		// List is built fresh on open / Refresh; no polling.
+		ui = new(user, src, "ScpSelectMenu", "Become an SCP", 560, 640)
+		// The list is rebuilt by the server on every act that changes
+		// state; no polling needed.
 		ui.set_autoupdate(FALSE)
 		ui.open()
 
@@ -25,52 +64,30 @@
 /datum/scp_select_menu/tgui_state(mob/user)
 	return GLOB.input_modal_tgui_state
 
-/datum/scp_select_menu/tgui_static_data(mob/user)
+/datum/scp_select_menu/tgui_data(mob/user)
 	if(!owner)
 		return list()
 	var/list/data = list()
-	data["categories"] = list()
-
-	var/list/by_class = list()   // classification name -> entry list
+	var/list/scps = list()
 	for(var/atom/PossibleSCP in GLOB.SCP_list)
-		if(!owner.canBecomeSCP(PossibleSCP))
-			continue
 		var/datum/scp/PSCP = PossibleSCP.SCP
-		var/class_key = "[PSCP.classification]"
-		var/entry = list(
-			"name" = "SCP-[PSCP.designation]",
-			"ref" = "[REF(PossibleSCP)]",
-			"icon" = owner ? costly_icon2html(PossibleSCP, owner) : null,
+		if(!PSCP || !(PSCP.metaFlags & SCP_PLAYABLE))
+			continue
+		var/list/reasons = PSCP.get_lock_reasons(owner)
+		var/mob/M = PossibleSCP
+		scps += list(list(
+			"designation" = PSCP.designation,
+			"name" = PSCP.name,
+			"classification" = PSCP.classification,
 			"roleplay" = (PSCP.metaFlags & SCP_ROLEPLAY) ? TRUE : FALSE,
-		)
-		if(!by_class[class_key])
-			by_class[class_key] = list()
-		by_class[class_key] += list(entry)
-
-	// Order categories: Keter, Euclid, Safe, then anything else.
-	var/static/list/order = list(
-		"[SCP_KETER]",
-		"[SCP_EUCLID]",
-		"[SCP_SAFE]",
-	)
-	var/list/class_names = list()
-	for(var/key in by_class)
-		class_names += key
-	var/sorted = list()
-	for(var/key in order)
-		if(key in class_names)
-			sorted += key
-			class_names -= key
-	for(var/key in class_names)
-		sorted += key
-
-	for(var/key in sorted)
-		data["categories"] += list(list(
-			"name" = key,
-			"entries" = by_class[key],
+			"locked" = length(reasons) > 0,
+			"lock_reasons" = reasons,
+			"icon" = costly_icon2html(PossibleSCP, owner),
+			"ref" = "[REF(PossibleSCP)]",
+			"occupied" = ismob(PossibleSCP) && M.client ? TRUE : FALSE,
 		))
-
-	data["available"] = length(GLOB.SCP_list) > 0
+	data["scps"] = scps
+	data["player_count"] = GLOB.round_player_list.len
 	return data
 
 /datum/scp_select_menu/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
@@ -80,12 +97,13 @@
 	if(!owner || user != owner)
 		return
 	switch(action)
-		if("select")
-			var/atom/selected = locate(params["atom"])
+		if("select", "attempt_possession") // frontend sends attempt_possession
+			var/atom/selected = locate(params["ref"]) in GLOB.SCP_list
 			if(!istype(selected) || !owner.canBecomeSCP(selected))
-				to_chat(owner, SPAN_WARNING("SCP-[selected?.SCP?.designation || "?"] is no longer available!"))
+				var/datum/scp/PSCP = selected?.SCP
+				to_chat(owner, SPAN_WARNING("SCP-[PSCP?.designation || "?"] is not available right now!"))
 				return
-			// Hand off to the verb's existing confirm + possession flow.
+			// Hand off to the confirm + possession flow.
 			owner.confirm_scp_possession(selected)
 			if(ui)
 				ui.close()
@@ -98,6 +116,16 @@
 
 /mob/observer/ghost
 	var/datum/scp_select_menu/scp_select_menu_datum
+
+/mob/observer/ghost/verb/become_scp()
+	set category = "Ghost"
+	set name = "Become an SCP"
+	set desc = "Take control of a clientless SCP."
+
+	if(!MayRespawn(TRUE, SCP_SPAWN_DELAY))
+		return
+
+	scp_select_menu()
 
 /mob/observer/ghost/proc/scp_select_menu()
 	if(!scp_select_menu_datum || QDELETED(scp_select_menu_datum))

@@ -35,9 +35,13 @@ export const BodyScanDisplay = (props, context) => {
         </Section>
         {selected > 0 && (
           <Section title="Scan Details">
-            <Box dangerouslySetInnerHTML={{ __html: scan_header }} />
-            <Box dangerouslySetInnerHTML={{ __html: scan_health }} />
-            <Box dangerouslySetInnerHTML={{ __html: scan_body }} />
+            {/* Report fragments form ONE document (see BodyScanner.js) */}
+            <div
+              className="medscan"
+              dangerouslySetInnerHTML={{
+                __html: scan_header + scan_health + scan_body,
+              }}
+            />
           </Section>
         )}
       </Window.Content>

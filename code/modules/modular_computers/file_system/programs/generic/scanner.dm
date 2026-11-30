@@ -79,7 +79,7 @@
 		return 1
 
 	if(action == "save")
-		var/name = sanitize(input(usr, "Enter file name:", "Save As") as text|null)
+		var/name = sanitize(tgui_input_text(usr, "Enter file name:", "Save As"))
 		if(!save_scan(name))
 			to_chat(usr, "Scan save failed.")
 

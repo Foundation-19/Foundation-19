@@ -23,7 +23,13 @@
 	var/removable = TRUE
 
 /obj/item/clothing/accessory/Destroy()
-	on_removed()
+	// Do NOT call on_removed() here: it dropInto()s a being-deleted
+	// accessory into a live atom, which then holds the ref and the
+	// accessory fails GC. Detach quietly instead.
+	if(has_suit)
+		has_suit.cut_overlay(get_inv_overlay())
+		has_suit.accessories -= src
+		has_suit = null
 	return ..()
 
 /obj/item/clothing/accessory/proc/get_inv_overlay()

@@ -67,8 +67,17 @@
 		computer = comp
 
 /datum/computer_file/program/Destroy()
+	// Close NM/TM UIs here too: programs can be qdel'd without going
+	// through kill_program (computer Destroy, disk wipes), and a zombie
+	// module would keep the program datum referenced (GC failure).
+	if(NM)
+		SStgui.close_uis(NM)
+		QDEL_NULL(NM)
+	if(TM)
+		SStgui.close_uis(TM)
+		QDEL_NULL(TM)
 	computer = null
-	. = ..()
+	return ..()
 
 /datum/computer_file/program/nano_host()
 	return computer.nano_host()

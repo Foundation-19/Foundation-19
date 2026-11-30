@@ -175,7 +175,7 @@
 /obj/item/clothing/accessory/scp_427/attackby(obj/item/W, mob/user)
 	if(istype(W, /obj/item/card/id))
 		var/obj/item/card/id/id = W
-		if(id.check_access(ACCESS_SCIENCE_LVL3))
+		if(id.check_access_list(list(ACCESS_SCIENCE_LVL3))) // access ids are strings; check_access() wants an atom
 			safe_use_mode = !safe_use_mode
 			to_chat(user, SPAN_NOTICE("You [safe_use_mode ? "enable" : "disable"] safe use mode on \the [src]."))
 		else

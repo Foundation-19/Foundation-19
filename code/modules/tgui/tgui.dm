@@ -381,6 +381,17 @@
 		process_status()
 		if(!user || !user.client)
 			return FALSE
+		// A live act is definitive proof the page's JS works, even if the
+		// boot 'ready' was lost to a window-pool re-claim race (observed in
+		// tgui.log: lapvend claimed a suspended window, page never sent
+		// ready, and every server->client update was silently dropped by
+		// send_update's !initialized guard — the UI froze on the first
+		// screen no matter how many times the user clicked). Un-stick here
+		// and push a full update so the UI synchronizes to the current
+		// server state immediately.
+		if(!initialized)
+			initialized = TRUE
+			send_update(force = TRUE)
 		var/act_result = src_object.tgui_act(act_type, payload, src, state)
 		if(act_result)
 			SStgui.update_uis(src_object)

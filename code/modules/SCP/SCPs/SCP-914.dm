@@ -116,7 +116,7 @@
 	// (worn or in hand). The attackby swipe below also grants a short
 	// grace window for anyone without their own valid ID.
 	var/obj/item/card/id/id = user.GetIdCard()
-	if(!id || !id.check_access(req_access))
+	if(!id || !id.check_access_list(req_access)) // req_access is a list of access ids
 		if(!has_recent_swipe(user))
 			to_chat(user, SPAN_WARNING("Access denied. Swipe your ID card to operate SCP-914."))
 			return FALSE
@@ -138,7 +138,7 @@
 /obj/structure/scp_914/attackby(obj/item/I, mob/user)
 	if(istype(I, /obj/item/card/id))
 		var/obj/item/card/id/id = I
-		if(id.check_access(req_access))
+		if(id.check_access_list(req_access))
 			swipe_granted_until = world.time + 10 SECONDS
 			playsound(src, 'sounds/machines/buttonbeep.ogg', 40, TRUE)
 			user.visible_message(
@@ -154,7 +154,7 @@
 	// Granted by attackby swipe, OR implicitly by a valid ID already
 	// carried on the user (worn ID counts — no forced hand ritual).
 	var/obj/item/card/id/id = user.GetIdCard()
-	if(id && id.check_access(req_access))
+	if(id && id.check_access_list(req_access))
 		return TRUE
 	return swipe_granted_until > world.time
 

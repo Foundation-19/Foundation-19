@@ -31,6 +31,9 @@
 	. = ..()
 
 /obj/effect/decal/cleanable/Destroy()
+	// Detach the HUD overlay before ..(): nothing else drops it and a live
+	// image holding a deleted decal would fail GC.
+	hud_overlay = null
 	if(persistent)
 		SSpersistence.forget_value(src, /datum/persistent/filth)
 	. = ..()

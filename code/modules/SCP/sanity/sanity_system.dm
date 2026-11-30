@@ -5,6 +5,7 @@
 //  - hallucinations ride F19's existing adjust_hallucination() pipeline
 //  - medications hook into existing reagents/amnestics
 //  - no TG quirks/mood dependencies
+//  - state/trauma/insanity defines live in sanity_defines.dm (dme order)
 
 #define SANITY_NEUTRAL "neutral"
 #define SANITY_GOOD "good"
@@ -29,6 +30,7 @@
 #define INSANITY_DISSOCIATION "dissociation"
 
 // Core sanity datum, attached to humans on init.
+// (State/trauma/insanity defines are in sanity_defines.dm.)
 /datum/sanity
 	var/mob/living/carbon/human/owner
 	var/sanity_level = 100
@@ -46,6 +48,11 @@
 	var/list/traumas = list()
 	var/list/trauma_resistances = list()
 
+	// Per-stressor resistance (1.0 = normal). Isolation/darkness are the
+	// grinding drains LCZ staff train against; set in apply_job_resistances.
+	var/isolation_resist_factor = 1.0
+	var/darkness_resist_factor = 1.0
+
 	// Hallucination pressure (0..100); feeds into F19 hallucinations when high.
 	var/hallucination_level = 0
 	var/hallucination_cooldown = 0
@@ -61,8 +68,19 @@
 	// Social isolation 0..100
 	var/social_isolation = 0
 
+	// Mechanical teeth: skill debuff datum + panic/collapse cooldowns.
+	// The skill suppression is a persistent buff datum that is added on
+	// DISTRESSED+ and removed when the state recovers, so the skill UI
+	// and all skill_check() calls read the reduced values everywhere.
+	var/datum/skill_buff/sanity/skill_debuff
+	var/panic_pulse_cooldown = 0
+	var/collapse_cooldown = 0
+
 	// Medication: reagent name -> remaining effect ticks
 	var/list/active_medications = list()
+
+	// Vice cooldowns: vice_key -> ready world.time
+	var/list/vice_cooldowns = list()
 
 	// Stats
 	var/total_sanity_lost = 0
@@ -80,15 +98,144 @@
 		TRAUMA_PSYCHOLOGICAL = 1.0,
 		TRAUMA_PHYSICAL = 1.0
 	)
+	// Job-based resistance: people trained for this site weather the
+	// horrors better. Multipliers on incoming trauma (lower = tougher).
+	apply_job_resistances()
+	// Witness-death hook: any mob dying anywhere the owner can see.
+	// Global signal via SSdcs (COMSIG_GLOB_MOB_DEATH args: mob, gibbed).
+	if(H)
+		RegisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH, PROC_REF(handle_mob_death))
+		// Vice hooks: creature comforts mend the mind. Eating, drinking,
+		// and smoking each grant a small sanity lift (cooldown per vice).
+		RegisterSignal(H, COMSIG_REAGENT_INGESTED, PROC_REF(handle_vice_ingested))
+		RegisterSignal(H, COMSIG_SMOKED_SMOKABLE, PROC_REF(handle_vice_smoked))
+
+/// Job-based trauma resistances: what you do on this site shapes what
+/// breaks you. Multiplier applied to incoming trauma severity (0.5 =
+/// half trauma, 1.0 = normal, >1 = worse). Every trauma type scales by
+/// the same factor; per-type overrides can go in the switch below.
+/datum/sanity/proc/apply_job_resistances()
+	var/role = owner?.mind?.assigned_role
+	if(!role)
+		return
+
+	// Guard-heavy / dangerous-site jobs see this stuff routinely.
+	var/static/list/hardened_jobs = list(
+		"Security Guard", "Senior Security Guard", "Heavy Containment Security Guard",
+		"Light Containment Security Guard", "Entrance Zone Security Guard",
+		"Mobile Task Force Operative", "Epsilon-11 Operative", "Recontainment Specialist",
+	)
+	// Medical staff get partial hardening — they chose the site but not the combat.
+	var/static/list/medical_jobs = list(
+		"Medical Doctor", "Senior Doctor", "Medical Director", "Assistant Medical Director",
+		"Surgeon", "Psychiatrist", "Counselor", "Paramedic", "Emergency Medical Technician",
+	)
+	// Site leadership signed up for the nightmare.
+	var/static/list/command_jobs = list(
+		"Site Director", "Security Chief", "Research Director",
+		"Medical Director", "Assistant Medical Director",
+	)
+	// D-Classes have nothing left to lose and nerves of desperation.
+	var/static/list/dclass_jobs = list(
+		"Class D",
+	)
+	// Administrative/support roles: normal people in an abnormal place.
+	// (No entry = default 1.0.)
+
+	var/resist_factor
+	if(role in command_jobs)
+		resist_factor = 0.6
+	else if(role in hardened_jobs)
+		resist_factor = 0.65
+	else if(role in medical_jobs)
+		resist_factor = 0.8
+	else if(role in dclass_jobs)
+		resist_factor = 0.85
+
+	if(resist_factor && resist_factor != 1.0)
+		for(var/trauma_type in trauma_resistances)
+			trauma_resistances[trauma_type] = resist_factor
+
+	// Zone hardening: LCZ staff patrol the bright containment blocks where
+	// isolation cells and dark corridors are routine, so they train to
+	// endure solitude and darkness better than their trauma resistances
+	// alone suggest. Job datum lookup via assigned_job (fallback: title).
+	var/datum/job/J = owner?.mind?.assigned_job || (owner?.mind?.assigned_role && SSjobs.get_by_title(owner.mind.assigned_role))
+	if(J && (J.department_flag & LCZ))
+		isolation_resist_factor = 0.6
+		darkness_resist_factor = 0.6
+
+/datum/sanity/proc/handle_mob_death(datum/source, mob/dead_mob, gibbed) // signal handler
+	if(!owner || owner.stat == DEAD)
+		return
+	if(dead_mob == owner)
+		return
+	// Only witnessing counts: view distance of the owner.
+	if(!(dead_mob in view(7, owner)))
+		return
+	// Gibs hit harder.
+	var/severity = 15
+	if(gibbed)
+		severity = 25
+	on_witness_death(severity)
 
 /datum/sanity/Destroy()
+	UnregisterSignal(SSdcs, COMSIG_GLOB_MOB_DEATH)
+	// Mob vars may already be nulled mid-destroy; harmless either way.
+	UnregisterSignal(owner, COMSIG_REAGENT_INGESTED)
+	UnregisterSignal(owner, COMSIG_SMOKED_SMOKABLE)
+	remove_skill_debuff()
 	owner = null
 	return ..()
+
+// ---------------------------------------------------------------------------
+// Vice system: small comfort rituals that restore sanity.
+// Each vice has its own cooldown so huffing cigarettes / chain-drinking
+// isn't a sanity fountain, but a break room visit genuinely helps.
+
+#define SANITY_VICE_COOLDOWN	(45 SECONDS)
+#define SANITY_VICE_EATING		2	// a bite of food settles you
+#define SANITY_VICE_DRINKING	3	// a warm drink soothes
+#define SANITY_VICE_SMOKING		3	// a drag steadies the nerves
+#define SANITY_VICE_ALCOHOL		5	// liquor dulls it all (worth it)
+/datum/sanity/proc/handle_vice_ingested(datum/source, reagent_type)
+	if(!owner || owner.stat == DEAD)
+		return
+	var/datum/reagent/R = reagent_type
+	var/boost = 0
+	var/vice_key
+	if(istype(R, /datum/reagent/nutriment))
+		// Eating something — any food counts.
+		boost = SANITY_VICE_EATING
+		vice_key = "eating"
+	else if(istype(R, /datum/reagent/drink))
+		boost = SANITY_VICE_DRINKING
+		vice_key = "drinking"
+	else if(istype(R, /datum/reagent/ethanol))
+		// Alcohol: better relief, but repeated heavy drinking starts to
+		// cost (liver doesn't care about your feelings).
+		boost = SANITY_VICE_ALCOHOL
+		vice_key = "drinking"
+	if(!boost)
+		return
+	apply_vice(vice_key, boost, reagent_type)
+
+/datum/sanity/proc/handle_vice_smoked(datum/source, obj/item/clothing/mask/smokable/smokable, amount)
+	if(!owner || owner.stat == DEAD)
+		return
+	apply_vice("smoking", SANITY_VICE_SMOKING, "smoking")
+
+/datum/sanity/proc/apply_vice(vice_key, boost, source)
+	if(world.time < (vice_cooldowns[vice_key] || 0))
+		return
+	vice_cooldowns[vice_key] = world.time + SANITY_VICE_COOLDOWN
+	adjust_sanity(boost, source)
 
 // Called from the owner's Life() in human_life.dm.
 /datum/sanity/proc/process_sanity()
 	if(!owner || owner.stat == DEAD)
 		return
+	update_isolation()
 	update_environmental_factors()
 	update_sanity()
 	update_hallucinations()
@@ -96,28 +243,76 @@
 	check_sanity_state_change()
 	apply_behavioral_effects()
 
+// Social isolation tracking: humans near other humans count as social
+// contact, sustained solitude builds isolation. D-Class locked alone in
+// cells, hermit researchers, lost explorers — all naturally covered by
+// this shared Life-tick path (no per-job special-casing needed).
+/datum/sanity/proc/update_isolation()
+	// Playable SCPs live alone by nature of their containment; isolation
+	// would be a meaningless constant drain on them.
+	if(owner.SCP)
+		social_isolation = 0
+		return
+	var/nearby_humans = 0
+	var/nearby_therapists = 0
+	for(var/mob/living/carbon/human/H in view(7, owner))
+		if(H == owner || H.stat == DEAD)
+			continue
+		nearby_humans++
+		if(H.mind && (H.mind.assigned_role == "Psychiatrist" || H.mind.assigned_role == "Counselor"))
+			nearby_therapists++
+	if(nearby_humans)
+		on_social_contact(1 + nearby_humans)
+	else
+		// ~10 ticks alone (20s) to climb 1 point, capped at 100.
+		// Zone staff (LCZ) resist the climb — patrols of empty corridors
+		// are their day job.
+		social_isolation = clamp(social_isolation + 0.1 * isolation_resist_factor, 0, 100)
+		// D-Class in isolation cells get flagged for the behavior console.
+		if(social_isolation >= 60 && owner.mind && owner.mind.assigned_role == "Class D")
+			SSdclass_behavior.record_incident(owner.ckey, "isolation_report", 0.1)
+	// Talking things out with a professional: passive therapy aura. Each
+	// nearby psychiatrist/counselor recovers an extra 0.25 sanity/tick
+	// and slowly coaxes down SCP-exposure trauma.
+	if(nearby_therapists)
+		adjust_sanity(0.25 * nearby_therapists, "therapy")
+		hallucination_level = max(0, hallucination_level - 0.5 * nearby_therapists)
+
 /datum/sanity/proc/update_environmental_factors()
 	environmental_sanity_drain = 0
 	var/area/A = get_area(owner)
 	if(A)
-		// Darkness erodes nerves.
+		// Darkness erodes nerves. Zone staff (LCZ) are used to it.
 		var/turf/T = get_turf(owner)
 		if(T && T.get_lumcount() < 0.2)
-			environmental_sanity_drain += 0.15
+			environmental_sanity_drain += 0.15 * darkness_resist_factor
 	// Playable SCPs are anomalies themselves: their own body is an SCP
 	// atom inside view(), so without this gate every SCP passively
 	// drained its OWN sanity (0.3/tick + self-exposure trauma accrual).
 	// Their kin's presence is their normal environment, not a stressor.
 	if(owner.SCP)
 		return
-	// SCPs within sight are deeply stressful.
+	// SCPs within sight are deeply stressful — but only when they're out
+	// of containment. A properly contained SCP is behind glass, crew work
+	// around it daily, so being in sight of one barely registers. Once it
+	// BREACHES, the raw anomaly is loose: full drain. Group by designation
+	// so swarm SCPs (118 SCP-1507 flamingos) count as one stressor.
+	var/list/seen_designations = list()
 	for(var/atom/scp_atom in view(7, owner))
 		if(scp_atom == owner)
 			continue
 		if(scp_atom.SCP)
-			environmental_sanity_drain += 0.3 * scp_exposure_multiplier
-			// record exposure for trauma accumulation
 			var/desg = scp_atom.SCP.designation || "unknown"
+			seen_designations[desg] = (seen_designations[desg] || 0) + 1
+	for(var/desg in seen_designations)
+		var/count = seen_designations[desg]
+		// Contained (or never-registered) SCPs: token drain only.
+		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(desg)
+		var/status_factor = (research && research.containment_status == SCP_BREACHED) ? 1.0 : 0.1
+		environmental_sanity_drain += (0.3 + min(count - 1, 5) * 0.1) * status_factor * scp_exposure_multiplier
+		// Trauma accrues only from breached SCPs: contained anomalies are
+		// the workplace routine, not fresh horror.
+		if(status_factor >= 1.0)
 			scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
 			if(scp_exposures[desg] > 30)
 				add_trauma(TRAUMA_SCP_EXPOSURE, 2)
@@ -176,6 +371,12 @@
 		severity = round(severity * (1 - GLOB.scp_research_director.tech_tree.get_sanity_resist()), 1)
 		if(severity <= 0)
 			return
+	// A contained anomaly examined through its window is part of the daily
+	// routine: token impact. The same anomaly loose in the halls is the
+	// real thing: full impact.
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(designation)
+	if(research && research.containment_status != SCP_BREACHED)
+		severity = max(1, round(severity * 0.1, 1))
 	add_trauma(TRAUMA_SCP_EXPOSURE, severity)
 	hallucination_level = clamp(hallucination_level + severity, 0, 100)
 	adjust_sanity(-severity * scp_exposure_multiplier)
@@ -252,6 +453,92 @@
 	if(current_sanity_state == SANITY_PANIC || current_sanity_state == SANITY_INSANE)
 		owner.hallucination_duration = max(owner.hallucination_duration, 5)
 
+	update_skill_suppression()
+	update_panic_pulse()
+	update_collapse()
+
+// ---------------------------------------------------------------------------
+// Mechanical teeth
+
+// Skill suppression: one skill_buff datum whose debuff depth scales with
+// how far the owner has descended. Reads naturally through every
+// skill_check()/get_skill_value() in the codebase (surgery, tgui-skill
+// gates, do_skilled delays...).
+/datum/sanity/proc/skill_debuff_amount()
+	switch(current_sanity_state)
+		if(SANITY_GOOD, SANITY_NEUTRAL)
+			return 0
+		if(SANITY_STRESSED)
+			return 0
+		if(SANITY_DISTRESSED)
+			return -1
+		if(SANITY_PANIC)
+			return -2
+		if(SANITY_INSANE)
+			return -3
+		else // CATASTROPHIC
+			return -4
+
+/datum/sanity/proc/update_skill_suppression()
+	var/depth = skill_debuff_amount()
+	if(depth == 0)
+		remove_skill_debuff()
+		return
+	if(skill_debuff && !QDELETED(skill_debuff))
+		if(skill_debuff.buffs && skill_debuff.buffs[SKILL_MEDICAL] == depth)
+			return // already correct
+		skill_debuff.recalculate(sanity_debuff_list(depth))
+		return
+	// Apply a fresh one. limit = 1 prevents stacking duplicates.
+	skill_debuff = owner.buff_skill(sanity_debuff_list(depth), 0, /datum/skill_buff/sanity)
+	if(!skill_debuff) // skillset missing or clamp made it a no-op
+		skill_debuff = null
+
+/datum/sanity/proc/remove_skill_debuff()
+	if(skill_debuff && !QDELETED(skill_debuff))
+		skill_debuff.remove()
+	skill_debuff = null
+
+// Suppress EVERY skill equally — fear doesn't pick what it eats.
+/datum/sanity/proc/sanity_debuff_list(depth)
+	var/list/debuffs = list()
+	for(var/decl/hierarchy/skill/S in GLOB.skills)
+		debuffs[S.type] = depth
+	return debuffs
+
+/datum/skill_buff/sanity
+	limit = 1
+
+// Panic pulse: surging adrenaline feedback while PANIC/INSANE — a burst
+// of screen-descriptor symptoms and stamina loss. Cooldown keeps it a
+// pulse, not constant harassment.
+/datum/sanity/proc/update_panic_pulse()
+	if(current_sanity_state != SANITY_PANIC && current_sanity_state != SANITY_INSANE)
+		return
+	if(world.time < panic_pulse_cooldown)
+		return
+	panic_pulse_cooldown = world.time + 45 SECONDS
+	owner.adjust_stamina(-30)
+	owner.adjust_eye_blur(4 SECONDS)
+	owner.adjust_stutter(4 SECONDS)
+	to_chat(owner, SPAN_USERDANGER(pick(
+		"Your heart is racing out of control!",
+		"You can't breathe — everything is closing in!",
+		"Your hands are shaking too badly to hold steady!",
+		"You feel like you're about to lose it completely!",
+	)))
+
+// Collapse tier: CATASTROPHIC sanity periodically drops the owner where
+// they stand. Pain-crit-style repetition, but driven by the mind.
+/datum/sanity/proc/update_collapse()
+	if(current_sanity_state != SANITY_CATASTROPHIC)
+		return
+	if(world.time < collapse_cooldown)
+		return
+	collapse_cooldown = world.time + 60 SECONDS
+	owner.visible_message(SPAN_DANGER("[owner] crumples to the floor, overwhelmed by [pick("hysteria", "uncontrollable sobbing", "sheer terror", "blinding panic")]!"))
+	owner.Weaken(6)
+
 /datum/sanity/proc/get_data()
 	return list(
 		"sanity_level" = round(sanity_level),
@@ -263,8 +550,8 @@
 
 // ---------------------------------------------------------------------------
 // Hooks into human Life.
-
-/mob/living/carbon/human/var/datum/sanity/sanity
+// (The /mob/living/carbon/human/var/datum/sanity/sanity declaration lives in
+// human_defines.dm so files loaded before this one can reference .sanity.)
 
 /mob/living/carbon/human/New()
 	sanity = new /datum/sanity(src)

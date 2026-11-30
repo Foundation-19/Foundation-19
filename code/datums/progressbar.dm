@@ -122,6 +122,14 @@
 	if(target_client)
 		clean_target_client()
 
+	// Unregister user/target signals BEFORE nulling the refs: the mob's
+	// comp_lookup holds this datum otherwise, and the bar/booster cluster
+	// (progressbar + progbar_booster_manager + focus effects) fails GC.
+	if(user && !QDELETED(user))
+		UnregisterSignal(user, list(COMSIG_PARENT_QDELETING, COMSIG_MOB_LOGOUT, COMSIG_MOB_LOGIN))
+	if(show_target && target && !QDELETED(target))
+		UnregisterSignal(target, list(COMSIG_PARENT_QDELETING, COMSIG_MOB_LOGOUT, COMSIG_MOB_LOGIN))
+
 	target = null
 	user = null
 

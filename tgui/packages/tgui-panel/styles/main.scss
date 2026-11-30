@@ -56,5 +56,187 @@
 // @include meta.load-css('~tgui/styles/layouts/TitleBar.scss');
 @include meta.load-css('~tgui/styles/layouts/Window.scss');
 
-// tgchat styles
-@include meta.load-css('./tgchat/chat-dark.scss');
+// ============================================================
+// CHAT STYLE SWITCHING
+// The panel root (Panel.js) gets a `.chat-style-old` or
+// `.chat-style-new` class based on the "Chat Style" setting.
+// All chat DOM lives inside that wrapper, so nesting the two
+// style sets under their classes keeps them fully isolated.
+// ============================================================
+
+// Old chat — the current tgchat look
+.chat-style-old {
+  @include meta.load-css('./tgchat/chat-dark.scss');
+}
+
+// New chat — daedalusdock goon/SCP-terminal chat
+.chat-style-new {
+  color: #c8c8c8;
+  @include meta.load-css('./goon/chat-components.scss');
+  @include meta.load-css('./goon/chat-dark.scss');
+
+  // ============================================================
+  // SCP TERMINAL CHROME (from daedalusdock main.scss)
+  // Restyles the whole panel surface: tabs bar, settings panel,
+  // buttons, inputs — matching the goon chat look.
+  // ============================================================
+
+  .Section {
+    border: 1px solid #2a2a30;
+    border-radius: 0;
+    background-color: #111114;
+
+    .Section__title {
+      font-family: 'Consolas', 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #d4a017;
+      border-bottom: 1px solid #2a2a30;
+    }
+  }
+
+  .Button {
+    font-family: 'Consolas', 'Courier New', monospace;
+    border: 1px solid #2a2a30;
+    border-radius: 0;
+    text-transform: uppercase;
+    font-size: 0.85em;
+    letter-spacing: 0.05em;
+
+    &:hover {
+      border-color: #8b0000;
+      background-color: rgba(#8b0000, 0.3);
+    }
+  }
+
+  .Button--selected {
+    background-color: #5c0000;
+    border-color: #8b0000;
+    color: #e8e8e8;
+    box-shadow: 0 0 8px rgba(#8b0000, 0.4);
+  }
+
+  .Tabs {
+    font-family: 'Consolas', 'Courier New', monospace;
+
+    .Tab {
+      font-family: 'Consolas', 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6a6a70;
+      border-radius: 0;
+
+      &--selected {
+        color: #e8e8e8;
+        background-color: #5c0000;
+        border-bottom: 2px solid #8b0000;
+      }
+
+      &:hover {
+        color: #d4a017;
+        background-color: rgba(#8b0000, 0.2);
+      }
+    }
+  }
+
+  .Input {
+    font-family: 'Consolas', 'Courier New', monospace;
+    background-color: #0d0d10;
+    border: 1px solid #2a2a30;
+    border-radius: 0;
+    color: #d4a017;
+  }
+
+  .Tooltip {
+    font-family: 'Consolas', 'Courier New', monospace;
+    border: 1px solid #2a2a30;
+  }
+
+  .Notifications {
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+
+  .Chat {
+    color: #c8c8c8;
+    font-family: 'Consolas', 'Courier New', monospace;
+    animation: terminalFlicker 8s infinite;
+  }
+
+  .ChatMessage {
+    font-family: 'Consolas', 'Courier New', monospace;
+    word-wrap: break-word;
+    text-shadow: 0 0 0.05em rgba(#d4a017, 0.15);
+  }
+
+  // CRT scanline overlay (rendered by Panel.js)
+  .ChatTerminal__scanlines {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.15) 0px,
+      rgba(0, 0, 0, 0.15) 1px,
+      transparent 1px,
+      transparent 2px
+    );
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  // CRT vignette overlay (rendered by Panel.js)
+  .ChatTerminal__vignette {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 100%
+    );
+    z-index: 99;
+    pointer-events: none;
+  }
+}
+
+@keyframes terminalFlicker {
+  0% { opacity: 1; }
+  5% { opacity: 0.98; }
+  10% { opacity: 1; }
+  15% { opacity: 0.97; }
+  20% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+// Light theme variant of the new chat (Panel applies .theme-light above)
+.theme-light .chat-style-new {
+  @include meta.load-css('./goon/chat-light.scss');
+}
+
+// Unread badge — styled per chat style (ChatTabs uses the class instead
+// of inline styles so both looks can differ)
+.Chat__unreadBadge {
+  font-size: 0.7em;
+  width: 1.7em;
+  line-height: 1.55em;
+  text-align: center;
+  white-space: nowrap;
+}
+.chat-style-old .Chat__unreadBadge {
+  border-radius: 0.25em;
+  background-color: crimson;
+  color: #fff;
+}
+.chat-style-new .Chat__unreadBadge {
+  border-radius: 0;
+  background-color: #8b0000;
+  color: #e8e8e8;
+  border: 1px solid #5c0000;
+  font-family: 'Consolas', 'Courier New', monospace;
+}

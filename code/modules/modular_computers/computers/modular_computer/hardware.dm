@@ -109,7 +109,12 @@
 	if(found)
 		if(user)
 			to_chat(user, "You remove \the [H] from \the [src].")
-		H.forceMove(get_turf(src))
+		// Only move live items: during Destroy (qdel'd computer), forceMove
+		// to the turf makes the turf hold the deleted component and it
+		// fails GC ("unable to be GC'd"). The qdel'ing loop uninstalled us
+		// precisely to delete us; dropping would be pointless work.
+		if(!QDELETED(H) && !QDELETED(H.loc) && !istype(H.loc, /obj/item/modular_computer))
+			H.forceMove(get_turf(src))
 		H.holder2 = null
 		update_verbs()
 	if(critical && enabled)

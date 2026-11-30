@@ -593,23 +593,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	log_and_message_staff("has respawned.", M)
 	qdel(src)
 
-/mob/observer/ghost/verb/become_scp()
-	set category = "Ghost"
-	set name = "Become an SCP"
-	set desc = "Take control of a clientless SCP."
-
-	if(!MayRespawn(TRUE, SCP_SPAWN_DELAY))
-		return
-
-	var/list/available = list()
-	for(var/atom/PossibleSCP in GLOB.SCP_list)
-		if(canBecomeSCP(PossibleSCP))
-			available += PossibleSCP
-
-	if(LAZYLEN(available))
-		scp_select_menu()
-	else
-		to_chat(src, SPAN_WARNING("There are no SCPs avalible yet! Keep in mind that not all SCPs are avalible round start and more may become avalible as the round goes on!"))
+// Become an SCP lives in scp_select_menu.dm (tgui menu with lock reasons).
 
 /mob/observer/ghost/proc/canBecomeSCP(atom/PossibleSCP)
 	var/datum/scp/PSCP = PossibleSCP.SCP
@@ -631,5 +615,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	else
 		if(jobban_isbanned(src,"Non-Safe SCP"))
 			return FALSE
+	// Round-affecting SCPs additionally require an admin-granted whitelist.
+	if((PSCP.metaFlags & SCP_WHITELISTED) && !SSscp_whitelist.manager.has_whitelist(ckey, PSCP.designation))
+		return FALSE
 
 	return TRUE

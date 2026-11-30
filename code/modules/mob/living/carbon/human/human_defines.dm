@@ -119,3 +119,9 @@
 
 	///Stage Handler (so we dont have a billion vars for scps)
 	var/datum/stageHandler/humanStageHandler = new /datum/stageHandler()
+
+	/// SCP psychological sanity datum (sanity_system.dm). Declared here
+	/// so chemistry/life code that reads .sanity compiles regardless of
+	/// dme include order — the datum itself is created in human/New()
+	/// from sanity_system.dm.
+	var/datum/sanity/sanity

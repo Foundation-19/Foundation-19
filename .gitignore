@@ -20,6 +20,8 @@ atupdate
 # ignore config, but not subdirs
 !config/*/
 config/*
+# form blanks for the photocopier ship with the code (see photocopier.dm)
+!config/blanks.json
 sql/test_db
 
 # byond-tracy, we intentionally do not ship this and do not want to maintain it

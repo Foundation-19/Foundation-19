@@ -28,7 +28,7 @@
 	var/list/ingredients = list()
 
 
-// see code/modules/food/recipes_microwave.dm for recipes
+// Cooking is per-item via /obj/item/proc/microwave_act; stove recipes live in code/modules/food/recipes_stove.dm
 
 /*********************************
 *   Initialization, part logic
@@ -157,7 +157,7 @@
 		var/obj/item/storage/bag/P = O
 		var/objects_loaded = 0
 		for(var/obj/G in P.contents)
-			if(is_type_in_list(G, SScuisine.stove_accepts_items) && LAZYLEN(ingredients) < SScuisine.stove_maximum_item_storage && P.remove_from_storage(G, src, 1))
+			if(is_type_in_list(G, SScuisine.microwave_accepts_items) && LAZYLEN(ingredients) < SScuisine.stove_maximum_item_storage && P.remove_from_storage(G, src, 1))
 				objects_loaded++
 				LAZYADD(ingredients, G)
 		P.finish_bulk_removal()
@@ -277,6 +277,8 @@
 		return TRUE
 	switch(action)
 		if ("cook")
+			if(broken > 0 || dirtiness == 100)
+				return TRUE
 			playsound(loc, 'sounds/machines/quiet_beep.ogg', 50, 1)
 			cook()
 			return TRUE
@@ -301,8 +303,11 @@
 			return
 		stop()
 		return
-	wzhzhzh(10)
-	for (var/obj/item/I in ingredients)
+	if (!wzhzhzh(10)) // power lost mid-cycle: nothing cooks
+		abort()
+		return
+	// iterate a copy: LAZYREMOVE during a for-in shifts the list and skips the next item
+	for (var/obj/item/I in ingredients.Copy())
 		var/obj/item/cooked = I.microwave_act()
 		if (cooked)
 			cooked.dropInto(loc)
@@ -318,12 +323,6 @@
 		use_power_oneoff(500 / power_efficiency)
 		sleep(10 / speed_multiplier)
 	return TRUE
-
-/obj/machinery/microwave/proc/has_extra_item()
-	for (var/obj/O in ingredients) // do not use src or contents unless you want to cook your own components
-		if (!istype(O, /obj/item/reagent_containers/food))
-			return TRUE
-	return FALSE
 
 /obj/machinery/microwave/proc/start()
 	visible_message(SPAN_NOTICE("The microwave turns on."), SPAN_NOTICE("You hear a microwave."))
@@ -353,33 +352,6 @@
 		to_chat(usr, SPAN_NOTICE("You dispose of the microwave contents."))
 		SStgui.update_uis(src)
 
-/obj/machinery/microwave/proc/muck_start()
-	playsound(loc, 'sounds/effects/splat.ogg', 50, 1) // Play a splat sound
-	update_icon()
-
-/obj/machinery/microwave/proc/muck_finish()
-	playsound(loc, 'sounds/machines/ding.ogg', 50, 1)
-	visible_message(SPAN_WARNING("Muck splatters over the inside of \the [src]!"))
-	dirtiness = 100 // Make it dirty so it can't be used util cleaned
-	obj_flags = null //So you can't add condiments
-	operating = FALSE // Turn it off again aferwards
-	SStgui.update_uis(src)
-	update_icon()
-
-/obj/machinery/microwave/proc/broke()
-	var/datum/effect/effect/system/spark_spread/s = new
-	s.set_up(2, 1, src)
-	s.start()
-	if (prob(100 * break_multiplier))
-		visible_message(SPAN_WARNING("\The [src] breaks!")) //Let them know they're stupid
-		broken = 2 // Make it broken so it can't be used util fixed
-		obj_flags = null //So you can't add condiments
-		SStgui.update_uis(src)
-	else
-		visible_message(SPAN_WARNING("\The [src] sputters and grinds to a halt!"))
-	operating = FALSE // Turn it off again aferwards
-	update_icon()
-
 /obj/machinery/microwave/on_update_icon()
 	if(dirtiness == 100)
 		icon_state = "mwbloody[operating]"
@@ -387,26 +359,3 @@
 		icon_state = "mwb"
 	else
 		icon_state = "mw[operating]"
-
-/obj/machinery/microwave/proc/fail()
-	var/amount = 0
-
-	// Kill + delete mobs in mob holders
-	for (var/obj/item/holder/H in ingredients)
-		for (var/mob/living/M in H.contents)
-			M.death()
-			qdel(M)
-
-	for (var/obj/O in ingredients)
-		amount++
-		if (O.reagents)
-			var/reagent_type = O.reagents.get_master_reagent_type()
-			if (reagent_type)
-				amount+=O.reagents.get_reagent_amount(reagent_type)
-		qdel(O)
-
-	LAZYCLEARLIST(ingredients)
-	var/obj/item/reagent_containers/food/snacks/badrecipe/ffuu = new(src)
-	ffuu.reagents.add_reagent(/datum/reagent/carbon, amount)
-	ffuu.reagents.add_reagent(/datum/reagent/toxin, amount / 10)
-	return ffuu

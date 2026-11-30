@@ -809,18 +809,33 @@
 					hydration_icon.icon_state = "hydration4"
 
 		if(sanity_icon)
-			var/sanity_lvl = getSanityLevel()
-			switch(sanity_lvl)
-				if(SL_SANE)
-					sanity_icon.icon_state = "sanity1"
-				if(SL_STRESSED)
-					sanity_icon.icon_state = "sanity2"
-				if(SL_DISTRESSED)
-					sanity_icon.icon_state = "sanity3"
-				if(SL_INSANE)
-					sanity_icon.icon_state = "sanity4"
-				else
-					sanity_icon.icon_state = "sanity-none" // fallback
+			// Reads the SCP psychological sanity datum (brain insanity /
+			// getSanityLevel is a separate system). Maps the datum's
+			// 7-state ladder onto the 4-icon DMI. Falls back to the
+			// brain-driven read for mobs without a sanity datum.
+			var/state_name = "sanity-none"
+			var/datum/sanity/S = src.sanity
+			if(S)
+				switch(S.current_sanity_state)
+					if(SANITY_GOOD, SANITY_NEUTRAL)
+						state_name = "sanity1"
+					if(SANITY_STRESSED, SANITY_DISTRESSED)
+						state_name = "sanity2"
+					if(SANITY_PANIC)
+						state_name = "sanity3"
+					else // INSANE, CATASTROPHIC
+						state_name = "sanity4"
+			else
+				switch(getSanityLevel())
+					if(SL_SANE)
+						state_name = "sanity1"
+					if(SL_STRESSED)
+						state_name = "sanity2"
+					if(SL_DISTRESSED)
+						state_name = "sanity3"
+					if(SL_INSANE)
+						state_name = "sanity4"
+			sanity_icon.icon_state = state_name
 
 		if(blink_icon)
 			var/obj/item/organ/internal/eyes/eyes = internal_organs_by_name[BP_EYES]
