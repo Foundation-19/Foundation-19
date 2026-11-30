@@ -16,6 +16,12 @@
 	var/nutriment_amt = 0
 	var/list/nutriment_desc = list("food" = 1)
 	var/list/eat_sound = 'sounds/items/eatfood.ogg'
+	var/coating = null // coating reagent typepath applied by dipping, checked by recipes
+	var/icon/flat_icon = null // Cached flat icon used to build the coating overlay
+	var/do_coating_prefix = TRUE // If 0, we won't do "battered thing" style prefixes
+	var/cooked_icon = null // Used by modification cooking to swap raw sprites for cooked ones
+	var/tmp/list/cooked // Tracked by cooking machines to stop re-cooking the same way
+	var/image/coating_overlay // The current raw/cooked coating overlay, for clean removal
 	center_of_mass = "x=16;y=16"
 	w_class = ITEM_SIZE_SMALL
 
@@ -129,6 +135,9 @@
 	. = ..()
 	if(distance > 1)
 		return
+	if (coating)
+		var/datum/reagent/coating_shown = reagents.get_reagent(coating)
+		to_chat(user, SPAN_NOTICE("It's coated in [coating_shown ? coating_shown.name : "coating"]!"))
 	if (bitecount)
 		if (bitecount == 1)
 			to_chat(user, SPAN_NOTICE("\The [src] was bitten by someone!"))
@@ -139,6 +148,111 @@
 	if (cooks_into_type && (user.get_skill_value(SKILL_COOKING) >= SKILL_TRAINED || isobserver(user)))
 		var/obj/item/cooks_into = cooks_into_type
 		to_chat(user, SPAN_NOTICE("You could microwave it to turn it into \a [initial(cooks_into.name)]."))
+
+//Drying support for the Aurora cooking system
+/obj/item/reagent_containers/food/snacks/proc/on_dry(var/newloc)
+	if (dried_type == type)
+		name = "dried [name]"
+		color = "#AAAAAA"
+		dry = TRUE
+		if (newloc)
+			forceMove(newloc)
+		return TRUE
+	new dried_type(newloc || src.loc)
+	qdel(src)
+	return TRUE
+
+//Code for dipping food in coating (batter, breadcrumbs, etc)
+//Perform checks, then apply any applicable coatings.
+//Returns TRUE if a coating was applied.
+/obj/item/reagent_containers/food/snacks/proc/attempt_apply_coating(obj/dip, mob/user)
+	if (!dip.is_open_container() || istype(dip, /obj/item/reagent_containers/food) || !Adjacent(user))
+		return FALSE
+	if (!dip.reagents)
+		return FALSE
+	for (var/datum/reagent/R in dip.reagents.reagent_list)
+		if (!ispath(R.type, /datum/reagent/nutriment/coating))
+			continue
+		return apply_coating(dip.reagents, R.type, R, user)
+	return FALSE
+
+//This proc handles drawing coatings out of a container when this food is dipped into it
+/obj/item/reagent_containers/food/snacks/proc/apply_coating(datum/reagents/holder, applied_coating, datum/reagent/nutriment/coating/applied_coating_reagent, mob/user)
+	if (coating)
+		var/datum/reagent/existing_coating = reagents.get_reagent(coating)
+		to_chat(user, SPAN_NOTICE("[src] is already coated in [existing_coating ? existing_coating.name : "coating"]!"))
+		return FALSE
+
+	//Calculate the reagents of the coating needed
+	var/req = 0
+	for (var/datum/reagent/R in reagents.reagent_list)
+		if (ispath(R.type, /datum/reagent/nutriment))
+			req += R.volume * 0.2
+		else
+			req += R.volume * 0.1
+	req += w_class * 0.5
+
+	if (!req)
+		//the food has no reagents left, it's probably getting deleted soon
+		return FALSE
+
+	if (holder.get_reagent_amount(applied_coating) < req)
+		to_chat(user, SPAN_WARNING("There's not enough [applied_coating_reagent.name] to coat [src]!"))
+		return FALSE
+
+	//First make sure there's space for our coating
+	if (reagents.get_free_space() < req + 5)
+		var/extra = req + 5 - reagents.get_free_space()
+		reagents.maximum_volume += extra
+
+	//Suck the coating out of the holder
+	holder.trans_to_holder(reagents, req)
+
+	var/datum/reagent/coating_reagent = reagents.get_reagent(applied_coating)
+	if (!coating_reagent)
+		return FALSE
+
+	coating = applied_coating
+	//Draw the raw coating overlay
+	if (!flat_icon)
+		flat_icon = getFlatIcon(src)
+	color = "#FFFFFF" //Some fruits use the color var. Reset this so it doesn't tint the coating
+	var/icon/I = flat_icon
+	I.Blend(new /icon('icons/obj/cooking/food_custom.dmi', rgb(255,255,255)), ICON_ADD)
+	I.Blend(new /icon('icons/obj/cooking/food_custom.dmi', applied_coating_reagent.icon_raw), ICON_MULTIPLY)
+	var/image/J = image(I)
+	J.alpha = 200
+	cut_overlay(list(coating_overlay))
+	coating_overlay = J
+	add_overlay(J)
+
+	if (user)
+		user.visible_message(SPAN_NOTICE("[user] dips [src] into \the [applied_coating_reagent.name]"), SPAN_NOTICE("You dip [src] into \the [applied_coating_reagent.name]"))
+	return TRUE
+
+//Called by cooking machines. Sets properties on the food that differ between raw/cooked
+/obj/item/reagent_containers/food/snacks/proc/cook()
+	var/datum/reagent/nutriment/coating/coating_reagent
+	for (var/datum/reagent/R in reagents.reagent_list)
+		if (istype(R, /datum/reagent/nutriment/coating))
+			coating_reagent = R
+			LAZYSET(R.data, "cooked", TRUE)
+	if (coating && coating_reagent)
+		if (coating_overlay)
+			cut_overlay(list(coating_overlay))
+		if (!flat_icon)
+			flat_icon = getFlatIcon(src)
+		color = "#FFFFFF" //Some fruits use the color var
+		var/icon/I = flat_icon
+		I.Blend(new /icon('icons/obj/cooking/food_custom.dmi', rgb(255,255,255)), ICON_ADD)
+		I.Blend(new /icon('icons/obj/cooking/food_custom.dmi', coating_reagent.icon_cooked), ICON_MULTIPLY)
+		var/image/J = image(I)
+		J.alpha = 200
+		coating_overlay = J
+		add_overlay(J)
+
+		if (do_coating_prefix)
+			name = "[coating_reagent.coated_adj] [name]"
 
 /obj/item/reagent_containers/food/snacks/attackby(obj/item/W as obj, mob/user as mob)
 	if(istype(W,/obj/item/storage))

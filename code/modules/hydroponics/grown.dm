@@ -306,6 +306,7 @@
 	desc = "A slice of some tasty fruit."
 	icon = 'icons/obj/hydroponics_misc.dmi'
 	icon_state = ""
+	var/datum/seed/seed // Used by the Aurora cooking system ("tomato slice" recipe tags)
 
 var/list/fruit_icon_cache = list()
 
@@ -315,6 +316,7 @@ var/list/fruit_icon_cache = list()
 	if(!istype(S))
 		qdel(src)
 		return
+	seed = S
 
 	name = "[S.seed_name] slice"
 	desc = "A slice of \a [S.seed_name]. Tasty, probably."
