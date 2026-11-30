@@ -80,7 +80,7 @@
 		SCP_PLAYABLE
 	)
 	SCP.min_playercount = 20
-	SCP.min_time = 30 MINUTES
+	SCP.min_time = 20 MINUTES
 	spawn_area = get_area(src)
 
 	mimic_action = new /datum/action/scp939_mimic(src)

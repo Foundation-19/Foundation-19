@@ -56,7 +56,7 @@
 		SCP_PLAYABLE|SCP_ROLEPLAY
 	)
 
-	SCP.min_time = 10 MINUTES
+	SCP.min_time = 25 MINUTES
 	SCP.min_playercount = 25 //mostly a RP scp, cant escape as soon as they spawn in
 
 	add_verb(src, list(

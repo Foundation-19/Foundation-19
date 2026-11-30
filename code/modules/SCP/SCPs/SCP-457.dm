@@ -82,6 +82,7 @@
 		"457",
 		SCP_PLAYABLE
 	)
+	SCP.min_time = 20 MINUTES
 
 	spawn_area = get_area(src)
 	add_language(LANGUAGE_EAL, FALSE)
