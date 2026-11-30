@@ -1,4 +1,4 @@
-// Aurora-style cooking system defines
+// Cooking system defines
 
 // Appliance bitflags: which machines a recipe/container belongs to
 #define MIX			(1<<0)
@@ -23,10 +23,10 @@
 // Extra sound range for kitchen looping sounds
 #define SHORT_RANGE_SOUND_EXTRARANGE	2
 
-// Aurora-style list helper
+// Empty-list helper used all over the cooking code
 #define isemptylist(L) (length(L) == 0)
 
-// Aurora use_check flag: skip adjacency requirement
+// use_check flag: skip adjacency requirement
 #define USE_ALLOW_NON_ADJACENT (1<<0)
 
 // Insertion results for appliance can_insert

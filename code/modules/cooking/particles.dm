@@ -1,4 +1,4 @@
-// Ported from Aurora.3 native_particles.dm - smoke shown by cooking machines as food nears burning
+// Smoke shown by cooking machines as food nears burning
 /particles/cooking_smoke
 	width = 256
 	height = 256

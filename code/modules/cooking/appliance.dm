@@ -1,4 +1,3 @@
-// Port of Aurora.3's appliance framework, adapted to F19 machinery.
 // Root type for cooking machines. See following files for specific implementations.
 /obj/machinery/appliance
 	name = "cooker"
@@ -398,7 +397,7 @@
 	for (var/obj/item/reagent_containers/food/snacks/S in CI.container)
 		apply_cooking_skill_to_food(S, CI.cook_skill_level)
 
-/// Quality prefixes replace Aurora's moodlet system: skilled cooks visibly produce better food.
+/// Quality prefixes: skilled cooks visibly produce better food.
 /proc/apply_cooking_skill_to_food(obj/item/reagent_containers/food/snacks/food, skill_level)
 	if (!istype(food) || QDELETED(food) || istype(food, /obj/item/reagent_containers/food/snacks/badrecipe))
 		return

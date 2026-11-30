@@ -1,4 +1,3 @@
-// Port of Aurora.3's deep fryer - oil reservoir, oil soak on food, mob frying.
 /obj/machinery/appliance/cooker/fryer
 	name = "deep fryer"
 	desc = "Deep fried <i>everything</i>."

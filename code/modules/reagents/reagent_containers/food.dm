@@ -12,9 +12,9 @@
 	/// An associative list of reagent types associated to the volume to add.
 	var/list/food_reagents
 
-	/// Aurora cooking port: associative list of reagent types associated to their
-	/// initial data (taste maps). Reagents listed here but not in food_reagents get
-	/// added with amount = sum of their data values.
+	/// Associative list of reagent types associated to their initial data (taste
+	/// maps). Reagents listed here but not in food_reagents get added with amount
+	/// = sum of their data values.
 	var/list/food_reagent_data
 
 /obj/item/reagent_containers/food/Initialize()

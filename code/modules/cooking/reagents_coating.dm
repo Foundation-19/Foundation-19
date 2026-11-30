@@ -1,4 +1,3 @@
-// Ported from Aurora.3 generic_ingredients.dm
 // Coatings are used in cooking. Dipping food items in a reagent container with
 // a coating in it covers the food in that, which adds a masked overlay to the sprite.
 // Coatings have both a raw and a cooked image. Raw coating is generally unhealthy.

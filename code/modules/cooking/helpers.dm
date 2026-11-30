@@ -1,6 +1,6 @@
-// Shared helpers for the Aurora-style cooking system
+// Shared helpers for the cooking system
 
-// Lightweight stand-in for Aurora's use_check framework
+// Simple proximity and incapacitation check for kitchen machines
 // Returns a string error message on failure, or null on success.
 /proc/use_check_and_message(mob/user, flags = 0, atom/target = null)
 	if (!istype(user) || !user.client)

@@ -1,4 +1,4 @@
-// Circuitboards for the Aurora-style cooking appliances.
+// Circuitboards for the cooking appliances.
 /obj/item/stock_parts/circuitboard/appliance/stove
 	name = T_BOARD("stove")
 	build_path = /obj/machinery/appliance/cooker/stove

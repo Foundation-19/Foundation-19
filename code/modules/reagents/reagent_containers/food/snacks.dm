@@ -150,7 +150,7 @@
 		var/obj/item/cooks_into = cooks_into_type
 		to_chat(user, SPAN_NOTICE("You could microwave it to turn it into \a [initial(cooks_into.name)]."))
 
-//Drying support for the Aurora cooking system
+//Drying support for grown food
 /obj/item/reagent_containers/food/snacks/proc/on_dry(var/newloc)
 	if (dried_type == type)
 		name = "dried [name]"

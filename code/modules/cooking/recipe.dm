@@ -1,5 +1,5 @@
-/* Port of Aurora.3's /singleton/recipe system, F19-native.
- * /datum/cooking_recipe by rastaf0, 13 apr 2011
+/*
+ * /datum/cooking_recipe by rastaf0            13 apr 2011
  * This is a powerful and flexible recipe system. It exists not only for food.
  * Supports both reagents and objects as prerequisites.
  * In order to use this system you have to define a derivative from /datum/cooking_recipe

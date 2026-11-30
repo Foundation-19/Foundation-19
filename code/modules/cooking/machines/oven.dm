@@ -1,4 +1,3 @@
-// Port of Aurora.3's oven - door toggling, five racks, combination outputs.
 /obj/machinery/appliance/cooker/oven
 	name = "oven"
 	desc = "Cookies are ready, dear."

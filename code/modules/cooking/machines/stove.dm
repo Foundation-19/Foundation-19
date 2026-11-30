@@ -1,4 +1,3 @@
-// Port of Aurora.3's stove - four burners holding skillet/pot/saucepan containers.
 /obj/machinery/appliance/cooker/stove
 	name = "stove"
 	desc = "Don't touch it!"

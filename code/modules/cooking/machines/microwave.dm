@@ -1,4 +1,3 @@
-// Port of Aurora.3's microwave - a plate, a radial timer, dirtiness and breakage.
 #define NOT_BROKEN			0
 #define SCREWDRIVER_BROKEN	1
 #define WRENCH_BROKEN		2

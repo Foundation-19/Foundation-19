@@ -1,4 +1,3 @@
-// Port of Aurora.3's cooker base - appliances with a temperature model.
 /obj/machinery/appliance/cooker
 	var/min_temp = 80 + T0C	//Minimum temperature to do any cooking
 	var/optimal_temp = 200 + T0C	//Temperature at which we have 100% efficiency. efficiency is lowered on either side of this

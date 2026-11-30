@@ -1,5 +1,5 @@
 // TEMPORARY type aliases so existing maps keep compiling while the kitchen is
-// migrated to the Aurora-style appliance paths. Each old type maps onto its
+// migrated to the appliance paths. Each old type maps onto its
 // replacement; map edits should replace these one for one.
 // TODO: delete this file once site53.dmm no longer references old cooker paths.
 /obj/machinery/cooker

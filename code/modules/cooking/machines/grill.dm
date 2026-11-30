@@ -1,4 +1,3 @@
-// Port of Aurora.3's grill - a grate, no power needed, meat overlays.
 /obj/machinery/appliance/cooker/grill
 	name = "grill"
 	desc = "Backyard grilling, IN SPACE."

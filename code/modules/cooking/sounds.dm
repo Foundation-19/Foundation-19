@@ -1,4 +1,3 @@
-// Port of Aurora.3's looping sound datum, simplified for F19's playsound/timer APIs.
 // A datum for sounds that need to loop, with a high amount of configurability.
 /datum/looping_sound
 	// (list or soundfile) Since this can be either a list or a single soundfile you can have random sounds.

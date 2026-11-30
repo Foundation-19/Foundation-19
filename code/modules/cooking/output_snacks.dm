@@ -1,4 +1,3 @@
-// Port of Aurora.3 _cooker_output.dm - wrapper obj for cooked food.
 // Appearance is set in the cooking code, not on spawn.
 /obj/item/reagent_containers/food/snacks/variable
 	name = "cooked food"

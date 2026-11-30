@@ -1,4 +1,4 @@
-// Ported from Aurora.3 generic_food.dm - fats and cooking oils
+// Fats and cooking oils
 /datum/reagent/nutriment/triglyceride
 	name = "Triglyceride"
 	description = "More commonly known as fat, the third macronutrient, with over double the energy content of carbs and protein"
