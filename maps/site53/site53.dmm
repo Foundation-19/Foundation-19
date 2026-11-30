@@ -5727,7 +5727,6 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/ulcz/hallways)
 "bki" = (
-/area/site53/uhcz/scp106containment_inner,
 /area/site53/uhcz/scp106containment_inner)
 "bkm" = (
 /obj/structure/cable/green{
@@ -69519,7 +69518,6 @@
 "ooC" = (
 /obj/effect/floor_decal/corner/keter/border,
 /obj/structure/railing/mapped,
-/area/site53/uhcz/scp106containment_inner,
 /area/site53/uhcz/scp106containment_inner)
 "ooK" = (
 /turf/simulated/floor/tiled/monotile,
