@@ -11,6 +11,8 @@
 #define NETWORK_035 "SCP-035 CCTV Network"
 #define NETWORK_343 "SCP-343 CCTV Network"
 #define NETWORK_895 "SCP-895 CCTV Network (CAUTION!)"
+#define NETWORK_294 "SCP-294 CCTV Network"
+#define NETWORK_082 "SCP-082 CCTV Network"
 #define NETWORK_RESWING "Research CCTV Network"
 /datum/map/site53/get_network_access(network)
 	switch(network)
@@ -38,6 +40,10 @@
 			return ACCESS_SCIENCE_LVL1
 		if(NETWORK_012)
 			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_294)
+			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_082)
+			return ACCESS_SCIENCE_LVL1
 		if(NETWORK_895)
 			return ACCESS_SCIENCE_LVL3
 		if(NETWORK_RESWING)
@@ -60,7 +66,9 @@
 		NETWORK_012,
 		NETWORK_895,
 		NETWORK_035,
-		NETWORK_343
+		NETWORK_343,
+		NETWORK_294,
+		NETWORK_082
 	)
 
 //
@@ -76,6 +84,12 @@
 
 /obj/machinery/camera/network/scp106
 	network = list(NETWORK_106)
+
+/obj/machinery/camera/network/scp294
+	network = list(NETWORK_294)
+
+/obj/machinery/camera/network/scp082
+	network = list(NETWORK_082)
 
 /obj/machinery/camera/network/scp049
 	network = list(NETWORK_049)
