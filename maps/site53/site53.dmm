@@ -69518,7 +69518,6 @@
 "ooC" = (
 /obj/effect/floor_decal/corner/keter/border,
 /obj/structure/railing/mapped,
-/area/site53/uhcz/scp106containment_inner,
 /area/site53/uhcz/scp106containment_inner)
 "ooK" = (
 /turf/simulated/floor/tiled/monotile,
