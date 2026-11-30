@@ -16,3 +16,6 @@ GLOBAL_VAR_INIT(last_cross_comms_message_time, 0)
 
 // If FALSE - All incoming cross-comms messages will be denied.
 GLOBAL_VAR_INIT(cross_comms_allowed, TRUE)
+
+// Sender name for outgoing command reports; swap via change_command_name().
+GLOBAL_VAR_INIT(command_name, null)
