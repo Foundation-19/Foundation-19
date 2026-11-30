@@ -22,6 +22,7 @@
 	var/cooked_icon = null // Used by modification cooking to swap raw sprites for cooked ones
 	var/tmp/list/cooked // Tracked by cooking machines to stop re-cooking the same way
 	var/image/coating_overlay // The current raw/cooked coating overlay, for clean removal
+	var/quality_prefix // Skill-based quality prefix ("delicious ") added by the cooking machines
 	center_of_mass = "x=16;y=16"
 	w_class = ITEM_SIZE_SMALL
 
