@@ -16,6 +16,11 @@
 /// Nutrition gain from feeding on a corpse
 #define SCP939_FEED_NUTRITION	150
 
+// Neglect-escape: a 939 that goes unfed grows desperate and eventually
+// forces its way out. Feeding resets the neglect clock entirely.
+#define SCP939_NEGLECT_RESTLESS		3 MINUTES	// pacing, slight speed boost
+#define SCP939_NEGLECT_DESPERATE	6 MINUTES	// can pry doors open, site-wide alert
+
 /mob/living/simple_animal/hostile/scp939
 	name = "red predator"
 	icon = 'icons/SCP/scp-939-zion.dmi'
@@ -55,6 +60,13 @@
 	var/sleeping_until = 0
 	var/sleep_duration_min = 2 MINUTES
 	var/sleep_duration_max = 4 MINUTES
+
+	// Neglect-escape system: time spent unfed while conscious.
+	var/neglect_time = 0
+	var/neglect_stage = 0			// 0 = content, 1 = restless, 2 = desperate
+	var/neglect_alert_cooldown = 90 SECONDS
+	var/last_neglect_alert = 0
+	var/door_pry_cooldown = 0
 
 	// Ability cooldowns
 	var/pounce_cooldown = 0
@@ -117,6 +129,7 @@
 		return
 	amnestic_cloud()
 	process_nutrition()
+	ProcessNeglect()
 
 /mob/living/simple_animal/hostile/scp939/death(gibbed, deathmessage = "collapses with a final, gurgling hiss", show_dead_message)
 	if(SCP && SCP.research)
@@ -166,10 +179,100 @@
 	learn_voice(target)
 	target.visible_message(SPAN_DANGER("[src] devours [target]'s body!"), SPAN_USERDANGER("[src] devours your body!"))
 	playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
+	// A meal is the one thing that settles a hungry 939. Feeding resets
+	// the neglect clock: attention is what keeps it contained.
+	ResetNeglect()
 	// Full belly: forced healing sleep (daedalus behavior).
 	if(nutrition >= nutrition_max)
 		begin_healing_sleep()
 	target.gib()
+	return TRUE
+
+// ---------------------------------------------------------------------------
+// Neglect-escape: an unfed 939 grows restless, then desperate enough to
+// claw its way out. The counterplay is feeding it.
+// ---------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/scp939/proc/ProcessNeglect()
+	if(nutrition >= SCP939_HUNGER_HUNGRY)
+		// Well fed: neglect decays back toward calm.
+		if(neglect_time > 0)
+			ResetNeglect()
+		return
+	neglect_time += 2	// Life cadence (~2s ticks)
+
+	if(neglect_time >= SCP939_NEGLECT_DESPERATE)
+		if(neglect_stage < 2)
+			EnterNeglectStage(2)
+	else if(neglect_time >= SCP939_NEGLECT_RESTLESS)
+		if(neglect_stage < 1)
+			EnterNeglectStage(1)
+		else if(prob(2))
+			to_chat(src, SPAN_WARNING("Your stomach snarls. You pace the walls, listening for anything that might be prey."))
+
+/mob/living/simple_animal/hostile/scp939/proc/EnterNeglectStage(stage)
+	neglect_stage = stage
+	if(stage >= 1)
+		add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/scp939_neglect, TRUE, stage >= 2 ? -1 : -0.5)
+	if(stage == 1)
+		to_chat(src, SPAN_USERDANGER("Hunger hollows you out. The pacing begins - you cannot think of anything but food. If they do not feed you soon, you will find your own way out."))
+	else if(stage == 2)
+		to_chat(src, SPAN_USERDANGER(SPAN_BOLD("You are starving beyond reason. The doors are no longer walls to you - click one with an empty hand to claw your way through.")))
+		if(world.time > last_neglect_alert + neglect_alert_cooldown)
+			last_neglect_alert = world.time
+			priority_announcement.Announce(
+				"Containment advisory: SCP-939 is exhibiting severe starvation-induced agitation. Recommend an immediate feeding detail before it forces its own containment breach.",
+				"SCP-939 Starvation Advisory",
+				'sounds/effects/siren.ogg'
+			)
+			log_game("SCP-939 reached desperate neglect stage (unfed for [round(neglect_time / 60)] minutes).")
+
+/mob/living/simple_animal/hostile/scp939/proc/ResetNeglect()
+	neglect_time = 0
+	if(neglect_stage)
+		neglect_stage = 0
+		remove_movespeed_modifier(/datum/movespeed_modifier/scp939_neglect)
+		to_chat(src, SPAN_NOTICE("Sated at last. The restlessness fades."))
+
+// Desperate 939 claw doors open - slower than a truly enraged SCP, and the
+// chamber's blast doors only yield once it is fully desperate.
+/mob/living/simple_animal/hostile/scp939/proc/PryDoor(obj/machinery/door/A)
+	if(neglect_stage < 2)
+		return FALSE
+	if(world.time < door_pry_cooldown)
+		return FALSE
+	if(!istype(A) || !A.density || !A.Adjacent(src))
+		return FALSE
+
+	var/open_time = istype(A, /obj/machinery/door/blast) ? 12 SECONDS : 5 SECONDS
+	if(istype(A, /obj/machinery/door/airlock))
+		var/obj/machinery/door/airlock/AR = A
+		if(AR.locked)
+			open_time += 3 SECONDS
+		if(AR.welded)
+			open_time += 3 SECONDS
+		if(AR.secured_wires)
+			open_time += 3 SECONDS
+
+	A.visible_message(SPAN_WARNING("\The [src] rakes its claws under \the [A], searching for the mechanism!"))
+	playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
+	door_pry_cooldown = world.time + open_time
+
+	if(!do_after(src, open_time, A))
+		return TRUE
+
+	if(istype(A, /obj/machinery/door/blast))
+		var/obj/machinery/door/blast/DB = A
+		DB.visible_message(SPAN_DANGER("\The [src] forces \the [DB] open!"))
+		DB.force_open()
+	else if(istype(A, /obj/machinery/door/airlock))
+		var/obj/machinery/door/airlock/AR = A
+		AR.unlock(TRUE)
+		AR.welded = FALSE
+		A.set_broken(TRUE)
+		var/check = A.open(TRUE)
+		visible_message("\The [src] tears \the [A]'s controls apart[check ? ", and slips through!" : ", breaking it!"]")
+	nutrition = max(0, nutrition - 20)	// exertion
 	return TRUE
 
 // ---------------------------------------------------------------------------
@@ -335,6 +438,8 @@
 	. += "Nutrition: [round(nutrition)]/[nutrition_max]"
 	. += "Learned Voices: [length(learned_voices)]"
 	. += "Hunger: [is_starving() ? "STARVING" : is_hungry() ? "Hungry" : "Sated"]"
+	if(neglect_stage)
+		. += "Neglect: [neglect_stage == 2 ? "DESPERATE" : "Restless"] ([round(neglect_time / 60)] min unfed)"
 	if(sleeping_until > world.time)
 		. += "Sleeping: [round((sleeping_until - world.time) / 10)]s"
 
@@ -343,6 +448,9 @@
 	. += SPAN_WARNING("It has no eyes. It hunts by sound and smell.")
 
 /mob/living/simple_animal/hostile/scp939/UnarmedAttack(atom/A, bypass_checks)
+	if(istype(A, /obj/machinery/door))
+		PryDoor(A)
+		return
 	. = ..()
 	if(istype(A, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = A
@@ -539,6 +647,11 @@
 /datum/movespeed_modifier/scp939_adrenaline
 	variable = TRUE
 
+/datum/movespeed_modifier/scp939_neglect
+	variable = TRUE
+
 #undef SCP939_HUNGER_HUNGRY
 #undef SCP939_HUNGER_STARVING
 #undef SCP939_FEED_NUTRITION
+#undef SCP939_NEGLECT_RESTLESS
+#undef SCP939_NEGLECT_DESPERATE
