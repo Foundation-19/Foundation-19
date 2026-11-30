@@ -33,7 +33,7 @@
 	/// Last speech heard up closed
 	var/last_interaction_time = 0
 	/// How much time should pass without interactions to be able to get up and leave
-	var/patience_limit = 15 MINUTES
+	var/patience_limit = 25 MINUTES
 	/// The area we spawned in
 	var/area/home_area = null
 

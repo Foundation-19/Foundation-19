@@ -18,8 +18,8 @@
 
 // Neglect-escape: a 939 that goes unfed grows desperate and eventually
 // forces its way out. Feeding resets the neglect clock entirely.
-#define SCP939_NEGLECT_RESTLESS		3 MINUTES	// pacing, slight speed boost
-#define SCP939_NEGLECT_DESPERATE	6 MINUTES	// can pry doors open, site-wide alert
+#define SCP939_NEGLECT_RESTLESS		10 MINUTES	// pacing, slight speed boost
+#define SCP939_NEGLECT_DESPERATE	20 MINUTES	// can pry doors open, site-wide alert
 
 /mob/living/simple_animal/hostile/scp939
 	name = "red predator"
