@@ -184,151 +184,136 @@
 		/obj/item/seeds/random = 2
 	)
 
-/obj/machinery/seed_storage/DefaultTopicState()
-	return GLOB.physical_state
-
 /obj/machinery/seed_storage/interface_interact(mob/user)
-	interact(user)
+	tgui_interact(user)
 	return TRUE
 
-/obj/machinery/seed_storage/interact(mob/user as mob)
-	user.set_machine(src)
+/obj/machinery/seed_storage/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "SeedStorage", name, 840, 540)
+		ui.open()
 
-	var/dat = "<center><h1>Seed storage contents</h1></center>"
-	if (piles.len == 0)
-		dat += FONT_COLORED("red","No seeds")
-	else
-		dat += "<table style='text-align:center;border-style:solid;border-width:1px;padding:4px'><tr><td>Name</td>"
-		dat += "<td>Variety</td>"
-		if ("stats" in scanner)
-			dat += "<td>E</td><td>Y</td><td>M</td><td>Pr</td><td>Pt</td><td>Harvest</td>"
-		if ("temperature" in scanner)
-			dat += "<td>Temp</td>"
-		if ("light" in scanner)
-			dat += "<td>Light</td>"
-		if ("soil" in scanner)
-			dat += "<td>Nutri</td><td>Water</td>"
-		dat += "<td>Notes</td><td>Amount</td><td></td></tr>"
-		for (var/datum/seed_pile/S in piles)
-			var/datum/seed/seed = S.seed_type
-			if(!seed)
-				continue
-			dat += "<tr>"
-			dat += "<td>[seed.seed_name]</td>"
-			dat += "<td>#[seed.uid]</td>"
-			if ("stats" in scanner)
-				dat += "<td>[seed.get_trait(TRAIT_ENDURANCE)]</td><td>[seed.get_trait(TRAIT_YIELD)]</td><td>[seed.get_trait(TRAIT_MATURATION)]</td><td>[seed.get_trait(TRAIT_PRODUCTION)]</td><td>[seed.get_trait(TRAIT_POTENCY)]</td>"
-				if(seed.get_trait(TRAIT_HARVEST_REPEAT))
-					dat += "<td>Multiple</td>"
-				else
-					dat += "<td>Single</td>"
-			if ("temperature" in scanner)
-				dat += "<td>[seed.get_trait(TRAIT_IDEAL_HEAT)] K</td>"
-			if ("light" in scanner)
-				dat += "<td>[seed.get_trait(TRAIT_IDEAL_LIGHT)] L</td>"
-			if ("soil" in scanner)
-				if(seed.get_trait(TRAIT_REQUIRES_NUTRIENTS))
-					if(seed.get_trait(TRAIT_NUTRIENT_CONSUMPTION) < 0.05)
-						dat += "<td>Low</td>"
-					else if(seed.get_trait(TRAIT_NUTRIENT_CONSUMPTION) > 0.2)
-						dat += "<td>High</td>"
+/obj/machinery/seed_storage/tgui_data(mob/user)
+	var/list/data = list()
+	data["show_stats"] = ("stats" in scanner)
+	data["show_temperature"] = ("temperature" in scanner)
+	data["show_light"] = ("light" in scanner)
+	data["show_soil"] = ("soil" in scanner)
+	data["show_pressure"] = ("pressure" in scanner)
+
+	var/list/piles_data = list()
+	for (var/datum/seed_pile/S in piles)
+		var/datum/seed/seed = S.seed_type
+		if(!seed)
+			continue
+		var/list/entry = list()
+		entry["id"] = S.ID
+		entry["name"] = seed.seed_name
+		entry["variety"] = seed.uid
+		entry["amount"] = S.amount
+		entry["notes"] = seed_display_notes(seed)
+		if (data["show_stats"])
+			entry["stats"] = list(
+				seed.get_trait(TRAIT_ENDURANCE),
+				seed.get_trait(TRAIT_YIELD),
+				seed.get_trait(TRAIT_MATURATION),
+				seed.get_trait(TRAIT_PRODUCTION),
+				seed.get_trait(TRAIT_POTENCY),
+				seed.get_trait(TRAIT_HARVEST_REPEAT) ? "Multiple" : "Single")
+		if (data["show_temperature"])
+			entry["temp"] = "[seed.get_trait(TRAIT_IDEAL_HEAT)] K"
+		if (data["show_light"])
+			entry["light"] = "[seed.get_trait(TRAIT_IDEAL_LIGHT)] L"
+		if (data["show_soil"])
+			if (seed.get_trait(TRAIT_REQUIRES_NUTRIENTS))
+				var/consumption = seed.get_trait(TRAIT_NUTRIENT_CONSUMPTION)
+				entry["nutri"] = consumption < 0.05 ? "Low" : consumption > 0.2 ? "High" : "Norm"
+			else
+				entry["nutri"] = "No"
+			if (seed.get_trait(TRAIT_REQUIRES_WATER))
+				var/consumption = seed.get_trait(TRAIT_WATER_CONSUMPTION)
+				entry["water"] = consumption < 1 ? "Low" : consumption > 5 ? "High" : "Norm"
+			else
+				entry["water"] = "No"
+		piles_data += list(entry)
+	data["piles"] = piles_data
+	return data
+
+// Compact trait tags for the notes column, matching the old scanner readout.
+/obj/machinery/seed_storage/proc/seed_display_notes(datum/seed/seed)
+	var/notes = ""
+	switch(seed.get_trait(TRAIT_CARNIVOROUS))
+		if(1)
+			notes += "CARN "
+		if(2)
+			notes += "CARN! "
+	switch(seed.get_trait(TRAIT_SPREAD))
+		if(1)
+			notes += "VINE "
+		if(2)
+			notes += "VINE! "
+	if ("pressure" in scanner)
+		if(seed.get_trait(TRAIT_LOWKPA_TOLERANCE) < 20)
+			notes += "LP "
+		if(seed.get_trait(TRAIT_HIGHKPA_TOLERANCE) > 220)
+			notes += "HP "
+	if ("temperature" in scanner)
+		if(seed.get_trait(TRAIT_HEAT_TOLERANCE) > 30)
+			notes += "TEMRES "
+		else if(seed.get_trait(TRAIT_HEAT_TOLERANCE) < 10)
+			notes += "TEMSEN "
+	if(seed.get_trait(TRAIT_TOXINS_TOLERANCE) < 3)
+		notes += "TOXSEN "
+	else if(seed.get_trait(TRAIT_TOXINS_TOLERANCE) > 6)
+		notes += "TOXRES "
+	if(seed.get_trait(TRAIT_PEST_TOLERANCE) < 3)
+		notes += "PESTSEN "
+	else if(seed.get_trait(TRAIT_PEST_TOLERANCE) > 6)
+		notes += "PESTRES "
+	if(seed.get_trait(TRAIT_WEED_TOLERANCE) < 3)
+		notes += "WEEDSEN "
+	else if(seed.get_trait(TRAIT_WEED_TOLERANCE) > 6)
+		notes += "WEEDRES "
+	if(seed.get_trait(TRAIT_PARASITE))
+		notes += "PAR "
+	if ("temperature" in scanner)
+		if(seed.get_trait(TRAIT_ALTER_TEMP) > 0)
+			notes += "TEMP+ "
+		if(seed.get_trait(TRAIT_ALTER_TEMP) < 0)
+			notes += "TEMP- "
+	if(seed.get_trait(TRAIT_BIOLUM))
+		notes += "LUM "
+	return notes
+
+/obj/machinery/seed_storage/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/id = text2num(params["id"])
+	switch(action)
+		if("vend")
+			for (var/datum/seed_pile/N in piles)
+				if (N.ID == id)
+					var/obj/O = pick(N.seeds)
+					if (O)
+						--N.amount
+						N.seeds -= O
+						if (N.amount <= 0 || N.seeds.len <= 0)
+							piles -= N
+							qdel(N)
+						flick("[initial(icon_state)]-vend", src)
+						O.dropInto(loc)
 					else
-						dat += "<td>Norm</td>"
-				else
-					dat += "<td>No</td>"
-				if(seed.get_trait(TRAIT_REQUIRES_WATER))
-					if(seed.get_trait(TRAIT_WATER_CONSUMPTION) < 1)
-						dat += "<td>Low</td>"
-					else if(seed.get_trait(TRAIT_WATER_CONSUMPTION) > 5)
-						dat += "<td>High</td>"
-					else
-						dat += "<td>Norm</td>"
-				else
-					dat += "<td>No</td>"
-
-			dat += "<td>"
-			switch(seed.get_trait(TRAIT_CARNIVOROUS))
-				if(1)
-					dat += "CARN "
-				if(2)
-					dat	+= FONT_COLORED("red","CARN ")
-			switch(seed.get_trait(TRAIT_SPREAD))
-				if(1)
-					dat += "VINE "
-				if(2)
-					dat	+= FONT_COLORED("red","VINE ")
-			if ("pressure" in scanner)
-				if(seed.get_trait(TRAIT_LOWKPA_TOLERANCE) < 20)
-					dat += "LP "
-				if(seed.get_trait(TRAIT_HIGHKPA_TOLERANCE) > 220)
-					dat += "HP "
-			if ("temperature" in scanner)
-				if(seed.get_trait(TRAIT_HEAT_TOLERANCE) > 30)
-					dat += "TEMRES "
-				else if(seed.get_trait(TRAIT_HEAT_TOLERANCE) < 10)
-					dat += "TEMSEN "
-			if ("light" in scanner)
-				if(seed.get_trait(TRAIT_LIGHT_TOLERANCE) > 10)
-					dat += "LIGRES "
-				else if(seed.get_trait(TRAIT_LIGHT_TOLERANCE) < 3)
-					dat += "LIGSEN "
-			if(seed.get_trait(TRAIT_TOXINS_TOLERANCE) < 3)
-				dat += "TOXSEN "
-			else if(seed.get_trait(TRAIT_TOXINS_TOLERANCE) > 6)
-				dat += "TOXRES "
-			if(seed.get_trait(TRAIT_PEST_TOLERANCE) < 3)
-				dat += "PESTSEN "
-			else if(seed.get_trait(TRAIT_PEST_TOLERANCE) > 6)
-				dat += "PESTRES "
-			if(seed.get_trait(TRAIT_WEED_TOLERANCE) < 3)
-				dat += "WEEDSEN "
-			else if(seed.get_trait(TRAIT_WEED_TOLERANCE) > 6)
-				dat += "WEEDRES "
-			if(seed.get_trait(TRAIT_PARASITE))
-				dat += "PAR "
-			if ("temperature" in scanner)
-				if(seed.get_trait(TRAIT_ALTER_TEMP) > 0)
-					dat += "TEMP+ "
-				if(seed.get_trait(TRAIT_ALTER_TEMP) < 0)
-					dat += "TEMP- "
-			if(seed.get_trait(TRAIT_BIOLUM))
-				dat += "LUM "
-			dat += "</td>"
-			dat += "<td>[S.amount]</td>"
-			dat += "<td><a href='byond://?src=\ref[src];task=vend;id=[S.ID]'>Vend</a> <a href='byond://?src=\ref[src];task=purge;id=[S.ID]'>Purge</a></td>"
-			dat += "</tr>"
-		dat += "</table>"
-
-	show_browser(user, dat, "window=seedstorage;size=800x500")
-	onclose(user, "seedstorage")
-
-/obj/machinery/seed_storage/Topic(href, list/href_list)
-	if (..())
-		return
-	var/task = href_list["task"]
-	var/ID = text2num(href_list["id"])
-
-	for (var/datum/seed_pile/N in piles)
-		if (N.ID == ID)
-			if (task == "vend")
-				var/obj/O = pick(N.seeds)
-				if (O)
-					--N.amount
-					N.seeds -= O
-					if (N.amount <= 0 || N.seeds.len <= 0)
 						piles -= N
 						qdel(N)
-					flick("[initial(icon_state)]-vend", src)
-					O.dropInto(loc)
-				else
+					return TRUE
+		if("purge")
+			for (var/datum/seed_pile/N in piles)
+				if (N.ID == id)
+					QDEL_LIST(N.seeds)
 					piles -= N
 					qdel(N)
-			else if (task == "purge")
-				QDEL_LIST(N.seeds)
-				piles -= N
-				qdel(N)
-			break
-	updateUsrDialog()
+					return TRUE
 
 /obj/machinery/seed_storage/attackby(obj/item/O as obj, mob/user as mob)
 	if (istype(O, /obj/item/seeds))
