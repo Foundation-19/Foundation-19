@@ -26,6 +26,12 @@
 			reasons += "You are banned from Safe SCPs"
 	else if(asker && jobban_isbanned(asker, "Non-Safe SCP"))
 		reasons += "You are banned from Non-Safe SCPs"
+	// Round-affecting SCPs require an admin-granted possession whitelist.
+	if(metaFlags & SCP_WHITELISTED)
+		if(asker && SSscp_whitelist.manager.has_whitelist(asker.ckey, designation))
+			reasons += "Whitelisted: YES"
+		else
+			reasons += "Requires admin whitelist"
 	return reasons
 
 /datum/scp_select_menu
@@ -36,8 +42,10 @@
 		qdel(src)
 		return
 	owner = G
+	GLOB.open_scp_select_menus += src
 
 /datum/scp_select_menu/Destroy()
+	GLOB.open_scp_select_menus -= src
 	owner = null
 	return ..()
 

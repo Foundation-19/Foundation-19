@@ -79,7 +79,7 @@
 		"strange elderly man",
 		SCP_SAFE,
 		"343",
-		SCP_PLAYABLE|SCP_ROLEPLAY
+		SCP_PLAYABLE|SCP_ROLEPLAY|SCP_WHITELISTED
 	)
 
 	add_language(LANGUAGE_ENGLISH)

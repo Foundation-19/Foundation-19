@@ -615,5 +615,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	else
 		if(jobban_isbanned(src,"Non-Safe SCP"))
 			return FALSE
+	// Round-affecting SCPs additionally require an admin-granted whitelist.
+	if((PSCP.metaFlags & SCP_WHITELISTED) && !SSscp_whitelist.manager.has_whitelist(ckey, PSCP.designation))
+		return FALSE
 
 	return TRUE

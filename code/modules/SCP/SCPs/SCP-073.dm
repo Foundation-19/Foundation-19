@@ -60,7 +60,7 @@
 		"cybernetic man",
 		SCP_EUCLID,
 		"073",
-		SCP_PLAYABLE
+		SCP_PLAYABLE|SCP_WHITELISTED
 	)
 	SCP.min_playercount = 10
 	SCP.min_time = 10 MINUTES
