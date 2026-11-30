@@ -5,70 +5,63 @@
 	title = "Chef Recipes"
 
 	dat = {"<html>
-				<head>
-				<style>
-				h1 {font-size: 18px; margin: 15px 0px 5px;}
-				h2 {font-size: 15px; margin: 15px 0px 5px;}
-				h3 {font-size: 13px; margin: 15px 0px 5px;}
-				li {margin: 2px 0px 2px 15px;}
-				ul {margin: 5px; padding: 0px;}
-				ol {margin: 5px; padding: 0px 15px;}
-				body {font-size: 13px; font-family: Verdana;}
-				</style>
-				</head>
-				<body>
+			<head>
+			<style>
+			h1 {font-size: 18px; margin: 15px 0px 5px;}
+			h2 {font-size: 15px; margin: 15px 0px 5px;}
+			h3 {font-size: 13px; margin: 15px 0px 5px;}
+			li {margin: 2px 0px 2px 15px;}
+			ul {margin: 5px; padding: 0px;}
+			ol {margin: 5px; padding: 0px 15px;}
+			body {font-size: 13px; font-family: Verdana;}
+			</style>
+			</head>
+			<body>
 
-				<h1>Food for Dummies</h1>
-				A practical guide to the site's kitchen appliances, what each one is actually for, and recipes that work.
+			<h1>Food for Dummies</h1>
+			A practical guide to the kitchen: every machine, how it cooks, and recipes that actually work.
 
-				<h3>The Appliances:</h3>
-				<b>Stove</b> - The precision tool. Add ingredients in EXACT amounts (wrong amounts burn everything), then turn it on. Baking sheets cook their own contents separately inside the stove.
-				<b>Microwave</b> - The quick converter. Turns raw ingredients into their cooked forms one at a time: raw meat becomes steak, dough becomes a bun, raw cutlets become cutlets, eggs become fried eggs, raw potato sticks become fries, spaghetti becomes boiled spaghetti. Examine an ingredient up close to see what it becomes (trained cooks only).
-				<b>Griddle</b> - Four modes: Frying, Grilling, Steaming, Boiling. The real dishes: frying an egg makes a fried egg, boiling spaghetti makes it edible, grilling meat makes a steak, and bread or cheese on the griddle makes toast or grilled cheese.
-				<b>Deep Fryer</b> - Fries anything into junk food. Put in a boot, get a deep fried boot. Raw potato sticks become proper fries; meat and eggs come out as steaks and fried eggs.
-				<b>Oven</b> - For dough work: pick the mode (Bread, Pie, Small Cake, Cookie, Donut...) and insert the matching ingredients. Plain Baking turns dough into bread and meat into steak.
-				<b>Candy Machine</b> - Candies anything, or makes jawbreakers, candy bars, suckers and jelly.
-				<b>Cereal Maker</b> - Makes a box of cereal out of almost anything. Do not ask.
+			<h3>How Cooking Works Now:</h3>
+			Food cooks inside <b>containers</b>: skillets, saucepans and pots sit on the stove burners; oven dishes slide into the oven; fryer baskets go in the deep fryer; a grill grate goes on the grill; a microwave plate goes in the microwave. Drop ingredients into the container, put the container in the machine, set the temperature (control-click) and wait for the ping.
+			<br><br>Recipes are checked against the <i>contents of the container</i>. Extra ingredients are left over - you don't need exact amounts anymore. If the contents don't match any recipe, plain food just cooks through ("fried", "baked", "deep fried"...). Leave it in way too long and it burns into a burned mess.
 
-				<h3>Basics:</h3>
-				Knead an egg and some flour with some water to make dough. Roll it flat with a rolling pin for pies; microwave it for a bun; bake it for bread. Slice a potato with a knife for raw fries, then fry them.
+			<h3>The Machines:</h3>
+			<b>Stove</b> - Four burners. Start it cold: control-click to set the temperature first, it takes a couple of minutes to heat up. Skillets fry, saucepans simmer, pots boil.
+			<b>Microwave</b> - Ingredients go onto the one microwave plate. Control-click for the cook time (30-180 seconds). Dirtying it splatters muck; clean with a rag or space cleaner. A properly broken one needs a screwdriver, then a wrench.
+			<b>Oven</b> - Five oven dishes at once. Alt-click to open the door (nothing goes in or out while it's closed). Use its "Choose Output" verb to combine a dish's worth of ingredients into something specific: pizzas, bread, pies, cakes, donuts, macarons...
+			<b>Grill</b> - Doesn't need power. Control-click to fire it up, put the grate on, grill up to three cuts of meat. Sizzles nicely.
+			<b>Deep Fryer</b> - Fries anything. It runs on oil: scoop some out with a glass to check the level, pour oil back in when low. Everything that comes out is deep fried (yes, including boots).
+			<b>Candy Machine &amp; Cereal Maker</b> - Combine anything into jawbreakers, candy bars, suckers, jelly - or a mystery box of cereal. Set the output with Choose Output, load the ingredients, and turn it on.
 
-				<h3>Stove Recipes (exact amounts!):</h3>
-				<ul>
-				<li>Fried Egg - egg + 1 salt + 1 pepper</li>
-				<li>Boiled Egg - egg + 10 water</li>
-				<li>Meat Steak - cutlet + 1 salt + 1 pepper</li>
-				<li>Plain Steak - meat (nothing else needed)</li>
-				<li>Fries - raw potato sticks (cut a potato with a knife)</li>
-				<li>Omelette - 2 eggs + a cheese wedge</li>
-				<li>Bread - 2 dough + 1 egg</li>
-				<li>Bun - dough</li>
-				<li>Boiled Spaghetti - spaghetti + 10 water</li>
-				<li>Popcorn - corn + 5 salt</li>
-				<li>Donut - dough slice + 5 sugar</li>
-				<li>Waffles - 20 cake batter</li>
-				<li>Meatball - raw meatball</li>
-				</ul>
+			<h3>Stove Recipes (a sample):</h3>
+			<ul>
+			<li>Fried Egg - egg + 1 salt + 1 pepper, fried in a skillet</li>
+			<li>Boiled Egg - egg + 10 water, boiled in a pot</li>
+			<li>Steak - meat (or a cutlet) cooked in a skillet or saucepan</li>
+			<li>Boiled Spaghetti - spaghetti + 5 water, boiled in a pot</li>
+			<li>Meatball Spaghetti - spaghetti + meatballs + 5 water</li>
+			<li>Donut - dough slice + 5 sugar, fried</li>
+			<li>Jelly Donut - dough slice + 5 berry juice + 5 sugar</li>
+			<li>Burger - bun + cutlet in a skillet</li>
+			<li>Bread - two dough balls, baked (or use the oven)</li>
+			</ul>
+			<br>The codex lists the full recipe index - look up any dish by name.
 
-				<h3>Pairings (griddle/fryer do these too):</h3>
-				<ul>
-				<li>Fried Egg - egg on the griddle in Frying mode, or in the deep fryer, or just microwave the egg</li>
-				<li>Boiled Egg - egg on the griddle in Boiling mode</li>
-				<li>Steak - meat or a cutlet on the griddle (Grilling/Frying) or fryer</li>
-				<li>Fries - raw potato sticks in the deep fryer</li>
-				<li>Grilled Cheese - a bread slice and cheese on the griddle</li>
-				<li>Toasted Sandwich - a sandwich on the griddle</li>
-				</ul>
+			<h3>Microwave Conversions:</h3>
+			Some ingredients just need heat: dough becomes a bun, raw cutlets become cooked cutlets, an egg becomes a fried egg. Examine such an ingredient up close (trained cooks) to see what it becomes.
 
-				<h3>Don't Poison People:</h3>
-				Burned food comes out as a burned mess. Undercooked raw meat will make people sick. When in doubt, cook it longer, not shorter.
+			<h3>Oven Combination Dishes:</h3>
+			Set an output on the oven, then pile the matching ingredients into an oven dish: dough + tomato + cheese makes a pizza; dough makes bread; dough + fruit filling makes a pie; cake batter makes a cake. The oven combines everything in the dish into the chosen food.
 
-				<h3>Chemistry Corner:</h3>
-				Cake batter is 3 egg, 5 flour, 5 milk - shake it up in a beaker and the stove takes it from there. Flour also works straight into some recipes instead of dough.
+			<h3>Pairings and Shortcuts:</h3>
+			Grill grate + raw meat = proper steaks. Fryer + raw potato sticks = fries. Mixing bowl + egg + flour + milk shaken well = cake batter for the oven.
 
-				</body>
-			</html>
-			"}
+			<h3>Don't Poison People:</h3>
+			Burned food comes out as a burned mess. Undercooked raw meat will make people sick. When in doubt, cook it longer, not shorter - and watch for smoke.
+
+			</body>
+		</html>
+		"}
 
 
 /obj/item/book/manual/barman_recipes

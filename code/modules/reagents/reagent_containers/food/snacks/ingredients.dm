@@ -13,7 +13,7 @@
 	cooks_into_type = /obj/item/reagent_containers/food/snacks/friedegg
 
 /obj/item/reagent_containers/food/snacks/egg/afterattack(obj/O, mob/user, proximity)
-	if (istype(O, /obj/machinery/stove))
+	if (istype(O, /obj/item/reagent_containers/cooking_container))
 		return ..()
 	if (!(proximity && O.is_open_container()))
 		return

@@ -26,7 +26,7 @@
 	center_of_mass = "x=16;y=16"
 	w_class = ITEM_SIZE_SMALL
 
-/obj/item/reagent_containers/food/snacks/microwave_act(obj/machinery/microwave/M)
+/obj/item/reagent_containers/food/snacks/microwave_act(obj/M)
 	if (cooks_into_type)
 		var/obj/item/I = new cooks_into_type(loc)
 		if (I.reagents)
@@ -543,7 +543,7 @@ GLOBAL_LIST_EMPTY(mobs_by_meat)
 	var/warm = 0
 	var/list/heated_reagents = list(/datum/reagent/medicine/tricordrazine = 5)
 
-/obj/item/reagent_containers/food/snacks/donkpocket/microwave_act(obj/machinery/microwave/M)
+/obj/item/reagent_containers/food/snacks/donkpocket/microwave_act(obj/M)
 	heat()
 
 /obj/item/reagent_containers/food/snacks/donkpocket/Initialize()
