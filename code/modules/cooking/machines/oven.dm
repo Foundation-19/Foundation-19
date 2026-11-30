@@ -61,7 +61,8 @@
 	. = ..()
 
 /obj/machinery/appliance/cooker/oven/on_update_icon()
-	cut_overlays()
+	// Base handles overlay clearing and the power light; door state goes on top.
+	..()
 	update_baking_audio()
 	if(!open)
 		icon_state = door_closed
@@ -75,7 +76,6 @@
 			var/image/ovenopen_on = image('icons/obj/cooking/cooking_machines.dmi', door_open_overlay)
 			ovenopen_on.plane = EFFECTS_ABOVE_LIGHTING_PLANE
 			add_overlay(ovenopen_on)
-	..()
 
 /obj/machinery/appliance/cooker/oven/AltClick(mob/user)
 	try_toggle_door(user)

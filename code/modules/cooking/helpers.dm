@@ -13,9 +13,9 @@
 		return "You cannot do that while unconscious."
 	return null
 
-// Convenience: returns TRUE when use_check_and_message succeeded
+// Convenience: returns TRUE when the user cannot use the target
 /proc/use_check(mob/user, flags = 0, atom/target = null)
-	return isnull(use_check_and_message(user, flags, target))
+	return !isnull(use_check_and_message(user, flags, target))
 
 // Word-pluralizer used by combination cooking result names
 /proc/pluralize_word(word, pluralize = TRUE)

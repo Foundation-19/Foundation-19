@@ -101,10 +101,13 @@
 			return CI
 
 /obj/machinery/appliance/on_update_icon()
-	if (!stat && length(cooking_objs))
-		icon_state = on_icon
-	else
-		icon_state = off_icon
+	// Machines that draw their own body state (oven doors, etc.) leave
+	// on_icon/off_icon unset; don't clobber what they set.
+	if (on_icon && off_icon)
+		if (!stat && length(cooking_objs))
+			icon_state = on_icon
+		else
+			icon_state = off_icon
 
 /obj/machinery/appliance/proc/attempt_toggle_power(mob/user, ranged = FALSE)
 	var/error = use_check_and_message(user, issilicon(user) ? USE_ALLOW_NON_ADJACENT : 0, src)
@@ -535,7 +538,9 @@
 	smoke.start()
 
 /obj/machinery/appliance/CtrlClick(var/mob/user)
-	if (use_check(user, 0, src))
+	var/error = use_check_and_message(user, 0, src)
+	if (error)
+		to_chat(user, SPAN_WARNING(error))
 		return
 	attempt_toggle_power(user)
 

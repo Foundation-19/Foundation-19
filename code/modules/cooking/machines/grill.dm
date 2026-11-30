@@ -66,12 +66,9 @@
 		grill_loop.stop()
 
 /obj/machinery/appliance/cooker/grill/on_update_icon()
-	cut_overlays()
+	// Base clears overlays and draws the power light; grate/food overlays go on top.
+	..()
 	update_grilling_audio()
-	if(!stat)
-		icon_state = on_icon
-	else
-		icon_state = off_icon
 	if(length(cooking_objs))
 		var/datum/cooking_item/CI = cooking_objs[1]
 		var/obj/item/reagent_containers/cooking_container/grill_grate/G = CI.container
@@ -102,7 +99,6 @@
 					food.transform = M
 					add_overlay(food)
 				counter++
-	..()
 
 /obj/machinery/appliance/cooker/grill/stand
 	name = "grill stand"

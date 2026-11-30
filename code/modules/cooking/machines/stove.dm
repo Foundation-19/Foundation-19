@@ -36,8 +36,8 @@
 	)
 
 /obj/machinery/appliance/cooker/stove/on_update_icon()
-	. = ..()
-	cut_overlays()
+	// Base clears overlays and draws the power light; pan/flame overlays go on top.
+	..()
 	var/list/pans = list()
 	var/pan_number = 0
 	for(var/obj/item/reagent_containers/cooking_container/CC in contents)
