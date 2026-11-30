@@ -118,6 +118,8 @@
 			continue
 		QUEUE_TEMPERATURE_ATOMS(CI.container)
 		CI.container.temperature = min(temperature, CI.container.temperature + 10*SIGN(temperature - CI.container.temperature)) // max of 10C per second
+	// Chain to the appliance loop, which advances cooking progress.
+	return ..()
 
 /obj/machinery/appliance/cooker/power_change()
 	. = ..()
