@@ -26,4 +26,15 @@
 	As such, it doesn't generally make dishes itself, but it's vital for speedy cooking. \
 	<br><br>Unlike a stove, food in a microwave will never be turned into a burned mess if it isn't properly handled. Instead, it simply won't change at all. \
 	<br><br>If your cooking skill is at least Trained, you can examine some foods to see what they turn into when they're microwaved. This is restricted to \
-	foods that significantly change when microwaved - raw cutlets, dough, and so on."
+	foods that significantly change when microwaved - raw cutlets, dough, eggs, and so on."
+
+/datum/codex_entry/cooker
+	associated_paths = list(/obj/machinery/cooker)
+	entry_text = "Cookers are the freeform cooking machines: a griddle, a deep fryer, an oven, a candy machine, and a cereal maker. \
+	Unlike the stove, they don't take exact recipes - insert an ingredient, pick a mode, turn it on, and after a while the ingredient comes out \
+	transformed. Leave it in too long and it burns into a burned mess. \
+	<br><br>The machines aren't purely comedic, though: each mode maps common ingredients to their proper dishes. Frying an egg on the griddle \
+	makes a real fried egg; boiling it makes a real boiled egg; grilling or frying meat makes steak; deep frying raw potato sticks makes fries; \
+	and the oven's named modes (Bread, Pie, Small Cake, Donut...) turn matching ingredients into those dishes. Anything that isn't mapped \
+	come out as a gloriously deep-fried or candied version of itself. \
+	<br><br>If your cooking skill is at least Trained, examining a cooker will tell you which dishes its current modes make properly."

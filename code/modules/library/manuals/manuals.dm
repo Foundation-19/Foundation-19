@@ -19,38 +19,52 @@
 				<body>
 
 				<h1>Food for Dummies</h1>
-				Here is a guide on basic food recipes and also how to not poison your customers accidentally.
+				A practical guide to the site's kitchen appliances, what each one is actually for, and recipes that work.
+
+				<h3>The Appliances:</h3>
+				<b>Stove</b> - The precision tool. Add ingredients in EXACT amounts (wrong amounts burn everything), then turn it on. Baking sheets cook their own contents separately inside the stove.
+				<b>Microwave</b> - The quick converter. Turns raw ingredients into their cooked forms one at a time: raw meat becomes steak, dough becomes a bun, raw cutlets become cutlets, eggs become fried eggs, raw potato sticks become fries, spaghetti becomes boiled spaghetti. Examine an ingredient up close to see what it becomes (trained cooks only).
+				<b>Griddle</b> - Four modes: Frying, Grilling, Steaming, Boiling. The real dishes: frying an egg makes a fried egg, boiling spaghetti makes it edible, grilling meat makes a steak, and bread or cheese on the griddle makes toast or grilled cheese.
+				<b>Deep Fryer</b> - Fries anything into junk food. Put in a boot, get a deep fried boot. Raw potato sticks become proper fries; meat and eggs come out as steaks and fried eggs.
+				<b>Oven</b> - For dough work: pick the mode (Bread, Pie, Small Cake, Cookie, Donut...) and insert the matching ingredients. Plain Baking turns dough into bread and meat into steak.
+				<b>Candy Machine</b> - Candies anything, or makes jawbreakers, candy bars, suckers and jelly.
+				<b>Cereal Maker</b> - Makes a box of cereal out of almost anything. Do not ask.
 
 				<h3>Basics:</h3>
-				Knead an egg and some flour along with some water to make dough. Bake that to make a bun or flatten and cut it.
+				Knead an egg and some flour with some water to make dough. Roll it flat with a rolling pin for pies; microwave it for a bun; bake it for bread. Slice a potato with a knife for raw fries, then fry them.
 
-				<h3>Burger:</h3>
-				Put a bun and some meat into the microwave and turn it on. Then wait.
+				<h3>Stove Recipes (exact amounts!):</h3>
+				<ul>
+				<li>Fried Egg - egg + 1 salt + 1 pepper</li>
+				<li>Boiled Egg - egg + 10 water</li>
+				<li>Meat Steak - cutlet + 1 salt + 1 pepper</li>
+				<li>Plain Steak - meat (nothing else needed)</li>
+				<li>Fries - raw potato sticks (cut a potato with a knife)</li>
+				<li>Omelette - 2 eggs + a cheese wedge</li>
+				<li>Bread - 2 dough + 1 egg</li>
+				<li>Bun - dough</li>
+				<li>Boiled Spaghetti - spaghetti + 10 water</li>
+				<li>Popcorn - corn + 5 salt</li>
+				<li>Donut - dough slice + 5 sugar</li>
+				<li>Waffles - 20 cake batter</li>
+				<li>Meatball - raw meatball</li>
+				</ul>
 
-				<h3>Bread:</h3>
-				Put some dough and an egg into the microwave and then wait.
+				<h3>Pairings (griddle/fryer do these too):</h3>
+				<ul>
+				<li>Fried Egg - egg on the griddle in Frying mode, or in the deep fryer, or just microwave the egg</li>
+				<li>Boiled Egg - egg on the griddle in Boiling mode</li>
+				<li>Steak - meat or a cutlet on the griddle (Grilling/Frying) or fryer</li>
+				<li>Fries - raw potato sticks in the deep fryer</li>
+				<li>Grilled Cheese - a bread slice and cheese on the griddle</li>
+				<li>Toasted Sandwich - a sandwich on the griddle</li>
+				</ul>
 
-				<h3>Waffles:</h3>
-				Add two lumps of dough and 10 units of sugar to the microwave and then wait.
+				<h3>Don't Poison People:</h3>
+				Burned food comes out as a burned mess. Undercooked raw meat will make people sick. When in doubt, cook it longer, not shorter.
 
-				<h3>Popcorn:</h3>
-				Add 1 corn to the microwave and wait.
-
-				<h3>Meat Steak:</h3>
-				Put a slice of meat, 1 unit of salt, and 1 unit of pepper into the microwave and wait.
-
-				<h3>Meat Pie:</h3>
-				Put a flattened piece of dough and some meat into the microwave and wait.
-
-				<h3>Boiled Spaghetti:</h3>
-				Put the spaghetti (processed flour) and 5 units of water into the microwave and wait.
-
-				<h3>Donuts:</h3>
-				Add some dough and 5 units of sugar to the microwave and wait.
-
-				<h3>Fries:</h3>
-				Add one potato to the processor, then bake them in the microwave.
-
+				<h3>Chemistry Corner:</h3>
+				Cake batter is 3 egg, 5 flour, 5 milk - shake it up in a beaker and the stove takes it from there. Flour also works straight into some recipes instead of dough.
 
 				</body>
 			</html>

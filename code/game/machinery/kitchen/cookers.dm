@@ -52,6 +52,36 @@
 				to_chat(user, "You can see \an [english_list(cooking)] inside.")
 			else
 				to_chat(user, "It is empty.")
+	// Cooking hint: trained cooks see what the selected mode would make
+	// of a specific ingredient, same spirit as the microwave hint.
+	if (distance <= 1 && cook_modes && (user.get_skill_value(SKILL_COOKING) >= SKILL_TRAINED || isobserver(user)))
+		var/list/hints = list()
+		for (var/mode in cook_modes)
+			var/desg = canonical_hint_for_mode(mode)
+			if (desg)
+				hints += "\An [desg] would be [cook_modes[mode]["desc"]]."
+		if (length(hints))
+			to_chat(user, SPAN_NOTICE(jointext(hints, " ")))
+
+/obj/machinery/cooker/proc/canonical_hint_for_mode(mode)
+	var/list/map
+	var/prev_mode = cook_mode
+	cook_mode = mode
+	map = canonical_mappings()
+	cook_mode = prev_mode
+	if (!map)
+		return null
+	// Report the first few canonical ingredients for this mode.
+	var/list/examples = list()
+	var/count = 0
+	for (var/key in map)
+		var/obj/item/reagent_containers/food/snacks/S = text2path(key)
+		if (S)
+			examples += initial(S.name)
+			count++
+		if (count >= 3)
+			break
+	return length(examples) ? english_list(examples) : null
 
 /obj/machinery/cooker/components_are_accessible(path)
 	return !is_processing && ..()
@@ -214,6 +244,14 @@
 		return S
 	if (LAZYISIN(S.cooked_with, cook_mode) || length(S.cooked_with) > MAX_FOOD_COOK_COUNT)
 		return new /obj/item/reagent_containers/food/snacks/badrecipe(src)
+	var/mapped_type = get_canonical_result(S)
+	if (mapped_type)
+		var/obj/item/reagent_containers/food/snacks/canonical = new mapped_type(src)
+		if (S.reagents && S.reagents.total_volume)
+			S.reagents.trans_to(canonical, S.reagents.total_volume)
+		canonical.cooked_with = S.cooked_with?.Copy()
+		LAZYADD(canonical.cooked_with, cook_mode)
+		return canonical
 	var/obj/item/reagent_containers/food/snacks/result = cook_modes[cook_mode]["type"]
 	result = new result(src)
 	if (S.reagents && S.reagents.total_volume)
@@ -224,6 +262,17 @@
 	result.cooked_with = S.cooked_with?.Copy()
 	LAZYADD(result.cooked_with, cook_mode)
 	return result
+
+/// Canonical ingredient → dish mapping for this cooker's current mode.
+/// Subtypes override; return a snack type or null to use the variable
+/// fallback. Maps survive the item (reagents transfer to the dish).
+/obj/machinery/cooker/proc/get_canonical_result(obj/item/reagent_containers/food/snacks/S)
+	var/list/map = canonical_mappings()
+	return map?["[S.type]"]
+
+/// Default: no canonical mappings (variable result for everything).
+/obj/machinery/cooker/proc/canonical_mappings()
+	return null
 
 /obj/machinery/cooker/proc/modify_result_text(obj/item/reagent_containers/food/snacks/result, obj/item/reagent_containers/food/snacks/source, flags)
 	var/prefix = cook_modes[cook_mode]["prefix"]
@@ -308,6 +357,17 @@
 		)
 	)
 
+// Deep frying raw potato sticks makes actual fries; raw meat becomes a
+// real steak. Everything else stays the glorious deep-fried variable
+// junk (deep fried boot remains sacred).
+/obj/machinery/cooker/fryer/canonical_mappings()
+	return list(
+		"[/obj/item/reagent_containers/food/snacks/rawsticks]" = /obj/item/reagent_containers/food/snacks/fries,
+		"[/obj/item/reagent_containers/food/snacks/meat]" = /obj/item/reagent_containers/food/snacks/plainsteak,
+		"[/obj/item/reagent_containers/food/snacks/rawcutlet]" = /obj/item/reagent_containers/food/snacks/cutlet,
+		"[/obj/item/reagent_containers/food/snacks/egg]" = /obj/item/reagent_containers/food/snacks/friedegg,
+	)
+
 
 /obj/machinery/cooker/grill
 	name = "griddle"
@@ -344,6 +404,39 @@
 			"flags" = COOKER_STRIP_RAW
 		)
 	)
+
+// Canonical dishes per mode — mirrors the stove recipes so the griddle
+// produces the REAL items players expect, with the same ingredient set.
+/obj/machinery/cooker/grill/canonical_mappings()
+	switch (cook_mode)
+		if ("Frying")
+			return list(
+				// egg → fried egg (the headline complaint). Reagents
+				// (egg protein) transfer; salt/pepper come from the
+				// canonical item's food_reagents.
+				"[/obj/item/reagent_containers/food/snacks/egg]" = /obj/item/reagent_containers/food/snacks/friedegg,
+				"[/obj/item/reagent_containers/food/snacks/meat]" = /obj/item/reagent_containers/food/snacks/plainsteak,
+				"[/obj/item/reagent_containers/food/snacks/rawcutlet]" = /obj/item/reagent_containers/food/snacks/cutlet,
+				"[/obj/item/reagent_containers/food/snacks/spider]" = /obj/item/reagent_containers/food/snacks/spider/cooked,
+				"[/obj/item/reagent_containers/food/snacks/doughslice]" = /obj/item/reagent_containers/food/snacks/cracker,
+				"[/obj/item/reagent_containers/food/snacks/slice/bread]" = /obj/item/reagent_containers/food/snacks/toastedsandwich,
+				"[/obj/item/reagent_containers/food/snacks/cheesewedge]" = /obj/item/reagent_containers/food/snacks/grilledcheese,
+			)
+		if ("Grilling")
+			return list(
+				"[/obj/item/reagent_containers/food/snacks/meat]" = /obj/item/reagent_containers/food/snacks/plainsteak,
+				"[/obj/item/reagent_containers/food/snacks/rawcutlet]" = /obj/item/reagent_containers/food/snacks/cutlet,
+				"[/obj/item/reagent_containers/food/snacks/spider]" = /obj/item/reagent_containers/food/snacks/spider/cooked,
+				"[/obj/item/reagent_containers/food/snacks/doughslice]" = /obj/item/reagent_containers/food/snacks/cracker,
+				"[/obj/item/reagent_containers/food/snacks/slice/bread]" = /obj/item/reagent_containers/food/snacks/toastedsandwich,
+				"[/obj/item/reagent_containers/food/snacks/cheesewedge]" = /obj/item/reagent_containers/food/snacks/grilledcheese,
+			)
+		if ("Boiling")
+			return list(
+				"[/obj/item/reagent_containers/food/snacks/egg]" = /obj/item/reagent_containers/food/snacks/boiledegg,
+				"[/obj/item/reagent_containers/food/snacks/spagetti]" = /obj/item/reagent_containers/food/snacks/boiledspagetti,
+			)
+	return null
 
 
 /obj/machinery/cooker/oven
@@ -421,6 +514,19 @@
 			"flags" = COOKER_STRIP_RAW
 		)
 	)
+
+// The oven's named modes (Bread/Pie/Cake/...) ARE the dish types already;
+// only plain Baking benefits from canonicals: dough becomes real bread,
+// meat becomes a real steak.
+/obj/machinery/cooker/oven/canonical_mappings()
+	switch (cook_mode)
+		if ("Baking")
+			return list(
+				"[/obj/item/reagent_containers/food/snacks/dough]" = /obj/item/reagent_containers/food/snacks/sliceable/bread,
+				"[/obj/item/reagent_containers/food/snacks/meat]" = /obj/item/reagent_containers/food/snacks/plainsteak,
+				"[/obj/item/reagent_containers/food/snacks/rawcutlet]" = /obj/item/reagent_containers/food/snacks/cutlet,
+			)
+	return null
 
 
 /obj/machinery/cooker/cereal
