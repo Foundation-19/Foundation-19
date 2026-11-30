@@ -923,6 +923,11 @@
 	icon_state = "research"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
+/area/site53/uhcz/scp106containment_inner
+	name = "\improper SCP-106 Inner Containment Chamber"
+	icon_state = "research"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/uhcz/scp247containment
 	name = "\improper SCP-247 Enclosure"
 	icon_state = "research"
