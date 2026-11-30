@@ -328,7 +328,9 @@ const OccupationPage = (props, context) => {
                   width="100%"
                   openWidth="240px"
                   displayText={job.alt_title || job.title}
-                  options={(job.alt_titles || []).length ? job.alt_titles : [job.title]}
+                  options={Array.isArray(job.alt_titles) && job.alt_titles.length
+                    ? job.alt_titles
+                    : [job.title]}
                   onSelected={(choice) => act('select_alt_title', { job_ref: job.job_ref, choice })}
                   dropdownStyle={{ flex: 1, minWidth: 0, fontFamily: C.mono, fontSize: '12px', color: C.text }}
                 />

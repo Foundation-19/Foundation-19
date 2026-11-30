@@ -129,9 +129,19 @@
 				"available_by_default" = job.available_by_default,
 				"alt_title" = pref.GetPlayerAltTitle(job),
 				"has_alt_titles" = length(job.alt_titles) > 0,
-				"alt_titles" = length(job.alt_titles) ? job.alt_titles : list(),
 				"job_ref" = "\ref[job]"
 			)
+			// Alt titles are stored either as plain strings or as an assoc
+			// list of "title" = outfit. Iterate to get the title keys/values
+			// so the frontend always receives a flat array of strings — an
+			// assoc list would json-encode as an object and break the picker.
+			if(length(job.alt_titles))
+				var/list/alt_titles_flat = list()
+				for(var/alt in job.alt_titles)
+					alt_titles_flat += alt
+				job_entry["alt_titles"] = alt_titles_flat
+			else
+				job_entry["alt_titles"] = list()
 			if(pref.points_by_job[job] && (!job.available_by_default || current_level != JOB_LEVEL_NEVER))
 				job_entry["has_skills"] = TRUE
 			else
