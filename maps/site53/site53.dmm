@@ -3845,7 +3845,7 @@
 /turf/simulated/floor/tiled/corner{
 	dir = 8
 	},
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "aPy" = (
 /obj/item/modular_computer/console/preset/aislot/research{
 	dir = 4
@@ -4211,6 +4211,9 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/luxuryhall)
+"aTT" = (
+/turf/simulated/floor/tiled/monotile,
+/area/site53/uhcz/scp106containment_inner)
 "aTZ" = (
 /obj/structure/bed/chair{
 	dir = 1
@@ -4508,7 +4511,7 @@
 "aWx" = (
 /obj/machinery/light,
 /turf/simulated/floor/tiled/monotile,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "aWD" = (
 /obj/machinery/door/firedoor{
 	dir = 4
@@ -5723,6 +5726,9 @@
 /obj/effect/paint_stripe/yellow,
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/ulcz/hallways)
+"bki" = (
+/area/site53/uhcz/scp106containment_inner,
+/area/site53/uhcz/scp106containment_inner)
 "bkm" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -8194,6 +8200,14 @@
 /obj/machinery/door/airlock/hatch,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/tram/scpcar)
+"bJK" = (
+/obj/effect/floor_decal/corner/keter/bordercorner{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
+/area/site53/uhcz/scp106containment_inner)
 "bJN" = (
 /obj/structure/railing/mapped{
 	dir = 8
@@ -8776,7 +8790,7 @@
 "bPo" = (
 /obj/effect/floor_decal/industrial/warning,
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "bPp" = (
 /obj/structure/bed/chair/armchair/black{
 	dir = 1
@@ -10575,7 +10589,7 @@
 /area/site53/llcz/dclass/checkpointoverlook)
 "cji" = (
 /turf/simulated/floor/reinforced,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "cjj" = (
 /obj/machinery/door/airlock/highsecurity{
 	name = "SCP-049 Supplying Center";
@@ -10864,6 +10878,13 @@
 /obj/item/taperoll/engineering/applied,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/lhcz/scp895)
+"cmr" = (
+/obj/machinery/hologram/holopad,
+/obj/effect/floor_decal/industrial/outline{
+	color = "#65261e"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/uhcz/scp106containment_inner)
 "cmt" = (
 /obj/effect/catwalk_plated/dark,
 /obj/machinery/light/small,
@@ -13632,6 +13653,9 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
+"cPR" = (
+/turf/simulated/open,
+/area/site53/uhcz/scp106containment_inner)
 "cPT" = (
 /obj/effect/floor_decal/industrial/outline{
 	color = "#8bbbd5"
@@ -17538,7 +17562,7 @@
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "dEO" = (
 /obj/structure/bed/chair/armchair/beige,
 /turf/simulated/floor/wood,
@@ -18467,7 +18491,7 @@
 /obj/effect/floor_decal/corner/keter/border,
 /obj/structure/railing/mapped,
 /turf/simulated/floor/tiled/horizontal,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "dNg" = (
 /obj/effect/floor_decal/corner/purple/mono,
 /obj/structure/table/reinforced,
@@ -19604,7 +19628,7 @@
 /turf/simulated/floor/tiled/corner{
 	dir = 1
 	},
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "dYN" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -21287,7 +21311,7 @@
 	dir = 4
 	},
 /turf/simulated/floor/tiled/vertical,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "erP" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "Logistics Maintenance";
@@ -22832,7 +22856,7 @@
 "eJL" = (
 /obj/effect/paint_stripe/gunmetal,
 /turf/simulated/wall/r_titanium,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "eJW" = (
 /obj/machinery/door/airlock/multi_tile/glass/command{
 	dir = 8;
@@ -27029,7 +27053,7 @@
 	},
 /obj/structure/railing/mapped,
 /turf/simulated/floor/tiled/corner,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "fDD" = (
 /obj/structure/table/reinforced,
 /obj/machinery/button/blast_door{
@@ -32431,6 +32455,15 @@
 /obj/machinery/light,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082)
+"gHv" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 4
+	},
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/vertical,
+/area/site53/uhcz/scp106containment_inner)
 "gHx" = (
 /obj/machinery/light{
 	dir = 1
@@ -38008,6 +38041,15 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp106containment)
+"hLU" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/structure/railing/mapped{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/horizontal,
+/area/site53/uhcz/scp106containment_inner)
 "hLV" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 1
@@ -38113,7 +38155,7 @@
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "hMO" = (
 /obj/machinery/door/airlock/glass/research{
 	name = "Dissection Laboratory";
@@ -39451,7 +39493,7 @@
 	dir = 8
 	},
 /turf/simulated/floor/tiled/vertical,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "icA" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -44758,7 +44800,7 @@
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "jjp" = (
 /obj/effect/paint_stripe/orange,
 /turf/simulated/wall/r_wall/prepainted,
@@ -57146,7 +57188,7 @@
 /turf/simulated/floor/tiled/corner{
 	dir = 1
 	},
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "lJi" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 5
@@ -57252,7 +57294,7 @@
 	c_tag = "SCP-106 Interior Gravitational Chamber"
 	},
 /turf/simulated/floor/reinforced,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "lKs" = (
 /obj/machinery/light{
 	dir = 8
@@ -58702,7 +58744,7 @@
 	name = "scp106"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "maz" = (
 /obj/effect/floor_decal/spline/plain/blue{
 	dir = 9
@@ -63896,7 +63938,7 @@
 	dir = 4
 	},
 /turf/simulated/floor/tiled/vertical,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "ncj" = (
 /obj/machinery/light{
 	dir = 1
@@ -69474,6 +69516,11 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/commandpanicbunker)
+"ooC" = (
+/obj/effect/floor_decal/corner/keter/border,
+/obj/structure/railing/mapped,
+/area/site53/uhcz/scp106containment_inner,
+/area/site53/uhcz/scp106containment_inner)
 "ooK" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/bridge)
@@ -69717,6 +69764,10 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/medical/exam_room)
+"orO" = (
+/turf/simulated/wall/r_titanium,
+/area/site53/uhcz/scp106containment_inner,
+/area/site53/uhcz/scp106containment_inner)
 "osy" = (
 /obj/effect/floor_decal/corner/paleblue/bordercorner{
 	dir = 1
@@ -72802,7 +72853,7 @@
 "oZX" = (
 /obj/structure/femur_breaker,
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "paa" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -77452,7 +77503,7 @@
 	req_access = list("ACCESS_SECURITY_LEVEL3")
 	},
 /turf/simulated/floor/tiled/dark/small,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "pXl" = (
 /obj/machinery/door/airlock/glass/civilian{
 	name = "Vacant SCP Containment Chamber";
@@ -77926,7 +77977,7 @@
 	dir = 5
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "qbu" = (
 /obj/machinery/light{
 	dir = 1
@@ -77934,7 +77985,7 @@
 /obj/effect/floor_decal/corner/keter/border,
 /obj/structure/railing/mapped,
 /turf/simulated/floor/tiled/horizontal,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "qbI" = (
 /obj/effect/paint_stripe/mauve,
 /turf/simulated/wall/r_wall/prepainted,
@@ -79350,7 +79401,7 @@
 	dir = 8
 	},
 /turf/simulated/floor/tiled/vertical,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "qqN" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 4
@@ -86807,7 +86858,7 @@
 	dir = 1
 	},
 /turf/simulated/floor/tiled/horizontal,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "rNr" = (
 /obj/effect/wallframe_spawn/reinforced/titanium,
 /obj/machinery/door/blast/regular/open{
@@ -100765,7 +100816,7 @@
 	dir = 6
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "uEw" = (
 /obj/structure/closet/crate/large,
 /turf/simulated/floor/exoplanet/snow,
@@ -107606,7 +107657,7 @@
 	dir = 10
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "weh" = (
 /obj/structure/closet/toolcloset,
 /obj/effect/floor_decal/corner/yellow/mono,
@@ -114092,7 +114143,7 @@
 /turf/simulated/floor/tiled/corner{
 	dir = 4
 	},
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "xvx" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -116620,7 +116671,7 @@
 	dir = 9
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/uhcz/scp106containment)
+/area/site53/uhcz/scp106containment_inner)
 "xXi" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -168570,17 +168621,17 @@ xNo
 hsx
 aVO
 dix
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
 dix
 xNo
 hsx
@@ -168831,9 +168882,9 @@ aWx
 eJL
 eJL
 jjj
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
 aWx
 eJL
 eJL
@@ -169088,9 +169139,9 @@ aWx
 eJL
 eJL
 jjj
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
 aWx
 eJL
 eJL
@@ -169341,17 +169392,17 @@ xNo
 hsx
 aVO
 dix
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
 dix
 xNo
 hsx
@@ -169598,17 +169649,17 @@ xNo
 hsx
 aVO
 dix
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
 dix
 xNo
 hsx
@@ -169855,17 +169906,17 @@ pfQ
 hsx
 aVO
 dix
-hsx
-hsx
-hsx
-hsx
-hsx
-gDw
-hsx
-hsx
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
+aTT
+aTT
+cmr
+aTT
+aTT
+aTT
+aTT
+aTT
 suT
 xNo
 hsx
@@ -170112,17 +170163,17 @@ xNo
 hsx
 aVO
 dix
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
 dix
 xNo
 hsx
@@ -170369,17 +170420,17 @@ xNo
 hsx
 aVO
 dix
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
 dix
 xNo
 hsx
@@ -170630,9 +170681,9 @@ aWx
 eJL
 eJL
 jjj
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
 aWx
 eJL
 eJL
@@ -170887,9 +170938,9 @@ aWx
 eJL
 eJL
 jjj
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
 aWx
 eJL
 eJL
@@ -171140,17 +171191,17 @@ xNo
 hsx
 aVO
 dix
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
-hsx
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
+aTT
 dix
 xNo
 hsx
@@ -234106,17 +234157,17 @@ xus
 hsx
 sPN
 alO
-alO
-alO
-alO
-alO
-bEr
-hsx
+cPR
+cPR
+cPR
+cPR
+hLU
+aTT
 dNe
-alO
-alO
-alO
-alO
+cPR
+cPR
+cPR
+cPR
 alO
 bEr
 kbf
@@ -234363,17 +234414,17 @@ bxX
 hsx
 sPN
 alO
-alO
+cPR
 aPv
 ics
 ncg
 lJa
-hsx
-nXN
+aTT
+bJK
 qqL
 ics
 fDA
-alO
+cPR
 alO
 bEr
 kbf
@@ -234620,8 +234671,8 @@ mPU
 hsx
 sPN
 alO
-alO
-bEr
+cPR
+hLU
 eJL
 eJL
 eJL
@@ -234630,7 +234681,7 @@ eJL
 eJL
 eJL
 dNe
-alO
+cPR
 alO
 bEr
 kbf
@@ -234877,7 +234928,7 @@ xNo
 hsx
 sPN
 alO
-alO
+cPR
 rNl
 eJL
 cji
@@ -234887,7 +234938,7 @@ cji
 cji
 eJL
 qbu
-alO
+cPR
 alO
 bEr
 kbf
@@ -235134,8 +235185,8 @@ xNo
 hsx
 sPN
 alO
-alO
-bEr
+cPR
+hLU
 eJL
 cji
 xWZ
@@ -235144,7 +235195,7 @@ wef
 cji
 eJL
 dNe
-alO
+cPR
 alO
 bEr
 kbf
@@ -235391,17 +235442,17 @@ pfQ
 hsx
 cQS
 alO
-alO
-bEr
+cPR
+hLU
 eJL
 lKo
 hML
 oZX
 bPo
 cji
-eJL
+orO
 dNe
-alO
+cPR
 alO
 bEr
 kbf
@@ -235648,17 +235699,17 @@ xNo
 hsx
 sPN
 alO
-alO
-bEr
+cPR
+hLU
 eJL
 cji
 qbr
 mau
 uEh
 cji
-eJL
+orO
 dNe
-alO
+cPR
 alO
 bEr
 kbf
@@ -235905,17 +235956,17 @@ xNo
 hsx
 sPN
 alO
-alO
+cPR
 rNl
 eJL
 cji
 cji
-cji
+bki
 cji
 cji
 eJL
 qbu
-alO
+cPR
 alO
 bEr
 kbf
@@ -236162,8 +236213,8 @@ xNo
 hsx
 sPN
 alO
-alO
-bEr
+cPR
+hLU
 eJL
 eJL
 eJL
@@ -236171,8 +236222,8 @@ eJL
 eJL
 eJL
 eJL
-dNe
-alO
+ooC
+cPR
 alO
 bEr
 kbf
@@ -236419,17 +236470,17 @@ xNo
 hsx
 sPN
 alO
-alO
+cPR
 xvp
-cvc
+gHv
 erO
-cvc
-cvc
-cvc
+gHv
+gHv
+gHv
 erO
-cvc
+gHv
 dYH
-alO
+cPR
 alO
 bEr
 kbf
@@ -236676,17 +236727,17 @@ xNo
 hsx
 sPN
 alO
-alO
-alO
-alO
-alO
-alO
-alO
-alO
-alO
-alO
-alO
-alO
+cPR
+cPR
+cPR
+cPR
+cPR
+cPR
+cPR
+cPR
+cPR
+cPR
+cPR
 alO
 bEr
 kbf
