@@ -15623,12 +15623,6 @@
 	},
 /turf/simulated/floor/tiled/freezer,
 /area/site53/uez/bridge)
-"djR" = (
-/obj/effect/floor_decal/corner/euclid/bordercorner{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/ulcz/scp082/observation)
 "dkd" = (
 /obj/structure/closet/toolcloset,
 /obj/effect/floor_decal/corner/yellow/mono,
@@ -25385,6 +25379,10 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/medical/morgue)
+"fme" = (
+/obj/machinery/photocopier,
+/turf/simulated/floor/carpet/blue3,
+/area/site53/llcz/dclass/medicalpost)
 "fmg" = (
 /obj/effect/floor_decal/corner/orange/half,
 /obj/structure/closet/crate/bin{
@@ -32294,13 +32292,6 @@
 /obj/structure/ladder/up,
 /turf/simulated/floor,
 /area/site53/lhcz/maintenance)
-"gGx" = (
-/obj/effect/floor_decal/corner/euclid/border{
-	dir = 8
-	},
-/obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/ulcz/scp082/observation)
 "gGz" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 6
@@ -33851,9 +33842,11 @@
 /turf/simulated/floor/plating,
 /area/site53/engineering/maintenance/llczmaint)
 "gVD" = (
-/obj/effect/floor_decal/corner/black/mono,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/llcz/dclass/isolation)
+/obj/machinery/door/airlock/multi_tile/security{
+	req_access = list("ACCESS_SECURITY_LEVEL3")
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "gVF" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/r_titanium,
@@ -52179,6 +52172,9 @@
 	dir = 8
 	},
 /area/site53/uhcz/scp106containment)
+"kGo" = (
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/chemistry)
 "kGw" = (
 /turf/simulated/wall/r_titanium,
 /area/site53/upper_surface/entrancehallway2)
@@ -54018,30 +54014,9 @@
 /turf/simulated/floor/tiled/vertical,
 /area/site53/logistics/logistics)
 "lax" = (
-/obj/machinery/light,
-/obj/effect/floor_decal/corner/beige/border{
-	dir = 10
-	},
-/obj/effect/floor_decal/industrial/outline{
-	color = "#8bbbd5"
-	},
-/obj/structure/closet/secure_closet{
-	req_access = list("ACCESS_MEDICAL_LEVEL3")
-	},
-/obj/item/storage/pill_bottle/amnesticsi,
-/obj/item/storage/pill_bottle/amnesticsi,
-/obj/item/reagent_containers/ivbag/amnesticsf,
-/obj/item/storage/pill_bottle/amnesticsh,
-/obj/item/storage/pill_bottle/amnesticsh,
-/obj/item/reagent_containers/syringe/amnesticsg,
-/obj/item/storage/pill_bottle/amnesticsb,
-/obj/item/reagent_containers/syringe/amnesticse,
-/obj/item/reagent_containers/syringe/amnesticsc,
-/obj/item/storage/pill_bottle/amnesticsb,
-/obj/item/storage/pill_bottle/amnesticsa,
-/obj/item/storage/pill_bottle/amnesticsa,
-/turf/simulated/floor/tiled/white/horizontal,
-/area/site53/medical/chemistry)
+/obj/effect/floor_decal/corner/black/mono,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/dclass/isolation)
 "lay" = (
 /obj/effect/floor_decal/corner/red/mono,
 /obj/structure/closet/secure_closet{
@@ -60757,8 +60732,11 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp8containment)
 "mvs" = (
-/turf/simulated/floor/tiled/white/horizontal,
-/area/site53/medical/chemistry)
+/obj/effect/floor_decal/corner/euclid/bordercorner{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "mvt" = (
 /obj/effect/floor_decal/corner/safe/border{
 	dir = 10
@@ -69985,11 +69963,30 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/lhcz/hallway)
 "ovt" = (
-/obj/machinery/door/airlock/multi_tile/security{
-	req_access = list("ACCESS_SECURITY_LEVEL3")
+/obj/machinery/light,
+/obj/effect/floor_decal/corner/beige/border{
+	dir = 10
 	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/ulcz/scp082/observation)
+/obj/effect/floor_decal/industrial/outline{
+	color = "#8bbbd5"
+	},
+/obj/structure/closet/secure_closet{
+	req_access = list("ACCESS_MEDICAL_LEVEL3")
+	},
+/obj/item/storage/pill_bottle/amnesticsi,
+/obj/item/storage/pill_bottle/amnesticsi,
+/obj/item/reagent_containers/ivbag/amnesticsf,
+/obj/item/storage/pill_bottle/amnesticsh,
+/obj/item/storage/pill_bottle/amnesticsh,
+/obj/item/reagent_containers/syringe/amnesticsg,
+/obj/item/storage/pill_bottle/amnesticsb,
+/obj/item/reagent_containers/syringe/amnesticse,
+/obj/item/reagent_containers/syringe/amnesticsc,
+/obj/item/storage/pill_bottle/amnesticsb,
+/obj/item/storage/pill_bottle/amnesticsa,
+/obj/item/storage/pill_bottle/amnesticsa,
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/chemistry)
 "ovx" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -72999,9 +72996,12 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "pbW" = (
-/obj/machinery/light/small,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/uhcz/scp895)
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 8
+	},
+/obj/effect/wallframe_spawn/reinforced,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "pca" = (
 /obj/machinery/alarm{
 	dir = 8;
@@ -103222,9 +103222,23 @@
 	},
 /area/site53/lhcz/scp049containment)
 "vfl" = (
-/obj/structure/flora/pottedplant/minitree,
+/obj/structure/closet/secure_closet{
+	req_access = list("ACCESS_MEDICAL_LEVEL3")
+	},
+/obj/item/storage/pill_bottle/amnesticsi,
+/obj/item/storage/pill_bottle/amnesticsi,
+/obj/item/reagent_containers/ivbag/amnesticsf,
+/obj/item/storage/pill_bottle/amnesticsh,
+/obj/item/storage/pill_bottle/amnesticsh,
+/obj/item/reagent_containers/syringe/amnesticsg,
+/obj/item/storage/pill_bottle/amnesticsb,
+/obj/item/reagent_containers/syringe/amnesticse,
+/obj/item/reagent_containers/syringe/amnesticsc,
+/obj/item/storage/pill_bottle/amnesticsb,
+/obj/item/storage/pill_bottle/amnesticsa,
+/obj/item/storage/pill_bottle/amnesticsa,
 /obj/effect/floor_decal/corner/paleblue/mono,
-/turf/simulated/floor/tiled/white/monotile,
+/turf/simulated/floor/tiled/white/horizontal,
 /area/site53/llcz/dclass/medicalpost/storage)
 "vft" = (
 /obj/machinery/conveyor{
@@ -117303,9 +117317,9 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/equipmentroom)
 "yeI" = (
-/obj/machinery/photocopier,
-/turf/simulated/floor/carpet/blue3,
-/area/site53/llcz/dclass/medicalpost)
+/obj/machinery/light/small,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/uhcz/scp895)
 "yeK" = (
 /obj/machinery/shieldwallgen/online{
 	max_range = 10;
@@ -184317,28 +184331,28 @@ gLj
 snW
 wgU
 gKF
-gVD
+lax
 fDs
 gKF
-gVD
+lax
 fDs
 gKF
-gVD
+lax
 fDs
 gKF
-gVD
+lax
 fDs
 gKF
-gVD
+lax
 fDs
 gKF
-gVD
+lax
 fDs
 gKF
-gVD
+lax
 fDs
 gKF
-gVD
+lax
 fDs
 gLj
 elm
@@ -194598,7 +194612,7 @@ lqc
 mXz
 dlS
 sCn
-yeI
+fme
 nAK
 ial
 ngX
@@ -222785,9 +222799,9 @@ bDP
 bDP
 bxY
 bDP
-gGx
+pbW
 bDP
-djR
+mvs
 ajC
 meV
 efO
@@ -223042,7 +223056,7 @@ ajC
 igw
 ajC
 ajC
-ovt
+gVD
 ajC
 ajC
 ajC
@@ -232065,7 +232079,7 @@ plm
 xLn
 xLn
 xLn
-pbW
+yeI
 plm
 mpg
 mpg
@@ -274931,7 +274945,7 @@ wwz
 kJh
 ttZ
 oOK
-lax
+ovt
 kJB
 bwC
 oMq
@@ -275186,8 +275200,8 @@ bMI
 udt
 laM
 sGB
-mvs
-mvs
+kGo
+kGo
 ivp
 kJB
 fZU
@@ -275443,8 +275457,8 @@ gck
 udt
 laM
 wLq
-mvs
-mvs
+kGo
+kGo
 jKH
 kJB
 jXH
