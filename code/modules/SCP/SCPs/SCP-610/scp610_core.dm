@@ -1247,6 +1247,41 @@ SUBSYSTEM_DEF(scp610)
 	to_chat(src, SPAN_NOTICE("You can only move across corrupted tiles. Stay close to the flesh."))
 	update_perception()
 
+/mob/camera/scp610_ghost/update_action_buttons()
+	if(!hud_used || !client)
+		return
+	if(hud_used.hud_shown != 1)
+		return
+	
+	client.screen -= hud_used.hide_actions_toggle
+	for(var/datum/action/A in actions)
+		if(A.button)
+			client.screen -= A.button
+	
+	if(hud_used.action_buttons_hidden)
+		if(!hud_used.hide_actions_toggle)
+			hud_used.hide_actions_toggle = new(hud_used)
+			hud_used.hide_actions_toggle.UpdateIcon()
+		if(!hud_used.hide_actions_toggle.moved)
+			hud_used.hide_actions_toggle.screen_loc = hud_used.ButtonNumberToScreenCoords(1)
+		client.screen += hud_used.hide_actions_toggle
+		return
+	
+	var/button_number = 0
+	for(var/datum/action/A in actions)
+		button_number++
+		if(!A.button)
+			var/atom/movable/screen/movable/action_button/N = new(hud_used)
+			N.owner = A
+			A.button = N
+		var/atom/movable/screen/movable/action_button/B = A.button
+		B.UpdateIcon()
+		B.SetName(A.UpdateName())
+		client.screen += B
+		if(!B.moved)
+			B.screen_loc = hud_used.ButtonNumberToScreenCoords(button_number)
+			hud_used.SetButtonCoords(B, button_number)
+
 /mob/camera/scp610_ghost/proc/update_perception()
 	var/turf/T = get_turf(src)
 	var/obj/structure/scp610_creep/creep = locate() in T
