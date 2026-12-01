@@ -1171,19 +1171,41 @@ SUBSYSTEM_DEF(scp610)
 
 	var/is_master = FALSE
 	var/obj/structure/scp610_core/my_core = null
-	var/datum/action/scp610_hive_comm/comm_action
-	var/datum/action/scp610_place_nest/place_nest_action
-	var/datum/action/scp610_place_growth_node/place_growth_action
-	var/datum/action/scp610_place_eye/place_eye_action
-	var/datum/action/scp610_place_cyst/place_cyst_action
-	var/datum/action/scp610_place_maw/place_maw_action
-	var/datum/action/scp610_place_snare/place_snare_action
-	var/datum/action/scp610_place_cluster/place_cluster_action
-	var/datum/action/scp610_hive_flesh_mend/flesh_mend_action
-	var/datum/action/scp610_hive_devouring_wave/devouring_wave_action
-	var/datum/action/scp610_hive_infest_burst/infest_burst_action
-	var/datum/action/scp610_jump_core/jump_core_action
-	var/datum/action/scp610_release/release_action
+	var/datum/action/scp610/scp610_hive_comm/comm_action
+	var/datum/action/scp610/scp610_place_nest/place_nest_action
+	var/datum/action/scp610/scp610_place_growth_node/place_growth_action
+	var/datum/action/scp610/scp610_place_eye/place_eye_action
+	var/datum/action/scp610/scp610_place_cyst/place_cyst_action
+	var/datum/action/scp610/scp610_place_maw/place_maw_action
+	var/datum/action/scp610/scp610_place_snare/place_snare_action
+	var/datum/action/scp610/scp610_place_cluster/place_cluster_action
+	var/datum/action/scp610/scp610_hive_flesh_mend/flesh_mend_action
+	var/datum/action/scp610/scp610_hive_devouring_wave/devouring_wave_action
+	var/datum/action/scp610/scp610_hive_infest_burst/infest_burst_action
+	var/datum/action/scp610/scp610_jump_core/jump_core_action
+	var/datum/action/scp610/scp610_release/release_action
+
+// 610 hive buttons composite two icons: the standard F19 button chrome
+// (bg_default in actions.dmi) plus the ability art from the 610 DMI.
+/atom/movable/screen/movable/action_button/scp610
+	var/datum/action/scp610/scp_action
+
+/atom/movable/screen/movable/action_button/scp610/UpdateIcon()
+	if(!owner)
+		return
+	scp_action = owner
+	icon = 'icons/hud/actions.dmi'
+	icon_state = owner.background_icon_state
+	cut_overlays()
+	if(scp_action.ability_icon && scp_action.ability_icon_state)
+		var/image/img = image(scp_action.ability_icon, src, scp_action.ability_icon_state)
+		img.pixel_x = 0
+		img.pixel_y = 0
+		add_overlay(img)
+	if(!owner.IsAvailable())
+		color = rgb(128,0,0,128)
+	else
+		color = rgb(255,255,255,255)
 
 /mob/camera/scp610_ghost/Initialize()
 	. = ..()
@@ -1276,7 +1298,11 @@ SUBSYSTEM_DEF(scp610)
 	for(var/datum/action/A in actions)
 		button_number++
 		if(!A.button)
-			var/atom/movable/screen/movable/action_button/N = new(hud_used)
+			var/atom/movable/screen/movable/action_button/N
+			if(istype(A, /datum/action/scp610))
+				N = new /atom/movable/screen/movable/action_button/scp610(hud_used)
+			else
+				N = new(hud_used)
 			N.owner = A
 			A.button = N
 		var/atom/movable/screen/movable/action_button/B = A.button
@@ -1392,14 +1418,22 @@ SUBSYSTEM_DEF(scp610)
 
 // --- Action: Hive Mind Communication ---
 
-/datum/action/scp610_hive_comm
+// Shared base for all SCP-610 hive actions: F19 renders button chrome from
+// icons/hud/actions.dmi (bg_default) and overlays the ability art.
+/datum/action/scp610
+	action_type = AB_INNATE
+	button_icon = 'icons/hud/actions.dmi'
+	background_icon_state = "bg_default"
+	var/ability_icon = 'icons/SCP/newscp610/FleshThatHatesButtons.dmi'
+	var/ability_icon_state = ""
+
+/datum/action/scp610/scp610_hive_comm
+	ability_icon_state = "flesh_hivemind"
 	action_type = AB_INNATE
 	name = "Hive Mind Communication"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_hivemind"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_hive_comm/Activate()
+/datum/action/scp610/scp610_hive_comm/Activate()
 	var/message = input(owner, "Speak to the hive mind:", "Hive Mind") as text|null
 	if(!message || !owner)
 		return
@@ -1409,105 +1443,97 @@ SUBSYSTEM_DEF(scp610)
 
 // --- Action: Place Flesh Nest ---
 
-/datum/action/scp610_place_nest
+/datum/action/scp610/scp610_place_nest
+	ability_icon_state = "flesh_construct"
 	action_type = AB_INNATE
 	name = "Place Flesh Nest (110 biomass)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_construct"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_place_nest/Activate()
+/datum/action/scp610/scp610_place_nest/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	G.try_place_structure(/obj/structure/scp610_flesh_structure/nest)
 
 // --- Action: Place Growth Node ---
 
-/datum/action/scp610_place_growth_node
+/datum/action/scp610/scp610_place_growth_node
+	ability_icon_state = "flesh_infest"
 	action_type = AB_INNATE
 	name = "Place Growth Node (40 biomass)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_construct"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_place_growth_node/Activate()
+/datum/action/scp610/scp610_place_growth_node/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	G.try_place_structure(/obj/structure/scp610_flesh_structure/growth_node)
 
 // --- Action: Place Flesh Eye ---
 
-/datum/action/scp610_place_eye
+/datum/action/scp610/scp610_place_eye
+	ability_icon_state = "flesh_regurgitate"
 	action_type = AB_INNATE
 	name = "Place Flesh Eye (15 biomass)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "absorb"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_place_eye/Activate()
+/datum/action/scp610/scp610_place_eye/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	G.try_place_structure(/obj/structure/scp610_flesh_structure/eye)
 
 // --- Action: Place Acid Cyst ---
 
-/datum/action/scp610_place_cyst
+/datum/action/scp610/scp610_place_cyst
+	ability_icon_state = "flesh_infest"
 	action_type = AB_INNATE
 	name = "Place Acid Cyst (15 biomass)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_construct"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_place_cyst/Activate()
+/datum/action/scp610/scp610_place_cyst/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	G.try_place_structure(/obj/structure/scp610_flesh_structure/cyst)
 
 // --- Action: Place Flesh Maw ---
 
-/datum/action/scp610_place_maw
+/datum/action/scp610/scp610_place_maw
+	ability_icon_state = "devour"
 	action_type = AB_INNATE
 	name = "Place Flesh Maw (40 biomass)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "absorb"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_place_maw/Activate()
+/datum/action/scp610/scp610_place_maw/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	G.try_place_structure(/obj/structure/scp610_flesh_structure/maw)
 
 // --- Action: Place Flesh Snare ---
 
-/datum/action/scp610_place_snare
+/datum/action/scp610/scp610_place_snare
+	ability_icon_state = "flesh_whip"
 	action_type = AB_INNATE
 	name = "Place Flesh Snare (20 biomass)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_hivemind"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_place_snare/Activate()
+/datum/action/scp610/scp610_place_snare/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	G.try_place_structure(/obj/structure/scp610_flesh_structure/snare)
 
 // --- Action: Place Flesh Cluster ---
 
-/datum/action/scp610_place_cluster
+/datum/action/scp610/scp610_place_cluster
+	ability_icon_state = "flesh_construct"
 	action_type = AB_INNATE
 	name = "Place Flesh Cluster (60 biomass)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_construct"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_place_cluster/Activate()
+/datum/action/scp610/scp610_place_cluster/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	G.try_place_structure(/obj/structure/scp610_flesh_structure/cluster)
 
 // --- Action: Jump to Core ---
 
-/datum/action/scp610_jump_core
+/datum/action/scp610/scp610_jump_core
+	ability_icon_state = "flesh_hivemind"
 	action_type = AB_INNATE
 	name = "Jump to Core"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "absorb"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_jump_core/Activate()
+/datum/action/scp610/scp610_jump_core/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	if(!G.my_core || QDELETED(G.my_core))
 		to_chat(owner, SPAN_WARNING("No core to jump to!"))
@@ -1517,14 +1543,13 @@ SUBSYSTEM_DEF(scp610)
 
 // --- Action: Release from Hive ---
 
-/datum/action/scp610_release
+/datum/action/scp610/scp610_release
+	ability_icon_state = "flesh_transfer"
 	action_type = AB_INNATE
 	name = "Release from Hive"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "button_fleshhate"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_release/Activate()
+/datum/action/scp610/scp610_release/Activate()
 	if(alert(owner, "Leave the SCP-610 hive mind? You will become a ghost again.", "Release", "Stay", "Leave") != "Leave")
 		return
 	var/mob/camera/scp610_ghost/G = owner
@@ -1537,14 +1562,13 @@ SUBSYSTEM_DEF(scp610)
 
 // --- Hive Will Ability: Flesh Mend ---
 
-/datum/action/scp610_hive_flesh_mend
+/datum/action/scp610/scp610_hive_flesh_mend
+	ability_icon_state = "flesh_mend"
 	action_type = AB_INNATE
 	name = "Flesh Mend (200 Will)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_construct"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_hive_flesh_mend/Activate()
+/datum/action/scp610/scp610_hive_flesh_mend/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	if(!G.my_core)
 		to_chat(owner, SPAN_WARNING("No core connected!"))
@@ -1554,14 +1578,13 @@ SUBSYSTEM_DEF(scp610)
 
 // --- Hive Will Ability: Devouring Wave ---
 
-/datum/action/scp610_hive_devouring_wave
+/datum/action/scp610/scp610_hive_devouring_wave
+	ability_icon_state = "devour"
 	action_type = AB_INNATE
 	name = "Devouring Wave (300 Will)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "absorb"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_hive_devouring_wave/Activate()
+/datum/action/scp610/scp610_hive_devouring_wave/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	if(!G.my_core)
 		to_chat(owner, SPAN_WARNING("No core connected!"))
@@ -1571,14 +1594,13 @@ SUBSYSTEM_DEF(scp610)
 
 // --- Hive Will Ability: Infest Burst ---
 
-/datum/action/scp610_hive_infest_burst
+/datum/action/scp610/scp610_hive_infest_burst
+	ability_icon_state = "flesh_infest"
 	action_type = AB_INNATE
 	name = "Infest Burst (150 Will)"
-	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_construct"
 	background_icon_state = "bg_default"
 
-/datum/action/scp610_hive_infest_burst/Activate()
+/datum/action/scp610/scp610_hive_infest_burst/Activate()
 	var/mob/camera/scp610_ghost/G = owner
 	if(!G.my_core)
 		to_chat(owner, SPAN_WARNING("No core connected!"))
