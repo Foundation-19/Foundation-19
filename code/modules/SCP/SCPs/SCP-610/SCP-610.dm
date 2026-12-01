@@ -399,10 +399,10 @@
 	name = "SCP-610 Fleshwalker"
 	desc = "A horrifying abomination of flesh and bone, moving on spiky protrusions with terrifying speed."
 	icon = 'icons/scp/newscp610/leaper.dmi'
-	icon_state = "leaper"
-	icon_living = "leaper"
-	icon_dead = "leaper"
-	icon_gib = "leaper"
+	icon_state = "body"
+	icon_living = "body"
+	icon_dead = "body_lying"
+	icon_gib = "body"
 
 
 	natural_weapon = /obj/item/natural_weapon/claws
