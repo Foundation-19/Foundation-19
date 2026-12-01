@@ -522,8 +522,9 @@ SUBSYSTEM_DEF(scp610)
 		return FALSE
 	if(isspaceturf(T))
 		return FALSE
-	// Creep never sits on or crosses doorways, even open ones.
-	if(locate(/obj/machinery/door) in T)
+	// Creep never grows on blast-door/shutter tracks (fragile machinery),
+	// but regular open airlocks are passable terrain.
+	if(locate(/obj/machinery/door/blast) in T)
 		return FALSE
 	var/obj/structure/scp610_creep/existing = locate() in T
 	if(existing)
@@ -638,6 +639,12 @@ SUBSYSTEM_DEF(scp610)
 		playsound(src, 'sounds/items/Welder.ogg', 50, TRUE)
 	else
 		playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
+
+// Killing the core triggers recontainment: structures decay, ghosts freed.
+/obj/structure/scp610_core/handle_death_change(new_death_state)
+	..()
+	if(new_death_state)
+		on_death()
 
 /obj/structure/scp610_core/proc/on_death()
 	core_state = SCP610_CORE_INACTIVE
@@ -757,14 +764,15 @@ SUBSYSTEM_DEF(scp610)
 	if(!my_turf)
 		return
 	// Cardinal spread only: diagonal spread crosses wall/door corners.
-	// Door turfs are skipped entirely so creep cannot leak through open doors.
+	// Closed doors are dense and block spread; open doorways are passable,
+	// so creep flows through them (and the door tile itself).
 	for(var/dir in list(NORTH, SOUTH, EAST, WEST))
 		var/turf/neighbor = get_step(my_turf, dir)
 		if(!neighbor || !istype(neighbor) || neighbor.density)
 			continue
 		if(isspaceturf(neighbor))
 			continue
-		if(locate(/obj/machinery/door) in neighbor)
+		if(locate(/obj/machinery/door/blast) in neighbor)
 			continue
 		if(locate(/obj/structure/scp610_creep) in neighbor)
 			continue
@@ -807,6 +815,8 @@ SUBSYSTEM_DEF(scp610)
 			queue_icon_update()
 		if(SCP610_CREEP_DECAY)
 			damage_health(SCP610_CREEP_INTEGRITY_PER_SECOND * 2, BURN)
+			if(QDELETED(src)) // handle_death_change already removed us
+				return
 			if(health_current <= 0)
 				qdel(src)
 				return
@@ -868,6 +878,12 @@ SUBSYSTEM_DEF(scp610)
 		return TRUE
 	return ..()
 
+// Burned-through creep sloughs off the turf.
+/obj/structure/scp610_creep/handle_death_change(new_death_state)
+	..()
+	if(new_death_state)
+		qdel(src)
+
 /obj/structure/scp610_creep/bullet_act(obj/item/projectile/P, def_zone)
 	if(P.damage_type == BURN)
 		damage_health(P.damage * 2, BURN)
@@ -928,6 +944,8 @@ SUBSYSTEM_DEF(scp610)
 			restore_health(3, BRUTE)
 		if(SCP610_CREEP_DECAY)
 			damage_health(3, BURN)
+			if(QDELETED(src)) // handle_death_change already removed us
+				return
 			if(health_current <= 0)
 				qdel(src)
 
@@ -937,6 +955,14 @@ SUBSYSTEM_DEF(scp610)
 		to_chat(user, SPAN_DANGER("You burn the flesh structure!"))
 		return TRUE
 	return ..()
+
+// F19 health system leaves atoms at 0 HP instead of deleting them;
+// flesh collapses when killed.
+/obj/structure/scp610_flesh_structure/handle_death_change(new_death_state)
+	..()
+	if(new_death_state)
+		visible_message(SPAN_DANGER("\The [src] collapses into a pile of decaying flesh!"))
+		qdel(src)
 
 // --- Flesh Nest (Spawner) ---
 /obj/structure/scp610_flesh_structure/nest
