@@ -3311,6 +3311,8 @@
 #include "code\modules\SCP\SCPs\SCP-914.dm"
 #include "code\modules\SCP\SCPs\SCP-939.dm"
 #include "code\modules\SCP\SCPs\SCP-999.dm"
+#include "code\modules\SCP\SCPs\SCP-610\SCP-610.dm"
+#include "code\modules\SCP\SCPs\SCP-610\scp610_core.dm"
 #include "code\modules\SCP\systems\breach_aftermath.dm"
 #include "code\modules\SCP\systems\dclass_behavior_system.dm"
 #include "code\modules\SCP\systems\department_reputation.dm"
