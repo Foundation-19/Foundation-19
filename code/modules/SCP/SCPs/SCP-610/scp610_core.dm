@@ -1190,6 +1190,7 @@ SUBSYSTEM_DEF(scp610)
 	release_action.Grant(src)
 	if(is_master)
 		grant_structure_actions()
+	update_action_buttons()
 
 /mob/camera/scp610_ghost/proc/grant_structure_actions()
 	place_nest_action = new(src)
@@ -1212,6 +1213,7 @@ SUBSYSTEM_DEF(scp610)
 	devouring_wave_action.Grant(src)
 	infest_burst_action = new(src)
 	infest_burst_action.Grant(src)
+	update_action_buttons()
 
 /mob/camera/scp610_ghost/proc/revoke_structure_actions()
 	QDEL_NULL(place_nest_action)
@@ -1351,6 +1353,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Hive Mind Communication ---
 
 /datum/action/scp610_hive_comm
+	action_type = AB_INNATE
 	name = "Hive Mind Communication"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_hivemind"
@@ -1366,6 +1369,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Place Flesh Nest ---
 
 /datum/action/scp610_place_nest
+	action_type = AB_INNATE
 	name = "Place Flesh Nest (110 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_construct"
@@ -1377,6 +1381,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Place Growth Node ---
 
 /datum/action/scp610_place_growth_node
+	action_type = AB_INNATE
 	name = "Place Growth Node (40 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_infest"
@@ -1388,6 +1393,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Place Flesh Eye ---
 
 /datum/action/scp610_place_eye
+	action_type = AB_INNATE
 	name = "Place Flesh Eye (15 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "absorb"
@@ -1399,6 +1405,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Place Acid Cyst ---
 
 /datum/action/scp610_place_cyst
+	action_type = AB_INNATE
 	name = "Place Acid Cyst (15 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_regurgitate"
@@ -1410,6 +1417,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Place Flesh Maw ---
 
 /datum/action/scp610_place_maw
+	action_type = AB_INNATE
 	name = "Place Flesh Maw (40 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "devour"
@@ -1421,6 +1429,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Place Flesh Snare ---
 
 /datum/action/scp610_place_snare
+	action_type = AB_INNATE
 	name = "Place Flesh Snare (20 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_whip"
@@ -1432,6 +1441,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Place Flesh Cluster ---
 
 /datum/action/scp610_place_cluster
+	action_type = AB_INNATE
 	name = "Place Flesh Cluster (60 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_mend"
@@ -1443,6 +1453,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Jump to Core ---
 
 /datum/action/scp610_jump_core
+	action_type = AB_INNATE
 	name = "Jump to Core"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_transfer"
@@ -1458,6 +1469,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Action: Release from Hive ---
 
 /datum/action/scp610_release
+	action_type = AB_INNATE
 	name = "Release from Hive"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "button_fleshhate"
@@ -1476,6 +1488,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Hive Will Ability: Flesh Mend ---
 
 /datum/action/scp610_hive_flesh_mend
+	action_type = AB_INNATE
 	name = "Flesh Mend (200 Will)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_mend"
@@ -1491,6 +1504,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Hive Will Ability: Devouring Wave ---
 
 /datum/action/scp610_hive_devouring_wave
+	action_type = AB_INNATE
 	name = "Devouring Wave (300 Will)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "devour"
@@ -1506,6 +1520,7 @@ SUBSYSTEM_DEF(scp610)
 // --- Hive Will Ability: Infest Burst ---
 
 /datum/action/scp610_hive_infest_burst
+	action_type = AB_INNATE
 	name = "Infest Burst (150 Will)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_infest"
