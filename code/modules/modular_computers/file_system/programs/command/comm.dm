@@ -258,7 +258,9 @@
 						post_status(params["target"])
 		if("setalert")
 			. = TRUE
-			if(is_authenticated(usr) && !issilicon(usr) && ntn_cont && ntn_comm)
+			// Silicons (AICs) may change the alert level without a swipe;
+			// humans authenticate through their ID as usual.
+			if(is_authenticated(usr) && ntn_cont && ntn_comm)
 				var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
 				var/decl/security_level/target_level = locate(params["target"]) in security_state.standard_security_levels
 				if(target_level && security_state.can_switch_to(target_level))
