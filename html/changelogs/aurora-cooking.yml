@@ -1,0 +1,13 @@
+author: "Aurora cooking port"
+
+delete-after: True
+
+changes:
+  - rscadd: "Ported the complete Aurora.3 cooking system: temperature-based cooking machines (stove with burners, oven with door, microwave with timer and breakage, grill, deep fryer with oil reservoir, candy machine, cereal maker), each cooking food inside dedicated containers (skillet, saucepan, pot, oven dish, fryer basket, grill grate, microwave plate, mixing bowl, chopping board)."
+  - rscadd: "400+ new recipes from Aurora.3's human recipe set, plus all 156 legacy stove recipes converted to the new system. Recipes now check container contents with lenient matching - extra ingredients are left over instead of ruining everything."
+  - rscadd: "Combination cooking: ovens and mixers can combine a container's whole contents into custom-named dishes (pizza, bread, pie, cake, donut, jelly, cereal...)."
+  - rscadd: "Cooking skill now visibly matters: trained cooks stamp quality prefixes (bland/passable/well-prepared/delicious/exquisite) on the food they prepare."
+  - rscadd: "Dippable coatings: dip food into batter or beer batter before deep frying for coated dishes."
+  - rscadd: "Kitchen vendor stocks the new cooking containers."
+  - rscadd: "Codex updated: full recipe index, per-machine guides, cooking container guide; Chef Recipes book rewritten for the new systems."
+  - rscdel: "Removed the legacy stove, microwave and freeform cooker machines."

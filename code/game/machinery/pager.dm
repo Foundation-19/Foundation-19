@@ -44,6 +44,11 @@
 	else
 		to_chat(user,SPAN_WARNING("No valid destinations were found for the page."))
 
+// Take links live in PDA message windows, so anyone conscious can acknowledge
+// remotely - the default state would gate this behind standing next to the button.
+/obj/machinery/pager/DefaultTopicState()
+	return GLOB.conscious_state
+
 /obj/machinery/pager/Topic(href, href_list)
 	if(..())
 		return 1

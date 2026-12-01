@@ -1140,7 +1140,16 @@
 	/obj/item/storage/lunchbox/syndicate = 3,
 	/obj/item/storage/lunchbox/dais = 3,
 	/obj/item/storage/lunchbox/picnic = 3,
-	/obj/item/material/knife/kitchen/cleaver = 1)
+	/obj/item/material/knife/kitchen/cleaver = 1,
+	// Aurora cooking port: containers for the new machines
+	/obj/item/reagent_containers/cooking_container/skillet = 3,
+	/obj/item/reagent_containers/cooking_container/saucepan = 3,
+	/obj/item/reagent_containers/cooking_container/pot = 2,
+	/obj/item/reagent_containers/cooking_container/oven = 4,
+	/obj/item/reagent_containers/cooking_container/fryer = 2,
+	/obj/item/reagent_containers/cooking_container/microwave_plate = 3,
+	/obj/item/reagent_containers/cooking_container/board = 2,
+	/obj/item/reagent_containers/cooking_container/board/bowl = 3)
 
 	contraband = list(/obj/item/material/knife/kitchen/cleaver/bronze = 1)
 

@@ -3,14 +3,11 @@
 	desc = "Recipes for a variety of reagents."
 
 /datum/codex_category/recipes/Initialize()
-	for(var/datum/recipe/recipe in SScuisine.stove_recipes)
-		if(recipe.hidden_from_codex || !recipe.result)
+	for(var/datum/cooking_recipe/recipe in SScuisine.cooking_recipes)
+		if(!recipe.result)
 			continue
 
 		var/entry_text = ""
-
-		if(recipe.codex_desc)
-			entry_text = "[recipe.codex_desc]<br><br>"
 
 		entry_text += "This recipe requires the following ingredients:<br><ul>"
 		for(var/thing in recipe.reagents)
@@ -23,9 +20,10 @@
 			entry_text += "<li>[recipe.fruit[thing]] [thing]\s</li>"
 		entry_text += "</ul>"
 
-		var/atom/recipe_product = recipe.result
-		entry_text += "<br>This recipe takes [ceil(recipe.time/10)] second\s to cook in a microwave and creates \a [initial(recipe_product.name)]."
+		entry_text += "<br>This can be made in [recipe.get_appliance_names()]."
 
+		var/atom/recipe_product = recipe.result
+		entry_text += " It creates \a [initial(recipe_product.name)]."
 		entry_text += initial(recipe_product.desc)
 
 		var/recipe_name = recipe.display_name

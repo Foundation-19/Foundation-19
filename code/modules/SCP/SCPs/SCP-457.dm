@@ -22,7 +22,8 @@
 // Neglect-escape: left at high heat without suppression, the flame grows
 // until even the containment chamber's thermal protection fails. Putting
 // the fire out (suppression) or starving it below intense heat resets it.
-#define SCP457_ESCALATION_STAGE_TIME	2 MINUTES	// per escalation stage
+#define SCP457_ESCALATION_TOTAL_TIME	20 MINUTES	// full inferno (breach-enabled) at this point
+#define SCP457_ESCALATION_STAGE_TIME	(SCP457_ESCALATION_TOTAL_TIME / SCP457_ESCALATION_MAX_STAGE)
 #define SCP457_ESCALATION_MAX_STAGE		3
 #define SCP457_INFERNO_BLAST_MELT_TIME	45 SECONDS
 
@@ -95,6 +96,7 @@
 		"457",
 		SCP_PLAYABLE
 	)
+	SCP.min_time = 20 MINUTES
 
 	spawn_area = get_area(src)
 	add_language(LANGUAGE_EAL, FALSE)
@@ -1042,5 +1044,6 @@
 #undef SCP457_FLAME_SPREAD_CHANCE
 #undef SCP457_FLAME_STARTING_HEAT
 #undef SCP457_ESCALATION_STAGE_TIME
+#undef SCP457_ESCALATION_TOTAL_TIME
 #undef SCP457_ESCALATION_MAX_STAGE
 #undef SCP457_INFERNO_BLAST_MELT_TIME
