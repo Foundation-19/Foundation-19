@@ -143,11 +143,6 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	SIGNAL_HANDLER
 	round_started_at = world.time
 	lobby_active = FALSE
-	spawn(0)
-		send_round_start()
-		// If the bridge hadn't pushed channel data yet, try once more.
-		if(!channel_resolved)
-			addtimer(CALLBACK(src, PROC_REF(send_round_start)), 30 SECONDS, TIMER_STOPPABLE)
 
 /datum/controller/subsystem/round_discord_notifications/proc/on_round_ended()
 	SIGNAL_HANDLER
@@ -214,13 +209,6 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	deliver(new /datum/tgs_message_content(text))
 	last_lobby_headcount = world.time
 
-/datum/controller/subsystem/round_discord_notifications/proc/send_round_start()
-	var/gamemode = SSticker.master_mode
-	if(SSticker.mode)
-		gamemode = SSticker.mode.name
-	var/flavor = pick(start_flavor)
-	var/text = "[DISCORD_ROUND_PING_ROLE] A new round has started — [gamemode]. [flavor]"
-	deliver(new /datum/tgs_message_content(text))
 /datum/controller/subsystem/round_discord_notifications/proc/send_round_end()
 	var/gamemode = SSticker.master_mode
 	if(SSticker.mode)
@@ -300,8 +288,8 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	// Force fresh resolution so config/tag changes are picked up.
 	SS.channel_resolved = FALSE
 	SS.cached_channel = null
-	SS.send_round_start()
-	var/datum/tgs_message_content/ack = new(dump + " — test ping sent, round-end embed follows.")
+	SS.send_lobby_ping()
+	var/datum/tgs_message_content/ack = new(dump + " — test lobby ping sent, round-end embed follows.")
 	SS.send_round_end()
 	return ack
 
