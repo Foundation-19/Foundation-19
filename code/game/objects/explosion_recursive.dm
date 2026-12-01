@@ -22,6 +22,8 @@ var/explosion_in_progress = 0
 	//This steap handles the gathering of turfs which will be ex_act() -ed in the next step. It also ensures each turf gets the maximum possible amount of power dealt to it.
 	for(var/direction in GLOB.cardinal)
 		var/turf/T = get_step(epicenter, direction)
+		if(!istype(T)) return // No null.explosion runtime.
+
 		var/adj_power = power - epicenter.get_explosion_resistance()
 		if(shaped)
 			if (shaped == direction)
