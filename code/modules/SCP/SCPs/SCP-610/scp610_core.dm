@@ -1392,6 +1392,7 @@ SUBSYSTEM_DEF(scp610)
 	name = "Hive Mind Communication"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_hivemind"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_hive_comm/Activate()
 	var/message = input(owner, "Speak to the hive mind:", "Hive Mind") as text|null
@@ -1408,6 +1409,7 @@ SUBSYSTEM_DEF(scp610)
 	name = "Place Flesh Nest (110 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "flesh_construct"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_place_nest/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1419,7 +1421,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Place Growth Node (40 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_infest"
+	button_icon_state = "flesh_construct"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_place_growth_node/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1432,6 +1435,7 @@ SUBSYSTEM_DEF(scp610)
 	name = "Place Flesh Eye (15 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "absorb"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_place_eye/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1443,7 +1447,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Place Acid Cyst (15 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_regurgitate"
+	button_icon_state = "flesh_construct"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_place_cyst/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1455,7 +1460,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Place Flesh Maw (40 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "devour"
+	button_icon_state = "absorb"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_place_maw/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1467,7 +1473,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Place Flesh Snare (20 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_whip"
+	button_icon_state = "flesh_hivemind"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_place_snare/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1479,7 +1486,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Place Flesh Cluster (60 biomass)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_mend"
+	button_icon_state = "flesh_construct"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_place_cluster/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1491,7 +1499,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Jump to Core"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_transfer"
+	button_icon_state = "absorb"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_jump_core/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1508,6 +1517,7 @@ SUBSYSTEM_DEF(scp610)
 	name = "Release from Hive"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
 	button_icon_state = "button_fleshhate"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_release/Activate()
 	if(alert(owner, "Leave the SCP-610 hive mind? You will become a ghost again.", "Release", "Stay", "Leave") != "Leave")
@@ -1526,7 +1536,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Flesh Mend (200 Will)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_mend"
+	button_icon_state = "flesh_construct"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_hive_flesh_mend/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1542,7 +1553,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Devouring Wave (300 Will)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "devour"
+	button_icon_state = "absorb"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_hive_devouring_wave/Activate()
 	var/mob/camera/scp610_ghost/G = owner
@@ -1558,7 +1570,8 @@ SUBSYSTEM_DEF(scp610)
 	action_type = AB_INNATE
 	name = "Infest Burst (150 Will)"
 	button_icon = 'icons/scp/newscp610/FleshThatHatesButtons.dmi'
-	button_icon_state = "flesh_infest"
+	button_icon_state = "flesh_construct"
+	background_icon_state = "bg_default"
 
 /datum/action/scp610_hive_infest_burst/Activate()
 	var/mob/camera/scp610_ghost/G = owner
