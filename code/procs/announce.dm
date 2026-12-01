@@ -141,3 +141,84 @@
 		return "Exploration"
 	return "Common"
 
+/// Currently active announcer datum (daedalusdock system). Drives which
+/// welcome/alert/command-report sounds play and can restyle announcements.
+GLOBAL_DATUM_INIT(centcom_announcer, /datum/centcom_announcer, new /datum/centcom_announcer/default)
+
+/**
+ * Create a priority announcement sent to players on the contact levels.
+ *
+ * text - The body of the announcement
+ * title - The header line of the announcement
+ * sound_type - An ANNOUNCER_* key resolved through the announcer datum, or a
+ *   raw sound file. ANNOUNCER_DEFAULT plays the announcer's command report sound.
+ * do_not_modify - When TRUE the announcer's custom_alert_message (if any) is skipped.
+ * send_to_newscaster - Also post the message to the newscaster feed.
+ */
+/proc/priority_announce(text = "", title = "", sound_type = ANNOUNCER_DEFAULT, do_not_modify = FALSE, send_to_newscaster = FALSE, list/zlevels)
+	if(!text)
+		return
+
+	if(isnull(zlevels))
+		zlevels = GLOB.using_map.contact_levels
+
+	var/announcement = "<h1 class='alert'>[html_encode(title ? title : "Priority Announcement")]</h1>"
+
+	// If the announcer overrides alert messages, use that message instead.
+	if(GLOB.centcom_announcer.custom_alert_message && !do_not_modify)
+		announcement += GLOB.centcom_announcer.custom_alert_message
+	else
+		announcement += "<br><span class='alert'>[html_encode(text)]</span>"
+	announcement += "<br>"
+
+	var/sound/sound2use
+	if(istype(sound_type, /sound))
+		sound2use = sound_type
+	else if(istext(sound_type))
+		sound2use = GLOB.centcom_announcer.event_sounds[sound_type]
+		if(isnull(sound2use))
+			switch(sound_type)
+				if(ANNOUNCER_DEFAULT, ANNOUNCER_CENTCOM)
+					sound2use = GLOB.centcom_announcer.get_rand_report_sound()
+				if(ANNOUNCER_ATTENTION)
+					sound2use = GLOB.centcom_announcer.get_rand_alert_sound()
+				if(ANNOUNCER_ALERT)
+					sound2use = 'sounds/misc/notice2.ogg'
+				else
+					sound2use = 'sounds/AI/daedalus/commandreport.ogg'
+
+	for(var/mob/M in GLOB.player_list)
+		if((get_z(M) in zlevels) && !istype(M, /mob/new_player) && M.can_hear())
+			to_chat(M, announcement)
+			if(sound2use && M.client.get_preference_value(/datum/client_preference/play_announcement_sfx) == GLOB.PREF_YES)
+				sound_to(M, sound2use)
+
+	if(send_to_newscaster)
+		var/datum/news_announcement/news = new
+		news.channel_name = "Foundation Command"
+		news.author = command_name()
+		news.message = text
+		news.message_type = title ? title : "Priority Announcement"
+		news.can_be_redacted = 0
+		announce_newscaster_news(news, zlevels)
+
+/**
+ * Send a command report: prints it at all communications consoles and
+ * optionally announces a notice that something arrived. The report body is
+ * visible on the communications console.
+ */
+/proc/print_command_report(text = "", title = null, announce = TRUE)
+	if(!title)
+		title = "Classified [command_name()] Update"
+
+	if(announce)
+		priority_announce(
+			"A report has been downloaded and printed out at all communication consoles.",
+			"Incoming Classified Message",
+			ANNOUNCER_CENTCOM,
+			do_not_modify = TRUE
+		)
+
+	post_comm_message(title, text)
+	log_say("Command report printed: [title] - [text]")
+

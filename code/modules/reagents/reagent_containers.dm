@@ -63,6 +63,13 @@
 			to_chat(user, SPAN_NOTICE("You set the label to \"[tmp_label]\"."))
 			label_text = tmp_label
 			update_name_label()
+	else if(istype(W, /obj/item/reagent_containers/food/snacks))
+		//Dipping food into a container with a coating (batter, etc) in it
+		var/obj/item/reagent_containers/food/snacks/dipped = W
+		if (dipped.attempt_apply_coating(src, user))
+			return
+		else
+			return ..()
 	else
 		return ..()
 
