@@ -30200,14 +30200,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/hallway)
-"ghG" = (
-/obj/effect/floor_decal/corner/mauve/diagonal,
-/obj/structure/table/standard,
-/obj/item/reagent_containers/food/condiment/spacespice{
-	name = "Space Spice"
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/lowertrams/restaurantkitchenarea)
 "ghH" = (
 /obj/effect/floor_decal/corner/red/mono,
 /obj/structure/chair/sofa/corp/left,
@@ -45049,6 +45041,7 @@
 "jlp" = (
 /obj/machinery/camera/network/entrance,
 /obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/machinery/vending/games,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "jls" = (
@@ -69511,6 +69504,14 @@
 	},
 /turf/simulated/floor/tiled/nullglass,
 /area/site53/reswing/psionic)
+"omF" = (
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard,
+/obj/item/reagent_containers/food/condiment/spacespice{
+	name = "Space Spice"
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/lowertrams/restaurantkitchenarea)
 "omP" = (
 /obj/machinery/cryopod,
 /obj/structure/railing/mapped{
@@ -71540,13 +71541,12 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/engineering/primaryhallway)
 "oLQ" = (
-/obj/structure/railing/mapped{
-	dir = 8
+/obj/effect/floor_decal/corner/red/mono,
+/obj/machinery/camera/network/entrance{
+	dir = 1
 	},
-/obj/machinery/vending/games,
-/obj/effect/floor_decal/corner/b_green/diagonal,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/lowertrams/restaurantkitchenarea)
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/hub)
 "oLR" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/r_wall/prepainted,
@@ -97836,13 +97836,6 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/llcz/mining/miningops)
-"tWj" = (
-/obj/effect/floor_decal/corner/red/mono,
-/obj/machinery/camera/network/entrance{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/lowertrams/hub)
 "tWk" = (
 /obj/machinery/status_display{
 	pixel_x = -32
@@ -215189,7 +215182,7 @@ iUZ
 pov
 nkh
 fMU
-oLQ
+veT
 lKH
 pWh
 thw
@@ -215202,7 +215195,7 @@ lYj
 eqM
 mvw
 pdF
-tWj
+oLQ
 kXS
 otd
 jGt
@@ -216730,7 +216723,7 @@ oqb
 cyw
 eUz
 oqb
-ghG
+omF
 oqb
 eAf
 cMn
