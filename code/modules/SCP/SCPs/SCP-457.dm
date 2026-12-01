@@ -138,9 +138,12 @@
 	if(world.time < last_heat_update + 10 SECONDS)
 		return
 	last_heat_update = world.time
-	// Fire grows when it has fuel (flames) to feed on; decays passively.
+	// The flame is alive: it always self-generates heat, and burns hotter
+	// when it has fires to feed on. An idle 457 still escalates — the
+	// counterplay is suppression, not waiting it out.
+	current_heat = min(max_heat, current_heat + SCP457_HEAT_GENERATION_RATE)
 	if(active_fires.len)
-		current_heat = min(max_heat, current_heat + 2)
+		current_heat = min(max_heat, current_heat + SCP457_HEAT_GENERATION_RATE)
 	current_heat = max(0, current_heat - SCP457_HEAT_DECAY_RATE)
 	// Suppression bleeds extra heat.
 	if(suppression_factor > 0)
@@ -220,8 +223,9 @@
 		// A managed inferno is a contained inferno.
 		return
 	else
-		// Starved below intense heat: the escalation bleeds off quickly.
-		escalation_time = max(0, escalation_time - 20)
+		// Starved below intense heat: the escalation bleeds off at the same
+		// rate it built up — suppression sets it back, but doesn't wipe it.
+		escalation_time = max(0, escalation_time - 10)
 
 	var/stage_now = clamp(round(escalation_time / (SCP457_ESCALATION_STAGE_TIME / 10)), 0, SCP457_ESCALATION_MAX_STAGE)
 	if(stage_now > escalation_stage)
