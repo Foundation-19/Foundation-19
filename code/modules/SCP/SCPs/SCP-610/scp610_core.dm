@@ -510,9 +510,12 @@ SUBSYSTEM_DEF(scp610)
 	if(existing)
 		return FALSE
 	if(!node)
+		node = find_node_for_turf(T)
+	if(!node || !node.can_support_new_creep())
 		return FALSE
 	var/obj/structure/scp610_creep/creep = new /obj/structure/scp610_creep(T)
 	creep.assign_master(node)
+	SSscp610.creep_to_process += creep
 	node.on_creep_created(creep)
 	return TRUE
 
@@ -701,6 +704,7 @@ SUBSYSTEM_DEF(scp610)
 		if(SCP610_CREEP_GROW)
 			var/integrity_percent = health_current / health_max
 			alpha = SCP610_CREEP_MIN_ALPHA + (SCP610_CREEP_MAX_ALPHA - SCP610_CREEP_MIN_ALPHA) * integrity_percent
+			queue_icon_update()
 			damage_health(-SCP610_CREEP_INTEGRITY_PER_SECOND * 2, BRUTE)
 			if(health_current >= health_max)
 				state = SCP610_CREEP_SPREAD
@@ -729,6 +733,7 @@ SUBSYSTEM_DEF(scp610)
 				master_node.core.place_creep(target, master_node)
 			last_spread_time = current_tick
 			update_dirs_to_spread()
+			queue_icon_update()
 		if(SCP610_CREEP_DECAY)
 			damage_health(SCP610_CREEP_INTEGRITY_PER_SECOND * 2, BURN)
 			if(health_current <= 0)
