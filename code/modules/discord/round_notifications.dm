@@ -13,15 +13,31 @@
 #define DISCORD_ROUND_CHANNEL_TAG "New Round Ping"
 #define DISCORD_ROUND_PING_ROLE "<@&899514330461126656>"
 
+/// Lobby phase pings (role + headcount) fire on the FIRST ready-declaration
+/// window of the lobby; after that, periodic quiet headcounts keep the
+/// channel updated without re-pinging the role every tick.
+#define DISCORD_LOBBY_PING_COOLDOWN 4 MINUTES
+#define DISCORD_LOBBY_HEADCOUNT_INTERVAL 60 SECONDS
+
 SUBSYSTEM_DEF(round_discord_notifications)
 	name = "Round Discord Notifications"
 	init_order = SS_INIT_MISC_LATE
-	flags = SS_NO_FIRE
+	flags = SS_NO_TICK_CHECK | SS_KEEP_TIMING
+	// RUNLEVEL_LOBBY is required for the lobby-phase headcount fire(); the
+	// default (RUNLEVELS_DEFAULT) only starts ticking once the round begins.
+	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT
+	wait = 10 SECONDS
 
 	var/round_started_at = 0
 	var/cached_channel = null
 	var/channel_resolved = FALSE
 	var/last_resolution_error = null
+
+	// Lobby-phase tracking
+	var/lobby_active = FALSE
+	var/lobby_ping_sent = FALSE
+	var/last_lobby_ping = 0
+	var/last_lobby_headcount = 0
 
 	var/list/end_flavor = list(
 		"Secure. Contain. Protect. Another shift safely concluded.",
@@ -52,6 +68,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 /datum/controller/subsystem/round_discord_notifications/Initialize()
 	RegisterSignal(SSdcs, COMSIG_ROUND_ENDED, PROC_REF(on_round_ended))
 	RegisterSignal(SSticker, COMSIG_TICKER_STARTED, PROC_REF(on_round_started))
+	RegisterSignal(SSticker, COMSIG_TICKER_LOBBY_OPENED, PROC_REF(on_lobby_opened))
 	// One-time boot audit: gives the server log a definitive answer about
 	// whether the target channel resolves, ~30s after startup so the
 	// bridge handshake has settled.
@@ -125,6 +142,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 /datum/controller/subsystem/round_discord_notifications/proc/on_round_started()
 	SIGNAL_HANDLER
 	round_started_at = world.time
+	lobby_active = FALSE
 	spawn(0)
 		send_round_start()
 		// If the bridge hadn't pushed channel data yet, try once more.
@@ -136,6 +154,66 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	spawn(0)
 		send_round_end()
 
+// ---------------------------------------------------------------------------
+// Lobby phase: fires the role ping as soon as the lobby opens (server boot
+// or round restart), then quiet periodic headcounts while players ready up.
+// ---------------------------------------------------------------------------
+
+/datum/controller/subsystem/round_discord_notifications/proc/on_lobby_opened()
+	SIGNAL_HANDLER
+	lobby_active = TRUE
+	lobby_ping_sent = FALSE
+	// Suppress the round-start ping when the round actually begins — the
+	// lobby already announced it, so a second ping would be noise.
+	last_lobby_ping = world.time
+	spawn(0)
+		send_lobby_ping()
+		// Bridge data may lag world boot; retry shortly if unresolved.
+		if(!channel_resolved)
+			addtimer(CALLBACK(src, PROC_REF(send_lobby_ping)), 30 SECONDS, TIMER_STOPPABLE)
+
+/datum/controller/subsystem/round_discord_notifications/proc/send_lobby_ping()
+	if(!lobby_active || lobby_ping_sent)
+		return
+	// GLOB.player_list excludes /mob/new_player; count clients instead.
+	var/player_count = length(GLOB.clients)
+	var/ready_count = 0
+	for(var/client/C in GLOB.clients)
+		var/mob/new_player/N = C.mob
+		if(istype(N) && N.ready)
+			ready_count++
+	var/flavor = pick(start_flavor)
+	var/text = "[DISCORD_ROUND_PING_ROLE] The server is opening a new shift — lobby is open ([player_count] connected, [ready_count] ready). [flavor]"
+	if(deliver(new /datum/tgs_message_content(text)))
+		lobby_ping_sent = TRUE
+		last_lobby_ping = world.time
+
+/datum/controller/subsystem/round_discord_notifications/fire()
+	// Quiet headcounts while a lobby is active; never re-pings the role.
+	if(!lobby_active)
+		return
+	if(!lobby_ping_sent || world.time < last_lobby_headcount + DISCORD_LOBBY_HEADCOUNT_INTERVAL)
+		return
+	if(!channel_resolved)
+		return
+	if(world.time - last_lobby_ping > DISCORD_LOBBY_PING_COOLDOWN && world.time >= last_lobby_headcount + DISCORD_LOBBY_HEADCOUNT_INTERVAL)
+		send_lobby_headcount()
+
+/datum/controller/subsystem/round_discord_notifications/proc/send_lobby_headcount()
+	// GLOB.player_list excludes /mob/new_player; count clients instead.
+	var/player_count = length(GLOB.clients)
+	var/ready_count = 0
+	for(var/client/C in GLOB.clients)
+		var/mob/new_player/N = C.mob
+		if(istype(N) && N.ready)
+			ready_count++
+	var/time_left = "unknown"
+	if(SSticker && SSticker.round_progressing)
+		time_left = "[round(SSticker.pregame_timeleft / 10)]s"
+	var/text = "Lobby update — [player_count] connected, [ready_count] ready. Round starts in [time_left]."
+	deliver(new /datum/tgs_message_content(text))
+	last_lobby_headcount = world.time
+
 /datum/controller/subsystem/round_discord_notifications/proc/send_round_start()
 	var/gamemode = SSticker.master_mode
 	if(SSticker.mode)
@@ -143,7 +221,6 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	var/flavor = pick(start_flavor)
 	var/text = "[DISCORD_ROUND_PING_ROLE] A new round has started — [gamemode]. [flavor]"
 	deliver(new /datum/tgs_message_content(text))
-
 /datum/controller/subsystem/round_discord_notifications/proc/send_round_end()
 	var/gamemode = SSticker.master_mode
 	if(SSticker.mode)

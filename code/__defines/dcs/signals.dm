@@ -38,6 +38,8 @@
 #define COMSIG_ELEMENT_DETACH "element_detach"
 /// fires when the game starts
 #define COMSIG_TICKER_STARTED "game_started"
+/// fires when the pre-game lobby opens (world boot or round restart)
+#define COMSIG_TICKER_LOBBY_OPENED "ticker_lobby_opened"
 /// fires when the round ends
 #define COMSIG_ROUND_ENDED "round_ended"
 
