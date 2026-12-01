@@ -1468,6 +1468,9 @@ SUBSYSTEM_DEF(scp610)
 	var/mob/camera/scp610_ghost/G = owner
 	if(G.my_core)
 		G.my_core.unregister_ghost(G)
+	// Free the bottle/menu slot for another claimant if the hive still lives.
+	if(G.my_core?.SCP)
+		G.my_core.SCP.possessed = FALSE
 	G.ghostize()
 
 // --- Hive Will Ability: Flesh Mend ---

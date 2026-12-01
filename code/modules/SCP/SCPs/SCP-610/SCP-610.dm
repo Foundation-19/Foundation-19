@@ -15,6 +15,8 @@
 	var/list/infected_targets = list()
 	var/session_start_time = 0
 	var/containment_status = SCP_CONTAINED
+	/// Set while a ghost hive-controller exists; frees the menu slot on release.
+	var/possessed = FALSE
 	var/total_infections = 0
 	var/spread_radius = 0
 
@@ -73,6 +75,64 @@
 	core.source_bottle = src
 	core.activate()
 	SSscp610.cores += core
+
+// Ghost "Take" from the SCP select menu: the ghost's consciousness is the
+// spark that wakes the flesh. Breaks the seal (if intact), spawns and
+// activates the core, and transfers the ghost into the hive as its master
+// controller. SCP-610's player is the hive intelligence, not a creature.
+/obj/item/reagent_containers/glass/bottle/scp610/do_possession(mob/observer/ghost/possessor)
+	if(!istype(possessor))
+		return FALSE
+	if(possessed)
+		return FALSE
+
+	// Break the seal first if still intact — this spawns the core.
+	if(!containment_breached)
+		containment_breached = TRUE
+		visible_message(SPAN_DANGER("The seal on [src] shatters of its own accord! A horrible organic stench fills the air."))
+		var/turf/T = get_turf(src)
+		spread_system.begin_spread(T)
+		var/obj/structure/scp610_core/core = new(T)
+		core.source_bottle = src
+		core.activate()
+		SSscp610.cores += core
+
+	// Find the activated core (the one we just spawned, or a pre-existing one).
+	var/obj/structure/scp610_core/active_core = null
+	for(var/obj/structure/scp610_core/core in SSscp610.cores)
+		if(core.core_state >= 2) // SCP610_CORE_ACTIVE
+			active_core = core
+			break
+	if(!active_core)
+		to_chat(possessor, SPAN_WARNING("The flesh is dormant. The hive cannot wake here."))
+		return FALSE
+
+	// Become the hive's master controller.
+	var/mob/camera/scp610_ghost/ghost = new(get_turf(active_core))
+	ghost.my_core = active_core
+	active_core.register_ghost(ghost)
+	if(!length(active_core.ghosts) || active_core.ghosts[1] == ghost)
+		ghost.is_master = TRUE
+	ghost.key = possessor.key
+	ghost.forceMove(get_turf(active_core))
+	if(ghost.is_master)
+		ghost.grant_structure_actions()
+		to_chat(ghost, SPAN_WARNING("<b>You are the Master Ghost of the SCP-610 hive mind!</b>"))
+		to_chat(ghost, SPAN_NOTICE("Place flesh structures on the creep using biomass. Spread the corruption. Protect the core."))
+	else
+		to_chat(ghost, SPAN_NOTICE("You are a drone ghost of the hive. Observe and spread. The master ghost places structures."))
+
+	possessed = TRUE
+	if(SCP)
+		SCP.possessed = TRUE
+		if(SCP.research && SCP.research.containment_status != SCP_BREACHED)
+			SCP.research.set_containment_status(SCP_BREACHED)
+	log_game("[key_name(possessor)] became the SCP-610 hive mind via ghost menu.")
+	message_staff("[key_name_admin(possessor)] has become the SCP-610 hive mind.", 1)
+
+	// The bottle's job is done; the hive lives without it.
+	qdel(src)
+	return TRUE
 
 /obj/item/reagent_containers/glass/bottle/scp610/attack(mob/living/target, mob/living/user)
 	if(!containment_breached)
