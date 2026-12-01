@@ -107,17 +107,19 @@ SUBSYSTEM_DEF(scp610)
 			continue
 		core.process_biomass()
 
+	// These lists persist; entries stay registered for their whole lifetime
+	// and remove themselves on Destroy.
 	var/list/current_creep = creep_to_process.Copy()
-	creep_to_process.Cut()
 	for(var/obj/structure/scp610_creep/creep in current_creep)
 		if(QDELETED(creep))
+			creep_to_process -= creep
 			continue
 		creep.process_spread(current_tick)
 
 	var/list/current_structures = structures_to_process.Copy()
-	structures_to_process.Cut()
 	for(var/obj/structure/scp610_flesh_structure/structure in current_structures)
 		if(QDELETED(structure))
+			structures_to_process -= structure
 			continue
 		structure.process_growth()
 
@@ -363,6 +365,11 @@ SUBSYSTEM_DEF(scp610)
 	log_game("SCP-610 core activated; ghosts notified.")
 
 /obj/structure/scp610_core/proc/place_structure(structure_type, turf/T, mob/camera/scp610_ghost/placer)
+	if(!istype(T))
+		return FALSE
+	var/obj/structure/scp610_creep/creep = locate() in T
+	if(!creep)
+		return FALSE
 	var/static/list/structure_costs = list(
 		/obj/structure/scp610_flesh_structure/nest = 120,
 		/obj/structure/scp610_flesh_structure/growth_node = 80,
@@ -383,14 +390,21 @@ SUBSYSTEM_DEF(scp610)
 		ghost_biomass -= cost
 	var/obj/structure/scp610_flesh_structure/structure = new structure_type(T)
 	structure.core = src
+	structure.post_place()
 	flesh_structures += structure
 	SSscp610.structures_to_process += structure
 	return TRUE
 
 /obj/structure/scp610_core/proc/tick_cognitohazard()
+	if(core_state < SCP610_CORE_ACTIVE)
+		return
+	if(signal_biomass < cognitohazard_cost)
+		return
 	var/strength_multiplier = clamp(core_biomass / 50, 0.1, 1.0)
-	for(var/mob/living/carbon/human/H in GLOB.player_list)
+	for(var/mob/living/carbon/human/H in range(cognitohazard_range, src))
 		if(H.stat == DEAD || H.SCP)
+			continue
+		if(H.has_status_effect(/datum/status_effect/scp610_infection))
 			continue
 		var/distance = get_dist(src, get_turf(H))
 		if(distance > cognitohazard_range || distance < 1)
@@ -409,7 +423,7 @@ SUBSYSTEM_DEF(scp610)
 		else
 			accumulation_amount = 2 * strength_multiplier
 		if(accumulation_amount > 0)
-			H.apply_status_effect(/datum/status_effect/cognitohazard_exposure, accumulation_amount)
+			H.apply_status_effect(/datum/status_effect/cognitohazard_exposure, "scp610", accumulation_amount)
 			signal_biomass -= cognitohazard_cost
 
 /obj/structure/scp610_core/proc/use_hive_will(amount)
@@ -431,7 +445,7 @@ SUBSYSTEM_DEF(scp610)
 			W.adjustBruteLoss(-50)
 	for(var/obj/structure/scp610_flesh_structure/S in range(10, src))
 		if(S != src)
-			S.damage_health(-50, BRUTE)
+			S.restore_health(50, BRUTE)
 	hive_mind_message("Hive Will", "Flesh Mend invoked. The flesh is restored.")
 	return TRUE
 
@@ -506,33 +520,83 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_core/proc/place_creep(turf/T, datum/scp610_flesh_node/node)
 	if(!istype(T) || T.density)
 		return FALSE
+	if(isspaceturf(T))
+		return FALSE
+	// Creep never sits on or crosses doorways, even open ones.
+	if(locate(/obj/machinery/door) in T)
+		return FALSE
 	var/obj/structure/scp610_creep/existing = locate() in T
 	if(existing)
+		// Structures must be placed on creep, so a node's own turf is always
+		// occupied. When a node explicitly claims this tile, it takes the
+		// creep over instead of failing; that creep becomes its spread origin.
+		if(node && existing.master_node != node)
+			existing.assign_master(node)
+			SSscp610.creep_to_process += existing
 		return FALSE
 	if(!node)
 		node = find_node_for_turf(T)
 	if(!node || !node.can_support_new_creep())
 		return FALSE
 	var/obj/structure/scp610_creep/creep = new /obj/structure/scp610_creep(T)
+	// assign_master already credits the creep against the node.
 	creep.assign_master(node)
 	SSscp610.creep_to_process += creep
-	node.on_creep_created(creep)
 	return TRUE
 
 /obj/structure/scp610_core/proc/process_biomass()
-	// Baseline income; harvesters/maws add via biomass_sources.
-	var/total_income = SCP610_BIOMASS_BASELINE_INCOME
+	if(core_state < SCP610_CORE_ACTIVE)
+		return
+	last_biomass_income = 0
 	for(var/datum/scp610_biomass_source/source as anything in biomass_sources)
-		total_income += source.absorb_biomass(2) // SS wait is 2s
-	change_core_biomass(total_income)
-	last_biomass_income = total_income
+		if(QDELETED(source))
+			biomass_sources -= source
+			continue
+		var/income = source.absorb_biomass(2) // SS wait is 2s
+		last_biomass_income += income
+		var/ghost_share = income * signal_biomass_percent
+		var/core_share = income - ghost_share
+		change_core_biomass(core_share)
+		change_ghost_biomass(ghost_share)
+		signal_biomass += ghost_share
+		biomass_invested += income
+	check_core_evolution()
+	heal_nearby_flesh()
+	regen_hive_will()
+	tick_cognitohazard()
+
+/obj/structure/scp610_core/proc/check_core_evolution()
+	var/flesh_count = length(flesh_mobs) + length(flesh_structures)
+	switch(core_state)
+		if(SCP610_CORE_ACTIVE)
+			if(biomass_invested >= 500 || flesh_count >= 5)
+				core_state = SCP610_CORE_EXPANDED
+				update_icon()
+		if(SCP610_CORE_EXPANDED)
+			if(biomass_invested >= 1500 || flesh_count >= 15)
+				core_state = SCP610_CORE_CRITICAL
+				update_icon()
 
 /obj/structure/scp610_core/proc/regen_hive_will()
-	hive_will = min(hive_will_max, hive_will + hive_will_regen)
+	if(core_state < SCP610_CORE_ACTIVE)
+		return
+	var/regen = hive_will_regen
+	if(length(ghosts) > 0)
+		for(var/mob/camera/scp610_ghost/ghost as anything in ghosts)
+			if(ghost.is_master)
+				regen += SCP610_HIVE_WILL_REGEN_MASTER
+				break
+	hive_will = min(hive_will + regen, hive_will_max)
+	if(core_state >= SCP610_CORE_EXPANDED)
+		hive_will_max = SCP610_HIVE_WILL_MAX_MASTER
 
 /obj/structure/scp610_core/proc/heal_nearby_flesh()
-	for(var/obj/structure/scp610_flesh_structure/S in range(3, src))
-		S.damage_health(-10, BRUTE)
+	for(var/mob/living/simple_animal/hostile/scp610_fleshman/F in range(7, src))
+		if(F.stat != DEAD)
+			F.adjustBruteLoss(-5)
+	for(var/mob/living/simple_animal/hostile/scp610_flesh_walker/W in range(7, src))
+		if(W.stat != DEAD)
+			W.adjustBruteLoss(-5)
 
 /obj/structure/scp610_core/proc/register_flesh_mob(mob/living/M)
 	flesh_mobs += M
@@ -648,6 +712,7 @@ SUBSYSTEM_DEF(scp610)
 	if(master_node)
 		master_node.on_creep_destroyed(src)
 		master_node = null
+	SSscp610.creep_to_process -= src
 	if(my_turf)
 		var/obj/structure/scp610_creep/other = locate() in my_turf
 		if(!other || other == src)
@@ -664,7 +729,9 @@ SUBSYSTEM_DEF(scp610)
 	master_node = new_node
 	if(master_node)
 		master_node.on_creep_created(src)
-	if(!master_node)
+		if(state == SCP610_CREEP_DECAY)
+			state = SCP610_CREEP_GROW
+	else
 		state = SCP610_CREEP_DECAY
 
 /obj/structure/scp610_creep/proc/on_master_delete()
@@ -689,11 +756,15 @@ SUBSYSTEM_DEF(scp610)
 	dirs_to_spread = 0
 	if(!my_turf)
 		return
-	for(var/dir in GLOB.alldirs)
+	// Cardinal spread only: diagonal spread crosses wall/door corners.
+	// Door turfs are skipped entirely so creep cannot leak through open doors.
+	for(var/dir in list(NORTH, SOUTH, EAST, WEST))
 		var/turf/neighbor = get_step(my_turf, dir)
 		if(!neighbor || !istype(neighbor) || neighbor.density)
 			continue
-		if(isspaceturf(neighbor) || FALSE || FALSE && (neighbor))
+		if(isspaceturf(neighbor))
+			continue
+		if(locate(/obj/machinery/door) in neighbor)
 			continue
 		if(locate(/obj/structure/scp610_creep) in neighbor)
 			continue
@@ -705,7 +776,7 @@ SUBSYSTEM_DEF(scp610)
 			var/integrity_percent = health_current / health_max
 			alpha = SCP610_CREEP_MIN_ALPHA + (SCP610_CREEP_MAX_ALPHA - SCP610_CREEP_MIN_ALPHA) * integrity_percent
 			queue_icon_update()
-			damage_health(-SCP610_CREEP_INTEGRITY_PER_SECOND * 2, BRUTE)
+			restore_health(SCP610_CREEP_INTEGRITY_PER_SECOND * 2, BRUTE)
 			if(health_current >= health_max)
 				state = SCP610_CREEP_SPREAD
 				update_dirs_to_spread()
@@ -741,6 +812,7 @@ SUBSYSTEM_DEF(scp610)
 				return
 			var/integrity_percent = health_current / health_max
 			alpha = SCP610_CREEP_MIN_ALPHA * integrity_percent
+			queue_icon_update()
 		if(SCP610_CREEP_IDLE)
 			update_dirs_to_spread()
 			if(dirs_to_spread)
@@ -750,46 +822,30 @@ SUBSYSTEM_DEF(scp610)
 	. = ..()
 	if(!my_turf)
 		return
+	// flesh_tile.dmi autotiles use BYOND dir values for cardinals
+	// (N=1, S=2, E=4, W=8) plus diagonal bits (NE=16, SE=32, SW=64, NW=128).
 	var/connections = 0
-	for(var/dir in GLOB.alldirs)
+	for(var/dir in list(NORTH, SOUTH, EAST, WEST))
 		var/turf/neighbor = get_step(my_turf, dir)
 		if(neighbor && (locate(/obj/structure/scp610_creep) in neighbor))
 			connections |= dir
-	switch(connections)
-		if(0)
-			icon_state = "flesh_tile-0"
-		if(NORTH)
-			icon_state = "flesh_tile-1"
-		if(SOUTH)
-			icon_state = "flesh_tile-4"
-		if(EAST)
-			icon_state = "flesh_tile-16"
-		if(WEST)
-			icon_state = "flesh_tile-64"
-		if(NORTH|SOUTH)
-			icon_state = "flesh_tile-5"
-		if(EAST|WEST)
-			icon_state = "flesh_tile-80"
-		if(NORTH|EAST)
-			icon_state = "flesh_tile-17"
-		if(NORTH|WEST)
-			icon_state = "flesh_tile-65"
-		if(SOUTH|EAST)
-			icon_state = "flesh_tile-20"
-		if(SOUTH|WEST)
-			icon_state = "flesh_tile-68"
-		if(NORTH|SOUTH|EAST)
-			icon_state = "flesh_tile-21"
-		if(NORTH|SOUTH|WEST)
-			icon_state = "flesh_tile-69"
-		if(NORTH|EAST|WEST)
-			icon_state = "flesh_tile-81"
-		if(SOUTH|EAST|WEST)
-			icon_state = "flesh_tile-84"
-		if(NORTH|SOUTH|EAST|WEST)
-			icon_state = "flesh_tile-85"
-		else
-			icon_state = "flesh_tile-[connections]"
+	var/diagonals = 0
+	for(var/dirdir in list(NORTHEAST, SOUTHEAST, SOUTHWEST, NORTHWEST))
+		var/turf/neighbor = get_step(my_turf, dirdir)
+		if(neighbor && (locate(/obj/structure/scp610_creep) in neighbor))
+			diagonals |= dirdir
+	if(diagonals)
+		// No initializer on a static that reads src vars: DM evaluates static
+		// initializers at world startup where src is null, and the runtime
+		// aborts the whole global init chain (using_map never initializes).
+		var/static/list/valid_states
+		if(!valid_states)
+			valid_states = icon_states(icon)
+		var/state_with_diagonals = "flesh_tile-[connections | diagonals]"
+		if(state_with_diagonals in valid_states)
+			icon_state = state_with_diagonals
+			return
+	icon_state = "flesh_tile-[connections]"
 
 /obj/structure/scp610_creep/Crossed(atom/movable/AM)
 	. = ..()
@@ -851,6 +907,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure/Destroy()
 	if(core)
 		core.flesh_structures -= src
+	SSscp610.structures_to_process -= src
 	core = null
 	return ..()
 
@@ -860,10 +917,15 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure/proc/enter_decay()
 	state = SCP610_CREEP_DECAY
 
+/obj/structure/scp610_flesh_structure/proc/post_place()
+	// Called by place_structure() after core is assigned; Initialize() runs
+	// before the placer sets core, so core-dependent setup happens here.
+	return
+
 /obj/structure/scp610_flesh_structure/proc/process_growth()
 	switch(state)
 		if(SCP610_CREEP_GROW)
-			damage_health(-3, BRUTE)
+			restore_health(3, BRUTE)
 		if(SCP610_CREEP_DECAY)
 			damage_health(3, BURN)
 			if(health_current <= 0)
@@ -902,6 +964,9 @@ SUBSYSTEM_DEF(scp610)
 	return ..()
 
 /obj/structure/scp610_flesh_structure/nest/proc/start_spawning()
+	// First spawn attempt comes quickly so a fresh nest is visibly working;
+	// repeat attempts stay on the slow loop.
+	addtimer(CALLBACK(src, PROC_REF(try_spawn)), 60 SECONDS, TIMER_UNIQUE)
 	spawn_timer = addtimer(CALLBACK(src, PROC_REF(try_spawn)), spawn_cooldown, TIMER_LOOP | TIMER_UNIQUE)
 
 /obj/structure/scp610_flesh_structure/nest/proc/try_spawn()
@@ -920,6 +985,7 @@ SUBSYSTEM_DEF(scp610)
 		core.register_flesh_mob(spawned)
 		spawned_mobs += spawned
 		RegisterSignal(spawned, COMSIG_PARENT_QDELETING, PROC_REF(on_spawned_deleted))
+		visible_message(SPAN_DANGER("\The [src] shudders and births \a [spawned]!"))
 
 /obj/structure/scp610_flesh_structure/nest/proc/clean_spawned_list()
 	for(var/mob/M as anything in spawned_mobs)
@@ -950,9 +1016,8 @@ SUBSYSTEM_DEF(scp610)
 	var/biomass_per_body = 50
 	var/datum/scp610_biomass_source/maw/biomass_source = null
 
-/obj/structure/scp610_flesh_structure/maw/Initialize()
-	. = ..()
-	if(core)
+/obj/structure/scp610_flesh_structure/maw/post_place()
+	if(!biomass_source && core)
 		biomass_source = core.add_biomass_source(/datum/scp610_biomass_source/maw)
 
 /obj/structure/scp610_flesh_structure/maw/Crossed(atom/movable/AM)
@@ -1009,9 +1074,8 @@ SUBSYSTEM_DEF(scp610)
 	cost = 40
 	var/datum/scp610_flesh_node/node = null
 
-/obj/structure/scp610_flesh_structure/growth_node/Initialize()
-	. = ..()
-	if(core)
+/obj/structure/scp610_flesh_structure/growth_node/post_place()
+	if(!node && core)
 		node = new /datum/scp610_flesh_node/atom_node(src, core)
 
 /obj/structure/scp610_flesh_structure/growth_node/Destroy()
@@ -1166,7 +1230,7 @@ SUBSYSTEM_DEF(scp610)
 	hud_type = /datum/hud
 	see_invisible = SEE_INVISIBLE_LIVING
 	layer = FLY_LAYER
-	faction = list("scp610")
+	faction = "scp610"
 	mouse_opacity = MOUSE_OPACITY_ICON
 
 	var/is_master = FALSE
