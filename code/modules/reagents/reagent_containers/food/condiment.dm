@@ -111,6 +111,11 @@
 	if(label_text)
 		name = addtext(name," ([label_text])")
 
+/obj/item/reagent_containers/food/condiment/spacespice
+	starting_reagents = list(/datum/reagent/spacespice = 50)
+
+
+
 /obj/item/reagent_containers/food/condiment/enzyme
 	name = "universal enzyme"
 	desc = "Used in cooking various dishes."
