@@ -98,6 +98,10 @@ SUBSYSTEM_DEF(dclass_behavior)
 		ui.set_autoupdate(FALSE)
 		ui.open()
 
+/obj/machinery/dclass_behavior_console/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
 /obj/machinery/dclass_behavior_console/tgui_state(mob/user)
 	return GLOB.physical_tgui_state
 

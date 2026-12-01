@@ -2,15 +2,33 @@
 	name = "SCP research console"
 	desc = "A dedicated terminal for tracking SCP research progress, containment status, and authorizing tests."
 	icon = 'icons/obj/computer.dmi'
-	icon_state = "rdcomp"
-	anchored = TRUE
-	density = TRUE
-	use_power = POWER_USE_IDLE
-	idle_power_usage = 300
-	active_power_usage = 500
+	icon_state = "computer"
+	var/icon_screen = "rdcomp"
+	var/icon_keyboard = "generic_key"
+	var/overlay_layer
+	req_access = list(ACCESS_SCIENCE_LVL3)
 	var/selected_scp = null
 	var/current_tab = "overview"
-	var/required_access = ACCESS_SCIENCE_LVL3
+
+/obj/machinery/scp_research_console/New()
+	overlay_layer = layer
+	..()
+
+/obj/machinery/scp_research_console/Initialize()
+	. = ..()
+	update_icon()
+
+/obj/machinery/scp_research_console/on_update_icon()
+	cut_overlays()
+	if(stat & (NOPOWER|BROKEN))
+		set_light(0)
+		if(icon_keyboard)
+			add_overlay(image(icon, "[icon_keyboard]_off", overlay_layer))
+		return
+	set_light(0.2, 0.1, 2, 2, light_color)
+	add_overlay(image(icon, icon_screen, overlay_layer))
+	if(icon_keyboard)
+		add_overlay(image(icon, icon_keyboard, overlay_layer))
 
 #define SCP_VERIFY_COOLDOWN 5 MINUTES
 #define SCP_VERIFY_POINTS   10
@@ -20,6 +38,12 @@
 	if(!ui)
 		ui = new(user, src, "SCPDatabase", "SCP Research Console")
 		ui.open()
+
+// F19 machinery base does not auto-connect clicks to tgui; machines must
+// bridge attack_hand -> interface_interact -> tgui_interact themselves.
+/obj/machinery/scp_research_console/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
 
 /obj/machinery/scp_research_console/tgui_data(mob/user)
 	var/list/data = list()
@@ -354,12 +378,3 @@
 		if(project.id == wanted)
 			return project
 	return null
-
-/obj/machinery/scp_research_console/on_update_icon()
-	if(stat & BROKEN)
-		icon_state = "rdcompb"
-		return
-	if(stat & NOPOWER)
-		icon_state = "rdcomp0"
-		return
-	icon_state = "rdcomp"
