@@ -3316,6 +3316,7 @@
 #include "code\modules\SCP\SCPs\SCP-610\SCP-610.dm"
 #include "code\modules\SCP\SCPs\SCP-610\scp610_core.dm"
 #include "code\modules\SCP\systems\breach_aftermath.dm"
+#include "code\modules\SCP\systems\noise_system.dm"
 #include "code\modules\SCP\systems\dclass_behavior_system.dm"
 #include "code\modules\SCP\systems\department_reputation.dm"
 #include "code\modules\SCP\systems\evidence_board_system.dm"
