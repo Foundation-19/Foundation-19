@@ -274,14 +274,14 @@
 	if(!duration)
 		duration = rand(sleep_duration_min, sleep_duration_max)
 	sleeping_until = world.time + duration
-	Sleeping(3)
+	SetSleeping(3)
 	to_chat(src, SPAN_NOTICE("You are sated. You fall into a deep healing slumber..."))
 	addtimer(CALLBACK(src, PROC_REF(wake_from_sleep), duration), duration)
 
 /mob/living/simple_animal/hostile/scp939/proc/wake_from_sleep(duration)
 	if(stat == DEAD)
 		return
-	Sleeping(0)
+	SetSleeping(0)
 	health = maxHealth
 	nutrition = nutrition_max * 0.3
 	to_chat(src, SPAN_NOTICE("You wake from your slumber, fully healed."))

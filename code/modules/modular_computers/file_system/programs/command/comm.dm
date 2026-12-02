@@ -13,11 +13,11 @@
 	program_key_state = "med_key"
 	program_menu_icon = "flag"
 	nanomodule_path = /datum/nano_module/program/comm
-	extended_desc = "Used to command and control. Can relay long-range communications. This program can not be run on tablet computers."
+	extended_desc = "Used to command and control. Can relay long-range communications. Available on consoles, laptops, and command tablets."
 	required_access = ACCESS_ADMIN_LVL2
 	requires_ntnet = TRUE
 	size = 12
-	usage_flags = PROGRAM_CONSOLE | PROGRAM_LAPTOP
+	usage_flags = PROGRAM_CONSOLE | PROGRAM_LAPTOP | PROGRAM_TABLET
 	network_destination = "long-range communication array"
 	var/datum/comm_message_listener/message_core = new
 
