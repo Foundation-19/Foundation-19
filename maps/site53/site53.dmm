@@ -54154,11 +54154,6 @@
 /obj/structure/table/reinforced,
 /turf/simulated/floor/tiled/dark,
 /area/site53/entrancezone/securitypost)
-"kUf" = (
-/obj/effect/paint_stripe/gray,
-/obj/machinery/alarm,
-/turf/simulated/wall/prepainted,
-/area/site53/lowertrams/restaurantkitchenarea)
 "kUi" = (
 /obj/structure/chair/sofa/corp/left{
 	dir = 1
@@ -68187,6 +68182,7 @@
 	id_tag = "lock457";
 	name = "SCP-457 Lockdown Blast Door"
 	},
+/obj/structure/disposalpipe/segment,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uhcz/scp457containment)
 "nOp" = (
@@ -72033,6 +72029,15 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/ulcz/hallways)
+"oIb" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 5
+	},
+/obj/machinery/camera/network/scp096,
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
+/area/site53/uhcz/scp096)
 "oIh" = (
 /obj/effect/floor_decal/corner/yellow/bordercorner{
 	dir = 8
@@ -90745,14 +90750,10 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/briefing)
 "spJ" = (
-/obj/effect/floor_decal/corner/euclid/border{
-	dir = 5
-	},
-/obj/machinery/camera/network/scp096,
-/turf/simulated/floor/tiled/corner{
-	dir = 4
-	},
-/area/site53/uhcz/scp096)
+/obj/effect/paint_stripe/gray,
+/obj/machinery/alarm,
+/turf/simulated/wall/prepainted,
+/area/site53/lowertrams/restaurantkitchenarea)
 "spM" = (
 /obj/effect/floor_decal/corner/euclid/border{
 	dir = 9
@@ -216455,7 +216456,7 @@ grF
 iUZ
 pov
 nkh
-kUf
+spJ
 veT
 lKH
 pWh
@@ -240150,7 +240151,7 @@ qfX
 rhO
 uwV
 wJl
-spJ
+oIb
 bEZ
 wJl
 wJl
