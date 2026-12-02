@@ -583,8 +583,9 @@
 	var/obj/item/thing
 	var/delete = TRUE
 	var/status = CI.container.check_contents()
-	if (status == CONTAINER_SINGLE)//If there's only one object in a container then we extract that
-		thing = locate(/obj/item) in CI.container
+	var/obj/item/food_in_container = locate(/obj/item/reagent_containers/food/snacks) in CI.container
+	if (status == CONTAINER_SINGLE || (food_in_container && length(CI.container.contents) == 1))//If there's only one object in a container then we extract that
+		thing = food_in_container || locate(/obj/item) in CI.container
 		delete = FALSE
 	else//If the container is empty OR contains more than one thing, then we must extract the container
 		thing = CI.container

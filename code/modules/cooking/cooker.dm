@@ -156,9 +156,8 @@
 		if (length(cooking_objs) < max_contents)
 			return TRUE
 	else
-		//Any food items directly added need an empty container. A slot without a container can't hold food
 		for (var/datum/cooking_item/CI in cooking_objs)
-			if (CI.container.check_contents() == CONTAINER_EMPTY)
+			if (CI.container.can_fit(I))
 				return CI
 
 	return FALSE
