@@ -53,7 +53,7 @@
 	// Cross-round archive: pick up our persisted paperwork.
 	GLOB.filing_cabinets |= src
 	archive_tag() // derive stable tag once
-	addtimer(CALLBACK(GLOBAL_PROC, PROC_REF(archive_restore_later), src), 1)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(archive_restore_later), src), 1)
 
 /obj/structure/filingcabinet/Destroy()
 	GLOB.filing_cabinets -= src

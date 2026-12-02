@@ -85,6 +85,7 @@
 	// --- Neglect-escape: sustained unsuppressed high heat ---
 	var/escalation_time = 0			// seconds accumulated at high heat, unsuppressed
 	var/escalation_stage = 0		// 0 = dormant, 3 = roaring inferno
+	var/last_escalation_tick = 0	// own 10s cadence — a shared gate with ProcessHeat never opens (heat refreshes the stamp first)
 	var/escalation_alert_cooldown = 90 SECONDS
 	var/last_escalation_alert = 0
 
@@ -220,9 +221,12 @@
 // ---------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/scp457/proc/ProcessEscalation()
-	// Life ticks at ~2s; ProcessHeat's 10s cadence is our reference.
-	if(world.time < last_heat_update + 10 SECONDS)
+	// Own 10s cadence. Do NOT gate on last_heat_update: ProcessHeat runs
+	// first in Life() and refreshes that stamp on the same tick, so a shared
+	// gate would never open and escalation would stay frozen at zero.
+	if(world.time < last_escalation_tick + 10 SECONDS)
 		return
+	last_escalation_tick = world.time
 	var/at_high_heat = current_heat > SCP457_HEAT_THRESHOLD_INTENSE
 	var/unsuppressed = suppression_factor < 0.3
 	if(at_high_heat && unsuppressed)
@@ -590,8 +594,9 @@
 			return
 		if(target.weakened)
 			var/damage_amount = clamp(target.health, 0, 25)
-			target.adjust_fire_stacks(1)
-			target.IgniteMob()
+			if(CanIgnite(target))
+				target.adjust_fire_stacks(1)
+				target.IgniteMob()
 			target.apply_damage(damage_amount, BURN)
 			adjustBruteLoss(-damage_amount)
 			AddHeat(5)
@@ -600,8 +605,9 @@
 			visible_message(SPAN_DANGER("[src] burns [A]!"))
 			target.Weaken(2)
 			target.apply_damage(15, BURN)
-			target.adjust_fire_stacks(2)
-			target.IgniteMob()
+			if(CanIgnite(target))
+				target.adjust_fire_stacks(2)
+				target.IgniteMob()
 			adjustBruteLoss(-15)
 			AddHeat(3)
 		aflame_cooldown_track = world.time
@@ -623,6 +629,20 @@
 		AddHeat(max(1, fuel / 2))
 		aflame_cooldown_track = world.time
 	return
+
+// Fully heat-rated gear (combat hazmat, firesuits) resists catching fire
+// from us — our flames burn at exactly the temperature those ratings cover.
+// Burn DAMAGE still lands (armored), but no ignition, no fire stacks.
+/mob/living/simple_animal/hostile/scp457/proc/CanIgnite(mob/living/L)
+	if(!istype(L))
+		return TRUE
+	if(issilicon(L))
+		return FALSE
+	// get_heat_protection is 1.0 only when every covered limb is rated
+	// above FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE — i.e. full hazmat.
+	if(L.get_heat_protection(FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE) >= 1)
+		return FALSE
+	return TRUE
 
 /mob/living/simple_animal/hostile/scp457/IAttack(atom/A)
 	if((world.time - aflame_cooldown_track) < aflame_cooldown_time)
@@ -1056,15 +1076,17 @@
 			continue
 		var/damage = get_damage_amount()
 		L.apply_damage(damage, BURN)
-		L.adjust_fire_stacks(1)
-		if(L.IgniteMob())
-			L.visible_message(SPAN_DANGER("[L] catches fire from the living flame!"), SPAN_USERDANGER("You are burned by the living flame!"))
+		if(owner.CanIgnite(L))
+			L.adjust_fire_stacks(1)
+			if(L.IgniteMob())
+				L.visible_message(SPAN_DANGER("[L] catches fire from the living flame!"), SPAN_USERDANGER("You are burned by the living flame!"))
 	// Intense flames and up also scorch anyone standing NEXT to them.
 	if(fire_type != "basic")
 		for(var/mob/living/L in range(1, get_turf(src)))
 			if(L == owner || L.SCP || L.stat == DEAD)
 				continue
-			L.adjust_fire_stacks(1)
+			if(owner.CanIgnite(L))
+				L.adjust_fire_stacks(1)
 			L.apply_damage(get_damage_amount() / 3, BURN)
 
 /obj/effect/scp457_fire/proc/get_damage_amount()
