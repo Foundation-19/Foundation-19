@@ -522,10 +522,9 @@ SUBSYSTEM_DEF(scp610)
 		return FALSE
 	if(isspaceturf(T))
 		return FALSE
-	// Creep never grows on blast-door/shutter tracks (fragile machinery),
-	// but regular open airlocks are passable terrain.
-	if(locate(/obj/machinery/door/blast) in T)
-		return FALSE
+	// No blast-door exclusion here: closed doors are dense and already
+	// rejected, and creep must be able to sit on an OPEN shutter tile to
+	// spread across it.
 	var/obj/structure/scp610_creep/existing = locate() in T
 	if(existing)
 		// Structures must be placed on creep, so a node's own turf is always
@@ -771,8 +770,6 @@ SUBSYSTEM_DEF(scp610)
 		if(!neighbor || !istype(neighbor) || neighbor.density)
 			continue
 		if(isspaceturf(neighbor))
-			continue
-		if(locate(/obj/machinery/door/blast) in neighbor)
 			continue
 		if(locate(/obj/structure/scp610_creep) in neighbor)
 			continue

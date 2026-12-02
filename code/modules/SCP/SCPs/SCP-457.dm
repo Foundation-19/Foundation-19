@@ -117,6 +117,15 @@
 // LIFE — heat economy, fire spreading, suppression
 // ===========================================================================
 
+/mob/living/simple_animal/hostile/scp457/Move(NewLoc, Dir = 0)
+	. = ..()
+	// The flame leaves fire wherever it walks (above basic heat). Every
+	// step, not a probability tick — the trail IS the character.
+	if(. && current_heat > SCP457_HEAT_THRESHOLD_BASIC && isturf(NewLoc))
+		var/turf/T = NewLoc
+		if(!(locate(/obj/effect/scp457_fire) in T))
+			CreateFireAtTurf(T)
+
 /mob/living/simple_animal/hostile/scp457/Life()
 	. = ..()
 	if(stat == DEAD)
@@ -331,7 +340,11 @@
 	return TRUE
 
 /mob/living/simple_animal/hostile/scp457/proc/CreateFireAtTurf(turf/T)
-	if(!CanSpreadToTurf(T) || active_fires.len >= max_active_fires)
+	if(!CanSpreadToTurf(T))
+		return
+	// Fire cap: passive spread stops at the cap, but an older flame is
+	// recycled (oldest first) so abilities never fizzle silently.
+	if(active_fires.len >= max_active_fires)
 		return
 	var/obj/effect/scp457_fire/new_fire = new(T)
 	new_fire.fire_type = GetFireType()
@@ -343,6 +356,20 @@
 		ConsumeHeat(1)
 	// Breach check: fire escaping the chamber IS the breach.
 	CheckFireBreach()
+
+/// Ability fire: ignores the passive cap by recycling the oldest flame.
+/mob/living/simple_animal/hostile/scp457/proc/CreateAbilityFireAtTurf(turf/T)
+	if(!CanSpreadToTurf(T))
+		return
+	if(active_fires.len >= max_active_fires)
+		var/obj/effect/scp457_fire/oldest = null
+		for(var/obj/effect/scp457_fire/fire in active_fires)
+			if(!oldest || fire.creation_time < oldest.creation_time)
+				oldest = fire
+		if(oldest)
+			active_fires -= oldest
+			qdel(oldest)
+	CreateFireAtTurf(T)
 
 /mob/living/simple_animal/hostile/scp457/proc/CleanupFires()
 	for(var/obj/effect/scp457_fire/fire in active_fires)
@@ -608,6 +635,7 @@
 
 // Doors: melts controls. Blast doors outside the chamber take much longer.
 /mob/living/simple_animal/hostile/scp457/proc/OpenDoor(obj/machinery/door/A)
+	ShowEscalationStatus()
 	if((world.time - door_cooldow_track) < door_cooldown_base)
 		to_chat(src, SPAN_NOTICE("You can't open that right now!"))
 		return
@@ -655,6 +683,21 @@
 	var/check = A.open(1)
 	visible_message("\The [src] melts \the [A]'s controls[check ? ", and rips it open!" : ", and breaks it!"]")
 	AddHeat(2)
+
+// Every door click reports the escalation level, so the player always knows
+// how far the fire has grown and when the chamber blast doors will yield.
+/mob/living/simple_animal/hostile/scp457/proc/ShowEscalationStatus()
+	var/stage_span = SCP457_ESCALATION_STAGE_TIME / 10
+	var/progress = escalation_time % stage_span
+	var/seconds_left = stage_span - progress
+	var/time_left = "[round(seconds_left / 60)]m [add_zero(num2text(seconds_left % 60), 2)]s"
+	switch(escalation_stage)
+		if(0)
+			to_chat(src, SPAN_NOTICE("Escalation: Dormant (0/3). The chamber's thermal protection holds. About [time_left] of sustained intense heat until Stage 1."))
+		if(1, 2)
+			to_chat(src, SPAN_WARNING("Escalation: Stage [escalation_stage]/[SCP457_ESCALATION_MAX_STAGE]. About [time_left] until the next stage at this rate. The chamber blast doors will only melt at full inferno (Stage [SCP457_ESCALATION_MAX_STAGE])."))
+		else
+			to_chat(src, SPAN_DANGER("Escalation: Stage [SCP457_ESCALATION_MAX_STAGE]/[SCP457_ESCALATION_MAX_STAGE] - INFERNO. Nothing can hold you now. The chamber blast doors will melt."))
 
 // ===========================================================================
 // REFORM — 457 always returns where there was fire
@@ -858,8 +901,10 @@
 				break
 		if(blocked)
 			break
-		S.CreateFireAtTurf(get_turf(S))
+		// Blaze the trail behind AND ahead so the dash visibly leaves fire.
+		S.CreateAbilityFireAtTurf(get_turf(S))
 		S.forceMove(next)
+		S.CreateAbilityFireAtTurf(next)
 		for(var/mob/living/L in next)
 			if(L == S || L.stat == DEAD)
 				continue
@@ -928,7 +973,7 @@
 	playsound(S, 'sounds/magic/fireball.ogg', 60, 1)
 	for(var/turf/T in range(1, S))
 		if(T != get_turf(S) && S.CanSpreadToTurf(T))
-			S.CreateFireAtTurf(T)
+			S.CreateAbilityFireAtTurf(T)
 
 // ===========================================================================
 // STATUS TAB
