@@ -124,8 +124,7 @@
 
 	if(istype(pages[page], /obj/item/paper))
 		var/obj/item/paper/P = W
-		dat+= "<HTML><HEAD><TITLE>[P.name]</TITLE></HEAD><BODY>[P.show_info(user)][P.stamps]</BODY></HTML>"
-		show_browser(user, dat, "window=[name]")
+		P.show_content(user)
 	else if(istype(pages[page], /obj/item/photo))
 		var/obj/item/photo/P = W
 		dat += "<html><head><title>[P.name]</title></head><body style='overflow:hidden'>"
