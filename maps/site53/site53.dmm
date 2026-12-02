@@ -13136,6 +13136,11 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/scp513)
+"cIB" = (
+/obj/effect/paint_stripe/gray,
+/obj/machinery/alarm,
+/turf/simulated/wall/prepainted,
+/area/site53/lowertrams/restaurantkitchenarea)
 "cIE" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -72029,15 +72034,6 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/ulcz/hallways)
-"oIb" = (
-/obj/effect/floor_decal/corner/euclid/border{
-	dir = 5
-	},
-/obj/machinery/camera/network/scp096,
-/turf/simulated/floor/tiled/corner{
-	dir = 4
-	},
-/area/site53/uhcz/scp096)
 "oIh" = (
 /obj/effect/floor_decal/corner/yellow/bordercorner{
 	dir = 8
@@ -90750,10 +90746,14 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/briefing)
 "spJ" = (
-/obj/effect/paint_stripe/gray,
-/obj/machinery/alarm,
-/turf/simulated/wall/prepainted,
-/area/site53/lowertrams/restaurantkitchenarea)
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 5
+	},
+/obj/machinery/camera/network/scp096,
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
+/area/site53/uhcz/scp096)
 "spM" = (
 /obj/effect/floor_decal/corner/euclid/border{
 	dir = 9
@@ -100350,7 +100350,6 @@
 	dir = 1;
 	icon_state = "warningcorner"
 	},
-/obj/structure/scp078,
 /turf/simulated/floor/reinforced,
 /area/site53/uhcz/scp939)
 "uly" = (
@@ -216456,7 +216455,7 @@ grF
 iUZ
 pov
 nkh
-spJ
+cIB
 veT
 lKH
 pWh
@@ -240151,7 +240150,7 @@ qfX
 rhO
 uwV
 wJl
-oIb
+spJ
 bEZ
 wJl
 wJl
