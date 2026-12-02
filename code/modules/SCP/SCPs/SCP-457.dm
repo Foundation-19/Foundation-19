@@ -870,14 +870,44 @@
 	if(!target || QDELETED(target))
 		S.fireball_cooldown = 0
 		return
+	// Fireballs don't phase through matter: opaque walls AND glass count
+	// as cover (the flame can't throw through a window it would melt).
+	// view(7) above lists people behind glass, so check the path.
+	if(!S.CanThrowFireballAt(target))
+		to_chat(S, SPAN_WARNING("No clear path — the fireball would just splatter against cover."))
+		S.fireball_cooldown = 0
+		return
 	S.ConsumeHeat(10)
-	var/damage = 25 + (S.current_heat / 4)
+	var/damage = 5 + (S.current_heat / 4)
 	target.visible_message(SPAN_DANGER("A fireball from [S] strikes [target]!"), SPAN_USERDANGER("A fireball hits you!"))
 	target.apply_damage(damage, BURN)
-	target.adjust_fire_stacks(3)
-	target.IgniteMob()
+	if(S.CanIgnite(target))
+		target.adjust_fire_stacks(3)
+		target.IgniteMob()
 	playsound(S, 'sounds/effects/explosion1.ogg', 60, 1)
 	S.CreateFireAtTurf(get_turf(target))
+
+// Fireball LOS: every turf along the Bresenham line must be clear —
+// anything opaque (walls, closed doors, curtains) or dense (glass) blocks it.
+// The target mob itself is exempt.
+/mob/living/simple_animal/hostile/scp457/proc/CanThrowFireballAt(mob/living/target)
+	if(!istype(target) || !isturf(target.loc) || !isturf(loc))
+		return FALSE
+	if(get_dist(src, target) > 7)
+		return FALSE
+	var/list/line = get_line(src, target)
+	for(var/i = 2 to length(line)) // skip our own tile
+		var/turf/T = line[i]
+		if(T.opacity)
+			return FALSE
+		if(T.density)
+			return FALSE
+		for(var/atom/A in T)
+			if(A == target)
+				continue
+			if(A.opacity || A.density)
+				return FALSE
+	return TRUE
 
 // --- Consume Fuel ---
 
