@@ -50,23 +50,20 @@
 			categories += list(row)
 		else
 			jobs += list(row)
-	// Sort jobs by time descending: simple insertion into a sorted list.
-	var/list/sorted_jobs = list()
-	var/list/remaining = jobs.Copy()
-	while(length(remaining))
-		var/list/best
-		var/best_time = -1
-		for(var/list/row in remaining)
-			if(row["minutes"] > best_time)
-				best_time = row["minutes"]
-				best = row
-		remaining -= best
-		sorted_jobs += list(best)
+	// Sort jobs by time descending. Builtin sortTim + comparator: the old
+	// hand-rolled "remaining -= best" loop was an infinite loop — DM's -=
+	// with a LIST operand subtracts the row's ELEMENTS, never removes the
+	// row itself, so the list never shrank and the server died on open.
+	sortTim(jobs, GLOBAL_PROC_REF(cmp_playtime_rows_dsc))
 
 	data["categories"] = categories
-	data["jobs"] = sorted_jobs
+	data["jobs"] = jobs
 	data["total_minutes"] = jb.get_jobtime(EXP_TYPE_LIVING) || 0
 	return data
+
+/// Comparator for sortTim: playtime rows, highest minutes first.
+/proc/cmp_playtime_rows_dsc(list/a, list/b)
+	return b["minutes"] - a["minutes"]
 
 /proc/format_playtime_minutes(minutes)
 	minutes = round(minutes || 0)

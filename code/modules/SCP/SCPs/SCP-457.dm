@@ -121,11 +121,13 @@
 /mob/living/simple_animal/hostile/scp457/Move(NewLoc, Dir = 0)
 	. = ..()
 	// The flame leaves fire wherever it walks (above basic heat). Every
-	// step, not a probability tick — the trail IS the character.
+	// step, not a probability tick — the trail IS the character. Uses the
+	// recycling spawner: without it, fires left burning back in the cell
+	// hold all 12 slots and the trail outside would produce nothing.
 	if(. && current_heat > SCP457_HEAT_THRESHOLD_BASIC && isturf(NewLoc))
 		var/turf/T = NewLoc
 		if(!(locate(/obj/effect/scp457_fire) in T))
-			CreateFireAtTurf(T)
+			CreateAbilityFireAtTurf(T)
 
 /mob/living/simple_animal/hostile/scp457/Life()
 	. = ..()
@@ -215,6 +217,41 @@
 		to_chat(src, SPAN_DANGER("The air is too thin or too cold — your flames are being smothered!"))
 
 // ---------------------------------------------------------------------------
+// Damage → heat: hurting the flame FEEDS it. Bullets punch smoldering holes,
+// lasers warm him directly, explosions splash fuel. Without this, shooting
+// him starves him toward guttering out — backwards for a living fire.
+// ---------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/scp457/bullet_act(obj/item/projectile/Proj)
+	. = ..()
+	var/gain = 0
+	if(Proj.damtype == BURN)
+		// Lasers and flame weapons literally add heat.
+		gain = max(2, Proj.damage / 2)
+	else
+		// Kinetic impact: the hole smolders. Supersonic copper doesn't
+		// put out fire — punching a hole just gives it more surface area.
+		gain = max(1, Proj.damage / 4)
+	AddHeat(gain)
+	// The impact flares him: a small burst of fire spits off the wound.
+	if(gain >= 3 && prob(40))
+		var/turf/T = get_turf(src)
+		if(T && CanSpreadToTurf(T))
+			CreateFireAtTurf(T)
+	return .
+
+/mob/living/simple_animal/hostile/scp457/ex_act(severity)
+	. = ..()
+	AddHeat(15 * severity) // even near-misses splash burning fuel on him
+
+/mob/living/simple_animal/hostile/scp457/hit_with_weapon(obj/item/O, mob/living/user, effective_force, hit_zone)
+	. = ..()
+	if(. && O.damtype == BURN)
+		AddHeat(max(2, effective_force / 2))
+	else if(.)
+		AddHeat(1) // impacts smolder like bullet holes
+
+// ---------------------------------------------------------------------------
 // Neglect-escape: sustained high heat without suppression grows the flame
 // until it can defeat the containment chamber's own thermal protection.
 // The counterplay is suppression - douse it, chill it, starve it.
@@ -302,7 +339,8 @@
 	if(current_heat <= SCP457_HEAT_THRESHOLD_BASIC)
 		return
 	var/spread_chance = (current_heat / max_heat) * 100
-	// Trail: leave fire where we walk (above basic heat).
+	// Trail: leave fire where we walk (above basic heat). Recycles the
+	// oldest flame so stale cell fires can't starve the trail.
 	var/turf/here = get_turf(src)
 	if(here && !(locate(/obj/effect/scp457_fire) in here) && active_fires.len < max_active_fires)
 		if(prob(SCP457_FLAME_TRAIL_CHANCE))
@@ -324,7 +362,9 @@
 		CreateFireAtTurf(pick(adjacent_turfs))
 		ConsumeHeat(2)
 
-/mob/living/simple_animal/hostile/scp457/proc/CanSpreadToTurf(turf/simulated/T)
+/mob/living/simple_animal/hostile/scp457/proc/CanSpreadToTurf(turf/T)
+	// Untyped param: callers pass whatever turf we're standing on, and a
+	// typed (turf/simulated) param runtime-errors on unsimulated tiles.
 	if(!T || T.density)
 		return FALSE
 	for(var/obj/structure/S in T)
@@ -334,8 +374,10 @@
 	for(var/obj/machinery/door/D in T)
 		if(D.density)
 			return FALSE
-	if(istype(T, /turf/simulated) && T.wet)
-		return FALSE
+	if(istype(T, /turf/simulated))
+		var/turf/simulated/ST = T
+		if(ST.wet)
+			return FALSE
 	if(locate(/obj/effect/scp457_fire) in T)
 		return FALSE
 	if(istype(T, /turf/simulated/open) || istype(T, /turf/unsimulated))
@@ -346,8 +388,10 @@
 /mob/living/simple_animal/hostile/scp457/proc/CreateFireAtTurf(turf/T)
 	if(!CanSpreadToTurf(T))
 		return
-	// Fire cap: passive spread stops at the cap, but an older flame is
-	// recycled (oldest first) so abilities never fizzle silently.
+	// Fire cap: passive spread stops at the cap (abilities and the walk
+	// trail recycle instead). No creation heat cost here — walking bled
+	// ~1 heat per step past 6 fires and starved the flame within a minute;
+	// AttemptFireSpread's own -2 is the chain-reaction damper.
 	if(active_fires.len >= max_active_fires)
 		return
 	var/obj/effect/scp457_fire/new_fire = new(T)
@@ -355,9 +399,6 @@
 	new_fire.owner = src
 	new_fire.setup_fire_properties()
 	active_fires += new_fire
-	// Fire creation heats us (chain reaction) but large spreads cost heat.
-	if(active_fires.len > 6)
-		ConsumeHeat(1)
 	// Breach check: fire escaping the chamber IS the breach.
 	CheckFireBreach()
 
