@@ -484,6 +484,7 @@
 
 	if(SCP)
 		SCP.possessed = TRUE
+		SCP.announce_possession()
 
 	to_chat(controller, "<b>You are now SCP-035!</b>")
 	to_chat(controller, SPAN_NOTICE("You are a sentient, highly intelligent mask. You need a living host to interact with the physical world. Your presence corrodes any host you wear — use your persuasion and cunning to survive. Watch your host's degradation; a consumed body releases you."))

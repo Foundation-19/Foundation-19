@@ -40,10 +40,16 @@
 	var/combine_first = FALSE//If 1, this appliance will do combination cooking before checking recipes
 
 /obj/machinery/appliance/examine(mob/user, distance)
+	// F19 examine returns TRUE, not a list — appending to . would runtime.
+	// Output via to_chat per F19 convention.
 	. = ..()
 	if (distance <= 1)
-		. += "Control-click this to change its temperature."
-		. += list_contents(user)
+		to_chat(user, "Control-click this to change its temperature.")
+		var/list/contents_text = list_contents(user)
+		if (islist(contents_text))
+			to_chat(user, jointext(contents_text, "<br>"))
+		else if (contents_text)
+			to_chat(user, contents_text)
 
 /obj/machinery/appliance/Initialize()
 	. = ..()

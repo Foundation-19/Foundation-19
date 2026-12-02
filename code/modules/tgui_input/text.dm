@@ -139,6 +139,10 @@
 		return
 	switch(action)
 		if("submit")
+			// Frontend can send submit with a null payload (Enter key on an
+			// empty field in some pooled-window states). Guard the list.
+			if(!islist(params))
+				params = list()
 			if(max_length)
 				if(length(params["entry"]) > max_length)
 					// Clip instead of crashing: paste overshoot is normal

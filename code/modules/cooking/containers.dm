@@ -23,13 +23,14 @@
 	w_class = ITEM_SIZE_NORMAL
 
 /obj/item/reagent_containers/cooking_container/examine(mob/user, distance)
+	// F19 examine returns TRUE, not a list — to_chat convention.
 	. = ..()
 	if (distance > 1)
 		return
 	if (length(contents))
-		. += "It contains: [english_list(contents)]."
+		to_chat(user, "It contains: [english_list(contents)].")
 	if (reagents.total_volume)
-		. += "It contains <b>[reagents.total_volume] units</b> of reagents total."
+		to_chat(user, "It contains <b>[reagents.total_volume] units</b> of reagents total.")
 
 /obj/item/reagent_containers/cooking_container/on_reagent_change()
 	. = ..()
@@ -252,9 +253,10 @@
 	max_space = 25
 
 /obj/item/reagent_containers/cooking_container/board/examine(mob/user, distance)
+	// F19 examine returns TRUE, not a list — to_chat convention.
 	. = ..()
 	if (distance <= 1)
-		. += "After adding food ingredients, drag this onto your character to attempt to cook/prepare them."
+		to_chat(user, "After adding food ingredients, drag this onto your character to attempt to cook/prepare them.")
 
 /obj/item/reagent_containers/cooking_container/board/MouseDrop(atom/over)
 	if (over != usr || use_check_and_message(usr, 0, src))

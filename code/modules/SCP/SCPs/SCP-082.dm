@@ -88,6 +88,7 @@
 	SCP.min_time = 10 MINUTES
 	SCP.min_playercount = 16
 	SCP.regular_examine = TRUE
+	SCP.custom_possession_announce = TRUE // own motion-sensor line in do_possession
 
 	ADD_TRAIT(src, TRAIT_FATFINGERS, ROUNDSTART_TRAIT)
 	init_skills()

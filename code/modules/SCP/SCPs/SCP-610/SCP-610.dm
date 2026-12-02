@@ -125,6 +125,7 @@
 	possessed = TRUE
 	if(SCP)
 		SCP.possessed = TRUE
+		SCP.announce_possession()
 		if(SCP.research && SCP.research.containment_status != SCP_BREACHED)
 			SCP.research.set_containment_status(SCP_BREACHED)
 	log_game("[key_name(possessor)] became the SCP-610 hive mind via ghost menu.")

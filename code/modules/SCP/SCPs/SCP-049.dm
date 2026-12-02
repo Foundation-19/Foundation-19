@@ -58,6 +58,7 @@
 
 	SCP.min_time = 25 MINUTES
 	SCP.min_playercount = 25 //mostly a RP scp, cant escape as soon as they spawn in
+	SCP.custom_possession_announce = TRUE // do_possession sends its own motion-sensor line
 
 	add_verb(src, list(
 		/mob/living/carbon/human/scp049/verb/Greetings,

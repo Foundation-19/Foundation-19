@@ -17,16 +17,17 @@
 	var/starts_with = list()
 
 /obj/machinery/appliance/cooker/examine(mob/user, distance)
+	// F19 examine returns TRUE, not a list — to_chat convention.
 	. = ..()
 	if (distance <= 1)
 		if (!stat)
 			if (temperature < min_temp)
-				. += SPAN_WARNING("[src] is still heating up and is too cold to cook anything yet.")
+				to_chat(user, SPAN_WARNING("[src] is still heating up and is too cold to cook anything yet."))
 			else
-				. += SPAN_NOTICE("It is running at [round(get_efficiency(), 0.1)]% efficiency!")
-			. += "Temperature: [round(temperature - T0C, 0.1)]C / [round(optimal_temp - T0C, 0.1)]C"
+				to_chat(user, SPAN_NOTICE("It is running at [round(get_efficiency(), 0.1)]% efficiency!"))
+			to_chat(user, "Temperature: [round(temperature - T0C, 0.1)]C / [round(optimal_temp - T0C, 0.1)]C")
 		else
-			. += SPAN_WARNING("It is switched off.")
+			to_chat(user, SPAN_WARNING("It is switched off."))
 
 /obj/machinery/appliance/cooker/list_contents(var/mob/user)
 	if (length(cooking_objs))

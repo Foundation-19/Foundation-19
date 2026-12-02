@@ -189,10 +189,28 @@
 		environment.add_thermal_energy(-removed_heat)
 		if (prob(5) && environment && environment.temperature > T100C)
 			T.visible_message(SPAN_WARNING("The water sizzles as it lands on \the [T]!"))
-
 	else if(volume >= 10)
 		var/turf/simulated/S = T
 		S.wet_floor(8, TRUE)
+
+	// Wet floors are anti-fire terrain: 457's flames cannot spread onto or
+	// be laid on wet tiles (CanSpreadToTurf rejects them). His own chamber
+	// getting hosed denies him his trail — suppression terrain control.
+	if(istype(T) && T.wet)
+		for(var/obj/effect/scp457_fire/FL in T)
+			var/lifetime_left = (FL.creation_time + FL.fire_duration) - world.time
+			if(lifetime_left <= volume * 4)
+				FL.visible_message(SPAN_DANGER("[FL] gutters and dies with a hiss!"))
+				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+				if(FL.owner)
+					FL.owner.ConsumeHeat(volume * 0.25)
+				qdel(FL)
+			else
+				FL.fire_duration -= volume * 4
+				FL.visible_message(SPAN_WARNING("Water hisses against [FL], weakening it!"))
+				playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+				if(FL.owner)
+					FL.owner.ConsumeHeat(volume * 0.15)
 
 /datum/reagent/water/touch_obj(obj/O)
 	if(istype(O, /obj/item/reagent_containers/food/snacks/monkeycube))
@@ -217,11 +235,16 @@
 		if(lifetime_left <= volume * 2)
 			FL.visible_message(SPAN_DANGER("[FL] gutters and dies with a hiss!"))
 			playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+			// Quenching his flames cools HIM — his fires are his heat reserve.
+			if(FL.owner)
+				FL.owner.ConsumeHeat(volume * 0.25)
 			qdel(FL)
 		else
 			FL.fire_duration -= volume * 2
 			FL.visible_message(SPAN_WARNING("Water hisses against [FL], weakening it!"))
 			playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
+			if(FL.owner)
+				FL.owner.ConsumeHeat(volume * 0.1)
 		remove_self(volume)
 		return
 
@@ -237,10 +260,14 @@
 	if(istype(L, /mob/living/simple_animal/hostile/scp457))
 		L.adjustBruteLoss(amount * 2)
 		// Water saps the entity's heat directly — sustained extinguisher
-		// use douses the flames (suppression counterplay).
+		// use douses the flames (suppression counterplay). 0.5 heat per
+		// unit: a direct 120-unit extinguisher blast costs him ~60 heat
+		// (half his max), so several sprays force him down through the
+		// fire tiers; the old 0.05 was regen-negligible and felt like
+		// nothing to the crew spraying him.
 		if(istype(L, /mob/living/simple_animal/hostile/scp457))
 			var/mob/living/simple_animal/hostile/scp457/S = L
-			S.ConsumeHeat(amount * 0.05)
+			S.ConsumeHeat(amount * 0.5)
 		L.visible_message(SPAN_DANGER("The [L]'s flame sizzles and flickers where the water touches it"), SPAN_DANGER("You are weakend by the water!"))
 		remove_self(amount)
 
