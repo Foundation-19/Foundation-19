@@ -215,9 +215,6 @@ GLOBAL_LIST_EMPTY(open_scp_select_menus)
 	// Pending grant form state
 	data["pending_ckey"] = pending_ckey
 	data["pending_designation"] = pending_designation
-	var/payload_json = json_encode(data)
-	var/tgui_user_state = tgui_status(user, tgui_state(user))
-	log_game("WL PANEL PROBE: user=[user?.ckey] json_len=[length(payload_json)] state=[tgui_user_state] entries=[length(entries)] players=[length(players)] desgs=[length(desgs)] manager=[!!SSscp_whitelist.manager]")
 	return data
 
 /datum/scp_wl_panel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

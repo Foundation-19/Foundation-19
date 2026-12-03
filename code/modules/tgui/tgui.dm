@@ -67,17 +67,6 @@
 	if(title)
 		src.title = title
 	src.state = state || src_object.tgui_state(user)
-	if(!GLOB.tgui_bundle_probe_done)
-		GLOB.tgui_bundle_probe_done = TRUE
-		var/bundle_text = file2text("tgui/public/tgui.bundle.js")
-		var/bundle_len = length(bundle_text)
-		var/has_wl = findtext(bundle_text, "SCP POSSESSION WHITELISTS") ? 1 : 0
-		var/has_cr = findtext(bundle_text, "CommandReport") ? 1 : 0
-		var/has_playtime = findtext(bundle_text, "Playtime") ? 1 : 0
-		log_game("TGUI BUNDLE PROBE: tgui/public/tgui.bundle.js length=[bundle_len] whitelist_interface=[has_wl] command_report_interface=[has_cr] playtime_interface=[has_playtime]")
-		if(fexists("tgui/public/tgui.html"))
-			var/shell = file2text("tgui/public/tgui.html")
-			log_game("TGUI SHELL PROBE: tgui.html length=[length(shell)]")
 
 /datum/tgui/Destroy()
 	SStgui.on_close(src)
@@ -352,6 +341,7 @@
 		log_tgui(user, "Error: Zombie window detected, closing.",
 			window = window,
 			src_object = src_object)
+		log_game("TGUI-ZOMBIE PROBE: [window.id] never sent ready (page did not boot) after [DisplayTimeText(world.time - opened_at)]")
 		close(can_be_suspended = FALSE)
 		return
 	// Update through a normal call to ui_interact
