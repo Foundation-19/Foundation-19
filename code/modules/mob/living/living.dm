@@ -239,7 +239,7 @@ default behaviour is:
 	// (stuns, sleep); keep the succumb alert honest as it does.
 	update_succumb_action()
 
-/// True when the mob is in genuine medical critical condition — i.e.
+/// True when the mob is in genuine medical critical condition -- i.e.
 /// actually dying, not merely asleep, stunned, or otherwise unconscious.
 /// Gates succumbing: a tasered or sleeping person at full health is not
 /// "in critical condition" no matter what their stat says.

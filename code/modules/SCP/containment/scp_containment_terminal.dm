@@ -82,7 +82,7 @@
 	return FALSE
 
 // ---------------------------------------------------------------------------
-// Cell structures — flavor interactions for contained entities.
+// Cell structures -- flavor interactions for contained entities.
 // ---------------------------------------------------------------------------
 
 /obj/structure/scp_cell_window

@@ -29,7 +29,7 @@
 /obj/machinery/computer/prisoner/tgui_data(mob/user)
 	var/list/data = list()
 	data["screen"] = screen
-	// The world was scanned for implant objects on every refresh here —
+	// The world was scanned for implant objects on every refresh here --
 	// two typed in-world loops each costing a full object sweep, even with
 	// the console locked. Iterate the implant registry instead, and only
 	// when the console is actually unlocked (the frontend renders neither

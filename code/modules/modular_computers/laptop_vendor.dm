@@ -200,7 +200,7 @@
 		// Hard-refresh instead of trusting the pooled window's update
 		// path: 516 re-browsed controls have repeatedly failed to deliver
 		// server->client updates for this UI (tgui.log: dozens of
-		// pick_device acts, zero hw_* acts — the config screen never
+		// pick_device acts, zero hw_* acts -- the config screen never
 		// rendered). Closing and reopening routes the new state through
 		// the boot 'ready' path, which provably works.
 		if(ui)

@@ -9,7 +9,7 @@
 	var/obj/effect/client_image_holder/progressbar_trap/trap
 	/// How long it takes for focuses to re-appear after being clicked.
 	var/focus_frequency
-	/// Pending fadein timer id — must be killed on Destroy or the timer
+	/// Pending fadein timer id -- must be killed on Destroy or the timer
 	/// keeps the manager referenced past qdel (GC failures).
 	var/fadein_timer_id
 
@@ -67,7 +67,7 @@
 
 	// Kill the previous fadein timer before scheduling a new one: every
 	// booster click re-randomizes, and unreplaced TIMER_UNIQUE-less timers
-	// each hold a CALLBACK reference to this datum — that accumulation is
+	// each hold a CALLBACK reference to this datum -- that accumulation is
 	// what produced the "unable to be GC'd" flood on manager/booster/trap.
 	if(isnum(fadein_timer_id) && fadein_timer_id > 0)
 		deltimer(fadein_timer_id)

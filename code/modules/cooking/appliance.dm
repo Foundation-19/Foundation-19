@@ -40,7 +40,7 @@
 	var/combine_first = FALSE//If 1, this appliance will do combination cooking before checking recipes
 
 /obj/machinery/appliance/examine(mob/user, distance)
-	// F19 examine returns TRUE, not a list — appending to . would runtime.
+	// F19 examine returns TRUE, not a list -- appending to . would runtime.
 	// Output via to_chat per F19 convention.
 	. = ..()
 	if (distance <= 1)

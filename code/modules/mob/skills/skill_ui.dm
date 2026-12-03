@@ -22,7 +22,7 @@
 	. = ..()
 
 // self_state compares src_object == user, but src_object here is this
-// NM datum, never the mob — "Show Own Skills" closed instantly and the
+// NM datum, never the mob -- "Show Own Skills" closed instantly and the
 // admin variant silently degraded. This state checks the skillset OWNER.
 /datum/tgui_state/skill_ui_owner
 	var/admin_only = FALSE

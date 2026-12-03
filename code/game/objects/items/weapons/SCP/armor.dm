@@ -150,7 +150,7 @@
 	max_heat_protection_temperature = FIRE_HELMET_MAX_HEAT_PROTECTION_TEMPERATURE
 	max_pressure_protection = FIRESUIT_MAX_PRESSURE
 	// heat_protection flags are REQUIRED for the thermal system to apply the
-	// max_heat_protection_temperature rating — without them handle_fire()
+	// max_heat_protection_temperature rating -- without them handle_fire()
 	// treats every covered limb as exposed and the suit protects nothing.
 	heat_protection = HEAD|FACE|EYES
 	cold_protection = HEAD|FACE|EYES

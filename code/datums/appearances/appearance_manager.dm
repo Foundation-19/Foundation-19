@@ -37,7 +37,7 @@ var/decl/appearance_manager/appearance_manager = new()
 /decl/appearance_manager/proc/remove_appearances(mob/viewer)
 	// Signal handler for COMSIG_PARENT_QDELETING. The runtime fired when a
 	// dummy was deleted without ever having appearances registered (viewer
-	// not a key in appearances_ → pq null → pq.L null -= viewer).
+	// not a key in appearances_ -> pq null -> pq.L null -= viewer).
 	var/PriorityQueue/pq = appearances_[viewer]
 	if(!pq)
 		return

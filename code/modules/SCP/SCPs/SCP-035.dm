@@ -1,5 +1,5 @@
 // SCP-035 - The Possessive Mask. Overhauled (daedalusdock systems, F19 engine):
-//  - consciousness drain: the host's mind erodes on a visible clock — the 035
+//  - consciousness drain: the host's mind erodes on a visible clock -- the 035
 //    player sees the meter, the host sees the whispers
 //  - degradation ladder: possession length produces escalating anomatic
 //    damage, vomiting, and eventually forced abandonment
@@ -59,7 +59,7 @@
 	var/corrosion_damage = 0
 	///When we may possess again after leaving a host
 	var/possession_cooldown = 0
-	///Comedy or tragedy — changes whisper tone
+	///Comedy or tragedy -- changes whisper tone
 	var/mask_expression = "tragedy"
 	///True while we're force-removing ourselves (prevents dropped() loops)
 	var/forcing_removal = FALSE
@@ -487,8 +487,8 @@
 		SCP.announce_possession()
 
 	to_chat(controller, "<b>You are now SCP-035!</b>")
-	to_chat(controller, SPAN_NOTICE("You are a sentient, highly intelligent mask. You need a living host to interact with the physical world. Your presence corrodes any host you wear — use your persuasion and cunning to survive. Watch your host's degradation; a consumed body releases you."))
-	to_chat(controller, SPAN_NOTICE("Your expression can be toggled (Verbs > SCP > Toggle Expression) — comedy and tragedy whisper differently."))
+	to_chat(controller, SPAN_NOTICE("You are a sentient, highly intelligent mask. You need a living host to interact with the physical world. Your presence corrodes any host you wear -- use your persuasion and cunning to survive. Watch your host's degradation; a consumed body releases you."))
+	to_chat(controller, SPAN_NOTICE("Your expression can be toggled (Verbs > SCP > Toggle Expression) -- comedy and tragedy whisper differently."))
 
 	if(host_body && controller.client)
 		controller.client.eye = host_body

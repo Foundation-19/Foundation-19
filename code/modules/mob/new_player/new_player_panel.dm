@@ -25,7 +25,7 @@
 		ui = new(user, src, manifest_mode ? "LobbyManifest" : "LobbyMenu", manifest_mode ? "Crew Manifest" : "SCiPNET-OS", manifest_mode ? 500 : 640, manifest_mode ? 600 : 520)
 		ui.open()
 	if(ui)
-		// tgui_data rebuilds the full crew manifest (records x players) —
+		// tgui_data rebuilds the full crew manifest (records x players) --
 		// doing that every 0.9s per lobby player is the single biggest
 		// background cost in the lobby. Refresh on acts (tab switch /
 		// refresh button) and initial open only.
@@ -62,7 +62,7 @@
 	// Structured crew manifest for the lobby's manifest app. Active flag is
 	// OOC-style (client present and not AFK 10+ minutes); inactive players
 	// are shown but dimmed. Empty pre-round lobby yields section headers
-	// with no rows — fine for a desktop app.
+	// with no rows -- fine for a desktop app.
 	var/list/departments = list(
 		list("name" = "Command", "flag" = COM),
 		list("name" = "Command Support", "flag" = SPT),

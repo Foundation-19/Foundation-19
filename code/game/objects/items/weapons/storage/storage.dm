@@ -169,7 +169,7 @@
 			return 0
 
 	//Bypassing storage procedures when not using help intent for labeler/forensic tools.
-	//user can be null (loadout equip_to_storage passes null) — null has no intent, allow insertion.
+	//user can be null (loadout equip_to_storage passes null) -- null has no intent, allow insertion.
 	if((istype(W, /obj/item/hand_labeler) || istype(W, /obj/item/forensics)) && user && user.a_intent != I_HELP)
 		return FALSE
 

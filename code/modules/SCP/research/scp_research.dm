@@ -120,7 +120,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	if(!can_test())
 		return FALSE
 	// Anti-abuse: a test is a physical act. The researcher must actually
-	// be present in the SCP's containment area — no point-farming from an
+	// be present in the SCP's containment area -- no point-farming from an
 	// office terminal on the other side of the site.
 	var/atom/scp_atom = parent
 	if(!scp_atom || QDELETED(scp_atom))
@@ -204,7 +204,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		GLOB.scp_research_tracker.log_breach(parent, A)
 		SEND_SIGNAL(parent, COMSIG_CONTAINMENT_BREACH, src, parent)
 		// The hook expects the SCP ATOM (it reads atom.SCP for the
-		// classification); parent is the /datum/scp — pass parent.parent.
+		// classification); parent is the /datum/scp -- pass parent.parent.
 		hook_scp_breach(designation, parent?.parent)
 		update_containment_rating()
 	else if(new_status == SCP_CONTAINED && old_status == SCP_BREACHED)

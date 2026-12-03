@@ -54,7 +54,7 @@
 
 /obj/item/scp_scanner/proc/scan_medical(mob/living/carbon/human/H, mob/living/user)
 	var/list/output = list()
-	output += SPAN_NOTICE("<b>Medical Scan — [H.name]</b>")
+	output += SPAN_NOTICE("<b>Medical Scan -- [H.name]</b>")
 	switch(scanner_tier)
 		if(SCANNER_TIER_BASIC)
 			if(H.health < H.maxHealth)

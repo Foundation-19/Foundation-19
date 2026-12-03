@@ -1,4 +1,4 @@
-// SCP-457 — The Burning Man.
+// SCP-457 -- The Burning Man.
 // Heat thresholds: type of flame rises with heat.
 #define SCP457_HEAT_THRESHOLD_BASIC		30
 #define SCP457_HEAT_THRESHOLD_INTENSE	60
@@ -12,7 +12,7 @@
 #define SCP457_BLAST_MELT_TIME		16 SECONDS
 
 // Flame economy tuning. SSmobs fires every 2s and the spread loop is
-// gated to once per 10s — the original chance/duration values combined
+// gated to once per 10s -- the original chance/duration values combined
 // into "flames basically never appear and do nothing when they do".
 #define SCP457_FLAME_SPREAD_INTERVAL	6 SECONDS
 #define SCP457_FLAME_TRAIL_CHANCE		40	// per spread tick, above basic heat
@@ -64,7 +64,7 @@
 	var/current_heat = SCP457_FLAME_STARTING_HEAT
 	var/max_heat = SCP457_MAX_HEAT
 	var/last_heat_update = 0
-	var/suppression_factor = 0 // 0..1 — how hard the environment is killing our heat
+	var/suppression_factor = 0 // 0..1 -- how hard the environment is killing our heat
 
 	// --- Living flames (children of 457's body) ---
 	var/list/active_fires = list()
@@ -85,7 +85,7 @@
 	// --- Neglect-escape: sustained unsuppressed high heat ---
 	var/escalation_time = 0			// seconds accumulated at high heat, unsuppressed
 	var/escalation_stage = 0		// 0 = dormant, 3 = roaring inferno
-	var/last_escalation_tick = 0	// own 10s cadence — a shared gate with ProcessHeat never opens (heat refreshes the stamp first)
+	var/last_escalation_tick = 0	// own 10s cadence -- a shared gate with ProcessHeat never opens (heat refreshes the stamp first)
 	var/escalation_alert_cooldown = 90 SECONDS
 	var/last_escalation_alert = 0
 
@@ -115,13 +115,13 @@
 	return ..()
 
 // ===========================================================================
-// LIFE — heat economy, fire spreading, suppression
+// LIFE -- heat economy, fire spreading, suppression
 // ===========================================================================
 
 /mob/living/simple_animal/hostile/scp457/Move(NewLoc, Dir = 0)
 	. = ..()
 	// The flame leaves fire wherever it walks (above basic heat). Every
-	// step, not a probability tick — the trail IS the character. Uses the
+	// step, not a probability tick -- the trail IS the character. Uses the
 	// recycling spawner: without it, fires left burning back in the cell
 	// hold all 12 slots and the trail outside would produce nothing.
 	if(. && current_heat > SCP457_HEAT_THRESHOLD_BASIC && isturf(NewLoc))
@@ -151,7 +151,7 @@
 		return
 	last_heat_update = world.time
 	// The flame is alive: it always self-generates heat, and burns hotter
-	// when it has fires to feed on. An idle 457 still escalates — the
+	// when it has fires to feed on. An idle 457 still escalates -- the
 	// counterplay is suppression, not waiting it out.
 	current_heat = min(max_heat, current_heat + SCP457_HEAT_GENERATION_RATE)
 	if(active_fires.len)
@@ -161,7 +161,7 @@
 	if(suppression_factor > 0)
 		current_heat = max(0, current_heat - round(suppression_factor * 4))
 	// Starvation: at zero heat the flame gutters out (temporary death state
-	// is handled by stat — dying at 0 heat is the loss condition).
+	// is handled by stat -- dying at 0 heat is the loss condition).
 	if(current_heat <= 0 && health > 0)
 		adjustBruteLoss(5) // slowly gutter: health drain instead of instant death
 		if(prob(20))
@@ -187,7 +187,7 @@
 		return "white"
 
 // ---------------------------------------------------------------------------
-// Environment suppression — counterplay for security: flood, cold, space
+// Environment suppression -- counterplay for security: flood, cold, space
 // ---------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/scp457/proc/ProcessSuppression()
@@ -214,12 +214,12 @@
 		factor += 0.2
 	suppression_factor = clamp(factor, 0, 1)
 	if(suppression_factor >= 1 && prob(10))
-		to_chat(src, SPAN_DANGER("The air is too thin or too cold — your flames are being smothered!"))
+		to_chat(src, SPAN_DANGER("The air is too thin or too cold -- your flames are being smothered!"))
 
 // ---------------------------------------------------------------------------
-// Damage → heat: hurting the flame FEEDS it. Bullets punch smoldering holes,
+// Damage -> heat: hurting the flame FEEDS it. Bullets punch smoldering holes,
 // lasers warm him directly, explosions splash fuel. Without this, shooting
-// him starves him toward guttering out — backwards for a living fire.
+// him starves him toward guttering out -- backwards for a living fire.
 // ---------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/scp457/bullet_act(obj/item/projectile/Proj)
@@ -230,7 +230,7 @@
 		gain = max(2, Proj.damage / 2)
 	else
 		// Kinetic impact: the hole smolders. Supersonic copper doesn't
-		// put out fire — punching a hole just gives it more surface area.
+		// put out fire -- punching a hole just gives it more surface area.
 		gain = max(1, Proj.damage / 4)
 	AddHeat(gain)
 	// The impact flares him: a small burst of fire spits off the wound.
@@ -274,7 +274,7 @@
 		return
 	else
 		// Starved below intense heat: the escalation bleeds off at the same
-		// rate it built up — suppression sets it back, but doesn't wipe it.
+		// rate it built up -- suppression sets it back, but doesn't wipe it.
 		escalation_time = max(0, escalation_time - 10)
 
 	var/stage_now = clamp(round(escalation_time / (SCP457_ESCALATION_STAGE_TIME / 10)), 0, SCP457_ESCALATION_MAX_STAGE)
@@ -328,7 +328,7 @@
 			set_light(1.0, 0.6, 7, l_color = "#BBCCFF")
 
 // ===========================================================================
-// LIVING FLAMES — the spread mechanic
+// LIVING FLAMES -- the spread mechanic
 // ===========================================================================
 
 /mob/living/simple_animal/hostile/scp457/proc/ProcessFireSpreading()
@@ -381,7 +381,7 @@
 	if(locate(/obj/effect/scp457_fire) in T)
 		return FALSE
 	if(istype(T, /turf/simulated/open) || istype(T, /turf/unsimulated))
-		// Open space turfs starve fire — no spreading into the void.
+		// Open space turfs starve fire -- no spreading into the void.
 		return FALSE
 	return TRUE
 
@@ -389,7 +389,7 @@
 	if(!CanSpreadToTurf(T))
 		return
 	// Fire cap: passive spread stops at the cap (abilities and the walk
-	// trail recycle instead). No creation heat cost here — walking bled
+	// trail recycle instead). No creation heat cost here -- walking bled
 	// ~1 heat per step past 6 fires and starved the flame within a minute;
 	// AttemptFireSpread's own -2 is the chain-reaction damper.
 	if(active_fires.len >= max_active_fires)
@@ -493,26 +493,26 @@
 		return FALSE
 	// Observation-room phoron-glass walls handled above; everything else in
 	// the chamber (tables, chair, plants, closets, supplies) IS his starter
-	// fuel — he builds heat from his chamber stock before breaking out.
+	// fuel -- he builds heat from his chamber stock before breaking out.
 	return TRUE
 
 // ===========================================================================
-// FUEL — eating the world
+// FUEL -- eating the world
 // ===========================================================================
 
 /mob/living/simple_animal/hostile/scp457/proc/GetFuelValue(atom/target)
 	if(!target)
 		return 0
 	// Central insulation gate: things that can't be burned return no fuel
-	// (checked by ALL consume paths — melee, Consume Fuel button, corpse eat).
+	// (checked by ALL consume paths -- melee, Consume Fuel button, corpse eat).
 	if(!can_burn_atom(target))
 		return 0
 	// His own chamber's ash: scorched residue of previous iterations. Rich in
-	// stored heat — the roundstart starter fuel.
+	// stored heat -- the roundstart starter fuel.
 	if(istype(target, /obj/effect/decal/cleanable/ash))
 		return 4
 	// Corpses: fresh meat burns. Ones 457 (or his fire) killed are pre-toasted
-	// and burn hotter — testing SCP-457 feeds SCP-457.
+	// and burn hotter -- testing SCP-457 feeds SCP-457.
 	if(istype(target, /mob/living) && target:stat == DEAD)
 		var/mob/living/M = target
 		return M.on_fire ? 18 : 10
@@ -585,7 +585,7 @@
 	// Phoron/fuel tanks explode when eaten.
 	if(istype(target, /obj/item/tank))
 		var/turf/T = get_turf(src)
-		visible_message(SPAN_DANGER("[src] devours [consumed_name] — the pressurized fuel detonates!"))
+		visible_message(SPAN_DANGER("[src] devours [consumed_name] -- the pressurized fuel detonates!"))
 		explosion(T, -1, 1, 2)
 		AddHeat(30)
 		qdel(target)
@@ -629,7 +629,7 @@
 	if(ishuman(A))
 		var/mob/living/carbon/human/target = A
 		if(target.stat == DEAD)
-			// Consume the corpse for heat — dead fuel is still fuel.
+			// Consume the corpse for heat -- dead fuel is still fuel.
 			ConsumeFlammable(target)
 			aflame_cooldown_track = world.time
 			return
@@ -672,7 +672,7 @@
 	return
 
 // Fully heat-rated gear (combat hazmat, firesuits) resists catching fire
-// from us — our flames burn at exactly the temperature those ratings cover.
+// from us -- our flames burn at exactly the temperature those ratings cover.
 // Burn DAMAGE still lands (armored), but no ignition, no fire stacks.
 /mob/living/simple_animal/hostile/scp457/proc/CanIgnite(mob/living/L)
 	if(!istype(L))
@@ -680,7 +680,7 @@
 	if(issilicon(L))
 		return FALSE
 	// get_heat_protection is 1.0 only when every covered limb is rated
-	// above FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE — i.e. full hazmat.
+	// above FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE -- i.e. full hazmat.
 	if(L.get_heat_protection(FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE) >= 1)
 		return FALSE
 	return TRUE
@@ -761,7 +761,7 @@
 			to_chat(src, SPAN_DANGER("Escalation: Stage [SCP457_ESCALATION_MAX_STAGE]/[SCP457_ESCALATION_MAX_STAGE] - INFERNO. Nothing can hold you now. The chamber blast doors will melt."))
 
 // ===========================================================================
-// REFORM — 457 always returns where there was fire
+// REFORM -- 457 always returns where there was fire
 // ===========================================================================
 
 /mob/living/simple_animal/hostile/scp457/death(gibbed, deathmessage, show_dead_message)
@@ -786,7 +786,7 @@
 	return ..()
 
 /mob/living/simple_animal/hostile/scp457/proc/respawn()
-	// Reform at the strongest surviving fire — the flame always returns.
+	// Reform at the strongest surviving fire -- the flame always returns.
 	var/turf/best_turf = null
 	for(var/obj/effect/scp457_fire/fire in active_fires)
 		if(!fire || QDELETED(fire))
@@ -798,7 +798,7 @@
 		best_turf = get_turf(spawn_area ? spawn_area : src)
 	visible_message(SPAN_DANGER("One single flame grows and reforms into a humanoid shape!"))
 	convertatom2type(src, /mob/living/simple_animal/hostile/scp457, force_mind = TRUE)
-	// Reforming resets heat — a fresh fire must rebuild (starts past the
+	// Reforming resets heat -- a fresh fire must rebuild (starts past the
 	// basic threshold so flames flow again immediately).
 	current_heat = SCP457_FLAME_STARTING_HEAT
 	active_fires = list()
@@ -807,7 +807,7 @@
 		forceMove(best_turf)
 
 // ===========================================================================
-// EXAMINE — cognitohazard flavor + SCP identification
+// EXAMINE -- cognitohazard flavor + SCP identification
 // ===========================================================================
 
 /mob/living/simple_animal/hostile/scp457/examine(mob/user, distance, infix, suffix)
@@ -823,7 +823,7 @@
 
 // ===========================================================================
 // ===========================================================================
-// ABILITIES — F19 action datum (AB_INNATE)
+// ABILITIES -- F19 action datum (AB_INNATE)
 // ===========================================================================
 
 /mob/living/simple_animal/hostile/scp457/proc/grant_457_actions()
@@ -874,7 +874,7 @@
 	// as cover (the flame can't throw through a window it would melt).
 	// view(7) above lists people behind glass, so check the path.
 	if(!S.CanThrowFireballAt(target))
-		to_chat(S, SPAN_WARNING("No clear path — the fireball would just splatter against cover."))
+		to_chat(S, SPAN_WARNING("No clear path -- the fireball would just splatter against cover."))
 		S.fireball_cooldown = 0
 		return
 	S.ConsumeHeat(10)
@@ -887,7 +887,7 @@
 	playsound(S, 'sounds/effects/explosion1.ogg', 60, 1)
 	S.CreateFireAtTurf(get_turf(target))
 
-// Fireball LOS: every turf along the Bresenham line must be clear —
+// Fireball LOS: every turf along the Bresenham line must be clear --
 // anything opaque (walls, closed doors, curtains) or dense (glass) blocks it.
 // The target mob itself is exempt.
 /mob/living/simple_animal/hostile/scp457/proc/CanThrowFireballAt(mob/living/target)
@@ -980,7 +980,7 @@
 		var/turf/next = get_step(S, S.dir)
 		// Fire can't pass through solid walls or dense obstacles.
 		// NOTE: contains_dense_objects() excludes ATOM_FLAG_CHECKS_BORDER
-		// atoms — and windows carry that flag, which let the dash slip
+		// atoms -- and windows carry that flag, which let the dash slip
 		// straight through 457's phoronreinforced windows. Check density
 		// on every structure instead.
 		if(!next || next.density)
@@ -1081,7 +1081,7 @@
 			stat("Escalation", "Stage [escalation_stage]/[SCP457_ESCALATION_MAX_STAGE][escalation_stage >= SCP457_ESCALATION_MAX_STAGE ? " (INFERNO)" : ""]")
 
 // ===========================================================================
-// LIVING FLAME — the fire objects
+// LIVING FLAME -- the fire objects
 // ===========================================================================
 
 /obj/effect/scp457_fire
@@ -1140,7 +1140,7 @@
 			light_color = "#BBCCFF"
 
 /obj/effect/scp457_fire/proc/apply_damage()
-	// Burn mobs standing ON the flame (contact) — feedback matters: a
+	// Burn mobs standing ON the flame (contact) -- feedback matters: a
 	// silent 5-damage tick was indistinguishable from nothing.
 	for(var/mob/living/L in get_turf(src))
 		if(L == owner || L.SCP || L.stat == DEAD)
