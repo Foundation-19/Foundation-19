@@ -1,4 +1,4 @@
-// Site research director — the hub of the SCP research overhaul.
+// Site research director -- the hub of the SCP research overhaul.
 // Owns the site tech tree + research point pool, research projects,
 // research teams, safety protocols, and cross-round persistence.
 // All SCP research point earnings flow into the pool (mirrored from
@@ -39,7 +39,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 // Point economy
 // ---------------------------------------------------------------------------
 
-// Called from /datum/scp_research/add_research_points — every point earned on
+// Called from /datum/scp_research/add_research_points -- every point earned on
 // any SCP also feeds the site pool and any active project targeting that SCP.
 /datum/scp_research_director/proc/on_points_earned(datum/scp_research/research, amount, source)
 	if(!research || amount <= 0)
@@ -280,7 +280,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	return out
 
 // ---------------------------------------------------------------------------
-// Persistence — native DM file I/O (dodges the rustg file_write issue).
+// Persistence -- native DM file I/O (dodges the rustg file_write issue).
 // Persists: tech tree unlocks, site pool, total earned, safety stats.
 // ---------------------------------------------------------------------------
 

@@ -23,7 +23,7 @@
 	w_class = ITEM_SIZE_NORMAL
 
 /obj/item/reagent_containers/cooking_container/examine(mob/user, distance)
-	// F19 examine returns TRUE, not a list — to_chat convention.
+	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
 	if (distance > 1)
 		return
@@ -253,7 +253,7 @@
 	max_space = 25
 
 /obj/item/reagent_containers/cooking_container/board/examine(mob/user, distance)
-	// F19 examine returns TRUE, not a list — to_chat convention.
+	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
 	if (distance <= 1)
 		to_chat(user, "After adding food ingredients, drag this onto your character to attempt to cook/prepare them.")

@@ -264,7 +264,7 @@
 		src.control_freak = 0 //Devs need 0 for profiler access
 
 	// Initialize stat panel. On clients reconnecting through a round restart,
-	// this runs before the connection handshake is live — the browse() can be
+	// this runs before the connection handshake is live -- the browse() can be
 	// silently dropped and the panel never comes up. A retry loop re-issues
 	// the initialization until the page is alive.
 	stat_panel.initialize(

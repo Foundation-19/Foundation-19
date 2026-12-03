@@ -123,7 +123,7 @@
 		"Light Containment Security Guard", "Entrance Zone Security Guard",
 		"Mobile Task Force Operative", "Epsilon-11 Operative", "Recontainment Specialist",
 	)
-	// Medical staff get partial hardening — they chose the site but not the combat.
+	// Medical staff get partial hardening -- they chose the site but not the combat.
 	var/static/list/medical_jobs = list(
 		"Medical Doctor", "Senior Doctor", "Medical Director", "Assistant Medical Director",
 		"Surgeon", "Psychiatrist", "Counselor", "Paramedic", "Emergency Medical Technician",
@@ -203,7 +203,7 @@
 	var/boost = 0
 	var/vice_key
 	if(istype(R, /datum/reagent/nutriment))
-		// Eating something — any food counts.
+		// Eating something -- any food counts.
 		boost = SANITY_VICE_EATING
 		vice_key = "eating"
 	else if(istype(R, /datum/reagent/drink))
@@ -243,7 +243,7 @@
 
 // Social isolation tracking: humans near other humans count as social
 // contact, sustained solitude builds isolation. D-Class locked alone in
-// cells, hermit researchers, lost explorers — all naturally covered by
+// cells, hermit researchers, lost explorers -- all naturally covered by
 // this shared Life-tick path (no per-job special-casing needed).
 /datum/sanity/proc/update_isolation()
 	// Playable SCPs live alone by nature of their containment; isolation
@@ -263,7 +263,7 @@
 		on_social_contact(1 + nearby_humans)
 	else
 		// ~10 ticks alone (20s) to climb 1 point, capped at 100.
-		// Zone staff (LCZ) resist the climb — patrols of empty corridors
+		// Zone staff (LCZ) resist the climb -- patrols of empty corridors
 		// are their day job.
 		social_isolation = clamp(social_isolation + 0.1 * isolation_resist_factor, 0, 100)
 		// D-Class in isolation cells get flagged for the behavior console.
@@ -305,7 +305,7 @@
 
 /datum/sanity/proc/update_sanity()
 	// Sanity only falls from traumatic EVENTS (witnessed deaths, SCP
-	// exposure, cognitohazards, SCP-specific horror) — all of which apply
+	// exposure, cognitohazards, SCP-specific horror) -- all of which apply
 	// their damage immediately via adjust_sanity() at the moment it happens.
 	// Between traumas, sanity simply recovers at sanity_recovery_rate.
 	// Ambient grinds (darkness, isolation, lingering near SCPs, old
@@ -492,7 +492,7 @@
 		skill_debuff.remove()
 	skill_debuff = null
 
-// Suppress EVERY skill equally — fear doesn't pick what it eats.
+// Suppress EVERY skill equally -- fear doesn't pick what it eats.
 /datum/sanity/proc/sanity_debuff_list(depth)
 	var/list/debuffs = list()
 	for(var/decl/hierarchy/skill/S in GLOB.skills)
@@ -502,7 +502,7 @@
 /datum/skill_buff/sanity
 	limit = 1
 
-// Panic pulse: surging adrenaline feedback while PANIC/INSANE — a burst
+// Panic pulse: surging adrenaline feedback while PANIC/INSANE -- a burst
 // of screen-descriptor symptoms and stamina loss. Cooldown keeps it a
 // pulse, not constant harassment.
 /datum/sanity/proc/update_panic_pulse()
@@ -516,7 +516,7 @@
 	owner.adjust_stutter(4 SECONDS)
 	to_chat(owner, SPAN_USERDANGER(pick(
 		"Your heart is racing out of control!",
-		"You can't breathe — everything is closing in!",
+		"You can't breathe -- everything is closing in!",
 		"Your hands are shaking too badly to hold steady!",
 		"You feel like you're about to lose it completely!",
 	)))

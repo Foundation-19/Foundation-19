@@ -134,7 +134,7 @@
 		to_chat(examinee, SPAN_CLASS("scp", "You know this is SCP-[designation]!"))
 
 /datum/scp/proc/has_minimum_players()
-	// Count players who have actually JOINED the round this round —
+	// Count players who have actually JOINED the round this round --
 	// not lobby connections. Lobby sitters shouldn't satisfy the
 	// population requirement for spawning SCPs.
 	return length(GLOB.round_player_list) >= min_playercount

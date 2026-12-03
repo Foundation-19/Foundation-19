@@ -23,7 +23,7 @@
 
 	// Foundation typed forms: pre-styled paper objects with initialized
 	// content (headers, fields, footers) from foundation_paperwork.dm.
-	// Coexists with the blanks system — blanks are freeform printable
+	// Coexists with the blanks system -- blanks are freeform printable
 	// templates, typed forms are structured documents that other systems
 	// (test authorization autofill, research summaries) can reference.
 	var/static/list/form_templates = list(
@@ -51,7 +51,7 @@
 	)
 
 	// Loads config/blanks.json. Returns the decoded list, or null.
-	// Cached after first read — the file doesn't change during a round.
+	// Cached after first read -- the file doesn't change during a round.
 	var/static/list/blank_forms_cache
 
 /obj/machinery/photocopier/proc/get_blank_forms()
@@ -177,7 +177,7 @@
 			if(!islist(rawinfo))
 				rawinfo = list(rawinfo)
 			// daedalus forms carry <input type=text> markers; F19's paper
-			// engine uses [field] pencode spans instead — convert inline
+			// engine uses [field] pencode spans instead -- convert inline
 			// (attributes like maxlength/size are irrelevant here since
 			// field writes are prompted separately and clamped by free_space).
 			// [circle] markers (fixed-choice rows in blanks.json) pass

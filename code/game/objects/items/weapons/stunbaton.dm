@@ -15,9 +15,9 @@
 	attack_ignore_harm_check = TRUE
 	var/stunforce = 0
 	// Pain shock design: agony applies PAIN damage, and limb-level knockdown
-	// is probabilistic (prob((agony + limb pain) / max_damage * 100)) — so
+	// is probabilistic (prob((agony + limb pain) / max_damage * 100)) -- so
 	// the listed agony is NOT the flat stun duration TG players expect.
-	// 30 * typical security clothing siemens (~0.8) ≈ 24 pain per prod, but
+	// 30 * typical security clothing siemens (~0.8) ~ 24 pain per prod, but
 	// decays 1/sec. agonyforce 45 brings a leg-prod knockdown from 54% to
 	// ~80% per prod on the lightly-clothed, ~40% on fully-armored security,
 	// while keeping the 3-prod takedown cadence sensible.

@@ -193,7 +193,7 @@ var/list/gear_datums = list()
 						tweak_data["options"] = reagent_list
 						tweak_data["current"] = get_tweak_metadata(G, tweak)
 					// Tablet tweak: sub-options are exposed one at a time by the
-					// legacy input chain — fall back to a "choose" button.
+					// legacy input chain -- fall back to a "choose" button.
 					tweaks_out += list(tweak_data)
 				gear_entry["tweaks"] = tweaks_out
 			// Job restriction summary: which jobs can use this gear.

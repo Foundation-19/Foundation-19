@@ -39,7 +39,7 @@
 						var/obj/item/stack/material/S = I
 						if(S.use(1))
 							// use() deletes the stack when it drops to zero
-							// sheets — never store a QDELETED stack in
+							// sheets -- never store a QDELETED stack in
 							// loaded_item (Eject would forceMove nullspace).
 							if(!QDELETED(S))
 								loaded_item = S

@@ -1,4 +1,4 @@
-// Site-wide SCP technology tree — ported from daedalusdock research_tech_tree.dm.
+// Site-wide SCP technology tree -- ported from daedalusdock research_tech_tree.dm.
 // Nodes are unlocked by the site research pool (fed by all SCP research point
 // earnings) and grant real mechanical bonuses:
 //  - research multiplier (point gains site-wide)
