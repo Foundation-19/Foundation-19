@@ -14,7 +14,15 @@ else
   rm -rf "$HOME/BYOND"
   mkdir -p "$HOME/BYOND"
   cd "$HOME/BYOND"
-  curl -fSL --retry 3 "https://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" -o byond.zip
+  curl -fSL --retry 2 -A "Foundation-19/1.0 CI Script" \
+    "https://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" \
+    -o byond.zip \
+  || rm -f byond.zip
+  if ! [ -f byond.zip ] || ! file byond.zip | grep -qi "Zip archive"; then
+    echo "BYOND main download failed/invalid; trying community mirror..."
+    rm -f byond.zip
+    curl -fSL --retry 3 "https://byond-builds.dm-lang.org/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" -o byond.zip
+  fi
   if ! file byond.zip | grep -qi "Zip archive"; then
     echo "BYOND download failed: got $(file byond.zip | cut -d: -f2-)"
     head -c 300 byond.zip || true
