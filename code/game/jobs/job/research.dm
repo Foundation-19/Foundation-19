@@ -53,6 +53,10 @@
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium - Hard"
 	duties = "Manage the Research department. Coordinate experiments and technological developments."
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 
 /datum/job/ard
@@ -108,6 +112,10 @@
 	skill_points = 12
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Easy - Medium"
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 /datum/job/seniormentalist
 	title = "Senior Psychotronics Researcher"
@@ -159,6 +167,10 @@
 	skill_points = 20
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 /datum/job/mentalist
 	title = "Psychotronics Researcher"
@@ -199,6 +211,10 @@
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
 	psi_faculties = list(PSI_COERCION = PSI_RANK_OPERANT) //Basic level of Psionics, with ability to read others.
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 /datum/job/seniorscientist
 	title = "Senior Researcher"
@@ -245,6 +261,10 @@
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium"
 	duties = "Perform experiments and develop new technologies. Manage subordinate researchers."
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 /datum/job/seniorroboticist
 	title = "Senior Robotics Technician"
@@ -289,6 +309,10 @@
 	skill_points = 18
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium"
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 
 /datum/job/scientist
@@ -329,6 +353,10 @@
 	)
 
 	skill_points = 15
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 /datum/job/roboticist
 	title = "Robotics Technician"
@@ -371,6 +399,10 @@
 	skill_points = 20
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium - Hard"
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 
 /datum/job/juniorscientist
@@ -409,6 +441,10 @@
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Easy - Medium"
 	duties = "Assist with experiments and technological developments."
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)
 
 /datum/job/juniorroboticist
 	title = "Junior Robotics Technician"
@@ -450,3 +486,7 @@
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Easy - Medium"
 	duties = "Assist with experiments and technological developments."
+	software_on_spawn = list(
+		/datum/computer_file/program/scp_database,
+		/datum/computer_file/program/research_laboratory,
+	)

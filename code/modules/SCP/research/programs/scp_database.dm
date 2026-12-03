@@ -4,7 +4,7 @@
 	program_icon_state = "generic"
 	program_key_state = "generic_key"
 	extended_desc = "A comprehensive database and research tracking system for SCP Foundation anomalies."
-	size = 24
+	size = 8
 	requires_ntnet = 0
 	available_on_ntnet = 0
 	available_on_syndinet = 0
