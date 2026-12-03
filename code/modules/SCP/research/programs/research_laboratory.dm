@@ -9,7 +9,7 @@
 	program_key_state = "generic_key"
 	program_menu_icon = "flask"
 	extended_desc = "Foundation site research management: technology tree, research projects, teams and safety protocols."
-	size = 18
+	size = 8
 	requires_ntnet = FALSE
 	available_on_ntnet = TRUE
 	required_access = ACCESS_SCIENCE_LVL2
