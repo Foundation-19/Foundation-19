@@ -17,15 +17,7 @@
 	var/fatally_errored = FALSE
 	var/message_queue
 	var/sent_assets = list()
-	/// Set when this window was deliberately suspended by its previous owner.
-	/// The page keeps sending 'suspend' until acknowledged; once we reuse the
-	/// window for a NEW ui, stale suspend echoes from the old page must be
-	/// ignored or they kill the fresh UI.
 	var/suspend_ownership = null
-	/// TRUE when the loaded page belongs to a PREVIOUS ui (suspended or hard-
-	/// closed). A newly locked ui must re-browse (initialize) instead of reusing
-	/// the stale page -- otherwise the old interface renders/actions inside the
-	/// new ui's lock.
 	var/needs_fresh_page = FALSE
 	// Vars passed to initialize proc (and saved for later)
 	var/initial_strict_mode
@@ -78,10 +70,6 @@
 		window = src)
 	if(!client)
 		return
-	// OneDrive / cloud-placeholder trap: inline_html/js/css may be passed as
-	// /file references whose backing content is an online-only stub. An empty
-	// page silently produces a window with no JS -- it never sends 'ready'
-	// and never works. Loudly log if any inline file is unusable.
 	if(isfile(inline_html) && !length(file2text(inline_html)))
 		log_tgui(client, "Error: [id] inline_html is EMPTY (cloud placeholder or unreadable file). The page will not function.",
 			window = src)
@@ -139,31 +127,14 @@
 	// every window operation past this point would throw "bad client".
 	if(!client)
 		return
-	// Open the window
-	// Re-show BEFORE browsing: a pooled window suspended since its last use
-	// is hidden server-side ('is-visible' false). BYOND 516 Chromium
-	// throttles JS in hidden browser controls, so a page loading into a
-	// hidden window either never runs or takes seconds to send 'ready' --
-	// the zombie check then kills it. Making the window visible first
-	// guarantees the fresh page runs at full speed from the start.
 	winset(client, id, "is-visible=true")
 	client << browse(HTML_SKELETON(html), "window=[id];[options]")
-	// If this window was previously suspended, the JS layer hid it
-	// ('is-visible' false). BYOND 516 Chromium throttles JS in hidden browser
-	// controls, so a freshly browsed page in a hidden window never runs and
-	// never sends 'ready' -- the zombie check then kills it. Make the window
-	// visible again so the new page actually lives. (A deferred re-show also
-	// guards against the old page's suspend handler hiding it late.)
 	winset(client, id, "is-visible=true")
 	addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
+	if(!client)
+		return
 	// Detect whether the control is a browser
 	is_browser = winexists(client, id) == "BROWSER"
-	// Arm the native close notification UNCONDITIONALLY. 516 pooled windows
-	// are browser controls; without on-close the native titlebar x destroys
-	// the window without any message to the server, leaving the UI datum
-	// orphaned (still holding the pool lock) until relog -- tgui_close() never
-	// runs, so close-reopen chains (e.g. lobby menu after the personnel file)
-	// never fire. uiclose hard-closes matching UIs properly instead.
 	winset(client, id, "on-close=\"uiclose [id]\"")
 
 /**
@@ -231,9 +202,6 @@
 	// Clean up assets sent by tgui datum which requested the lock
 	if(locked)
 		sent_assets = list()
-		// Remember who owned us at release time; if this window was suspended
-		// right after (can_be_suspended path), the ownership mark lets
-		// on_message() discard stale suspend echoes from the dead page.
 		suspend_ownership = locked_by
 	locked = FALSE
 	locked_by = null
