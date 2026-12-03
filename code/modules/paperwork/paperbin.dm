@@ -130,13 +130,13 @@
 
 /obj/item/paper_bin/examine(mob/user, distance)
 	. = ..()
+	if(bin_pen)
+		to_chat(user, "There is \a [bin_pen] in \the [src].")
 	if(distance <= 1)
 		if(amount)
 			to_chat(user, SPAN_NOTICE("There " + (amount > 1 ? "are [amount] papers" : "is one paper") + " in the bin."))
 		else
 			to_chat(user, SPAN_NOTICE("There are no papers in the bin."))
-	if(bin_pen)
-		to_chat(user, SPAN_NOTICE("There is \a [bin_pen] in \the [src]."))
 
 
 /obj/item/paper_bin/on_update_icon()
