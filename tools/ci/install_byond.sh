@@ -14,7 +14,12 @@ else
   rm -rf "$HOME/BYOND"
   mkdir -p "$HOME/BYOND"
   cd "$HOME/BYOND"
-  curl "http://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" -o byond.zip
+  curl -fSL --retry 3 "https://www.byond.com/download/build/${BYOND_MAJOR}/${BYOND_MAJOR}.${BYOND_MINOR}_byond_linux.zip" -o byond.zip
+  if ! file byond.zip | grep -qi "Zip archive"; then
+    echo "BYOND download failed: got $(file byond.zip | cut -d: -f2-)"
+    head -c 300 byond.zip || true
+    exit 1
+  fi
   unzip byond.zip
   rm byond.zip
   cd byond
