@@ -46,3 +46,19 @@
 	manual_action = FALSE
 	stock_icon = null
 	foreend_icon = null
+
+//needs official redraw SCP TODO - placeholder: Civ13's diagonal ks23 sprite
+/obj/item/gun/projectile/scp/shotgun/ks23
+	name = "\improper KS-23"
+	desc = "A Soviet pump-action shotgun built around a rifled 23mm barrel, originally made to put down prison riots. Chaos Insurgency cells keep them for breaching. This one has been rebored to take standard shotgun shells."
+	icon = 'icons/SCP/guns/shotguns/ks23.dmi'
+	icon_state = "ks23"
+	item_state = "shotgun"
+	force = 12
+	max_shells = 3
+	one_hand_penalty = 9
+	screen_shake = 3
+	has_bolt_icon = FALSE
+	stock_icon = null
+	foreend_icon = null
+	load_sound = SFX_REM870_SHELL_INSERT

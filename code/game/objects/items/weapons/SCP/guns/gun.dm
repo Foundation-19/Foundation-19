@@ -268,6 +268,18 @@
 	user.SetMoveCooldown(move_delay)
 	next_fire_time = world.time + delay
 
+/// Weapons skill widens or tightens every shot's spread, on top of the firemode's dispersion
+/obj/item/gun/projectile/scp/process_accuracy(obj/projectile, mob/living/user, atom/target, burst, held_twohanded)
+	..()
+	var/obj/item/projectile/P = projectile
+	if(!istype(P) || !istype(user))
+		return
+	var/skill = user.get_skill_value(SKILL_WEAPONS)
+	if(skill < SKILL_TRAINED)
+		P.dispersion += (SKILL_TRAINED - skill) * GUN_SKILL_DISPERSION_PENALTY
+	else if(skill > SKILL_TRAINED)
+		P.dispersion = max(0, P.dispersion - (skill - SKILL_TRAINED) * GUN_SKILL_DISPERSION_BONUS)
+
 /obj/item/gun/projectile/scp/Fire(atom/target, mob/living/user, clickparams, pointblank = 0, reflex = 0, set_click_cooldown = TRUE, automatic)
 	if(!can_fire(user, target))
 		return
@@ -511,8 +523,8 @@
 		return
 	var/old_magazine = ammo_magazine
 	if(user.a_intent == I_GRAB) //Tactical reloading
-		//Experienced gets a 1 second delay, master gets a 0.5 second delay
-		if(!do_after(user, user.get_skill_value(SKILL_WEAPONS) == SKILL_MASTER ? PROF_TAC_RELOAD : EXP_TAC_RELOAD, src))
+		//Experienced gets a 1 second delay, master gets a 0.5 second delay. Timed clicks can cut up to 25% more, as on the old guns
+		if(!do_after(user, user.get_skill_value(SKILL_WEAPONS) == SKILL_MASTER ? PROF_TAC_RELOAD : EXP_TAC_RELOAD, src, bonus_percentage = 25))
 			return
 		if(ammo_magazine != old_magazine || !user.unEquip(AM, src))
 			return
@@ -521,8 +533,8 @@
 		user.visible_message(SPAN_WARNING("\The [user] reloads \the [src] with \the [AM]!"),\
 							SPAN_WARNING("You tactically reload \the [src] with \the [AM]!"))
 	else //Speed reloading
-		//Experienced gets a 0.5 second delay, master gets a 0.25 second delay
-		if(!do_after(user, user.get_skill_value(SKILL_WEAPONS) == SKILL_MASTER ? PROF_SPD_RELOAD : EXP_SPD_RELOAD, src))
+		//Experienced gets a 0.5 second delay, master gets a 0.25 second delay. Timed clicks can cut up to 25% more
+		if(!do_after(user, user.get_skill_value(SKILL_WEAPONS) == SKILL_MASTER ? PROF_SPD_RELOAD : EXP_SPD_RELOAD, src, bonus_percentage = 25))
 			return
 		if(ammo_magazine != old_magazine || !user.unEquip(AM, src))
 			return
@@ -535,6 +547,16 @@
 	show_sound_effect(loc, user, SFX_ICON_SMALL)
 	update_icon()
 	AM.update_icon()
+	auto_bolt_release(user)
+
+/// Experienced shooters hit the bolt release as part of a reload, so a bolt locked back on an empty magazine closes and chambers a round
+/obj/item/gun/projectile/scp/proc/auto_bolt_release(mob/user)
+	if(!is_bolt_open || chambered || manual_action)
+		return
+	if(!user.skill_check(SKILL_WEAPONS, GUN_BOLT_AUTO_RELEASE_SKILL))
+		return
+	bolt_forward(user, TRUE)
+	update_icon()
 
 
 /obj/item/gun/projectile/scp/proc/handle_magazine_insertion(obj/item/ammo_magazine/AM, mob/user)
@@ -552,6 +574,7 @@
 	show_sound_effect(loc, user, SFX_ICON_SMALL)
 	update_icon()
 	AM.update_icon()
+	auto_bolt_release(user)
 
 /obj/item/gun/projectile/scp/proc/handle_speedloader_reload(obj/item/ammo_magazine/AM, mob/user)
 	if(length(loaded) >= max_shells)

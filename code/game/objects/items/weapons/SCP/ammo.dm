@@ -250,7 +250,7 @@
 
 /obj/item/ammo_magazine/scp/ak545
 	name = "magazine (5.45)"
-	desc = "A magazine for the AK-12 and RPK-16."
+	desc = "A magazine for the AK-12, AK-74 and RPK-16."
 	icon_state = "7.62x39mm"
 	origin_tech = list(TECH_COMBAT = 2)
 	mag_type = MAGAZINE
@@ -720,4 +720,64 @@
 	ammo_type = /obj/item/ammo_casing/pistol/c9mm
 	matter = list(DEFAULT_WALL_MATERIAL = 1260)
 	max_ammo = 30
+	multiple_sprites = 1
+
+// Magazines for the guns added after the PR #1167 port: M249, PKM and MP-443 Grach
+
+/obj/item/ammo_magazine/scp/m249_box
+	name = "\improper M249 box magazine (5.56x45mm)"
+	desc = "A 200-round belt box for the M249 SAW."
+	icon_state = "a762"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = "5.56x45mm"
+	matter = list(DEFAULT_WALL_MATERIAL = 5000)
+	ammo_type = /obj/item/ammo_casing/rifle/a556
+	max_ammo = 200
+	multiple_sprites = 1
+	w_class = ITEM_SIZE_NORMAL
+	gun_mag_icon = "mag-box"
+
+/obj/item/ammo_magazine/scp/m249_box/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/scp/pkm_box
+	name = "\improper PKM box magazine (7.62x54mmR)"
+	desc = "A 100-round belt box for the PKM machine gun."
+	icon_state = "a762"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = "7.62x54mmR"
+	matter = list(DEFAULT_WALL_MATERIAL = 3000)
+	ammo_type = /obj/item/ammo_casing/rifle/a762x54
+	max_ammo = 100
+	multiple_sprites = 1
+	w_class = ITEM_SIZE_NORMAL
+	gun_mag_icon = "mag-box"
+
+/obj/item/ammo_magazine/scp/pkm_box/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/scp/grach
+	name = "\improper MP-443 magazine (9mm)"
+	desc = "A 17-round double-stack magazine for the MP-443 Grach."
+	icon_state = "9mmds"
+	mag_type = MAGAZINE
+	ammo_type = /obj/item/ammo_casing/pistol/c9mm
+	matter = list(DEFAULT_WALL_MATERIAL = 1200)
+	caliber = "9mm"
+	max_ammo = 17
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/scp/grach/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/box/a545
+	name = "ammunition box (5.45x39mm)"
+	icon_state = "csla_box"
+	origin_tech = list(TECH_COMBAT = 2)
+	caliber = "5.45x39mm"
+	matter = list(DEFAULT_WALL_MATERIAL = 2250)
+	ammo_type = /obj/item/ammo_casing/rifle/a545
+	max_ammo = 100
 	multiple_sprites = 1

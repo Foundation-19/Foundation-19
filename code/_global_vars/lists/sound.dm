@@ -158,6 +158,11 @@ GLOBAL_LIST_INIT(sfx_list, list(
 		'sounds/weapons/guns/shotguns/mp133_insert3.ogg'
 		),
 
+	SFX_RIFLE_545_SHOT = list(
+		'sounds/weapons/guns/ak12/ak12_shoot.ogg',
+		'sounds/weapons/guns/ak-74/shoot.ogg'
+		),
+
 	SFX_SPAS12_SHELL_INSERT = list(
 		'sounds/weapons/guns/shotguns/spas12_insert1.ogg',
 		'sounds/weapons/guns/shotguns/spas12_insert2.ogg',

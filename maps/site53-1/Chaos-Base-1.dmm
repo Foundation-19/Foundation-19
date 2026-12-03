@@ -29,15 +29,15 @@
 /obj/item/clothing/accessory/storage/black_vest,
 /obj/item/clothing/suit/storage/vest/tactical,
 /obj/item/gun/projectile/pistol/holdout,
-/obj/item/gun/projectile/automatic/scp/ak74,
+/obj/item/gun/projectile/scp/automatic/ak74,
 /obj/item/clothing/head/helmet/nt{
 	name = "temp chaos helm"
 	},
 /obj/item/ammo_magazine/pistol/small,
 /obj/item/ammo_magazine/pistol/small,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
 /obj/item/clothing/mask/balaclava/tactical,
 /obj/item/storage/backpack/rucksack/tan,
 /obj/effect/floor_decal/industrial/hatch/orange,
@@ -69,15 +69,15 @@
 /obj/item/clothing/accessory/storage/black_vest,
 /obj/item/clothing/suit/storage/vest/tactical,
 /obj/item/gun/projectile/pistol/holdout,
-/obj/item/gun/projectile/automatic/scp/ak74,
+/obj/item/gun/projectile/scp/automatic/ak74,
 /obj/item/clothing/head/helmet/nt{
 	name = "temp chaos helm"
 	},
 /obj/item/ammo_magazine/pistol/small,
 /obj/item/ammo_magazine/pistol/small,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
 /obj/item/clothing/mask/balaclava/tactical,
 /obj/item/storage/backpack/rucksack/tan,
 /obj/effect/floor_decal/industrial/hatch/orange,
@@ -94,7 +94,7 @@
 /area/space)
 "s" = (
 /obj/structure/table/rack/dark,
-/obj/item/gun/projectile/automatic/scp/svd,
+/obj/item/gun/projectile/scp/automatic/svd,
 /obj/item/ammo_magazine/scp/svd,
 /obj/item/ammo_magazine/scp/svd,
 /obj/item/ammo_magazine/scp/svd,
@@ -158,10 +158,10 @@
 /area/space)
 "K" = (
 /obj/structure/table/rack/dark,
-/obj/item/gun/projectile/automatic/scp/rpk,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
+/obj/item/gun/projectile/scp/automatic/pkm,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
 /obj/effect/floor_decal/industrial/hatch/orange,
 /turf/simulated/floor/tiled/dark,
 /area/space)
@@ -212,10 +212,10 @@
 /area/space)
 "S" = (
 /obj/structure/table/rack/dark,
-/obj/item/gun/projectile/automatic/scp/ak742,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
-/obj/item/ammo_magazine/scp/ak,
+/obj/item/gun/projectile/scp/automatic/ak12,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak545,
 /obj/effect/floor_decal/industrial/hatch/orange,
 /turf/simulated/floor/tiled/dark,
 /area/space)

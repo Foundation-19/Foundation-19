@@ -234,3 +234,19 @@
 	icon_state = "s&w29"
 	caliber = ".44"
 	ammo_type = /obj/item/ammo_casing/pistol/a50
+
+/obj/item/gun/projectile/scp/revolver/mateba
+	name = "mateba"
+	desc = "Standard issue Foundation revolver based on the Mateba Unica. Chambered in .44 Magnum"
+	icon = 'icons/SCP/guns/pistols/mateba.dmi'
+	icon_state = "mateba"
+	item_state = "revolver"
+	caliber = ".44"
+	max_shells = 6
+	fire_delay = 6
+	ammo_type = /obj/item/ammo_casing/pistol/a50
+	has_bolt_icon = FALSE //needs official redraw SCP TODO: no open-cylinder sprite
+
+/obj/item/gun/projectile/scp/revolver/mateba/bigiron
+	name = "Big Iron"
+	desc = "A Mateba Unica chambered in .44 Magnum. Various engravings of fine art adorn the sides of the barrel. On the right side, an engraving reads 'I fought the law and the law won'. A Security Department logo is precisely cut into the grip, with an engraved label of 'Marty Robbins' below it."

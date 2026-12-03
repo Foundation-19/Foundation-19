@@ -271,13 +271,14 @@
 
 // Shot sounds from PR #1167 ("Big Gun Rework") are matched by calibre below.
 // fire_sound lives on the projectile, so every gun that fires that ammo shares it.
+// 5.45x39mm plays SFX_RIFLE_545_SHOT, which holds both the AK-12's and the AK-74's shot, since both rifles fire it.
+// Suppressed shots come from the gun's sil_sound: 'vector45_shoot_sil.ogg' is the default and the FN FAL uses 'sa58/sa58_shoot_sil.ogg'.
 // Nothing uses these PR #1167 shot sounds yet, because no projectile is unique to their gun:
 //   'sounds/weapons/guns/m4a1/shoot.ogg'               (alternate M4A1 shot; 5.56 uses m4_adar_shoot.ogg)
 //   'sounds/weapons/guns/mp5/mp5_shoot.ogg', 'sounds/weapons/guns/mp5/shoot.ogg'   (MP5 fires 9mm, shared with the pistols)
 //   'sounds/weapons/guns/saiga12/shoot.ogg'            (Saiga-12 fires the same shells as every shotgun)
-//   'sounds/weapons/guns/ak-74/shoot.ogg', 'sounds/weapons/guns/ak-74/ak74_shoot_grenade.ogg'   (no 5.45 rifle or underbarrel launcher yet)
-//   'sounds/weapons/guns/ak12/shoot.ogg', 'sounds/weapons/guns/ak12/shoot_sil.ogg', 'sounds/weapons/guns/sa58/sa58_shoot_sil.ogg',
-//   'sounds/weapons/guns/vector45/vector45_shoot_sil.ogg'   (no suppressor support yet)
+//   'sounds/weapons/guns/ak-74/ak74_shoot_grenade.ogg'   (no underbarrel grenade launcher yet)
+//   'sounds/weapons/guns/ak12/shoot.ogg', 'sounds/weapons/guns/ak12/shoot_sil.ogg'   (no suppressor support yet)
 
 /obj/item/projectile/bullet/pistol
 	fire_sound = 'sounds/weapons/gunshot/gunshot_9mm.ogg'
@@ -383,9 +384,11 @@
 /obj/item/projectile/bullet/pellet/shotgun
 	name = "shrapnel"
 	fire_sound = 'sounds/weapons/guns/shotguns/shoot.ogg'
+	// Six 24-damage pellets instead of nine 16-damage ones: the same 144 at point blank, but each pellet now clears
+	// the organ-hit threshold for sharp hits (30 x 0.75 = 22.5). range_step 1.5 keeps the falloff close to the old one.
 	damage = DAM_BULLET_12G_PELLET
-	pellets = 9
-	range_step = 1
+	pellets = 6
+	range_step = 1.5
 	spread_step = 10
 
 /obj/item/projectile/bullet/pellet/shotgun/rubbershot
@@ -414,7 +417,7 @@
 	armor_penetration = 10
 
 /obj/item/projectile/bullet/rifle/a545
-	fire_sound = 'sounds/weapons/guns/ak12/ak12_shoot.ogg'
+	fire_sound = SFX_RIFLE_545_SHOT
 	damage = DAM_BULLET_A545X39
 	armor_penetration = 10
 

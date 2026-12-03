@@ -319,7 +319,7 @@
 	return bullets
 
 GLOBAL_LIST_INIT(banned_914_projectile_guns, list(
-	/obj/item/gun/projectile/automatic/scp/svd,
+	/obj/item/gun/projectile/scp/automatic/svd,
 	))
 
 // 1:1 - Returns random gun with same caliber and same weight, if it can find one

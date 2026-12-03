@@ -3,7 +3,7 @@
 #define	DAM_BULLET_RUBBER 2
 #define	DAM_BULLET_HEAVY_RUBBER 6
 
-#define	DAM_BULLET_12G_PELLET 16
+#define	DAM_BULLET_12G_PELLET 24 //per pellet, 6 pellets; each clears the 22.5 organ-hit threshold for sharp hits
 #define	DAM_BULLET_SHRAP 35
 #define	DAM_BULLET_127X50 50 //12.7x50mm
 #define	DAM_BULLET_12G_SLUG	60 //12g

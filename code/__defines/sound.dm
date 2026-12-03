@@ -68,6 +68,8 @@
 #define SFX_SCP1507_ATTACK "1507_attack"
 #define SFX_SPLASH "splash"
 #define SFX_CASING_DROP "casing_drop"
+/// 5.45x39mm shots: the AK-12 and AK-74 both fire this round, so it plays either rifle's sound
+#define SFX_RIFLE_545_SHOT "rifle_545_shot"
 
 /// Volume of an item's equip_sound, played when it is worn in the slot it is made for.
 #define EQUIP_SOUND_VOLUME 30
