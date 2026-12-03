@@ -109,6 +109,7 @@ var/list/admin_verbs_ban = list(
 	/client/proc/ban_panel,
 	/client/proc/BCCM_toggle,
 	/client/proc/BCCM_WhitelistPanel,
+	/client/proc/scp_whitelist_panel,
 	/client/proc/cmd_admin_cryo
 	)
 var/list/admin_verbs_sounds = list(

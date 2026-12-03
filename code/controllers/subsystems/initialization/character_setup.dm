@@ -17,10 +17,8 @@ SUBSYSTEM_DEF(character_setup)
 		var/datum/preferences/prefs = prefs_awaiting_setup[prefs_awaiting_setup.len]
 		prefs_awaiting_setup.len--
 		prefs.setup()
-	while(newplayers_requiring_init.len)
-		var/mob/new_player/new_player = newplayers_requiring_init[newplayers_requiring_init.len]
-		newplayers_requiring_init.len--
-		if(!QDELETED(new_player))
+	for(var/mob/new_player/new_player in newplayers_requiring_init)
+		if(!QDELETED(new_player) && new_player.client)
 			new_player.deferred_login()
 	. = ..()
 
@@ -28,12 +26,23 @@ SUBSYSTEM_DEF(character_setup)
 	// Retry deferred logins for clients that connected during world startup
 	// (e.g. users who stayed connected through a server restart). Their
 	// deferred_login can silently fail while the client handshake is still
-	// settling, leaving them stuck at a black lobby with no menu.
+	// settling, leaving them stuck at a black lobby with no menu. Players
+	// stay queued only until the lobby menu has successfully opened ONCE —
+	// after that, closing the menu must stick instead of being force-reopened
+	// every second (each reopen re-browses the window and rebuilds the HUD).
+	var/list/still_waiting = list()
 	while(newplayers_requiring_init.len)
 		var/mob/new_player/new_player = newplayers_requiring_init[newplayers_requiring_init.len]
 		newplayers_requiring_init.len--
-		if(!QDELETED(new_player) && new_player.client)
+		if(QDELETED(new_player) || new_player.spawning)
+			continue
+		if(!new_player.client)
+			still_waiting += new_player
+			continue
+		if(!new_player.lobby_menu_opened)
 			new_player.deferred_login()
+			still_waiting += new_player
+	newplayers_requiring_init += still_waiting
 
 	while(save_queue.len)
 		var/datum/preferences/prefs = save_queue[save_queue.len]

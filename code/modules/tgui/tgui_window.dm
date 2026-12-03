@@ -35,6 +35,15 @@
 	var/initial_inline_js
 	var/initial_inline_css
 	var/mouse_event_macro_set = FALSE
+	/// Probe: only the first outgoing update per page is logged.
+	var/sent_probe_update = FALSE
+
+/// Client-side diagnostic probe. Injected into every tgui page: hooks
+/// window.update, reports boot progress, whether the tgui bundle registered
+/// its listeners, and whether React rendered. Reports stop once the UI is
+/// known to render. Set tgui_probe_enabled to FALSE to disable.
+var/tgui_probe_enabled = TRUE
+var/tgui_probe_js = "var __tguiProbe = { updates: 0, rendered: false };\nvar __tguiOrigUpdate = window.update;\nwindow.update = function (rawMessage) { __tguiProbe.updates++; try { return __tguiOrigUpdate(rawMessage); } catch (e) { Byond.sendMessage('probe', { stage: 'update-throw', error: String(e) }); throw e; } };\nvar __tguiProbeRoot = function () { var r = document.getElementById('react-root'); return r ? r.childNodes.length : -1; };\nvar __tguiProbeSend = function (stage) { Byond.sendMessage('probe', { stage: stage, updates: __tguiProbe.updates, queued: window.update.queue ? window.update.queue.length : -1, listeners: window.update.listeners ? window.update.listeners.length : -1, rootNodes: __tguiProbeRoot(), href: String(location.href) }); };\nsetTimeout(function () { __tguiProbeSend('boot-1500ms'); }, 1500);\nsetTimeout(function () { __tguiProbeSend('boot-6000ms'); }, 6000);\nsetInterval(function () { var n = __tguiProbeRoot(); if (n > 0) { if (!__tguiProbe.rendered) { __tguiProbe.rendered = true; __tguiProbeSend('rendered'); } return; } __tguiProbeSend('tick'); }, 5000);\n"
 
 /**
  * public
@@ -85,7 +94,7 @@
 	src.initial_inline_css = inline_css
 	status = TGUI_WINDOW_LOADING
 	fatally_errored = FALSE
-	world.log << "TGUI-TRACE initialize [id] (re-browse)"
+	sent_probe_update = FALSE
 	// Build window options
 	var/options = "file=[id].html;can_minimize=0;auto_format=0;"
 	// Remove titlebar and resize handles for a fancy window
@@ -111,14 +120,25 @@
 		asset.send(client)
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
-	html = replacetextEx(html, "<!-- tgui:assets -->\n", inline_assets_str)
+	// NOTE: no trailing newline in the pattern — CRLF line endings in the
+	// compiled-in tgui.html would otherwise silently skip asset injection,
+	// leaving every window an empty black page.
+	html = replacetextEx(html, "<!-- tgui:assets -->", inline_assets_str)
 	// Inject inline HTML
 	if (inline_html)
 		html = replacetextEx(html, "<!-- tgui:inline-html -->", isfile(inline_html) ? file2text(inline_html) : inline_html)
-	// Inject inline JS
+	// Inject inline JS (plus the diagnostic probe, which must be installed
+	// before the bundle's deferred script executes and before the page's
+	// final inline script sends 'ready')
+	var/injected_js = ""
+	if(tgui_probe_enabled)
+		injected_js = tgui_probe_js
 	if (inline_js)
-		inline_js = "<script>\n'use strict';\n[isfile(inline_js) ? file2text(inline_js) : inline_js]\n</script>"
-		html = replacetextEx(html, "<!-- tgui:inline-js -->", inline_js)
+		var/inline_js_text = isfile(inline_js) ? file2text(inline_js) : inline_js
+		injected_js = length(injected_js) ? "[inline_js_text]\n[injected_js]" : inline_js_text
+	if (length(injected_js))
+		injected_js = "<script>\n'use strict';\n[injected_js]\n</script>"
+		html = replacetextEx(html, "<!-- tgui:inline-js -->", injected_js)
 	// Inject inline CSS
 	if (inline_css)
 		inline_css = "<style>\n[isfile(inline_css) ? file2text(inline_css) : inline_css]\n</style>"
@@ -135,6 +155,8 @@
 	addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
 	// Detect whether the control is a browser
 	is_browser = winexists(client, id) == "BROWSER"
+	if(tgui_probe_enabled)
+		log_game("TGUI-WIN PROBE: [id] initialize len=[length(html)] winexists=[winexists(client, id)] is_browser=[is_browser]")
 	// Instruct the client to signal UI when the window is closed.
 	if(!is_browser)
 		winset(client, id, "on-close=\"uiclose [id]\"")
@@ -289,6 +311,9 @@
 	if(!client)
 		return
 	var/message = TGUI_CREATE_MESSAGE(type, payload)
+	if(tgui_probe_enabled && type == "update" && !sent_probe_update)
+		sent_probe_update = TRUE
+		log_game("TGUI-WIN PROBE: [id] send=update len=[length(message)] target=[is_browser ? "[id]:update" : "[id].browser:update"] status=[status]")
 	// Place into queue if window is still loading
 	if(!force && status != TGUI_WINDOW_READY)
 		if(!message_queue)
@@ -347,6 +372,8 @@
 /datum/tgui_window/proc/flush_message_queue()
 	if(!client || !message_queue)
 		return
+	if(tgui_probe_enabled)
+		log_game("TGUI-WIN PROBE: [id] flush n=[length(message_queue)] is_browser=[is_browser]")
 	for(var/message in message_queue)
 		client << output(message, is_browser \
 			? "[id]:update" \
@@ -371,17 +398,22 @@
  * Callback for handling incoming tgui messages.
  */
 /datum/tgui_window/proc/on_message(type, payload, href_list)
-	world.log << "TGUI-TRACE msg [id] type=[type] locked=[locked ? locked_by : "null"]"
 	// BYOND 516 race: winexists() may run before the browser control finishes
 	// creating, misdetecting runtime browse() windows as non-browser and
 	// routing every output to a control that doesn't exist. Re-check the
 	// moment the page proves it's alive by sending a message.
 	if(!is_browser && winexists(client, id) == "BROWSER")
 		is_browser = TRUE
+		// The original payload (if any) went to a control that didn't exist.
+		// Whatever message just arrived proves the page is alive, so push a
+		// fresh full update even if this wasn't a 'ready' (e.g. a probe or
+		// an act arriving late would otherwise never recover the UI).
+		if(locked_by && !locked_by.initialized)
+			locked_by.send_update(force = TRUE)
+	if(tgui_probe_enabled && (type == "ready" || type == "probe" || type == "log"))
+		log_game("TGUI-WIN PROBE: [id] msg=[type] payload=[islist(payload) ? json_encode(payload) : "-"] is_browser=[is_browser]")
 	// Status can be READY if user has refreshed the window.
 	if(type == "ready" && status == TGUI_WINDOW_READY)
-		// A fresh page is alive; any pending stale-suspend ownership is moot.
-		suspend_ownership = null
 		// Resend the assets
 		for(var/asset in sent_assets)
 			send_asset(asset)
@@ -394,11 +426,17 @@
 		status = TGUI_WINDOW_READY
 		flush_message_queue()
 	needs_fresh_page = FALSE
-	// If this is the first time we see the page alive and the output control
-	// was just corrected (516 winexists race), push a fresh full update so the
-	// UI renders even if the original payload went to a dead control.
-	if(type == "ready" && locked_by && !locked_by.initialized)
-		locked_by.send_update(force = TRUE)
+	// A 'ready' proves the CURRENT page is the live one; any stale-suspend
+	// ownership left over from the previous page is moot from here on, and
+	// suspends arriving after this are genuine (user closed the window).
+	if(type == "ready")
+		suspend_ownership = null
+		// If this is the first time we see the page alive and the output
+		// control was just corrected (516 winexists race), push a fresh full
+		// update so the UI renders even if the original payload went to a
+		// dead control.
+		if(locked_by && !locked_by.initialized)
+			locked_by.send_update(force = TRUE)
 	// Pass message to UI that requested the lock
 	if(locked && locked_by)
 		var/prevent_default = locked_by.on_message(type, payload, href_list)
@@ -416,16 +454,16 @@
 		if("ping")
 			send_message("ping/reply", payload)
 		if("suspend")
-			// Stale-suspend guard: any page we close (hard or suspend) keeps
-			// emitting 'suspend' for up to 2s from its unload handler. If a NEW
-			// ui has claimed the window since (lock owner differs from the
-			// suspend originator), the echo belongs to the DEAD page — ignore
-			// it, otherwise it would suspend/close the fresh UI. The dead
-			// page's suspend handler ALSO re-hides the window (winset
-			// is-visible false lands after initialize re-showed it), which
-			// traps the live new page invisible. Reclaim visibility.
-			if(locked_by && locked_by != suspend_ownership)
+			// Stale-suspend guard: a page we closed (hard or suspend) keeps
+			// emitting 'suspend' for up to 2s from its unload handler. If a
+			// NEW ui has claimed the window since, the echo belongs to the
+			// DEAD page — ignore it, otherwise it would suspend/close the
+			// fresh UI. suspend_ownership is only set by close()/release_lock
+			// (i.e. a dead owner) and is cleared on 'ready', so a NULL value
+			// means the live page is talking to us: honor the suspend.
+			if(locked_by && suspend_ownership && locked_by != suspend_ownership)
 				winset(client, id, "is-visible=true")
+				suspend_ownership = null
 				return
 			suspend_ownership = null
 			close(can_be_suspended = TRUE)

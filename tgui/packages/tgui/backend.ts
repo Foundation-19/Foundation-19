@@ -141,14 +141,12 @@ export const backendMiddleware = (store) => {
     }
 
     if (type === 'suspend') {
-      // Only honor the suspend if we actually requested one ourselves.
-      // Stale echoes from a previous page's interval arrive here too; the
-      // server-side ownership guard already filters most, but a fresh page
-      // receiving a leftover interval tick must NOT hide itself.
-      if (suspendInterval) {
-        store.dispatch(backendSuspendSuccess());
-        return;
-      }
+      // Always honor: server-initiated suspends (status changes, program
+      // exits) rely on the page hiding itself. A stale echo from a dead
+      // page can suspend a fresh page briefly, but the queued 'update'
+      // flush (first message flips the window to READY) resumes it and the
+      // update handler below clears any leftover suspend interval.
+      store.dispatch(backendSuspendSuccess());
       return;
     }
 

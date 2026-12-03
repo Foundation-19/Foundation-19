@@ -79,6 +79,8 @@
 		SCP_PLAYABLE
 	)
 
+	SCP.min_playercount = 30
+
 	spawn_area = get_area(src)
 	add_language(LANGUAGE_EAL, FALSE)
 	add_language(LANGUAGE_SKRELLIAN, FALSE)
