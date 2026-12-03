@@ -34,6 +34,12 @@
 	if(!istype(H)) return
 	install_default_programs_by_job(H)
 	hard_drive.store_file(new/datum/computer_file/program/wordprocessor())
+	// Site research suite on the advanced/standard tablets. Cheap tablets
+	// (32 GQ micro drive) can't fit both programs + defaults.
+	if(istype(src, /obj/item/modular_computer/tablet/preset/custom_loadout/cheap))
+		return
+	hard_drive.store_file(new/datum/computer_file/program/scp_database())
+	hard_drive.store_file(new/datum/computer_file/program/research_laboratory())
 
 //Map presets
 
