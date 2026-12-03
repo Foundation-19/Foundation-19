@@ -435,6 +435,10 @@
 		sanity_breakdowns++
 		owner.visible_message(SPAN_DANGER("[owner] breaks down completely, screaming and clawing at the air!"))
 		owner.emote("scream")
+	// Research web: surviving full insanity and recovering is an insight trigger.
+	if(previous_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC))
+		if(!(current_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC)) && GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_event("cognitohazard_inoculation", null, owner)
 
 /datum/sanity/proc/apply_behavioral_effects()
 	if(INSANITY_AGGRESSION in active_insanity_effects)

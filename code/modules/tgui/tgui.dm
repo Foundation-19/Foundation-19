@@ -67,6 +67,15 @@
 	if(title)
 		src.title = title
 	src.state = state || src_object.tgui_state(user)
+	// One-time boot probe: log what the server ACTUALLY has for the bundle.
+	// Diagnoses live-vs-local divergence (stale/missing bundle file).
+	if(!GLOB.tgui_bundle_probe_done)
+		GLOB.tgui_bundle_probe_done = TRUE
+		var/bundle_text = file2text("tgui/public/tgui.bundle.js")
+		var/bundle_len = length(bundle_text)
+		var/has_wl = findtext(bundle_text, "SCP POSSESSION WHITELISTS") ? 1 : 0
+		var/has_cr = findtext(bundle_text, "CommandReport") ? 1 : 0
+		log_game("TGUI BUNDLE PROBE: tgui/public/tgui.bundle.js length=[bundle_len] whitelist_interface=[has_wl] command_report_interface=[has_cr]")
 
 /datum/tgui/Destroy()
 	SStgui.on_close(src)

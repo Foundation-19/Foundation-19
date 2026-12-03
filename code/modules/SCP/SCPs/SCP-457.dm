@@ -679,9 +679,12 @@
 		return TRUE
 	if(issilicon(L))
 		return FALSE
-	// get_heat_protection is 1.0 only when every covered limb is rated
-	// above FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE — i.e. full hazmat.
-	if(L.get_heat_protection(FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE) >= 1)
+	// get_heat_protection sums per-limb thermal weights and caps at 1.
+	// Full firesuit-grade coverage should total exactly 1.0, but the weights
+	// (0.075/0.025) are not binary-exact — the sum can land at 0.999999x
+	// and a strict >= 1 comparison fails, igniting fully-suited crew.
+	// Compare with an epsilon.
+	if(L.get_heat_protection(FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE) >= 0.999)
 		return FALSE
 	return TRUE
 

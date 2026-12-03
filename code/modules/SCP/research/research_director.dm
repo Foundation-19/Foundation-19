@@ -82,20 +82,30 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/datum/scp_tech_node/node = tech_tree.get_node(node_id)
 	if(!node)
 		return FALSE
+	if(node.unlocked)
+		return FALSE
+	// Insight gate: discovery trigger must have fired.
+	if(node.node_type == TECH_TYPE_INSIGHT && !node.insight_discovered)
+		to_chat(user, SPAN_WARNING("This node requires a discovery. [node.insight_hint || "Investigate anomalous phenomena first."]" ))
+		return FALSE
+	// Countermeasure gate: the linked SCP must reach the required tier.
+	if(node.node_type == TECH_TYPE_COUNTERMEASURE && node.cm_scp_designation)
+		var/datum/scp_research/cm_research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(node.cm_scp_designation) : null
+		if(!cm_research || cm_research.research_level < node.cm_tier)
+			to_chat(user, SPAN_WARNING("Requires SCP-[node.cm_scp_designation] research to reach Tier [node.cm_tier] (currently [cm_research ? cm_research.research_level : 0])."))
+			return FALSE
 	if(!tech_tree.can_unlock(node_id, site_research_points))
 		if(node && !node.unlocked)
-			for(var/prereq_id in node.prerequisites)
-				var/datum/scp_tech_node/prereq = tech_tree.get_node(prereq_id)
-				if(!prereq || !prereq.unlocked)
-					to_chat(user, SPAN_WARNING("Prerequisite missing: [prereq.name]."))
-					return FALSE
-		if(node && site_research_points < node.research_cost)
-			to_chat(user, SPAN_WARNING("Not enough site research points ([site_research_points]/[node.research_cost])."))
+			var/list/missing = node.get_missing_prerequisites(tech_tree)
+			for(var/list/entry in missing)
+				to_chat(user, SPAN_WARNING("Prerequisite missing: [entry["name"]]."))
+			if(!length(missing) && site_research_points < node.research_cost)
+				to_chat(user, SPAN_WARNING("Not enough site research points ([site_research_points]/[node.research_cost])."))
 		return FALSE
 	if(!spend_points(node.research_cost))
 		return FALSE
 	tech_tree.unlock_node(node_id, user ? user.ckey : "system")
-	log_and_message_staff("RESEARCH: [key_name(user)] unlocked tech node [node.name] (tier [node.tier], [node.research_cost] pts).")
+	log_and_message_staff("RESEARCH: [key_name(user)] unlocked tech node [node.name] ([node.research_cost] pts).")
 	add_research_log("TECH", "[node.name] unlocked by [user ? key_name(user) : "system"].")
 	apply_node_bonuses(node)
 	achievements += list(list("type" = "tech_unlock", "name" = node.name, "by" = user ? user.ckey : "system", "time" = station_time_timestamp()))
@@ -207,6 +217,51 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		team.leader_ckey = team.members.len ? team.members[1] : null
 	return TRUE
 
+/// Leader (or admin) directly invites a player by ckey — bypasses the
+/// join-request flow. Added members are notified.
+/datum/scp_research_director/proc/invite_member(datum/scp_research_team/team, invited_ckey, mob/inviter)
+	if(!team || !invited_ckey)
+		return FALSE
+	invited_ckey = ckey(invited_ckey)
+	if(!invited_ckey)
+		return FALSE
+	if(invited_ckey in team.members)
+		return FALSE
+	team.members += invited_ckey
+	add_research_log("TEAM", "[invited_ckey] added to [team.name] by [inviter ? key_name(inviter) : "system"].")
+	// Notify the invitee if connected.
+	var/client/C = GLOB.ckey_directory[invited_ckey]
+	if(C && C.mob)
+		to_chat(C.mob, SPAN_NOTICE("<b>You have been added to research team [team.name].</b>"))
+	return TRUE
+
+/// Leader (or admin) kicks a member. Kicked player is notified; the leader
+/// slot reassigns if the leader themselves was removed via this path.
+/datum/scp_research_director/proc/kick_member(datum/scp_research_team/team, kick_ckey, mob/kicker)
+	if(!team || !kick_ckey)
+		return FALSE
+	kick_ckey = ckey(kick_ckey)
+	if(!(kick_ckey in team.members))
+		return FALSE
+	if(kick_ckey == team.leader_ckey && kicker && kicker.ckey == kick_ckey)
+		return FALSE // leaders can't kick themselves into leaderlessness; use a different member path
+	team.members -= kick_ckey
+	if(team.leader_ckey == kick_ckey)
+		team.leader_ckey = team.members.len ? team.members[1] : null
+	add_research_log("TEAM", "[kick_ckey] removed from [team.name] by [kicker ? key_name(kicker) : "system"].")
+	var/client/C = GLOB.ckey_directory[kick_ckey]
+	if(C && C.mob)
+		to_chat(C.mob, SPAN_WARNING("You have been removed from research team [team.name]."))
+	return TRUE
+
+/// Permission check: team leader or a site manager may manage membership.
+/datum/scp_research_director/proc/can_manage_team(datum/scp_research_team/team, mob/user)
+	if(!team || !user?.ckey)
+		return FALSE
+	if(user.ckey == team.leader_ckey)
+		return TRUE
+	return check_rights(R_ADMIN, FALSE, user.client)
+
 // ---------------------------------------------------------------------------
 // Safety protocols
 // ---------------------------------------------------------------------------
@@ -234,6 +289,46 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 /datum/scp_research_director/proc/on_extreme_test(designation)
 	record_safety_violation("safety_supervision")
 	add_research_log("SAFETY", "Extreme-risk test authorized on SCP-[designation].")
+	observe_event("extreme_stress", designation, null)
+
+// ---------------------------------------------------------------------------
+// Insight discovery — the research web's discovery layer. Any gameplay
+// system reports a trigger id; the first firing unlocks the insight node
+// for purchase (persisted forever, never decays).
+// ---------------------------------------------------------------------------
+
+/datum/scp_research_director/proc/observe_event(trigger_id, scp_designation, mob/discoverer)
+	if(!trigger_id || !tech_tree.has_insight_discovery(trigger_id))
+		// Only the first discovery matters, but still mark it if new.
+		var/newly = tech_tree.mark_insight_discovered(trigger_id, discoverer ? discoverer.ckey : null)
+		if(newly)
+			var/datum/scp_tech_node/node = tech_tree.get_node(tech_tree.insight_trigger_to_node(trigger_id))
+			if(node)
+				add_research_log("INSIGHT", "Discovery: '[node.name]' is now available for research.[discoverer ? " Credited to [key_name(discoverer)]." : ""]")
+				log_game("SCP Research Web: insight '[trigger_id]' discovered by [discoverer ? key_name(discoverer) : "unknown"].")
+				// Researchers hear about the discovery — it changes what's purchasable.
+				for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
+					if(H.stat == DEAD)
+						continue
+					var/datum/job/job = SSjobs.get_by_title(H.job)
+					if(job && (job.department_flag & SCI))
+						to_chat(H, SPAN_NOTICE("<b>Research Discovery:</b> New phenomenon documented by [discoverer ? discoverer.real_name : "field personnel"] — '[node.name]' is now available in the research web."))
+			return TRUE
+	return FALSE
+
+/// Called from round-end teardown when an SCP is left unrecontained.
+/// Keter breaches degrade one random capability node in the SCP's category.
+/datum/scp_research_director/proc/on_round_end_breach(designation)
+	var/datum/scp_tech_node/victim = tech_tree.apply_round_decay(designation)
+	if(victim)
+		add_research_log("DECAY", "Site instability degraded research node '[victim.name]' — it must be re-purchased (half cost).")
+		log_game("SCP Research Web: node '[victim.name]' decayed due to unrecontained Keter breach.")
+		for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
+			if(H.stat == DEAD)
+				continue
+			var/datum/job/job = SSjobs.get_by_title(H.job)
+			if(job && (job.department_flag & SCI))
+				to_chat(H, SPAN_WARNING("<b>Research Setback:</b> Site instability has invalidated '[victim.name]' — it must be re-researched."))
 
 // ---------------------------------------------------------------------------
 // Logging & data for UIs

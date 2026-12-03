@@ -402,6 +402,9 @@
 	learned_voices[voice_key] = H.voice_name || H.real_name
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(5, "voice_learned")
+		// Research web: three distinct voices is an insight trigger.
+		if(length(learned_voices) >= 3 && GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_event("n939_vocal_cords", "939", null)
 
 /mob/living/simple_animal/hostile/scp939/proc/mimic_say(voice_name, message)
 	if(world.time < last_mimic_time + mimic_cooldown)

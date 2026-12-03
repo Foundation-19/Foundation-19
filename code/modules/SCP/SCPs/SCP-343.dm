@@ -91,7 +91,10 @@
 		update_mutations()
 		update_sight()
 
-	add_verb(src, /mob/living/carbon/human/scp343/verb/object_phase)
+	add_verb(src, list(
+		/mob/living/carbon/human/scp343/verb/object_phase,
+		/mob/living/carbon/human/scp343/verb/change_shell,
+	))
 
 	SCP.min_time = 15 MINUTES
 	SCP.min_playercount = 20
