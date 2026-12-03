@@ -117,6 +117,7 @@
 	wielded_item_state = "arifle-wielded"
 	mag_insert_sound = 'sounds/weapons/guns/interaction/ltrifle_magin.ogg'
 	mag_remove_sound = 'sounds/weapons/guns/interaction/ltrifle_magout.ogg'
+	fire_sound = 'sounds/weapons/gunshot/m4a1.ogg'
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty, slightly increased move delay
 	firemodes = list(
