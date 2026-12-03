@@ -384,11 +384,6 @@
 	var/list/result = list()
 	for(var/node_id in nodes)
 		var/datum/scp_tech_node/node = nodes[node_id]
-		var/state = "blocked"
-		if(node.unlocked)
-			state = "unlocked"
-		else if(node.node_type == TECH_TYPE_INSIGHT && !node.insight_discovered)
-			state = "hidden_insight"
 		result += list(list(
 			"id" = node.node_id,
 			"name" = (node.node_type == TECH_TYPE_INSIGHT && !node.insight_discovered) ? "UNRESEARCHED PHENOMENON" : node.name,

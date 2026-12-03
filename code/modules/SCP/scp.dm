@@ -162,7 +162,7 @@
 		else
 			class_line = "Containment System"
 	priority_announcement.Announce(
-		"Automated containment system: anomalous activity signature detected in the SCP-[designation] containment zone. On-site personnel are advised to verify containment status.",
+		"Automated containment system ([class_line]): anomalous activity signature detected in the SCP-[designation] containment zone. On-site personnel are advised to verify containment status.",
 		"SCP-[designation] Activity",
 		(classification == SCP_KETER) ? 'sounds/effects/siren.ogg' : null
 	)
