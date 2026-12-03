@@ -371,7 +371,7 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 
 /datum/reagents/proc/trans_type_to(target, type, amount = 1, multiplier = 1)
 	// datum/reagents targets are legal (cooking recipe buffers pass their
-	// reagents holder here, Bay-style) — transfer straight into the holder.
+	// reagents holder here, Bay-style) -- transfer straight into the holder.
 	if(istype(target, /datum/reagents))
 		var/datum/reagents/RT = target
 		amount = min(amount, get_reagent_amount(type))

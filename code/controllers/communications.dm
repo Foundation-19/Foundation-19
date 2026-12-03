@@ -215,7 +215,7 @@ var/list/DEPT_FREQS = list(AI_FREQ, COMM_FREQ, ENG_FREQ, MED_FREQ, SEC_ECZ_FREQ,
 
 /proc/frequency_span_class(frequency)
 	// Headsets/radios can hand us null (a channel name missing from
-	// radiochannels) or non-numeric values — bail to the generic class
+	// radiochannels) or non-numeric values -- bail to the generic class
 	// instead of runtime-ing on every radio open (this was the single
 	// biggest runtime spam source in live rounds).
 	if (isnull(frequency) || !isnum(frequency))

@@ -99,7 +99,7 @@
 /obj/item/stock_parts/power/terminal/proc/unset_terminal(obj/machinery/machine, obj/machinery/power/old_terminal)
 	if(isnull(machine) || isnum(machine))
 		// Called as a COMSIG signal handler (source = the dying terminal):
-		// signal callbacks deliver (source, ...) — our (machine, terminal)
+		// signal callbacks deliver (source, ...) -- our (machine, terminal)
 		// param order put the dying terminal into `machine`. Recover the
 		// machine from our location instead.
 		old_terminal = isnum(machine) ? machine : old_terminal

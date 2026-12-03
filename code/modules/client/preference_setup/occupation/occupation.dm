@@ -133,7 +133,7 @@
 			)
 			// Alt titles are stored either as plain strings or as an assoc
 			// list of "title" = outfit. Iterate to get the title keys/values
-			// so the frontend always receives a flat array of strings — an
+			// so the frontend always receives a flat array of strings -- an
 			// assoc list would json-encode as an object and break the picker.
 			if(length(job.alt_titles))
 				var/list/alt_titles_flat = list()

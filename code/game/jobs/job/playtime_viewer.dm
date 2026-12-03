@@ -11,7 +11,7 @@
 /datum/playtime_viewer/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "Playtime", "Playtime — [owner_client ? owner_client.ckey : "?"]", 420, 560)
+		ui = new(user, src, "Playtime", "Playtime -- [owner_client ? owner_client.ckey : "?"]", 420, 560)
 		ui.open()
 
 /datum/playtime_viewer/tgui_act(action, list/params)
@@ -51,7 +51,7 @@
 		else
 			jobs += list(row)
 	// Sort jobs by time descending. Builtin sortTim + comparator: the old
-	// hand-rolled "remaining -= best" loop was an infinite loop — DM's -=
+	// hand-rolled "remaining -= best" loop was an infinite loop -- DM's -=
 	// with a LIST operand subtracts the row's ELEMENTS, never removes the
 	// row itself, so the list never shrank and the server died on open.
 	sortTim(jobs, GLOBAL_PROC_REF(cmp_playtime_rows_dsc))

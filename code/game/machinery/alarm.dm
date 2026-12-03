@@ -677,7 +677,7 @@
 
 	// Remote access (via Atmos Control program): the passed state
 	// authorizes the user if they hold access or the alarm's RCON
-	// permits it — that authorization also bypasses the local ID lock.
+	// permits it -- that authorization also bypasses the local ID lock.
 	var/remote_authorized = istype(state, /datum/tgui_state/air_alarm_remote) \
 		&& state:alarm_has_access(usr)
 	if(!locked || issilicon(usr) || remote_authorized)

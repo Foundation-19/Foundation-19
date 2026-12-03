@@ -87,7 +87,7 @@
 /datum/progressbar/Destroy()
 	// Target-side cleanup runs FIRST: the target's list is keyed by user,
 	// so we must not have nulled user yet. The original code used `target`
-	// as the key here (wrong — bars were added under `user`), leaving stale
+	// as the key here (wrong -- bars were added under `user`), leaving stale
 	// entries behind that crashed mob/Destroy's tripwire later.
 	if(show_target && target && (target != user) && !QDELETED(target) && islist(target.progressbars_recipient))
 		var/list/targ_bars = target.progressbars_recipient[user]
@@ -144,7 +144,7 @@
 /datum/progressbar/proc/on_user_delete(datum/source)
 	SIGNAL_HANDLER
 
-	// Clear the target's assoc entry ourselves — Destroy runs later and
+	// Clear the target's assoc entry ourselves -- Destroy runs later and
 	// by then `user` (the assoc key) is already null.
 	if(show_target && target && !QDELETED(target) && islist(target.progressbars_recipient))
 		LAZYREMOVEASSOC(target.progressbars_recipient, user, src)
@@ -178,7 +178,7 @@
 /datum/progressbar/proc/on_target_delete(datum/source)
 	SIGNAL_HANDLER
 
-	// Clear the user's assoc entry ourselves — Destroy runs later and by
+	// Clear the user's assoc entry ourselves -- Destroy runs later and by
 	// then the target (the assoc key) is already gone.
 	if(user && !QDELETED(user) && islist(user.progressbars))
 		LAZYREMOVEASSOC(user.progressbars, target, src)

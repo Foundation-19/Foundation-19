@@ -42,7 +42,7 @@
 				if(uplink.check_trigger(usr, code, password))
 					authenticated = 1
 					return TRUE
-			// Decoy behavior: code wrong or no uplink — stay on the form
+			// Decoy behavior: code wrong or no uplink -- stay on the form
 			// so it does not look obviously fake to other crew.
 			to_chat(usr, SPAN_WARNING("Invalid tax ID. Please try again."))
 			return TRUE

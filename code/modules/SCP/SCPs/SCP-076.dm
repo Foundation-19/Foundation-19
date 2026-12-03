@@ -1,4 +1,4 @@
-// SCP-076 — "Abel". Ported from daedalusdock SCP-076.dm, adapted:
+// SCP-076 -- "Abel". Ported from daedalusdock SCP-076.dm, adapted:
 //  - F19 has no /mob/living/scp base; this is a plain /mob/living like 173
 //  - SPAN_* macros, tgui_input_list prompts, Weaken() stuns
 //  - sanity damage via H.sanity (adjust_sanity / add_trauma)
@@ -205,7 +205,7 @@
 		visible_message(SPAN_DANGER("[src] falls... but the sarcophagus begins to glow."))
 		QDEL_NULL(summoned_blade)
 		blade_summoned = FALSE
-		// Abel does not die — the corpse reforms on the dormant timer.
+		// Abel does not die -- the corpse reforms on the dormant timer.
 		addtimer(CALLBACK(src, PROC_REF(check_respawn)), dormant_duration)
 		return
 	..()
@@ -253,7 +253,7 @@
 /mob/living/scp076/examine(mob/user)
 	. = ..()
 	if(ishuman(user))
-		to_chat(user, SPAN_WARNING("This is SCP-076-2, 'Abel'. A Keter-class hostile entity with infinite regenerative abilities. He follows a warrior's code — unworthy opponents are beneath his notice."))
+		to_chat(user, SPAN_WARNING("This is SCP-076-2, 'Abel'. A Keter-class hostile entity with infinite regenerative abilities. He follows a warrior's code -- unworthy opponents are beneath his notice."))
 
 // ============================================================================
 // ABILITIES (F19 action datums)
@@ -475,7 +475,7 @@
 	return ..()
 
 /obj/item/melee/scp076_blade/Process()
-	// The blade is an extension of Abel — gone when he is gone.
+	// The blade is an extension of Abel -- gone when he is gone.
 	if(!owner || QDELETED(owner))
 		visible_message(SPAN_NOTICE("\The [src] dissipates into shadow."))
 		qdel(src)

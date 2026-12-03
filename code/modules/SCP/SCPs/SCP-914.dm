@@ -152,7 +152,7 @@
 
 /obj/structure/scp_914/proc/has_recent_swipe(mob/user)
 	// Granted by attackby swipe, OR implicitly by a valid ID already
-	// carried on the user (worn ID counts — no forced hand ritual).
+	// carried on the user (worn ID counts -- no forced hand ritual).
 	var/obj/item/card/id/id = user.GetIdCard()
 	if(id && id.check_access_list(req_access))
 		return TRUE

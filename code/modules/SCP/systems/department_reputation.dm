@@ -1,4 +1,4 @@
-// Department Reputation — tracks inter-department standing and drives
+// Department Reputation -- tracks inter-department standing and drives
 // cooperation multipliers. Ported from daedalusdock, adapted to F19.
 
 SUBSYSTEM_DEF(department_reputation)

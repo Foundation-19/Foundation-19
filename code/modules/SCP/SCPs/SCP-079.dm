@@ -1,4 +1,4 @@
-// SCP-079 — The Old AI.
+// SCP-079 -- The Old AI.
 
 /mob/living/scp079
 	name = "SCP-079"
@@ -41,7 +41,7 @@
 	var/list/hacked_doors = list()
 	var/zone_filter = "ALL"
 
-	// Memory (the strategic resource — purged to make room)
+	// Memory (the strategic resource -- purged to make room)
 	var/memory_capacity = 7000
 	var/memory_used = 0
 
@@ -440,7 +440,7 @@
 	hack_cooldown = world.time + (hack_cooldown_time * 3)
 	return TRUE
 
-// 079 has no physical body to trace — containment status lives with the
+// 079 has no physical body to trace -- containment status lives with the
 // camera he is currently riding. Inside any containment zone = contained.
 /mob/living/scp079/proc/check_containment()
 	var/area/A = get_area(src)

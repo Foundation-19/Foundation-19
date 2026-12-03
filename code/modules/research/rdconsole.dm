@@ -133,7 +133,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 /obj/machinery/computer/rdconsole/Initialize()
 	. = ..()
 	// Device Initialize order within the same map-load pass is not
-	// guaranteed — the console can run before the lathe/analyzer/imprinter
+	// guaranteed -- the console can run before the lathe/analyzer/imprinter
 	// exist. Sync once everything has initialized.
 	addtimer(CALLBACK(src, PROC_REF(SyncRDevices)), 1)
 
@@ -649,10 +649,10 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			design_info["materials"] = mat_list
 		data["design_disk"] = design_info
 
-	// Screen 1.1 — research levels
+	// Screen 1.1 -- research levels
 	get_cached_tech_lists()
 	data["techs"] = cached_techs
-	// Screen 5.0 — known designs
+	// Screen 5.0 -- known designs
 	get_cached_design_lists()
 	data["known_designs"] = cached_known_designs
 

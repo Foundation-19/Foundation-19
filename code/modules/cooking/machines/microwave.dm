@@ -221,7 +221,7 @@
 		microwave_loop.stop()
 
 /obj/machinery/appliance/cooker/microwave/examine(mob/user, distance)
-	// F19 examine returns TRUE, not a list — to_chat convention.
+	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
 	if (distance <= 1)
 		if(broken)
