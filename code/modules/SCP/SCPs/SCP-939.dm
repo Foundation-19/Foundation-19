@@ -140,12 +140,7 @@
 /mob/living/simple_animal/hostile/scp939/proc/on_heard_speech(mob/living/speaker, message)
 	if(speaker == src || speaker.stat == DEAD)
 		return
-	if(isliving(speaker))
-		var/mob/living/L = speaker
-		// Speech is loud: mark the speaker as perceived immediately.
-		if(ishuman(speaker))
-			learn_voice(speaker)
-		add_perceived(speaker, "voice")
+	add_perceived(speaker, "voice")
 
 // ---------------------------------------------------------------------------
 // Echolocation: the blind hunter's perception loop. Every Life tick the
@@ -201,7 +196,6 @@
 					ai_holder.stance = STANCE_ALERT
 
 /mob/living/simple_animal/hostile/scp939/proc/DescribeNoise(mob/living/L)
-	var/turf/here = get_turf(src)
 	var/dist = get_dist(src, L)
 	var/dir_text = dir2text(get_dir(src, L))
 	var/dist_word
@@ -402,6 +396,9 @@
 	learned_voices[voice_key] = H.voice_name || H.real_name
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(5, "voice_learned")
+		// Research web: three distinct voices is an insight trigger.
+		if(length(learned_voices) >= 3 && GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_event("n939_vocal_cords", "939", null)
 
 /mob/living/simple_animal/hostile/scp939/proc/mimic_say(voice_name, message)
 	if(world.time < last_mimic_time + mimic_cooldown)

@@ -21,11 +21,14 @@
 // Nov 29 while the bundle content kept being rebuilt -- Playtime, whitelist
 // and command-report interfaces landed after). New filename forces a
 // re-download with the current interfaces baked in.
-/datum/asset/simple/tgui_v4
+// v5: the v4 name shipped in a dmb built BEFORE webpack emitted the fixed
+// bundle (Juke runs dm and tgui concurrently), so clients cached a bundle
+// missing the CommandReport Box import.
+/datum/asset/simple/tgui_v5
 	keep_local_name = TRUE
 	assets = list(
-		"tgui4.bundle.js" = file("tgui/public/tgui.bundle.js"),
-		"tgui4.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui5.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui5.bundle.css" = file("tgui/public/tgui.bundle.css"),
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 

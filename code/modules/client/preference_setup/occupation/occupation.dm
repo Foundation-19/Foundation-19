@@ -131,14 +131,11 @@
 				"has_alt_titles" = length(job.alt_titles) > 0,
 				"job_ref" = "\ref[job]"
 			)
-			// Alt titles are stored either as plain strings or as an assoc
-			// list of "title" = outfit. Iterate to get the title keys/values
-			// so the frontend always receives a flat array of strings -- an
-			// assoc list would json-encode as an object and break the picker.
 			if(length(job.alt_titles))
-				var/list/alt_titles_flat = list()
+				var/list/alt_titles_flat = list(job.title)
 				for(var/alt in job.alt_titles)
-					alt_titles_flat += alt
+					if(alt != job.title)
+						alt_titles_flat += alt
 				job_entry["alt_titles"] = alt_titles_flat
 			else
 				job_entry["alt_titles"] = list()

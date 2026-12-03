@@ -27,6 +27,10 @@ var/global/universe_has_ended = 0
 	if(isStationLevel(T.z))
 		to_world(SPAN_DANGER("The [station_name()] was destoyed by the nuclear blast!"))
 
+		// Research web: witnessing the meltdown is an insight trigger.
+		if(GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_event("meltdown_witness", null, null)
+
 		dust_mobs(GetConnectedZlevels(T.z))
 		play_cinematic_station_destroyed()
 	else

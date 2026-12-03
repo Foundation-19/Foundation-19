@@ -142,70 +142,223 @@ export const ResearchLab = (props, context) => {
   );
 };
 
+const WEB_CARD_W = 118;
+const WEB_CARD_H = 54;
+
+const webNodeFill = (node) => {
+  switch (node.state) {
+    case 'unlocked': return 'rgba(20,80,20,0.85)';
+    case 'available': return 'rgba(90,70,10,0.85)';
+    case 'hidden_insight': return 'rgba(40,40,55,0.9)';
+    default: return 'rgba(30,30,34,0.85)';
+  }
+};
+
+const webNodeStroke = (node) => {
+  switch (node.state) {
+    case 'unlocked': return '#4db84d';
+    case 'available': return '#d4a017';
+    case 'hidden_insight': return '#666680';
+    default: return '#3a3a42';
+  }
+};
+
+const categoryColor = (category) => {
+  switch (category) {
+    case 'Containment': return '#c06060';
+    case 'Medical': return '#60b0c0';
+    case 'Engineering': return '#c0a050';
+    case 'Cognitive': return '#a070c0';
+    case 'Analytical': return '#60a0c8';
+    default: return '#c0c080';
+  }
+};
+
 const TreeTab = (props, context) => {
   const { act, data } = useBackend(context);
   const director = data.director || {};
   const nodes = director.tech_nodes || [];
+  const [selectedId, setSelectedId] = useLocalState(context, 'lab_web_selected', '');
+  const [categoryFilter, setCategoryFilter] = useLocalState(context, 'lab_web_filter', 'All');
 
   if (!director.tech_nodes) {
     return <ResearchOffline />;
   }
 
   const pool = director.pool || 0;
-  const categories = ['Containment', 'Medical', 'Engineering', 'Cognitive', 'Analytical'];
   const catalog = director.catalog || [];
-  const unlockedIds = nodes.filter((node) => node.unlocked).map((node) => node.id);
+  const selected = nodes.find((n) => n.id === selectedId);
+  const categories = ['All', 'Containment', 'Medical', 'Engineering', 'Cognitive', 'Analytical', 'Insight'];
+
+  let maxX = 400;
+  let maxY = 400;
+  nodes.forEach((n) => {
+    if (n.x + WEB_CARD_W > maxX) maxX = n.x + WEB_CARD_W + 20;
+    if (n.y + WEB_CARD_H > maxY) maxY = n.y + WEB_CARD_H + 20;
+  });
+
+  const nodeById = {};
+  nodes.forEach((n) => { nodeById[n.id] = n; });
+
+  const highlightIds = {};
+  if (selected && selected.state !== 'unlocked') {
+    highlightIds[selected.id] = true;
+    (selected.missing_prereqs || []).forEach((m) => {
+      highlightIds[m.id] = true;
+    });
+  }
+
+  const nodeMatchesFilter = (n) =>
+    categoryFilter === 'All' || n.category === categoryFilter || n.state === 'hidden_insight';
 
   return (
     <Box>
-      {categories.map((category) => {
-        const categoryNodes = nodes.filter((node) => node.category === category);
-        if (!categoryNodes.length) {
-          return null;
-        }
-        return (
-          <Panel key={category} title={'TECH TREE :: ' + category.toUpperCase()}>
-            {[1, 2, 3, 4, 5].map((tier) => {
-              const tierNodes = categoryNodes.filter((node) => node.tier === tier);
-              if (!tierNodes.length) {
-                return null;
-              }
-              return (
-                <Box key={tier} mb={1}>
-                  <Box
-                    style={{
-                      color: C.dim,
-                      fontSize: '10px',
-                      letterSpacing: '0.1em',
-                      marginBottom: '4px',
-                    }}>
-                    TIER {tier}
-                  </Box>
-                  {tierNodes.map((node) => {
-                    const prereqMet = (node.prerequisites || []).every((id) => unlockedIds.includes(id));
-                    const affordable = pool >= node.cost;
-                    const canUnlock = prereqMet && affordable;
-                    return (
-                      <Box key={node.id} mb={1}>
-                        <Button
-                          selected={node.unlocked}
-                          disabled={!node.unlocked && !canUnlock}
-                          mr={0.5}
-                          onClick={() => !node.unlocked && act('PRG_unlock_node', { node_id: node.id })}>
-                          {node.name} [T{node.tier}] {node.cost}pt
-                        </Button>
-                        <Box style={{ color: C.dim, fontSize: '10px', marginTop: '2px' }}>
-                          {node.description}
-                        </Box>
-                      </Box>
-                    );
-                  })}
-                </Box>
-              );
-            })}
-          </Panel>
-        );
-      })}
+      <Box mb={1}>
+        {categories.map((cat) => (
+          <Button
+            key={cat}
+            selected={categoryFilter === cat}
+            content={cat}
+            mb={0.5}
+            onClick={() => setCategoryFilter(cat)} />
+        ))}
+      </Box>
+      <Box
+        overflowX="auto"
+        overflowY="auto"
+        maxHeight={460}
+        style={{ border: '1px solid ' + C.border, background: C.bg }}>
+        <svg width={maxX} height={maxY} style={{ display: 'block' }}>
+          {nodes.map((n) =>
+            (n.prerequisite_branches || []).map((branch, bi) =>
+              branch.map((pid, pi) => {
+                const p = nodeById[pid];
+                if (!p || !nodeMatchesFilter(n) || !nodeMatchesFilter(p)) {
+                  return null;
+                }
+                const x1 = p.x + WEB_CARD_W;
+                const y1 = p.y + WEB_CARD_H / 2;
+                const x2 = n.x;
+                const y2 = n.y + WEB_CARD_H / 2;
+                const active = p.unlocked && n.unlocked;
+                const highlighted = selectedId === n.id || (selected && highlightIds[n.id] && p.unlocked);
+                const stroke = active ? '#4db84d' : (highlighted ? '#d4a017' : '#333340');
+                const mx = (x1 + x2) / 2;
+                return (
+                  <path
+                    key={`edge-${n.id}-${bi}-${pi}`}
+                    d={`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`}
+                    stroke={stroke}
+                    strokeWidth={highlighted ? 2 : 1}
+                    fill="none"
+                    opacity={highlighted ? 0.95 : 0.5} />
+                );
+              })
+            )
+          )}
+          {nodes.filter(nodeMatchesFilter).map((n) => {
+            const isSel = n.id === selectedId;
+            const highlighted = highlightIds[n.id];
+            return (
+              <g
+                key={n.id}
+                onClick={() => setSelectedId(isSel ? '' : n.id)}
+                style={{ cursor: 'pointer' }}>
+                <rect
+                  x={n.x}
+                  y={n.y}
+                  width={WEB_CARD_W}
+                  height={WEB_CARD_H}
+                  rx={4}
+                  fill={webNodeFill(n)}
+                  stroke={isSel ? '#ffffff' : highlighted ? '#d4a017' : webNodeStroke(n)}
+                  strokeWidth={isSel ? 2.5 : highlighted ? 2 : 1} />
+                <rect
+                  x={n.x}
+                  y={n.y}
+                  width={4}
+                  height={WEB_CARD_H}
+                  fill={categoryColor(n.category)} />
+                <text
+                  x={n.x + 10}
+                  y={n.y + 18}
+                  fill={n.state === 'hidden_insight' ? '#8888a0' : C.text}
+                  fontSize={n.state === 'hidden_insight' ? 9 : 10}
+                  fontWeight="bold"
+                  fontFamily="Consolas, monospace">
+                  {n.name.length > 17 ? n.name.slice(0, 16) + '…' : n.name}
+                </text>
+                <text
+                  x={n.x + 10}
+                  y={n.y + 34}
+                  fill={n.state === 'available' ? '#d4a017' : C.dim}
+                  fontSize={9}
+                  fontFamily="Consolas, monospace">
+                  {n.state === 'hidden_insight' ? '??? pts' : `${n.cost} pts`}
+                </text>
+                <text
+                  x={n.x + 10}
+                  y={n.y + 46}
+                  fill={n.state === 'unlocked' ? '#4db84d' : n.state === 'available' ? '#d4a017' : C.dim}
+                  fontSize={8}
+                  fontFamily="Consolas, monospace">
+                  {n.state === 'unlocked' ? 'UNLOCKED'
+                    : n.state === 'available' ? 'AVAILABLE'
+                    : n.state === 'hidden_insight' ? 'UNDISCOVERED'
+                    : 'BLOCKED'}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </Box>
+      <Panel title="NODE DETAIL">
+        {!selected && (
+          <Box style={{ color: C.dim }}>
+            Click a node in the web to inspect it. Green = unlocked, amber = purchasable now, grey = blocked, UNDISCOVERED = field work required.
+          </Box>
+        )}
+        {selected && (
+          <Box>
+            <Box style={{ color: categoryColor(selected.category), fontWeight: 'bold' }} mb={0.5}>
+              {selected.category} — {selected.node_type === 'insight' ? 'INSIGHT' : selected.node_type === 'countermeasure' ? 'COUNTERMEASURE' : 'CAPABILITY'}
+            </Box>
+            <Box mb={1} style={{ color: C.text }}>{selected.description}</Box>
+            {(selected.prerequisite_branches || []).length > 0 && (
+              <Box mb={1}>
+                <Box style={{ color: C.amber, marginBottom: '2px' }}>PREREQUISITES (ANY PATH):</Box>
+                {(selected.missing_prereqs || []).length === 0 ? (
+                  <Box style={{ color: '#44ff44' }}>All satisfied.</Box>
+                ) : (
+                  (selected.missing_prereqs || []).map((m, i) => (
+                    <Box key={i} style={{ color: '#cc4444' }}>MISSING: {m.name}</Box>
+                  ))
+                )}
+              </Box>
+            )}
+            {selected.points_shortfall > 0 && (
+              <Box style={{ color: '#cc4444' }} mb={1}>POOL SHORTFALL: {selected.points_shortfall} pts</Box>
+            )}
+            {selected.cm_block && (
+              <Box style={{ color: '#cc4444' }} mb={1}>
+                REQUIRES SCP-{selected.cm_block.scp} RESEARCH TIER {selected.cm_block.tier} (CURRENT: {selected.cm_block.current})
+              </Box>
+            )}
+            {selected.insight_hint && selected.node_type === 'insight' && (
+              <Box style={{ color: C.amber }} mb={1}>
+                HOW TO DISCOVER: {selected.insight_hint}
+              </Box>
+            )}
+            <Box mb={1} style={{ color: C.text }}>COST: {selected.cost} pts (POOL: {pool})</Box>
+            <Button
+              icon="unlock"
+              content={selected.unlocked ? 'Unlocked' : 'Unlock'}
+              disabled={selected.unlocked || selected.state !== 'available'}
+              selected={selected.state === 'available'}
+              onClick={() => act('PRG_unlock_node', { node_id: selected.id })} />
+          </Box>
+        )}
+      </Panel>
       <Panel title="RESEARCH CATALOG">
         {catalog.length === 0 ? (
           <Box style={{ color: C.dim }}>No catalog items unlocked.</Box>
@@ -361,8 +514,9 @@ const TeamsTab = (props, context) => {
     return <ResearchOffline />;
   }
 
-  const teams = director.teams || [];
-  const currentCkey = data.user_ckey || data.ckey || null;
+          const teams = director.teams || [];
+          const currentCkey = data.user_ckey || data.ckey || null;
+          const isLeader = (team) => currentCkey && team.leader_ckey === currentCkey;
 
   return (
     <Box>
@@ -415,6 +569,39 @@ const TeamsTab = (props, context) => {
                   ))}
                 </Box>
               ) : null}
+              {isLeader(team) && (
+                <Box mt={1}>
+                  <Button
+                    icon="user-plus"
+                    content="Invite Member"
+                    mr={0.5}
+                    onClick={() => act('PRG_invite_member', { team_id: team.id })} />
+                </Box>
+              )}
+              {isLeader(team) && membersRaw.length > 1 && (
+                <Box mt={1}>
+                  <Box style={{ color: C.amber, fontSize: '10px', letterSpacing: '0.1em' }}>
+                    MEMBERS
+                  </Box>
+                  {membersRaw.map((mckey, idx) => (
+                    mckey === team.leader_ckey ? (
+                      <Box key={mckey} mb={0.5}>
+                        <Box inline style={{ color: C.text, marginRight: '4px' }}>{members[idx] || mckey}</Box>
+                        <Box inline style={{ color: C.amber, fontSize: '10px' }}>(LEADER)</Box>
+                      </Box>
+                    ) : (
+                      <Box key={mckey} mb={0.5}>
+                        <Box inline style={{ color: C.text, marginRight: '4px' }}>{members[idx] || mckey}</Box>
+                        <Button
+                          icon="times"
+                          content="Kick"
+                          color="bad"
+                          onClick={() => act('PRG_kick_member', { team_id: team.id, ckey: mckey })} />
+                      </Box>
+                    )
+                  ))}
+                </Box>
+              )}
               {!isMember ? (
                 <Box mt={1}>
                   <Button

@@ -429,6 +429,14 @@ Helpers
 
 /datum/controller/subsystem/ticker/proc/declare_completion()
 	to_world("<br><br><br><H1>A round of [mode.name] has ended!</H1>")
+
+	// Research web: unrecontained Keter SCPs degrade one capability node.
+	if(GLOB.scp_research_director)
+		for(var/key in GLOB.scp_research_tracker.research_datums)
+			var/datum/scp_research/research = GLOB.scp_research_tracker.research_datums[key]
+			if(research && research.containment_status == SCP_BREACHED)
+				GLOB.scp_research_director.on_round_end_breach(research.designation)
+
 	for(var/client/C)
 		if(!C.credits)
 			C.RollCredits()

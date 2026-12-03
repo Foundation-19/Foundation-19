@@ -106,7 +106,7 @@
 			strict_mode = TRUE,
 			fancy = user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
 			assets = list(
-				get_asset_datum(/datum/asset/simple/tgui_v4),
+				get_asset_datum(/datum/asset/simple/tgui_v5),
 			))
 	else
 		window.send_message("ping")
@@ -341,6 +341,7 @@
 		log_tgui(user, "Error: Zombie window detected, closing.",
 			window = window,
 			src_object = src_object)
+		log_game("TGUI-ZOMBIE PROBE: [window.id] never sent ready (page did not boot) after [DisplayTimeText(world.time - opened_at)]")
 		close(can_be_suspended = FALSE)
 		return
 	// Update through a normal call to ui_interact

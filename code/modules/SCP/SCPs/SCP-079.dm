@@ -257,6 +257,9 @@
 	messages_broadcast += message
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(10, "079_pa_hijack")
+		// Research web: reality-displaced system behavior is an insight trigger.
+		if(GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_event("temporal_anomaly", "079", null)
 	return TRUE
 
 /mob/living/scp079/proc/hack_door(obj/machinery/door/airlock/target)
