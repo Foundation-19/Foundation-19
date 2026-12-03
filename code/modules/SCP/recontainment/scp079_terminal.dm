@@ -19,7 +19,7 @@
 /obj/machinery/scp_recontainment/oldai_terminal/Initialize()
 	. = ..()
 	// The suite's base Initialize registers us in GLOB.recontainment_devices
-	// — but the generic lure (find_recontainment_device_for) is not used
+	// -- but the generic lure (find_recontainment_device_for) is not used
 	// for 079; keep the registration harmless.
 
 /obj/machinery/scp_recontainment/oldai_terminal/tgui_interact(mob/user, datum/tgui/ui)
@@ -87,7 +87,7 @@
 
 /obj/machinery/scp_recontainment/oldai_terminal/Process()
 	// Drive the counter-hack while active. Note: this overrides the suite's
-	// cycle-timer Process (activate_duration is 0 — we never start_activation).
+	// cycle-timer Process (activate_duration is 0 -- we never start_activation).
 	if(!hack_active)
 		return
 

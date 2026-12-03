@@ -1,4 +1,4 @@
-// Evidence Board — forensic evidence submission, verification and
+// Evidence Board -- forensic evidence submission, verification and
 // investigations. Ported from daedalusdock, adapted to F19:
 //  - research rewards via scp_systems_award_research
 //  - zone defaults via get_area_name (exists in F19 _helpers/game.dm)

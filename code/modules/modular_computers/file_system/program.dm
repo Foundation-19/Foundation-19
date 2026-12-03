@@ -236,7 +236,7 @@
 		// Close the module's UIs BEFORE qdel (mirrors the TM path below).
 		// Otherwise the UI survives pointing at a dead src_object, and the
 		// zombie hard-closes (browse(null)) the pooled window up to a tick
-		// later — possibly AFTER the main menu re-opened into it, tearing
+		// later -- possibly AFTER the main menu re-opened into it, tearing
 		// down the fresh UI instead.
 		SStgui.close_uis(NM)
 		QDEL_NULL(NM)
@@ -267,7 +267,7 @@
 
 // Called when a UI owned by this program is closed by the user (window x,
 // or any UI without exit buttons). If the program is still ACTIVE and still
-// this computer's active program, minimize it — otherwise it would sit
+// this computer's active program, minimize it -- otherwise it would sit
 // running headless and re-open its UI next Process tick. Deliberate closes
 // are safe: kill_program()/minimize_program() both flip state before their
 // UIs close, and the main-menu UI (src_object = computer) never routes here.

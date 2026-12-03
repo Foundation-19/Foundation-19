@@ -3,7 +3,7 @@
 // Replaces the map-placed containment monitor machines: zone datums are
 // created from a static designation->area list here, and ticked by this
 // subsystem, so no map objects are required. The area list is derived from
-// the monitor placements that used to exist on site53 — one zone per SCP
+// the monitor placements that used to exist on site53 -- one zone per SCP
 // chamber, exactly where the monitors stood.
 
 SUBSYSTEM_DEF(scp_containment)

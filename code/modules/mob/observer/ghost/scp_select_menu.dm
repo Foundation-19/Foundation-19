@@ -1,5 +1,5 @@
 /// SCP Select menu (Become an SCP).
-/// Lists EVERY playable SCP — locked entries stay visible, greyed, with
+/// Lists EVERY playable SCP -- locked entries stay visible, greyed, with
 /// their exact unlock requirements inline (player count, round time,
 /// already-possessed, occupied, banned categories) so ghosts can plan
 /// what to unlock and when, instead of guessing.

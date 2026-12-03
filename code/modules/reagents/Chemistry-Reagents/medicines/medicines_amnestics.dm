@@ -46,7 +46,7 @@
 		to_chat(M, "<font size='5' color='red'>Your recent memories are fading away... You completely forget the last [round(M.chem_doses[type], 1) * 2] minutes.</font>")
 		apply_amnestic_cure(M, "A")
 		// Forgetting the memory erases its psychological scar. Late
-		// runtime resolution — sanity datum is defined in an include
+		// runtime resolution -- sanity datum is defined in an include
 		// loaded after chemistry.
 		var/mob/living/carbon/human/MH = M
 		if(MH.sanity)

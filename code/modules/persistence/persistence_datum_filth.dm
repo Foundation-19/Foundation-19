@@ -1,4 +1,4 @@
-// Persistent filth — dirt, grime and trash that survives round restarts.
+// Persistent filth -- dirt, grime and trash that survives round restarts.
 // Ported from Baystation12 code/modules/persistence (filth.dm +
 // persistence_datum_filth.dm), adapted to F19:
 //  - F19 decal base is /obj/effect/decal/cleanable (same var names)

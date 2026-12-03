@@ -21,7 +21,7 @@ SUBSYSTEM_DEF(character_setup)
 	// during world startup re-login mid-initialization; a deferred_login
 	// issued now lands on a client whose browse channel isn't live yet and
 	// is silently dropped, and consuming the queue entry here would leave
-	// them with no lobby and no retries. Leave them queued — fire() (once
+	// them with no lobby and no retries. Leave them queued -- fire() (once
 	// the MC starts ticking) retries until their LobbyMenu window is live.
 	. = ..()
 
@@ -32,7 +32,7 @@ SUBSYSTEM_DEF(character_setup)
 	// settling, leaving them stuck at a black lobby with no menu.
 	//
 	// A player stays queued only until the lobby menu has successfully
-	// opened ONCE — after that, closing the menu must stick instead of
+	// opened ONCE -- after that, closing the menu must stick instead of
 	// being force-reopened every second (each reopen re-browses the window
 	// and rebuilds the HUD, which was spiking tgui MC tick cost).
 	if(length(newplayers_requiring_init))
@@ -40,7 +40,7 @@ SUBSYSTEM_DEF(character_setup)
 			if(QDELETED(new_player) || !new_player.client)
 				newplayers_requiring_init -= new_player
 				continue
-			// They're in the game now — no lobby to open.
+			// They're in the game now -- no lobby to open.
 			if(new_player.spawning)
 				newplayers_requiring_init -= new_player
 				continue

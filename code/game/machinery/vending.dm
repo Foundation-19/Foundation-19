@@ -916,6 +916,7 @@
 	base_type = /obj/machinery/vending/medical
 	product_ads = "Go save some lives!;The best stuff for your medbay.;Only the finest tools.;Natural chemicals!;This stuff saves lives.;Don't you want some?;Ping!"
 	req_access = list(ACCESS_MEDICAL_EQUIP)
+	// tramadol auto-injector
 	products = list(
 		/obj/item/reagent_containers/glass/bottle/antitoxin = 6,
 		/obj/item/reagent_containers/glass/bottle/inaprovaline = 6,
@@ -929,7 +930,7 @@
 		/obj/item/stack/medical/advanced/bruise_pack = 10,
 		/obj/item/stack/medical/advanced/ointment = 10,
 		/obj/item/stack/medical/splint = 5,
-		/obj/item/reagent_containers/hypospray/autoinjector/pain = 15, // tramadol auto-injector
+		/obj/item/reagent_containers/hypospray/autoinjector/pain = 15,
 		/obj/item/storage/box/bodybags = 4
 	)
 
@@ -1119,6 +1120,7 @@
 	icon_vend = "dinnerware-vend"
 	icon_deny = "dinnerware-deny"
 	base_type = /obj/machinery/vending/dinnerware
+	// Aurora cooking port: containers for the new machines
 	products = list(
 	/obj/item/reagent_containers/glass/beaker/bowl = 2,
 	/obj/item/tray = 8,
@@ -1142,7 +1144,6 @@
 	/obj/item/storage/lunchbox/dais = 3,
 	/obj/item/storage/lunchbox/picnic = 3,
 	/obj/item/material/knife/kitchen/cleaver = 1,
-	// Aurora cooking port: containers for the new machines
 	/obj/item/reagent_containers/cooking_container/skillet = 3,
 	/obj/item/reagent_containers/cooking_container/saucepan = 3,
 	/obj/item/reagent_containers/cooking_container/pot = 2,

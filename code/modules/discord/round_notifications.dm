@@ -6,7 +6,7 @@
 // is required.
 //
 // Implemented as a subsystem so signal registration happens in
-// Initialize() — a GLOBAL_DATUM_INIT constructor runs before SSdcs /
+// Initialize() -- a GLOBAL_DATUM_INIT constructor runs before SSdcs /
 // SSticker exist and RegisterSignal silently no-ops on null.
 
 #define DISCORD_ROUNDEND_CHANNEL_ID "1005541607388491826"
@@ -62,7 +62,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 		"Breakroom pastries are provided by the Ethics Committee. Enjoy.",
 		"Site-53 is now open for another shift. Try to keep the skyline intact.",
 		"All new researchers are reminded that the walkthrough of SCP-914 outputs was scheduled yesterday.",
-		"Dr. ██████ wishes everyone a productive and uneventful shift.",
+		"Dr. ###### wishes everyone a productive and uneventful shift.",
 	)
 
 /datum/controller/subsystem/round_discord_notifications/Initialize()
@@ -80,16 +80,16 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	cached_channel = null
 	var/datum/tgs_chat_channel/channel = get_channel()
 	if(channel)
-		log_game("round_discord: boot audit OK — using channel [channel.friendly_name] ([channel.id]).")
+		log_game("round_discord: boot audit OK -- using channel [channel.friendly_name] ([channel.id]).")
 	else
-		log_game("round_discord: boot audit FAILED — [last_resolution_error]")
+		log_game("round_discord: boot audit FAILED -- [last_resolution_error]")
 
 // Resolve (and retryable) target chat channel. Match order:
-// 1. Channel tagged "New Round Ping" in TGS (authoritative — the user's
+// 1. Channel tagged "New Round Ping" in TGS (authoritative -- the user's
 //    channel setup; tag matching is comma-split like send2chat).
 // 2. TGS internal channel id equal to the Discord snowflake (fallback for
 //    TGS builds that expose raw Discord ids).
-// A failed lookup is NOT cached — the bridge may not have pushed channel
+// A failed lookup is NOT cached -- the bridge may not have pushed channel
 // data yet (e.g. at round start), so each send re-attempts resolution.
 // If nothing matches, messages are NOT broadcast site-wide: they're
 // dropped with a log so pings never spam general/admin channels.
@@ -115,13 +115,13 @@ SUBSYSTEM_DEF(round_discord_notifications)
 			cached_channel = channel
 			channel_resolved = TRUE
 			last_resolution_error = null
-			log_game("round_discord: resolved by tag '[DISCORD_ROUND_CHANNEL_TAG]' — channel [channel.friendly_name].")
+			log_game("round_discord: resolved by tag '[DISCORD_ROUND_CHANNEL_TAG]' -- channel [channel.friendly_name].")
 			return cached_channel
 		if("[channel.id]" == DISCORD_ROUNDEND_CHANNEL_ID)
 			cached_channel = channel
 			channel_resolved = TRUE
 			last_resolution_error = null
-			log_game("round_discord: resolved by id — channel [channel.friendly_name].")
+			log_game("round_discord: resolved by id -- channel [channel.friendly_name].")
 			return cached_channel
 	tags_dump.Cut()
 	last_resolution_error = "no channel tagged '[DISCORD_ROUND_CHANNEL_TAG]' (or id [DISCORD_ROUNDEND_CHANNEL_ID]). TGS channels: [english_list(dump)]"
@@ -129,7 +129,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	return null
 
 // Delivery: only to the resolved target channel. If resolution fails,
-// the message is DROPPED (never broadcast site-wide — a round ping must
+// the message is DROPPED (never broadcast site-wide -- a round ping must
 // not spam general/admin channels) and the reason is logged.
 /datum/controller/subsystem/round_discord_notifications/proc/deliver(message)
 	var/datum/tgs_chat_channel/channel = get_channel()
@@ -158,7 +158,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	SIGNAL_HANDLER
 	lobby_active = TRUE
 	lobby_ping_sent = FALSE
-	// Suppress the round-start ping when the round actually begins — the
+	// Suppress the round-start ping when the round actually begins -- the
 	// lobby already announced it, so a second ping would be noise.
 	last_lobby_ping = world.time
 	spawn(0)
@@ -178,7 +178,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 		if(istype(N) && N.ready)
 			ready_count++
 	var/flavor = pick(start_flavor)
-	var/text = "[DISCORD_ROUND_PING_ROLE] The server is opening a new shift — lobby is open ([player_count] connected, [ready_count] ready). [flavor]"
+	var/text = "[DISCORD_ROUND_PING_ROLE] The server is opening a new shift -- lobby is open ([player_count] connected, [ready_count] ready). [flavor]"
 	if(deliver(new /datum/tgs_message_content(text)))
 		lobby_ping_sent = TRUE
 		last_lobby_ping = world.time
@@ -205,7 +205,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	var/time_left = "unknown"
 	if(SSticker && SSticker.round_progressing)
 		time_left = "[round(SSticker.pregame_timeleft / 10)]s"
-	var/text = "Lobby update — [player_count] connected, [ready_count] ready. Round starts in [time_left]."
+	var/text = "Lobby update -- [player_count] connected, [ready_count] ready. Round starts in [time_left]."
 	deliver(new /datum/tgs_message_content(text))
 	last_lobby_headcount = world.time
 
@@ -289,7 +289,7 @@ SUBSYSTEM_DEF(round_discord_notifications)
 	SS.channel_resolved = FALSE
 	SS.cached_channel = null
 	SS.send_lobby_ping()
-	var/datum/tgs_message_content/ack = new(dump + " — test lobby ping sent, round-end embed follows.")
+	var/datum/tgs_message_content/ack = new(dump + " -- test lobby ping sent, round-end embed follows.")
 	SS.send_round_end()
 	return ack
 

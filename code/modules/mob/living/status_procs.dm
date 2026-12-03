@@ -21,7 +21,7 @@
 
 	// If we have a max duration set, we need to check our duration does not exceed it
 	// A max_duration of 0 is LEGITIMATE for negative adjustments ("reduce
-	// down to nothing") — e.g. SCP-999's morale aura calls
+	// down to nothing") -- e.g. SCP-999's morale aura calls
 	// adjust_dizzy_up_to(-5 SECONDS, 0). Only positive maxes clamp.
 	if(isnum(max_duration) && max_duration > 0)
 		if(duration >= max_duration)
