@@ -129,7 +129,7 @@
 	icon_state = "shell_he"
 	projectile_type = /obj/item/projectile/bullet/rocket
 	caliber = CALIBER_ROCKET
-	fall_sounds = list()
+	fall_sounds = null
 
 /obj/item/ammo_casing/rocket/expend()
 	. = new projectile_type(src)
@@ -291,6 +291,7 @@
 	spent_icon = "shell-slug-spent"
 	caliber = CALIBER_SHOTGUN
 	projectile_type = /obj/item/projectile/bullet/shotgun
+	fall_sounds = 'sounds/weapons/guns/shotgun_fall.ogg'
 	matter = list(DEFAULT_WALL_MATERIAL = 360)
 
 /obj/item/ammo_casing/shotgun/pellet
@@ -362,6 +363,11 @@
 	desc = "A 5.56mm NATO bullet casing."
 	caliber = "5.56x45mm"
 	projectile_type = /obj/item/projectile/bullet/rifle/a556
+
+/obj/item/ammo_casing/rifle/a545
+	desc = "A 5.45mm bullet casing."
+	caliber = "5.45x39mm"
+	projectile_type = /obj/item/projectile/bullet/rifle/a545
 
 /obj/item/ammo_casing/rifle/a762
 	desc = "A 7.62x39mm bullet casing."

@@ -165,7 +165,7 @@
 		clear_autofire()
 	else if(can_autofire())
 		autofiring_by.setDir(get_dir(src, autofiring_at))
-		Fire(autofiring_at, autofiring_by, null, (get_dist(autofiring_at, autofiring_by) <= 1), FALSE, FALSE)
+		Fire(autofiring_at, autofiring_by, null, (get_dist(autofiring_at, autofiring_by) <= 1), FALSE, FALSE, TRUE)
 
 /obj/item/gun/update_twohanding()
 	if(one_hand_penalty)
@@ -256,7 +256,8 @@
 	update_icon()
 	return ..()
 
-/obj/item/gun/proc/Fire(atom/target, mob/living/user, clickparams, pointblank=0, reflex=0, set_click_cooldown=TRUE)
+/// automatic is TRUE when autofire pulls the trigger, so guns can stay quiet about an empty magazine
+/obj/item/gun/proc/Fire(atom/target, mob/living/user, clickparams, pointblank=0, reflex=0, set_click_cooldown=TRUE, automatic = FALSE)
 	if(!user || !target)
 		return
 	if(target.z != user.z)
@@ -606,7 +607,7 @@
 	sel_mode = next_mode
 	var/datum/firemode/new_mode = firemodes[sel_mode]
 	new_mode.apply_to(src)
-	playsound(loc, selector_sound, 50, 1)
+	playsound(loc, selector_sound, 25, 1)
 	return new_mode
 
 /obj/item/gun/proc/get_next_firemode()

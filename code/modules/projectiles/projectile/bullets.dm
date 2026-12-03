@@ -269,6 +269,16 @@
 
 //////////////////////////Bullets////////////////
 
+// Shot sounds from PR #1167 ("Big Gun Rework") are matched by calibre below.
+// fire_sound lives on the projectile, so every gun that fires that ammo shares it.
+// Nothing uses these PR #1167 shot sounds yet, because no projectile is unique to their gun:
+//   'sounds/weapons/guns/m4a1/shoot.ogg'               (alternate M4A1 shot; 5.56 uses m4_adar_shoot.ogg)
+//   'sounds/weapons/guns/mp5/mp5_shoot.ogg', 'sounds/weapons/guns/mp5/shoot.ogg'   (MP5 fires 9mm, shared with the pistols)
+//   'sounds/weapons/guns/saiga12/shoot.ogg'            (Saiga-12 fires the same shells as every shotgun)
+//   'sounds/weapons/guns/ak-74/shoot.ogg', 'sounds/weapons/guns/ak-74/ak74_shoot_grenade.ogg'   (no 5.45 rifle or underbarrel launcher yet)
+//   'sounds/weapons/guns/ak12/shoot.ogg', 'sounds/weapons/guns/ak12/shoot_sil.ogg', 'sounds/weapons/guns/sa58/sa58_shoot_sil.ogg',
+//   'sounds/weapons/guns/vector45/vector45_shoot_sil.ogg'   (no suppressor support yet)
+
 /obj/item/projectile/bullet/pistol
 	fire_sound = 'sounds/weapons/gunshot/gunshot_9mm.ogg'
 	damage = DAM_BULLET_9MM //9mm, .38, etc
@@ -293,6 +303,7 @@
 	agony = 20
 
 /obj/item/projectile/bullet/pistol/medium
+	fire_sound = 'sounds/weapons/guns/pistol/m1911.ogg'
 	damage = DAM_BULLET_45 //.45
 	armor_penetration = 0
 
@@ -301,7 +312,7 @@
 	armor_penetration = 10
 
 /obj/item/projectile/bullet/pistol/medium/revolver
-	fire_sound = 'sounds/weapons/gunshot/gunshot_strong.ogg'
+	fire_sound = 'sounds/weapons/guns/revolvers/fire_revolver1.ogg'
 	damage = DAM_BULLET_44 //.44 magnum
 	armor_penetration = 0
 
@@ -318,12 +329,13 @@
 	armor_penetration = 0
 
 /obj/item/projectile/bullet/pistol/strong/revolver //revolvers
+	fire_sound = 'sounds/weapons/guns/revolvers/fire_revolver1.ogg'
 	damage = DAM_BULLET_127X50 //Revolvers get snowflake bullets, to keep them relevant
 	armor_penetration = 0
 
 // P90 SMG
 /obj/item/projectile/bullet/a57
-	fire_sound = 'sounds/weapons/gunshot/p90.ogg'
+	fire_sound = 'sounds/weapons/guns/p90/shoot.ogg'
 	damage = DAM_BULLET_10MM
 	armor_penetration = 10
 	distance_falloff = 3
@@ -352,7 +364,7 @@
 
 /obj/item/projectile/bullet/shotgun
 	name = "slug"
-	fire_sound = 'sounds/weapons/gunshot/shotgun.ogg'
+	fire_sound = 'sounds/weapons/guns/shotguns/shoot.ogg'
 	damage = DAM_BULLET_12G_SLUG
 	armor_penetration = 5
 
@@ -370,7 +382,7 @@
 //Overall less damage than slugs in exchange for more damage at very close range and more embedding
 /obj/item/projectile/bullet/pellet/shotgun
 	name = "shrapnel"
-	fire_sound = 'sounds/weapons/gunshot/shotgun.ogg'
+	fire_sound = 'sounds/weapons/guns/shotguns/shoot.ogg'
 	damage = DAM_BULLET_12G_PELLET
 	pellets = 9
 	range_step = 1
@@ -397,12 +409,17 @@
 	distance_falloff = 1.5
 
 /obj/item/projectile/bullet/rifle/a556
-	fire_sound = 'sounds/weapons/gunshot/gunshot3.ogg'
+	fire_sound = 'sounds/weapons/guns/m4a1/m4_adar_shoot.ogg'
 	damage = DAM_BULLET_A556X45
 	armor_penetration = 10
 
+/obj/item/projectile/bullet/rifle/a545
+	fire_sound = 'sounds/weapons/guns/ak12/ak12_shoot.ogg'
+	damage = DAM_BULLET_A545X39
+	armor_penetration = 10
+
 /obj/item/projectile/bullet/rifle/a762
-	fire_sound = 'sounds/weapons/gunshot/gunshot2.ogg'
+	fire_sound = 'sounds/weapons/guns/ak12/ak12_shoot.ogg'
 	damage = DAM_BULLET_A762X39
 	armor_penetration = 5
 
@@ -412,7 +429,7 @@
 	armor_penetration = 15
 
 /obj/item/projectile/bullet/rifle/a762nato
-	fire_sound = 'sounds/weapons/gunshot/gunshot2.ogg'
+	fire_sound = 'sounds/weapons/guns/sa58/sa58_shoot.ogg'
 	damage = DAM_BULLET_A762X51
 	armor_penetration = 15
 
@@ -446,7 +463,7 @@
 	penetration_modifier = 1
 
 /obj/item/projectile/bullet/rifle/t12
-	fire_sound = SFX_GUN_T12
+	fire_sound = 'sounds/weapons/guns/t12/fire1.ogg'
 	damage = DAM_BULLET_10X24 // If you buff the damage I will murder you, it is meant to have high AP low damage
 	armor_penetration = 85
 

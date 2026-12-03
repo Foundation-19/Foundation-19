@@ -228,6 +228,85 @@
 	max_ammo = 45
 	multiple_sprites = 1
 
+/obj/item/ammo_magazine/scp/stanag_mag
+	name = "magazine (5.56)"
+	desc = "A STANAG magazine for the M4A1."
+	icon = 'icons/SCP/guns/rifles/m4carbine.dmi'
+	icon_state = "magi"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = "5.56x45mm"
+	matter = list(DEFAULT_WALL_MATERIAL = 1500)
+	ammo_type = /obj/item/ammo_casing/rifle/a556
+	max_ammo = 30
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/scp/stanag_mag/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/scp/stanag_mag/ext
+	name = "extended magazine (5.56)"
+	max_ammo = 60
+
+/obj/item/ammo_magazine/scp/ak545
+	name = "magazine (5.45)"
+	desc = "A magazine for the AK-12 and RPK-16."
+	icon_state = "7.62x39mm"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = "5.45x39mm"
+	matter = list(DEFAULT_WALL_MATERIAL = 1500)
+	ammo_type = /obj/item/ammo_casing/rifle/a545
+	max_ammo = 30
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/scp/ak545/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/scp/ak545/big
+	name = "big magazine (5.45)"
+	icon_state = "7.62x39mm2"
+	max_ammo = 45
+
+/obj/item/ammo_magazine/scp/ak545/drum
+	name = "drum magazine (5.45)"
+	icon = 'icons/SCP/guns/rifles/rpk16.dmi'
+	icon_state = "magi-drum"
+	gun_mag_icon = "mag-drum"
+	max_ammo = 60
+	w_class = ITEM_SIZE_NORMAL
+
+/obj/item/ammo_magazine/scp/mp5_mag
+	name = "mp5 magazine (9mm)"
+	icon = 'icons/SCP/guns/smgs/mp5.dmi'
+	icon_state = "mp5-mag"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = "9mm"
+	matter = list(DEFAULT_WALL_MATERIAL = 1500)
+	ammo_type = /obj/item/ammo_casing/pistol/c9mm
+	max_ammo = 30
+	multiple_sprites = 1
+
+/// Shells lying on the floor use their "-world" sprite where ammo.dmi has one
+/obj/item/ammo_casing/shotgun/Initialize()
+	. = ..()
+	RegisterSignal(src, COMSIG_MOVED, PROC_REF(on_casing_moved))
+
+/obj/item/ammo_casing/shotgun/proc/on_casing_moved()
+	SIGNAL_HANDLER
+	update_icon()
+
+/obj/item/ammo_casing/shotgun/on_update_icon()
+	var/static/list/world_states
+	if(!world_states)
+		world_states = list()
+		for(var/state in icon_states(icon))
+			world_states[state] = TRUE
+	icon_state = (spent_icon && is_spent) ? spent_icon : initial(icon_state)
+	if(isturf(loc) && world_states["[icon_state]-world"])
+		icon_state = "[icon_state]-world"
+
 /obj/item/ammo_magazine/scp/svd
 	name = "magazine (7.62x54mmR)"
 	icon_state = "7.62x54s"

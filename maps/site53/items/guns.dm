@@ -149,6 +149,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/saiga12
+	mag_insert_sound = 'sounds/weapons/guns/saiga12/mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/saiga12/mag_out.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/saiga12
 
 	firemodes = list(

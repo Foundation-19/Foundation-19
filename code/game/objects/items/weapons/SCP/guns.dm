@@ -10,6 +10,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/p90_mag
+	mag_insert_sound = 'sounds/weapons/guns/p90/p90_load.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/p90/p90_unload.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/p90_mag
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty, slightly increased move delay

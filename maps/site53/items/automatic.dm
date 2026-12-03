@@ -14,6 +14,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/m16_mag
+	mag_insert_sound = 'sounds/weapons/guns/m4a1/m4a1_load.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/m4a1/m4a1_unload.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/m16_mag
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
@@ -46,6 +48,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/m16_mag
+	mag_insert_sound = 'sounds/weapons/guns/m4a1/m4a1_load.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/m4a1/m4a1_unload.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/m16_mag
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
@@ -76,6 +80,8 @@
 	origin_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 1, TECH_ESOTERIC = 4)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/ak
+	mag_insert_sound = 'sounds/weapons/guns/ak-74/reload_mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/ak-74/reload_mag_out.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/ak
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
@@ -106,6 +112,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/ak
+	mag_insert_sound = 'sounds/weapons/guns/ak-74/reload_mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/ak-74/reload_mag_out.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/ak
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
@@ -136,6 +144,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/ak
+	mag_insert_sound = 'sounds/weapons/guns/ak12/ak12_magin.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/ak12/ak12_magout.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/ak
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty, slightly increased move delay
@@ -192,6 +202,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/ak
+	mag_insert_sound = 'sounds/weapons/guns/ak-74/reload_mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/ak-74/reload_mag_out.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/ak
 
 	firemodes = list(
@@ -220,6 +232,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/svd
+	mag_insert_sound = 'sounds/weapons/guns/svd/reload_mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/svd/reload_mag_out.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/svd
 
 	firemodes = list(
@@ -246,6 +260,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/fnfal
+	mag_insert_sound = 'sounds/weapons/guns/sa58/reload_mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/sa58/reload_mag_out.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/fnfal
 
 	firemodes = list(
@@ -303,6 +319,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/vectormag
+	mag_insert_sound = 'sounds/weapons/guns/vector45/vector_magin.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/vector45/vector_magout.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/vectormag
 	wielded_item_state = "p90-wielded"
 
@@ -333,6 +351,8 @@
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
 	magazine_type = /obj/item/ammo_magazine/scp/smgm9mm
+	mag_insert_sound = 'sounds/weapons/guns/mp5/mp5_magin.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/mp5/mp5_magout.ogg'
 	allowed_magazines = /obj/item/ammo_magazine/scp/smgm9mm
 	wielded_item_state = "mp5"
 
