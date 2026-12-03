@@ -8,6 +8,9 @@
 	var/list/reasons = list()
 	if(!(metaFlags & SCP_PLAYABLE))
 		return list("Not playable")
+	// Admin override: admins ignore timers, player counts and whitelists.
+	if(asker && check_rights(R_ADMIN, 0, asker.client))
+		return reasons
 	if(world.time < min_time)
 		var/minutes_left = round((min_time - world.time) / (1 MINUTES), 0.1)
 		reasons += "Round time: [minutes_left] min remaining"
@@ -75,6 +78,7 @@
 			continue
 		var/list/reasons = PSCP.get_lock_reasons(owner)
 		var/mob/M = PossibleSCP
+		var/admin_override = !length(reasons) && owner.client && check_rights(R_ADMIN, 0, owner.client)
 		scps += list(list(
 			"designation" = PSCP.designation,
 			"name" = PSCP.name,
@@ -82,6 +86,7 @@
 			"roleplay" = (PSCP.metaFlags & SCP_ROLEPLAY) ? TRUE : FALSE,
 			"locked" = length(reasons) > 0,
 			"lock_reasons" = reasons,
+			"admin_override" = admin_override,
 			"icon" = costly_icon2html(PossibleSCP, owner),
 			"ref" = "[REF(PossibleSCP)]",
 			"occupied" = ismob(PossibleSCP) && M.client ? TRUE : FALSE,

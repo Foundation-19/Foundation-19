@@ -369,8 +369,20 @@ GLOBAL_DATUM_INIT(temp_reagents_holder, /obj, new)
 
 	trans_to(target, amount, multiplier, copy)
 
-/datum/reagents/proc/trans_type_to(atom/target, type, amount = 1, multiplier = 1)
-	if (!target || !target.reagents || !target.simulated)
+/datum/reagents/proc/trans_type_to(target, type, amount = 1, multiplier = 1)
+	// datum/reagents targets are legal (cooking recipe buffers pass their
+	// reagents holder here, Bay-style) — transfer straight into the holder.
+	if(istype(target, /datum/reagents))
+		var/datum/reagents/RT = target
+		amount = min(amount, get_reagent_amount(type))
+		if(!amount)
+			return 0
+		var/tmpdata = get_data(type)
+		remove_reagent(type, amount)
+		RT.add_reagent(type, amount, tmpdata)
+		return amount
+	var/atom/A = target
+	if (!A || !A.reagents || !A.simulated)
 		return
 
 	amount = min(amount, get_reagent_amount(type))

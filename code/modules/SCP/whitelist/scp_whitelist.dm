@@ -143,7 +143,12 @@ GLOBAL_LIST_EMPTY(open_scp_select_menus)
 	if(!check_rights(R_BAN))
 		return
 
-	new /datum/scp_wl_panel(src)
+	if(!client_scp_wl_panel || QDELETED(client_scp_wl_panel))
+		client_scp_wl_panel = new /datum/scp_wl_panel(src)
+	else
+		client_scp_wl_panel.tgui_interact(mob)
+
+/client/var/datum/scp_wl_panel/client_scp_wl_panel
 
 /datum/scp_wl_panel
 	var/client/holder
@@ -162,7 +167,9 @@ GLOBAL_LIST_EMPTY(open_scp_select_menus)
 	tgui_interact(holder.mob)
 
 /datum/scp_wl_panel/Destroy()
-	// keep the global list clean
+	// keep the global list clean and drop the client's cached ref
+	if(holder)
+		holder.client_scp_wl_panel = null
 	GLOB.open_scp_select_menus -= src
 	return ..()
 

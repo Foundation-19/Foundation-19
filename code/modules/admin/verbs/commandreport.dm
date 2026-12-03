@@ -18,8 +18,12 @@
 	if(!holder)
 		to_chat(src, "Only administrators may use this command.")
 		return
+	if(!client_command_report_menu || QDELETED(client_command_report_menu))
+		client_command_report_menu = new /datum/command_report_menu(src)
+	else
+		client_command_report_menu.tgui_interact(mob)
 
-	new /datum/command_report_menu(src)
+/client/var/datum/command_report_menu/client_command_report_menu
 
 /datum/command_report_menu
 	/// The admin using the UI.

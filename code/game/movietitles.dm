@@ -129,8 +129,9 @@ GLOBAL_LIST(end_titles)
 		var/used_name = H.real_name
 		var/datum/computer_file/report/crew_record/R = get_crewmember_record(H.real_name)
 		if(R?.get_job())
-			var/datum/job/j = R.get_job()
-			used_name = "[j.class] [used_name]"
+			var/datum/job/j = SSjobs.get_by_title(R.get_job())
+			if(j && j.class)
+				used_name = "[j.class] [used_name]"
 		var/showckey = 0
 		if(H.ckey && H.client)
 			if(H.client.get_preference_value(/datum/client_preference/show_ckey_credits) == GLOB.PREF_SHOW)

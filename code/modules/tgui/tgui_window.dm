@@ -135,6 +135,10 @@
 	if (inline_css)
 		inline_css = "<style>\n[isfile(inline_css) ? file2text(inline_css) : inline_css]\n</style>"
 		html = replacetextEx(html, "<!-- tgui:inline-css -->", inline_css)
+	// Client can vanish mid-initialize (logout racing lobby panel open);
+	// every window operation past this point would throw "bad client".
+	if(!client)
+		return
 	// Open the window
 	// Re-show BEFORE browsing: a pooled window suspended since its last use
 	// is hidden server-side ('is-visible' false). BYOND 516 Chromium

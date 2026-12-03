@@ -98,6 +98,10 @@ SUBSYSTEM_DEF(evidence_board)
 	active_power_usage = 500
 	var/required_access = ACCESS_SECURITY_LVL2
 
+/obj/machinery/evidence_board_console/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
 /obj/machinery/evidence_board_console/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)

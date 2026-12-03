@@ -139,9 +139,16 @@
 		return
 	switch(action)
 		if("submit")
+			// Frontend can send submit with a null payload (Enter key on an
+			// empty field in some pooled-window states). Guard the list.
+			if(!islist(params))
+				params = list()
 			if(max_length)
 				if(length(params["entry"]) > max_length)
-					CRASH("[usr] typed a text string longer than the max length")
+					// Clip instead of crashing: paste overshoot is normal
+					// usage and a CRASH here silently kills the submission.
+					params["entry"] = copytext_char(params["entry"], 1, max_length + 1)
+					to_chat(usr, SPAN_NOTICE("Your message was clipped to fit."))
 				if(encode && (length(html_encode(params["entry"])) > max_length))
 					to_chat(usr, SPAN_NOTICE("Your message was clipped due to special character usage."))
 			set_entry(params["entry"])

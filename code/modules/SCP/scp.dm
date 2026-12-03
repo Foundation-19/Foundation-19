@@ -9,6 +9,9 @@
 	var/min_time = 0
 
 	var/possessed = FALSE
+	/// Set TRUE on SCPs that roll their own possession announcement
+	/// (flavored lines, custom sounds) so the generic one doesn't double up.
+	var/custom_possession_announce = FALSE
 
 	var/atom/parent
 
@@ -142,6 +145,28 @@
 		return
 	if(!(possessor in GLOB.round_player_list))
 		GLOB.round_player_list += possessor
+
+/// Generic takeover announcement, fired by every possession flow once the
+/// ckey transfer succeeds. Facility staff learn the anomaly just woke up.
+/datum/scp/proc/announce_possession()
+	if(custom_possession_announce || !(metaFlags & SCP_PLAYABLE))
+		return
+	// Keter/Euclid get a real alarm; Safe/roleplay oddities get a passive
+	// containment-system note instead of a full alert.
+	var/class_line
+	switch(classification)
+		if(SCP_KETER)
+			class_line = "PERIMETER ALERT"
+		if(SCP_EUCLID)
+			class_line = "Containment Advisory"
+		else
+			class_line = "Containment System"
+	priority_announcement.Announce(
+		"Automated containment system: anomalous activity signature detected in the SCP-[designation] containment zone. On-site personnel are advised to verify containment status.",
+		"SCP-[designation] Activity",
+		(classification == SCP_KETER) ? 'sounds/effects/siren.ogg' : null
+	)
+	log_game("SCP-[designation] was taken over by a player; announcement sent.")
 
 /datum/scp/proc/onGain()
 
