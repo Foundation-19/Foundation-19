@@ -120,7 +120,9 @@
 	)
 
 /decl/emote/visible/salute/do_sound(atom/user)
-	return playsound(user.loc, wears_heavy_gear(user) ? heavy_sound : light_sound, 50, 0)
+	if(!get_turf(user))
+		return
+	return playsound(user, wears_heavy_gear(user) ? heavy_sound : light_sound, 50, TRUE, ignore_walls = FALSE)
 
 /// Whether the user's outer suit or headgear is listed in [/decl/emote/visible/salute/var/heavy_gear].
 /decl/emote/visible/salute/proc/wears_heavy_gear(atom/user)
@@ -370,6 +372,10 @@
 	key = "rsalute"
 	check_restraints = TRUE
 	emote_message_3p = "returns the salute."
+
+/decl/emote/visible/rsalute/do_sound(atom/user)
+	var/decl/emote/visible/salute/salute = decls_repository.get_decl(/decl/emote/visible/salute)
+	return salute.do_sound(user)
 
 /decl/emote/visible/rshoulder
 	key = "rshoulder"
