@@ -1,4 +1,4 @@
-// Research Laboratory program — ported from daedalusdock research_laboratory.
+// Research Laboratory program -- ported from daedalusdock research_laboratory.
 // Laptop/tablet program exposing the site research overhaul: tech tree,
 // projects, teams, safety, logs. Uses the same director APIs as the console.
 
@@ -99,7 +99,7 @@
 /datum/computer_file/program/research_laboratory/tgui_act(act, params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
 		return TRUE
-	// The third tgui_act arg is the UI datum, not the mob — pull the real
+	// The third tgui_act arg is the UI datum, not the mob -- pull the real
 	// user from ui.user (or usr as fallback).
 	var/mob/user = ui?.user || usr
 	// Program access: level 3 science required for management actions.

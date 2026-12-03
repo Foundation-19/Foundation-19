@@ -94,13 +94,13 @@
 	closed = TRUE
 
 /datum/tgui_alert/tgui_state(mob/user)
-	// Personal prompt — must stay interactive for ghosts (see
+	// Personal prompt -- must stay interactive for ghosts (see
 	// input_modal_state; always_state's ghost gate broke these).
 	return GLOB.input_modal_tgui_state
 
 /datum/tgui_alert/tgui_static_data(mob/user)
 	var/list/data = list()
-	// See tgui_input_text — unique per instance for frontend local state.
+	// See tgui_input_text -- unique per instance for frontend local state.
 	data["modal_id"] = "[REF(src)]"
 	data["autofocus"] = autofocus
 	data["buttons"] = buttons

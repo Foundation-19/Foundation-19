@@ -16,7 +16,7 @@
 /datum/skill_selection_ui/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "SkillSelection", "SKILL ALLOCATION — " + (selected_job ? selected_job.title : "?"), 700, 760)
+		ui = new(user, src, "SkillSelection", "SKILL ALLOCATION -- " + (selected_job ? selected_job.title : "?"), 700, 760)
 		ui.open()
 
 /datum/skill_selection_ui/tgui_data(mob/user)

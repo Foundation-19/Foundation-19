@@ -18,7 +18,7 @@
 	)
 
 // v4: clients were serving stale tgui3 bundles (name unchanged since
-// Nov 29 while the bundle content kept being rebuilt — Playtime, whitelist
+// Nov 29 while the bundle content kept being rebuilt -- Playtime, whitelist
 // and command-report interfaces landed after). New filename forces a
 // re-download with the current interfaces baked in.
 /datum/asset/simple/tgui_v4

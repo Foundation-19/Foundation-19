@@ -16,7 +16,7 @@ fundamental differences
 	appliancetype = 0
 
 /obj/machinery/appliance/mixer/examine(mob/user, distance)
-	// F19 examine returns TRUE, not a list — to_chat convention.
+	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
 	if (distance <= 1)
 		to_chat(user, SPAN_NOTICE("It is currently set to make a [selected_option]"))

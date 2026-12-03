@@ -56,7 +56,7 @@
 	entries["513"] = new /datum/codex_entry/scp513
 	entries["895"] = new /datum/codex_entry/scp895
 
-// Global entry point — any system can report a discovery.
+// Global entry point -- any system can report a discovery.
 /proc/codex_discover(ckey, designation, level = CODEX_BASIC, source = "unknown", mob/discoverer = null)
 	if(!SSscp_codex || !SSscp_codex.manager)
 		return FALSE
@@ -263,7 +263,7 @@
 	id = "082"
 	name = "SCP-082"
 	classification = "Euclid"
-	description = "A friendly giant with an appetite for human flesh — cheerful until he's hungry."
+	description = "A friendly giant with an appetite for human flesh -- cheerful until he's hungry."
 	containment_procedures = "Apartment-suite containment with regular meals. Never let him go hungry."
 	threat_level = "Euclid"
 	lore = "Sociable and polite. Requests that you call him 'Fernand'."
@@ -317,7 +317,7 @@
 	id = "347"
 	name = "SCP-347"
 	classification = "Euclid"
-	description = "An invisible woman. Contentment-based containment — social interaction keeps her home."
+	description = "An invisible woman. Contentment-based containment -- social interaction keeps her home."
 	containment_procedures = "Regular conversation visits. Low contentment leads to wandering."
 	threat_level = "Low"
 	lore = "Known as 'Claude Rains'. Thermal imaging partially reveals her."
@@ -326,7 +326,7 @@
 	id = "527"
 	name = "SCP-527"
 	classification = "Safe"
-	description = "Mr. Fish — an ordinary man with a fish head. Entirely cooperative."
+	description = "Mr. Fish -- an ordinary man with a fish head. Entirely cooperative."
 	containment_procedures = "Standard humanoid apartment. He prefers the kitchen."
 	threat_level = "None"
 	lore = "He would like you to know that he is, in fact, Mr. Fish."

@@ -17,7 +17,7 @@
 	var/starts_with = list()
 
 /obj/machinery/appliance/cooker/examine(mob/user, distance)
-	// F19 examine returns TRUE, not a list — to_chat convention.
+	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
 	if (distance <= 1)
 		if (!stat)

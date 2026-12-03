@@ -26,7 +26,7 @@
 
 /datum/scp_personality_trait/proc/get_description()
 	if(discovery_state == SCP_PERSONALITY_HIDDEN)
-		return "Unknown trait — scan this SCP or observe its behavior to discover."
+		return "Unknown trait -- scan this SCP or observe its behavior to discover."
 	if(discovery_state == SCP_PERSONALITY_PARTIAL)
 		return "Partially identified: [description]"
 	return description
@@ -35,13 +35,13 @@
 
 /datum/scp_personality_trait/scp173/patient
 	name = "Patient"
-	description = "SCP-173 is more patient — humans blink less frequently near it, but it moves slower between blinks."
+	description = "SCP-173 is more patient -- humans blink less frequently near it, but it moves slower between blinks."
 	dscp_id = "173"
 	effects = list("blink_modifier" = 1.5, "speed_modifier" = 0.5)
 
 /datum/scp_personality_trait/scp173/playful
 	name = "Playful"
-	description = "SCP-173 is playful — it moves objects around instead of attacking. Lower threat, higher creepiness."
+	description = "SCP-173 is playful -- it moves objects around instead of attacking. Lower threat, higher creepiness."
 	dscp_id = "173"
 	effects = list("threat_modifier" = 0.5, "prank_frequency" = 1)
 
@@ -73,7 +73,7 @@
 
 /datum/scp_personality_trait/scp079/curious
 	name = "Curious"
-	description = "SCP-079 observes more than it acts — it watches personnel and studies behavior. Less immediately hostile."
+	description = "SCP-079 observes more than it acts -- it watches personnel and studies behavior. Less immediately hostile."
 	dscp_id = "079"
 	effects = list("observation_mode" = 1, "threat_modifier" = 0.7)
 
@@ -119,7 +119,7 @@
 
 /datum/scp_personality_trait/scp049/evangelical
 	name = "Evangelical"
-	description = "SCP-049 preaches about the Cure to anyone in earshot — loudly. Its position is easier to track."
+	description = "SCP-049 preaches about the Cure to anyone in earshot -- loudly. Its position is easier to track."
 	dscp_id = "049"
 	effects = list("preaching" = 1, "noise_signature" = 1)
 
@@ -139,7 +139,7 @@
 
 /datum/scp_personality_trait/scp035/comedic
 	name = "Comedic"
-	description = "SCP-035 is in a theatrical mood — it performs, jokes and monologues. Entertaining until it isn't."
+	description = "SCP-035 is in a theatrical mood -- it performs, jokes and monologues. Entertaining until it isn't."
 	dscp_id = "035"
 	effects = list("performing" = 1, "persuasion_range" = 1.2)
 
@@ -173,7 +173,7 @@
 
 /datum/scp_personality_trait/scp939/pack_hunter
 	name = "Pack Hunter"
-	description = "SCP-939 instances coordinate — multiple 939s converge on a single victim."
+	description = "SCP-939 instances coordinate -- multiple 939s converge on a single victim."
 	dscp_id = "939"
 	effects = list("pack_coordination" = 1)
 
@@ -187,7 +187,7 @@
 
 /datum/scp_personality_trait/scp076/bloodlust
 	name = "Bloodlust"
-	description = "SCP-076-2 is insatiable — it seeks combat relentlessly and rarely disengages."
+	description = "SCP-076-2 is insatiable -- it seeks combat relentlessly and rarely disengages."
 	dscp_id = "076"
 	effects = list("combat_seeking" = 1, "disengage_rare" = 1)
 
@@ -199,7 +199,7 @@
 
 /datum/scp_personality_trait/scp076/strategic
 	name = "Strategic"
-	description = "SCP-076-2 sabotages infrastructure between engagements — it wages a campaign, not a brawl."
+	description = "SCP-076-2 sabotages infrastructure between engagements -- it wages a campaign, not a brawl."
 	dscp_id = "076"
 	effects = list("infrastructure_sabotage" = 1)
 
@@ -207,19 +207,19 @@
 
 /datum/scp_personality_trait/scp096/timid
 	name = "Timid"
-	description = "SCP-096 attempts to hide its face — it covers itself and avoids cameras when possible."
+	description = "SCP-096 attempts to hide its face -- it covers itself and avoids cameras when possible."
 	dscp_id = "096"
 	effects = list("face_hiding" = 1)
 
 /datum/scp_personality_trait/scp096/unstable
 	name = "Unstable"
-	description = "SCP-096's episodes trigger more easily — even passing glances risk activation."
+	description = "SCP-096's episodes trigger more easily -- even passing glances risk activation."
 	dscp_id = "096"
 	effects = list("trigger_threshold" = 0.7)
 
 /datum/scp_personality_trait/scp096/vengeful
 	name = "Vengeful"
-	description = "SCP-096 pursues additional witnesses after killing its initial target — it remembers everyone who saw."
+	description = "SCP-096 pursues additional witnesses after killing its initial target -- it remembers everyone who saw."
 	dscp_id = "096"
 	effects = list("chain_trigger" = 1)
 
@@ -239,7 +239,7 @@
 
 /datum/scp_personality_trait/scp457/spreading
 	name = "Spreading"
-	description = "SCP-457 seeds secondary flames as it moves — fires bloom in its wake."
+	description = "SCP-457 seeds secondary flames as it moves -- fires bloom in its wake."
 	dscp_id = "457"
 	effects = list("fire_trail" = 1)
 
@@ -247,7 +247,7 @@
 
 /datum/scp_personality_trait/scp999/euphoric
 	name = "Euphoric"
-	description = "SCP-999's aura is exceptionally strong — morale effects in a wide radius."
+	description = "SCP-999's aura is exceptionally strong -- morale effects in a wide radius."
 	dscp_id = "999"
 	effects = list("morale_range" = 1.5, "morale_power" = 1.5)
 
@@ -261,7 +261,7 @@
 
 /datum/scp_personality_trait/scp347/audacious
 	name = "Audacious"
-	description = "SCP-347 ventures far from containment — brazenly, even into high-traffic areas."
+	description = "SCP-347 ventures far from containment -- brazenly, even into high-traffic areas."
 	dscp_id = "347"
 	effects = list("wander_range" = 1.5, "contentment_decay" = 0.7)
 
@@ -281,7 +281,7 @@
 
 /datum/scp_personality_trait/scp343/benevolent
 	name = "Benevolent"
-	description = "SCP-343 quietly assists personnel — doors open, tools appear, minor wounds heal."
+	description = "SCP-343 quietly assists personnel -- doors open, tools appear, minor wounds heal."
 	dscp_id = "343"
 	effects = list("small_blessings" = 1)
 
@@ -297,7 +297,7 @@
 
 /datum/scp_personality_trait/scp2398/showoff
 	name = "Showoff"
-	description = "SCP-2398 demands an audience — its powers intensify when watched."
+	description = "SCP-2398 demands an audience -- its powers intensify when watched."
 	dscp_id = "2398"
 	effects = list("audience_power" = 1)
 
@@ -329,7 +329,7 @@
 
 /datum/scp_personality_trait/scp527/oblivious
 	name = "Oblivious"
-	description = "SCP-527 is entirely unaware of his own anomalous nature — and cheerful about it."
+	description = "SCP-527 is entirely unaware of his own anomalous nature -- and cheerful about it."
 	dscp_id = "527"
 	effects = list("cheerful" = 1)
 
@@ -466,7 +466,7 @@ SUBSYSTEM_DEF(scp_personality)
 		if(T.discovery_state == SCP_PERSONALITY_HIDDEN)
 			if(prob(35))
 				T.discovery_state = SCP_PERSONALITY_PARTIAL
-				to_chat(user, SPAN_NOTICE("Anomalous behavioral pattern partially identified: <b>[T.name]</b> — [T.get_description()]"))
+				to_chat(user, SPAN_NOTICE("Anomalous behavioral pattern partially identified: <b>[T.name]</b> -- [T.get_description()]"))
 				return TRUE
 			undiscovered++
 	if(undiscovered > 0)
@@ -484,7 +484,7 @@ SUBSYSTEM_DEF(scp_personality)
 			T.discovery_state = SCP_PERSONALITY_REVEALED
 			T.on_reveal()
 			priority_announcement.Announce(
-				"Research update: SCP-[designation] behavioral trait identified — [T.name]. [T.description]",
+				"Research update: SCP-[designation] behavioral trait identified -- [T.name]. [T.description]",
 				"RESEARCH ADVISORY"
 			)
 			return TRUE

@@ -805,8 +805,8 @@
 [check] Competitive Interaction<br>
 [check] Other: [field]<br><hr>
 <b>Participating Anomalies:</b><br>
-<b>SCP-[field]</b> (Class: [field]) → [field]<br>
-<b>SCP-[field]</b> (Class: [field]) → [field]<br><hr>
+<b>SCP-[field]</b> (Class: [field]) -> [field]<br>
+<b>SCP-[field]</b> (Class: [field]) -> [field]<br><hr>
 <b>Interaction Range:</b> [field] meters<br>
 <b>Duration:</b> [field] seconds/minutes/hours<br>
 <b>Trigger Conditions:</b><br>
@@ -896,8 +896,8 @@
 [check] Competitive Interaction<br>
 [check] Other: [field]<br><hr>
 <b>Participating Anomalies:</b><br>
-<b>SCP-[scp1]</b> (Class: [field]) → [field]<br>
-<b>SCP-[scp2]</b> (Class: [field]) → [field]<br><hr>
+<b>SCP-[scp1]</b> (Class: [field]) -> [field]<br>
+<b>SCP-[scp2]</b> (Class: [field]) -> [field]<br><hr>
 <b>Interaction Range:</b> [field] meters<br>
 <b>Duration:</b> [field] seconds/minutes/hours<br>
 <b>Trigger Conditions:</b><br>
@@ -956,7 +956,7 @@
 	update_space(info)
 	updateinfolinks()
 	
-	name = "Cross-SCP Interaction Report - SCP-\[scp1\] ↔ SCP-\[scp2\]"
+	name = "Cross-SCP Interaction Report - SCP-\[scp1\] <-> SCP-\[scp2\]"
 
 // Ethics Committee Test Oversight Paperwork
 /obj/item/paper/foundation/ethics_test_oversight

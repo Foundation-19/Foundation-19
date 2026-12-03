@@ -86,7 +86,7 @@
 	if(possessed)
 		return FALSE
 
-	// Break the seal first if still intact — this spawns the core.
+	// Break the seal first if still intact -- this spawns the core.
 	if(!containment_breached)
 		containment_breached = TRUE
 		visible_message(SPAN_DANGER("The seal on [src] shatters of its own accord! A horrible organic stench fills the air."))
@@ -650,7 +650,7 @@
 	icon_state = "button_fleshhate"
 
 // ============================================================================
-// SCP-610 FLESH TURFS (legacy — for manual map placement; auto-bridges to new creep system)
+// SCP-610 FLESH TURFS (legacy -- for manual map placement; auto-bridges to new creep system)
 // ============================================================================
 
 /turf/open/flesh

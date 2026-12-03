@@ -130,7 +130,7 @@
 /mob/living/carbon/human/scp073/apply_damage(damage = 0, damagetype = BRUTE, def_zone = null, damage_flags = 0, obj/used_weapon = null, armor_pen, silent = FALSE, obj/item/organ/external/given_organ = null)
 	// Reflect physical harm back on the attacker. Anomalous/scp-sourced
 	// damage (flagged via used_weapon SCP or no attacker) is absorbed
-	// straight — his body simply doesn't register it.
+	// straight -- his body simply doesn't register it.
 	if(damage <= 0)
 		return ..()
 	if(damagetype == BRUTE || damagetype == BURN || damagetype == TOX)
@@ -224,7 +224,7 @@
 			to_chat(src, SPAN_WARNING("Your touch has scrambled someone's memory too recently."))
 			return
 		memory_wipe_cooldown = world.time + memory_wipe_duration
-		H.visible_message(SPAN_NOTICE("[src] touches [H] gently."), SPAN_USERDANGER("Your mind goes blank — you can't remember who you are or why you're here."))
+		H.visible_message(SPAN_NOTICE("[src] touches [H] gently."), SPAN_USERDANGER("Your mind goes blank -- you can't remember who you are or why you're here."))
 		H.adjust_confusion(memory_wipe_duration)
 		if(H.sanity)
 			H.sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 5)
@@ -378,7 +378,7 @@
 		S.memory_wipe_cooldown = 0
 		return
 	S.visible_message(SPAN_WARNING("[S] focuses on [target], and [target.p_their()] eyes go blank!"))
-	to_chat(target, SPAN_USERDANGER("Your mind goes completely blank — you can't remember who you are!"))
+	to_chat(target, SPAN_USERDANGER("Your mind goes completely blank -- you can't remember who you are!"))
 	target.adjust_confusion(45 SECONDS)
 	if(target.sanity)
 		target.sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 10)

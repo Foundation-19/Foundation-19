@@ -357,7 +357,7 @@
 	new_character.key = key		//Manually transfer the key to log them in
 	new_character.client.init_verbs()
 	// Record as an actual round participant (population checks, e.g. the
-	// SCP spawn menu, count joined players — not lobby connections).
+	// SCP spawn menu, count joined players -- not lobby connections).
 	if(!(new_character in GLOB.round_player_list))
 		GLOB.round_player_list += new_character
 	return new_character

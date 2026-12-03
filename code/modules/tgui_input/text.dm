@@ -109,7 +109,7 @@
 	closed = TRUE
 
 /datum/tgui_input_text/tgui_state(mob/user)
-	// Personal prompt — must stay interactive for ghosts.
+	// Personal prompt -- must stay interactive for ghosts.
 	return GLOB.input_modal_tgui_state
 
 /datum/tgui_input_text/tgui_static_data(mob/user)

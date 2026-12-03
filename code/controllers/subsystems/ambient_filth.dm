@@ -1,4 +1,4 @@
-// Ambient filth build-up — the site slowly gets dirty during play so
+// Ambient filth build-up -- the site slowly gets dirty during play so
 // janitorial work matters. Ported from the Baystation12 persistent filth
 // concept and extended: passive dirt accrual on walked floors plus rare
 // trash/grime spawns in low-visibility areas. Everything created here
@@ -82,7 +82,7 @@ SUBSYSTEM_DEF(ambient_filth)
 	count = min(count, length(hall_turfs))
 	for(var/i in 1 to count)
 		var/turf/simulated/T = pick(hall_turfs)
-		// Same bump economy as the per-footstep update_dirt() — a busy
+		// Same bump economy as the per-footstep update_dirt() -- a busy
 		// hallway accrues as if a few people walked through.
 		T.update_dirt()
 

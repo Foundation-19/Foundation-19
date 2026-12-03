@@ -195,7 +195,7 @@
 
 	// Wet floors are anti-fire terrain: 457's flames cannot spread onto or
 	// be laid on wet tiles (CanSpreadToTurf rejects them). His own chamber
-	// getting hosed denies him his trail — suppression terrain control.
+	// getting hosed denies him his trail -- suppression terrain control.
 	if(istype(T) && T.wet)
 		for(var/obj/effect/scp457_fire/FL in T)
 			var/lifetime_left = (FL.creation_time + FL.fire_duration) - world.time
@@ -235,7 +235,7 @@
 		if(lifetime_left <= volume * 2)
 			FL.visible_message(SPAN_DANGER("[FL] gutters and dies with a hiss!"))
 			playsound(FL, 'sounds/effects/extinguish.ogg', 50, 1)
-			// Quenching his flames cools HIM — his fires are his heat reserve.
+			// Quenching his flames cools HIM -- his fires are his heat reserve.
 			if(FL.owner)
 				FL.owner.ConsumeHeat(volume * 0.25)
 			qdel(FL)
@@ -259,7 +259,7 @@
 
 	if(istype(L, /mob/living/simple_animal/hostile/scp457))
 		L.adjustBruteLoss(amount * 2)
-		// Water saps the entity's heat directly — sustained extinguisher
+		// Water saps the entity's heat directly -- sustained extinguisher
 		// use douses the flames (suppression counterplay). 0.5 heat per
 		// unit: a direct 120-unit extinguisher blast costs him ~60 heat
 		// (half his max), so several sprays force him down through the

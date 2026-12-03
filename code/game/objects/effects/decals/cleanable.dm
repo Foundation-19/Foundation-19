@@ -23,7 +23,7 @@
 
 /obj/effect/decal/cleanable/Initialize(ml, _age)
 	// Callers pass all sorts of second args (grab_049 and zombie port code
-	// pass a blood COLOR, intending dyeing, not age). Only accept numbers —
+	// pass a blood COLOR, intending dyeing, not age). Only accept numbers --
 	// a color in `age` made the filth persistence datum compare color>=N
 	// and runtime every shutdown.
 	if(isnum(_age))

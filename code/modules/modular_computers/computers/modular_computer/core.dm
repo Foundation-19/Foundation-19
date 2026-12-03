@@ -232,7 +232,7 @@
 
 /obj/item/modular_computer/proc/update_uis()
 	// active_program can be set while the program datum is being torn
-	// down (killed program racing this Process tick) — guard NM.
+	// down (killed program racing this Process tick) -- guard NM.
 	if(active_program && !QDELETED(active_program)) //Should we update program ui or computer ui?
 		SStgui.update_uis(active_program)
 		if(active_program.NM)

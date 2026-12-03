@@ -84,7 +84,7 @@
 /obj/machinery/body_scanconsole/tgui_data(mob/user)
 	var/list/data = list()
 
-	// Scan results persist across UI updates — stored in the instance,
+	// Scan results persist across UI updates -- stored in the instance,
 	// not a local list. tgui_data is rebuilt every refresh tick, so a
 	// local list would discard the scan immediately after the act ran.
 	data["printEnabled"] = printEnabled
