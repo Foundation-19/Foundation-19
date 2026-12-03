@@ -33,6 +33,7 @@ export const Photocopier = (props, context) => {
     blank_categories = [],
     blank_category,
     forms_exist = true,
+    typed_forms = [],
   } = data;
   const [blankFilter, setBlankFilter] = useLocalState(context, 'blank_filter', '');
 
@@ -154,6 +155,29 @@ export const Photocopier = (props, context) => {
                     No forms match this category/filter.
                   </Box>
                 )}
+              </Box>
+            </Section>
+          )}
+
+          {typed_forms.length > 0 && (
+            <Section
+              title="Document Templates"
+              style={term({ border: `1px solid ${C.border}`, marginTop: '8px' })}>
+              <Box style={term({ color: C.textDim, fontSize: '10px', marginBottom: '6px' })}>
+                PRE-FORMATTED DOCUMENTS — 1 TONER UNIT EACH
+              </Box>
+              <Box>
+                {typed_forms.map((f) => (
+                  <Box key={f.name} mb={1}>
+                    <Button
+                      fluid
+                      disabled={toner <= 0}
+                      onClick={() => act('print_typed_form', { name: f.name })}
+                      style={term({ fontSize: '11px', textAlign: 'left' })}>
+                      {f.name}
+                    </Button>
+                  </Box>
+                ))}
               </Box>
             </Section>
           )}

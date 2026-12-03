@@ -33,7 +33,7 @@
 	/// Last speech heard up closed
 	var/last_interaction_time = 0
 	/// How much time should pass without interactions to be able to get up and leave
-	var/patience_limit = 15 MINUTES
+	var/patience_limit = 25 MINUTES
 	/// The area we spawned in
 	var/area/home_area = null
 
@@ -56,7 +56,7 @@
 		SCP_PLAYABLE|SCP_ROLEPLAY
 	)
 
-	SCP.min_time = 10 MINUTES
+	SCP.min_time = 25 MINUTES
 	SCP.min_playercount = 25 //mostly a RP scp, cant escape as soon as they spawn in
 
 	add_verb(src, list(

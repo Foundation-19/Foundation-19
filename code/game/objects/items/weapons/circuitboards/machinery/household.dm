@@ -1,6 +1,6 @@
 /obj/item/stock_parts/circuitboard/microwave
 	name = T_BOARD("microwave")
-	build_path = /obj/machinery/microwave
+	build_path = /obj/machinery/appliance/cooker/microwave
 	board_type = "machine"
 	origin_tech = list(TECH_BIO = 2, TECH_ENGINEERING = 2)
 	req_components = list(
@@ -15,7 +15,7 @@
 
 /obj/item/stock_parts/circuitboard/stove
 	name = T_BOARD("stove")
-	build_path = /obj/machinery/stove
+	build_path = /obj/machinery/appliance/cooker/stove
 	board_type = "machine"
 	origin_tech = list(TECH_BIO = 2, TECH_ENGINEERING = 2)
 	req_components = list(
@@ -29,7 +29,7 @@
 
 /obj/item/stock_parts/circuitboard/hotplate
 	name = T_BOARD("hot plate")
-	build_path = /obj/machinery/stove/hotplate
+	build_path = /obj/machinery/appliance/cooker/stove
 	board_type = "machine"
 	origin_tech = list(TECH_BIO = 2, TECH_ENGINEERING = 2)
 	req_components = list(
@@ -55,7 +55,7 @@
 
 /obj/item/stock_parts/circuitboard/cooker
 	name = T_BOARD("candy machine")
-	build_path = /obj/machinery/cooker/candy
+	build_path = /obj/machinery/appliance/mixer/candy
 	board_type = "machine"
 	origin_tech = list(TECH_BIO = 1, TECH_MATERIAL = 1)
 	buildtype_select = TRUE
@@ -70,7 +70,7 @@
 	)
 
 /obj/item/stock_parts/circuitboard/cooker/get_buildable_types()
-	return subtypesof(/obj/machinery/cooker)
+	return list(/obj/machinery/appliance/mixer/candy, /obj/machinery/appliance/mixer/cereal)
 
 /obj/item/stock_parts/circuitboard/honey
 	name = T_BOARD("honey extractor")

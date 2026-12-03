@@ -341,7 +341,7 @@
 	sound_env = LARGE_ENCLOSED
 
 /area/site53/lowertrams/restaurantkitchenarea
-	name = "\improper Restaurant Kitchen Area"
+	name = "\improper Cafeteria"
 	icon_state = "cafeteria"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	sound_env = MEDIUM_SOFTFLOOR

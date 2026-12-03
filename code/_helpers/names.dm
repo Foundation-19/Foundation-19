@@ -1,6 +1,19 @@
 /proc/generate_system_name()
 	return "[pick("Gilese","GSC", "Luyten", "GJ", "HD", "SCGECO")][prob(10) ? " Eridani" : ""] [rand(100,999)]"
 
+/// Name used on outgoing command reports. Admins can swap this per-round
+/// (spoofed Foundation/Chaos/GOI transmissions) via the command report menu.
+/proc/command_name()
+	if(GLOB.command_name)
+		return GLOB.command_name
+	var/name = GLOB.using_map ? GLOB.using_map.boss_name : "Foundation Command"
+	GLOB.command_name = name
+	return name
+
+/proc/change_command_name(name)
+	GLOB.command_name = name
+	return name
+
 /**
  * Returns a planet name equal to (system name) (lowercase letter in order) based on the number of planetoids - for instance, "GSC 103 b" is the second planetoid in a system.
  * If too many planetoids are present to assign a letter, it'll use (random last name)-(greek letter) instead, such as "Caldwell-Theta".

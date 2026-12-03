@@ -19,6 +19,14 @@
 #define SCP457_FLAME_SPREAD_CHANCE		25	// per existing flame per tick
 #define SCP457_FLAME_STARTING_HEAT		35	// spawns already past basic threshold
 
+// Neglect-escape: left at high heat without suppression, the flame grows
+// until even the containment chamber's thermal protection fails. Putting
+// the fire out (suppression) or starving it below intense heat resets it.
+#define SCP457_ESCALATION_TOTAL_TIME	20 MINUTES	// full inferno (breach-enabled) at this point
+#define SCP457_ESCALATION_STAGE_TIME	(SCP457_ESCALATION_TOTAL_TIME / SCP457_ESCALATION_MAX_STAGE)
+#define SCP457_ESCALATION_MAX_STAGE		3
+#define SCP457_INFERNO_BLAST_MELT_TIME	45 SECONDS
+
 /mob/living/simple_animal/hostile/scp457
 	name = "humanoid flame"
 	desc = "A horrible band of fire, it somehow keeps a humanoid shape. The heat radiating from it is unnatural."
@@ -74,6 +82,12 @@
 	var/fires_at_peak = 0
 	var/breach_announced = FALSE
 
+	// --- Neglect-escape: sustained unsuppressed high heat ---
+	var/escalation_time = 0			// seconds accumulated at high heat, unsuppressed
+	var/escalation_stage = 0		// 0 = dormant, 3 = roaring inferno
+	var/escalation_alert_cooldown = 90 SECONDS
+	var/last_escalation_alert = 0
+
 /mob/living/simple_animal/hostile/scp457/Initialize()
 	SCP = new /datum/scp(
 		src,
@@ -82,6 +96,7 @@
 		"457",
 		SCP_PLAYABLE
 	)
+	SCP.min_time = 20 MINUTES
 
 	spawn_area = get_area(src)
 	add_language(LANGUAGE_EAL, FALSE)
@@ -110,6 +125,7 @@
 	ProcessFireSpreading()
 	ProcessSuppression()
 	ProcessVisuals()
+	ProcessEscalation()
 	// Ambient absorption: passing over our own flames sustains us.
 	if(prob(15))
 		AbsorbOwnFires(1)
@@ -184,6 +200,55 @@
 	suppression_factor = clamp(factor, 0, 1)
 	if(suppression_factor >= 1 && prob(10))
 		to_chat(src, SPAN_DANGER("The air is too thin or too cold — your flames are being smothered!"))
+
+// ---------------------------------------------------------------------------
+// Neglect-escape: sustained high heat without suppression grows the flame
+// until it can defeat the containment chamber's own thermal protection.
+// The counterplay is suppression - douse it, chill it, starve it.
+// ---------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/scp457/proc/ProcessEscalation()
+	// Life ticks at ~2s; ProcessHeat's 10s cadence is our reference.
+	if(world.time < last_heat_update + 10 SECONDS)
+		return
+	var/at_high_heat = current_heat > SCP457_HEAT_THRESHOLD_INTENSE
+	var/unsuppressed = suppression_factor < 0.3
+	if(at_high_heat && unsuppressed)
+		escalation_time += 10
+	else if(at_high_heat && suppression_factor >= 0.3)
+		// Fighting the fire slows its growth without undoing progress.
+		// A managed inferno is a contained inferno.
+		return
+	else
+		// Starved below intense heat: the escalation bleeds off quickly.
+		escalation_time = max(0, escalation_time - 20)
+
+	var/stage_now = clamp(round(escalation_time / (SCP457_ESCALATION_STAGE_TIME / 10)), 0, SCP457_ESCALATION_MAX_STAGE)
+	if(stage_now > escalation_stage)
+		EnterEscalationStage(stage_now)
+	else if(stage_now < escalation_stage)
+		escalation_stage = stage_now
+		if(!escalation_stage)
+			to_chat(src, SPAN_NOTICE("Your heat settles. The growth recedes."))
+
+/mob/living/simple_animal/hostile/scp457/proc/EnterEscalationStage(stage)
+	escalation_stage = stage
+	switch(stage)
+		if(1)
+			to_chat(src, SPAN_WARNING("You can feel yourself growing. Every second at this heat feeds you further - if they do not smother you, you will outgrow this room."))
+		if(2)
+			to_chat(src, SPAN_USERDANGER("Your flames roar louder than the ventilation. The chamber will not hold you much longer."))
+			if(world.time > last_escalation_alert + escalation_alert_cooldown)
+				last_escalation_alert = world.time
+				priority_announcement.Announce(
+					"Automated thermal advisory: sustained extreme heat signature inside the SCP-457 containment chamber. Thermal protection margins are eroding. Advise immediate suppression - coolant, atmosphere control, or extinguishers.",
+					"SCP-457 Thermal Escalation",
+					'sounds/effects/siren.ogg'
+				)
+				log_game("SCP-457 reached escalation stage 2 (unsuppressed high heat for [round(escalation_time / 60)] minutes).")
+		if(3)
+			to_chat(src, SPAN_USERDANGER(SPAN_BOLD("You are a roaring inferno now. Nothing in this chamber can hold you - even the thermal-shielded blast doors will melt before you. Click a door to burn through it.")))
+			log_game("SCP-457 reached full inferno escalation (unsuppressed high heat for [round(escalation_time / 60)] minutes).")
 
 // ---------------------------------------------------------------------------
 // Visuals
@@ -551,10 +616,10 @@
 		return
 	var/open_time = SCP457_DOOR_MELT_TIME
 	if(istype(A, /obj/machinery/door/blast))
-		if(get_area(A) == spawn_area)
-			to_chat(src, SPAN_WARNING("This blast door is too thermally protected, you cannot melt through it."))
+		if(get_area(A) == spawn_area && escalation_stage < SCP457_ESCALATION_MAX_STAGE)
+			to_chat(src, SPAN_WARNING("This blast door is too thermally protected[escalation_stage ? " - for now. Keep burning and it will melt." : " - you cannot melt through it."]"))
 			return
-		open_time = SCP457_BLAST_MELT_TIME
+		open_time = escalation_stage >= SCP457_ESCALATION_MAX_STAGE ? SCP457_INFERNO_BLAST_MELT_TIME : SCP457_BLAST_MELT_TIME
 	if(istype(A, /obj/machinery/door/airlock))
 		var/obj/machinery/door/airlock/AR = A
 		if(AR.locked)
@@ -563,9 +628,11 @@
 			open_time += 4 SECONDS
 		if(AR.secured_wires)
 			open_time += 4 SECONDS
-	// High heat melts faster.
+	// High heat melts faster; full inferno melts fastest.
 	if(current_heat >= SCP457_HEAT_THRESHOLD_BLUE)
 		open_time *= 0.6
+	if(escalation_stage >= SCP457_ESCALATION_MAX_STAGE)
+		open_time *= 0.7
 	A.visible_message(SPAN_WARNING("\The [src] begins to melt the control mechanisms on \the [A]!"))
 	playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 	door_cooldow_track = world.time + open_time
@@ -870,6 +937,8 @@
 		stat("Fire Type", GetFireType())
 		stat("Active Fires", active_fires.len)
 		stat("Suppression", "[round(suppression_factor * 100)]%")
+		if(escalation_stage)
+			stat("Escalation", "Stage [escalation_stage]/[SCP457_ESCALATION_MAX_STAGE][escalation_stage >= SCP457_ESCALATION_MAX_STAGE ? " (INFERNO)" : ""]")
 
 // ===========================================================================
 // LIVING FLAME — the fire objects
@@ -974,3 +1043,7 @@
 #undef SCP457_FLAME_TRAIL_CHANCE
 #undef SCP457_FLAME_SPREAD_CHANCE
 #undef SCP457_FLAME_STARTING_HEAT
+#undef SCP457_ESCALATION_STAGE_TIME
+#undef SCP457_ESCALATION_TOTAL_TIME
+#undef SCP457_ESCALATION_MAX_STAGE
+#undef SCP457_INFERNO_BLAST_MELT_TIME

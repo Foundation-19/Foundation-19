@@ -553,6 +553,15 @@
 /obj/effect/floor_decal/industrial/warning,
 /turf/simulated/floor/tiled/steel_ridged,
 /area/site53/uhcz/scp106containment)
+"agj" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 4
+	},
+/obj/machinery/camera/network/scp082{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082)
 "agl" = (
 /obj/machinery/vending/medical,
 /turf/simulated/floor/tiled/white,
@@ -1005,6 +1014,9 @@
 	dir = 1
 	},
 /obj/effect/floor_decal/industrial/outline/red,
+/obj/machinery/camera/network/scp173{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "akH" = (
@@ -1543,16 +1555,13 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
 "aqY" = (
-/obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/door/firedoor{
-	dir = 8
+/obj/structure/railing/mapped,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/structure/bed/chair{
+	dir = 4;
+	pixel_x = 7
 	},
-/obj/machinery/door/blast/regular/open{
-	icon_state = "pdoor0";
-	id_tag = "HubLockdown";
-	name = "Hub Security Lockdown"
-	},
-/turf/simulated/floor/plating,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "arg" = (
 /obj/item/tape_roll,
@@ -1657,6 +1666,9 @@
 	},
 /obj/effect/floor_decal/industrial/outline/yellow,
 /obj/machinery/recharge_station,
+/obj/machinery/light{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/corner{
 	dir = 4
 	},
@@ -1977,7 +1989,8 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "avG" = (
 /obj/item/device/flashlight/pen,
@@ -2356,7 +2369,8 @@
 /obj/effect/landmark/start{
 	name = "Chef"
 	},
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "ayh" = (
 /turf/simulated/floor/tiled/dark/corner,
@@ -2552,7 +2566,8 @@
 	dir = 4;
 	icon_state = "bulb1"
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "aAI" = (
 /obj/effect/floor_decal/industrial/warning{
@@ -3186,7 +3201,7 @@
 "aIz" = (
 /obj/structure/table/standard,
 /obj/item/storage/box/botanydisk,
-/turf/simulated/floor/tiled/techmaint,
+/turf/simulated/floor/tiled/techfloor,
 /area/site53/lowertrams/restaurantkitchenarea)
 "aIP" = (
 /obj/effect/floor_decal/corner/orange/border{
@@ -3846,6 +3861,15 @@
 	dir = 8
 	},
 /area/site53/uhcz/scp106containment_inner)
+"aPx" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 4
+	},
+/obj/machinery/camera/network/scp173{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/scp173)
 "aPy" = (
 /obj/item/modular_computer/console/preset/aislot/research{
 	dir = 4
@@ -4024,7 +4048,8 @@
 	dir = 4
 	},
 /obj/structure/table/standard,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "aRM" = (
 /obj/machinery/camera/network/entrance{
@@ -5446,8 +5471,9 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/commandpanicbunker)
 "bhd" = (
-/obj/structure/closet/secure_closet/freezer/fridge,
-/obj/machinery/camera/network/entrance,
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/freezer,
 /area/site53/lowertrams/restaurantkitchenarea)
 "bhe" = (
@@ -5727,7 +5753,6 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/ulcz/hallways)
 "bki" = (
-/area/site53/uhcz/scp106containment_inner,
 /area/site53/uhcz/scp106containment_inner)
 "bkm" = (
 /obj/structure/cable/green{
@@ -6228,7 +6253,8 @@
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "bqj" = (
 /obj/effect/floor_decal/corner/euclid/mono,
@@ -6250,7 +6276,12 @@
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard{
+	name = "plastic table frame"
+	},
+/obj/item/stack/material/plastic/ten,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "bqA" = (
 /obj/effect/floor_decal/corner/green/border{
@@ -7488,19 +7519,12 @@
 /turf/simulated/floor/tiled/monotile,
 /area/chapel)
 "bCx" = (
-/obj/structure/closet/secure_closet,
-/obj/item/storage/candle_box,
-/obj/item/storage/candle_box,
-/obj/item/flame/lighter/zippo/random,
-/obj/item/storage/candle_box/incense,
-/obj/item/stack/package_wrap,
-/obj/item/device/synthesized_instrument/synthesizer,
-/obj/item/folder/blue,
-/obj/item/folder/yellow,
-/obj/item/folder/nt,
-/obj/item/wrapping_paper,
-/obj/item/hand_labeler,
-/turf/simulated/floor/wood/walnut,
+/obj/structure/railing/mapped,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/structure/bed/chair{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "bCy" = (
 /obj/effect/wallframe_spawn/reinforced_phoron/titanium,
@@ -7537,9 +7561,10 @@
 /turf/simulated/floor,
 /area/site53/engineering/selfdestruct)
 "bCU" = (
-/obj/structure/sign/double/barsign,
-/obj/effect/paint_stripe/gray,
-/turf/simulated/wall/prepainted,
+/obj/structure/railing/mapped,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/structure/table/standard,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "bDi" = (
 /obj/machinery/door/blast/shutters{
@@ -9266,7 +9291,9 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 10
 	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "bVj" = (
 /obj/machinery/power/apc{
@@ -10748,8 +10775,7 @@
 	d2 = 4;
 	icon_state = "1-4"
 	},
-/obj/machinery/hologram/holopad,
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "ckQ" = (
 /obj/machinery/camera/network/entrance{
@@ -10978,8 +11004,8 @@
 /obj/machinery/atm{
 	pixel_y = 32
 	},
-/obj/machinery/vending/games,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "cnL" = (
 /obj/machinery/light{
@@ -12004,7 +12030,8 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp106containment)
 "cyw" = (
-/obj/machinery/chem_master/condimaster,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "cyy" = (
@@ -13273,10 +13300,14 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
 "cMn" = (
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /obj/structure/table/standard{
 	name = "plastic table frame"
 	},
-/turf/simulated/floor/tiled/steel_grid,
+/obj/machinery/chemical_dispenser/bar_coffee/full{
+	pixel_y = 7
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "cMp" = (
 /obj/structure/table/marble,
@@ -13310,7 +13341,8 @@
 	dir = 1;
 	name = "Bar Lounge"
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "cMx" = (
 /obj/effect/floor_decal/corner/red/diagonal,
@@ -14832,7 +14864,8 @@
 /area/site53/reswing/psionic)
 "dba" = (
 /obj/machinery/vending/dinnerware,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dbd" = (
 /obj/effect/floor_decal/corner/red/border,
@@ -15536,13 +15569,6 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/locker_room)
 "diR" = (
-/obj/structure/table/woodentable/walnut,
-/obj/machinery/button/blast_door{
-	dir = 1;
-	id_tag = "Restaurant Office Privacy Shutters";
-	name = "Restaurant Office Privacy Shutters";
-	pixel_y = -21
-	},
 /obj/machinery/button/blast_door{
 	dir = 1;
 	id_tag = "Serving Room Shutters";
@@ -15564,8 +15590,8 @@
 	pixel_x = 11;
 	pixel_y = -30
 	},
-/obj/item/boombox,
-/turf/simulated/floor/wood/walnut,
+/obj/machinery/portable_atmospherics/hydroponics,
+/turf/simulated/floor/tiled/techfloor,
 /area/site53/lowertrams/restaurantkitchenarea)
 "diS" = (
 /obj/effect/floor_decal/corner/yellow{
@@ -15619,6 +15645,7 @@
 "dji" = (
 /obj/machinery/hologram/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "djy" = (
@@ -17026,13 +17053,9 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/commandpanicbunker)
 "dyC" = (
-/obj/structure/table/standard{
-	name = "plastic table frame"
-	},
-/obj/machinery/chemical_dispenser/bar_alc/full{
-	pixel_y = 7
-	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/machinery/chem_master/condimaster,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dyH" = (
 /obj/structure/railing/mapped,
@@ -17096,11 +17119,11 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/obj/machinery/door/airlock/glass/civilian{
-	name = "Hydrophonics"
-	},
 /obj/machinery/door/firedoor{
 	dir = 8
+	},
+/obj/machinery/door/airlock/glass/civilian{
+	name = "Hydrophonics"
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -17191,6 +17214,9 @@
 /obj/item/implantcase/death_alarm,
 /obj/item/implanter,
 /obj/item/clothing/accessory/storage/holster/thigh,
+/obj/item/card/id,
+/obj/item/card/id,
+/obj/item/card/id,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/repoffice/internaltribunal)
 "dAw" = (
@@ -17543,11 +17569,9 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/vacant/prototype/engine)
 "dEy" = (
-/obj/structure/table/woodentable/walnut,
-/obj/machinery/photocopier{
-	pixel_y = 4
-	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dEK" = (
 /obj/item/stool,
@@ -17580,7 +17604,8 @@
 /obj/machinery/camera/network/entrance,
 /obj/machinery/cooker/candy,
 /obj/structure/table/standard,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dFg" = (
 /obj/machinery/light{
@@ -18903,15 +18928,12 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/uhcz/scp939)
 "dSs" = (
-/obj/machinery/light/small{
-	dir = 1
-	},
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dSC" = (
 /obj/effect/floor_decal/corner/keter/border{
@@ -18954,7 +18976,6 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/checkpoint)
 "dSS" = (
-/obj/machinery/door/firedoor,
 /obj/structure/cable/green{
 	d1 = 1;
 	d2 = 2;
@@ -18962,15 +18983,8 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/airlock/glass/civilian{
-	name = "Restaurant"
-	},
-/obj/machinery/door/blast/regular/open{
-	icon_state = "pdoor0";
-	id_tag = "HubLockdown";
-	name = "Hub Security Lockdown"
-	},
-/turf/simulated/floor/tiled/dark/small,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dST" = (
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
@@ -19991,7 +20005,8 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "ecz" = (
 /obj/effect/floor_decal/corner/red/diagonal,
@@ -20045,6 +20060,7 @@
 	dir = 4;
 	icon_state = "bulb1"
 	},
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "ecW" = (
@@ -20921,7 +20937,8 @@
 "eng" = (
 /obj/structure/table/standard,
 /obj/item/tray,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "enq" = (
 /obj/item/device/radio/intercom/locked{
@@ -21193,12 +21210,8 @@
 "eqc" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/door/airlock/civilian{
-	name = "Restaurant Office"
-	},
-/obj/machinery/door/blast/shutters{
-	id_tag = "Restaurant Office Privacy Shutters";
-	name = "Restaurant Office Privacy Shutters"
+/obj/machinery/door/airlock/glass/civilian{
+	name = "Hydrophonics"
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -21250,10 +21263,6 @@
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/lhcz/scp1102room)
 "eqM" = (
-/obj/machinery/light{
-	dir = 1
-	},
-/obj/machinery/camera/network/entrance,
 /obj/effect/floor_decal/corner/b_green/bordercorner{
 	dir = 4
 	},
@@ -22021,16 +22030,14 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uhcz/scp106containment)
 "eAf" = (
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /obj/structure/table/standard{
 	name = "plastic table frame"
 	},
-/obj/machinery/reagent_temperature/cooler{
-	pixel_x = 7
+/obj/machinery/chemical_dispenser/bar_soft/full{
+	pixel_y = 7
 	},
-/obj/machinery/reagent_temperature{
-	pixel_x = -7
-	},
-/turf/simulated/floor/tiled/steel_grid,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "eAm" = (
 /obj/machinery/light{
@@ -23859,7 +23866,12 @@
 /turf/simulated/floor/carpet/blue3,
 /area/site53/uez/hallway)
 "eUz" = (
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard,
+/obj/machinery/reagent_temperature,
+/obj/item/reagent_containers/glass/beaker/large,
+/obj/item/reagent_containers/glass/beaker/large,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "eUA" = (
 /obj/structure/closet/wardrobe/robotics_black,
@@ -24613,9 +24625,6 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "fch" = (
-/obj/item/glass_jar{
-	pixel_y = 7
-	},
 /obj/machinery/door/firedoor{
 	dir = 8
 	},
@@ -24623,7 +24632,11 @@
 /obj/machinery/door/blast/shutters{
 	dir = 8;
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
+	},
+/obj/machinery/fabricator/micro/bartender{
+	pixel_x = 4
 	},
 /turf/simulated/floor/tiled,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -24681,7 +24694,8 @@
 	dir = 8;
 	pixel_x = -7
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "fcI" = (
 /obj/effect/landmark/start{
@@ -25014,7 +25028,8 @@
 /area/site53/llcz/mine/unexplored)
 "fhg" = (
 /obj/machinery/light,
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "fhk" = (
 /obj/machinery/light/small{
@@ -25676,12 +25691,14 @@
 /turf/simulated/wall/prepainted,
 /area/site53/science/seniorresearcherb)
 "fos" = (
-/obj/structure/extinguisher_cabinet{
-	pixel_x = 32
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/machinery/light{
+	dir = 4;
+	icon_state = "tube1"
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "foy" = (
 /obj/effect/floor_decal/spline/plain/yellow{
@@ -26273,7 +26290,8 @@
 	dir = 1;
 	pixel_y = 14
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "fvi" = (
 /obj/effect/floor_decal/corner/red/border,
@@ -28573,7 +28591,8 @@
 /obj/structure/bed/chair{
 	pixel_y = -1
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "fRC" = (
 /obj/structure/cable/green{
@@ -29275,10 +29294,6 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/uhcz/scp8containment)
-"fYe" = (
-/obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/plating,
-/area/site53/lowertrams/restaurantkitchenarea)
 "fYk" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -31347,6 +31362,13 @@
 /obj/effect/catwalk_plated,
 /turf/simulated/floor,
 /area/site53/llcz/scp012)
+"gvd" = (
+/obj/effect/floor_decal/corner/euclid/border,
+/obj/machinery/camera/network/scp082{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082)
 "gvi" = (
 /obj/structure/ladder/up,
 /turf/simulated/floor,
@@ -31552,15 +31574,14 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "gxF" = (
-/obj/structure/table/woodentable/walnut,
-/obj/item/paper_bin,
-/obj/item/pen/multi,
 /obj/item/device/radio/intercom/entertainment{
 	dir = 1;
 	name = "restaurant intercom";
 	pixel_y = -27
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/machinery/portable_atmospherics/hydroponics,
+/obj/machinery/portable_atmospherics/hydroponics,
+/turf/simulated/floor/tiled/techfloor,
 /area/site53/lowertrams/restaurantkitchenarea)
 "gxK" = (
 /obj/effect/floor_decal/corner/grey/border{
@@ -31923,14 +31944,6 @@
 /obj/structure/railing/mapped,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/engineering/controlroom)
-"gBw" = (
-/obj/machinery/icecream_vat,
-/obj/machinery/alarm{
-	pixel_y = 23;
-	req_access = list("ACCESS_SECURITY_LEVEL1")
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/lowertrams/restaurantkitchenarea)
 "gBz" = (
 /obj/machinery/light,
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -31969,7 +31982,8 @@
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers,
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "gBT" = (
 /obj/structure/closet,
@@ -33034,7 +33048,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "gOq" = (
 /obj/structure/closet,
@@ -33445,6 +33460,9 @@
 /area/site53/ulcz/scp912)
 "gRI" = (
 /obj/structure/closet/secure_closet/hop,
+/obj/item/card/id,
+/obj/item/card/id,
+/obj/item/card/id,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/hallway)
 "gRP" = (
@@ -33578,7 +33596,6 @@
 /obj/effect/floor_decal/industrial/warning{
 	dir = 1
 	},
-/obj/structure/scp_soundproof_locker/scp066,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/scp066)
 "gTr" = (
@@ -34511,7 +34528,11 @@
 	pixel_x = 6;
 	pixel_y = 7
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "haW" = (
 /obj/machinery/door/airlock/engineering{
@@ -34653,6 +34674,15 @@
 	dir = 4
 	},
 /area/site53/uez/hallway)
+"hcb" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 6
+	},
+/obj/machinery/camera/network/lcz{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "hcg" = (
 /obj/structure/table/rack,
 /obj/item/aiModule/quarantine,
@@ -35233,8 +35263,8 @@
 /area/site53/llcz/dclass/shower)
 "hhT" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/hologram/holopad,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "hhU" = (
 /obj/machinery/door/airlock/multi_tile/glass/security{
@@ -35380,6 +35410,9 @@
 /obj/structure/table/reinforced,
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/machinery/camera/network/lcz{
+	dir = 8
 	},
 /turf/simulated/floor/wood/maple,
 /area/site53/llcz/entrance_checkpoint)
@@ -35659,9 +35692,7 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uhcz/securitypost)
 "hlv" = (
-/obj/machinery/camera/network/hcz{
-	name = "SCP-2427-3 Food Deliveries"
-	},
+/obj/machinery/camera/network/scp082,
 /turf/simulated/floor/tiled/small,
 /area/site53/ulcz/scp082/observation)
 "hlG" = (
@@ -35681,6 +35712,9 @@
 /obj/item/device/radio,
 /obj/machinery/status_display{
 	pixel_x = -32
+	},
+/obj/machinery/camera/network/scp294{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/scp294)
@@ -35815,19 +35849,8 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/logistics/Lowercommstower)
 "hng" = (
-/obj/machinery/door/firedoor{
-	dir = 8
-	},
-/obj/machinery/door/airlock/glass/civilian{
-	name = "Restaurant"
-	},
-/obj/machinery/door/blast/regular/open{
-	dir = 4;
-	icon_state = "pdoor0";
-	id_tag = "HubLockdown";
-	name = "Hub Emergency Lockdown"
-	},
-/turf/simulated/floor/tiled/dark/small,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "hnk" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -35837,7 +35860,8 @@
 	dir = 4
 	},
 /obj/machinery/hologram/holopad,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/industrial/outline/yellow,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "hnz" = (
 /obj/machinery/door/airlock/maintenance{
@@ -35894,15 +35918,10 @@
 /area/site53/llcz/dclass/kitchen)
 "hoj" = (
 /obj/machinery/light{
-	dir = 1
+	dir = 8
 	},
-/obj/structure/table/standard{
-	name = "plastic table frame"
-	},
-/obj/machinery/fabricator/micro/bartender{
-	pixel_x = 4
-	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "hon" = (
 /obj/effect/floor_decal/corner/blue/bordercorner{
@@ -35911,17 +35930,20 @@
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uez/equipmentroom)
 "hoC" = (
-/obj/structure/table/standard{
-	name = "plastic table frame"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
-	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/steel_grid,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard{
+	name = "plastic table frame"
+	},
+/obj/machinery/reagent_temperature/cooler{
+	pixel_x = 7
+	},
+/obj/machinery/reagent_temperature{
+	pixel_x = -7
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "hoG" = (
 /obj/effect/floor_decal/corner/red/border{
@@ -36611,6 +36633,10 @@
 	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
+"hvO" = (
+/obj/machinery/camera/network/scp082,
+/turf/simulated/floor/carpet/red,
+/area/site53/ulcz/scp082/throne)
 "hvW" = (
 /turf/simulated/mineral{
 	initial_gas = list("oxygen"=21.8366,"nitrogen"=82.1472)
@@ -39426,6 +39452,11 @@
 /obj/machinery/camera/network/scp513,
 /turf/simulated/floor,
 /area/site53/llcz/scp513)
+"iaF" = (
+/obj/machinery/camera/network/entrance,
+/obj/structure/closet/secure_closet/freezer/fridge,
+/turf/simulated/floor/tiled/freezer,
+/area/site53/lowertrams/restaurantkitchenarea)
 "iaJ" = (
 /obj/effect/paint_stripe/orange,
 /turf/simulated/wall/r_wall/prepainted,
@@ -40727,6 +40758,9 @@
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/item/card/id,
+/obj/item/card/id,
+/obj/item/card/id,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/hallway)
 "isS" = (
@@ -41058,7 +41092,15 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard{
+	name = "plastic table frame"
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "Serving Room Shutters";
+	name = "Serving Room Shutters"
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "iwx" = (
 /obj/effect/floor_decal/corner/orange{
@@ -41899,14 +41941,6 @@
 /obj/machinery/camera/autoname,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/entrancezone/hallway)
-"iFW" = (
-/obj/structure/closet/crate/bin{
-	anchored = 1;
-	name = "trash bin";
-	pixel_y = 1
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/lowertrams/restaurantkitchenarea)
 "iFX" = (
 /obj/machinery/power/smes/buildable/max_cap_in_out,
 /obj/structure/cable/green,
@@ -42539,7 +42573,8 @@
 	dir = 4;
 	pixel_x = -21
 	},
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "iLQ" = (
 /obj/effect/floor_decal/corner/green/bordercorner{
@@ -43451,6 +43486,18 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/scp895)
+"iTA" = (
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/effect/floor_decal/corner/euclid/border,
+/obj/machinery/camera/network/scp082{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082)
 "iTB" = (
 /obj/effect/paint_stripe/yellow,
 /turf/simulated/wall/r_wall/prepainted,
@@ -43600,12 +43647,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/dclass/prep)
 "iUZ" = (
-/obj/structure/closet/secure_closet/freezer/meat,
 /obj/effect/decal/cleanable/cobweb,
-/obj/item/reagent_containers/food/snacks/meat/chicken,
-/obj/item/reagent_containers/food/snacks/meat/chicken,
-/obj/item/reagent_containers/food/snacks/meat/chicken,
-/obj/item/reagent_containers/food/snacks/meat/chicken,
+/obj/structure/kitchenspike,
 /turf/simulated/floor/tiled/freezer,
 /area/site53/lowertrams/restaurantkitchenarea)
 "iVa" = (
@@ -44997,7 +45040,9 @@
 /area/site53/ulcz/generalpurpose)
 "jlp" = (
 /obj/machinery/camera/network/entrance,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/machinery/vending/games,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "jls" = (
 /obj/effect/floor_decal/chapel{
@@ -45071,7 +45116,8 @@
 /obj/machinery/door/blast/shutters{
 	dir = 8;
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
 	},
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -45361,6 +45407,15 @@
 /obj/effect/paint_stripe/paleblue,
 /turf/simulated/wall/r_titanium,
 /area/site53/medical/chemistry)
+"jpO" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/machinery/camera/network/lcz{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "jpS" = (
 /obj/structure/hygiene/sink/kitchen{
 	dir = 8;
@@ -45591,6 +45646,9 @@
 /area/site53/medical/infirmary)
 "jrM" = (
 /obj/structure/bed/chair/armchair/beige{
+	dir = 1
+	},
+/obj/machinery/camera/network/scp082{
 	dir = 1
 	},
 /turf/simulated/floor/wood/walnut,
@@ -45911,13 +45969,12 @@
 /turf/simulated/floor/tiled,
 /area/site53/reswing/roboticsupr)
 "jvb" = (
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /obj/structure/table/standard{
 	name = "plastic table frame"
 	},
-/obj/machinery/chemical_dispenser/bar_soft/full{
-	pixel_y = 7
-	},
-/turf/simulated/floor/tiled/monotile,
+/obj/item/reagent_containers/food/drinks/shaker,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "jvd" = (
 /obj/structure/cable/green{
@@ -45956,6 +46013,10 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/lowertrams/redline)
+"jvy" = (
+/obj/machinery/camera/network/scp082,
+/turf/simulated/floor/tiled/white,
+/area/site53/ulcz/scp082/kitchen)
 "jvB" = (
 /obj/effect/floor_decal/corner/beige/border,
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -46161,11 +46222,9 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/hallways)
 "jxM" = (
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/structure/table/standard,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/machinery/cooker/oven,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "jxN" = (
 /obj/machinery/atmospherics/portables_connector{
@@ -47251,7 +47310,8 @@
 /obj/machinery/door/blast/shutters{
 	dir = 8;
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
 	},
 /turf/simulated/floor/tiled,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -47520,6 +47580,13 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/engineering/maintenance/maintenancetunnel)
+"jLy" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 1
+	},
+/obj/machinery/camera/network/scp082,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082)
 "jLz" = (
 /obj/effect/floor_decal/corner/black/full,
 /obj/structure/table/rack,
@@ -48022,11 +48089,6 @@
 "jQL" = (
 /obj/effect/paint_stripe/gray,
 /obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/door/blast/shutters{
-	dir = 8;
-	id_tag = "Restaurant Office Privacy Shutters";
-	name = "Restaurant Office Privacy Shutters"
-	},
 /obj/machinery/door/firedoor{
 	dir = 8
 	},
@@ -48413,6 +48475,18 @@
 	},
 /turf/simulated/floor/tiled/corner,
 /area/site53/lhcz/scp035room)
+"jUh" = (
+/obj/effect/floor_decal/corner/paleblue/border{
+	dir = 8
+	},
+/obj/item/modular_computer/console/preset/medical{
+	dir = 4
+	},
+/obj/machinery/camera/network/lcz{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "jUi" = (
 /obj/machinery/door/airlock/highsecurity{
 	name = "SCP-1507";
@@ -49131,6 +49205,12 @@
 /obj/machinery/recharge_station,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/auxstorage)
+"kaJ" = (
+/obj/machinery/camera/network/scp173{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/scp173)
 "kaP" = (
 /obj/effect/floor_decal/corner/yellow{
 	dir = 6
@@ -49693,6 +49773,17 @@
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/hallway)
+"khQ" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/structure/closet/secure_closet/cadet/lcz,
+/obj/item/clothing/accessory/solgov/rank/fleet/enlisted,
+/obj/machinery/camera/network/lcz{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "khS" = (
 /obj/item/modular_computer/console/preset/cardslot/command_sec{
 	dir = 1
@@ -50428,7 +50519,8 @@
 	dir = 1;
 	pixel_y = 13
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "koP" = (
 /obj/item/modular_computer/console/preset/security{
@@ -51029,8 +51121,11 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp513)
 "kvg" = (
-/obj/structure/closet/crate/bin,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/paint_stripe/gray,
+/obj/structure/extinguisher_cabinet{
+	pixel_x = 32
+	},
+/turf/simulated/wall/prepainted,
 /area/site53/lowertrams/restaurantkitchenarea)
 "kvi" = (
 /turf/simulated/floor/reinforced,
@@ -51266,6 +51361,15 @@
 /obj/effect/floor_decal/corner/purple/full,
 /turf/simulated/floor/tiled,
 /area/site53/llcz/dclass/janitorial)
+"kxB" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/machinery/camera/network/lcz{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/checkequip)
 "kxQ" = (
 /obj/effect/floor_decal/corner/green/border{
 	dir = 8
@@ -51908,7 +52012,8 @@
 	name = "trash bin";
 	pixel_y = 8
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "kDY" = (
 /obj/effect/wallframe_spawn/reinforced/titanium,
@@ -52349,6 +52454,9 @@
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/machinery/camera/network/lcz{
+	dir = 8
+	},
 /turf/simulated/floor/wood/maple,
 /area/site53/llcz/entrance_checkpoint)
 "kIz" = (
@@ -52566,7 +52674,8 @@
 /obj/effect/wallframe_spawn/reinforced,
 /obj/machinery/door/blast/shutters{
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
 	},
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -53669,8 +53778,10 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uez/commandpanicbunker)
 "kWf" = (
-/obj/structure/closet/wardrobe/suit,
-/turf/simulated/floor/wood/walnut,
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "kWp" = (
 /obj/effect/floor_decal/corner/beige/border,
@@ -53775,7 +53886,7 @@
 	d2 = 4;
 	icon_state = "1-4"
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "kWU" = (
 /obj/item/modular_computer/console/preset/aislot/research,
@@ -54145,11 +54256,14 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
 "lbw" = (
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /obj/structure/table/standard{
 	name = "plastic table frame"
 	},
-/obj/item/reagent_containers/food/drinks/shaker,
-/turf/simulated/floor/tiled/steel_grid,
+/obj/machinery/chemical_dispenser/bar_alc/full{
+	pixel_y = 7
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "lbC" = (
 /obj/machinery/door/blast/regular/open{
@@ -54844,6 +54958,13 @@
 	},
 /turf/simulated/floor/carpet,
 /area/site53/ulcz/scp082/dining)
+"lhJ" = (
+/obj/effect/floor_decal/corner/yellow/border,
+/obj/machinery/camera/network/scp173{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/ulcz/scp173)
 "lhP" = (
 /obj/effect/floor_decal/corner/red/diagonal,
 /obj/machinery/power/apc{
@@ -54951,6 +55072,15 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/hczguardgear)
+"liy" = (
+/obj/effect/floor_decal/corner/safe/border{
+	dir = 6
+	},
+/obj/machinery/camera/network/scp294{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/scp294)
 "liE" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -55824,11 +55954,10 @@
 /turf/simulated/floor,
 /area/site53/uhcz/scp8containment)
 "ltu" = (
-/obj/structure/bed/chair,
 /obj/effect/landmark/start{
 	name = "Bartender"
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "ltF" = (
 /obj/effect/floor_decal/corner/blue/mono,
@@ -56216,6 +56345,11 @@
 "lxN" = (
 /obj/machinery/cooker/cereal,
 /obj/structure/table/standard,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/machinery/alarm{
+	pixel_y = 23;
+	req_access = list("ACCESS_SECURITY_LEVEL1")
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "lxV" = (
@@ -56351,7 +56485,8 @@
 	dir = 5
 	},
 /obj/item/stool/padded,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "lzf" = (
 /obj/machinery/light,
@@ -56408,11 +56543,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp066)
-"lAb" = (
-/obj/structure/table/woodentable/walnut,
-/obj/item/device/flashlight/lamp,
-/turf/simulated/floor/wood/walnut,
-/area/site53/lowertrams/restaurantkitchenarea)
 "lAe" = (
 /obj/structure/table/reinforced,
 /obj/effect/floor_decal/corner/safe/mono,
@@ -57333,15 +57463,14 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp8containment)
 "lKH" = (
-/obj/machinery/door/airlock/civilian{
-	name = "Hydrophonics"
+/obj/structure/railing/mapped{
+	dir = 8
 	},
-/obj/machinery/door/blast/shutters{
-	id_tag = "Restaurant Office Privacy Shutters";
-	name = "Restaurant Office Privacy Shutters"
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/structure/bed/chair{
+	pixel_y = -1
 	},
-/obj/machinery/door/firedoor,
-/turf/simulated/floor/tiled/monotile,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "lKJ" = (
 /obj/machinery/light{
@@ -58591,11 +58720,11 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/engineering/controlroom)
 "lYj" = (
-/obj/effect/paint_stripe/gray,
-/obj/structure/sign/double/barsign{
-	dir = 8
+/obj/structure/railing/mapped{
+	dir = 10
 	},
-/turf/simulated/wall/prepainted,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "lYk" = (
 /obj/structure/cable{
@@ -59208,6 +59337,9 @@
 /area/site53/ulcz/scp082/throne)
 "meV" = (
 /obj/effect/floor_decal/corner/euclid/bordercorner,
+/obj/machinery/camera/network/scp082{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
 "mfa" = (
@@ -60471,6 +60603,7 @@
 /obj/effect/floor_decal/industrial/warning/corner{
 	dir = 4
 	},
+/obj/structure/scp_soundproof_locker/scp066,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/scp066)
 "msa" = (
@@ -61500,7 +61633,8 @@
 /obj/item/material/ashtray/glass,
 /obj/machinery/door/blast/shutters{
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
 	},
 /turf/simulated/floor/tiled,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -61760,6 +61894,9 @@
 /area/site53/ulcz/scp914)
 "mGx" = (
 /obj/effect/floor_decal/corner/euclid/bordercee,
+/obj/machinery/camera/network/scp082{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
 "mGz" = (
@@ -63754,6 +63891,7 @@
 /area/site53/llcz/entrance_checkpoint)
 "naO" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "naP" = (
@@ -63849,7 +63987,8 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 6
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "nbG" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -64095,7 +64234,8 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "nea" = (
 /obj/structure/bed/chair/wood{
@@ -64762,7 +64902,8 @@
 /obj/structure/table/reinforced,
 /obj/machinery/door/blast/shutters{
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
 	},
 /turf/simulated/floor/tiled,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -66215,7 +66356,8 @@
 "nBi" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "nBt" = (
 /obj/effect/floor_decal/corner/orange/border{
@@ -66307,6 +66449,9 @@
 	dir = 4
 	},
 /obj/structure/flora/pottedplant/floorleaf,
+/obj/machinery/camera/network/lcz{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/checkequip)
 "nCw" = (
@@ -66385,12 +66530,12 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/dclass/cells)
 "nDt" = (
-/obj/machinery/papershredder,
 /obj/machinery/camera/network/entrance{
 	dir = 1;
 	name = "Bar Office"
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/machinery/portable_atmospherics/hydroponics,
+/turf/simulated/floor/tiled/techfloor,
 /area/site53/lowertrams/restaurantkitchenarea)
 "nDB" = (
 /obj/structure/lattice,
@@ -66433,6 +66578,12 @@
 /obj/structure/closet/secure_closet/engineering_electrical,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
+"nEe" = (
+/obj/machinery/camera/network/scp173{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/ulcz/scp173)
 "nEi" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
@@ -67760,7 +67911,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "nUs" = (
 /obj/effect/floor_decal/corner/lime/bordercorner,
@@ -67784,9 +67935,6 @@
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
 "nUK" = (
-/obj/machinery/light{
-	dir = 4
-	},
 /obj/effect/floor_decal/corner/b_green/bordercorner{
 	dir = 4
 	},
@@ -69356,6 +69504,14 @@
 	},
 /turf/simulated/floor/tiled/nullglass,
 /area/site53/reswing/psionic)
+"omF" = (
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard,
+/obj/item/reagent_containers/food/condiment/spacespice{
+	name = "Space Spice"
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/lowertrams/restaurantkitchenarea)
 "omP" = (
 /obj/machinery/cryopod,
 /obj/structure/railing/mapped{
@@ -69519,7 +69675,6 @@
 "ooC" = (
 /obj/effect/floor_decal/corner/keter/border,
 /obj/structure/railing/mapped,
-/area/site53/uhcz/scp106containment_inner,
 /area/site53/uhcz/scp106containment_inner)
 "ooK" = (
 /turf/simulated/floor/tiled/monotile,
@@ -69611,7 +69766,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/lowres/xenobotany)
 "oqb" = (
-/obj/machinery/cooker/oven,
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "oqc" = (
@@ -69766,7 +69921,6 @@
 /area/site53/medical/exam_room)
 "orO" = (
 /turf/simulated/wall/r_titanium,
-/area/site53/uhcz/scp106containment_inner,
 /area/site53/uhcz/scp106containment_inner)
 "osy" = (
 /obj/effect/floor_decal/corner/paleblue/bordercorner{
@@ -69907,6 +70061,9 @@
 	},
 /obj/machinery/light,
 /obj/structure/flora/pottedplant/floorleaf,
+/obj/machinery/camera/network/lcz{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/checkequip)
 "out" = (
@@ -70140,7 +70297,8 @@
 /area/site53/llcz/entrance_checkpoint)
 "owH" = (
 /obj/structure/flora/pottedplant/floorleaf,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "oxk" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
@@ -70200,7 +70358,8 @@
 	dir = 4
 	},
 /obj/item/stool/padded,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "oxH" = (
 /obj/item/clothing/head/hardhat/orange,
@@ -70523,12 +70682,9 @@
 /turf/simulated/wall/titanium,
 /area/site53/llcz/dclass/cells)
 "oBC" = (
-/obj/structure/closet,
-/obj/item/reagent_containers/food/snacks/cheesiehonkers,
-/obj/item/reagent_containers/food/snacks/liquidfood,
-/obj/item/reagent_containers/food/snacks/old/hotdog,
 /obj/machinery/light,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "oBL" = (
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -70587,8 +70743,9 @@
 	dir = 4;
 	icon_state = "bulb1"
 	},
-/obj/structure/kitchenspike,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/structure/table/standard,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "oCn" = (
 /obj/effect/floor_decal/corner/blue/bordercorner{
@@ -70847,7 +71004,8 @@
 "oFK" = (
 /obj/structure/table/standard,
 /obj/item/deck/cards,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "oFO" = (
 /obj/structure/bed/chair/office/light{
@@ -71383,10 +71541,12 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/engineering/primaryhallway)
 "oLQ" = (
-/obj/machinery/light,
-/obj/machinery/stove,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/lowertrams/restaurantkitchenarea)
+/obj/effect/floor_decal/corner/red/mono,
+/obj/machinery/camera/network/entrance{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/hub)
 "oLR" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/r_wall/prepainted,
@@ -71927,6 +72087,13 @@
 	},
 /turf/simulated/floor/wood,
 /area/site53/ulcz/humanoidcontainment)
+"oQz" = (
+/obj/effect/floor_decal/corner/brown/border{
+	dir = 1
+	},
+/obj/machinery/camera/network/scp173,
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/ulcz/hallways)
 "oQA" = (
 /obj/machinery/light{
 	dir = 4
@@ -73907,7 +74074,11 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/machinery/camera/network/entrance{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "pjn" = (
 /obj/effect/floor_decal/corner/keter/border{
@@ -74034,6 +74205,15 @@
 /obj/effect/floor_decal/corner/red/border,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/llcz/entrance_checkpoint)
+"pkM" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 8
+	},
+/obj/machinery/camera/network/scp082{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "pkP" = (
 /turf/simulated/floor/reinforced,
 /area/site53/uhcz/scp939)
@@ -76650,7 +76830,8 @@
 /area/site53/llcz/checkequip)
 "pNk" = (
 /obj/item/stool/padded,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "pNl" = (
 /obj/structure/backup_server{
@@ -77377,8 +77558,12 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/exam_room)
 "pWh" = (
+/obj/structure/railing/mapped{
+	dir = 8
+	},
+/obj/effect/floor_decal/corner/b_green/diagonal,
 /obj/structure/table/standard,
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "pWj" = (
 /obj/machinery/light{
@@ -77629,6 +77814,39 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/vacant/prototype/engine)
+"pYf" = (
+/obj/structure/closet/secure_closet{
+	icon = 'icons/obj/sec-lockers_new.dmi';
+	icon_closed = "gun";
+	icon_locked = "gun1";
+	icon_off = "gunoff";
+	icon_opened = "gunopen";
+	icon_state = "gun1";
+	name = "Riot Shotgun Locker";
+	req_access = list("ACCESS_SECURITY_LEVEL2")
+	},
+/obj/item/gun/projectile/shotgun/pump,
+/obj/item/gun/projectile/shotgun/pump,
+/obj/item/gun/projectile/shotgun/pump,
+/obj/item/gun/projectile/shotgun/pump,
+/obj/item/ammo_magazine/box/beanbag,
+/obj/item/ammo_magazine/box/beanbag,
+/obj/item/ammo_magazine/box/beanbag,
+/obj/item/ammo_magazine/box/beanbag,
+/obj/item/ammo_magazine/box/beanbag,
+/obj/item/clothing/accessory/storage/bandolier/beanbag,
+/obj/item/clothing/accessory/storage/bandolier/beanbag,
+/obj/item/clothing/accessory/storage/bandolier/beanbag,
+/obj/item/clothing/accessory/storage/bandolier/beanbag,
+/obj/effect/floor_decal/industrial/hatch/red,
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 8
+	},
+/obj/machinery/camera/network/lcz{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/llcz/checkequip)
 "pYi" = (
 /obj/machinery/portable_atmospherics/hydroponics,
 /obj/effect/floor_decal/corner/green/mono,
@@ -78495,6 +78713,9 @@
 	dir = 8
 	},
 /obj/effect/floor_decal/corner/red/bordercorner,
+/obj/machinery/camera/network/scp294{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp294)
 "qhb" = (
@@ -79644,6 +79865,7 @@
 "qtm" = (
 /obj/machinery/reagentgrinder,
 /obj/structure/table/steel_reinforced,
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "qtp" = (
@@ -80646,6 +80868,7 @@
 "qFm" = (
 /obj/machinery/atmospherics/unary/vent_pump/on,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "qFo" = (
@@ -82047,6 +82270,9 @@
 	dir = 4
 	},
 /obj/item/clothing/under/solgov/utility/fleet/engineering,
+/obj/item/card/id,
+/obj/item/card/id,
+/obj/item/card/id,
 /turf/simulated/floor/wood/yew,
 /area/site53/uez/hallway)
 "qTH" = (
@@ -82177,9 +82403,10 @@
 	},
 /obj/machinery/door/blast/shutters{
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
 	},
-/turf/simulated/floor/tiled/monotile,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "qUJ" = (
 /obj/structure/table/woodentable_reinforced/ebony,
@@ -85986,6 +86213,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "rFf" = (
@@ -86129,6 +86357,9 @@
 /obj/item/reagent_containers/ivbag/amnesticsf,
 /obj/item/reagent_containers/ivbag/amnesticsf,
 /obj/item/reagent_containers/ivbag/amnesticsf,
+/obj/item/card/id,
+/obj/item/card/id,
+/obj/item/card/id,
 /turf/simulated/floor/wood/maple,
 /area/site53/uez/hallway)
 "rGg" = (
@@ -86934,7 +87165,8 @@
 	pixel_y = -25;
 	req_access = list("ACCESS_SECURITY_LEVEL1")
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "rNQ" = (
 /obj/structure/disposalpipe/segment{
@@ -87035,7 +87267,8 @@
 	dir = 1
 	},
 /obj/machinery/vending/coffee,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "rPm" = (
 /obj/structure/cable/green{
@@ -87344,7 +87577,8 @@
 /obj/item/reagent_containers/food/condiment/enzyme,
 /obj/item/reagent_containers/food/condiment/small/peppermill,
 /obj/item/reagent_containers/food/condiment/small/peppermill,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "rSP" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -89177,6 +89411,7 @@
 /area/site53/ulcz/humanoidcontainment)
 "smo" = (
 /obj/machinery/botany/editor,
+/obj/machinery/camera/network/entrance,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/lowertrams/restaurantkitchenarea)
 "smt" = (
@@ -89531,8 +89766,8 @@
 "spJ" = (
 /obj/machinery/light,
 /obj/structure/table/standard,
-/obj/item/newspaper,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "spM" = (
 /obj/effect/floor_decal/corner/euclid/border{
@@ -90082,15 +90317,14 @@
 	d2 = 8;
 	icon_state = "1-8"
 	},
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 4
 	},
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "sva" = (
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
@@ -90702,14 +90936,12 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/commandpanicbunker)
 "sBh" = (
-/obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/door/firedoor,
-/obj/machinery/door/blast/regular/open{
-	icon_state = "pdoor0";
-	id_tag = "HubLockdown";
-	name = "Hub Security Lockdown"
+/obj/structure/railing/mapped,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/structure/bed/chair{
+	dir = 8
 	},
-/turf/simulated/floor/plating,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "sBs" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
@@ -91616,7 +91848,8 @@
 	dir = 4;
 	pixel_x = 7
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "sLB" = (
 /obj/machinery/atmospherics/valve{
@@ -91809,6 +92042,12 @@
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp513)
+"sNh" = (
+/obj/machinery/camera/network/scp082{
+	dir = 8
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/ulcz/scp082/recreation)
 "sNl" = (
 /obj/effect/floor_decal/chapel{
 	dir = 1
@@ -91860,7 +92099,9 @@
 /area/site53/llcz/dclass/primaryhallway)
 "sOg" = (
 /obj/machinery/cooker/grill,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/machinery/camera/network/entrance,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "sOk" = (
 /obj/structure/bed/chair,
@@ -92831,6 +93072,12 @@
 	},
 /turf/simulated/floor,
 /area/site53/ulcz/hallways)
+"sXL" = (
+/obj/machinery/camera/network/scp082{
+	dir = 1
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/ulcz/scp082/dining)
 "sXQ" = (
 /obj/machinery/door/blast/regular/open{
 	icon_state = "pdoor0";
@@ -93825,17 +94072,15 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp216)
 "thw" = (
-/obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/door/firedoor{
+/obj/structure/railing/mapped{
 	dir = 8
 	},
-/obj/machinery/door/blast/regular/open{
-	dir = 4;
-	icon_state = "pdoor0";
-	id_tag = "HubLockdown";
-	name = "Hub Emergency Lockdown"
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/structure/bed/chair{
+	dir = 1;
+	pixel_y = 14
 	},
-/turf/simulated/floor/plating,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "thx" = (
 /turf/simulated/floor/tiled/techmaint,
@@ -94517,17 +94762,12 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "toS" = (
-/obj/machinery/alarm{
-	dir = 8;
-	pixel_x = 25;
-	req_access = list("ACCESS_SECURITY_LEVEL1")
-	},
 /obj/structure/cable/green{
 	d1 = 2;
 	d2 = 8;
 	icon_state = "2-8"
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "toX" = (
 /obj/effect/floor_decal/industrial/hatch/yellow,
@@ -94569,7 +94809,11 @@
 /area/site53/reswing/researchanddevelopment)
 "tpp" = (
 /obj/machinery/lapvend,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "tpy" = (
 /obj/effect/floor_decal/corner/green/mono,
@@ -96082,7 +96326,8 @@
 	pixel_y = 32
 	},
 /obj/machinery/vending/cigarette,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "tFz" = (
 /obj/effect/floor_decal/corner/green/border{
@@ -96131,6 +96376,15 @@
 	dir = 1
 	},
 /area/site53/uez/hallway)
+"tFY" = (
+/obj/effect/floor_decal/corner/safe/border{
+	dir = 8
+	},
+/obj/machinery/camera/network/scp294{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/scp294)
 "tFZ" = (
 /obj/structure/cable/green{
 	d2 = 4;
@@ -96883,7 +97137,8 @@
 /area/site53/ulcz/humanoidcontainment)
 "tPw" = (
 /obj/machinery/computer/arcade/battle,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "tPx" = (
 /obj/machinery/light{
@@ -97062,7 +97317,8 @@
 	dir = 8;
 	pixel_x = -7
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "tQA" = (
 /obj/machinery/flasher{
@@ -97779,6 +98035,9 @@
 /obj/effect/floor_decal/corner/red/bordercorner{
 	dir = 4
 	},
+/obj/machinery/light{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/lowertrams/hub)
 "tYa" = (
@@ -97854,6 +98113,12 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/science/aiccore)
+"tYH" = (
+/obj/machinery/camera/network/scp082{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082)
 "tYZ" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 8
@@ -100040,7 +100305,8 @@
 	dir = 4;
 	pixel_x = 7
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "uwo" = (
 /obj/effect/floor_decal/corner/paleblue/half{
@@ -100298,7 +100564,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "uyU" = (
 /obj/structure/cable/green{
@@ -101500,13 +101766,13 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/reswing/researchanddevelopment)
 "uMC" = (
-/obj/machinery/door/airlock/glass/civilian{
-	name = "Kitchen"
-	},
-/obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/machinery/camera/network/entrance{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "uMD" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -101812,6 +102078,13 @@
 /obj/structure/reagent_dispensers/watertank,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp939)
+"uQe" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/camera/network/lcz{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "uQh" = (
 /obj/effect/floor_decal/corner/keter/border,
 /obj/structure/cable/cyan{
@@ -102224,7 +102497,7 @@
 /obj/machinery/door/firedoor{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/monotile,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "uUf" = (
 /obj/item/stack/material/glass/fifty,
@@ -102307,11 +102580,8 @@
 /area/site53/ulcz/hallways)
 "uVc" = (
 /obj/structure/table/standard,
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/item/newspaper,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "uVd" = (
 /obj/effect/floor_decal/industrial/outline/yellow,
@@ -103220,14 +103490,12 @@
 /turf/simulated/floor/tiled/vertical,
 /area/site53/logistics/logistics)
 "veT" = (
-/obj/effect/floor_decal/corner/red/border{
-	dir = 1
+/obj/structure/railing/mapped{
+	dir = 8
 	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/horizontal,
-/area/site53/lowertrams/hub)
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/lowertrams/restaurantkitchenarea)
 "veU" = (
 /obj/machinery/light{
 	dir = 4
@@ -103447,7 +103715,8 @@
 /area/site53/engineering/primaryhallway)
 "vgQ" = (
 /obj/machinery/hologram/holopad,
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/industrial/outline/yellow,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "vgR" = (
 /obj/structure/bed/chair,
@@ -104190,6 +104459,12 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/xenobotany)
+"voW" = (
+/obj/machinery/camera/network/scp082{
+	dir = 1
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/ulcz/scp082/throne)
 "vpb" = (
 /obj/effect/floor_decal/corner/brown/border{
 	dir = 9
@@ -104571,6 +104846,15 @@
 /obj/effect/paint_stripe/gray,
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/ulcz/hallways)
+"vtQ" = (
+/obj/effect/floor_decal/corner/safe/border{
+	dir = 4
+	},
+/obj/machinery/camera/network/scp294{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/llcz/scp294)
 "vtU" = (
 /obj/effect/floor_decal/corner/research/border{
 	dir = 1
@@ -104916,6 +105200,10 @@
 /turf/simulated/floor/tiled/steel_grid,
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/uhcz/scp939)
+"vyK" = (
+/obj/machinery/camera/network/scp082,
+/turf/simulated/floor/wood/walnut,
+/area/site53/ulcz/scp082/bedroom)
 "vyS" = (
 /obj/machinery/door/airlock/civilian{
 	name = "Evacuation Bunker Living Compartment"
@@ -106234,14 +106522,9 @@
 	},
 /area/site53/medical/infirmary)
 "vOh" = (
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/vertical,
-/area/site53/lowertrams/hub)
+/obj/machinery/icecream_vat,
+/turf/simulated/floor/tiled/freezer,
+/area/site53/lowertrams/restaurantkitchenarea)
 "vOu" = (
 /obj/machinery/door/airlock/glass/research{
 	name = "Hallway"
@@ -106355,6 +106638,9 @@
 "vOV" = (
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 5
+	},
+/obj/machinery/camera/network/lcz{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
@@ -106517,6 +106803,7 @@
 "vQc" = (
 /obj/machinery/microwave,
 /obj/structure/table/standard,
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "vQf" = (
@@ -107967,10 +108254,10 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "whi" = (
-/obj/structure/table/standard,
-/obj/machinery/reagent_temperature,
-/obj/item/reagent_containers/glass/beaker/large,
-/obj/item/reagent_containers/glass/beaker/large,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "whj" = (
@@ -108514,6 +108801,7 @@
 "wnI" = (
 /obj/structure/table/standard,
 /obj/item/storage/box/beakers,
+/obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "wnO" = (
@@ -108728,6 +109016,7 @@
 /obj/item/device/taperecorder,
 /obj/item/device/tape/random,
 /obj/item/device/tape/random,
+/obj/machinery/camera/network/scp173,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp173)
 "wpK" = (
@@ -110623,7 +110912,8 @@
 /obj/machinery/door/blast/shutters{
 	dir = 8;
 	id_tag = "Serving Room Shutters";
-	name = "Serving Room Shutters"
+	name = "Serving Room Shutters";
+	begins_closed = 0
 	},
 /turf/simulated/floor/tiled,
 /area/site53/lowertrams/restaurantkitchenarea)
@@ -111404,15 +111694,6 @@
 /obj/structure/window/reinforced,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/xenoarchaeology)
-"wTc" = (
-/obj/structure/table/standard{
-	name = "plastic table frame"
-	},
-/obj/machinery/chemical_dispenser/bar_coffee/full{
-	pixel_y = 7
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/lowertrams/restaurantkitchenarea)
 "wTd" = (
 /obj/structure/bed/chair/wood/walnut{
 	dir = 8
@@ -112812,7 +113093,8 @@
 	departmentType = 6;
 	pixel_x = 32
 	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "xhF" = (
 /obj/machinery/door/airlock/highsecurity{
@@ -113016,7 +113298,8 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "xjs" = (
 /obj/machinery/door/blast/regular/open{
@@ -113348,6 +113631,8 @@
 /turf/simulated/wall/prepainted,
 /area/site53/reswing/lowres/xenoarchaeology)
 "xlS" = (
+/obj/effect/floor_decal/corner/mauve/diagonal,
+/obj/machinery/stove,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "xlW" = (
@@ -113743,7 +114028,7 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 1
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "xqt" = (
 /obj/machinery/flasher/portable,
@@ -114110,6 +114395,9 @@
 	},
 /obj/effect/floor_decal/corner/euclid/border{
 	dir = 5
+	},
+/obj/machinery/camera/network/scp082{
+	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082)
@@ -115991,6 +116279,15 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/upper_surface/commstower)
+"xQJ" = (
+/obj/effect/floor_decal/corner/euclid/border{
+	dir = 4
+	},
+/obj/machinery/camera/network/scp082{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/ulcz/scp082/observation)
 "xQO" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -116578,6 +116875,9 @@
 /obj/effect/floor_decal/corner/euclid/border{
 	dir = 10
 	},
+/obj/machinery/camera/network/lcz{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp066)
 "xWn" = (
@@ -116992,7 +117292,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
-/turf/simulated/floor/wood/walnut,
+/turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/restaurantkitchenarea)
 "yao" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -117947,7 +118247,8 @@
 /obj/item/paper_bin,
 /obj/item/pen/multi,
 /obj/machinery/light,
-/turf/simulated/floor/wood/walnut,
+/obj/effect/floor_decal/corner/b_green/diagonal,
+/turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "yks" = (
 /obj/effect/floor_decal/corner/orange/bordercorner,
@@ -157832,7 +158133,7 @@ fAU
 jpX
 qri
 kmC
-fBV
+gvd
 fYr
 mpg
 mpg
@@ -158065,7 +158366,7 @@ mpg
 mpg
 mpg
 rhB
-ctK
+jvy
 tOt
 qbP
 ctK
@@ -158081,7 +158382,7 @@ xRu
 nMo
 rAf
 fYr
-qri
+jLy
 kmC
 kmC
 kmC
@@ -158335,7 +158636,7 @@ xRu
 uLW
 xRu
 xRu
-nMo
+sXL
 rAf
 fYr
 qri
@@ -159117,7 +159418,7 @@ agA
 jpX
 iEh
 gmq
-mzi
+iTA
 fYr
 mpg
 mpg
@@ -159363,7 +159664,7 @@ gNo
 lHN
 sLs
 oSX
-gNo
+voW
 nVq
 fYr
 fYr
@@ -159613,7 +159914,7 @@ ctK
 ctK
 uTu
 lYO
-rpo
+hvO
 rpo
 rpo
 rpo
@@ -159623,7 +159924,7 @@ gNo
 gNo
 hAi
 mXw
-kmC
+tYH
 neu
 mXw
 xUV
@@ -159862,7 +160163,7 @@ mpg
 mpg
 mpg
 rhB
-ctK
+jvy
 ctK
 ctK
 ctK
@@ -160391,7 +160692,7 @@ tXa
 vff
 fII
 gNo
-gNo
+voW
 nVq
 jpX
 jpX
@@ -160907,7 +161208,7 @@ qeK
 kSv
 ccr
 fYr
-qri
+jLy
 uCi
 kmC
 uCi
@@ -161150,7 +161451,7 @@ mpg
 mpg
 mpg
 rNG
-vcx
+vyK
 vcx
 vcx
 tgy
@@ -161169,7 +161470,7 @@ lOj
 lOj
 lOj
 fTQ
-lOj
+agj
 lMo
 fYr
 xvi
@@ -162443,7 +162744,7 @@ mli
 ccr
 nEN
 wTd
-qeK
+sNh
 qeK
 nah
 anO
@@ -186587,7 +186888,7 @@ nTq
 nTq
 atZ
 cNJ
-qtM
+nEe
 cRE
 nTq
 itp
@@ -186676,7 +186977,7 @@ xih
 xih
 kOP
 xXj
-nBE
+tFY
 nBE
 iiM
 kOP
@@ -186840,7 +187141,7 @@ idj
 tkP
 nTq
 oXU
-nTq
+kaJ
 tkP
 nkq
 nkq
@@ -187444,7 +187745,7 @@ luh
 rpP
 srq
 ihC
-luh
+liy
 pcx
 drg
 oOl
@@ -187704,7 +188005,7 @@ kOP
 kOP
 kOP
 gOQ
-byS
+vtQ
 byS
 efr
 kOP
@@ -188649,7 +188950,7 @@ nkq
 nkq
 mpg
 gqd
-eSO
+oQz
 oyk
 rgh
 oyk
@@ -197442,7 +197743,7 @@ mpg
 qId
 iSD
 ouN
-ouN
+jUh
 fIZ
 qId
 qId
@@ -200008,7 +200309,7 @@ mpg
 qId
 tQP
 dNJ
-dNJ
+khQ
 ben
 qId
 cQh
@@ -201831,7 +202132,7 @@ xWn
 xWn
 xWn
 xWn
-xup
+uQe
 qId
 mpg
 mpg
@@ -202068,7 +202369,7 @@ xWn
 cUl
 xJV
 dNE
-dNE
+jpO
 xJV
 fbN
 dNE
@@ -202836,7 +203137,7 @@ qId
 imo
 cKm
 dNE
-jPn
+hcb
 war
 sqA
 sqA
@@ -204141,7 +204442,7 @@ xyD
 nKY
 obj
 qma
-cXk
+kxB
 cXk
 cXk
 cXk
@@ -204407,7 +204708,7 @@ ldu
 ldu
 iNN
 iNN
-rCA
+pYf
 mZV
 rCA
 iNN
@@ -214626,7 +214927,7 @@ jhr
 jhr
 arO
 uWE
-vOh
+uWE
 uWE
 uWE
 uWE
@@ -214875,26 +215176,26 @@ voO
 rQv
 bHm
 tXp
-voO
-fMU
+xNF
+grF
 iUZ
 pov
 nkh
 fMU
+veT
+lKH
+pWh
 thw
+lKH
+pWh
 thw
-fMU
-thw
-thw
-fMU
-lYj
 hng
-fMU
-fMU
+veT
+lYj
 eqM
 mvw
 pdF
-xgF
+oLQ
 kXS
 otd
 jGt
@@ -215132,9 +215433,9 @@ voO
 rQv
 bHm
 tXp
-voO
-fMU
 xNF
+grF
+reJ
 grF
 nkh
 fMU
@@ -215143,7 +215444,7 @@ fRr
 uVc
 koI
 fRr
-jxM
+uVc
 fvf
 nbD
 xjn
@@ -215389,21 +215690,21 @@ voO
 tXp
 oEZ
 tXp
-voO
-fMU
-bhd
+iaF
+grF
+vOh
 grF
 dZc
 fMU
 tpp
-bgC
-bgC
-bgC
-bgC
-bgC
-bgC
+hng
+hng
+hng
+hng
+hng
+hng
 gOp
-lna
+oBC
 fMU
 tXJ
 piV
@@ -215646,9 +215947,9 @@ voO
 tXp
 bHm
 tXp
-voO
-fMU
 reJ
+bhd
+grF
 grF
 bgk
 fMU
@@ -215656,9 +215957,9 @@ haM
 pNk
 pNk
 pNk
-bgC
-bgC
-bgC
+hng
+whi
+hng
 gOp
 cMw
 aqY
@@ -215917,7 +216218,7 @@ jmH
 fMU
 kDR
 gOp
-pWh
+uVc
 bCU
 ryH
 fXs
@@ -216161,21 +216462,21 @@ tXp
 bHm
 fMU
 dba
-xlS
+oqb
 iLM
-xlS
-iFW
-fMU
+oqb
+oqb
+oqb
 hoj
-mmZ
-mmZ
-mmZ
-mmZ
+oqb
+oqb
+oqb
+oqb
 kKM
-bgC
+hng
 gOp
 fcz
-fMU
+bCx
 ryH
 fXs
 pdF
@@ -216418,21 +216719,21 @@ tXp
 bHm
 fMU
 qtm
-eUz
+oqb
 cyw
 eUz
-whi
-fYe
-wTc
-mmZ
+oqb
+omF
+oqb
+eAf
 cMn
 bqu
-mmZ
+oqb
 nmF
 pNk
 gOp
 uwf
-sBh
+bCx
 ryH
 fXs
 pdF
@@ -216675,22 +216976,22 @@ sKM
 fCz
 fMU
 sOg
-xlS
+oqb
 eng
 xlS
-oLQ
-fYe
-jvb
-mmZ
-eAf
+oqb
+xlS
+oqb
+lbw
+oqb
 hoC
 vgQ
 nmF
 pNk
 gOp
 spJ
-fMU
-veT
+bCU
+ryH
 fXs
 pdF
 fDL
@@ -216934,16 +217235,16 @@ fMU
 rFe
 aye
 vQc
-eUz
+jxM
 oqb
-fYe
-dyC
-mmZ
-lbw
+jxM
+oqb
+jvb
+oqb
 iwq
-mmZ
+oqb
 mDE
-pNk
+dEy
 gOp
 fcz
 sBh
@@ -217446,8 +217747,8 @@ tXp
 eHQ
 fMU
 lxN
-eUz
-xlS
+oqb
+oqb
 rSC
 fMU
 fMU
@@ -217702,11 +218003,11 @@ mpg
 tXp
 eHQ
 fMU
-gBw
-xlS
-eUz
+dyC
+oqb
+oqb
 wnI
-fMU
+kvg
 snp
 mmZ
 pux
@@ -217716,7 +218017,7 @@ jQL
 fMU
 fMU
 tFy
-bgC
+hng
 oxD
 tPw
 fat
@@ -217960,8 +218261,8 @@ tXp
 pwg
 fMU
 ecQ
-eUz
-xlS
+oqb
+oqb
 oCg
 fMU
 kIL
@@ -217969,11 +218270,11 @@ tTH
 gWS
 eqc
 kWS
-dEy
-lAb
+flW
+aEY
 fMU
 rOO
-bgC
+hng
 hnk
 oBC
 fat
@@ -218230,7 +218531,7 @@ ltu
 diR
 fMU
 jlp
-bgC
+hng
 sLw
 uwf
 fat
@@ -218480,13 +218781,13 @@ aCi
 gqf
 cCd
 gGI
-fMU
+flW
 kWf
 yan
 xqq
 gxF
 fMU
-bgC
+hng
 fRr
 aRH
 oFK
@@ -218737,8 +219038,8 @@ bbR
 dji
 dPC
 clv
-lKH
-bgC
+flW
+flW
 toS
 ckP
 nDt
@@ -218994,14 +219295,14 @@ aEY
 aEY
 wcK
 jmo
-fMU
-fMU
-fMU
+aEY
+aEY
+aEY
 dSs
-bCx
+aEY
 fMU
-bgC
-bgC
+hng
+hng
 tQz
 fcz
 hXF
@@ -219255,12 +219556,12 @@ oqc
 oqc
 fMU
 nUo
-kvg
+aEY
 fMU
 owH
-bgC
+hng
 aAH
-bgC
+hng
 hXF
 tjY
 yhg
@@ -222846,7 +223147,7 @@ oKM
 oKM
 oKM
 mmO
-bDP
+pkM
 bDP
 bxY
 bDP
@@ -225930,7 +226231,7 @@ xUD
 xUD
 dLl
 mXe
-xoZ
+xQJ
 ulj
 efO
 mpg
@@ -251357,13 +251658,13 @@ rpa
 rpa
 rpa
 hgP
-wpb
+aPx
 qDp
 nQn
 syz
 egc
 cwG
-dht
+lhJ
 nkq
 mpg
 mpg

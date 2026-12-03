@@ -169,10 +169,10 @@
 
 /obj/item/tray/baking
 	name = "baking sheet"
-	desc = "A wide, flat metal sheet used for baking. You can put this into a stove to cook ingredients stored on it. It's too unwieldy to hold anything but food and drink."
+	desc = "A wide, flat metal sheet used for baking. You can put ingredients on it and slide the whole thing into an oven dish."
 	icon_state = "baking_sheet"
 	w_class = ITEM_SIZE_LARGE
 	max_carry = 4 * BASE_STORAGE_COST(ITEM_SIZE_NORMAL)
 
 /obj/item/tray/baking/can_add_item(obj/item/I)
-	return ..() && is_type_in_list(I, SScuisine.stove_accepts_items)
+	return ..() && (istype(I, /obj/item/reagent_containers/food) || istype(I, /obj/item/holder))

@@ -30,6 +30,15 @@
 	var/glass_icon = DRINK_ICON_DEFAULT
 	var/glass_name = "something"
 	var/glass_desc = "It's a glass of... what, exactly?"
+	var/glass_icon_state
+	var/glass_center_of_mass // String positioning for glasses, e.g. "x=16;y=8"
+	// Condiment bottling vars (condiment.dm renderer reads these)
+	var/condiment_name
+	var/condiment_desc
+	var/condiment_icon_state
+	var/condiment_center_of_mass
+	// Thermal simulation hints used by cooking machines
+	var/fallback_specific_heat
 	var/list/glass_special = null // null equivalent to list()
 
 	// GAS DATA, generic values copied from base XGM datum type.
