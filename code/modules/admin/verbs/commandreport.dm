@@ -18,8 +18,12 @@
 	if(!holder)
 		to_chat(src, "Only administrators may use this command.")
 		return
+	if(!client_command_report_menu || QDELETED(client_command_report_menu))
+		client_command_report_menu = new /datum/command_report_menu(src)
+	else
+		client_command_report_menu.tgui_interact(mob)
 
-	new /datum/command_report_menu(src)
+/client/var/datum/command_report_menu/client_command_report_menu
 
 /datum/command_report_menu
 	/// The admin using the UI.
@@ -68,12 +72,16 @@
 	data["report_content"] = report_content
 	data["announce_contents"] = announce_contents
 	data["played_sound"] = played_sound
+	var/tgui_user_state = tgui_status(user, tgui_state(user))
+	log_game("CR REPORT PROBE: user=[user?.ckey] state=[tgui_user_state] json_len=[length(json_encode(data))]")
 	return data
 
 /datum/command_report_menu/tgui_static_data(mob/user)
 	var/list/data = list()
 	data["command_name_presets"] = preset_names
-	data["announcer_sounds"] = list(ANNOUNCER_DEFAULT) + GLOB.announcer_keys
+	var/announcer_list = list(ANNOUNCER_DEFAULT) + GLOB.announcer_keys
+	log_game("CR REPORT PROBE: static json_len=[length(json_encode(announcer_list))] announcers=[length(announcer_list)]")
+	data["announcer_sounds"] = announcer_list
 	return data
 
 /datum/command_report_menu/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

@@ -1,4 +1,4 @@
-// Cross-SCP interaction system — ported from daedalusdock scp_interactions.dm,
+// Cross-SCP interaction system -- ported from daedalusdock scp_interactions.dm,
 // adapted to Foundation-19:
 //  - interactions keyed by F19 designation strings ("049", "035", ...)
 //  - research gating via GLOB.scp_research_tracker (per-SCP tier levels)
@@ -182,7 +182,7 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	return (level1 >= I.research_required_scp1 && level2 >= I.research_required_scp2)
 
 // ---------------------------------------------------------------------------
-// Discovery — called from research (test completion, scanner observation)
+// Discovery -- called from research (test completion, scanner observation)
 // ---------------------------------------------------------------------------
 
 /datum/controller/subsystem/scp_cross_interactions/proc/try_discover_interaction(scp_designation, researcher_ckey)
@@ -319,7 +319,7 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	return FALSE
 
 // ---------------------------------------------------------------------------
-// Persistence hook — feed the log/paperwork trail
+// Persistence hook -- feed the log/paperwork trail
 // ---------------------------------------------------------------------------
 
 /proc/hook_scp_cross_interaction(scp_id_1, scp_id_2, interaction_id, interaction_name)

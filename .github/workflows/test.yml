@@ -42,14 +42,27 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install Dependencies
         run: sudo apt-get install -y uchardet
+      - name: Check Cached BYOND
+        uses: actions/cache/restore@v6
+        id: check-cache
+        with:
+          path: ~/BYOND
+          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Tests
         env:
           TEST: CODE
         run: |
+          sudo apt-get install -y file unzip
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
           source $HOME/BYOND/byond/bin/byondsetup
           bash test/run-test.sh
+      - name: Save BYOND Cache
+        if: ${{ !steps.check-cache.outputs.cache-hit && success() }}
+        uses: actions/cache/save@v6
+        with:
+          path: ~/BYOND
+          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Failure Webhook
         env:
           JOB_STATUS: ${{ job.status }}
@@ -68,15 +81,28 @@ jobs:
         map_path: [site53]
     steps:
       - uses: actions/checkout@v7
+      - name: Check Cached BYOND
+        uses: actions/cache/restore@v6
+        id: check-cache
+        with:
+          path: ~/BYOND
+          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Tests
         env:
           TEST: MAP
           MAP_PATH: ${{ matrix.map_path }}
         run: |
+          sudo apt-get install -y file unzip
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
           source $HOME/BYOND/byond/bin/byondsetup
           bash test/run-test.sh
+      - name: Save BYOND Cache
+        if: ${{ !steps.check-cache.outputs.cache-hit && success() }}
+        uses: actions/cache/save@v6
+        with:
+          path: ~/BYOND
+          key: ${{ runner.os }}-byond-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
       - name: Run Failure Webhook
         env:
           JOB_STATUS: ${{ job.status }}

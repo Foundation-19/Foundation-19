@@ -264,7 +264,7 @@
 		src.control_freak = 0 //Devs need 0 for profiler access
 
 	// Initialize stat panel. On clients reconnecting through a round restart,
-	// this runs before the connection handshake is live — the browse() can be
+	// this runs before the connection handshake is live -- the browse() can be
 	// silently dropped and the panel never comes up. A retry loop re-issues
 	// the initialization until the page is alive.
 	stat_panel.initialize(
@@ -354,6 +354,8 @@
 /// Every 2 seconds: if the page hasn't contacted us, re-issue the browse.
 /client/proc/retry_panel_init()
 	if(QDELETED(stat_panel) || stat_panel.is_ready())
+		return
+	if(QDELETED(src))
 		return
 	// A page that sent 'ready' flips the window to READY and starts
 	// sending tab messages; until then assume the browse was lost.

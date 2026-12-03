@@ -91,7 +91,10 @@
 		update_mutations()
 		update_sight()
 
-	add_verb(src, /mob/living/carbon/human/scp343/verb/object_phase)
+	add_verb(src, list(
+		/mob/living/carbon/human/scp343/verb/object_phase,
+		/mob/living/carbon/human/scp343/verb/change_shell,
+	))
 
 	SCP.min_time = 15 MINUTES
 	SCP.min_playercount = 20
@@ -100,7 +103,7 @@
 		SCP.research.set_containment_status(SCP_CONTAINED)
 
 // 343 is a benevolent, godlike presence. Looking upon him RESTORES sanity
-// rather than draining it — he's the only SCP whose exposure heals.
+// rather than draining it -- he's the only SCP whose exposure heals.
 /datum/scp/god
 
 /datum/scp/god/OnExamine(datum/source, mob/examinee)
@@ -112,7 +115,7 @@
 	if(H.SCP)
 		return
 	if(H.sanity)
-		// Calming presence: +4 sanity, and eases SCP-exposure trauma —
+		// Calming presence: +4 sanity, and eases SCP-exposure trauma --
 		// having met a benevolent god makes the other anomalies less awful.
 		H.sanity.adjust_sanity(4, "scp343_gaze")
 		H.sanity.remove_trauma(TRAUMA_SCP_EXPOSURE, 5)

@@ -249,9 +249,21 @@ GLOBAL_LIST_EMPTY(radial_menus)
 	setup_menu(set_page)
 
 /datum/radial_menu/proc/extract_image(E)
-	var/mutable_appearance/MA = new /mutable_appearance(E)
+	var/mutable_appearance/MA = new
+	if(istype(E, /image))
+		var/image/I = E
+		MA.icon = I.icon
+		MA.icon_state = I.icon_state
+		MA.color = I.color
+		MA.alpha = I.alpha
+		MA.overlays = I.overlays
+		MA.dir = I.dir
+	else if(ismovable(E))
+		var/atom/movable/AM = E
+		MA.appearance = AM.appearance
 	if(MA)
 		MA.layer = ABOVE_HUD_LAYER
+		MA.plane = ABOVE_HUD_PLANE
 		MA.appearance_flags |= RESET_TRANSFORM
 	return MA
 

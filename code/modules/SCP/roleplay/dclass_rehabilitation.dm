@@ -277,7 +277,7 @@
 	if(requirements)
 		message += SPAN_NOTICE("Next Tier: [requirements]") + "\n"
 	if(rehab_data["promotion_offer"])
-		message += SPAN_GOOD("PROMOTION OFFER PENDING — 'Accept Promotion Offer' verb available.") + "\n"
+		message += SPAN_GOOD("PROMOTION OFFER PENDING -- 'Accept Promotion Offer' verb available.") + "\n"
 	to_chat(src, message)
 
 /mob/living/carbon/human/verb/accept_promotion_offer()

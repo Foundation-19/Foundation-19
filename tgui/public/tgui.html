@@ -211,6 +211,36 @@
       tgui: 1,
       window_id: Byond.windowId,
     });
+    // Large act payloads overflow the BYOND Topic href limit and arrive
+    // truncated server-side (silently dropped writes). Split the raw
+    // payload into ordered chunks; the server reassembles them when the
+    // closing act arrives carrying the chunk id.
+    var isAct = typeof message.type === 'string'
+      && message.type.indexOf('act/') === 0;
+    if (isAct && message.payload !== null && message.payload !== undefined
+        && encodeURIComponent(message.payload).length > 2048) {
+      var raw = message.payload;
+      var chunkId = String(Date.now()) + '_' + Math.floor(Math.random() * 1000000);
+      var CHUNK_SIZE = 1200;
+      var total = Math.ceil(raw.length / CHUNK_SIZE);
+      for (var i = 0; i < total; i++) {
+        Byond.topic({
+          type: 'act/chunk',
+          chunk_id: chunkId,
+          index: i,
+          total: total,
+          data: raw.substr(i * CHUNK_SIZE, CHUNK_SIZE),
+        });
+      }
+      // Closing act: no payload, just the assembly id.
+      Byond.topic({
+        tgui: 1,
+        window_id: Byond.windowId,
+        type: message.type,
+        chunked: chunkId,
+      });
+      return;
+    }
     Byond.topic(message);
   };
 

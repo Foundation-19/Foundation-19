@@ -120,14 +120,14 @@
 			continue
 		message += "\n\n__**[department]**__ ([length(members)])"
 		for(var/entry in members)
-			message += "\n• [entry]"
+			message += "\n* [entry]"
 
 	if(length(silicons))
 		message += "\n\n__**Silicon**__ ([length(silicons)])"
 		for(var/entry in silicons)
-			message += "\n• [entry]"
+			message += "\n* [entry]"
 
 	if(length(message) > 1900) // Keep within Discord's hard message cap with headroom
-		message = copytext(message, 1, 1900) + "\n\n…(manifest truncated)"
+		message = copytext(message, 1, 1900) + "\n\n...(manifest truncated)"
 
 	return new /datum/tgs_message_content(message)

@@ -17,6 +17,17 @@ package-lock.json
 /public/**/*
 !/public/*.html
 !/public/tgui-polyfill.min.js
+# Ship the compiled bundles with the repo: the live server does not run
+# npm, so without these in git its rsc embeds a stale/missing bundle and
+# every tgui window renders blank. The cache-bust name (tgui_v4 etc.) in
+# code/modules/asset_cache/assets/tgui.dm must be bumped whenever these
+# are rebuilt, or clients keep serving their cached copy.
+!/public/tgui.bundle.js
+!/public/tgui.bundle.css
+!/public/tgui-panel.bundle.js
+!/public/tgui-panel.bundle.css
+!/public/tgui-say.bundle.js
+!/public/tgui-say.bundle.css
 /coverage
 
 ## Previously ignored locations that are kept to avoid confusing git

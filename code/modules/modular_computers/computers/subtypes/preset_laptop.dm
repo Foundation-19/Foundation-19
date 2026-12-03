@@ -43,6 +43,9 @@
 	if(!istype(H)) return
 	install_default_programs_by_job(H)
 	hard_drive.store_file(new/datum/computer_file/program/wordprocessor())
+	// Site research suite: usable from any job-issued laptop.
+	hard_drive.store_file(new/datum/computer_file/program/scp_database())
+	hard_drive.store_file(new/datum/computer_file/program/research_laboratory())
 
 //Map presets
 

@@ -17,6 +17,14 @@
 /datum/proc/tgui_interact(mob/user, datum/tgui/ui)
 	return
 
+// Chunked act transport: big payloads (long paper writes, forms) exceed the
+// BYOND Topic href limit and arrive truncated, so the frontend splits them
+// into 'act/chunk' messages and sends a final act carrying the chunk id.
+// This buffer holds pending chunks until the closing act assembles them.
+GLOBAL_LIST_EMPTY(tgui_act_chunk_buffer)
+
+#define TGUI_ACT_CHUNK_MAX_BUFFERS 100
+
 /**
  * public
  *
@@ -192,6 +200,31 @@
 	if(!href_list["tgui"])
 		return FALSE
 	var/type = href_list["type"]
+	// Chunked act transport: stash incoming chunks; the closing act
+	// (carrying only the chunk id) reassembles them into the payload.
+	if(type == "act/chunk")
+		var/chunk_id = href_list["chunk_id"]
+		var/index = text2num(href_list["index"])
+		var/total = text2num(href_list["total"])
+		if(!chunk_id || !index || !total || index > total)
+			return TRUE
+		var/buffer_key = "[usr ? usr.ckey : "unknown"]/[chunk_id]"
+		var/list/chunks = GLOB.tgui_act_chunk_buffer[buffer_key]
+		if(!chunks)
+			if(length(GLOB.tgui_act_chunk_buffer) >= TGUI_ACT_CHUNK_MAX_BUFFERS)
+				GLOB.tgui_act_chunk_buffer.Cut()
+			chunks = new(total)
+			GLOB.tgui_act_chunk_buffer[buffer_key] = chunks
+		chunks[index + 1] = href_list["data"] // JS sends 0-based indexes
+		return TRUE
+	if(href_list["chunked"])
+		var/buffer_key = "[usr ? usr.ckey : "unknown"]/[href_list["chunked"]]"
+		var/list/chunks = GLOB.tgui_act_chunk_buffer[buffer_key]
+		GLOB.tgui_act_chunk_buffer -= buffer_key
+		if(chunks)
+			var/joined = jointext(chunks, null)
+			if(length(joined))
+				href_list["payload"] = joined
 	// Unconditionally collect tgui logs
 	if(type == "log")
 		var/context = href_list["window_id"]
@@ -226,7 +259,11 @@
 	// Decode payload
 	var/payload
 	if(href_list["payload"])
-		payload = json_decode(href_list["payload"])
+		try
+			payload = json_decode(href_list["payload"])
+		catch
+			log_tgui(usr, "Error: malformed act payload dropped.",
+				context = href_list["window_id"])
 	// Pass message to window
 	if(window)
 		window.on_message(type, payload, href_list)

@@ -68,7 +68,7 @@
 	usr.client.perspective = EYE_PERSPECTIVE
 	usr.client.eye = src
 
-// Clicking the scanner directly climbs inside — the Object-tab verb is
+// Clicking the scanner directly climbs inside -- the Object-tab verb is
 // effectively invisible to most players, which read as "the scanner is
 // broken". Also handles grabbing someone and clicking them in.
 /obj/machinery/bodyscanner/physical_attack_hand(mob/user)

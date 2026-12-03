@@ -111,7 +111,7 @@
 
 // Held/worn radios (walkie, headset) are personal UIs; a radio on the
 // ground is a distance-gated physical UI. The default state's view()
-// check does not account for carried items — paper, aicard and uplink
+// check does not account for carried items -- paper, aicard and uplink
 // route around it the same way.
 /obj/item/device/radio/tgui_state(mob/user)
 	if(user && user.contains(src))
@@ -384,7 +384,7 @@
 	if(channel && (channel in SScomms_integrity?.channels))
 		var/integrity = get_channel_integrity(channel)
 		if(integrity < 100 && prob((100 - integrity) * 0.5))
-			to_chat(M, SPAN_WARNING("Your transmission dissolves into static — [channel] relay is overloaded."))
+			to_chat(M, SPAN_WARNING("Your transmission dissolves into static -- [channel] relay is overloaded."))
 			return 0
 
 	// SCP-035 hazard: the mask rides the Command channel. Listeners take
@@ -819,7 +819,7 @@
 
 // The borg radio lives inside the borg's equipment (contains() true but
 // not direct contents), so the base's inventory-state routing would close
-// it. Borgs can interact with anything they see — keep the default state.
+// it. Borgs can interact with anything they see -- keep the default state.
 /obj/item/device/radio/borg/tgui_state(mob/user)
 	return GLOB.default_tgui_state
 

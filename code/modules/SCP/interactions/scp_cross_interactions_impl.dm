@@ -1,4 +1,4 @@
-// Cross-SCP interaction implementations — ported from daedalusdock
+// Cross-SCP interaction implementations -- ported from daedalusdock
 // scp_interactions_impl.dm, adapted to F19 atoms (designation-keyed,
 // sanity datum, priority_announcement, F19 939/035 APIs).
 
@@ -312,7 +312,7 @@
 		return FALSE
 	var/obj/structure/scp_914/M = machine
 	if(M.current_mode == MODE_ROUGH)
-		M.visible_message(SPAN_DANGER("[M] crushes and grinds — the bell's ring comes out dead and silent."))
+		M.visible_message(SPAN_DANGER("[M] crushes and grinds -- the bell's ring comes out dead and silent."))
 		bell.visible_message(SPAN_NOTICE("[bell] emerges dented, its memetic toll seemingly gone."))
 		log_game("Cross-SCP: 914 Rough-destroyed SCP-513 memetic property.")
 		return TRUE

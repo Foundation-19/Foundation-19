@@ -221,12 +221,13 @@
 		microwave_loop.stop()
 
 /obj/machinery/appliance/cooker/microwave/examine(mob/user, distance)
+	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
 	if (distance <= 1)
 		if(broken)
-			. += SPAN_WARNING("\The [src] is very broken. You'll need to fix it before you can use it again.")
+			to_chat(user, SPAN_WARNING("\The [src] is very broken. You'll need to fix it before you can use it again."))
 		else if (dirtiness)
-			. += SPAN_WARNING("\The [src] is covered in muck. You'll need to wipe it down or clean it out before you can use it again.")
+			to_chat(user, SPAN_WARNING("\The [src] is covered in muck. You'll need to wipe it down or clean it out before you can use it again."))
 
 #undef NOT_BROKEN
 #undef SCREWDRIVER_BROKEN

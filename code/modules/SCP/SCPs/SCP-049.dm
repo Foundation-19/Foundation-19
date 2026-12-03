@@ -58,6 +58,7 @@
 
 	SCP.min_time = 25 MINUTES
 	SCP.min_playercount = 25 //mostly a RP scp, cant escape as soon as they spawn in
+	SCP.custom_possession_announce = TRUE // do_possession sends its own motion-sensor line
 
 	add_verb(src, list(
 		/mob/living/carbon/human/scp049/verb/Greetings,
@@ -468,6 +469,9 @@
 		SPAN_DANGER("\The [target]'s skin decays before your very eyes!"), \
 		SPAN_DANGER("You feel the last of your mind drift away... You must follow the one who cured you of your wretched disease."))
 	log_admin("[key_name(target)] has transformed into an instance of 049-1!")
+	// Research web: completed cure is an insight discovery trigger.
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.observe_event("resurrection_pathology", "049", null)
 
 	target.Weaken(4)
 

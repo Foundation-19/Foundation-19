@@ -1,6 +1,9 @@
 // TEMPORARY migration shells: existing maps still place the old kitchen machine
 // paths, so these types spawn the current machines at their location and delete
 // themselves on init. Map edits can replace them one for one at leisure.
+// NOTE: every shell MUST call ..() in Initialize so ATOM_FLAG_INITIALIZED
+// gets set before the QDEL hint fires; otherwise /atom/movable/Destroy
+// crashes with "Was deleted before initalization" on every server start.
 // TODO: delete this file once no map references the old cooker paths.
 /obj/machinery/microwave
 	name = "microwave"
@@ -10,6 +13,7 @@
 	anchored = TRUE
 
 /obj/machinery/microwave/Initialize(mapload)
+	. = ..()
 	var/turf/T = get_turf(src)
 	var/obj/machinery/appliance/cooker/microwave/M = new(T)
 	M.setDir(dir)
@@ -23,6 +27,7 @@
 	anchored = TRUE
 
 /obj/machinery/stove/Initialize(mapload)
+	. = ..()
 	var/turf/T = get_turf(src)
 	var/obj/machinery/appliance/cooker/stove/S = new(T)
 	S.setDir(dir)
@@ -40,6 +45,7 @@
 	var/upgrade_path
 
 /obj/machinery/cooker/Initialize(mapload)
+	. = ..()
 	var/turf/T = get_turf(src)
 	if (upgrade_path)
 		var/obj/machinery/M = new upgrade_path(T)
