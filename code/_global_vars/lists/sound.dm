@@ -170,6 +170,11 @@ GLOBAL_LIST_INIT(sfx_list, list(
 		'sounds/scp/1507/attack4.ogg',
 		'sounds/scp/1507/attack5.ogg',
 		'sounds/scp/1507/attack6.ogg'
+	),
+
+	SFX_SPLASH = list(
+		'sounds/effects/splash1.ogg',
+		'sounds/effects/splash2.ogg'
 	)
 
 ))

@@ -165,6 +165,9 @@
 			return
 
 		visible_message(SPAN_WARNING("\The [src] has been hit by \the [O]."))
+		if(isitem(O))
+			var/obj/item/thrown_item = O
+			thrown_item.PlayThrownHitSound(src)
 		apply_damage(throw_damage, dtype, null, O.damage_flags(), O)
 
 		if(TT.thrower)

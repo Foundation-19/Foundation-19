@@ -343,6 +343,9 @@ meteor_act
 		var/datum/wound/created_wound
 
 		src.visible_message(SPAN_WARNING("\The [src] has been hit in the [hit_area] by \the [O]."))
+		if(isitem(O))
+			var/obj/item/thrown_item = O
+			thrown_item.PlayThrownHitSound(src)
 		created_wound = apply_damage(throw_damage, dtype, zone, O.damage_flags(), O, O.armor_penetration)
 
 		if(TT.thrower)

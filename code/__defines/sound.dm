@@ -64,3 +64,11 @@
 #define SFX_ZOMBIE "zombie_sound"
 #define SFX_SCARY_SOUND "scary_sound"
 #define SFX_SCP1507_ATTACK "1507_attack"
+#define SFX_SPLASH "splash"
+
+/// Volume of an item's equip_sound, played when it is worn in the slot it is made for.
+#define EQUIP_SOUND_VOLUME 30
+/// Volume of an item's pickup_sound, played when it is taken into a hand.
+#define PICKUP_SOUND_VOLUME 15
+/// Thrown impact volume per point of weight class, so heavier items land louder.
+#define INITIAL_THROW_IMPACT_SOUND_VOLUME 15

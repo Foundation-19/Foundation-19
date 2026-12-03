@@ -175,6 +175,8 @@
 
 /obj/item/ammo_magazine/box
 	w_class = ITEM_SIZE_NORMAL
+	pickup_sound = 'sounds/items/pickup/ammobox.ogg'
+	throw_impact_sound = 'sounds/items/drop/ammobox.ogg'
 
 /obj/item/ammo_magazine/Initialize()
 	. = ..()

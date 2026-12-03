@@ -13,6 +13,8 @@
 	slot_flags = SLOT_BELT
 	var/overlay_flags
 	attack_verb = list("whipped", "lashed", "disciplined")
+	equip_sound = 'sounds/items/equip/toolbelt.ogg'
+	throw_impact_sound = 'sounds/items/drop/toolbelt.ogg'
 
 /obj/item/storage/belt/verb/toggle_layer()
 	set name = "Switch Belt Layer"
@@ -136,6 +138,7 @@
 		/obj/item/clothing/head/beret,
 		/obj/item/material/knife/folding/
 		)
+	pickup_sound = 'sounds/items/pickup/toolbelt.ogg'
 
 
 /obj/item/storage/belt/utility/full/New()
