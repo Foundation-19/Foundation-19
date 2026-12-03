@@ -132,7 +132,7 @@
 	. = ..()
 	if(distance <= 1)
 		if(amount)
-			to_chat(user, SPAN_NOTICE("There " + (bin_pen ? "is \a [bin_pen] and " : "") + (amount > 1 ? "are [amount] papers" : "is one paper") + " in the bin."))
+			to_chat(user, SPAN_NOTICE("There " + (bin_pen ? "is \a [bin_pen] and " + (amount > 1 ? "there are [amount] papers" : "there is one paper") : (amount > 1 ? "are [amount] papers" : "is one paper")) + " in the bin."))
 		else
 			to_chat(user, SPAN_NOTICE("There are no papers in the bin."))
 
