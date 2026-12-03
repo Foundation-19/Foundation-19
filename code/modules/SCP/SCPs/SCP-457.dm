@@ -85,6 +85,7 @@
 	// --- Neglect-escape: sustained unsuppressed high heat ---
 	var/escalation_time = 0			// seconds accumulated at high heat, unsuppressed
 	var/escalation_stage = 0		// 0 = dormant, 3 = roaring inferno
+	var/last_escalation_tick = 0	// own 10s cadence — a shared gate with ProcessHeat never opens (heat refreshes the stamp first)
 	var/escalation_alert_cooldown = 90 SECONDS
 	var/last_escalation_alert = 0
 
@@ -117,6 +118,17 @@
 // LIFE — heat economy, fire spreading, suppression
 // ===========================================================================
 
+/mob/living/simple_animal/hostile/scp457/Move(NewLoc, Dir = 0)
+	. = ..()
+	// The flame leaves fire wherever it walks (above basic heat). Every
+	// step, not a probability tick — the trail IS the character. Uses the
+	// recycling spawner: without it, fires left burning back in the cell
+	// hold all 12 slots and the trail outside would produce nothing.
+	if(. && current_heat > SCP457_HEAT_THRESHOLD_BASIC && isturf(NewLoc))
+		var/turf/T = NewLoc
+		if(!(locate(/obj/effect/scp457_fire) in T))
+			CreateAbilityFireAtTurf(T)
+
 /mob/living/simple_animal/hostile/scp457/Life()
 	. = ..()
 	if(stat == DEAD)
@@ -138,9 +150,12 @@
 	if(world.time < last_heat_update + 10 SECONDS)
 		return
 	last_heat_update = world.time
-	// Fire grows when it has fuel (flames) to feed on; decays passively.
+	// The flame is alive: it always self-generates heat, and burns hotter
+	// when it has fires to feed on. An idle 457 still escalates — the
+	// counterplay is suppression, not waiting it out.
+	current_heat = min(max_heat, current_heat + SCP457_HEAT_GENERATION_RATE)
 	if(active_fires.len)
-		current_heat = min(max_heat, current_heat + 2)
+		current_heat = min(max_heat, current_heat + SCP457_HEAT_GENERATION_RATE)
 	current_heat = max(0, current_heat - SCP457_HEAT_DECAY_RATE)
 	// Suppression bleeds extra heat.
 	if(suppression_factor > 0)
@@ -202,15 +217,53 @@
 		to_chat(src, SPAN_DANGER("The air is too thin or too cold — your flames are being smothered!"))
 
 // ---------------------------------------------------------------------------
+// Damage → heat: hurting the flame FEEDS it. Bullets punch smoldering holes,
+// lasers warm him directly, explosions splash fuel. Without this, shooting
+// him starves him toward guttering out — backwards for a living fire.
+// ---------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/scp457/bullet_act(obj/item/projectile/Proj)
+	. = ..()
+	var/gain = 0
+	if(Proj.damtype == BURN)
+		// Lasers and flame weapons literally add heat.
+		gain = max(2, Proj.damage / 2)
+	else
+		// Kinetic impact: the hole smolders. Supersonic copper doesn't
+		// put out fire — punching a hole just gives it more surface area.
+		gain = max(1, Proj.damage / 4)
+	AddHeat(gain)
+	// The impact flares him: a small burst of fire spits off the wound.
+	if(gain >= 3 && prob(40))
+		var/turf/T = get_turf(src)
+		if(T && CanSpreadToTurf(T))
+			CreateFireAtTurf(T)
+	return .
+
+/mob/living/simple_animal/hostile/scp457/ex_act(severity)
+	. = ..()
+	AddHeat(15 * severity) // even near-misses splash burning fuel on him
+
+/mob/living/simple_animal/hostile/scp457/hit_with_weapon(obj/item/O, mob/living/user, effective_force, hit_zone)
+	. = ..()
+	if(. && O.damtype == BURN)
+		AddHeat(max(2, effective_force / 2))
+	else if(.)
+		AddHeat(1) // impacts smolder like bullet holes
+
+// ---------------------------------------------------------------------------
 // Neglect-escape: sustained high heat without suppression grows the flame
 // until it can defeat the containment chamber's own thermal protection.
 // The counterplay is suppression - douse it, chill it, starve it.
 // ---------------------------------------------------------------------------
 
 /mob/living/simple_animal/hostile/scp457/proc/ProcessEscalation()
-	// Life ticks at ~2s; ProcessHeat's 10s cadence is our reference.
-	if(world.time < last_heat_update + 10 SECONDS)
+	// Own 10s cadence. Do NOT gate on last_heat_update: ProcessHeat runs
+	// first in Life() and refreshes that stamp on the same tick, so a shared
+	// gate would never open and escalation would stay frozen at zero.
+	if(world.time < last_escalation_tick + 10 SECONDS)
 		return
+	last_escalation_tick = world.time
 	var/at_high_heat = current_heat > SCP457_HEAT_THRESHOLD_INTENSE
 	var/unsuppressed = suppression_factor < 0.3
 	if(at_high_heat && unsuppressed)
@@ -220,8 +273,9 @@
 		// A managed inferno is a contained inferno.
 		return
 	else
-		// Starved below intense heat: the escalation bleeds off quickly.
-		escalation_time = max(0, escalation_time - 20)
+		// Starved below intense heat: the escalation bleeds off at the same
+		// rate it built up — suppression sets it back, but doesn't wipe it.
+		escalation_time = max(0, escalation_time - 10)
 
 	var/stage_now = clamp(round(escalation_time / (SCP457_ESCALATION_STAGE_TIME / 10)), 0, SCP457_ESCALATION_MAX_STAGE)
 	if(stage_now > escalation_stage)
@@ -285,7 +339,8 @@
 	if(current_heat <= SCP457_HEAT_THRESHOLD_BASIC)
 		return
 	var/spread_chance = (current_heat / max_heat) * 100
-	// Trail: leave fire where we walk (above basic heat).
+	// Trail: leave fire where we walk (above basic heat). Recycles the
+	// oldest flame so stale cell fires can't starve the trail.
 	var/turf/here = get_turf(src)
 	if(here && !(locate(/obj/effect/scp457_fire) in here) && active_fires.len < max_active_fires)
 		if(prob(SCP457_FLAME_TRAIL_CHANCE))
@@ -307,7 +362,9 @@
 		CreateFireAtTurf(pick(adjacent_turfs))
 		ConsumeHeat(2)
 
-/mob/living/simple_animal/hostile/scp457/proc/CanSpreadToTurf(turf/simulated/T)
+/mob/living/simple_animal/hostile/scp457/proc/CanSpreadToTurf(turf/T)
+	// Untyped param: callers pass whatever turf we're standing on, and a
+	// typed (turf/simulated) param runtime-errors on unsimulated tiles.
 	if(!T || T.density)
 		return FALSE
 	for(var/obj/structure/S in T)
@@ -317,8 +374,10 @@
 	for(var/obj/machinery/door/D in T)
 		if(D.density)
 			return FALSE
-	if(istype(T, /turf/simulated) && T.wet)
-		return FALSE
+	if(istype(T, /turf/simulated))
+		var/turf/simulated/ST = T
+		if(ST.wet)
+			return FALSE
 	if(locate(/obj/effect/scp457_fire) in T)
 		return FALSE
 	if(istype(T, /turf/simulated/open) || istype(T, /turf/unsimulated))
@@ -327,18 +386,35 @@
 	return TRUE
 
 /mob/living/simple_animal/hostile/scp457/proc/CreateFireAtTurf(turf/T)
-	if(!CanSpreadToTurf(T) || active_fires.len >= max_active_fires)
+	if(!CanSpreadToTurf(T))
+		return
+	// Fire cap: passive spread stops at the cap (abilities and the walk
+	// trail recycle instead). No creation heat cost here — walking bled
+	// ~1 heat per step past 6 fires and starved the flame within a minute;
+	// AttemptFireSpread's own -2 is the chain-reaction damper.
+	if(active_fires.len >= max_active_fires)
 		return
 	var/obj/effect/scp457_fire/new_fire = new(T)
 	new_fire.fire_type = GetFireType()
 	new_fire.owner = src
 	new_fire.setup_fire_properties()
 	active_fires += new_fire
-	// Fire creation heats us (chain reaction) but large spreads cost heat.
-	if(active_fires.len > 6)
-		ConsumeHeat(1)
 	// Breach check: fire escaping the chamber IS the breach.
 	CheckFireBreach()
+
+/// Ability fire: ignores the passive cap by recycling the oldest flame.
+/mob/living/simple_animal/hostile/scp457/proc/CreateAbilityFireAtTurf(turf/T)
+	if(!CanSpreadToTurf(T))
+		return
+	if(active_fires.len >= max_active_fires)
+		var/obj/effect/scp457_fire/oldest = null
+		for(var/obj/effect/scp457_fire/fire in active_fires)
+			if(!oldest || fire.creation_time < oldest.creation_time)
+				oldest = fire
+		if(oldest)
+			active_fires -= oldest
+			qdel(oldest)
+	CreateFireAtTurf(T)
 
 /mob/living/simple_animal/hostile/scp457/proc/CleanupFires()
 	for(var/obj/effect/scp457_fire/fire in active_fires)
@@ -559,8 +635,9 @@
 			return
 		if(target.weakened)
 			var/damage_amount = clamp(target.health, 0, 25)
-			target.adjust_fire_stacks(1)
-			target.IgniteMob()
+			if(CanIgnite(target))
+				target.adjust_fire_stacks(1)
+				target.IgniteMob()
 			target.apply_damage(damage_amount, BURN)
 			adjustBruteLoss(-damage_amount)
 			AddHeat(5)
@@ -569,8 +646,9 @@
 			visible_message(SPAN_DANGER("[src] burns [A]!"))
 			target.Weaken(2)
 			target.apply_damage(15, BURN)
-			target.adjust_fire_stacks(2)
-			target.IgniteMob()
+			if(CanIgnite(target))
+				target.adjust_fire_stacks(2)
+				target.IgniteMob()
 			adjustBruteLoss(-15)
 			AddHeat(3)
 		aflame_cooldown_track = world.time
@@ -593,6 +671,20 @@
 		aflame_cooldown_track = world.time
 	return
 
+// Fully heat-rated gear (combat hazmat, firesuits) resists catching fire
+// from us — our flames burn at exactly the temperature those ratings cover.
+// Burn DAMAGE still lands (armored), but no ignition, no fire stacks.
+/mob/living/simple_animal/hostile/scp457/proc/CanIgnite(mob/living/L)
+	if(!istype(L))
+		return TRUE
+	if(issilicon(L))
+		return FALSE
+	// get_heat_protection is 1.0 only when every covered limb is rated
+	// above FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE — i.e. full hazmat.
+	if(L.get_heat_protection(FIRESUIT_MAX_HEAT_PROTECTION_TEMPERATURE) >= 1)
+		return FALSE
+	return TRUE
+
 /mob/living/simple_animal/hostile/scp457/IAttack(atom/A)
 	if((world.time - aflame_cooldown_track) < aflame_cooldown_time)
 		return ATTACK_ON_COOLDOWN
@@ -604,6 +696,7 @@
 
 // Doors: melts controls. Blast doors outside the chamber take much longer.
 /mob/living/simple_animal/hostile/scp457/proc/OpenDoor(obj/machinery/door/A)
+	ShowEscalationStatus()
 	if((world.time - door_cooldow_track) < door_cooldown_base)
 		to_chat(src, SPAN_NOTICE("You can't open that right now!"))
 		return
@@ -651,6 +744,21 @@
 	var/check = A.open(1)
 	visible_message("\The [src] melts \the [A]'s controls[check ? ", and rips it open!" : ", and breaks it!"]")
 	AddHeat(2)
+
+// Every door click reports the escalation level, so the player always knows
+// how far the fire has grown and when the chamber blast doors will yield.
+/mob/living/simple_animal/hostile/scp457/proc/ShowEscalationStatus()
+	var/stage_span = SCP457_ESCALATION_STAGE_TIME / 10
+	var/progress = escalation_time % stage_span
+	var/seconds_left = stage_span - progress
+	var/time_left = "[round(seconds_left / 60)]m [add_zero(num2text(seconds_left % 60), 2)]s"
+	switch(escalation_stage)
+		if(0)
+			to_chat(src, SPAN_NOTICE("Escalation: Dormant (0/3). The chamber's thermal protection holds. About [time_left] of sustained intense heat until Stage 1."))
+		if(1, 2)
+			to_chat(src, SPAN_WARNING("Escalation: Stage [escalation_stage]/[SCP457_ESCALATION_MAX_STAGE]. About [time_left] until the next stage at this rate. The chamber blast doors will only melt at full inferno (Stage [SCP457_ESCALATION_MAX_STAGE])."))
+		else
+			to_chat(src, SPAN_DANGER("Escalation: Stage [SCP457_ESCALATION_MAX_STAGE]/[SCP457_ESCALATION_MAX_STAGE] - INFERNO. Nothing can hold you now. The chamber blast doors will melt."))
 
 // ===========================================================================
 // REFORM — 457 always returns where there was fire
@@ -762,14 +870,44 @@
 	if(!target || QDELETED(target))
 		S.fireball_cooldown = 0
 		return
+	// Fireballs don't phase through matter: opaque walls AND glass count
+	// as cover (the flame can't throw through a window it would melt).
+	// view(7) above lists people behind glass, so check the path.
+	if(!S.CanThrowFireballAt(target))
+		to_chat(S, SPAN_WARNING("No clear path — the fireball would just splatter against cover."))
+		S.fireball_cooldown = 0
+		return
 	S.ConsumeHeat(10)
-	var/damage = 25 + (S.current_heat / 4)
+	var/damage = 5 + (S.current_heat / 4)
 	target.visible_message(SPAN_DANGER("A fireball from [S] strikes [target]!"), SPAN_USERDANGER("A fireball hits you!"))
 	target.apply_damage(damage, BURN)
-	target.adjust_fire_stacks(3)
-	target.IgniteMob()
+	if(S.CanIgnite(target))
+		target.adjust_fire_stacks(3)
+		target.IgniteMob()
 	playsound(S, 'sounds/effects/explosion1.ogg', 60, 1)
 	S.CreateFireAtTurf(get_turf(target))
+
+// Fireball LOS: every turf along the Bresenham line must be clear —
+// anything opaque (walls, closed doors, curtains) or dense (glass) blocks it.
+// The target mob itself is exempt.
+/mob/living/simple_animal/hostile/scp457/proc/CanThrowFireballAt(mob/living/target)
+	if(!istype(target) || !isturf(target.loc) || !isturf(loc))
+		return FALSE
+	if(get_dist(src, target) > 7)
+		return FALSE
+	var/list/line = get_line(src, target)
+	for(var/i = 2 to length(line)) // skip our own tile
+		var/turf/T = line[i]
+		if(T.opacity)
+			return FALSE
+		if(T.density)
+			return FALSE
+		for(var/atom/A in T)
+			if(A == target)
+				continue
+			if(A.opacity || A.density)
+				return FALSE
+	return TRUE
 
 // --- Consume Fuel ---
 
@@ -854,8 +992,10 @@
 				break
 		if(blocked)
 			break
-		S.CreateFireAtTurf(get_turf(S))
+		// Blaze the trail behind AND ahead so the dash visibly leaves fire.
+		S.CreateAbilityFireAtTurf(get_turf(S))
 		S.forceMove(next)
+		S.CreateAbilityFireAtTurf(next)
 		for(var/mob/living/L in next)
 			if(L == S || L.stat == DEAD)
 				continue
@@ -924,7 +1064,7 @@
 	playsound(S, 'sounds/magic/fireball.ogg', 60, 1)
 	for(var/turf/T in range(1, S))
 		if(T != get_turf(S) && S.CanSpreadToTurf(T))
-			S.CreateFireAtTurf(T)
+			S.CreateAbilityFireAtTurf(T)
 
 // ===========================================================================
 // STATUS TAB
@@ -1007,15 +1147,17 @@
 			continue
 		var/damage = get_damage_amount()
 		L.apply_damage(damage, BURN)
-		L.adjust_fire_stacks(1)
-		if(L.IgniteMob())
-			L.visible_message(SPAN_DANGER("[L] catches fire from the living flame!"), SPAN_USERDANGER("You are burned by the living flame!"))
+		if(owner.CanIgnite(L))
+			L.adjust_fire_stacks(1)
+			if(L.IgniteMob())
+				L.visible_message(SPAN_DANGER("[L] catches fire from the living flame!"), SPAN_USERDANGER("You are burned by the living flame!"))
 	// Intense flames and up also scorch anyone standing NEXT to them.
 	if(fire_type != "basic")
 		for(var/mob/living/L in range(1, get_turf(src)))
 			if(L == owner || L.SCP || L.stat == DEAD)
 				continue
-			L.adjust_fire_stacks(1)
+			if(owner.CanIgnite(L))
+				L.adjust_fire_stacks(1)
 			L.apply_damage(get_damage_amount() / 3, BURN)
 
 /obj/effect/scp457_fire/proc/get_damage_amount()

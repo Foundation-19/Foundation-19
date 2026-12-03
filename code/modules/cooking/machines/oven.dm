@@ -48,9 +48,10 @@
 	)
 
 /obj/machinery/appliance/cooker/oven/examine(mob/user, distance)
+	// F19 examine returns TRUE, not a list — to_chat convention.
 	. = ..()
 	if (distance <= 1)
-		. += "Alt-click to open or close the oven door."
+		to_chat(user, "Alt-click to open or close the oven door.")
 
 /obj/machinery/appliance/cooker/oven/Initialize()
 	. = ..()

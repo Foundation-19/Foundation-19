@@ -105,17 +105,21 @@ GLOBAL_DATUM_INIT(skill_ui_admin_state, /datum/tgui_state/skill_ui_owner/admin, 
 	var/value = get_value(S.type)
 	skill_item["val"] = value
 	skill_item["ref"] = "\ref[S.type]"
-	skill_item["available"] = check_prerequisites(S.type)
+	var/available = check_prerequisites(S.type)
+	skill_item["available"] = available
 	var/offset = S.prerequisites ? S.prerequisites[S.parent.type] - 1 : 0
 	var/list/levels = list()
 	for(var/i in 1 to offset)
 		levels += list(list("blank" = 1))
-	for(var/i in 1 to length(S.levels))
+	var/level_index = 0
+	for(var/level_name in S.levels)
+		level_index++
 		var/list/level = list()
 		level["blank"] = 0
-		level["val"] = i
-		level["name"] = S.levels[i]
-		level["selected"] = (i == value)
+		level["val"] = level_index
+		level["name"] = level_name
+		level["selected"] = (level_index == value)
+		level["available"] = available
 		levels += list(level)
 	for(var/i in (length(levels) + 1) to SKILL_MAX)
 		levels += list(list("blank" = 1))

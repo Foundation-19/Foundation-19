@@ -27,9 +27,10 @@
 	var/optimal_oil = 100 // 1/10 of a cooking oil tank
 
 /obj/machinery/appliance/cooker/fryer/examine(mob/user, distance)
+	// F19 examine returns TRUE, not a list — to_chat convention.
 	. = ..()
 	if (distance <= 1)
-		. += "The oil gauge displays: [oil.total_volume]u/[optimal_oil]."
+		to_chat(user, "The oil gauge displays: [oil.total_volume]u/[optimal_oil].")
 
 /obj/machinery/appliance/cooker/fryer/Initialize()
 	. = ..()

@@ -11,7 +11,9 @@
 	return FALSE
 
 /turf/simulated/floor/exoplanet/New()
-	if(GLOB.using_map.use_overmap)
+	// GLOB.using_map may not exist yet if these turfs instantiate during
+	// early world startup; guard so a runtime here cannot cascade.
+	if(GLOB.using_map && GLOB.using_map.use_overmap)
 		var/obj/effect/overmap/visitable/sector/exoplanet/E = map_sectors["[z]"]
 		if(istype(E))
 			if(E.atmosphere)
@@ -144,7 +146,7 @@
 
 /turf/simulated/floor/exoplanet/grass/Initialize()
 	. = ..()
-	if(GLOB.using_map.use_overmap)
+	if(GLOB.using_map && GLOB.using_map.use_overmap)
 		var/obj/effect/overmap/visitable/sector/exoplanet/E = map_sectors["[z]"]
 		if(istype(E) && E.grass_color)
 			color = E.grass_color

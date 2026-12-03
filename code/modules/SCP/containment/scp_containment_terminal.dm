@@ -31,6 +31,10 @@
 		ui.set_autoupdate(TRUE)
 		ui.open()
 
+/obj/machinery/scp_containment_terminal/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
 /obj/machinery/scp_containment_terminal/tgui_state(mob/user)
 	// The SCP inside the cell (possibly a playerless mob being played by a
 	// ghost-possessed mind) plus adjacent staff; personal-terminal feel.

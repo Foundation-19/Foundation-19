@@ -17,14 +17,15 @@
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
-// v3: clients were serving stale tgui2 bundles (pre close-handshake fixes),
-// which swallowed x-button suspends entirely. New filename forces a
-// re-download of the fixed bundle.
-/datum/asset/simple/tgui_v3
+// v4: clients were serving stale tgui3 bundles (name unchanged since
+// Nov 29 while the bundle content kept being rebuilt — Playtime, whitelist
+// and command-report interfaces landed after). New filename forces a
+// re-download with the current interfaces baked in.
+/datum/asset/simple/tgui_v4
 	keep_local_name = TRUE
 	assets = list(
-		"tgui3.bundle.js" = file("tgui/public/tgui.bundle.js"),
-		"tgui3.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui4.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui4.bundle.css" = file("tgui/public/tgui.bundle.css"),
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 

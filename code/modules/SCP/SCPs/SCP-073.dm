@@ -1,12 +1,4 @@
-// SCP-073 - "Cain". Ported from daedalusdock SCP-073.dm, adapted:
-//  - human-mob SCP following the 106/082 pattern (species + /mob/living/carbon/human)
-//  - damage reflection rides the human apply_damage pipeline (BRUTE/BURN/TOX
-//    is reflected on the most recent attacker via LAssailant)
-//  - decay aura withers flora and rots organic items
-//  - memory-touch: gentle touch causes confusion + psychological trauma
-//  - abilities: Reflect Burst, Decay Touch, Memory Wipe, Decay Pulse
-//    (F19 /datum/action AB_INNATE)
-//  - proximity sanity drain via the shared /datum/sanity system
+
 
 /mob/living/carbon/human/scp073
 	name = "cybernetic man"
@@ -65,6 +57,13 @@
 	SCP.min_playercount = 10
 	SCP.min_time = 10 MINUTES
 	SCP.regular_examine = TRUE
+	SCP.custom_possession_announce = TRUE // own motion-sensor line in do_possession
+
+	// He arrives dressed: pressed black suit and shoes, per his description.
+	var/obj/item/clothing/under/uniform = new /obj/item/clothing/under/lawyer/black(src)
+	equip_to_slot_if_possible(uniform, slot_w_uniform)
+	var/obj/item/clothing/shoes/shoes = new /obj/item/clothing/shoes/black(src)
+	equip_to_slot_if_possible(shoes, slot_shoes)
 
 	reflect_burst_action = new /datum/action/scp073_reflect_burst(src)
 	decay_touch_action = new /datum/action/scp073_decay_touch(src)
@@ -83,14 +82,14 @@
 	last_attacker = null
 	return ..()
 
+// ---------------------------------------------------------------------------
+// Life: decay aura + sanity proximity drain
+
 /mob/living/carbon/human/scp073/do_possession(mob/observer/ghost/possessor)
 	. = ..()
 	if(!.)
 		return
 	priority_announcement.Announce("Motion sensors triggered in the containment chamber of SCP-073, on-site security personnel are to investigate the issue.", "Motion Sensors")
-
-// ---------------------------------------------------------------------------
-// Life: decay aura + sanity proximity drain
 
 /mob/living/carbon/human/scp073/Life()
 	. = ..()

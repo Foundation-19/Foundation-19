@@ -12,8 +12,8 @@
 	<br><br>Cooking is done with containers: click the stove with an empty hand to pick a burner's contents, or place a skillet/pot/saucepan directly. \
 	Then drop ingredients in, control-click the stove to set the temperature, and wait for it to ping. Recipes check the contents of each container \
 	and extra ingredients are simply left over; if a recipe fails entirely the food burns into a blackened mess, so don't wander off. \
-	<br><br>Simple dishes: egg + salt and pepper in a skillet makes fried eggs; two eggs boiled in a pot make boiled eggs; meat in a skillet or saucepan \
-	makes steaks; spaghetti boiled in a pot makes a proper meal. The codex lists every recipe that works on the stove."
+	<br><br>Simple dishes: egg + salt and pepper in a skillet makes fried eggs (or two plain eggs); an egg boiled in a pot with water makes boiled eggs; \
+	meat + salt and pepper in a skillet makes a steak; spaghetti boiled in a pot of water makes boiled spaghetti. The codex lists every recipe that works on the stove."
 
 /datum/codex_entry/microwave
 	associated_paths = list(/obj/machinery/appliance/cooker/microwave)

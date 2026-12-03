@@ -32,7 +32,7 @@
 	has_admin_data = TRUE
 
 /datum/persistent/filth/IsValidEntry(atom/entry)
-	. = ..() && entry.invisibility == 0
+	. = ..() && isnum(GetEntryAge(entry)) && entry.invisibility == 0
 
 /datum/persistent/filth/CheckTokenSanity(list/tokens)
 	return ..() && ispath(tokens["path"])

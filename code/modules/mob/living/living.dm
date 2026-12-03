@@ -859,6 +859,11 @@ default behaviour is:
 	src.ckey = possessor.ckey
 	qdel(possessor)
 
+	// Playable SCP takeover: fire the generic facility announcement.
+	if(SCP && (SCP.metaFlags & SCP_PLAYABLE))
+		SCP.possessed = TRUE
+		SCP.announce_possession()
+
 	if(round_is_spooky(6)) // Six or more active cultists.
 		to_chat(src, SPAN_NOTICE("You reach out with tendrils of ectoplasm and invade the mind of \the [src]..."))
 		to_chat(src, "<b>You have assumed direct control of \the [src].</b>")
