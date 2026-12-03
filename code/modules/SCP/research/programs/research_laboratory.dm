@@ -9,7 +9,7 @@
 	program_key_state = "generic_key"
 	program_menu_icon = "flask"
 	extended_desc = "Foundation site research management: technology tree, research projects, teams and safety protocols."
-	size = 18
+	size = 8
 	requires_ntnet = FALSE
 	available_on_ntnet = TRUE
 	required_access = ACCESS_SCIENCE_LVL2
@@ -30,7 +30,33 @@
 		director_data["research_multiplier"] = round((D.tech_tree.get_research_multiplier() - 1) * 100)
 		director_data["sanity_resist"] = round(D.tech_tree.get_sanity_resist() * 100)
 		director_data["containment_floor"] = D.tech_tree.get_containment_floor()
-		director_data["tech_nodes"] = D.tech_tree.get_all_nodes_data()
+		// Research web: computed per-node states + layout coordinates, same
+		// shape the console sends. Old flat tier data replaced wholesale.
+		var/list/web_nodes = D.tech_tree.get_all_nodes_data()
+		var/list/web_computed = list()
+		for(var/list/node_data in web_nodes)
+			var/list/entry = node_data.Copy()
+			if(!entry["unlocked"])
+				var/datum/scp_tech_node/node = D.tech_tree.get_node(entry["id"])
+				if(node.node_type == TECH_TYPE_INSIGHT && !node.insight_discovered)
+					entry["state"] = "hidden_insight"
+				else
+					var/unlockable = node.is_unlockable(D.tech_tree, D.site_research_points, null)
+					entry["state"] = unlockable ? "available" : "blocked"
+					if(!unlockable)
+						var/list/missing = node.get_missing_prerequisites(D.tech_tree)
+						var/list/missing_names = list()
+						for(var/list/m in missing)
+							missing_names += m["name"]
+						entry["missing_prereqs"] = missing_names
+						if(node.research_cost > D.site_research_points)
+							entry["points_shortfall"] = node.research_cost - D.site_research_points
+						if(node.cm_scp_designation)
+							var/datum/scp_research/cm_research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(node.cm_scp_designation) : null
+							if(!cm_research || cm_research.research_level < node.cm_tier)
+								entry["cm_block"] = list("scp" = node.cm_scp_designation, "tier" = node.cm_tier, "current" = cm_research ? cm_research.research_level : 0)
+			web_computed += list(entry)
+		director_data["tech_nodes"] = web_computed
 		director_data["projects"] = D.get_projects_data()
 		director_data["teams"] = D.get_teams_data()
 		director_data["research_log"] = D.research_log
@@ -172,6 +198,38 @@
 				if(team.id == team_id)
 					GLOB.scp_research_director.deny_join(team, ckey_name)
 					return TRUE
+			return TRUE
+		if("PRG_invite_member")
+			var/team_id = params["team_id"]
+			for(var/datum/scp_research_team/team in GLOB.scp_research_director.teams)
+				if(team.id != team_id)
+					continue
+				if(!GLOB.scp_research_director.can_manage_team(team, user))
+					to_chat(user, SPAN_WARNING("Only the team leader can invite members."))
+					return TRUE
+				var/invited = tgui_input_text(user, "Ckey to invite to [team.name]:", "Invite Member")
+				if(!invited)
+					return TRUE
+				if(GLOB.scp_research_director.invite_member(team, invited, user))
+					to_chat(user, SPAN_NOTICE("[invited] added to [team.name]."))
+				else
+					to_chat(user, SPAN_WARNING("Could not add [invited] — already a member or invalid ckey."))
+				return TRUE
+			return TRUE
+		if("PRG_kick_member")
+			var/team_id = params["team_id"]
+			var/kick_ckey = params["ckey"]
+			for(var/datum/scp_research_team/team in GLOB.scp_research_director.teams)
+				if(team.id != team_id)
+					continue
+				if(!GLOB.scp_research_director.can_manage_team(team, user))
+					to_chat(user, SPAN_WARNING("Only the team leader can remove members."))
+					return TRUE
+				if(GLOB.scp_research_director.kick_member(team, kick_ckey, user))
+					to_chat(user, SPAN_NOTICE("[kick_ckey] removed from [team.name]."))
+				else
+					to_chat(user, SPAN_WARNING("Could not remove [kick_ckey]."))
+				return TRUE
 			return TRUE
 		if("PRG_fabricate_catalog")
 			if(!can_manage)

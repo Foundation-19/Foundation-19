@@ -76,6 +76,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/last_contained_time = 0
 	var/total_time_breached = 0
 	var/breach_start_time = 0
+	/// Per-ckey D-Class test count this round — feeds the dclass_empathy insight.
+	var/static/list/dclass_tests_this_round = list()
 
 /datum/scp_research/New(datum/scp/scp_datum)
 	if(!scp_datum)
@@ -97,6 +99,17 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	// and any active research projects targeting this SCP.
 	if(GLOB.scp_research_director)
 		GLOB.scp_research_director.on_points_earned(src, amount, source)
+		// Research web: insight triggers keyed on point sources.
+		switch(source)
+			if("scanner_observation")
+				scanner_observation_count++
+				if(scanner_observation_count >= 15)
+					GLOB.scp_research_director.observe_event("anomaly_residual_charge", designation, null)
+			if("cross_interaction_discovery")
+				GLOB.scp_research_director.observe_event("cross_anomaly_discovery", designation, null)
+
+/datum/scp_research
+	var/scanner_observation_count = 0
 
 /datum/scp_research/proc/check_tier_upgrade()
 	var/next_tier = research_level + 1
@@ -178,6 +191,14 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	GLOB.scp_research_tracker.log_test(parent, tester, test_type, "+[points] points ([risk_level] risk) in [area_scp.name]")
 	// Codex: tests advance personal knowledge to detailed.
 	codex_on_test(designation, tester, CODEX_DETAILED)
+	// Research web: insight triggers fired by test activities.
+	if(GLOB.scp_research_director)
+		if(risk_level == "extreme")
+			GLOB.scp_research_director.observe_event("extreme_stress", designation, tester)
+		if(test_type == "dclass")
+			dclass_tests_this_round[tester.ckey] = (dclass_tests_this_round[tester.ckey] || 0) + 1
+			if(dclass_tests_this_round[tester.ckey] >= 5)
+				GLOB.scp_research_director.observe_event("dclass_empathy", designation, tester)
 	// Cross-SCP interactions: testing an SCP may discover a hidden pairing.
 	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && tester)
 		SSscp_cross_interactions.try_discover_interaction(designation, tester.ckey)
@@ -213,6 +234,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 			total_time_breached += (world.time - breach_start_time)
 			breach_start_time = 0
 		add_research_points(50, "breach_resolution")
+		// Research web: swift recontainment is an insight trigger.
+		if(GLOB.scp_research_director && (world.time - last_breach_time) < 5 MINUTES)
+			GLOB.scp_research_director.observe_event("breach_psychology", designation, null)
 		SEND_SIGNAL(parent, COMSIG_CONTAINMENT_RECONTAINED, src, parent)
 		hook_scp_recontained(designation, parent)
 		update_containment_rating()

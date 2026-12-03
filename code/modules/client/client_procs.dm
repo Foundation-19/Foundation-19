@@ -355,6 +355,8 @@
 /client/proc/retry_panel_init()
 	if(QDELETED(stat_panel) || stat_panel.is_ready())
 		return
+	if(QDELETED(src))
+		return
 	// A page that sent 'ready' flips the window to READY and starts
 	// sending tab messages; until then assume the browse was lost.
 	stat_panel.initialize(

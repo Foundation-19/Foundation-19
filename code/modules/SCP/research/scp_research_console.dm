@@ -97,7 +97,35 @@
 		director_data["research_multiplier"] = round((D.tech_tree.get_research_multiplier() - 1) * 100)
 		director_data["sanity_resist"] = round(D.tech_tree.get_sanity_resist() * 100)
 		director_data["containment_floor"] = D.tech_tree.get_containment_floor()
-		director_data["tech_nodes"] = D.tech_tree.get_all_nodes_data()
+		// Research web: computed per-node states + layout coordinates.
+		var/list/web_nodes = D.tech_tree.get_all_nodes_data()
+		var/list/web_computed = list()
+		for(var/list/node_data in web_nodes)
+			var/list/entry = node_data.Copy()
+			if(!entry["unlocked"])
+				var/datum/scp_tech_node/node = D.tech_tree.get_node(entry["id"])
+				// Insight gate state.
+				if(node.node_type == TECH_TYPE_INSIGHT && !node.insight_discovered)
+					entry["state"] = "hidden_insight"
+				else
+					var/unlockable = node.is_unlockable(D.tech_tree, D.site_research_points, null)
+					entry["state"] = unlockable ? "available" : "blocked"
+					if(!unlockable && entry["state"] != "hidden_insight")
+						var/list/missing = node.get_missing_prerequisites(D.tech_tree)
+						var/list/missing_names = list()
+						for(var/list/m in missing)
+							missing_names += m["name"]
+						// Missing prereqs OR pool shortfall OR SCP tier shortfall.
+						entry["missing_prereqs"] = missing_names
+						if(site_shortfall(node, D) > 0)
+							entry["points_shortfall"] = site_shortfall(node, D)
+						if(node.cm_scp_designation)
+							var/datum/scp_research/cm_research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(node.cm_scp_designation) : null
+							if(!cm_research || cm_research.research_level < node.cm_tier)
+								entry["cm_block"] = list("scp" = node.cm_scp_designation, "tier" = node.cm_tier, "current" = cm_research ? cm_research.research_level : 0)
+			web_computed += list(entry)
+		director_data["tech_nodes"] = web_computed
+		director_data["catalog"] = D.tech_tree.get_catalog_items()
 		director_data["projects"] = D.get_projects_data()
 		director_data["teams"] = D.get_teams_data()
 		director_data["research_log"] = D.research_log
@@ -251,14 +279,19 @@
 				to_chat(user, SPAN_WARNING("No countermeasure program exists for SCP-[selected_scp]."))
 				return
 			if(!cm["unlocked"])
-				to_chat(user, SPAN_WARNING("Countermeasure locked: SCP-[selected_scp] research must reach [SCP_RESEARCH_TIER_NAME(cm["required_tier"])] tier first."))
+				if(cm["required_tier"] && cm["current_tier"] < cm["required_tier"])
+					to_chat(user, SPAN_WARNING("Countermeasure locked: SCP-[selected_scp] research must reach [SCP_RESEARCH_TIER_NAME(cm["required_tier"])] tier first."))
+				else if(cm["node_id"] && !cm["node_unlocked"])
+					to_chat(user, SPAN_WARNING("Countermeasure locked: unlock the associated countermeasure node in the Research Web first."))
+				else
+					to_chat(user, SPAN_WARNING("Countermeasure locked."))
 				return
 			var/type_path = text2path(cm["type"])
 			if(!type_path)
 				return
 			new type_path(get_turf(src))
 			to_chat(user, SPAN_NOTICE("[cm["name"]] fabricated at the console."))
-			log_and_message_staff("[key_name(user)] fabricated [cm["name"]] (SCP-[selected_scp] tier reward).")
+			log_and_message_staff("[key_name(user)] fabricated [cm["name"]] (SCP-[selected_scp] countermeasure).")
 			return TRUE
 		if("PRG_clear_selection")
 			selected_scp = null
@@ -356,6 +389,38 @@
 					GLOB.scp_research_director.deny_join(team, ckey_name)
 					return TRUE
 			return TRUE
+		if("PRG_invite_member")
+			var/team_id = params["team_id"]
+			for(var/datum/scp_research_team/team in GLOB.scp_research_director.teams)
+				if(team.id != team_id)
+					continue
+				if(!GLOB.scp_research_director.can_manage_team(team, user))
+					to_chat(user, SPAN_WARNING("Only the team leader can invite members."))
+					return TRUE
+				var/invited = tgui_input_text(user, "Ckey to invite to [team.name]:", "Invite Member")
+				if(!invited)
+					return TRUE
+				if(GLOB.scp_research_director.invite_member(team, invited, user))
+					to_chat(user, SPAN_NOTICE("[invited] added to [team.name]."))
+				else
+					to_chat(user, SPAN_WARNING("Could not add [invited] — already a member or invalid ckey."))
+				return TRUE
+			return TRUE
+		if("PRG_kick_member")
+			var/team_id = params["team_id"]
+			var/kick_ckey = params["ckey"]
+			for(var/datum/scp_research_team/team in GLOB.scp_research_director.teams)
+				if(team.id != team_id)
+					continue
+				if(!GLOB.scp_research_director.can_manage_team(team, user))
+					to_chat(user, SPAN_WARNING("Only the team leader can remove members."))
+					return TRUE
+				if(GLOB.scp_research_director.kick_member(team, kick_ckey, user))
+					to_chat(user, SPAN_NOTICE("[kick_ckey] removed from [team.name]."))
+				else
+					to_chat(user, SPAN_WARNING("Could not remove [kick_ckey]."))
+				return TRUE
+			return TRUE
 		if("PRG_fabricate_catalog")
 			if(!allowed(user))
 				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required."))
@@ -371,6 +436,49 @@
 			to_chat(user, SPAN_NOTICE("[catalog_items[type_path]] fabricated at the console."))
 			log_and_message_staff("[key_name(user)] fabricated [catalog_items[type_path]] (research catalog).")
 			return TRUE
+		if("PRG_deconstruct_item")
+			// Research web insight: deconstructing an SCP-derived item.
+			if(!allowed(user))
+				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required."))
+				return
+			var/obj/item/held = user.get_active_hand()
+			if(!held)
+				to_chat(user, SPAN_WARNING("Hold the item you want to deconstruct."))
+				return
+			if(!istype(held, /obj/item) || !length(holded_is_anomalous(held)))
+				to_chat(user, SPAN_WARNING("That item contains nothing anomalous to study."))
+				return
+			var/list/findings = holded_is_anomalous(held)
+			qdel(held)
+			GLOB.scp_research_director.observe_event("anomalous_materials", findings.len ? findings[1] : null, user)
+			var/datum/scp_research/bonus_research = findings.len ? GLOB.scp_research_tracker.get_research(findings[1]) : null
+			if(bonus_research)
+				bonus_research.add_research_points(30, "item_deconstruction")
+			to_chat(user, SPAN_NOTICE("You feed \the [held] into the deconstruction array. Spectrometry data logged."))
+			log_and_message_staff("[key_name(user)] deconstructed an anomalous item (research web insight check).")
+			return TRUE
+
+/obj/machinery/scp_research_console/proc/holded_is_anomalous(obj/item/I)
+	// An item is 'anomalous' if its type path lives under an SCP icon dir or
+	// it is a registered countermeasure item, or it originated from an SCP.
+	var/list/scp_designations = list()
+	if(GLOB.scp_countermeasure_registry)
+		for(var/desg in GLOB.scp_countermeasure_registry)
+			if(I.type == GLOB.scp_countermeasure_registry[desg]["type"])
+				scp_designations += desg
+	// SCP-derived path heuristic: typepath contains "/scp" or "scp-" segment.
+	var/type_text = "[I.type]"
+	if(findtext(lowertext(type_text), "scp"))
+		// Best-effort designation extraction: "SCP-XXX" style in path.
+		var/regex/R = regex("scp-?(\\d+)", "i")
+		if(R.Find(type_text))
+			var/desg = R.group[1]
+			if(GLOB.scp_research_tracker.get_research(desg))
+				scp_designations += desg
+	return scp_designations
+
+/obj/machinery/scp_research_console/proc/site_shortfall(datum/scp_tech_node/node, datum/scp_research_director/D)
+	return max(0, node.research_cost - D.site_research_points)
 
 /obj/machinery/scp_research_console/proc/find_project_by_id(project_id)
 	var/wanted = text2num(project_id)
