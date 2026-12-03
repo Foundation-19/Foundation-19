@@ -19,7 +19,7 @@
 /// Humans: the `health` var only tracks brain damage, so compute the real
 /// aggregate organ damage for the critical-condition check. At or below
 /// zero the subject is actually dying (organ damage, oxyloss, halloss,
-/// pain-crit shock) — not merely asleep or stunned.
+/// pain-crit shock) -- not merely asleep or stunned.
 /mob/living/carbon/human/in_critical_condition()
 	return (maxHealth - getBruteLoss() - getFireLoss() - getToxLoss() - getOxyLoss() - getCloneLoss() - getHalLoss() - getBrainLoss()) <= 0
 

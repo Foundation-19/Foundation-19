@@ -3,7 +3,7 @@
 //    sleep, starvation drains health and dulls the senses
 //  - action bar abilities: Mimic Voice, Pounce, Lure Call, Hibernate,
 //    Adrenaline Burst, Detect Weakness (daedalusdock set, F19 AB_INNATE)
-//  - detection model: 939 is blind — it "sees" via sound. Nearby humans are
+//  - detection model: 939 is blind -- it "sees" via sound. Nearby humans are
 //    detected when they speak, breathe close, or are already known targets.
 //    The AI holder ignores mobs 939 hasn't heard; the PLAYER's view is gated
 //    by the same detection (smell/sound hint messages replace true sight).
@@ -95,6 +95,13 @@
 	SCP.min_time = 20 MINUTES
 	spawn_area = get_area(src)
 
+	// Blind hunter: the screen goes black; the world is sound.
+	RegisterSignal(src, COMSIG_MOB_HEARD_SPEECH, PROC_REF(on_heard_speech))
+	if(client)
+		overlay_fullscreen("scp939_blind", /atom/movable/screen/fullscreen/blind)
+	RegisterSignal(src, COMSIG_MOB_LOGIN, PROC_REF(on_client_login))
+	RegisterSignal(src, COMSIG_MOB_LOGOUT, PROC_REF(on_client_logout))
+
 	mimic_action = new /datum/action/scp939_mimic(src)
 	pounce_action = new /datum/action/scp939_pounce(src)
 	lure_action = new /datum/action/scp939_lure(src)
@@ -115,7 +122,104 @@
 	QDEL_NULL(hibernate_action)
 	QDEL_NULL(adrenaline_action)
 	QDEL_NULL(detect_action)
+	UnregisterSignal(src, list(COMSIG_MOB_HEARD_SPEECH, COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT))
 	return ..()
+
+// --- Blind hunter screen handling -------------------------------------------
+
+/mob/living/simple_animal/hostile/scp939/proc/on_client_login(datum/source)
+	overlay_fullscreen("scp939_blind", /atom/movable/screen/fullscreen/blind)
+	to_chat(src, SPAN_NOTICE(SPAN_BOLD("You are blind. You hunt by sound and smell.")))
+
+/mob/living/simple_animal/hostile/scp939/proc/on_client_logout(datum/source)
+	clear_fullscreen("scp939_blind", 0)
+
+// 939 hears speech through the normal say pipeline -- this signal fires on
+// the LISTENER side for every mob in earshot. Use it to register voices
+// (mimicry) and to flag loud events for the next echo ping.
+/mob/living/simple_animal/hostile/scp939/proc/on_heard_speech(mob/living/speaker, message)
+	if(speaker == src || speaker.stat == DEAD)
+		return
+	add_perceived(speaker, "voice")
+
+// ---------------------------------------------------------------------------
+// Echolocation: the blind hunter's perception loop. Every Life tick the
+// 939 "sweeps" for noise: any living mob whose current noise_level carries
+// to it (range + LOS) becomes a ping -- a direction/distance hint -- and a
+// valid AI target. Silent mobs simply do not exist to it.
+// ---------------------------------------------------------------------------
+
+/mob/living/simple_animal/hostile/scp939
+	var/list/perceived = list()			// mob -> "dir/dist" descriptor
+	var/perceived_expiry = 4 SECONDS	// pings fade fast: perception is live
+	var/echo_range_bonus = 0			// Listen Closely widens the sweep
+
+/mob/living/simple_animal/hostile/scp939/proc/add_perceived(mob/living/L, kind)
+	if(!istype(L) || L == src || L.stat == DEAD)
+		return
+	perceived[L] = list("kind" = kind, "expires" = world.time + perceived_expiry)
+
+/mob/living/simple_animal/hostile/scp939/proc/ProcessEcholocation()
+	// expire old pings
+	for(var/mob/living/L in perceived)
+		var/list/data = perceived[L]
+		if(!L || QDELETED(L) || L.stat == DEAD || world.time > data["expires"])
+			perceived -= L
+
+	var/turf/here = get_turf(src)
+	if(!here)
+		return
+	var/sweep_range = 8 + echo_range_bonus
+	var/list/found = list()
+	for(var/mob/living/L in range(sweep_range, src))
+		if(L == src || L.stat == DEAD || L.SCP)
+			continue
+		if(L.alpha <= 20 || L.invisibility >= INVISIBILITY_LEVEL_ONE)
+			continue // hidden/phase-shifted prey is silent to us too
+		var/heard_dir = L.is_heard_from(here)
+		if(!heard_dir)
+			continue
+		found += L
+		add_perceived(L, "sound")
+
+	// Player-facing perception: describe what was heard.
+	if(client && length(found))
+		for(var/mob/living/L in found)
+			DescribeNoise(L)
+
+	// AI: detected mobs become valid targets even without sight.
+	if(ai_holder && !client)
+		for(var/mob/living/L in found)
+			if(!ai_holder.target)
+				ai_holder.target = L
+				if(ai_holder.stance == STANCE_IDLE)
+					ai_holder.stance = STANCE_ALERT
+
+/mob/living/simple_animal/hostile/scp939/proc/DescribeNoise(mob/living/L)
+	var/dist = get_dist(src, L)
+	var/dir_text = dir2text(get_dir(src, L))
+	var/dist_word
+	switch(dist)
+		if(0 to 1)
+			dist_word = "right here"
+		if(2 to 4)
+			dist_word = "close"
+		if(5 to 8)
+			dist_word = "nearby"
+		else
+			dist_word = "far"
+	var/noise = L.noise_level
+	var/desc
+	if(noise >= 7)
+		desc = "You hear loud movement [dist_word] to the [dir_text]"
+	else if(noise >= 3)
+		desc = "You hear something moving [dist_word] to the [dir_text]"
+	else
+		desc = "You hear faint sounds [dist_word] to the [dir_text]"
+	// Learned voices are marked -- the predator recognizes its meals.
+	if(ishuman(L) && learned_voices[L.real_name])
+		desc += " -- you recognize [L.real_name]'s voice"
+	to_chat(src, SPAN_WARNING("[desc]."))
 
 /mob/living/simple_animal/hostile/scp939/Life()
 	. = ..()
@@ -123,6 +227,7 @@
 		return
 	if(stat == DEAD)
 		return
+	decay_noise()
 	check_containment_status()
 	// Sleeping (healing) suspends hunger and hunting.
 	if(sleeping_until > world.time)
@@ -130,6 +235,10 @@
 	amnestic_cloud()
 	process_nutrition()
 	ProcessNeglect()
+	ProcessEcholocation()
+	// Keep the blind overlay up (relogin/view changes can drop it).
+	if(client)
+		overlay_fullscreen("scp939_blind", /atom/movable/screen/fullscreen/blind)
 
 /mob/living/simple_animal/hostile/scp939/death(gibbed, deathmessage = "collapses with a final, gurgling hiss", show_dead_message)
 	if(SCP && SCP.research)
@@ -159,14 +268,14 @@
 	if(!duration)
 		duration = rand(sleep_duration_min, sleep_duration_max)
 	sleeping_until = world.time + duration
-	Sleeping(3)
+	SetSleeping(3)
 	to_chat(src, SPAN_NOTICE("You are sated. You fall into a deep healing slumber..."))
 	addtimer(CALLBACK(src, PROC_REF(wake_from_sleep), duration), duration)
 
 /mob/living/simple_animal/hostile/scp939/proc/wake_from_sleep(duration)
 	if(stat == DEAD)
 		return
-	Sleeping(0)
+	SetSleeping(0)
 	health = maxHealth
 	nutrition = nutrition_max * 0.3
 	to_chat(src, SPAN_NOTICE("You wake from your slumber, fully healed."))
@@ -287,6 +396,9 @@
 	learned_voices[voice_key] = H.voice_name || H.real_name
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(5, "voice_learned")
+		// Research web: three distinct voices is an insight trigger.
+		if(length(learned_voices) >= 3 && GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_event("n939_vocal_cords", "939", null)
 
 /mob/living/simple_animal/hostile/scp939/proc/mimic_say(voice_name, message)
 	if(world.time < last_mimic_time + mimic_cooldown)
@@ -300,6 +412,8 @@
 		if(H == src)
 			continue
 		to_chat(H, "<b>[voice_name]</b> says, \"[message]\"")
+	// Every victim who answers the mimicry makes noise -- free pings.
+	to_chat(src, SPAN_NOTICE("You throw [voice_name]'s voice into the dark. Anyone who answers will be heard."))
 	return TRUE
 
 /mob/living/simple_animal/hostile/scp939/verb/mimic_say_verb()
@@ -308,17 +422,21 @@
 	mimic_action?.Activate()
 
 /mob/living/simple_animal/hostile/scp939/proc/pounce()
+	// A blind predator can only pounce what it has heard. Pouncing on
+	// silence would break the fiction -- targets come from perception.
 	var/list/candidates = list()
-	for(var/mob/living/L in view(5, src))
-		if(L == src || L.stat == DEAD)
+	for(var/mob/living/L in perceived)
+		if(L == src || L.stat == DEAD || QDELETED(L))
 			continue
-		if(L.SCP)
+		if(get_dist(src, L) > 5)
 			continue
 		candidates += L
 	if(!length(candidates))
-		to_chat(src, SPAN_WARNING("No targets close enough to pounce on."))
+		to_chat(src, SPAN_WARNING("You haven't heard anything close enough to pounce on."))
 		return
-	var/mob/living/target = input(src, "Choose a target to pounce on:", "Pounce") as null|anything in candidates
+	var/mob/living/target = candidates[1]
+	if(length(candidates) > 1)
+		target = input(src, "Choose a sound to pounce on:", "Pounce") as null|anything in candidates
 	if(!target || QDELETED(target))
 		return
 	visible_message(SPAN_DANGER("[src] leaps at [target] with terrifying speed!"))
@@ -335,19 +453,27 @@
 		H.reagents?.add_reagent(/datum/reagent/medicine/amnestics/classh, 2)
 		learn_voice(H)
 	target.visible_message(SPAN_DANGER("[src] pounces on [target]!"), SPAN_USERDANGER("[src] pounces on you!"))
+	// The pounce reveals the target at point-blank: smell supersedes sound.
+	add_perceived(target, "touch")
 
 /mob/living/simple_animal/hostile/scp939/proc/lure_call()
-	var/list/voice_options = list("Help me!", "Is anyone there?", "I'm hurt!", "Please, over here!", "I'm trapped!")
+	// Preferred: mimic a LEARNED voice -- far more convincing bait.
+	var/list/voice_options = list()
+	if(length(learned_voices))
+		voice_options += learned_voices
+	voice_options += list("Help me!", "Is anyone there?", "I'm hurt!", "Please, over here!", "I'm trapped!")
 	var/chosen = input(src, "Choose a lure call:", "Lure Call") as null|anything in voice_options
 	if(!chosen)
 		return
-	visible_message(SPAN_WARNING("You hear a voice calling: \"[chosen]\""))
-	playsound(src, 'sounds/voice/human_female_scream_1.ogg', 60, TRUE, 15)
-	for(var/mob/living/carbon/human/H in hearers(15, src))
+	// The lure radiates real sound: victims hear it with a direction,
+	// and curious ones who reply (make noise) ping on the next sweep.
+	var/lure_text = "You hear a voice calling from somewhere: \"[chosen]\""
+	for(var/mob/living/carbon/human/H in hearers(14, src))
 		if(H == src || H.stat == DEAD)
 			continue
-		if(prob(50))
-			to_chat(H, SPAN_WARNING("You hear someone calling for help nearby..."))
+		to_chat(H, SPAN_WARNING(lure_text))
+	playsound(src, 'sounds/voice/human_female_scream_1.ogg', 50, TRUE, 8)
+	to_chat(src, SPAN_NOTICE("You call out. The dark will do the rest -- anyone who answers is meat."))
 
 /mob/living/simple_animal/hostile/scp939/proc/adrenaline_burst()
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/scp939_adrenaline, TRUE, -1.5)
@@ -362,22 +488,34 @@
 	if(stat != DEAD)
 		to_chat(src, SPAN_NOTICE("Your adrenaline burst fades."))
 
+// Listen Closely: an intense hearing sweep. Widens the echo range and
+// reports the single LOUDEST thing heard, with wounded prey prioritized --
+// blood smells like an easy meal even through a wall.
 /mob/living/simple_animal/hostile/scp939/proc/detect_weakness()
-	var/mob/living/carbon/human/weakest = null
-	var/weakest_health = 999
-	for(var/mob/living/carbon/human/H in range(12, src))
-		if(H == src || H.stat == DEAD)
+	var/turf/here = get_turf(src)
+	if(!here)
+		return
+	var/mob/living/best = null
+	var/best_score = -1
+	for(var/mob/living/L in range(8 + echo_range_bonus + 4, src))
+		if(L == src || L.stat == DEAD || L.SCP)
 			continue
-		var/health_pct = (H.health / H.maxHealth) * 100
-		if(health_pct < weakest_health)
-			weakest_health = health_pct
-			weakest = H
-	if(weakest)
-		var/dist = get_dist(src, weakest)
-		var/dir_text = dir2text(get_dir(src, weakest))
-		to_chat(src, SPAN_NOTICE("You sense weak prey [dist] tiles to the [dir_text]."))
+		if(!L.is_heard_from(here))
+			continue
+		var/score = L.noise_level
+		if(ishuman(L) && (L.health < L.maxHealth * 0.5))
+			score += 6 // wounded prey smells rich
+		if(score > best_score)
+			best_score = score
+			best = L
+	if(best)
+		var/dist = get_dist(src, best)
+		var/dir_text = dir2text(get_dir(src, best))
+		var/detail = ishuman(best) && (best.health < best.maxHealth * 0.5) ? " -- it smells wounded" : ""
+		to_chat(src, SPAN_NOTICE("You listen closely: prey [dist] tiles to the [dir_text][detail]."))
+		add_perceived(best, "listen")
 	else
-		to_chat(src, SPAN_NOTICE("No prey detected nearby."))
+		to_chat(src, SPAN_NOTICE("Silence. Nothing stirs within earshot."))
 
 // ---------------------------------------------------------------------------
 // Pack behavior: share learned targets with other 939s
@@ -391,7 +529,7 @@
 		// Human-driven pack members get the intel as a chat hint; AI pack
 		// members get the target set directly.
 		if(pack_member.client)
-			to_chat(pack_member, SPAN_WARNING("You hear [pack_member == src ? "your own" : "another 939's"] hunt nearby — [target.real_name] is prey."))
+			to_chat(pack_member, SPAN_WARNING("You hear [pack_member == src ? "your own" : "another 939's"] hunt nearby -- [target.real_name] is prey."))
 		else if(pack_member.ai_holder)
 			pack_member.ai_holder.target = target
 			if(pack_member.ai_holder.stance == STANCE_IDLE)
@@ -438,14 +576,19 @@
 	. += "Nutrition: [round(nutrition)]/[nutrition_max]"
 	. += "Learned Voices: [length(learned_voices)]"
 	. += "Hunger: [is_starving() ? "STARVING" : is_hungry() ? "Hungry" : "Sated"]"
+	. += "Heard Prey: [length(perceived)]"
 	if(neglect_stage)
 		. += "Neglect: [neglect_stage == 2 ? "DESPERATE" : "Restless"] ([round(neglect_time / 60)] min unfed)"
 	if(sleeping_until > world.time)
 		. += "Sleeping: [round((sleeping_until - world.time) / 10)]s"
 
 /mob/living/simple_animal/hostile/scp939/examine(mob/user)
+	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
-	. += SPAN_WARNING("It has no eyes. It hunts by sound and smell.")
+	to_chat(user, SPAN_WARNING("It has no eyes. It hunts by sound and smell."))
+	// Teach the stealth counterplay: what the crew can do about it.
+	if(ishuman(user) && !(user.SCP))
+		to_chat(user, SPAN_NOTICE("Stay still and stay quiet -- walk, don't run, and it may pass you by."))
 
 /mob/living/simple_animal/hostile/scp939/UnarmedAttack(atom/A, bypass_checks)
 	if(istype(A, /obj/machinery/door))
@@ -466,9 +609,9 @@
 	if(ishuman(L))
 		learn_voice(L)
 
-// AI holder: 939 doesn't hunt what it can't hear. Humans who spoke recently
-// (we track a short say-cooldown in list_targets) are fair game; silent ones
-// within breathing range are too.
+// AI holder: 939 hunts what it hears. The echolocation loop feeds the
+// holder targets (ProcessEcholocation sets ai_holder.target); the holder's
+// own vision is a short "hearing" radius and it never chases unseen prey.
 /datum/ai_holder/simple_animal/melee/scp939
 	cooperative = TRUE
 	speak_chance = 0
@@ -477,11 +620,16 @@
 	returns_home = FALSE
 	can_flee = FALSE
 	respect_confusion = FALSE
-	vision_range = 6 // 939 is blind; short "hearing" range
+	vision_range = 4 // 939 is blind; only point-blank noise registers here
 
 /datum/ai_holder/simple_animal/melee/scp939/can_attack(atom/movable/the_target, vision_required = TRUE)
 	if(the_target.SCP)
 		return ATTACK_FAILED
+	// Blind: don't chase targets the echolocation loop hasn't flagged.
+	if(istype(holder, /mob/living/simple_animal/hostile/scp939))
+		var/mob/living/simple_animal/hostile/scp939/S = holder
+		if(!(the_target in S.perceived))
+			return ATTACK_FAILED
 	return ..()
 
 /datum/ai_holder/simple_animal/melee/scp939/list_targets()
@@ -626,7 +774,7 @@
 	S.adrenaline_burst()
 
 /datum/action/scp939_detect
-	name = "Detect Weakness"
+	name = "Listen Closely"
 	action_type = AB_INNATE
 	button_icon = 'icons/hud/actions.dmi'
 	button_icon_state = "statue"

@@ -1,12 +1,4 @@
-// SCP-073 - "Cain". Ported from daedalusdock SCP-073.dm, adapted:
-//  - human-mob SCP following the 106/082 pattern (species + /mob/living/carbon/human)
-//  - damage reflection rides the human apply_damage pipeline (BRUTE/BURN/TOX
-//    is reflected on the most recent attacker via LAssailant)
-//  - decay aura withers flora and rots organic items
-//  - memory-touch: gentle touch causes confusion + psychological trauma
-//  - abilities: Reflect Burst, Decay Touch, Memory Wipe, Decay Pulse
-//    (F19 /datum/action AB_INNATE)
-//  - proximity sanity drain via the shared /datum/sanity system
+
 
 /mob/living/carbon/human/scp073
 	name = "cybernetic man"
@@ -65,6 +57,13 @@
 	SCP.min_playercount = 10
 	SCP.min_time = 10 MINUTES
 	SCP.regular_examine = TRUE
+	SCP.custom_possession_announce = TRUE // own motion-sensor line in do_possession
+
+	// He arrives dressed: pressed black suit and shoes, per his description.
+	var/obj/item/clothing/under/uniform = new /obj/item/clothing/under/lawyer/black(src)
+	equip_to_slot_if_possible(uniform, slot_w_uniform)
+	var/obj/item/clothing/shoes/shoes = new /obj/item/clothing/shoes/black(src)
+	equip_to_slot_if_possible(shoes, slot_shoes)
 
 	reflect_burst_action = new /datum/action/scp073_reflect_burst(src)
 	decay_touch_action = new /datum/action/scp073_decay_touch(src)
@@ -83,14 +82,14 @@
 	last_attacker = null
 	return ..()
 
+// ---------------------------------------------------------------------------
+// Life: decay aura + sanity proximity drain
+
 /mob/living/carbon/human/scp073/do_possession(mob/observer/ghost/possessor)
 	. = ..()
 	if(!.)
 		return
 	priority_announcement.Announce("Motion sensors triggered in the containment chamber of SCP-073, on-site security personnel are to investigate the issue.", "Motion Sensors")
-
-// ---------------------------------------------------------------------------
-// Life: decay aura + sanity proximity drain
 
 /mob/living/carbon/human/scp073/Life()
 	. = ..()
@@ -131,7 +130,7 @@
 /mob/living/carbon/human/scp073/apply_damage(damage = 0, damagetype = BRUTE, def_zone = null, damage_flags = 0, obj/used_weapon = null, armor_pen, silent = FALSE, obj/item/organ/external/given_organ = null)
 	// Reflect physical harm back on the attacker. Anomalous/scp-sourced
 	// damage (flagged via used_weapon SCP or no attacker) is absorbed
-	// straight — his body simply doesn't register it.
+	// straight -- his body simply doesn't register it.
 	if(damage <= 0)
 		return ..()
 	if(damagetype == BRUTE || damagetype == BURN || damagetype == TOX)
@@ -225,7 +224,7 @@
 			to_chat(src, SPAN_WARNING("Your touch has scrambled someone's memory too recently."))
 			return
 		memory_wipe_cooldown = world.time + memory_wipe_duration
-		H.visible_message(SPAN_NOTICE("[src] touches [H] gently."), SPAN_USERDANGER("Your mind goes blank — you can't remember who you are or why you're here."))
+		H.visible_message(SPAN_NOTICE("[src] touches [H] gently."), SPAN_USERDANGER("Your mind goes blank -- you can't remember who you are or why you're here."))
 		H.adjust_confusion(memory_wipe_duration)
 		if(H.sanity)
 			H.sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 5)
@@ -379,7 +378,7 @@
 		S.memory_wipe_cooldown = 0
 		return
 	S.visible_message(SPAN_WARNING("[S] focuses on [target], and [target.p_their()] eyes go blank!"))
-	to_chat(target, SPAN_USERDANGER("Your mind goes completely blank — you can't remember who you are!"))
+	to_chat(target, SPAN_USERDANGER("Your mind goes completely blank -- you can't remember who you are!"))
 	target.adjust_confusion(45 SECONDS)
 	if(target.sanity)
 		target.sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 10)

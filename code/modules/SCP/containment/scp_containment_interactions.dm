@@ -128,7 +128,7 @@
 				containment_integrity = max(0, containment_integrity - rand(5, 10))
 				owner.visible_message(SPAN_DANGER("[owner] vanishes from sight in a blur of motion!"), SPAN_USERDANGER("You burst from containment with incredible speed!"))
 				// F19: actually move the entity a few tiles in a straight
-				// line when unobserved — the RP promise backed by motion.
+				// line when unobserved -- the RP promise backed by motion.
 				var/turf/destination = get_turf(owner)
 				for(var/i in 1 to 5)
 					var/turf/next = get_step(destination, owner.dir)

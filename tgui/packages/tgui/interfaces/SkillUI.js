@@ -54,17 +54,38 @@ export const SkillUI = (props, context) => {
             {cat.skills && cat.skills.map((skill, j) => (
               <Box key={j} mb={1}>
                 <Box bold>{skill.name}</Box>
-                {skill.levels && skill.levels.map((level, k) => (
-                  <Button
-                    key={k}
-                    ml={1}
-                    selected={level.selected}
-                    disabled={level.blank || (!level.available && !admin_mode)}
-                    onClick={() => act('value_hit', { skill: skill.ref, value_hit: level.val })}
-                  >
-                    {level.name || level.val}
-                  </Button>
-                ))}
+                {skill.levels && skill.levels.map((level, k) => {
+                  if (level.blank) {
+                    return <Button key={k} ml={1} disabled>{'\u00A0'}</Button>;
+                  }
+                  // Admins get clickable level buttons; regular viewers get
+                  // plain indicators showing where their skill sits.
+                  const clickable = admin_mode && level.available;
+                  if (clickable) {
+                    return (
+                      <Button
+                        key={k}
+                        ml={1}
+                        selected={level.selected}
+                        onClick={() => act('value_hit', { skill: skill.ref, value_hit: level.val })}
+                      >
+                        {level.name || level.val}
+                      </Button>
+                    );
+                  }
+                  return (
+                    <Box
+                      key={k}
+                      inline
+                      ml={1}
+                      px={1}
+                      color={level.selected ? 'good' : 'label'}
+                      style={{ fontWeight: level.selected ? 'bold' : 'normal' }}
+                    >
+                      {level.selected ? `[${level.name}]` : level.name}
+                    </Box>
+                  );
+                })}
               </Box>
             ))}
           </Section>

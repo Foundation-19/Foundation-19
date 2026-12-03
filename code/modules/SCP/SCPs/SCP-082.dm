@@ -88,6 +88,7 @@
 	SCP.min_time = 10 MINUTES
 	SCP.min_playercount = 16
 	SCP.regular_examine = TRUE
+	SCP.custom_possession_announce = TRUE // own motion-sensor line in do_possession
 
 	ADD_TRAIT(src, TRAIT_FATFINGERS, ROUNDSTART_TRAIT)
 	init_skills()
@@ -262,7 +263,7 @@
 /mob/living/carbon/human/scp082/hear_say(message, verb = "says", datum/language/language = null, alt_name = "", italics = 0, mob/speaker = null, sound/speech_sound, sound_vol)
 	. = ..()
 	// Someone speaking TO (or near) us is social interaction. This resets
-	// the patience timer — conversation keeps Fernand content in his cell.
+	// the patience timer -- conversation keeps Fernand content in his cell.
 	if(speaker && speaker != src && ishuman(speaker))
 		last_interaction_time = world.time
 		conversations_held++
@@ -378,7 +379,7 @@
 	set category = "SCP"
 	greet_nearby()
 
-// NOTE: No "Speak French" verb — 082 has the French language added on init
+// NOTE: No "Speak French" verb -- 082 has the French language added on init
 // and the player can speak it natively (language prefix or Set Default
 // Language in the IC tab). Canned phrases would be a crutch and would
 // bypass the language system's scrambling for non-speakers.

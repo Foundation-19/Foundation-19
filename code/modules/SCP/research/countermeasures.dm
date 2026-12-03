@@ -59,17 +59,36 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 ))
 
 /proc/get_countermeasure_data(designation)
+	// Research web migration: countermeasure entries now resolve through the
+	// tech tree's COUNTERMEASURE nodes. The registry maps SCP designation ->
+	// node id. Falls back to the legacy tier data if no node exists.
+	var/static/list/designation_to_node = list(
+		"513" = "cm_513_dampener",
+		"017" = "cm_017_280_grenade",
+		"280" = "cm_017_280_grenade",
+		"012" = "cm_012_895_151_scrubber",
+		"895" = "cm_012_895_151_scrubber",
+		"151" = "cm_012_895_151_scrubber",
+		"066" = "cm_066_stabilizer",
+		"113" = "cm_113_insulated_gloves",
+		"347" = "cm_347_thermal_goggles",
+		"939" = "cm_939_thermal_goggles",
+		"013" = "cm_013_nebulizer",
+	)
 	var/list/entry = GLOB.scp_countermeasure_registry[designation]
 	if(!entry)
 		return null
 	var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(designation) : null
 	var/current_tier = research ? research.research_level : 0
+	var/datum/scp_tech_node/node = GLOB.scp_research_director && designation_to_node[designation] ? GLOB.scp_research_director.tech_tree.get_node(designation_to_node[designation]) : null
 	return list(
 		"name" = entry["name"],
 		"type" = "[entry["type"]]",
 		"required_tier" = entry["tier"],
 		"current_tier" = current_tier,
-		"unlocked" = current_tier >= entry["tier"]
+		"unlocked" = current_tier >= entry["tier"] && (!node || node.unlocked),
+		"node_id" = node ? node.node_id : null,
+		"node_unlocked" = node ? node.unlocked : FALSE,
 	)
 
 // ---------------- Acoustic Dampener Earpiece (SCP-513 T3) ----------------
@@ -218,6 +237,7 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 	w_class = ITEM_SIZE_SMALL
 	var/next_use = 0
 	var/use_cooldown = 30 SECONDS
+	var/static/list/nebulized_subjects = list()
 
 /obj/item/device/scp_amnestic_nebulizer/attack_self(mob/user)
 	if(world.time < next_use)
@@ -246,5 +266,10 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		user.visible_message(SPAN_NOTICE("\The [user] holds \the [src] to [H]'s face and releases a hiss of vapor."))
 		to_chat(H, SPAN_NOTICE("The amnestic mist dulls the strange blue compulsion."))
 		playsound(get_turf(src), 'sounds/effects/bamf.ogg', 30, TRUE)
+		// Research web: repeated nebulizer treatments map neural pathways.
+		if(GLOB.scp_research_director)
+			nebulized_subjects[H.ckey] = TRUE
+			if(length(nebulized_subjects) >= 3)
+				GLOB.scp_research_director.observe_event("o013_neural_mapping", "013", user)
 	else
 		to_chat(user, SPAN_NOTICE("No blue-light contamination detected in the subject."))

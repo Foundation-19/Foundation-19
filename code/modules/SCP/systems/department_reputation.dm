@@ -1,4 +1,4 @@
-// Department Reputation — tracks inter-department standing and drives
+// Department Reputation -- tracks inter-department standing and drives
 // cooperation multipliers. Ported from daedalusdock, adapted to F19.
 
 SUBSYSTEM_DEF(department_reputation)
@@ -91,6 +91,10 @@ SUBSYSTEM_DEF(department_reputation)
 	use_power = POWER_USE_IDLE
 	idle_power_usage = 300
 	active_power_usage = 500
+
+/obj/machinery/department_reputation_console/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
 
 /obj/machinery/department_reputation_console/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

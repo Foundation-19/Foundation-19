@@ -116,6 +116,15 @@
 	stored_mmi = null
 	return ..()
 
+// Sanity-system interface: mmi_holder occupies the BP_BRAIN slot but is not
+// a /brain -- without these, human getSanityLevel()/adjustSanityLoss()
+// runtime on every examine/memetic event against MMI-bound characters.
+/obj/item/organ/internal/mmi_holder/proc/get_sanity_level()
+	return SL_SANE // silicon brains don't do sanity
+
+/obj/item/organ/internal/mmi_holder/proc/take_sanity_damage(damage, silent)
+	return // no-op: nothing organic to traumatize
+
 /obj/item/organ/internal/mmi_holder/New(mob/living/carbon/human/new_owner, internal)
 	..(new_owner, internal)
 	if(!stored_mmi)

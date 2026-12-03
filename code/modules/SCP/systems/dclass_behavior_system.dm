@@ -1,4 +1,4 @@
-// D-Class Behavior — per-player compliance/trust/defiance tracking for
+// D-Class Behavior -- per-player compliance/trust/defiance tracking for
 // Class-D personnel. Ported from daedalusdock, adapted to F19:
 //  - find_mob_by_ckey replaced with a GLOB.player_list scan
 
@@ -97,6 +97,10 @@ SUBSYSTEM_DEF(dclass_behavior)
 		ui = new(user, src, "ScpDclassBehaviorProgram", "D-Class Behavior")
 		ui.set_autoupdate(FALSE)
 		ui.open()
+
+/obj/machinery/dclass_behavior_console/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
 
 /obj/machinery/dclass_behavior_console/tgui_state(mob/user)
 	return GLOB.physical_tgui_state

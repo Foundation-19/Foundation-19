@@ -106,12 +106,12 @@
 			strict_mode = TRUE,
 			fancy = user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
 			assets = list(
-				get_asset_datum(/datum/asset/simple/tgui_v3),
+				get_asset_datum(/datum/asset/simple/tgui_v5),
 			))
 	else
 		window.send_message("ping")
 	// Each send_asset can outlive the window (suspend Topic racing the
-	// asset loop) — bail cleanly instead of runtime on a nulled window.
+	// asset loop) -- bail cleanly instead of runtime on a nulled window.
 	if(!window || !window.client || QDELETED(window.client))
 		return FALSE
 	var/flush_queue = window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/fontawesome))
@@ -121,7 +121,7 @@
 	if (flush_queue)
 		// browse_queue_flush blocks up to 50 ticks waiting for the client's
 		// asset-verify page to confirm. During that window the user can
-		// close the UI (or log out), qdel'ing this datum — its Destroy
+		// close the UI (or log out), qdel'ing this datum -- its Destroy
 		// nulls `window`. Re-validate before using it again.
 		user.client.browse_queue_flush()
 		if(!window || closing || !user.client)
@@ -149,7 +149,7 @@
 	if(window)
 		// Only tear the window down if this UI still owns it. A dead
 		// src_object (killed program, qdel'd host) leaves a zombie UI that
-		// closes up to a tick later — by then the pooled window may have
+		// closes up to a tick later -- by then the pooled window may have
 		// been reclaimed by another UI (e.g. the main menu re-opened into
 		// it), and closing the window here would destroy THAT UI's page.
 		if(window.locked_by == src)
@@ -255,7 +255,7 @@
 			// a full cooldown measured from this click: send_cooldown is
 			// the end timestamp (COOLDOWN_START stores world.time +
 			// duration). Delaying by the full cooldown per click made a
-			// click landing 0.05s into the window wait 0.3s+tick — the
+			// click landing 0.05s into the window wait 0.3s+tick -- the
 			// ~500ms input-lag report. With TIMER_UNIQUE later clicks are
 			// ignored, so the fire time stays at the first suppression.
 			var/remaining = max(0, send_cooldown - world.time)
@@ -284,7 +284,7 @@
 		"status" = status,
 		"interface" = interface,
 		"refreshing" = refreshing,
-		// Only config/data/shared survive the frontend reducer — anything
+		// Only config/data/shared survive the frontend reducer -- anything
 		// outside those three keys is dropped, so per-user flags must ride
 		// inside config (see Layout.js light-mode override).
 		"light_mode" = user.client ? (user.client.get_preference_value(/datum/client_preference/tgui_light_mode) == GLOB.PREF_YES) : FALSE,
@@ -341,6 +341,7 @@
 		log_tgui(user, "Error: Zombie window detected, closing.",
 			window = window,
 			src_object = src_object)
+		log_game("TGUI-ZOMBIE PROBE: [window.id] never sent ready (page did not boot) after [DisplayTimeText(world.time - opened_at)]")
 		close(can_be_suspended = FALSE)
 		return
 	// Update through a normal call to ui_interact
@@ -385,7 +386,7 @@
 		// boot 'ready' was lost to a window-pool re-claim race (observed in
 		// tgui.log: lapvend claimed a suspended window, page never sent
 		// ready, and every server->client update was silently dropped by
-		// send_update's !initialized guard — the UI froze on the first
+		// send_update's !initialized guard -- the UI froze on the first
 		// screen no matter how many times the user clicked). Un-stick here
 		// and push a full update so the UI synchronizes to the current
 		// server state immediately.

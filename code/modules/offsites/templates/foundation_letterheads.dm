@@ -1,7 +1,7 @@
 // SCP Foundation + GOI letterhead templates for Foundation-19 faxes.
 // Ported from daedalusdock scp_offsites_templates.dm into F19's
 // /decl/offsite_template system.
-// NOTE: normal DM strings with [tag] interpolate — so plain strings ESCAPE
+// NOTE: normal DM strings with [tag] interpolate -- so plain strings ESCAPE
 // tags as \[tag\], while @{} raw strings keep tags bare.
 
 /decl/offsite_template/foundation
@@ -87,7 +87,7 @@
 	return convert(header)
 
 /decl/offsite_template/o5/generate_footer(origin, custom)
-	return convert(@{"[hr][small]O5 EYES ONLY — This transmission terminates at the eyes of the addressed O5 member. Breach of this channel is a capital offense under Foundation Charter Section 1.[/small]"})
+	return convert(@{"[hr][small]O5 EYES ONLY -- This transmission terminates at the eyes of the addressed O5 member. Breach of this channel is a capital offense under Foundation Charter Section 1.[/small]"})
 
 /decl/offsite_template/raisa
 	name = "Records and Information Security Administration"
@@ -95,13 +95,13 @@
 	takes_custom_footer = FALSE
 
 /decl/offsite_template/raisa/generate_header(origin, custom)
-	var/header = @{"[center][b]RAISA — RECORDS AND INFORMATION SECURITY ADMINISTRATION[/b][/center][hr]"}
+	var/header = @{"[center][b]RAISA -- RECORDS AND INFORMATION SECURITY ADMINISTRATION[/b][/center][hr]"}
 	if(custom)
 		header += "\[small\]\[i\]\[custom\]\[br\]\[/i\]\[/small\]\[hr\]"
 	return convert(header)
 
 /decl/offsite_template/raisa/generate_footer(origin, custom)
-	return convert(@{"[hr][small]RAISA records transmission — tampering with records protocols is a Class-B infraction.[/small]"})
+	return convert(@{"[hr][small]RAISA records transmission -- tampering with records protocols is a Class-B infraction.[/small]"})
 
 /decl/offsite_template/isd
 	name = "Internal Security Department"
@@ -115,4 +115,4 @@
 	return convert(header)
 
 /decl/offsite_template/isd/generate_footer(origin, custom)
-	return convert(@{"[hr][small]ISD COMMUNICATION — We are watching. We are always watching.[/small]"})
+	return convert(@{"[hr][small]ISD COMMUNICATION -- We are watching. We are always watching.[/small]"})

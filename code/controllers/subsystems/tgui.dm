@@ -13,7 +13,7 @@
 SUBSYSTEM_DEF(tgui)
 	name = "TGUI"
 	// 2.0s background refresh cadence (was 0.9s). Click feedback is
-	// unaffected — acts push updates immediately; this only slows the
+	// unaffected -- acts push updates immediately; this only slows the
 	// passive auto-rebuild of open UIs, halving background churn with
 	// no perceivable difference (TG-standard cadence).
 	wait = 20
@@ -128,7 +128,7 @@ SUBSYSTEM_DEF(tgui)
 		for(var/i in 1 to TGUI_WINDOW_HARD_LIMIT)
 			var/window_id = TGUI_WINDOW_ID(i)
 			user << browse(null, "window=[window_id]")
-		// Also tear down the stat panel and chat panel windows — clients that
+		// Also tear down the stat panel and chat panel windows -- clients that
 		// reconnected through a round restart still hold the previous round's
 		// live pages in these controls, whose JS races the new round.
 		user << browse(null, "window=statbrowser")
@@ -303,7 +303,7 @@ SUBSYSTEM_DEF(tgui)
 	if(length(user?.tgui_open_uis) == 0)
 		return count
 	// iterate a copy: ui.close() removes itself from the list (SStgui.on_close),
-	// and removing during a DM for-in skips the next entry — half the UIs
+	// and removing during a DM for-in skips the next entry -- half the UIs
 	// leaked on every logout
 	for(var/datum/tgui/ui in user.tgui_open_uis.Copy())
 		if(isnull(src_object) || ui.src_object == src_object)

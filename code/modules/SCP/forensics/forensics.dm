@@ -101,7 +101,7 @@
 
 /datum/forensic_scan_result/proc/format_output()
 	var/list/report = list()
-	report += SPAN_NOTICE("<b>Forensic Scan Report — [target_name]</b>")
+	report += SPAN_NOTICE("<b>Forensic Scan Report -- [target_name]</b>")
 	switch(scan_tier)
 		if(FORENSIC_SCAN_TIER_BASIC)
 			if(LAZYLEN(fingerprints_found))

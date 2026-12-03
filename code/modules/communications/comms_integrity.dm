@@ -1,4 +1,4 @@
-// Comms integrity subsystem — department radio channels degrade during
+// Comms integrity subsystem -- department radio channels degrade during
 // containment breaches (simulating panic crosstalk / overloaded relay
 // capacity). The Communications Officer must physically visit the affected
 // department's telecomms server in the Server Farm and reboot it to restore
@@ -71,7 +71,7 @@ SUBSYSTEM_DEF(comms_integrity)
 		to_chat(user, SPAN_WARNING("[ch_name] server is already rebooting."))
 		return FALSE
 	if(CS.integrity >= 100)
-		to_chat(user, SPAN_NOTICE("[ch_name] relay is running at full capacity — reboot unnecessary."))
+		to_chat(user, SPAN_NOTICE("[ch_name] relay is running at full capacity -- reboot unnecessary."))
 		return FALSE
 	rebooting[ch_name] = world.time + 1 MINUTES
 	to_chat(user, SPAN_NOTICE("Rebooting [ch_name] relay... channel will be restored in approximately one minute."))

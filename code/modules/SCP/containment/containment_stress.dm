@@ -413,6 +413,9 @@
 			if(research)
 				research.add_research_points(10, "containment_stress_work")
 				to_chat(worker, SPAN_NOTICE("+10 research points for [owner.SCP.designation] research."))
+				// Research web: working a zone after a breach is an insight trigger.
+				if(GLOB.scp_research_director && research.containment_status != SCP_BREACHED && research.times_breached > 0)
+					GLOB.scp_research_director.observe_event("breach_forensics", owner.SCP.designation, worker)
 	on_work_complete(worker)
 
 /datum/containment_stress/proc/on_work_failure(mob/living/carbon/human/worker)

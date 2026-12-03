@@ -19,7 +19,7 @@
 	damage_mask = null
 	blood_mask = null
 
-	// Damage overrides — his body absorbs; reflection handles the rest
+	// Damage overrides -- his body absorbs; reflection handles the rest
 	brute_mod = 0.0
 	burn_mod = 0.0
 	toxins_mod = 0.0
