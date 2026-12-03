@@ -1275,6 +1275,12 @@
 	icon_state = "checkpoint1"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
+
+/area/site53/lhcz/divisions
+	name = "\improper HCZ Divisions Preperation Room"
+	icon_state = "checkpoint1"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/lhcz/scp1102entrance
 	name = "\improper SCP-1102 Bunker Entrance"
 	icon_state = "checkpoint1"
