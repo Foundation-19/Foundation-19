@@ -54,7 +54,7 @@
 		"rotting elderly man", //Name (Should not be the scp desg, more like what it can be described as to viewers)
 		SCP_KETER, //Obj Class
 		"106", //Numerical Designation
-		SCP_PLAYABLE
+		SCP_PLAYABLE|SCP_WHITELISTED
 	)
 
 	SCP.min_time = 40 MINUTES
@@ -688,7 +688,8 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 
 /mob/observer/eye/scp106/EyeMove(direct)
 	var/turf/step = get_turf(get_step(src, direct))
-	if(istype(step, /turf/unsimulated)) // Mostly to prevent people from moving into/through mineral rocks
+	// get_step off the map edge returns null.
+	if(!step || istype(step, /turf/unsimulated)) // Mostly to prevent people from moving into/through mineral rocks
 		return
 	if(!step.is_phasable())
 		return FALSE

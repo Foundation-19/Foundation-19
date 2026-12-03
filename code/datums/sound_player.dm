@@ -115,7 +115,9 @@ GLOBAL_DATUM_INIT(sound_player, /decl/sound_player, new)
 	listeners = list()
 	listener_status = list()
 
-	RegisterSignal(source, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum, qdel_self))
+	// the source may already have a token from an earlier lifetime of this
+	// sound id; re-registration is intentional
+	RegisterSignal(source, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum, qdel_self), TRUE)
 
 	if(ismovable(source))
 		proxy_listener = new(source, TYPE_PROC_REF(/datum/sound_token, PrivAddListener), TYPE_PROC_REF(/datum/sound_token, PrivLocateListeners), range, proc_owner = src)
@@ -200,8 +202,9 @@ GLOBAL_DATUM_INIT(sound_player, /decl/sound_player, new)
 
 	listeners += listener
 
-	RegisterSignal(listener, COMSIG_MOVED, TYPE_PROC_REF(/datum/sound_token, PrivUpdateListenerLoc))
-	RegisterSignal(listener, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum/sound_token, PrivRemoveListener))
+	// a listener can leave range and come back; re-registration is expected
+	RegisterSignal(listener, COMSIG_MOVED, TYPE_PROC_REF(/datum/sound_token, PrivUpdateListenerLoc), TRUE)
+	RegisterSignal(listener, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum/sound_token, PrivRemoveListener), TRUE)
 
 	PrivUpdateListenerLoc(listener, FALSE)
 

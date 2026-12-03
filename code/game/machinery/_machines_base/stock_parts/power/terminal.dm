@@ -73,7 +73,7 @@
 		unset_terminal(machine, terminal)
 	terminal = new_terminal
 	terminal.master = src
-	RegisterSignal(terminal, COMSIG_PARENT_QDELETING, PROC_REF(unset_terminal))
+	RegisterSignal(terminal, COMSIG_PARENT_QDELETING, PROC_REF(on_terminal_qdeleting))
 	RegisterSignal(machine, COMSIG_MOVED, PROC_REF(machine_moved))
 
 	set_status(machine, PART_STAT_CONNECTED)
@@ -96,7 +96,14 @@
 	new_terminal.connect_to_network()
 	set_terminal(machine, new_terminal)
 
-/obj/item/stock_parts/power/terminal/proc/unset_terminal(obj/machinery/power/old_terminal, obj/machinery/machine)
+/obj/item/stock_parts/power/terminal/proc/unset_terminal(obj/machinery/machine, obj/machinery/power/old_terminal)
+	if(isnull(machine) || isnum(machine))
+		// Called as a COMSIG signal handler (source = the dying terminal):
+		// signal callbacks deliver (source, ...) — our (machine, terminal)
+		// param order put the dying terminal into `machine`. Recover the
+		// machine from our location instead.
+		old_terminal = isnum(machine) ? machine : old_terminal
+		machine = istype(loc, /obj/machinery) ? loc : null
 	UnregisterSignal(machine, COMSIG_MOVED)
 	UnregisterSignal(old_terminal, COMSIG_PARENT_QDELETING)
 	if(!machine && istype(loc, /obj/machinery))
@@ -105,6 +112,10 @@
 		unset_status(machine, PART_STAT_CONNECTED)
 	terminal = null
 	stop_processing(machine)
+
+/// Dedicated signal handler: terminal qdeleting while we hold a ref.
+/obj/item/stock_parts/power/terminal/proc/on_terminal_qdeleting(obj/machinery/power/source)
+	unset_terminal(istype(loc, /obj/machinery) ? loc : null, source)
 
 /obj/item/stock_parts/power/terminal/proc/blocking_terminal_at_loc(obj/machinery/machine, turf/T, mob/user)
 	. = FALSE

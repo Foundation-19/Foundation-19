@@ -11,6 +11,13 @@
 #define NETWORK_035 "SCP-035 CCTV Network"
 #define NETWORK_343 "SCP-343 CCTV Network"
 #define NETWORK_895 "SCP-895 CCTV Network (CAUTION!)"
+#define NETWORK_294 "SCP-294 CCTV Network"
+#define NETWORK_082 "SCP-082 CCTV Network"
+#define NETWORK_151 "SCP-151 CCTV Network"
+#define NETWORK_912 "SCP-912 CCTV Network" 
+#define NETWORK_096 "SCP-096 Exterior CCTV Network"
+#define NETWORK_457 "SCP-457 CCTV Network"
+#define NETWORK_1507 "SCP-1507 CCTV Network"  
 #define NETWORK_RESWING "Research CCTV Network"
 /datum/map/site53/get_network_access(network)
 	switch(network)
@@ -38,7 +45,21 @@
 			return ACCESS_SCIENCE_LVL1
 		if(NETWORK_012)
 			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_294)
+			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_082)
+			return ACCESS_SCIENCE_LVL1
 		if(NETWORK_895)
+			return ACCESS_SCIENCE_LVL3
+		if(NETWORK_912)
+			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_151)
+			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_457)
+			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_1507)
+			return ACCESS_SCIENCE_LVL1
+		if(NETWORK_096)
 			return ACCESS_SCIENCE_LVL3
 		if(NETWORK_RESWING)
 			return ACCESS_SCIENCE_LVL1
@@ -60,7 +81,14 @@
 		NETWORK_012,
 		NETWORK_895,
 		NETWORK_035,
-		NETWORK_343
+		NETWORK_343,
+		NETWORK_294,
+		NETWORK_082,
+		NETWORK_151,
+		NETWORK_912,
+		NETWORK_096,
+		NETWORK_457,
+		NETWORK_1507
 	)
 
 //
@@ -77,6 +105,15 @@
 /obj/machinery/camera/network/scp106
 	network = list(NETWORK_106)
 
+/obj/machinery/camera/network/scp294
+	network = list(NETWORK_294)
+
+/obj/machinery/camera/network/scp082
+	network = list(NETWORK_082)
+
+/obj/machinery/camera/network/scp1507
+	network = list(NETWORK_1507)
+
 /obj/machinery/camera/network/scp049
 	network = list(NETWORK_049)
 
@@ -86,8 +123,17 @@
 /obj/machinery/camera/network/scp035
 	network = list(NETWORK_035)
 
+/obj/machinery/camera/network/scp151
+	network = list(NETWORK_151)
+
+/obj/machinery/camera/network/scp457
+	network = list(NETWORK_457)
+
 /obj/machinery/camera/network/scp343
 	network = list(NETWORK_343)
+
+/obj/machinery/camera/network/scp096
+	network = list(NETWORK_096)
 
 /obj/machinery/camera/network/engine
 	network = list(NETWORK_ENGINE)

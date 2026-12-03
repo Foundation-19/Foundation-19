@@ -150,7 +150,7 @@
 /proc/log_tgui(user, message, context,
 		datum/tgui_window/window,
 		datum/src_object)
-	var/entry = ""
+	var/entry = "\[[world.time]\]"
 	// Insert user info
 	if(!user)
 		entry += "<nobody>"
@@ -276,8 +276,9 @@
 	if(islist(d))
 		var/list/L = list()
 		for(var/e in d)
-			// Indexing on numbers just gives us the same number again in the best case and causes an index out of bounds runtime in the worst
-			var/v = isnum(e) ? null : d[e]
+			// Only text keys are safe to resolve. Numeric keys are already represented by their value,
+			// while datum/atom keys cannot be used to index a BYOND list.
+			var/v = istext(e) ? d[e] : null
 			L += "[log_info_line(e)][v ? " - [log_info_line(v)]" : ""]"
 		return "\[[jointext(L, ", ")]\]" // We format the string ourselves, rather than use json_encode(), because it becomes difficult to read recursively escaped "
 	if(!istype(d))

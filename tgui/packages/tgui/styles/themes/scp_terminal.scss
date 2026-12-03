@@ -17,7 +17,10 @@ $scp-highlight: #e8e8e8;
 $scp-mono: ('Consolas', 'Courier New', monospace);
 
 .theme-scp_terminal {
-  color: $scp-text;
+  // Base text follows the user's "TGUI Font Color" preference: Layout.js
+  // sets --tgui-font-color inline on the document root from the config
+  // payload; the fallback is the theme default.
+  color: var(--tgui-font-color, #c8c8c8);
   font-family: $scp-mono;
   background-color: $scp-dark-bg;
 
@@ -72,7 +75,7 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     background-color: $scp-elevated-bg;
     border: 1px solid $scp-border;
     border-radius: 0;
-    color: $scp-text;
+    color: var(--tgui-font-color, #c8c8c8);
     text-transform: uppercase;
     font-size: 0.85em;
     letter-spacing: 0.05em;
@@ -94,12 +97,13 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
   }
 
   .Section {
+    color: var(--tgui-font-color, #c8c8c8);
     border: 1px solid $scp-border;
     border-radius: 0;
     background-color: $scp-panel-bg;
     .Section__title {
       font-family: $scp-mono;
-      color: $scp-amber;
+      color: var(--tgui-font-color, #d4a017);
       text-transform: uppercase;
       letter-spacing: 0.1em;
       border-bottom: 1px solid $scp-border;
@@ -111,7 +115,7 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     background-color: $scp-input-bg;
     border: 1px solid $scp-border;
     border-radius: 0;
-    color: $scp-amber;
+    color: var(--tgui-font-color, #d4a017);
   }
 
   .Dropdown {
@@ -119,14 +123,14 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     background-color: $scp-input-bg;
     border: 1px solid $scp-border;
     border-radius: 0;
-    color: $scp-text;
+    color: var(--tgui-font-color, #c8c8c8);
   }
 
   .Tabs {
     font-family: $scp-mono;
     .Tab {
       font-family: $scp-mono;
-      color: $scp-dim-text;
+      color: var(--tgui-font-color, #6a6a70);
       &--selected {
         background-color: $scp-dark-red;
         color: $scp-highlight;
@@ -139,7 +143,7 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     text-transform: uppercase;
     font-size: 0.85em;
     letter-spacing: 0.05em;
-    color: $scp-dim-text;
+    color: var(--tgui-font-color, #6a6a70);
   }
 
   .ProgressBar {
@@ -164,16 +168,16 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
   // Table styling
   .Table {
     border-color: $scp-border;
-    td, th { border-color: $scp-border; color: $scp-text; }
+    td, th { border-color: $scp-border; color: var(--tgui-font-color, #c8c8c8); }
     th { color: $scp-highlight; }
   }
 
   // Modal styling
-  .Modal { background-color: $scp-panel-bg; border: 1px solid $scp-border; color: $scp-text; }
+  .Modal { background-color: $scp-panel-bg; border: 1px solid $scp-border; color: var(--tgui-font-color, #c8c8c8); }
 
   // TextArea styling
   .TextArea {
-    background-color: $scp-input-bg; border-color: $scp-border; color: $scp-text;
+    background-color: $scp-input-bg; border-color: $scp-border; color: var(--tgui-font-color, #c8c8c8);
     &:focus { border-color: $scp-red; }
   }
 

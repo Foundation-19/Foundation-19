@@ -24,7 +24,7 @@
 	density = FALSE
 
 /obj/machinery/computer/atmoscontrol/interface_interact(user)
-	ui_interact(user)
+	tgui_interact(user)
 	return TRUE
 
 /obj/machinery/computer/atmoscontrol/emag_act(remaining_carges, mob/user)
@@ -35,7 +35,7 @@
 		atmos_control.emagged = TRUE
 		return 1
 
-/obj/machinery/computer/atmoscontrol/ui_interact(mob/user)
+/obj/machinery/computer/atmoscontrol/tgui_interact(mob/user, datum/tgui/ui)
 	if(!atmos_control)
 		atmos_control = new(src, req_access, monitored_alarm_ids)
-	atmos_control.ui_interact(user)
+	atmos_control.tgui_interact(user, ui)

@@ -235,6 +235,16 @@ default behaviour is:
 		set_stat(CONSCIOUS)
 	else
 		health = maxHealth - getOxyLoss() - getToxLoss() - getFireLoss() - getBruteLoss() - getCloneLoss() - getHalLoss()
+	// Health crosses the crit threshold all the time while unconscious
+	// (stuns, sleep); keep the succumb alert honest as it does.
+	update_succumb_action()
+
+/// True when the mob is in genuine medical critical condition — i.e.
+/// actually dying, not merely asleep, stunned, or otherwise unconscious.
+/// Gates succumbing: a tasered or sleeping person at full health is not
+/// "in critical condition" no matter what their stat says.
+/mob/living/proc/in_critical_condition()
+	return health <= 0
 
 
 //This proc is used for mobs which are affected by pressure to calculate the amount of pressure that actually
@@ -848,6 +858,11 @@ default behaviour is:
 	log_admin("[key_name(possessor)] took control of \the [src].")
 	src.ckey = possessor.ckey
 	qdel(possessor)
+
+	// Playable SCP takeover: fire the generic facility announcement.
+	if(SCP && (SCP.metaFlags & SCP_PLAYABLE))
+		SCP.possessed = TRUE
+		SCP.announce_possession()
 
 	if(round_is_spooky(6)) // Six or more active cultists.
 		to_chat(src, SPAN_NOTICE("You reach out with tendrils of ectoplasm and invade the mind of \the [src]..."))

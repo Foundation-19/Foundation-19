@@ -39,14 +39,12 @@ export const settingsMiddleware = (store) => {
       type === removeHighlightSetting.type ||
       type === updateHighlightSetting.type
     ) {
-      // Set client theme
-      const theme = payload?.theme;
-      if (theme) {
-        setClientTheme(theme);
-      }
       // Pass action to get an updated state
       next(action);
       const settings = selectSettings(store.getState());
+      // Set client theme — chatStyle selects the skin palette
+      // (daedalus SCP-terminal vs original F19) for dark mode.
+      setClientTheme(settings.theme, settings.chatStyle);
       // Update global UI font size
       setGlobalFontSize(settings.fontSize);
       setGlobalFontFamily(settings.fontFamily);

@@ -50,6 +50,14 @@
 		if(is_type_in_list(I, can_hold))
 			I.forceMove(src)
 	. = ..()
+	// Cross-round archive: pick up our persisted paperwork.
+	GLOB.filing_cabinets |= src
+	archive_tag() // derive stable tag once
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(archive_restore_later), src), 1)
+
+/obj/structure/filingcabinet/Destroy()
+	GLOB.filing_cabinets -= src
+	return ..()
 
 /obj/structure/filingcabinet/attackby(obj/item/P as obj, mob/user as mob)
 	if(is_type_in_list(P, can_hold))

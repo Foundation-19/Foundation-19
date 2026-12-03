@@ -2,10 +2,10 @@
 /datum/report_field/people/proc/send_email(mob/user)
 	if(!get_value())
 		return //No one to send to anyway.
-	var/subject = sanitize(input(user, "Email Subject:", "Document Email", "Report Submission: [owner.display_name()]") as null|text)
-	var/body = sanitize(replacetext(input(user, "Email Body:", "Document Email", "Please see the attached document.") as null|message, "\n", "\[br\]"), MAX_PAPER_MESSAGE_LEN)
-	var/attach_report = (alert(user, "Do you wish to attach [owner.display_name()]?","Document Email", "Yes.", "No.") == "Yes.") ? 1 : 0
-	if(alert(user, "Are you sure you want to send this email?","Document Email", "Yes.", "No.") == "No.")
+	var/subject = sanitize(tgui_input_text(user, "Email Subject:", "Document Email", "Report Submission: [owner.display_name()]"))
+	var/body = sanitize(replacetext(tgui_input_text(user, "Email Body:", "Document Email", "Please see the attached document.", multiline = TRUE), "\n", "\[br\]"), MAX_PAPER_MESSAGE_LEN)
+	var/attach_report = (tgui_alert(user, "Do you wish to attach [owner.display_name()]?","Document Email", list("Yes.", "No.")) == "Yes.") ? 1 : 0
+	if(tgui_alert(user, "Are you sure you want to send this email?","Document Email", list("Yes.", "No.")) == "No.")
 		return
 	var/datum/computer_file/data/text/report_file
 	if(attach_report)
@@ -61,10 +61,11 @@
 	for(var/entry in full_manifest)
 		formatted_manifest[format_output(entry["name"], entry["rank"])] = entry
 	if (!length(formatted_manifest))
-		alert(user, "There are no candidates to add from manifest.") // in case someone somehow deletes the entire crew record database.
+		tgui_alert(user, "There are no candidates to add from manifest.") // in case someone somehow deletes the entire crew record database.
 	else
-		var/input = input(user, "[display_name()]:", "Form Input", get_value()) as null|anything in formatted_manifest
-		set_value(formatted_manifest[input])
+		var/input = tgui_input_list(user, "[display_name()]:", "Form Input", formatted_manifest, get_value())
+		if(input)
+			set_value(formatted_manifest[input])
 
 /datum/report_field/people/from_manifest/perform_send(subject, body, attach_report)
 	var/login = find_email(value["name"])
@@ -102,7 +103,7 @@
 	value = new_value
 
 /datum/report_field/people/list_from_manifest/ask_value(mob/user)
-	var/alert = alert(user, "Would you like to add or remove a name?", "Form Input", "Add", "Remove")
+	var/alert = tgui_alert(user, "Would you like to add or remove a name?", "Form Input", list("Add", "Remove"))
 	var/list/formatted_manifest = list()
 	switch(alert)
 		if("Add")
@@ -111,18 +112,20 @@
 				if(!in_as_list(entry, value)) //Only look at those not already selected.
 					formatted_manifest[format_output(entry["name"], entry["rank"])] = entry
 			if (!length(formatted_manifest))
-				alert(user, "There are no remaining candidates to add from manifest.")
+				tgui_alert(user, "There are no remaining candidates to add from manifest.")
 			else
-				var/input = input(user, "Add to [display_name()]:", "Form Input", null) as null|anything in formatted_manifest
-				set_value(value + list(formatted_manifest[input]))
+				var/input = tgui_input_list(user, "Add to [display_name()]:", "Form Input", formatted_manifest)
+				if(input)
+					set_value(value + list(formatted_manifest[input]))
 		if("Remove")
 			for(var/entry in value)
 				formatted_manifest[format_output(entry["name"], entry["rank"])] = entry
 			if (!length(formatted_manifest))
-				alert(user, "There are no remaining candidates to remove from manifest.")
+				tgui_alert(user, "There are no remaining candidates to remove from manifest.")
 			else
-				var/input = input(user, "Remove from [display_name()]:", "Form Input", null) as null|anything in formatted_manifest
-				set_value(value - list(formatted_manifest[input]))
+				var/input = tgui_input_list(user, "Remove from [display_name()]:", "Form Input", formatted_manifest)
+				if(input)
+					set_value(value - list(formatted_manifest[input]))
 
 //Batch-emails the list.
 /datum/report_field/people/list_from_manifest/perform_send(subject, body, attach_report)

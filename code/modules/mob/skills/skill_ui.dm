@@ -21,13 +21,38 @@
 	skillset = null
 	. = ..()
 
-/datum/nano_module/skill_ui/tgui_interact(mob/user, datum/tgui/ui, datum/tgui_state/state = GLOB.self_state)
+// self_state compares src_object == user, but src_object here is this
+// NM datum, never the mob — "Show Own Skills" closed instantly and the
+// admin variant silently degraded. This state checks the skillset OWNER.
+/datum/tgui_state/skill_ui_owner
+	var/admin_only = FALSE
+
+/datum/tgui_state/skill_ui_owner/can_use_tgui_topic(src_object, mob/user)
+	var/datum/nano_module/skill_ui/NM = src_object
+	if(!istype(NM) || !NM.skillset)
+		return UI_CLOSE
+	if(user == NM.skillset.owner)
+		return user.shared_ui_interaction(src_object)
+	if(admin_only && check_rights(R_ADMIN|R_MOD, FALSE, user.client))
+		return UI_INTERACTIVE
+	if(!admin_only && check_rights(R_ADMIN|R_MOD, FALSE, user.client))
+		// Admins can view/act on anyone's panel through the owner state.
+		return UI_INTERACTIVE
+	return UI_UPDATE
+
+GLOBAL_DATUM_INIT(skill_ui_owner_state, /datum/tgui_state/skill_ui_owner, new)
+GLOBAL_DATUM_INIT(skill_ui_admin_state, /datum/tgui_state/skill_ui_owner/admin, new)
+
+/datum/tgui_state/skill_ui_owner/admin
+	admin_only = TRUE
+
+/datum/nano_module/skill_ui/tgui_interact(mob/user, datum/tgui/ui, datum/tgui_state/state = GLOB.skill_ui_owner_state)
 	if(!skillset)
 		return
 
 	ui = SStgui.try_update_ui(user, src, ui)
 	if (!ui)
-		ui = new(user, src, "SkillUI", "Skills", 600, 900, src, state = state)
+		ui = new(user, src, "SkillUI", "Skills", 600, 900, state = state)
 		ui.open()
 
 /datum/nano_module/skill_ui/tgui_data(mob/user)
@@ -80,17 +105,21 @@
 	var/value = get_value(S.type)
 	skill_item["val"] = value
 	skill_item["ref"] = "\ref[S.type]"
-	skill_item["available"] = check_prerequisites(S.type)
+	var/available = check_prerequisites(S.type)
+	skill_item["available"] = available
 	var/offset = S.prerequisites ? S.prerequisites[S.parent.type] - 1 : 0
 	var/list/levels = list()
 	for(var/i in 1 to offset)
 		levels += list(list("blank" = 1))
-	for(var/i in 1 to length(S.levels))
+	var/level_index = 0
+	for(var/level_name in S.levels)
+		level_index++
 		var/list/level = list()
 		level["blank"] = 0
-		level["val"] = i
-		level["name"] = S.levels[i]
-		level["selected"] = (i == value)
+		level["val"] = level_index
+		level["name"] = level_name
+		level["selected"] = (level_index == value)
+		level["available"] = available
 		levels += list(level)
 	for(var/i in (length(levels) + 1) to SKILL_MAX)
 		levels += list(list("blank" = 1))
@@ -249,8 +278,11 @@ Admin version, with debugging options.
 	. = ..()
 	.["antag_buff"] = length(skillset.owner.fetch_buffs_of_type(/datum/skill_buff/antag))
 	.["antag"] = skillset.owner && skillset.owner.mind && player_is_antag(skillset.owner.mind)
+	// Admin rows are never prereq-gated: admins can set any skill on
+	// anyone regardless of the target's current prerequisite chain.
+	.["admin_mode"] = TRUE
 
-/datum/nano_module/skill_ui/admin/tgui_interact(mob/user, datum/tgui/ui, datum/tgui_state/state = GLOB.admin_state)
+/datum/nano_module/skill_ui/admin/tgui_interact(mob/user, datum/tgui/ui, datum/tgui_state/state = GLOB.skill_ui_admin_state)
 	..()
 
 /datum/nano_module/skill_ui/admin/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)

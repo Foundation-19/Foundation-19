@@ -252,6 +252,17 @@ var/list/_client_preferences_by_type
 	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
 	default_value = GLOB.PREF_NO
 
+/datum/client_preference/tgui_light_mode
+	description = "TGUI Light Mode"
+	key = "TGUI_LIGHT_MODE"
+	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
+	default_value = GLOB.PREF_NO
+
+/datum/client_preference/tgui_light_mode/changed(mob/preference_mob, new_value)
+	// Push the new config (with light_mode) to every open tgui window so
+	// the theme flips live instead of on next reopen.
+	SStgui.update_user_uis(preference_mob)
+
 /datum/client_preference/fast_mc_refresh
 	description = "Fast MC Refresh"
 	key = "FAST_MC_REFRESH"

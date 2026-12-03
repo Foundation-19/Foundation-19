@@ -130,7 +130,10 @@ var/const/SEC_I_FREQ = 1475
 
 // Away Site Channels
 var/list/AWAY_FREQS_UNASSIGNED = list(1491, 1493, 1495, 1497, 1499, 1501, 1503, 1505, 1507)
-var/list/AWAY_FREQS_ASSIGNED = list(1509)
+// Must start EMPTY: this is an associative map (channel -> freq). A numeric
+// seed like list(1509) makes frequency_span_class() iterate the number
+// itself and index past the list bounds (the 1459 runtime flood).
+var/list/AWAY_FREQS_ASSIGNED = list()
 
 // Device signal frequencies
 var/const/ATMOS_ENGINE_FREQ = 1438 // Used by atmos monitoring in the engine.
@@ -211,6 +214,12 @@ var/list/DEPT_FREQS = list(AI_FREQ, COMM_FREQ, ENG_FREQ, MED_FREQ, SEC_ECZ_FREQ,
 #define TRANSMISSION_RADIO	1
 
 /proc/frequency_span_class(frequency)
+	// Headsets/radios can hand us null (a channel name missing from
+	// radiochannels) or non-numeric values — bail to the generic class
+	// instead of runtime-ing on every radio open (this was the single
+	// biggest runtime spam source in live rounds).
+	if (isnull(frequency) || !isnum(frequency))
+		return "radio"
 	// Antags!
 	if (frequency in ANTAG_FREQS)
 		return "syndradio"
@@ -254,7 +263,8 @@ var/list/DEPT_FREQS = list(AI_FREQ, COMM_FREQ, ENG_FREQ, MED_FREQ, SEC_ECZ_FREQ,
 
 	// Away site channels
 	for (var/channel in AWAY_FREQS_ASSIGNED)
-		if (AWAY_FREQS_ASSIGNED[channel] == frequency)
+		var/assigned_freq = AWAY_FREQS_ASSIGNED[channel]
+		if (isnum(assigned_freq) && assigned_freq == frequency)
 			return "[lowertext(channel)]radio"
 
 	return "radio"
@@ -340,7 +350,9 @@ var/global/datum/controller/radio/radio_controller
 		frequency.remove_listener(device)
 
 		if(frequency.devices.len == 0)
-			qdel(frequency)
+			// Do NOT qdel: other live devices may still hold this datum in
+			// their stored radio_connection vars, so deleting it fails GC
+			// ("unable to be GC'd"). Leftover empty freqs are harmless.
 			frequencies -= f_text
 
 	return 1
@@ -424,6 +436,14 @@ var/global/datum/controller/radio/radio_controller
 	var/encryption
 
 	var/frequency = 0
+
+// Signals carry references to mobs/radios/frequency datums in data and are
+// relayed through many machines; nothing nulls them, so the explicit
+// teardown is what keeps one-off signal datums off the GC failure list.
+/datum/signal/Destroy()
+	source = null
+	data = null
+	return ..()
 
 /datum/signal/proc/copy_from(datum/signal/model)
 	source = model.source

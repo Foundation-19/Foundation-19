@@ -341,7 +341,7 @@
 	sound_env = LARGE_ENCLOSED
 
 /area/site53/lowertrams/restaurantkitchenarea
-	name = "\improper Restaurant Kitchen Area"
+	name = "\improper Cafeteria"
 	icon_state = "cafeteria"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	sound_env = MEDIUM_SOFTFLOOR
@@ -923,6 +923,11 @@
 	icon_state = "research"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
+/area/site53/uhcz/scp106containment_inner
+	name = "\improper SCP-106 Inner Containment Chamber"
+	icon_state = "research"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/uhcz/scp247containment
 	name = "\improper SCP-247 Enclosure"
 	icon_state = "research"
@@ -1176,7 +1181,12 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
 /area/site53/reswing/xenobiology
-	name = "\improper Xenobiology Laboratory"
+	name = "\improper Testing Laboratory"
+	icon_state = "research"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
+/area/site53/reswing/disectlab
+	name = "\improper Dissection Laboratory"
 	icon_state = "research"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
@@ -1265,6 +1275,12 @@
 	icon_state = "checkpoint1"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
+
+/area/site53/lhcz/divisions
+	name = "\improper HCZ Divisions Preperation Room"
+	icon_state = "checkpoint1"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/lhcz/scp1102entrance
 	name = "\improper SCP-1102 Bunker Entrance"
 	icon_state = "checkpoint1"
@@ -1292,8 +1308,8 @@
 	requires_power = 0
 	dynamic_lighting = 1
 
-/area/site53/uhcz/generalpurpose3
-	name = "\improper Third General Purpose Testing Laboratory"
+/area/site53/uhcz/scp939
+	name = "\improper SCP-939 Containment Chamber"
 	icon_state = "research"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 

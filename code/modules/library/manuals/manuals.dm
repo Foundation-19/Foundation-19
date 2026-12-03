@@ -5,56 +5,63 @@
 	title = "Chef Recipes"
 
 	dat = {"<html>
-				<head>
-				<style>
-				h1 {font-size: 18px; margin: 15px 0px 5px;}
-				h2 {font-size: 15px; margin: 15px 0px 5px;}
-				h3 {font-size: 13px; margin: 15px 0px 5px;}
-				li {margin: 2px 0px 2px 15px;}
-				ul {margin: 5px; padding: 0px;}
-				ol {margin: 5px; padding: 0px 15px;}
-				body {font-size: 13px; font-family: Verdana;}
-				</style>
-				</head>
-				<body>
+			<head>
+			<style>
+			h1 {font-size: 18px; margin: 15px 0px 5px;}
+			h2 {font-size: 15px; margin: 15px 0px 5px;}
+			h3 {font-size: 13px; margin: 15px 0px 5px;}
+			li {margin: 2px 0px 2px 15px;}
+			ul {margin: 5px; padding: 0px;}
+			ol {margin: 5px; padding: 0px 15px;}
+			body {font-size: 13px; font-family: Verdana;}
+			</style>
+			</head>
+			<body>
 
-				<h1>Food for Dummies</h1>
-				Here is a guide on basic food recipes and also how to not poison your customers accidentally.
+			<h1>Food for Dummies</h1>
+			A practical guide to the kitchen: every machine, how it cooks, and recipes that actually work.
 
-				<h3>Basics:</h3>
-				Knead an egg and some flour along with some water to make dough. Bake that to make a bun or flatten and cut it.
+			<h3>How Cooking Works Now:</h3>
+			Food cooks inside <b>containers</b>: skillets, saucepans and pots sit on the stove burners; oven dishes slide into the oven; fryer baskets go in the deep fryer; a grill grate goes on the grill; a microwave plate goes in the microwave. Drop ingredients into the container, put the container in the machine, set the temperature (control-click) and wait for the ping.
+			<br><br>Recipes are checked against the <i>contents of the container</i>. Extra ingredients are left over - you don't need exact amounts anymore. If the contents don't match any recipe, plain food just cooks through ("fried", "baked", "deep fried"...). Leave it in way too long and it burns into a burned mess.
 
-				<h3>Burger:</h3>
-				Put a bun and some meat into the microwave and turn it on. Then wait.
+			<h3>The Machines:</h3>
+			<b>Stove</b> - Four burners. Start it cold: control-click to set the temperature first, it takes a couple of minutes to heat up. Skillets fry, saucepans simmer, pots boil.
+			<b>Microwave</b> - Ingredients go onto the one microwave plate. Control-click for the cook time (30-180 seconds). Dirtying it splatters muck; clean with a rag or space cleaner. A properly broken one needs a screwdriver, then a wrench.
+			<b>Oven</b> - Five oven dishes at once. Alt-click to open the door (nothing goes in or out while it's closed). Use its "Choose Output" verb to combine a dish's worth of ingredients into something specific: pizzas, bread, pies, cakes, donuts, macarons...
+			<b>Grill</b> - Doesn't need power. Control-click to fire it up, put the grate on, grill up to three cuts of meat. Sizzles nicely.
+			<b>Deep Fryer</b> - Fries anything. It runs on oil: scoop some out with a glass to check the level, pour oil back in when low. Everything that comes out is deep fried (yes, including boots).
+			<b>Candy Machine &amp; Cereal Maker</b> - Combine anything into jawbreakers, candy bars, suckers, jelly - or a mystery box of cereal. Set the output with Choose Output, load the ingredients, and turn it on.
 
-				<h3>Bread:</h3>
-				Put some dough and an egg into the microwave and then wait.
+			<h3>Stove Recipes (a sample):</h3>
+			<ul>
+			<li>Fried Egg - egg + 1 salt + 1 pepper, fried in a skillet</li>
+			<li>Boiled Egg - egg + 10 water, boiled in a pot</li>
+			<li>Steak - meat (or a cutlet) cooked in a skillet or saucepan</li>
+			<li>Boiled Spaghetti - spaghetti + 5 water, boiled in a pot</li>
+			<li>Meatball Spaghetti - spaghetti + meatballs + 5 water</li>
+			<li>Donut - dough slice + 5 sugar, fried</li>
+			<li>Jelly Donut - dough slice + 5 berry juice + 5 sugar</li>
+			<li>Burger - bun + cutlet in a skillet</li>
+			<li>Bread - two dough balls, baked (or use the oven)</li>
+			</ul>
+			<br>The codex lists the full recipe index - look up any dish by name.
 
-				<h3>Waffles:</h3>
-				Add two lumps of dough and 10 units of sugar to the microwave and then wait.
+			<h3>Microwave Conversions:</h3>
+			Some ingredients just need heat: dough becomes a bun, raw cutlets become cooked cutlets, an egg becomes a fried egg. Examine such an ingredient up close (trained cooks) to see what it becomes.
 
-				<h3>Popcorn:</h3>
-				Add 1 corn to the microwave and wait.
+			<h3>Oven Combination Dishes:</h3>
+			Set an output on the oven, then pile the matching ingredients into an oven dish: dough + tomato + cheese makes a pizza; dough makes bread; dough + fruit filling makes a pie; cake batter makes a cake. The oven combines everything in the dish into the chosen food.
 
-				<h3>Meat Steak:</h3>
-				Put a slice of meat, 1 unit of salt, and 1 unit of pepper into the microwave and wait.
+			<h3>Pairings and Shortcuts:</h3>
+			Grill grate + raw meat = proper steaks. Fryer + raw potato sticks = fries. Mixing bowl + egg + flour + milk shaken well = cake batter for the oven.
 
-				<h3>Meat Pie:</h3>
-				Put a flattened piece of dough and some meat into the microwave and wait.
+			<h3>Don't Poison People:</h3>
+			Burned food comes out as a burned mess. Undercooked raw meat will make people sick. When in doubt, cook it longer, not shorter - and watch for smoke.
 
-				<h3>Boiled Spaghetti:</h3>
-				Put the spaghetti (processed flour) and 5 units of water into the microwave and wait.
-
-				<h3>Donuts:</h3>
-				Add some dough and 5 units of sugar to the microwave and wait.
-
-				<h3>Fries:</h3>
-				Add one potato to the processor, then bake them in the microwave.
-
-
-				</body>
-			</html>
-			"}
+			</body>
+		</html>
+		"}
 
 
 /obj/item/book/manual/barman_recipes

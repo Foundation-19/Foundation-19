@@ -30,15 +30,16 @@ var/global/file_uid = 0
 		metadata = md.Copy()
 
 /datum/computer_file/Destroy()
-	. = ..()
-	if(!holder)
-		return
-
-	holder.remove_file(src)
-	// holder.holder is the computer that has drive installed. If we are Destroy()ing program that's currently running kill it.
-	if(holder.holder2 && holder.holder2.active_program == src)
-		holder.holder2.kill_program(1)
-	holder = null
+	// Detach from the drive BEFORE ..(): remove_file and the kill_program
+	// call below still need holder, but leaving it set past the parent call
+	// pins this deleted file in the drive's file list (GC failure).
+	if(holder)
+		// If we are Destroy()ing program that's currently running kill it.
+		if(holder.holder2 && holder.holder2.active_program == src)
+			holder.holder2.kill_program(1)
+		holder.remove_file(src)
+		holder = null
+	return ..()
 
 // Returns independent copy of this file.
 /datum/computer_file/proc/clone(rename = 0)

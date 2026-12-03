@@ -17,6 +17,18 @@
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
+// v4: clients were serving stale tgui3 bundles (name unchanged since
+// Nov 29 while the bundle content kept being rebuilt — Playtime, whitelist
+// and command-report interfaces landed after). New filename forces a
+// re-download with the current interfaces baked in.
+/datum/asset/simple/tgui_v4
+	keep_local_name = TRUE
+	assets = list(
+		"tgui4.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui4.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui.acs.css" = file("html/acs.css"),
+	)
+
 /datum/asset/simple/tgui_panel
 	keep_local_name = TRUE
 	assets = list(

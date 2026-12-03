@@ -31,6 +31,7 @@
 #define LAZYNULL(L) L = null
 /// Removes the value V from the item K, if the item K is empty will remove it from the list, if the list is empty will set the list to null
 #define LAZYREMOVEASSOC(L, K, V) if(L) { if(L[K]) { L[K] -= V; if(!length(L[K])) L -= K; } if(!length(L)) L = null; }
+#define LAZYDISTINCTADD(L, I) if(!L) { L = list(); } L |= I;
 /// Accesses an associative list, returns null if nothing is found
 #define LAZYACCESSASSOC(L, I, K) L ? L[I] ? L[I][K] ? L[I][K] : null : null : null
 /// Qdel every item in the list before setting the list to null

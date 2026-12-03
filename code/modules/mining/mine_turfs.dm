@@ -245,6 +245,7 @@ var/list/mining_floors = list()
 						B = new(src)
 						if(artifact_find)
 							B.artifact_find = artifact_find
+							artifact_find = null // transfer ownership; a persistent turf holding the datum pins it past boulder Destroy
 					else
 						artifact_debris(1)
 				else if(prob(5))

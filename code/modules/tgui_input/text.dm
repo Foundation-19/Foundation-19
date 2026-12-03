@@ -109,10 +109,15 @@
 	closed = TRUE
 
 /datum/tgui_input_text/tgui_state(mob/user)
-	return GLOB.always_tgui_state
+	// Personal prompt — must stay interactive for ghosts.
+	return GLOB.input_modal_tgui_state
 
 /datum/tgui_input_text/tgui_static_data(mob/user)
 	var/list/data = list()
+	// Unique per modal instance: the frontend keys its useLocalState
+	// with this so reused pooled windows don't carry a previous modal's
+	// input/selection into the new one.
+	data["modal_id"] = "[REF(src)]"
 	data["large_buttons"] = (user.client.get_preference_value(/datum/client_preference/large_tgui_inputs) == GLOB.PREF_YES)
 	data["max_length"] = max_length
 	data["message"] = message
@@ -134,9 +139,16 @@
 		return
 	switch(action)
 		if("submit")
+			// Frontend can send submit with a null payload (Enter key on an
+			// empty field in some pooled-window states). Guard the list.
+			if(!islist(params))
+				params = list()
 			if(max_length)
 				if(length(params["entry"]) > max_length)
-					CRASH("[usr] typed a text string longer than the max length")
+					// Clip instead of crashing: paste overshoot is normal
+					// usage and a CRASH here silently kills the submission.
+					params["entry"] = copytext_char(params["entry"], 1, max_length + 1)
+					to_chat(usr, SPAN_NOTICE("Your message was clipped to fit."))
 				if(encode && (length(html_encode(params["entry"])) > max_length))
 					to_chat(usr, SPAN_NOTICE("Your message was clipped due to special character usage."))
 			set_entry(params["entry"])

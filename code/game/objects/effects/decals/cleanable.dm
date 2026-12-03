@@ -22,13 +22,24 @@
 	set_cleanable_scent()
 
 /obj/effect/decal/cleanable/Initialize(ml, _age)
-	if(!isnull(_age))
+	// Callers pass all sorts of second args (grab_049 and zombie port code
+	// pass a blood COLOR, intending dyeing, not age). Only accept numbers —
+	// a color in `age` made the filth persistence datum compare color>=N
+	// and runtime every shutdown.
+	if(isnum(_age))
 		age = _age
 	if(random_icon_states && length(src.random_icon_states) > 0)
 		src.icon_state = pick(src.random_icon_states)
+	if(persistent)
+		SSpersistence.track_value(src, /datum/persistent/filth)
 	. = ..()
 
 /obj/effect/decal/cleanable/Destroy()
+	// Detach the HUD overlay before ..(): nothing else drops it and a live
+	// image holding a deleted decal would fail GC.
+	hud_overlay = null
+	if(persistent)
+		SSpersistence.forget_value(src, /datum/persistent/filth)
 	. = ..()
 
 /obj/effect/decal/cleanable/water_act(depth)

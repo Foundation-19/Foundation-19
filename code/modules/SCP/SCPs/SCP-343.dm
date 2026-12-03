@@ -74,12 +74,12 @@
 	///Cooldow tracker for our phasing ability
 /mob/living/carbon/human/scp343/Initialize(mapload, new_species = "SCP-343")
 	. = ..()
-	SCP = new /datum/scp(
+	SCP = new /datum/scp/god(
 		src,
 		"strange elderly man",
 		SCP_SAFE,
 		"343",
-		SCP_PLAYABLE|SCP_ROLEPLAY
+		SCP_PLAYABLE|SCP_ROLEPLAY|SCP_WHITELISTED
 	)
 
 	add_language(LANGUAGE_ENGLISH)
@@ -98,6 +98,32 @@
 
 	if(SCP && SCP.research)
 		SCP.research.set_containment_status(SCP_CONTAINED)
+
+// 343 is a benevolent, godlike presence. Looking upon him RESTORES sanity
+// rather than draining it — he's the only SCP whose exposure heals.
+/datum/scp/god
+
+/datum/scp/god/OnExamine(datum/source, mob/examinee)
+	SIGNAL_HANDLER
+	if(!ishuman(examinee))
+		return
+	var/mob/living/carbon/human/H = examinee
+	// Anomalies are immune to each other; no self-healing loops either.
+	if(H.SCP)
+		return
+	if(H.sanity)
+		// Calming presence: +4 sanity, and eases SCP-exposure trauma —
+		// having met a benevolent god makes the other anomalies less awful.
+		H.sanity.adjust_sanity(4, "scp343_gaze")
+		H.sanity.remove_trauma(TRAUMA_SCP_EXPOSURE, 5)
+		H.sanity.hallucination_level = max(0, H.sanity.hallucination_level - 5)
+		if(prob(10))
+			to_chat(examinee, SPAN_NOTICE("A strange calm washes over you as you look upon [H]."))
+	// Codex + job designation info still apply.
+	codex_on_first_examine(H, designation)
+	var/datum/job/job = SSjobs.get_by_title(H.job)
+	if(job && (job.department_flag & (COM|SCI|SEC)))
+		to_chat(examinee, SPAN_CLASS("scp", "You know this is SCP-[designation]!"))
 
 //Mechanics
 

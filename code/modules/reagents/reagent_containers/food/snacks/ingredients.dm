@@ -8,9 +8,12 @@
 	volume = 10
 	center_of_mass = "x=16;y=13"
 	food_reagents = list(/datum/reagent/nutriment/protein/egg = 3)
+	// Microwaving (or boiling) an egg yields the canonical fried egg:
+	// same dish the stove recipe produces, so all appliances agree.
+	cooks_into_type = /obj/item/reagent_containers/food/snacks/friedegg
 
 /obj/item/reagent_containers/food/snacks/egg/afterattack(obj/O, mob/user, proximity)
-	if (istype(O, /obj/machinery/stove))
+	if (istype(O, /obj/item/reagent_containers/cooking_container))
 		return ..()
 	if (!(proximity && O.is_open_container()))
 		return
