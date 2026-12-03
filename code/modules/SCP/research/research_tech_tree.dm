@@ -191,6 +191,7 @@
 
 		// ---------------- ENGINEERING ----------------
 		list("containment_systems", "Containment Systems", "Instrumented containment hardware and monitoring.", TECH_CATEGORY_ENGINEERING, 150, null, null, list("catalog" = list(/obj/item/device/scp_containment_meter = "Containment Meter"))),
+		list("fire_suppression_grid", "Fire Suppression Grid", "Automated heat-and-flame triggered sprinkler fixtures for high-risk zones.", TECH_CATEGORY_ENGINEERING, 350, list(list("containment_systems")), null, list("catalog" = list(/obj/machinery/fire_retardant_sprinkler = "Fire-Retardant Sprinkler (Flat-Pack)"))),
 		list("insight_anomalous_materials", "Anomalous Materials", "Deconstructed anomaly derivatives hold structural secrets.", TECH_CATEGORY_ENGINEERING, 300, list(list("containment_systems")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "anomalous_materials", "insight_hint" = "Deconstruct an SCP-derived item at the research console.")),
 		list("reality_anchor_theory", "Reality Anchor Theory", "Theoretical framework for reality stabilization.", TECH_CATEGORY_ENGINEERING, 1500, list(list("containment_systems")), null, list("sanity" = 0.10)),
 		list("scranton_prototype", "Scranton Field Prototype", "Deployable reality anchors stabilize a whole zone.", TECH_CATEGORY_ENGINEERING, 3000, list(list("reality_anchor_theory", "noosphere_model")), null, null),

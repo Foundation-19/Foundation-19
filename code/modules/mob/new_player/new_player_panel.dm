@@ -81,6 +81,7 @@
 		dept_rows[department["name"]] = list()
 
 	var/list/misc = list()
+	var/active_count = 0
 	for(var/datum/computer_file/report/crew_record/CR in GLOB.all_crew_records)
 		var/entry_name = CR.get_name()
 		var/rank = CR.get_job()
@@ -88,6 +89,7 @@
 		for(var/mob/M in GLOB.player_list)
 			if(sanitize(M.real_name) == entry_name && M.client && M.client.inactivity <= 10 MINUTES)
 				active = TRUE
+				active_count++
 				break
 		var/entry = list(
 			"name" = entry_name,
@@ -108,10 +110,12 @@
 	// Synthetics have no records; pull them straight from the mob list.
 	for(var/mob/living/silicon/ai/ai in SSmobs.mob_list)
 		misc.Add(list(list("name" = ai.name, "rank" = "Artificially Intelligent Construct", "active" = TRUE)))
+		active_count++
 	for(var/mob/living/silicon/robot/robot in SSmobs.mob_list)
 		if(robot.module && robot.module.hide_on_manifest)
 			continue
 		misc.Add(list(list("name" = robot.name, "rank" = "[robot.modtype] [robot.braintype]", "active" = TRUE)))
+		active_count++
 
 	var/list/manifest = list()
 	for(var/list/department in departments)
@@ -125,7 +129,10 @@
 	if(LAZYLEN(misc))
 		manifest.Add(list(list("name" = "Miscellaneous", "members" = misc)))
 	data["manifest"] = manifest
-	data["manifest_count"] = length(GLOB.player_list)
+	// "Active personnel" = crew actually in the round (spawned + active in
+	// the last 10 minutes). GLOB.player_list counts EVERYONE with a client —
+	// lobby sitters included — which made the count read the server population.
+	data["manifest_count"] = active_count
 
 	return data
 
