@@ -1545,7 +1545,6 @@
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
-/turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
 "aqL" = (
 /obj/structure/table/reinforced,
@@ -7358,14 +7357,8 @@
 	},
 /area/site53/uhcz/scp8containment)
 "bzw" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 10
-	},
-/obj/structure/closet/crate/secure/biohazard,
-/obj/effect/floor_decal/industrial/warning{
-	dir = 5;
-	icon_state = "warning"
-	},
+/obj/structure/reagent_dispensers/watertank,
+/obj/effect/floor_decal/industrial/outline/blue,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "bzx" = (
@@ -12201,7 +12194,10 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/upper_surface/serverfarminterior)
 "cxG" = (
-/obj/effect/floor_decal/industrial/warning,
+/obj/structure/closet/l3closet/janitor{
+	name = "level-3 biohazard suit locker"
+	},
+/obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "cxJ" = (
@@ -26802,12 +26798,15 @@
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitemanager)
 "fvr" = (
-/obj/effect/floor_decal/industrial/warning,
 /obj/machinery/alarm{
 	dir = 1;
 	pixel_y = -25;
 	req_access = list("ACCESS_SECURITY_LEVEL1")
 	},
+/obj/structure/closet/l3closet/janitor{
+	name = "level-3 biohazard suit locker"
+	},
+/obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "fvt" = (
@@ -31601,7 +31600,9 @@
 /obj/effect/floor_decal/industrial/warning{
 	dir = 8
 	},
-/obj/structure/closet/l3closet/virology,
+/obj/structure/closet/l3closet/virology{
+	name = "level-3 biohazard suit locker"
+	},
 /turf/simulated/floor/tiled/small,
 /area/site53/medical/mentalhealth/isolation)
 "gse" = (
@@ -32037,12 +32038,13 @@
 /turf/simulated/floor/plating,
 /area/site53/engineering/breakroom)
 "gwE" = (
-/obj/effect/floor_decal/corner/red{
-	dir = 9
-	},
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 8
+	},
+/obj/effect/floor_decal/industrial/outline/grey,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "gwH" = (
@@ -32153,10 +32155,6 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/cryo)
 "gyu" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1;
-	icon_state = "warning"
-	},
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 8;
@@ -32164,6 +32162,9 @@
 	},
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 1
+	},
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "gyv" = (
@@ -32767,10 +32768,10 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/cells)
 "gEn" = (
-/obj/effect/paint_stripe/red,
-/obj/structure/sign/scp/keter_scp,
-/turf/simulated/wall/titanium,
-/area/site53/uhcz/scp939)
+/obj/machinery/door/firedoor,
+/obj/effect/wallframe_spawn/reinforced,
+/turf/simulated/floor/plating,
+/area/site53/engineering/biosupplies)
 "gEv" = (
 /obj/structure/flora/ausbushes/lavendergrass,
 /turf/simulated/floor/exoplanet/snow,
@@ -32900,13 +32901,8 @@
 /turf/simulated/floor,
 /area/site53/lhcz/maintenance)
 "gGz" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 6
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 9
-	},
-/obj/structure/janitorialcart,
+/obj/effect/floor_decal/industrial/outline/yellow,
+/obj/structure/closet/crate/secure/biohazard,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "gGB" = (
@@ -33656,7 +33652,11 @@
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
 	},
-/obj/structure/closet/secure_closet/engineering_personal,
+/obj/structure/table/rack{
+	dir = 8
+	},
+/obj/item/stack/material/aluminium/fifty,
+/obj/item/stack/material/aluminium/fifty,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "gOF" = (
@@ -36397,8 +36397,7 @@
 /obj/machinery/button/blast_door{
 	id_tag = "EZZC Office";
 	name = "Privacy Shutters Control";
-	pixel_y = 2;
-	dir = 4
+	pixel_y = 2
 	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/senioragentoffice)
@@ -36779,9 +36778,8 @@
 /turf/simulated/open,
 /area/site53/uez/bridge)
 "hrd" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1;
-	icon_state = "warning"
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 1
 	},
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
@@ -38558,6 +38556,16 @@
 /obj/structure/cable/green,
 /turf/simulated/floor/tiled/vertical,
 /area/site53/lowertrams/hub)
+"hKE" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/button/blast_door{
+	id_tag = "EZSec Lockdown";
+	name = "EZ Security Center Lockdown Control";
+	req_access = list("ACCESS_SECURITY_LEVEL2");
+	pixel_y = -31
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/equipmentroom)
 "hKH" = (
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/humanoidcontainment)
@@ -41603,7 +41611,6 @@
 	dir = 4
 	},
 /obj/structure/catwalk,
-/obj/machinery/light,
 /turf/simulated/floor/plating,
 /area/site53/engineering/primaryhallway)
 "iuR" = (
@@ -41969,19 +41976,9 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/hallways)
 "ixW" = (
-/obj/effect/floor_decal/corner/blue/border{
-	dir = 4;
-	icon_state = "bordercolor"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "EZSec Lockdown";
-	name = "EZ Security Center Lockdown Control";
-	req_access = list("ACCESS_SECURITY_LEVEL2");
-	dir = 8;
-	pixel_x = 25
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/uez/equipmentroom)
+/obj/effect/floor_decal/corner/lime/border,
+/turf/simulated/floor/tiled,
+/area/site53/engineering/biosupplies)
 "ixZ" = (
 /obj/effect/floor_decal/corner/beige/border{
 	dir = 1
@@ -50307,11 +50304,11 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/lhcz/scp343room)
 "keI" = (
-/obj/effect/floor_decal/corner/red{
-	dir = 6
-	},
 /obj/machinery/camera/network/engineering{
 	dir = 8
+	},
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 4
 	},
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
@@ -54797,11 +54794,6 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/tram/scpcar)
 "kXP" = (
-/obj/machinery/door/blast/shutters{
-	dir = 2;
-	id_tag = "engineeringbiocloset";
-	name = "Engineering Emergency Biohazard Closet"
-	},
 /obj/structure/cable{
 	d1 = 1;
 	d2 = 2;
@@ -54810,6 +54802,10 @@
 /obj/machinery/door/firedoor,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
+/obj/machinery/door/airlock/engineering{
+	req_access = list(ACCESS_ENGINEERING_LEVEL2);
+	name = "Biohazard Supplies"
+	},
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "kXS" = (
@@ -56655,16 +56651,13 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/janitoroffice)
 "lrm" = (
-/obj/effect/floor_decal/corner/red{
-	dir = 9
-	},
-/obj/structure/window/reinforced{
-	dir = 1
-	},
 /obj/machinery/camera/network/engineering,
 /obj/machinery/firealarm{
 	dir = 8;
 	pixel_x = -24
+	},
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 8
 	},
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
@@ -61299,7 +61292,6 @@
 	dir = 10
 	},
 /turf/simulated/floor/tiled/techmaint,
-/turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
 "mpW" = (
 /obj/effect/floor_decal/corner/red/border{
@@ -63187,10 +63179,12 @@
 /turf/simulated/floor/plating,
 /area/site53/engineering/engine_smes)
 "mJe" = (
-/obj/effect/floor_decal/corner/red{
+/obj/effect/floor_decal/corner/lime/border{
 	dir = 6
 	},
-/turf/simulated/floor/tiled,
+/turf/simulated/floor/tiled/corner{
+	dir = 1
+	},
 /area/site53/engineering/biosupplies)
 "mJf" = (
 /obj/effect/floor_decal/corner/brown/border{
@@ -64609,6 +64603,7 @@
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
 	},
+/obj/machinery/light,
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
 "mXw" = (
@@ -69031,7 +69026,6 @@
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
-/turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
 "nUM" = (
 /obj/structure/closet/secure_closet/personal,
@@ -77586,6 +77580,16 @@
 	},
 /turf/simulated/floor,
 /area/site53/uhcz/scp096)
+"pIO" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 10
+	},
+/obj/machinery/camera/network/engineering{
+	dir = 1
+	},
+/obj/structure/closet/secure_closet/engineering_personal,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "pIQ" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -85893,18 +85897,19 @@
 /turf/simulated/floor/plating,
 /area/site53/logistics/understorage)
 "rov" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 5;
-	icon_state = "warning"
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 10
-	},
-/obj/structure/reagent_dispensers/watertank,
 /obj/structure/extinguisher_cabinet{
 	pixel_y = 30
 	},
-/turf/simulated/floor/tiled,
+/obj/structure/hygiene/sink{
+	dir = 4;
+	pixel_x = 11
+	},
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 5
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
 /area/site53/engineering/biosupplies)
 "roF" = (
 /obj/effect/floor_decal/corner/red/border,
@@ -87092,6 +87097,18 @@
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
 /turf/simulated/floor,
 /area/site53/reswing/lowres/Anomaly)
+"rAJ" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 10
+	},
+/obj/machinery/light,
+/obj/structure/table/rack{
+	dir = 8
+	},
+/obj/item/stack/material/plastic/fifty,
+/obj/item/stack/material/plastic/fifty,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "rAR" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -95907,7 +95924,6 @@
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
 	},
-/obj/item/stack/material/plastic/fifty,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "tmb" = (
@@ -98162,9 +98178,7 @@
 /turf/simulated/floor,
 /area/site53/uhcz/scp106containment)
 "tJG" = (
-/obj/machinery/portable_atmospherics/canister/empty/air{
-	start_pressure = 4559.63
-	},
+/obj/machinery/portable_atmospherics/canister/oxygen,
 /obj/effect/floor_decal/industrial/outline/red,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/divisions)
@@ -100366,14 +100380,13 @@
 /turf/simulated/floor/plating,
 /area/site53/uez/mcrsubstation)
 "ugw" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1;
-	icon_state = "warning"
-	},
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
 	icon_state = "4-8"
+	},
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 1
 	},
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
@@ -100466,7 +100479,6 @@
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
 	},
-/obj/item/stack/material/plastic/fifty,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "uhK" = (
@@ -104395,7 +104407,9 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/hallways)
 "uXR" = (
-/obj/structure/closet/l3closet/janitor,
+/obj/structure/closet/l3closet/janitor{
+	name = "level-3 biohazard suit locker"
+	},
 /obj/structure/cable{
 	d1 = 2;
 	d2 = 8;
@@ -104504,12 +104518,13 @@
 /turf/simulated/floor,
 /area/site53/ulcz/scp912)
 "uYI" = (
-/obj/effect/floor_decal/corner/red{
-	dir = 6
-	},
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 4
+	},
+/obj/effect/floor_decal/industrial/outline/grey,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
 "uYJ" = (
@@ -104658,11 +104673,10 @@
 /turf/simulated/wall/r_titanium,
 /area/site53/lhcz/scp049containment)
 "vaw" = (
-/obj/effect/floor_decal/corner/red{
-	dir = 9
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 10
 	},
-/obj/structure/window/reinforced,
-/turf/simulated/floor/tiled,
+/turf/simulated/floor/tiled/corner,
 /area/site53/engineering/biosupplies)
 "vax" = (
 /obj/effect/wallframe_spawn/reinforced_phoron/titanium,
@@ -112476,7 +112490,6 @@
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
-/turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
 "wJE" = (
 /obj/machinery/atmospherics/pipe/simple/hidden{
@@ -113034,12 +113047,6 @@
 /turf/simulated/floor,
 /area/site53/lowertrams/hczmaint/south)
 "wPc" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 9
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 6
-	},
 /obj/structure/cable{
 	d2 = 4;
 	icon_state = "0-4"
@@ -113047,7 +113054,12 @@
 /obj/machinery/power/apc{
 	dir = 1
 	},
-/turf/simulated/floor/tiled,
+/obj/effect/floor_decal/corner/lime/border{
+	dir = 9
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 8
+	},
 /area/site53/engineering/biosupplies)
 "wPg" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
@@ -115003,6 +115015,12 @@
 /obj/item/stock_parts/computer/ai_slot,
 /obj/item/stock_parts/circuitboard/modular_computer,
 /obj/effect/floor_decal/industrial/outline/yellow,
+/obj/machinery/button/alternate/door/bolts{
+	id_tag = "engvault";
+	name = "Engineering Secure Storage";
+	req_access = list("ACCESS_ENGINEERING_LEVEL4");
+	pixel_y = -28
+	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
 "xjm" = (
@@ -116883,14 +116901,10 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
 "xCS" = (
-/obj/effect/paint_stripe/yellow,
-/obj/machinery/button/alternate/door/bolts{
-	id_tag = "engvault";
-	name = "Engineering Secure Storage";
-	req_access = list("ACCESS_ENGINEERING_LEVEL4")
-	},
-/turf/simulated/wall/r_wall/prepainted,
-/area/site53/engineering/secstorage)
+/obj/effect/paint_stripe/red,
+/obj/structure/sign/scp/keter_scp,
+/turf/simulated/wall/r_titanium,
+/area/site53/uhcz/hallways)
 "xCT" = (
 /obj/structure/table/woodentable_reinforced/ebony,
 /obj/machinery/photocopier/faxmachine{
@@ -202605,11 +202619,11 @@ fsE
 fkQ
 cAV
 klG
-bMF
+gEn
 ugw
 rFB
 bZO
-rFB
+ixW
 cxG
 jIX
 jVa
@@ -202866,7 +202880,7 @@ kXP
 gyu
 cgB
 phB
-rFB
+ixW
 fvr
 jIX
 fpS
@@ -203119,11 +203133,11 @@ jui
 jEr
 cAV
 iuO
-bMF
+gEn
 hrd
 rFB
 lii
-rFB
+ixW
 cxG
 jIX
 jyX
@@ -207744,7 +207758,7 @@ mzf
 unC
 eDM
 eDM
-sdv
+rAJ
 ijw
 mpg
 mpg
@@ -209286,7 +209300,7 @@ eDM
 eDM
 eDM
 eDM
-adj
+pIO
 ijw
 mpg
 mpg
@@ -211858,7 +211872,7 @@ hwb
 qsz
 lYv
 xjl
-xCS
+nGx
 mpg
 mpg
 nPZ
@@ -230397,7 +230411,7 @@ fEw
 azR
 lFO
 bSV
-gEn
+smz
 pGb
 tzc
 mnS
@@ -230653,7 +230667,7 @@ xYG
 fEw
 lFO
 jAV
-kOp
+xCS
 smz
 bZE
 wnF
@@ -354987,7 +355001,7 @@ owD
 kuL
 jQD
 lIG
-ixW
+lIG
 wRz
 sAu
 crT
@@ -355247,7 +355261,7 @@ hPA
 uKy
 xYo
 sAu
-crT
+hKE
 xXt
 xXt
 xXt
