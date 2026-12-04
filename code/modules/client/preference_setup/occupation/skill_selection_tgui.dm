@@ -16,7 +16,7 @@
 /datum/skill_selection_ui/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "SkillSelection", "SKILL ALLOCATION — " + (selected_job ? selected_job.title : "?"), 700, 760)
+		ui = new(user, src, "SkillSelection", "SKILL ALLOCATION -- " + (selected_job ? selected_job.title : "?"), 700, 760)
 		ui.open()
 
 /datum/skill_selection_ui/tgui_data(mob/user)
@@ -62,8 +62,9 @@
 			if(istype(S))
 				var/list/out = list()
 				out += "[S.name]"
-				for(var/i = 1, i <= length(S.levels), i++)
-					out += "<b>[S.levels[i]]</b>: [S.levels[S.levels[i]]]"
+				// S.levels is associative (name = description): iterate keys.
+				for(var/level_name in S.levels)
+					out += "<b>[level_name]</b>: [S.levels[level_name]]"
 				to_chat(user, jointext(out, "<br>"))
 				return TRUE
 	return FALSE
@@ -82,11 +83,14 @@
 	row["cost_next"] = S.get_cost(row["current"] + 1) || 0
 	var/list/levels = list()
 	var/offset = S.prerequisites ? S.prerequisites[S.parent.type] - 1 : 0
-	for(var/i in 1 to length(S.levels))
+	// S.levels is associative (name = description): iterate keys for names.
+	var/level_index = 0
+	for(var/level_name in S.levels)
+		level_index++
 		var/list/lvl = list()
-		lvl["level"] = i + offset
-		lvl["name"] = S.levels[i]
-		lvl["cost"] = S.get_cost(i + offset)
+		lvl["level"] = level_index + offset
+		lvl["name"] = level_name
+		lvl["cost"] = S.get_cost(level_index + offset)
 		levels += list(lvl)
 	row["levels"] = levels
 	return row

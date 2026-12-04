@@ -239,7 +239,7 @@ default behaviour is:
 	// (stuns, sleep); keep the succumb alert honest as it does.
 	update_succumb_action()
 
-/// True when the mob is in genuine medical critical condition — i.e.
+/// True when the mob is in genuine medical critical condition -- i.e.
 /// actually dying, not merely asleep, stunned, or otherwise unconscious.
 /// Gates succumbing: a tasered or sleeping person at full health is not
 /// "in critical condition" no matter what their stat says.
@@ -858,6 +858,11 @@ default behaviour is:
 	log_admin("[key_name(possessor)] took control of \the [src].")
 	src.ckey = possessor.ckey
 	qdel(possessor)
+
+	// Playable SCP takeover: fire the generic facility announcement.
+	if(SCP && (SCP.metaFlags & SCP_PLAYABLE))
+		SCP.possessed = TRUE
+		SCP.announce_possession()
 
 	if(round_is_spooky(6)) // Six or more active cultists.
 		to_chat(src, SPAN_NOTICE("You reach out with tendrils of ectoplasm and invade the mind of \the [src]..."))

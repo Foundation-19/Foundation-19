@@ -1,5 +1,5 @@
 import { useBackend, useLocalState } from '../backend';
-import { Button, Dropdown, Input, Section, TextArea } from '../components';
+import { Box, Button, Dropdown, Input, Section, TextArea } from '../components';
 import { Window } from '../layouts';
 
 const C = {

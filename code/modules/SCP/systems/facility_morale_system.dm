@@ -1,4 +1,4 @@
-// Facility Morale — site-wide and per-zone personnel morale with timed
+// Facility Morale -- site-wide and per-zone personnel morale with timed
 // modifiers and threshold effects. Ported from daedalusdock, adapted:
 //  - priority_announcement instead of daedalus announce procs
 //  - zone keys kept generic (LCZ/HCZ/EZ/Surface/Engineering/Medical)
@@ -164,6 +164,10 @@ SUBSYSTEM_DEF(facility_morale)
 		ui = new(user, src, "ScpMoraleProgram", "Facility Morale")
 		ui.set_autoupdate(TRUE)
 		ui.open()
+
+/obj/machinery/facility_morale_console/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
 
 /obj/machinery/facility_morale_console/tgui_state(mob/user)
 	return GLOB.physical_tgui_state

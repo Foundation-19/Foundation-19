@@ -20,7 +20,7 @@
 /// click; a burst of clicks (or spam) previously rebuilt + sent one update
 /// per act. This coalesces bursts into a single trailing update. The
 /// trailing send fires when the cooldown expires (see send_update), so
-/// this value is the maximum added latency per burst — keep it small
+/// this value is the maximum added latency per burst -- keep it small
 /// enough that single clicks feel instant.
 #define TGUI_SEND_UPDATE_COOLDOWN (0.15 SECONDS)
 

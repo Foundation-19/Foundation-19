@@ -862,7 +862,7 @@ About the new airlock wires panel:
 			else
 				close()
 		if("safeties")
-			// Click = toggle (see "bolts" — the double inversion in
+			// Click = toggle (see "bolts" -- the double inversion in
 			// set_safeties(!activate) made every click a no-op).
 			if(isWireCut(WIRE_SAFETY) && !safe)
 				to_chat(usr, "The safety wire is cut - Cannot enable safeties.")
@@ -870,7 +870,7 @@ About the new airlock wires panel:
 				safe = !safe
 				to_chat(usr, safe ? "Airlock safeties restored to nominal." : "Airlock safeties overridden - use caution, the door will not pause for obstructions.")
 		if("timing")
-			// Click = toggle (see "bolts" — the old activate-based
+			// Click = toggle (see "bolts" -- the old activate-based
 			// branches could never fire given the UI's sent values).
 			if(isWireCut(WIRE_SPEED))
 				to_chat(usr, "The timing wire is cut - Cannot alter timing.")

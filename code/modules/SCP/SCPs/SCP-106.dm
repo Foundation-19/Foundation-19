@@ -46,6 +46,11 @@
 	var/sound_cooldown
 
 	roundstart_traits = list()
+	/// Cooldown tracker for object corrosion.
+	var/corrode_cooldown = 0
+	/// How long it takes 106 to melt a held object.
+	var/corrode_time = 2 SECONDS
+
 
 /mob/living/carbon/human/scp106/Initialize(mapload, new_species = "SCP-106")
 	. = ..()
@@ -157,6 +162,14 @@
 			target.apply_damage(rand(15,25), TOX, damage_flags = DAM_BIO)
 			return
 	else
+		if(isobj(A))
+			CorrodeObject(A)
+			return
+		// Turfs (walls, floors) are structural matter — his corrosion
+		// doesn't melt load-bearing walls. He phases through them instead.
+		if(isturf(A))
+			to_chat(src, SPAN_WARNING("Walls are too structural to corrode — phase through them instead."))
+			return
 		return ..()
 
 	if(L.weakened || !ishuman(L) || !(L.status_flags & CANWEAKEN))
@@ -165,6 +178,59 @@
 	L.Weaken(4)
 	playsound(L, pick('sounds/bullets/bullet_impact2.ogg', 'sounds/bullets/bullet_impact3.ogg'), rand(15, 30), TRUE)
 	visible_message(SPAN_DANGER("\The [src] knocks [L] down!"))
+
+// ---------------------------------------------------------------------------
+// Corrosive touch: whatever 106 grabs withers and melts. Objects dissolve
+// after a brief hold (with a corrosion pool left behind); sturdy structures
+// and machinery take heavy damage instead of instantly vanishing.
+// ---------------------------------------------------------------------------
+
+/mob/living/carbon/human/scp106/proc/CorrodeObject(obj/O)
+	if(QDELETED(O))
+		return
+	// Containment infrastructure and structural matter resists: shield
+	// emitters, shield walls, vault doors, girders, windows, grilles and
+	// load-bearing walls are built to withstand anomalous corrosion. 106
+	// can still phase around them.
+	if(istype(O, /obj/machinery/shieldwall) || istype(O, /obj/machinery/shieldwallgen) || istype(O, /obj/machinery/door/airlock/vault))
+		to_chat(src, SPAN_WARNING("\The [O] resists your corrosion."))
+		return
+	if(istype(O, /obj/structure/girder) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille))
+		to_chat(src, SPAN_WARNING("\The [O] is structural — your corrosion slides off load-bearing matter."))
+		return
+	if(world.time < corrode_cooldown)
+		to_chat(src, SPAN_WARNING("Your touch needs a moment to build up corrosion again."))
+		return
+	corrode_cooldown = world.time + 3 SECONDS
+
+	visible_message(SPAN_DANGER("\The [src] grips \the [O] — it begins to hiss and blacken in [src]'s grasp!"))
+	playsound(get_turf(O), 'sounds/effects/meatsizzle.ogg', 40, TRUE)
+
+	// Structures and machines are sturdier: heavy damage, not instant deletion.
+	var/is_sturdy = isstructure(O) || ismachinery(O)
+	var/melt_time = is_sturdy ? corrode_time * 2 : corrode_time
+
+	if(!do_after(src, melt_time, O, bonus_percentage = 25))
+		return
+	if(QDELETED(O))
+		return
+
+	// Leave a corrosion stain where it melted.
+	var/turf/T = get_turf(O)
+	if(T)
+		playsound(T, pick('sounds/scp/106/decay1.ogg', 'sounds/scp/106/decay2.ogg', 'sounds/scp/106/decay3.ogg'), 40, TRUE)
+
+	if(is_sturdy)
+		// Burn through a large chunk of integrity; several touches kill it.
+		if(O.health_max && O.can_damage_health(O.health_max / 2, BURN))
+			O.attack_generic(src, O.health_max / 2, "corroded")
+			visible_message(SPAN_DANGER("\The [O] sags, half-dissolved by [src]'s touch!"))
+			return
+	visible_message(SPAN_DANGER("\The [O] crumbles into corrosive sludge in [src]'s hands!"))
+	var/datum/effect/effect/system/spark_spread/S = new
+	S.set_up(3, 0, get_turf(O))
+	S.start()
+	qdel(O)
 
 // This is us GETTING attacked
 

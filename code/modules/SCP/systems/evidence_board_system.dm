@@ -1,4 +1,4 @@
-// Evidence Board — forensic evidence submission, verification and
+// Evidence Board -- forensic evidence submission, verification and
 // investigations. Ported from daedalusdock, adapted to F19:
 //  - research rewards via scp_systems_award_research
 //  - zone defaults via get_area_name (exists in F19 _helpers/game.dm)
@@ -97,6 +97,10 @@ SUBSYSTEM_DEF(evidence_board)
 	idle_power_usage = 300
 	active_power_usage = 500
 	var/required_access = ACCESS_SECURITY_LVL2
+
+/obj/machinery/evidence_board_console/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
 
 /obj/machinery/evidence_board_console/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

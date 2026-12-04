@@ -30,7 +30,7 @@
 	duration = -1
 	tick_interval = 2 SECONDS
 	// F19 has no STATUS_EFFECT_CHANGE: REFRESH re-runs refresh() with the
-	// apply args when re-applied — we consume the extra arg as exposure.
+	// apply args when re-applied -- we consume the extra arg as exposure.
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/cognitohazard_exposure
 
@@ -272,7 +272,7 @@
 	icon_state = "cult_sense"
 
 // ---------------------------------------------------------------------------
-// Global exposure API — cognitohazard sources call this.
+// Global exposure API -- cognitohazard sources call this.
 // ---------------------------------------------------------------------------
 
 /proc/apply_cognitohazard_exposure(mob/living/carbon/human/target, amount, source_id = "generic")

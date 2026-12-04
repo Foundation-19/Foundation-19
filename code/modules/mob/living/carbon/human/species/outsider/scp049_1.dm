@@ -99,7 +99,7 @@
 		return TRUE
 
 	// Fractures mend over time once the limb has regenerated past the
-	// re-break threshold — the cure itself (100 brute on completion) and
+	// re-break threshold -- the cure itself (100 brute on completion) and
 	// combat leave 049-1s with broken bones that previously never healed,
 	// permanently crippling them. mend_fracture() handles the robotic and
 	// still-too-damaged cases internally, so this is just a probe per limb.

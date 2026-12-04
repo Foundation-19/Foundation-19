@@ -52,7 +52,7 @@
 /// Minimal station-map asset bundle for the crew monitor's map view.
 /// Must NOT reuse /datum/asset/simple/nanoui: that bundle also ships the
 /// legacy NanoUI JS/CSS, and the tgui frontend executes every .js in the
-/// asset/mappings payload — which crashes the page with the BSOD.
+/// asset/mappings payload -- which crashes the page with the BSOD.
 /// Populated lazily: SSassets may instantiate this datum before the map
 /// datum has map_levels ready, so registration happens on first use.
 /datum/asset/simple/crew_monitor_maps

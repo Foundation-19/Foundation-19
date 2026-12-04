@@ -37,7 +37,7 @@
 /atom/movable/screen/ghost/reenter_corpse/Click()
 	var/mob/observer/ghost/G = usr
 	// The button renders while observing (also for living mobs looking at
-	// ghosts HUD edge cases) — only a real ghost with a corpse may use it.
+	// ghosts HUD edge cases) -- only a real ghost with a corpse may use it.
 	if(istype(G) && G.can_reenter_corpse)
 		G.reenter_corpse()
 	else

@@ -41,17 +41,15 @@
 	var/previous_sanity_state = SANITY_NEUTRAL
 
 	var/sanity_recovery_rate = 0.5
-	var/environmental_sanity_drain = 0
 	var/last_sanity_change = 0
 
 	// Trauma system: type -> severity (0..100). Higher severity = slower recovery.
 	var/list/traumas = list()
 	var/list/trauma_resistances = list()
 
-	// Per-stressor resistance (1.0 = normal). Isolation/darkness are the
-	// grinding drains LCZ staff train against; set in apply_job_resistances.
+	// Per-stressor resistance (1.0 = normal). Isolation is the one grinding
+	// tracker left; LCZ staff train against it (apply_job_resistances).
 	var/isolation_resist_factor = 1.0
-	var/darkness_resist_factor = 1.0
 
 	// Hallucination pressure (0..100); feeds into F19 hallucinations when high.
 	var/hallucination_level = 0
@@ -125,7 +123,7 @@
 		"Light Containment Security Guard", "Entrance Zone Security Guard",
 		"Mobile Task Force Operative", "Epsilon-11 Operative", "Recontainment Specialist",
 	)
-	// Medical staff get partial hardening — they chose the site but not the combat.
+	// Medical staff get partial hardening -- they chose the site but not the combat.
 	var/static/list/medical_jobs = list(
 		"Medical Doctor", "Senior Doctor", "Medical Director", "Assistant Medical Director",
 		"Surgeon", "Psychiatrist", "Counselor", "Paramedic", "Emergency Medical Technician",
@@ -158,12 +156,12 @@
 
 	// Zone hardening: LCZ staff patrol the bright containment blocks where
 	// isolation cells and dark corridors are routine, so they train to
-	// endure solitude and darkness better than their trauma resistances
-	// alone suggest. Job datum lookup via assigned_job (fallback: title).
+	// endure solitude better than their trauma resistances alone suggest.
+	// (Darkness no longer drains sanity at all; isolation only builds the
+	// tracker, and LCZ staff build it slower.)
 	var/datum/job/J = owner?.mind?.assigned_job || (owner?.mind?.assigned_role && SSjobs.get_by_title(owner.mind.assigned_role))
 	if(J && (J.department_flag & LCZ))
 		isolation_resist_factor = 0.6
-		darkness_resist_factor = 0.6
 
 /datum/sanity/proc/handle_mob_death(datum/source, mob/dead_mob, gibbed) // signal handler
 	if(!owner || owner.stat == DEAD)
@@ -205,7 +203,7 @@
 	var/boost = 0
 	var/vice_key
 	if(istype(R, /datum/reagent/nutriment))
-		// Eating something — any food counts.
+		// Eating something -- any food counts.
 		boost = SANITY_VICE_EATING
 		vice_key = "eating"
 	else if(istype(R, /datum/reagent/drink))
@@ -245,7 +243,7 @@
 
 // Social isolation tracking: humans near other humans count as social
 // contact, sustained solitude builds isolation. D-Class locked alone in
-// cells, hermit researchers, lost explorers — all naturally covered by
+// cells, hermit researchers, lost explorers -- all naturally covered by
 // this shared Life-tick path (no per-job special-casing needed).
 /datum/sanity/proc/update_isolation()
 	// Playable SCPs live alone by nature of their containment; isolation
@@ -265,7 +263,7 @@
 		on_social_contact(1 + nearby_humans)
 	else
 		// ~10 ticks alone (20s) to climb 1 point, capped at 100.
-		// Zone staff (LCZ) resist the climb — patrols of empty corridors
+		// Zone staff (LCZ) resist the climb -- patrols of empty corridors
 		// are their day job.
 		social_isolation = clamp(social_isolation + 0.1 * isolation_resist_factor, 0, 100)
 		// D-Class in isolation cells get flagged for the behavior console.
@@ -279,24 +277,13 @@
 		hallucination_level = max(0, hallucination_level - 0.5 * nearby_therapists)
 
 /datum/sanity/proc/update_environmental_factors()
-	environmental_sanity_drain = 0
-	var/area/A = get_area(owner)
-	if(A)
-		// Darkness erodes nerves. Zone staff (LCZ) are used to it.
-		var/turf/T = get_turf(owner)
-		if(T && T.get_lumcount() < 0.2)
-			environmental_sanity_drain += 0.15 * darkness_resist_factor
+	// No longer drains sanity directly (see update_sanity). This proc now
+	// only tracks exposure for hallucination pressure: standing near a
+	// BREACHED SCP builds pressure, contained anomalies are routine.
 	// Playable SCPs are anomalies themselves: their own body is an SCP
-	// atom inside view(), so without this gate every SCP passively
-	// drained its OWN sanity (0.3/tick + self-exposure trauma accrual).
-	// Their kin's presence is their normal environment, not a stressor.
+	// atom inside view(); their kin's presence is their normal environment.
 	if(owner.SCP)
 		return
-	// SCPs within sight are deeply stressful — but only when they're out
-	// of containment. A properly contained SCP is behind glass, crew work
-	// around it daily, so being in sight of one barely registers. Once it
-	// BREACHES, the raw anomaly is loose: full drain. Group by designation
-	// so swarm SCPs (118 SCP-1507 flamingos) count as one stressor.
 	var/list/seen_designations = list()
 	for(var/atom/scp_atom in view(7, owner))
 		if(scp_atom == owner)
@@ -305,36 +292,42 @@
 			var/desg = scp_atom.SCP.designation || "unknown"
 			seen_designations[desg] = (seen_designations[desg] || 0) + 1
 	for(var/desg in seen_designations)
-		var/count = seen_designations[desg]
-		// Contained (or never-registered) SCPs: token drain only.
 		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(desg)
-		var/status_factor = (research && research.containment_status == SCP_BREACHED) ? 1.0 : 0.1
-		environmental_sanity_drain += (0.3 + min(count - 1, 5) * 0.1) * status_factor * scp_exposure_multiplier
-		// Trauma accrues only from breached SCPs: contained anomalies are
-		// the workplace routine, not fresh horror.
-		if(status_factor >= 1.0)
+		if(research && research.containment_status == SCP_BREACHED)
+			// A loose anomaly in sight is an ongoing traumatic scene:
+			// hallucination pressure creeps up, and prolonged staring
+			// eventually accrues real exposure trauma.
 			scp_exposures[desg] = (scp_exposures[desg] || 0) + 1
+			hallucination_level = clamp(hallucination_level + 0.3 * scp_exposure_multiplier, 0, 100)
 			if(scp_exposures[desg] > 30)
 				add_trauma(TRAUMA_SCP_EXPOSURE, 2)
 				scp_exposures[desg] = 0
 
 /datum/sanity/proc/update_sanity()
+	// Sanity only falls from traumatic EVENTS (witnessed deaths, SCP
+	// exposure, cognitohazards, SCP-specific horror) -- all of which apply
+	// their damage immediately via adjust_sanity() at the moment it happens.
+	// Between traumas, sanity simply recovers at sanity_recovery_rate.
+	// Ambient grinds (darkness, isolation, lingering near SCPs, old
+	// traumas) no longer tick sanity down; they only keep recovery throttled
+	// via the trackers below and drive hallucination pressure.
 	var/sanity_change = sanity_recovery_rate
 
-	// Traumas throttle recovery and add drain proportional to severity.
+	// Fresh traumas slow recovery: severity 100 halves it. They stop
+	// hurting on their own once they've been processed by therapy or time.
+	var/trauma_throttle = 0
 	for(var/trauma_type in traumas)
 		var/severity = traumas[trauma_type]
 		var/resist = trauma_resistances[trauma_type] || 1.0
-		sanity_change -= (severity / 100) * 0.2 * resist
+		trauma_throttle += (severity / 100) * 0.5 * resist
+		// Time heals: traumas fade slowly on their own now that they no
+		// longer drain sanity per-tick. ~1 point per 20 seconds.
+		traumas[trauma_type] = max(0, severity - 0.1)
+		if(traumas[trauma_type] == 0)
+			traumas -= trauma_type
+	sanity_change = max(sanity_change - min(trauma_throttle, sanity_change * 0.9), 0)
 
-	environmental_sanity_drain = clamp(environmental_sanity_drain, 0, 10)
-	sanity_change -= environmental_sanity_drain
-
-	// Isolation gnaws at the mind.
-	if(social_isolation > 50)
-		sanity_change -= (social_isolation - 50) * 0.01
-
-	// Medications offset drain.
+	// Medications speed recovery.
 	for(var/med in active_medications)
 		sanity_change += 1.0
 		active_medications[med]--
@@ -442,6 +435,10 @@
 		sanity_breakdowns++
 		owner.visible_message(SPAN_DANGER("[owner] breaks down completely, screaming and clawing at the air!"))
 		owner.emote("scream")
+	// Research web: surviving full insanity and recovering is an insight trigger.
+	if(previous_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC))
+		if(!(current_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC)) && GLOB.scp_research_director)
+			GLOB.scp_research_director.observe_event("cognitohazard_inoculation", null, owner)
 
 /datum/sanity/proc/apply_behavioral_effects()
 	if(INSANITY_AGGRESSION in active_insanity_effects)
@@ -499,7 +496,7 @@
 		skill_debuff.remove()
 	skill_debuff = null
 
-// Suppress EVERY skill equally — fear doesn't pick what it eats.
+// Suppress EVERY skill equally -- fear doesn't pick what it eats.
 /datum/sanity/proc/sanity_debuff_list(depth)
 	var/list/debuffs = list()
 	for(var/decl/hierarchy/skill/S in GLOB.skills)
@@ -509,7 +506,7 @@
 /datum/skill_buff/sanity
 	limit = 1
 
-// Panic pulse: surging adrenaline feedback while PANIC/INSANE — a burst
+// Panic pulse: surging adrenaline feedback while PANIC/INSANE -- a burst
 // of screen-descriptor symptoms and stamina loss. Cooldown keeps it a
 // pulse, not constant harassment.
 /datum/sanity/proc/update_panic_pulse()
@@ -523,7 +520,7 @@
 	owner.adjust_stutter(4 SECONDS)
 	to_chat(owner, SPAN_USERDANGER(pick(
 		"Your heart is racing out of control!",
-		"You can't breathe — everything is closing in!",
+		"You can't breathe -- everything is closing in!",
 		"Your hands are shaking too badly to hold steady!",
 		"You feel like you're about to lose it completely!",
 	)))

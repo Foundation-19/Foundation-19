@@ -1,9 +1,3 @@
-// Recontainment machinery suite for Foundation-19.
-// Ported from daedalusdock scp_recontainment.dm, adapted:
-//  - keyed to F19's designation-based SCP registry (GLOB.SCP_list + datum/scp)
-//  - hooks call our hook_scp_recontained() so persistence/announcements fire
-//  - machines: femur breaker (106), 049 cure station, 457 suppression,
-//    939 dampener, 008 incinerator, 1507 speaker
 
 /proc/find_scp_atom_by_designation(designation)
 	for(var/atom/A in GLOB.SCP_list)
@@ -11,8 +5,6 @@
 			return A
 	return null
 
-// Base for all recontainment devices: powered machinery with an activation
-// cycle that ends in a recontainment hook.
 /obj/machinery/scp_recontainment
 	name = "recontainment device"
 	icon = 'icons/obj/machines/research.dmi'
@@ -29,6 +21,10 @@
 /obj/machinery/scp_recontainment/Initialize()
 	. = ..()
 	register_recontainment_device(src)
+
+/obj/machinery/scp_recontainment/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
 
 GLOBAL_LIST_EMPTY(recontainment_devices)
 

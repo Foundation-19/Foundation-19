@@ -278,6 +278,14 @@
 			var/atom/a = i //optimisation
 			holder.trans_to(a, total / length(results))
 
+	// REPLACE semantics: reagents in the ingredients are discarded, only
+	// compiletime result reagents are used. Whatever excess the cook poured
+	// in (extra water, etc.) must not linger in the container -- it makes
+	// check_contents() report CONTAINER_MANY and the eject menu hands the
+	// player the whole pot with the food stuck inside.
+	if (reagent_mix == RECIPE_REAGENT_REPLACE && container.reagents)
+		container.reagents.clear_reagents()
+
 	QDEL_NULL(buffer_host)
 	if (holder_host)
 		QDEL_NULL(holder_host)

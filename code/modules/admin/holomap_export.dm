@@ -4,7 +4,7 @@
 //
 // Output format matches the frontend contract:
 //   480x480 canvas, station centered, 1px per turf.
-// Files land in data/minimap_export/ — copy them into
+// Files land in data/minimap_export/ -- copy them into
 // nano/images/site53/ (or the map's path dir) and commit.
 
 /datum/admins/proc/export_holomaps()
@@ -56,4 +56,4 @@
 		exported++
 		to_chat(usr, SPAN_NOTICE("Exported [path]."))
 	log_game("[key_name(usr)] exported [exported] holomap pngs.")
-	to_chat(usr, SPAN_NOTICE("Done. [exported] file(s) in data/minimap_export/ — copy to nano/images/site53/ and commit."))
+	to_chat(usr, SPAN_NOTICE("Done. [exported] file(s) in data/minimap_export/ -- copy to nano/images/site53/ and commit."))

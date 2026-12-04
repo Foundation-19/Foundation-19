@@ -46,7 +46,7 @@ var/list/scp_breach_cooldown = list()
 		SSscp_persistence.manager.active_breaches++
 		SSscp_persistence.manager.global_containment_stability = max(0, SSscp_persistence.manager.global_containment_stability - 10)
 
-	// Site-wide announcement — Safe-class containment drift is routine
+	// Site-wide announcement -- Safe-class containment drift is routine
 	// business for the Foundation, so those get logged, not sirened.
 	// Keter/Euclid still announce site-wide; Safe appears in research
 	// records and on monitors only.
@@ -69,7 +69,7 @@ var/list/scp_breach_cooldown = list()
 				codex_on_breach(designation, H)
 
 	// NOTE: security escalation is owned by SSscp_security (containment/security_integration.dm)
-	// which reacts to the same COMSIG_CONTAINMENT_BREACH signal — no duplicate escalation here.
+	// which reacts to the same COMSIG_CONTAINMENT_BREACH signal -- no duplicate escalation here.
 
 	return TRUE
 

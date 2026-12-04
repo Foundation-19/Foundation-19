@@ -448,7 +448,7 @@ SUBSYSTEM_DEF(jobs)
 				pass = H.client.prefs.email_pass
 
 			// create_email(user, name, domain, password, department_flags)
-			// — the extra `rank` arg here previously shifted everything:
+			// -- the extra `rank` arg here previously shifted everything:
 			// password got the rank, department_flags got the password
 			// (string "12345") and the real flag was silently dropped,
 			// runtime-ing every broadcaster receive_mail with

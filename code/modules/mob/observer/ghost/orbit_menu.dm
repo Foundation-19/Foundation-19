@@ -1,4 +1,4 @@
-// Ghost orbit menu — categorized target picker replacing the old flat
+// Ghost orbit menu -- categorized target picker replacing the old flat
 // tgui_input_list on the orbit HUD button. Categories: Crew, Antagonists,
 // SCPs, Simple Mobs, Silicons, Ghosts. Static data is rebuilt on open /
 // explicit refresh; dynamic "following" highlight arrives via tgui_data.

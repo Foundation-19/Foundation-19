@@ -29,6 +29,7 @@ type ScpData = {
   roleplay: boolean;
   locked: boolean;
   lock_reasons: string[];
+  admin_override: boolean;
   ref: string;
   occupied: boolean;
 };
@@ -52,6 +53,11 @@ const ScpCard = (props: { scp: ScpData }, context) => {
                   {String(scp.classification).toUpperCase()}
                   {scp.roleplay ? ' | RP' : ''}
                 </Box>
+                {scp.admin_override && (
+                  <Box inline ml={1} color="yellow" fontSize="0.8em">
+                    | ADMIN OVERRIDE
+                  </Box>
+                )}
               </Box>
             </Stack.Item>
             <Stack.Item>
@@ -66,6 +72,11 @@ const ScpCard = (props: { scp: ScpData }, context) => {
             <Box fontSize="0.8em" color="bad" style={{ whiteSpace: 'pre-line' }}>
               <Icon name="lock" mr={1} />
               {scp.lock_reasons.join('\n')}
+            </Box>
+          ) : scp.admin_override ? (
+            <Box fontSize="0.8em" color="yellow">
+              <Icon name="unlock-alt" mr={1} />
+              Admin override active
             </Box>
           ) : (
             <Box fontSize="0.8em" color="good">

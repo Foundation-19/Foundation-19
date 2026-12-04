@@ -60,7 +60,7 @@ var/list/limb_icon_cache = list()
 /obj/item/organ/external/on_update_icon(regenerate = 0)
 	// Species can be transiently null (organs torn from a body mid-mutation,
 	// factory-created limbs before set_dna, etc). Fall back to human rather
-	// than runtime — this proc runs every Life tick for the HUD damage icons.
+	// than runtime -- this proc runs every Life tick for the HUD damage icons.
 	if(!species)
 		species = all_species[SPECIES_HUMAN]
 	var/gender = "_m"

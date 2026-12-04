@@ -30,6 +30,9 @@
 	if(!InStasis())
 		handle_diseases()
 
+	// Noise decays over time (SCP-939 blind-hunt system).
+	decay_noise()
+
 	//Check if we're on fire
 	handle_fire()
 

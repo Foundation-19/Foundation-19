@@ -34,16 +34,16 @@ export const BrigTimer = (props, context) => {
           {!timing && (
             <Flex mt={1} justify="center">
               <Flex.Item>
-                <Button content="-5m" onClick={() => act('adjust', { adjust: -300 })} />
+                <Button content="-5m" onClick={() => act('adjust', { adjust: -5 * 600 })} />
               </Flex.Item>
               <Flex.Item>
-                <Button content="-1m" onClick={() => act('adjust', { adjust: -60 })} />
+                <Button content="-1m" onClick={() => act('adjust', { adjust: -1 * 600 })} />
               </Flex.Item>
               <Flex.Item>
-                <Button content="+1m" onClick={() => act('adjust', { adjust: 60 })} />
+                <Button content="+1m" onClick={() => act('adjust', { adjust: 1 * 600 })} />
               </Flex.Item>
               <Flex.Item>
-                <Button content="+5m" onClick={() => act('adjust', { adjust: 300 })} />
+                <Button content="+5m" onClick={() => act('adjust', { adjust: 5 * 600 })} />
               </Flex.Item>
             </Flex>
           )}
