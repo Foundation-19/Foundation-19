@@ -607,7 +607,7 @@
 	multiple_sprites = 1
 
 /obj/item/ammo_magazine/scp/usp45
-	name = "Colt Mustang Magazine (.45 ACP)"
+	name = "USP .45ACP Magazine"
 	icon_state = "magnum"
 	mag_type = MAGAZINE
 	ammo_type = /obj/item/ammo_casing/pistol/c45
