@@ -19031,20 +19031,6 @@
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
-"dPc" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 8
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/structure/cable/green{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/uhcz/scp106containment)
 "dPf" = (
 /obj/effect/paint_stripe/mauve,
 /turf/simulated/wall/prepainted,
@@ -26986,7 +26972,15 @@
 /obj/item/stack/tile/mono/white,
 /turf/simulated/floor,
 /area/site53/llcz/hallways)
-"fxH" = (
+"fxO" = (
+/obj/machinery/alarm{
+	alarm_id = "petrov3";
+	dir = 8;
+	pixel_x = 21
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/science/aiccore)
+"fxR" = (
 /obj/structure/cable/green{
 	d1 = 1;
 	d2 = 2;
@@ -26999,18 +26993,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp106containment)
-"fxO" = (
-/obj/machinery/alarm{
-	alarm_id = "petrov3";
-	dir = 8;
-	pixel_x = 21
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/science/aiccore)
-"fxR" = (
-/obj/machinery/rotating_alarm/security_alarm,
-/turf/simulated/floor/wood/mahogany,
-/area/site53/uez/sitedirector)
 "fxT" = (
 /obj/machinery/air_sensor{
 	id_tag = "co2_sensor"
@@ -97862,16 +97844,6 @@
 /obj/structure/bed/chair,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/sleeproom)
-"tGY" = (
-/obj/effect/floor_decal/corner/keter/border,
-/obj/structure/railing/mapped,
-/obj/structure/cable/green{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/turf/simulated/floor/tiled/horizontal,
-/area/site53/uhcz/scp106containment_inner)
 "tHe" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp939)
@@ -115996,6 +115968,16 @@
 /obj/item/clothing/head/helmet/scp/chaos/officer,
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface/east)
+"xtU" = (
+/obj/effect/floor_decal/corner/keter/border,
+/obj/structure/railing/mapped,
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/tiled/horizontal,
+/area/site53/uhcz/scp106containment_inner)
 "xtX" = (
 /obj/structure/catwalk,
 /obj/machinery/atmospherics/unary/vent_pump/on{
@@ -117641,6 +117623,20 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/scp082/bedroom)
+"xLK" = (
+/obj/effect/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uhcz/scp106containment)
 "xLN" = (
 /obj/effect/floor_decal/corner/blue/mono,
 /obj/structure/cable/green{
@@ -235475,7 +235471,7 @@ wmf
 wmf
 wmf
 skV
-fxH
+fxR
 wmf
 wmf
 wmf
@@ -235989,7 +235985,7 @@ alO
 alO
 xQA
 iSY
-dPc
+xLK
 alO
 alO
 alO
@@ -236246,7 +236242,7 @@ cPR
 cPR
 hLU
 aTT
-tGY
+xtU
 cPR
 cPR
 cPR
@@ -348237,7 +348233,7 @@ uAX
 wHH
 dDc
 xUy
-fxR
+koI
 koI
 dtx
 dFv
