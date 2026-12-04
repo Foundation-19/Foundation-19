@@ -381,6 +381,12 @@
  * Callback for handling incoming tgui messages.
  */
 /datum/tgui_window/proc/on_message(type, payload, href_list)
+	// Ready is only emitted by a browser-backed TGUI page. Record that fact
+	// before queue or full updates are flushed, so BYOND 516 browser-control
+	// creation races cannot route the update to the wrong output control.
+	if(type == "ready")
+		is_browser = TRUE
+
 	// BYOND 516 race: winexists() may run before the browser control finishes
 	// creating, misdetecting runtime browse() windows as non-browser and
 	// routing every output to a control that doesn't exist. Re-check the
