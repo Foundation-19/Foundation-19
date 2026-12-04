@@ -6441,10 +6441,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/chapel)
-"bqF" = (
-/obj/effect/wallframe_spawn/reinforced/titanium,
-/turf/simulated/floor,
-/area/site53/uez/probequipmentroom)
 "bqL" = (
 /obj/structure/cable/yellow{
 	d1 = 1;
@@ -8399,6 +8395,16 @@
 "bJK" = (
 /obj/effect/floor_decal/corner/keter/bordercorner{
 	dir = 8
+	},
+/obj/machinery/power/apc{
+	dir = 4;
+	name = "east bump";
+	pixel_x = 24;
+	req_access = list("ACCESS_SECURITY_LEVEL1")
+	},
+/obj/structure/cable/green{
+	d2 = 8;
+	icon_state = "0-8"
 	},
 /turf/simulated/floor/tiled/corner{
 	dir = 4
@@ -19025,6 +19031,20 @@
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
+"dPc" = (
+/obj/effect/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uhcz/scp106containment)
 "dPf" = (
 /obj/effect/paint_stripe/mauve,
 /turf/simulated/wall/prepainted,
@@ -26966,6 +26986,19 @@
 /obj/item/stack/tile/mono/white,
 /turf/simulated/floor,
 /area/site53/llcz/hallways)
+"fxH" = (
+/obj/structure/cable/green{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/structure/cable/green{
+	d1 = 2;
+	d2 = 4;
+	icon_state = "2-4"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/uhcz/scp106containment)
 "fxO" = (
 /obj/machinery/alarm{
 	alarm_id = "petrov3";
@@ -26974,6 +27007,10 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/science/aiccore)
+"fxR" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/sitedirector)
 "fxT" = (
 /obj/machinery/air_sensor{
 	id_tag = "co2_sensor"
@@ -64426,6 +64463,10 @@
 /obj/item/stack/material/cardboard/fifty,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/logistics/logistics)
+"mVL" = (
+/obj/effect/paint_stripe/blue,
+/turf/simulated/wall/r_titanium,
+/area/site53/uez/probequipmentroom)
 "mWb" = (
 /turf/simulated/floor/reinforced,
 /area/site53/reswing/xenobiology)
@@ -94117,10 +94158,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
-"sUO" = (
-/obj/effect/paint_stripe/blue,
-/turf/simulated/wall/r_titanium,
-/area/site53/uez/probequipmentroom)
 "sUT" = (
 /obj/effect/floor_decal/corner/green/border{
 	dir = 6
@@ -97825,6 +97862,16 @@
 /obj/structure/bed/chair,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/sleeproom)
+"tGY" = (
+/obj/effect/floor_decal/corner/keter/border,
+/obj/structure/railing/mapped,
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/turf/simulated/floor/tiled/horizontal,
+/area/site53/uhcz/scp106containment_inner)
 "tHe" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp939)
@@ -119952,6 +119999,10 @@
 /obj/machinery/vending/classdwater,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/canteen)
+"ykl" = (
+/obj/effect/wallframe_spawn/reinforced/titanium,
+/turf/simulated/floor,
+/area/site53/uez/probequipmentroom)
 "ykm" = (
 /obj/machinery/button/blast_door{
 	id_tag = "lczaid";
@@ -235424,7 +235475,7 @@ wmf
 wmf
 wmf
 skV
-wmf
+fxH
 wmf
 wmf
 wmf
@@ -235681,7 +235732,7 @@ gPD
 gPD
 ctv
 hsx
-toe
+tRH
 cvc
 cvc
 cvc
@@ -235938,7 +235989,7 @@ alO
 alO
 xQA
 iSY
-xQA
+dPc
 alO
 alO
 alO
@@ -236195,7 +236246,7 @@ cPR
 cPR
 hLU
 aTT
-dNe
+tGY
 cPR
 cPR
 cPR
@@ -348186,7 +348237,7 @@ uAX
 wHH
 dDc
 xUy
-koI
+fxR
 koI
 dtx
 dFv
@@ -354906,15 +354957,15 @@ jUu
 jUu
 pmg
 xEt
-sUO
-sUO
-sUO
-sUO
+mVL
+mVL
+mVL
+mVL
 emj
-bqF
-sUO
-bqF
-sUO
+ykl
+mVL
+ykl
+mVL
 xXt
 xXt
 xXt
@@ -355163,7 +355214,7 @@ xrl
 uBS
 xXt
 eET
-sUO
+mVL
 eMg
 eMg
 eMg
@@ -355171,7 +355222,7 @@ bta
 aJK
 aJK
 lyO
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -355420,7 +355471,7 @@ gEg
 gEg
 iYn
 xmu
-sUO
+mVL
 gOF
 rzJ
 rzJ
@@ -355428,7 +355479,7 @@ iwf
 bjN
 nTj
 nnf
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -355677,7 +355728,7 @@ tdx
 lCB
 ddh
 wuP
-sUO
+mVL
 eMg
 eMg
 eMg
@@ -355685,7 +355736,7 @@ xXG
 bEC
 eyh
 diH
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -355934,15 +355985,15 @@ lCB
 lCB
 ddh
 wuP
-sUO
-sUO
-sUO
+mVL
+mVL
+mVL
 eMg
 xXG
 bEC
 eyh
 chc
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -356193,13 +356244,13 @@ ddh
 wuP
 xXt
 mpg
-sUO
+mVL
 eMg
 hiI
 bEC
 mwt
 hoX
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -356450,13 +356501,13 @@ dcl
 wYe
 xXt
 mpg
-sUO
+mVL
 oWO
 hiI
 bEC
 iFC
 nhW
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -356707,13 +356758,13 @@ xXt
 xXt
 xXt
 mpg
-sUO
+mVL
 oWO
 llU
 mZB
 oPs
 jlJ
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -356964,13 +357015,13 @@ mpg
 mpg
 mpg
 mpg
-sUO
+mVL
 wVk
 qmT
 rVK
 rVK
 lyO
-sUO
+mVL
 mpg
 mpg
 mpg
@@ -357221,13 +357272,13 @@ mpg
 mpg
 mpg
 mpg
-sUO
-sUO
-sUO
-sUO
-sUO
-sUO
-sUO
+mVL
+mVL
+mVL
+mVL
+mVL
+mVL
+mVL
 mpg
 mpg
 mpg
