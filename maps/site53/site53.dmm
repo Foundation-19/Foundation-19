@@ -19392,6 +19392,11 @@
 /obj/effect/decal/cleanable/cobweb2,
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/hallways)
+"dTB" = (
+/obj/effect/paint_stripe/red,
+/obj/structure/sign/scp/keter_scp,
+/turf/simulated/wall/r_titanium,
+/area/site53/uhcz/hallways)
 "dTC" = (
 /obj/machinery/light,
 /obj/effect/floor_decal/corner/blue/border{
@@ -32768,10 +32773,15 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/cells)
 "gEn" = (
-/obj/machinery/door/firedoor,
-/obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/plating,
-/area/site53/engineering/biosupplies)
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/button/blast_door{
+	id_tag = "EZSec Lockdown";
+	name = "EZ Security Center Lockdown Control";
+	req_access = list("ACCESS_SECURITY_LEVEL2");
+	pixel_y = -31
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/equipmentroom)
 "gEv" = (
 /obj/structure/flora/ausbushes/lavendergrass,
 /turf/simulated/floor/exoplanet/snow,
@@ -38556,16 +38566,6 @@
 /obj/structure/cable/green,
 /turf/simulated/floor/tiled/vertical,
 /area/site53/lowertrams/hub)
-"hKE" = (
-/obj/effect/floor_decal/corner/red/border,
-/obj/machinery/button/blast_door{
-	id_tag = "EZSec Lockdown";
-	name = "EZ Security Center Lockdown Control";
-	req_access = list("ACCESS_SECURITY_LEVEL2");
-	pixel_y = -31
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/uez/equipmentroom)
 "hKH" = (
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/humanoidcontainment)
@@ -64215,13 +64215,13 @@
 /obj/machinery/button/blast_door{
 	id_tag = "SCP082Outer";
 	name = "SCP-082 Containment Chamber Outer Button";
-	pixel_y = 8;
+	pixel_y = -2;
 	req_access = list("ACCESS_SECURITY_LEVEL3")
 	},
 /obj/machinery/button/blast_door{
 	id_tag = "SCP082Inner";
 	name = "SCP-082 Containment Chamber Inner Button";
-	pixel_y = -2;
+	pixel_y = 8;
 	req_access = list("ACCESS_SECURITY_LEVEL3")
 	},
 /obj/structure/cable/green{
@@ -66713,6 +66713,18 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/researchwing)
+"ntK" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 10
+	},
+/obj/machinery/light,
+/obj/structure/table/rack{
+	dir = 8
+	},
+/obj/item/stack/material/plastic/fifty,
+/obj/item/stack/material/plastic/fifty,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "ntO" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 6
@@ -77580,16 +77592,6 @@
 	},
 /turf/simulated/floor,
 /area/site53/uhcz/scp096)
-"pIO" = (
-/obj/effect/floor_decal/corner/yellow{
-	dir = 10
-	},
-/obj/machinery/camera/network/engineering{
-	dir = 1
-	},
-/obj/structure/closet/secure_closet/engineering_personal,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "pIQ" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -87097,18 +87099,6 @@
 /obj/machinery/portable_atmospherics/canister/carbon_dioxide,
 /turf/simulated/floor,
 /area/site53/reswing/lowres/Anomaly)
-"rAJ" = (
-/obj/effect/floor_decal/corner/yellow{
-	dir = 10
-	},
-/obj/machinery/light,
-/obj/structure/table/rack{
-	dir = 8
-	},
-/obj/item/stack/material/plastic/fifty,
-/obj/item/stack/material/plastic/fifty,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "rAR" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -110290,6 +110280,16 @@
 /obj/structure/reagent_dispensers/water_cooler,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp8containment)
+"wlT" = (
+/obj/effect/floor_decal/corner/yellow{
+	dir = 10
+	},
+/obj/machinery/camera/network/engineering{
+	dir = 1
+	},
+/obj/structure/closet/secure_closet/engineering_personal,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "wlV" = (
 /obj/structure/table/reinforced,
 /obj/item/device/flashlight/flare,
@@ -116901,10 +116901,10 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
 "xCS" = (
-/obj/effect/paint_stripe/red,
-/obj/structure/sign/scp/keter_scp,
-/turf/simulated/wall/r_titanium,
-/area/site53/uhcz/hallways)
+/obj/machinery/door/firedoor,
+/obj/effect/wallframe_spawn/reinforced,
+/turf/simulated/floor/plating,
+/area/site53/engineering/biosupplies)
 "xCT" = (
 /obj/structure/table/woodentable_reinforced/ebony,
 /obj/machinery/photocopier/faxmachine{
@@ -202619,7 +202619,7 @@ fsE
 fkQ
 cAV
 klG
-gEn
+xCS
 ugw
 rFB
 bZO
@@ -203133,7 +203133,7 @@ jui
 jEr
 cAV
 iuO
-gEn
+xCS
 hrd
 rFB
 lii
@@ -207758,7 +207758,7 @@ mzf
 unC
 eDM
 eDM
-rAJ
+ntK
 ijw
 mpg
 mpg
@@ -209300,7 +209300,7 @@ eDM
 eDM
 eDM
 eDM
-pIO
+wlT
 ijw
 mpg
 mpg
@@ -230667,7 +230667,7 @@ xYG
 fEw
 lFO
 jAV
-xCS
+dTB
 smz
 bZE
 wnF
@@ -355261,7 +355261,7 @@ hPA
 uKy
 xYo
 sAu
-hKE
+gEn
 xXt
 xXt
 xXt
