@@ -74,6 +74,17 @@
 	var/range_step = 2		//projectile will lose a fragment each time it travels this distance. Can be a non-integer.
 	var/base_spread = 90	//lower means the pellets spread more across body parts. If zero then this is considered a shrapnel explosion instead of a shrapnel cone
 	var/spread_step = 10	//higher means the pellets spread more across body parts with distance
+	/// Fired from a gun, the shell splits into one flying projectile per pellet. This many fly close together...
+	var/core_pellets = 0
+	/// ...fanned across this many degrees either side of the aim. Zero keeps the single round that rolls each pellet on what it hits (shrapnel).
+	var/core_spread = 0
+	/// The rest stray wider, alternating sides, between these angles. They can hit whoever is beside or behind the target.
+	var/stray_spread_min = 0
+	var/stray_spread_max = 0
+	/// Damage falloff for the split pellets, in place of dropping pellets with range: list(distance, multiplier)
+	var/list/split_falloff
+	/// Shared by every pellet of one shell, so the target yelps once a shell rather than once a pellet
+	var/list/flinched_by_shell
 
 /obj/item/projectile/bullet/pellet/Bumped()
 	. = ..()
@@ -131,6 +142,56 @@
 		def_zone = old_zone
 	on_impact(direct_target)
 	qdel(src)
+
+/obj/item/projectile/bullet/pellet/launch_from_gun(atom/target, target_zone, mob/user, params, Angle_override, forced_spread, obj/item/gun/launcher)
+	if(!core_spread || pellets <= 1 || get_turf(target) == get_turf(src))
+		return ..() // a target on the shooter's own tile still takes the whole shell at once, see fire()
+	var/list/offsets = pellet_offsets(pellets)
+	flinched_by_shell = list()
+	if(split_falloff)
+		damage_falloff = TRUE
+		damage_falloff_list = split_falloff
+	for(var/i in 2 to length(offsets))
+		var/obj/item/projectile/bullet/pellet/P = new type(get_turf(src))
+		copy_shot_to(P)
+		P.launch(target, target_zone, user, params, null, offsets[i])
+	pellets = 1
+	return launch(target, target_zone, user, params, null, offsets[1])
+
+/// Angles, in degrees off the aim, for each pellet of a split shell: the core first, then the strays
+/obj/item/projectile/bullet/pellet/proc/pellet_offsets(count)
+	. = list()
+	var/core = min(core_pellets, count)
+	for(var/i in 1 to core)
+		. += ((i - 0.5) / core - 0.5) * 2 * core_spread + rand(-6, 6) / 10
+	var/side = pick(-1, 1)
+	for(var/i in 1 to (count - core))
+		. += side * rand(stray_spread_min * 10, stray_spread_max * 10) / 10
+		side = -side
+
+/// What the gun set on this shell (point-blank damage, accuracy, dispersion, click point) carried to a pellet split from it
+/obj/item/projectile/bullet/pellet/proc/copy_shot_to(obj/item/projectile/bullet/pellet/P)
+	P.pellets = 1
+	P.damage = damage
+	P.armor_penetration = armor_penetration
+	P.agony = agony
+	P.hitchance_mod = hitchance_mod
+	P.dispersion = dispersion
+	P.silenced = silenced
+	P.shot_from = shot_from
+	P.p_x = p_x
+	P.p_y = p_y
+	P.damage_falloff = damage_falloff
+	P.damage_falloff_list = damage_falloff_list
+	P.flinched_by_shell = flinched_by_shell
+	P.muzzle_type = null // one muzzle flash for the shell
+
+/obj/item/projectile/bullet/pellet/kinetic_hit_effects(mob/living/L, blocked, def_zone)
+	if(flinched_by_shell && (L in flinched_by_shell))
+		last_flinched = L // another pellet of this shell already made them yelp
+	. = ..()
+	if(flinched_by_shell && last_flinched == L)
+		flinched_by_shell |= L
 
 /obj/item/projectile/bullet/pellet/get_structure_damage()
 	var/distance = get_dist(loc, starting)
@@ -421,11 +482,19 @@
 	fire_sound = 'sounds/weapons/guns/shotguns/shoot.ogg'
 	// Six 16-damage pellets instead of nine: 96 a shell at point blank, so one shell no longer knocks someone out under the
 	// limb-health port and two do. Pellets no longer weaken each other (see pellet/attack_mob), so all of it lands.
-	// range_step 1.5 drops a pellet every 1.5 tiles past the first: 96 up to 2 tiles, 80 at 3, 64 at 4-5, 48 at 6, 32 at 7-8.
+	// Fired from a gun, the six pellets fly as six projectiles: four close together within 5 degrees of the aim, two straying
+	// 8 to 13 degrees out either side. On average a target takes 6 pellets at 1 tile, 5.5 at 2, 4.8 at 3, 4.1 at 4, 3.7 at 5
+	// and 3.4 at 6, and from 7 tiles each pellet does 70% (50% from 9), close to the old 96/80/64/48/32 curve.
+	// range_step still applies when the shell is not split (a target on the shooter's own tile, or fired by something else).
 	damage = DAM_BULLET_12G_PELLET
 	pellets = 6
 	range_step = 1.5
 	spread_step = 10
+	core_pellets = 4
+	core_spread = 5
+	stray_spread_min = 8
+	stray_spread_max = 13
+	split_falloff = list(list(7, 0.7), list(9, 0.5))
 	concussion = 0.5 // armor that stops a pellet still takes half of it as a blow: pain, and blur and confusion on the head
 
 /obj/item/projectile/bullet/pellet/shotgun/rubbershot
