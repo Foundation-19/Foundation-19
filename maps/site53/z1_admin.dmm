@@ -3858,9 +3858,9 @@
 /area/centcom/chaos)
 "lx" = (
 /obj/structure/table/rack,
-/obj/item/ammo_magazine/scp/ak545,
-/obj/item/ammo_magazine/scp/ak545,
-/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak,
+/obj/item/ammo_magazine/scp/ak,
+/obj/item/ammo_magazine/scp/ak,
 /turf/simulated/floor/tiled/monotile,
 /area/centcom/chaos)
 "ly" = (
@@ -3944,8 +3944,8 @@
 /area/centcom/chaos)
 "lO" = (
 /obj/structure/table/rack,
-/obj/item/ammo_magazine/scp/ak545,
-/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak,
+/obj/item/ammo_magazine/scp/ak,
 /turf/simulated/floor/tiled/monotile,
 /area/centcom/chaos)
 "lP" = (
@@ -9281,8 +9281,8 @@
 /area/centcom)
 "xx" = (
 /obj/structure/table/rack,
-/obj/item/ammo_magazine/scp/ak545/big,
-/obj/item/ammo_magazine/scp/ak545/big,
+/obj/item/ammo_magazine/scp/ak/big,
+/obj/item/ammo_magazine/scp/ak/big,
 /turf/simulated/floor/tiled/monotile,
 /area/centcom/chaos)
 "xy" = (
@@ -19533,7 +19533,7 @@
 /area/site53/tram/maintrain)
 "XM" = (
 /obj/structure/table/rack,
-/obj/item/ammo_magazine/scp/ak545,
+/obj/item/ammo_magazine/scp/ak,
 /turf/simulated/floor/tiled/monotile,
 /area/centcom/chaos)
 "XO" = (

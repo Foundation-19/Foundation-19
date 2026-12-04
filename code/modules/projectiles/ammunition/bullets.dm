@@ -279,10 +279,10 @@
 	projectile_type = /obj/item/projectile/bullet/a57/hollowpoint
 	icon_state = "pistol-brass-hollow"
 
-/obj/item/ammo_casing/a57/sc
+/obj/item/ammo_casing/pistol/a57/sc //was /ammo_casing/a57/sc, which left it with no 5.7x28mm calibre
 	desc = "A 5.7x28mm Silver Crescent bullet casing."
 	projectile_type = /obj/item/projectile/bullet/a57/silver
-	icon_state = "pistol-silver"
+	icon_state = "10mm-casing-silvercrescent"
 
 /obj/item/ammo_casing/shotgun
 	name = "slug shell"

@@ -19,7 +19,7 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/scp/automatic/m4a1
+	suit_store = /obj/item/gun/projectile/scp/automatic/m16
 	l_pocket = /obj/item/grenade/flashbang
 	r_pocket = /obj/item/grenade/flashbang
 	id_type = /obj/item/card/id/mtf/ninetail
@@ -51,7 +51,7 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/scp/automatic/m4a1
+	suit_store = /obj/item/gun/projectile/scp/automatic/m16
 	r_hand = /obj/item/storage/box/syndie_kit/spy
 	l_pocket = /obj/item/grenade/smokebomb
 	r_pocket = null
@@ -156,7 +156,7 @@
 	glasses = /obj/item/clothing/glasses/tacgoggles
 	shoes = /obj/item/clothing/shoes/combat
 	suit_store = null
-	r_hand = /obj/item/gun/projectile/scp/automatic/m4a1
+	r_hand = /obj/item/gun/projectile/scp/automatic/m16
 	l_hand = null
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/grenade/flashbang/clusterbang //gods must be strong
@@ -197,7 +197,7 @@
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/grenade/flashbang/clusterbang //gods must be strong
 	id_type = /obj/item/card/id/mtf/omega
-	belt = /obj/item/storage/belt/holster/security/fullmk27
+	belt = /obj/item/storage/belt/holster/security/fullrhino
 	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/vectormag = 5, /obj/item/storage/box/handcuffs = 1, /obj/item/melee/baton/loaded = 1, /obj/item/crowbar/red = 1) //Breach and clear.
 
 /decl/hierarchy/outfit/mtf/isd

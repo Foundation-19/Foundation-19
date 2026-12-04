@@ -29,9 +29,10 @@
 	icon_state = "ci_weaponry"
 	products = list(
 		/obj/item/gun/projectile/scp/automatic/ak74 = 5,
+		/obj/item/gun/projectile/scp/automatic/ak12 = 5,
 		/obj/item/gun/projectile/scp/pistol/grach = 5,
 		/obj/item/gun/projectile/scp/shotgun/ks23 = 3,
-		/obj/item/ammo_magazine/scp/ak545 = 5,
+		/obj/item/ammo_magazine/scp/ak545 = 15,
 		/obj/item/ammo_magazine/scp/grach = 10,
 		/obj/item/ammo_magazine/shotholder/shell = 4
 	)
@@ -41,10 +42,12 @@
 	desc = "One of the better devices the Chaos Insurgency has, this one dispenses guns for special operatives."
 	icon_state = "ci_weaponry_special"
 	products = list(
+		/obj/item/gun/projectile/scp/automatic/rpk = 2,
 		/obj/item/gun/projectile/scp/automatic/pkm = 2,
 		/obj/item/gun/projectile/scp/automatic/ak12/rpk16 = 2,
 		/obj/item/gun/projectile/scp/automatic/svd = 2,
 		/obj/item/grenade/frag = 10,
+		/obj/item/ammo_magazine/scp/ak = 30,
 		/obj/item/ammo_magazine/scp/pkm_box = 8,
 		/obj/item/ammo_magazine/scp/ak545/drum = 10,
 		/obj/item/ammo_magazine/scp/svd = 30
@@ -89,6 +92,7 @@
 	req_access = list("ACCESS_SECURITY_LEVEL3")
 	products = list(
 		/obj/item/gun/projectile/scp/automatic/p90 = 6,
+		/obj/item/gun/projectile/scp/revolver/mateba = 2,
 		/obj/item/gun/projectile/scp/revolver/mk27/mk44 = 2,
 		/obj/item/gun/projectile/scp/pistol/usp45tac = 4,
 		/obj/item/ammo_magazine/box/a50 = 8,
@@ -108,7 +112,8 @@
 	icon_state = "weaponry"
 	req_access = list("ACCESS_SECURITY_LEVEL3")
 	products = list(
-		/obj/item/gun/projectile/scp/automatic/m4a1 = 12,
+		/obj/item/gun/projectile/scp/automatic/m4a1 = 6,
+		/obj/item/gun/projectile/scp/automatic/m16 = 6,
 		/obj/item/ammo_magazine/scp/stanag_mag = 16,
 		/obj/item/ammo_magazine/box/a556 = 6,
 		/obj/item/grenade/frag = 8
@@ -124,6 +129,7 @@
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	products = list(
 		/obj/item/gun/projectile/scp/automatic/mp5 = 6,
+		/obj/item/gun/projectile/scp/revolver/rhino = 2,
 		/obj/item/gun/projectile/scp/revolver/mk27 = 2,
 		/obj/item/gun/projectile/scp/pistol/usp45tac = 3,
 		/obj/item/gun/projectile/scp/pistol/mk9 = 3,

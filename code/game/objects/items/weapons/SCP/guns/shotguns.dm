@@ -62,3 +62,23 @@
 	stock_icon = null
 	foreend_icon = null
 	load_sound = SFX_REM870_SHELL_INSERT
+
+//needs official redraw SCP TODO - placeholder: the old tac_shotgun sprite from icons/obj/gun.dmi, no pump art
+/obj/item/gun/projectile/scp/shotgun/tactical
+	name = "combat shotgun"
+	desc = "A pump action shotgun"
+	icon = 'icons/SCP/guns/shotguns/tactical.dmi'
+	icon_state = "tac_shotgun"
+	item_state = "shotgun"
+	max_shells = 7
+	load_method = SINGLE_CASING|SPEEDLOADER
+	origin_tech = list(TECH_COMBAT = 3, TECH_MATERIAL = 1)
+	ammo_type = /obj/item/ammo_casing/shotgun
+	one_hand_penalty = 2
+	has_bolt_icon = FALSE
+	stock_icon = null
+	foreend_icon = null
+	load_sound = SFX_REM870_SHELL_INSERT
+
+/obj/item/gun/projectile/scp/shotgun/tactical/beanbag
+	ammo_type = /obj/item/ammo_casing/shotgun/beanbag

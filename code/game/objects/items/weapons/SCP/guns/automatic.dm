@@ -501,6 +501,116 @@
 		list(mode_name="full auto",      burst=1, fire_delay=0, burst_delay=1, one_hand_penalty=2, burst_accuracy=list(0,-1,-2), dispersion=list(0.1, 0.7, 1.1), autofire_enabled=1),
 		)
 
+//needs official redraw SCP TODO - placeholder: the old diagonal ak47 sprite from icons/obj/gun.dmi, magazine cut from its -empty state
+/obj/item/gun/projectile/scp/automatic/ak47
+	name = "\improper AK-47"
+	desc = "The most produced rifle in the world. Used in almost every conflict since 1950."
+	icon = 'icons/SCP/guns/rifles/ak47.dmi'
+	icon_state = "ak47"
+	item_state = "ak47"
+	wielded_item_state = "ak47-wielded"
+	force = 10
+	slot_flags = SLOT_BACK
+	w_class = ITEM_SIZE_HUGE
+	caliber = "7.62x39mm"
+	origin_tech = list(TECH_COMBAT = 5, TECH_MATERIAL = 1, TECH_ESOTERIC = 4)
+	magazine_type = /obj/item/ammo_magazine/scp/ak
+	allowed_magazines = /obj/item/ammo_magazine/scp/ak
+	bolt_hold = FALSE
+	bolt_hold_on_empty_mag = FALSE
+	mag_insert_sound = 'sounds/weapons/guns/ak-74/reload_mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/ak-74/reload_mag_out.ogg'
+	bolt_back_sound = 'sounds/weapons/guns/ak-74/ak74_back.ogg'
+	bolt_forward_sound = 'sounds/weapons/guns/ak-74/ak74_forward.ogg'
+
+	firemodes = list(
+		list(mode_name="semiauto",       burst=1, fire_delay=0, one_hand_penalty=2, burst_accuracy=null, dispersion=null),
+		list(mode_name="3-round bursts", burst=3, fire_delay=null, one_hand_penalty=3, burst_accuracy=list(0,0,-1), dispersion=list(0.1, 0.6, 1.0)),
+		list(mode_name="full auto",      burst=1, fire_delay=0, burst_delay=1, one_hand_penalty=4, burst_accuracy=list(0,-1,-2), dispersion=list(0.3, 0.8, 1.2), autofire_enabled=1),
+		)
+
+//needs official redraw SCP TODO - placeholder: the old diagonal ak742 sprite from icons/obj/gun.dmi, magazine cut from its -empty state
+/obj/item/gun/projectile/scp/automatic/ak19
+	name = "\improper AK-19"
+	desc = "A 7.62x39mm modernized variant of the original AK-47, exported from Russia. This one has a front grip and updated internals to fire quite a bit faster than it's brother."
+	icon = 'icons/SCP/guns/rifles/ak19.dmi'
+	icon_state = "ak19"
+	item_state = "ak742"
+	force = 10
+	slot_flags = SLOT_BACK
+	w_class = ITEM_SIZE_HUGE
+	caliber = "7.62x39mm"
+	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
+	magazine_type = /obj/item/ammo_magazine/scp/ak
+	allowed_magazines = /obj/item/ammo_magazine/scp/ak
+	bolt_hold = FALSE
+	bolt_hold_on_empty_mag = FALSE
+	mag_insert_sound = 'sounds/weapons/guns/ak12/ak12_magin.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/ak12/ak12_magout.ogg'
+	bolt_back_sound = 'sounds/weapons/guns/ak12/ak12_back.ogg'
+	bolt_forward_sound = 'sounds/weapons/guns/ak12/ak12_forward.ogg'
+
+	firemodes = list(
+		list(mode_name="semiauto",       burst=1, fire_delay=0, one_hand_penalty=2, burst_accuracy=null, dispersion=null),
+		list(mode_name="3-round bursts", burst=3, fire_delay=null, one_hand_penalty=3, burst_accuracy=list(0,-1,-1), dispersion=list(0.0, 0.6, 1.0)),
+		list(mode_name="full auto",      burst=1, fire_delay=0, burst_delay=1, one_hand_penalty=4, burst_accuracy=list(0,-1,-2), dispersion=list(0.1, 0.7, 1.1), autofire_enabled=1),
+		)
+
+//needs official redraw SCP TODO - placeholder: the old diagonal rpk sprite from icons/obj/gun.dmi, magazine cut from its -empty state
+/obj/item/gun/projectile/scp/automatic/rpk
+	name = "\improper RPK-74"
+	desc = "A heavy modification of the AK platform sporting a far more machinegun-oriented style and larger burst potential."
+	icon = 'icons/SCP/guns/rifles/rpk.dmi'
+	icon_state = "rpk"
+	item_state = "rpk"
+	force = 10
+	slot_flags = SLOT_BACK
+	w_class = ITEM_SIZE_HUGE
+	caliber = "7.62x39mm"
+	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
+	magazine_type = /obj/item/ammo_magazine/scp/ak
+	allowed_magazines = /obj/item/ammo_magazine/scp/ak
+	bolt_hold = FALSE
+	bolt_hold_on_empty_mag = FALSE
+	mag_insert_sound = 'sounds/weapons/guns/ak-74/reload_mag_in.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/ak-74/reload_mag_out.ogg'
+	bolt_back_sound = 'sounds/weapons/guns/ak-74/ak74_back.ogg'
+	bolt_forward_sound = 'sounds/weapons/guns/ak-74/ak74_forward.ogg'
+
+	firemodes = list(
+		list(mode_name="short bursts", burst=5, one_hand_penalty=8, burst_accuracy = list(0,-1,-1,-2,-2), dispersion = list(0.6, 1.0, 1.0, 1.0, 1.2)),
+		list(mode_name="long bursts", burst=8, one_hand_penalty=9, burst_accuracy = list(0,-1,-1,-2,-2,-2,-3,-3), dispersion = list(1.0, 1.0, 1.0, 1.0, 1.2)),
+		list(mode_name="full auto", burst=1, fire_delay=0, burst_delay=1, one_hand_penalty=10, burst_accuracy = list(0,-1,-2,-2,-2,-3,-3,-4), dispersion = list(1.1, 1.2, 1.3, 1.4, 1.5), autofire_enabled=1),
+		)
+
+//needs official redraw SCP TODO - placeholder: the old diagonal m16 sprite from icons/obj/gun.dmi, magazine cut from its -empty state
+/obj/item/gun/projectile/scp/automatic/m16
+	name = "\improper M16A2"
+	desc = "A Foundation-standard service rifle that takes 5.56x45mm straight magazines. Like many reliable firearms of old, the Foundation has found a use for them in the hands of Security Department operatives."
+	icon = 'icons/SCP/guns/rifles/m16.dmi'
+	icon_state = "m16"
+	item_state = "m16"
+	force = 10
+	slot_flags = SLOT_BACK
+	w_class = ITEM_SIZE_HUGE
+	caliber = "5.56x45mm"
+	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
+	magazine_type = /obj/item/ammo_magazine/scp/stanag_mag
+	allowed_magazines = /obj/item/ammo_magazine/scp/stanag_mag
+	bolt_hold = TRUE
+	bolt_hold_on_empty_mag = TRUE
+	mag_insert_sound = 'sounds/weapons/guns/m4a1/m4a1_load.ogg'
+	mag_remove_sound = 'sounds/weapons/guns/m4a1/m4a1_unload.ogg'
+	bolt_back_sound = 'sounds/weapons/guns/m4a1/m4a1_back.ogg'
+	bolt_forward_sound = 'sounds/weapons/guns/m4a1/m4a1_forward.ogg'
+
+	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
+	firemodes = list(
+		list(mode_name="semiauto",       burst=1, fire_delay=0, one_hand_penalty=2, burst_accuracy=null, dispersion=null),
+		list(mode_name="3-round bursts", burst=3, fire_delay=1, one_hand_penalty=3, burst_accuracy=list(0,-1,-1), dispersion=list(0.0, 0.5, 0.8)),
+		list(mode_name="full auto",      burst=1, fire_delay=0, burst_delay=1, one_hand_penalty=4, burst_accuracy=list(0,-1,-1,-2), dispersion=list(0.1, 0.6, 0.9), autofire_enabled=1),
+		)
+
 //needs official redraw SCP TODO - PR #1167 also listed an MP7, a UMP and a PP-19 Bizon (as the Chaos Insurgency SMG).
 // No sprite exists for any of them (none in F19, PR #1167 or Civ13), so they stay commented out until icons are drawn.
 /*

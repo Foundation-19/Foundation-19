@@ -19,24 +19,24 @@
 
 /decl/hierarchy/outfit/chaos/soldier
 	name = OUTFIT_JOB_NAME("Chaos Insurgency Soldier")
-	suit_store = /obj/item/gun/projectile/scp/automatic/ak12
+	suit_store = /obj/item/gun/projectile/scp/automatic/ak47
 	belt = /obj/item/storage/belt/ci
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/ak545 = 3,/obj/item/ammo_magazine/scp/uzim9mm = 2,/obj/item/grenade/smokebomb = 1,/obj/item/gun/projectile/automatic/machine_pistol)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/ak = 3,/obj/item/ammo_magazine/scp/uzim9mm = 2,/obj/item/grenade/smokebomb = 1,/obj/item/gun/projectile/automatic/machine_pistol)
 
 /decl/hierarchy/outfit/chaos/heavy_soldier
 	name = OUTFIT_JOB_NAME("Chaos Insurgency Heavy Soldier")
 	head = /obj/item/clothing/head/helmet/scp/security/chaos
-	suit_store = /obj/item/gun/projectile/scp/automatic/pkm
+	suit_store = /obj/item/gun/projectile/scp/automatic/rpk
 	belt = /obj/item/storage/belt/ci/rig
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/pkm_box = 3,/obj/item/grenade/frag = 1,/obj/item/gun/projectile/scp/revolver/doublebarrel_shotgun/sawnoff)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/ak/big = 5,/obj/item/grenade/frag = 1,/obj/item/gun/projectile/scp/revolver/doublebarrel_shotgun/sawnoff)
 
 /decl/hierarchy/outfit/chaos/leader
 	name = OUTFIT_JOB_NAME("Chaos Insurgency Squad Leader")
 	head = /obj/item/clothing/head/helmet/scp/chaos/officer
-	suit_store = /obj/item/gun/projectile/scp/automatic/ak12
+	suit_store = /obj/item/gun/projectile/scp/automatic/ak47
 	belt = /obj/item/storage/belt/ci/rig
 	id_type = /obj/item/card/id/chaos/lead
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/ak545 = 5,/obj/item/grenade/smokebomb = 1)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/scp/ak = 5,/obj/item/grenade/smokebomb = 1)
 
 /decl/hierarchy/outfit/chaos/pilot
 	name = OUTFIT_JOB_NAME("Chaos Insurgency Pilot")

@@ -30,14 +30,15 @@ meteor_act
 
 	return blocked
 
-/mob/living/carbon/human/stun_effect_act(stun_amount, agony_amount, def_zone)
+/mob/living/carbon/human/stun_effect_act(stun_amount, agony_amount, def_zone, used_weapon = null, kinetic = FALSE)
 	var/obj/item/organ/external/affected = get_organ(check_zone(def_zone))
 	if(!affected)
 		return
 
-	var/siemens_coeff = get_siemens_coefficient_organ(affected)
-	stun_amount *= siemens_coeff
-	agony_amount *= siemens_coeff
+	if(!kinetic) // electrical insulation stops shocks; a bullet or beanbag goes through gloves and boots regardless
+		var/siemens_coeff = get_siemens_coefficient_organ(affected)
+		stun_amount *= siemens_coeff
+		agony_amount *= siemens_coeff
 	agony_amount *= affected.get_agony_multiplier()
 
 	affected.stun_act(stun_amount, agony_amount)
@@ -47,7 +48,7 @@ meteor_act
 	if(!affected.can_feel_pain() || (chem_effects[CE_PAINKILLER]/3 > agony_amount))//stops blurry eyes and stutter if you can't feel pain
 		agony_amount = 0
 
-	..(stun_amount, agony_amount, def_zone)
+	..(stun_amount, agony_amount, def_zone, used_weapon, kinetic)
 
 /mob/living/carbon/human/get_blocked_ratio(def_zone, damage_type, damage_flags, armor_pen, damage)
 	if(!def_zone && (damage_flags & DAM_DISPERSED))

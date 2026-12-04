@@ -250,3 +250,15 @@
 /obj/item/gun/projectile/scp/revolver/mateba/bigiron
 	name = "Big Iron"
 	desc = "A Mateba Unica chambered in .44 Magnum. Various engravings of fine art adorn the sides of the barrel. On the right side, an engraving reads 'I fought the law and the law won'. A Security Department logo is precisely cut into the grip, with an engraved label of 'Marty Robbins' below it."
+
+/obj/item/gun/projectile/scp/revolver/rhino
+	name = "rhino"
+	desc = "Standard issue Foundation revolver based on the Chiappa Rhino. Chambered in .357 magnum"
+	icon = 'icons/SCP/guns/pistols/rhino.dmi'
+	icon_state = "rhino"
+	item_state = "revolver"
+	caliber = ".357"
+	max_shells = 6
+	fire_delay = 4
+	ammo_type = /obj/item/ammo_casing/pistol/a357
+	has_bolt_icon = FALSE //needs official redraw SCP TODO: no open-cylinder sprite

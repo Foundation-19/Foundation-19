@@ -58,11 +58,11 @@
 	name = OUTFIT_JOB_NAME("UNGOC PHYSICS Team Leader")
 	head = /obj/item/clothing/head/beret/goc/lead
 	suit = /obj/item/clothing/suit/armor/goc/heavy
-	r_hand = /obj/item/gun/projectile/scp/automatic/ak12
+	r_hand = /obj/item/gun/projectile/scp/automatic/ak19
 	l_hand = /obj/item/material/knife/combat
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/card/emag
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/storage/box/handcuffs = 1,/obj/item/ammo_magazine/scp/ak545/big = 3)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/storage/box/handcuffs = 1,/obj/item/ammo_magazine/scp/ak/big = 3)
 
 /decl/hierarchy/outfit/goc/trooper/corpse
 	name = OUTFIT_JOB_NAME("UNGOC PHYSICS Trooper Corpse")
@@ -100,7 +100,7 @@
 	l_hand = null
 	l_pocket = null
 	r_pocket = null
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/storage/box/handcuffs = 1,/obj/item/ammo_magazine/scp/ak545/big = 3)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/storage/box/handcuffs = 1,/obj/item/ammo_magazine/scp/ak/big = 3)
 
 
 /decl/hierarchy/outfit/goc/trooper/corpse/empty
