@@ -134,19 +134,13 @@
 	client << browse(HTML_SKELETON(html), "window=[id];[options]")
 	winset(client, id, "is-visible=true")
 	addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
-	// A browser control can finish being created after the initial
-	// winexists() check. Re-check shortly after browse(); browser creation
-	// races are especially visible in BYOND 516 when pooled windows are
-	// reclaimed quickly.
-	addtimer(CALLBACK(src, PROC_REF(recheck_browser_control), client), 0.5 SECONDS)
 	if(!client)
 		return
 	// Detect whether the control is a browser
 	is_browser = winexists(client, id) == "BROWSER"
-	// TGUI pages are browser-backed. Configure the close callback regardless
-	// of the initial winexists() result; this avoids a bad-client race and
-	// keeps on-close working if the control is detected on the next check.
-	safe_winset(client, id, "on-close=\"uiclose [id]\"")
+	// Instruct the client to signal UI when the window is closed.
+	if(!is_browser)
+		winset(client, id, "on-close=\"uiclose [id]\"")
 
 /**
  * public
@@ -311,12 +305,9 @@
 			message_queue = list()
 		message_queue += list(message)
 		return
-	try
-		client << output(message, is_browser \
-			? "[id]:update" \
-			: "[id].browser:update")
-	catch
-		return
+	client << output(message, is_browser \
+		? "[id]:update" \
+		: "[id].browser:update")
 
 /**
  * public
@@ -335,12 +326,9 @@
 			message_queue = list()
 		message_queue += list(message)
 		return
-	try
-		client << output(message, is_browser \
-			? "[id]:update" \
-			: "[id].browser:update")
-	catch
-		return
+	client << output(message, is_browser \
+		? "[id]:update" \
+		: "[id].browser:update")
 
 /**
  * public
@@ -370,12 +358,9 @@
 	if(!client || !message_queue)
 		return
 	for(var/message in message_queue)
-		try
-			client << output(message, is_browser \
-				? "[id]:update" \
-				: "[id].browser:update")
-		catch
-			return
+		client << output(message, is_browser \
+			? "[id]:update" \
+			: "[id].browser:update")
 	message_queue = null
 
 /**
@@ -386,14 +371,9 @@
  * required inline_html string HTML to inject
  */
 /datum/tgui_window/proc/replace_html(inline_html = "")
-	if(!client)
-		return
-	try
-		client << output(url_encode(inline_html), is_browser \
-			? "[id]:replaceHtml" \
-			: "[id].browser:replaceHtml")
-	catch
-		return
+	client << output(url_encode(inline_html), is_browser \
+		? "[id]:replaceHtml" \
+		: "[id].browser:replaceHtml")
 
 /**
  * private
@@ -401,19 +381,18 @@
  * Callback for handling incoming tgui messages.
  */
 /datum/tgui_window/proc/on_message(type, payload, href_list)
-	// A 'ready' message can only come from the browser-backed page. Set the
-	// control type deterministically before routing queued or full updates.
-	if(type == "ready")
-		is_browser = TRUE
-	else if(!is_browser && winexists(client, id) == "BROWSER")
-		is_browser = TRUE
-
 	// BYOND 516 race: winexists() may run before the browser control finishes
 	// creating, misdetecting runtime browse() windows as non-browser and
 	// routing every output to a control that doesn't exist. Re-check the
 	// moment the page proves it's alive by sending a message.
 	if(!is_browser && winexists(client, id) == "BROWSER")
 		is_browser = TRUE
+		// The original payload (if any) went to a control that didn't exist.
+		// Whatever message just arrived proves the page is alive, so push a
+		// fresh full update even if this wasn't a 'ready' (an act arriving
+		// late would otherwise never recover the UI).
+		if(locked_by && !locked_by.initialized)
+			locked_by.send_update(force = TRUE)
 	// Status can be READY if user has refreshed the window.
 	if(type == "ready" && status == TGUI_WINDOW_READY)
 		// Resend the assets
@@ -433,12 +412,12 @@
 	// suspends arriving after this are genuine (user closed the window).
 	if(type == "ready")
 		suspend_ownership = null
-		if(locked_by)
-			// Ready is definitive proof that the browser JS is alive. Mark
-			// the UI initialized and send a fresh full payload even if a prior
-			// winexists() race sent the original update to a dead control.
-			locked_by.initialized = TRUE
-			locked_by.send_full_update(force = TRUE)
+		// If this is the first time we see the page alive and the output
+		// control was just corrected (516 winexists race), push a fresh full
+		// update so the UI renders even if the original payload went to a
+		// dead control.
+		if(locked_by && !locked_by.initialized)
+			locked_by.send_update(force = TRUE)
 	// Pass message to UI that requested the lock
 	if(locked && locked_by)
 		var/prevent_default = locked_by.on_message(type, payload, href_list)
@@ -464,7 +443,7 @@
 			// (i.e. a dead owner) and is cleared on 'ready', so a NULL value
 			// means the live page is talking to us: honor the suspend.
 			if(locked_by && suspend_ownership && locked_by != suspend_ownership)
-				safe_winset(client, id, "is-visible=true")
+				winset(client, id, "is-visible=true")
 				suspend_ownership = null
 				return
 			suspend_ownership = null
@@ -475,19 +454,6 @@
 			client << link(href_list["url"])
 		if("cacheReloaded")
 			reinitialize()
-
-/datum/tgui_window/proc/recheck_browser_control(client/C)
-	if(!C || QDELETED(C) || !locked_by)
-		return
-	try
-		if(winexists(C, id) == "BROWSER")
-			is_browser = TRUE
-			safe_winset(C, id, "on-close=\"uiclose [id]\"")
-			if(!locked_by.initialized)
-				locked_by.initialized = TRUE
-			locked_by.send_full_update(force = TRUE)
-	catch
-		return
 
 /datum/tgui_window/proc/ensure_visible(client/C)
 	if(!C || !status)
