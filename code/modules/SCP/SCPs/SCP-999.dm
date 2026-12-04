@@ -59,6 +59,9 @@
 		H.adjust_drugginess(-2 SECONDS)
 		H.adjust_confusion(-2 SECONDS)
 		H.adjust_dizzy_up_to(-5 SECONDS, 0)
+		if(H.sanity)
+			H.sanity.apply_medication("scp999_comfort", 15)
+			H.sanity.hallucination_level = max(0, H.sanity.hallucination_level - 10)
 
 /mob/living/scp999/proc/try_calm_nearby_scp()
 	if(world.time < last_calm_attempt + calm_cooldown)
@@ -146,6 +149,7 @@
 			SPAN_NOTICE("[H] pats [src], which ripples happily around their hand!"),\
 			SPAN_NOTICE("You pat [src]. It feels like touching a warm, wobbly pillow."))
 		H.make_reagent(3, /datum/reagent/medicine/antidepressant/anomalous_happiness)
+		H.adjust_sanity(2, "scp999")
 		playsound(loc, 'sounds/effects/refill.ogg', 25, TRUE)
 		animate(src, pixel_y = 4, time = 3, easing = SINE_EASING)
 		animate(pixel_y = 0, time = 3, easing = SINE_EASING)
@@ -185,6 +189,7 @@
 			if(I_HELP)
 				H.visible_message(SPAN_NOTICE("[src] gives [a] a big hug!"), SPAN_NOTICE("[src] hugs you, filling you with happiness!"))
 				H.make_reagent(6, /datum/reagent/medicine/antidepressant/anomalous_happiness)
+				H.adjust_sanity(5, "scp999")
 				H.emote(pick("laugh","giggle"))
 			if(I_DISARM)
 				H.visible_message(SPAN_WARNING("[src] begins to wrap around [a]'s legs!"), SPAN_WARNING("[src] begins wrapping around your legs!"))
@@ -198,6 +203,7 @@
 			if(I_HURT)
 				H.visible_message(SPAN_WARNING("[src] gives [a] a tickle attack!"), SPAN_WARNING("[src] gives you a tickle attack, filling you with happiness!"))
 				H.make_reagent(10, /datum/reagent/medicine/antidepressant/anomalous_happiness)
+				H.adjust_sanity(8, "scp999")
 				H.emote("laugh")
 				H.Weaken(6)
 	else
