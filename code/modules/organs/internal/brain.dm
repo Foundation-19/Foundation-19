@@ -310,7 +310,7 @@
 				owner.hallucination(insanity * 2, insanity)
 
 /obj/item/organ/internal/brain/proc/take_sanity_damage(damage, silent)
-	insanity = Clamp(damage, insanity + damage, BRAIN_MAX_INSANITY)
+	insanity = Clamp(insanity + damage, 0, BRAIN_MAX_INSANITY)
 
 
 #undef CHEM_SANITY_MULTIPLIER
