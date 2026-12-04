@@ -14117,7 +14117,8 @@
 	},
 /obj/machinery/door/airlock/vault/bolted{
 	name = "Secure Storage Vault";
-	req_access = list("ACCESS_ENGINEERING_LEVEL4")
+	req_access = list("ACCESS_ENGINEERING_LEVEL4");
+	id_tag = "engvault"
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
@@ -95906,6 +95907,7 @@
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
 	},
+/obj/item/stack/material/plastic/fifty,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "tmb" = (
@@ -100464,6 +100466,7 @@
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
 	},
+/obj/item/stack/material/plastic/fifty,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "uhK" = (
@@ -116879,6 +116882,15 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
+"xCS" = (
+/obj/effect/paint_stripe/yellow,
+/obj/machinery/button/alternate/door/bolts{
+	id_tag = "engvault";
+	name = "Engineering Secure Storage";
+	req_access = list("ACCESS_ENGINEERING_LEVEL4")
+	},
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/engineering/secstorage)
 "xCT" = (
 /obj/structure/table/woodentable_reinforced/ebony,
 /obj/machinery/photocopier/faxmachine{
@@ -211846,7 +211858,7 @@ hwb
 qsz
 lYv
 xjl
-nGx
+xCS
 mpg
 mpg
 nPZ
