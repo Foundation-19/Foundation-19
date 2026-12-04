@@ -1149,6 +1149,8 @@ About the new airlock wires panel:
 	else if (istype(C, /obj/item/material/twohanded/fireaxe) && !(stat & BROKEN) && user.a_intent == I_HURT)
 		var/obj/item/material/twohanded/fireaxe/F = C
 		if (F.wielded)
+			user.setClickCooldown(CLICK_CD_ATTACK) // same swing rate as any other weapon on a door
+			user.do_attack_animation(src)
 			playsound(src, 'sounds/weapons/smash.ogg', 100, 1)
 			show_sound_effect(get_turf(src))
 			health -= F.force_wielded * 2
