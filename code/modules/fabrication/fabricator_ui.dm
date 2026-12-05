@@ -1,9 +1,7 @@
-#define PRINT_MULTIPLIER_DIVISOR 5
-
 /obj/machinery/fabricator/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if (!ui)
-		ui = new(user, src, "Fabricator", "[capitalize(name)]", 480, 410)
+		ui = new(user, src, "Fabricator", "[capitalize(name)]", 560, 600)
 		ui.open()
 
 /obj/machinery/fabricator/tgui_data(mob/user)
@@ -11,6 +9,8 @@
 
 	data["category"] =   show_category
 	data["functional"] = is_functioning()
+	data["paused"] = paused
+	data["max_queue"] = max_queue
 
 	if(is_functioning())	
 
@@ -51,41 +51,40 @@
 			order_data["multiplier"] = "-"
 			data["build_queue"] += list(order_data)
 
-		data["build_options"] = list()
-		for(var/datum/fabricator_recipe/R in SSfabrication.get_recipes(fabricator_class))
-			if(R.hidden && !(fab_status_flags & FAB_HACKED) || (show_category != "All" && show_category != R.category))
-				continue
-			var/list/build_option = list()
-			var/max_sheets = 0
-			build_option["name"] =      R.name
-			build_option["reference"] = "\ref[R]"
-			build_option["illegal"] =   R.hidden
-			if(!length(R.resources))
-				build_option["cost"] = "No resources required."
-				max_sheets = 100
-			else
-				//Make sure it's buildable and list required resources.
-				var/list/material_components = list()
-				for(var/material in R.resources)
-					var/sheets = round(stored_material[material]/round(R.resources[material]*mat_efficiency))
-					if(isnull(max_sheets) || max_sheets > sheets)
-						max_sheets = sheets
-					if(stored_material[material] < round(R.resources[material]*mat_efficiency))
-						build_option["unavailable"] = 1
-					material_components += "[round(R.resources[material] * mat_efficiency)] [stored_substances_to_names[material]]"
-				build_option["cost"] = "[capitalize(jointext(material_components, ", "))]."
-			if(ispath(R.path, /obj/item/stack) && max_sheets >= PRINT_MULTIPLIER_DIVISOR)
-				var/obj/item/stack/R_stack = R.path
-				build_option["multipliers"] = list()
-				for(var/i = 1 to Floor(min(R_stack.max_amount, max_sheets)/PRINT_MULTIPLIER_DIVISOR))
-					var/mult = i * PRINT_MULTIPLIER_DIVISOR
-					build_option["multipliers"] += list(list("label" = "x[mult]", "multiplier" = mult))
-			data["build_options"] += list(build_option)
-
 	return data
+
+// The recipe list only changes when the lathe is hacked/unhacked or its parts
+// change, so it goes in static data (sent once) instead of every update.
+// The UI works out what's missing from the live material counts in tgui_data.
+/obj/machinery/fabricator/tgui_static_data(mob/user)
+	var/list/data = list()
+	var/list/options = list()
+	for(var/datum/fabricator_recipe/R in SSfabrication.get_recipes(fabricator_class))
+		if(R.hidden && !(fab_status_flags & FAB_HACKED) || (show_category != "All" && show_category != R.category))
+			continue
+		var/list/build_option = list()
+		build_option["name"] = R.name
+		build_option["reference"] = "\ref[R]"
+		build_option["illegal"] = R.hidden
+		if(!length(R.resources))
+			build_option["cost"] = "No resources required."
+		else
+			var/list/material_components = list()
+			var/list/cost_list = list()
+			for(var/material in R.resources)
+				var/amount = round(R.resources[material] * mat_efficiency)
+				material_components += "[amount] [stored_substances_to_names[material]]"
+				cost_list += list(list("name" = stored_substances_to_names[material], "amount" = amount))
+			build_option["cost"] = "[capitalize(jointext(material_components, ", "))]."
+			build_option["cost_list"] = cost_list
+		options += list(build_option)
+	data["build_options"] = options
+	return data
+
+/// Resends the recipe list to everyone viewing (hack state, parts or category changed).
+/obj/machinery/fabricator/proc/recipes_changed()
+	update_static_data_for_all_viewers()
 
 /obj/machinery/fabricator/interface_interact(mob/user)
 	tgui_interact(user)
 	return TRUE
-
-#undef PRINT_MULTIPLIER_DIVISOR

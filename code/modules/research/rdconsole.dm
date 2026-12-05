@@ -74,6 +74,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/cached_designs_fp = null
 	var/list/cached_known_designs = null
 	var/list/cached_copyable_designs = null
+	/// One-line result of the last settings action (sync, relink, reset).
+	var/status_message
 	var/list/cached_buildables = null	// "lathe"/"imprinter" -> built list
 	var/list/cached_build_fp = null		// "lathe"/"imprinter" -> fingerprint
 
@@ -182,10 +184,21 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 /obj/machinery/computer/rdconsole/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	if(..())
 		return TRUE
+	// tgui sends any action from any client regardless of what's on screen, so
+	// access is checked here rather than trusted to the UI.
+	// A locked console takes nothing but an unlock from someone with access.
+	if(screen == 0.2 && !(action == "lock" && allowed(usr)))
+		return TRUE
+	// Settings actions need the same access as the settings screen.
+	if((action in list("lock", "togglesync", "sync", "disconnect", "find_device", "reset")) && !allowed(usr))
+		to_chat(usr, "Unauthorized Access.")
+		return TRUE
 	// Access gate mirroring legacy CanUseTopic: everything except the main menu
 	// (1.0), research viewer (1.1) and lathe/imprinter screens (3.x/4.x) needs access.
-	if(action == "menu" && params["menu"])
+	if(action == "menu")
 		var/temp_screen = text2num(params["menu"])
+		if(isnull(temp_screen))
+			return TRUE
 		if(!((temp_screen <= 1.1) || (3 <= temp_screen && 4.9 >= temp_screen) || allowed(usr)))
 			to_chat(usr, "Unauthorized Access.")
 			return TRUE
@@ -193,6 +206,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	switch(action)
 		if("menu")
 			screen = text2num(params["menu"])
+			status_message = null
 			return TRUE
 
 		if("updt_tech")
@@ -289,14 +303,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			if(linked_destroy.busy)
 				to_chat(usr, SPAN_NOTICE("The destructive analyzer is busy at the moment."))
 				return TRUE
-			var/choice = alert("Proceeding will destroy loaded item. Continue?", "Destructive analyzer confirmation", "Yes", "No")
-			if(choice == "No")
+			if(!linked_destroy.loaded_item)
 				return TRUE
-			CHECK_DESTROY
+			// No confirm and no lock screen: the console stays usable while the
+			// analyzer works, and the result shows on the analyzer screen.
 			linked_destroy.busy = 1
-			screen = 0.1
 			flick("d_analyzer_process", linked_destroy)
-			addtimer(CALLBACK(src, PROC_REF(finish_deconstruct), weakref(usr)), 24)
+			addtimer(CALLBACK(src, PROC_REF(finish_deconstruct), weakref(usr), linked_destroy), 24)
 			return TRUE
 
 		if("lock")
@@ -307,32 +320,31 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return TRUE
 
 		if("sync")
-			screen = 0.0
 			if(!sync)
-				to_chat(usr, SPAN_NOTICE("You must connect to the network first."))
-			else
-				spawn(30)
-					if(src)
-						for(var/obj/machinery/r_n_d/server/S in SSmachines.machinery)
-							var/server_processed = 0
-							if((id in S.id_with_upload) || istype(S, /obj/machinery/r_n_d/server/centcom))
-								for(var/datum/tech/T in files.known_tech)
-									S.files.AddTech2Known(T)
-								for(var/datum/design/D in files.known_designs)
-									S.files.AddDesign2Known(D)
-								S.files.RefreshResearch()
-								server_processed = 1
-							if((id in S.id_with_download) && !istype(S, /obj/machinery/r_n_d/server/centcom))
-								for(var/datum/tech/T in S.files.known_tech)
-									files.AddTech2Known(T)
-								for(var/datum/design/D in S.files.known_designs)
-									files.AddDesign2Known(D)
-								files.RefreshResearch()
-								server_processed = 1
-							if(!istype(S, /obj/machinery/r_n_d/server/centcom) && server_processed)
-								S.produce_heat()
-						screen = 1.6
-						SStgui.update_uis(src)
+				status_message = "Connect to the fabrication network first."
+				return TRUE
+			// Runs immediately instead of locking the console for a few seconds.
+			var/servers = 0
+			for(var/obj/machinery/r_n_d/server/S in SSmachines.machinery)
+				var/server_processed = 0
+				if((id in S.id_with_upload) || istype(S, /obj/machinery/r_n_d/server/centcom))
+					for(var/datum/tech/T in files.known_tech)
+						S.files.AddTech2Known(T)
+					for(var/datum/design/D in files.known_designs)
+						S.files.AddDesign2Known(D)
+					S.files.RefreshResearch()
+					server_processed = 1
+				if((id in S.id_with_download) && !istype(S, /obj/machinery/r_n_d/server/centcom))
+					for(var/datum/tech/T in S.files.known_tech)
+						files.AddTech2Known(T)
+					for(var/datum/design/D in S.files.known_designs)
+						files.AddDesign2Known(D)
+					files.RefreshResearch()
+					server_processed = 1
+				if(!istype(S, /obj/machinery/r_n_d/server/centcom) && server_processed)
+					S.produce_heat()
+					servers++
+			status_message = servers ? "Database synced with [servers] server\s." : "Database synced. No research servers answered."
 			return TRUE
 
 		if("togglesync")
@@ -347,7 +359,10 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					being_built = D
 					break
 			if(being_built)
-				linked_lathe.addToQueue(being_built)
+				var/build_amount = sanitize_integer(text2num(params["amount"]), 1, 25, 1)
+				for(var/i in 1 to build_amount)
+					if(!linked_lathe.addToQueue(being_built))
+						break
 			screen = 3.1
 			return TRUE
 
@@ -359,8 +374,21 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					being_built = D
 					break
 			if(being_built)
-				linked_imprinter.addToQueue(being_built)
+				var/build_amount = sanitize_integer(text2num(params["amount"]), 1, 25, 1)
+				for(var/i in 1 to build_amount)
+					if(!linked_imprinter.addToQueue(being_built))
+						break
 			screen = 4.1
+			return TRUE
+
+		if("pauseP")
+			CHECK_LATHE
+			linked_lathe.paused = !linked_lathe.paused
+			return TRUE
+
+		if("pauseI")
+			CHECK_IMPRINTER
+			linked_imprinter.paused = !linked_imprinter.paused
 			return TRUE
 
 		if("disposeP")
@@ -378,9 +406,17 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("removeP")
 			CHECK_LATHE
-			var/to_remove = text2num(params["remove"])
-			if(sanitize_integer(to_remove, 1, length(linked_lathe.queue), 1) == to_remove)
-				linked_lathe.removeFromQueue(to_remove)
+			remove_queue_run(linked_lathe, linked_lathe.queue, text2num(params["remove"]), text2num(params["count"]))
+			return TRUE
+
+		if("clearP")
+			CHECK_LATHE
+			// The item being built stays, like the autolathe; everything after it goes.
+			if(linked_lathe.busy && length(linked_lathe.queue))
+				linked_lathe.queue.Cut(2)
+			else
+				linked_lathe.queue.Cut()
+				linked_lathe.progress = 0
 			return TRUE
 
 		if("lathe_ejectsheet")
@@ -403,7 +439,17 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 		if("removeI")
 			CHECK_IMPRINTER
-			linked_imprinter.removeFromQueue(text2num(params["remove"]))
+			remove_queue_run(linked_imprinter, linked_imprinter.queue, text2num(params["remove"]), text2num(params["count"]))
+			return TRUE
+
+		if("clearI")
+			CHECK_IMPRINTER
+			// The item being built stays, like the autolathe; everything after it goes.
+			if(linked_imprinter.busy && length(linked_imprinter.queue))
+				linked_imprinter.queue.Cut(2)
+			else
+				linked_imprinter.queue.Cut()
+				linked_imprinter.progress = 0
 			return TRUE
 
 		if("imprinter_ejectsheet")
@@ -412,11 +458,15 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			return TRUE
 
 		if("find_device")
-			screen = 0.0
-			spawn(10)
-				SyncRDevices()
-				screen = 1.7
-				SStgui.update_uis(src)
+			SyncRDevices()
+			var/list/linked = list()
+			if(linked_destroy)
+				linked += "destructive analyzer"
+			if(linked_lathe)
+				linked += "protolathe"
+			if(linked_imprinter)
+				linked += "circuit imprinter"
+			status_message = length(linked) ? "Linked: [english_list(linked)]." : "No devices found nearby."
 			return TRUE
 
 		if("disconnect")
@@ -438,12 +488,9 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 		if("reset")
 			var/choice = alert("R&D Console Database Reset", "Are you sure you want to reset the R&D console's database? Data lost cannot be recovered.", "Continue", "Cancel")
 			if(choice == "Continue")
-				screen = 0.0
 				qdel(files)
 				files = new /datum/research(src)
-				spawn(20)
-					screen = 1.6
-					SStgui.update_uis(src)
+				status_message = "R&D database reset."
 			return TRUE
 
 		if("print")
@@ -466,20 +513,29 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					SStgui.update_uis(src)
 			return TRUE
 	return FALSE
-/obj/machinery/computer/rdconsole/proc/finish_deconstruct(weakref/W)
+/obj/machinery/computer/rdconsole/proc/finish_deconstruct(weakref/W, obj/machinery/r_n_d/destructive_analyzer/analyzer)
+	// The analyzer was unlinked (or swapped) mid-analysis: release it instead of
+	// leaving it busy forever.
+	if(analyzer && analyzer != linked_destroy)
+		if(!QDELETED(analyzer))
+			analyzer.busy = 0
+		SStgui.update_uis(src)
+		return
 	CHECK_DESTROY
 	var/mob/user = W.resolve()
 	linked_destroy.busy = 0
 	if(!linked_destroy.loaded_item)
 		to_chat(user, SPAN_NOTICE("The destructive analyzer appears to be empty."))
-		screen = 1.0
+		SStgui.update_uis(src)
 		return
 	for(var/T in linked_destroy.loaded_item.origin_tech)
 		files.UpdateTech(T, linked_destroy.loaded_item.origin_tech[T])
 	if(linked_lathe && linked_destroy.loaded_item.matter) // Also sends salvaged materials to a linked protolathe, if any.
 		for(var/t in linked_destroy.loaded_item.matter)
 			if(t in linked_lathe.materials)
-				linked_lathe.materials[t] += min(linked_lathe.max_material_storage - linked_lathe.TotalMaterials(), linked_destroy.loaded_item.matter[t] * linked_destroy.decon_mod)
+				// Never negative: a lathe can hold more than its max (e.g. after swapping in
+				// worse matter bins), and salvage must not then drain it.
+				linked_lathe.materials[t] += max(0, min(linked_lathe.max_material_storage - linked_lathe.TotalMaterials(), linked_destroy.loaded_item.matter[t] * linked_destroy.decon_mod))
 
 	linked_destroy.loaded_item = null
 	for(var/obj/I in linked_destroy.contents)
@@ -499,7 +555,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 				linked_destroy.icon_state = "d_analyzer"
 
 	use_power_oneoff(linked_destroy.active_power_usage)
-	screen = 1.0
+	if(screen == 0.1) // Legacy "processing" screen; send them to the analyzer.
+		screen = 2.2
 	SStgui.update_uis(src)
 
 /obj/machinery/computer/rdconsole/proc/GetResearchLevelsInfo()
@@ -597,13 +654,18 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	for(var/datum/reagent/R in machine.reagents.reagent_list)
 		fp += "[R.type][R.volume]"
 	var/queue_len = 0
+	var/list/machine_queue
 	if(is_lathe)
 		var/obj/machinery/r_n_d/protolathe/PL = machine
-		queue_len = PL.queue.len
+		machine_queue = PL.queue
 	else
 		var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
-		queue_len = CI.queue.len
-	fp += "|[queue_len][machine.busy]"
+		machine_queue = CI.queue
+	queue_len = length(machine_queue)
+	// Queue contents too, so removing one design and adding another refreshes the list.
+	for(var/datum/design/QD in machine_queue)
+		fp += "[QD.id],"
+	fp += "|[queue_len][machine.busy][machine.paused]"
 	if(!is_lathe)
 		var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
 		fp += "|[CI.mat_efficiency]"
@@ -619,6 +681,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	var/list/data = list()
 	data["screen"] = "[screen]"
 	data["sync"] = sync
+	data["status_message"] = status_message
 	data["can_analyze"] = can_analyze
 	data["t_disk"] = t_disk ? 1 : 0
 	data["d_disk"] = d_disk ? 1 : 0
@@ -672,7 +735,13 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 					if(F.name == CallTechName(T))
 						current = F.level
 						break
-				origin += list(list("name" = CallTechName(T), "value" = linked_destroy.loaded_item.origin_tech[T], "current" = current))
+				// Mirrors /datum/research/proc/UpdateTech: a tech rises when the
+				// item's level is at or above what we know.
+				var/item_level = linked_destroy.loaded_item.origin_tech[T]
+				var/after = null
+				if(!isnull(current) && current <= item_level)
+					after = max(current + 1, item_level - 1)
+				origin += list(list("name" = CallTechName(T), "value" = item_level, "current" = current, "after" = after))
 			destroy_data["item_name"] = linked_destroy.loaded_item.name
 			destroy_data["origin_tech"] = origin
 		data["destroy"] = destroy_data
@@ -687,6 +756,25 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 
 	return data
 
+// Removes up to [count] entries from [machine_queue] starting at [index], stopping
+// at the first entry that isn't the same design (the UI groups repeats into one row).
+/obj/machinery/computer/rdconsole/proc/remove_queue_run(obj/machinery/r_n_d/machine, list/machine_queue, index, count)
+	if(!isnum(index) || !is_valid_index(index, machine_queue))
+		return
+	count = sanitize_integer(count, 1, length(machine_queue), 1)
+	var/datum/design/first = machine_queue[index]
+	var/run_length = 0
+	while(run_length < count && index + run_length <= length(machine_queue) && machine_queue[index + run_length] == first)
+		run_length++
+	machine_queue.Cut(index, index + run_length)
+	if(index == 1)
+		if(istype(machine, /obj/machinery/r_n_d/protolathe))
+			var/obj/machinery/r_n_d/protolathe/PL = machine
+			PL.progress = 0
+		else if(istype(machine, /obj/machinery/r_n_d/circuit_imprinter))
+			var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
+			CI.progress = 0
+
 /obj/machinery/computer/rdconsole/proc/build_lathe_imprinter_data(obj/machinery/r_n_d/machine, is_lathe)
 	var/key = is_lathe ? "lathe" : "imprinter"
 	LAZYINITLIST(cached_buildables)
@@ -699,6 +787,8 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 	out["chem_volume"] = machine.reagents.total_volume
 	out["chem_max"] = machine.reagents.maximum_volume
 	out["busy"] = machine.busy
+	out["paused"] = machine.paused
+	out["max_queue"] = machine.max_queue
 
 	var/list/mats = list()
 	for(var/M in machine.materials)
@@ -744,10 +834,18 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			var/obj/machinery/r_n_d/circuit_imprinter/CI = machine
 			mat_efficiency = CI.mat_efficiency
 		var/list/cost_parts = list()
+		// Per-ingredient breakdown so the UI can flag what's short. The checks
+		// mirror each machine's canBuild(), so the flags agree with can_build.
+		var/list/cost_list = list()
 		for(var/M in D.materials)
-			cost_parts += "[D.materials[M]*(is_lathe ? 1 : mat_efficiency)] [CallMaterialName(M)]"
+			var/mat_amount = D.materials[M]*(is_lathe ? 1 : mat_efficiency)
+			cost_parts += "[mat_amount] [CallMaterialName(M)]"
+			var/mat_missing = is_lathe ? (machine.materials[M] < D.materials[M]) : (machine.materials[M] <= D.materials[M] * mat_efficiency)
+			cost_list += list(list("name" = CallMaterialName(M), "amount" = mat_amount, "missing" = mat_missing))
 		for(var/T in D.chemicals)
+			var/chem_amount = D.chemicals[T] * (is_lathe ? 1 : mat_efficiency)
 			cost_parts += "[D.chemicals[T]*mat_efficiency] [CallReagentName(T)]"
+			cost_list += list(list("name" = CallReagentName(T), "amount" = chem_amount, "missing" = !machine.reagents.has_reagent(T, chem_amount)))
 		var/can_build = FALSE
 		if(is_lathe)
 			var/obj/machinery/r_n_d/protolathe/PL = machine
@@ -759,6 +857,7 @@ won't update every console in existence) but it's more of a hassle to do. Also, 
 			"name" = D.name,
 			"id" = D.id,
 			"cost" = jointext(cost_parts, ", "),
+			"cost_list" = cost_list,
 			"can_build" = can_build
 		))
 	out["buildables"] = buildables
