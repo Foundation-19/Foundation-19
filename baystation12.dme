@@ -3302,6 +3302,7 @@
 #include "code\modules\SCP\SCPs\SCP-343.dm"
 #include "code\modules\SCP\SCPs\SCP-347.dm"
 #include "code\modules\SCP\SCPs\SCP-420-J.dm"
+#include "code\modules\SCP\SCPs\SCP-XXXX.dm"
 #include "code\modules\SCP\SCPs\SCP-427.dm"
 #include "code\modules\SCP\SCPs\SCP-457.dm"
 #include "code\modules\SCP\SCPs\SCP-458.dm"
