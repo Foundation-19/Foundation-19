@@ -1,10 +1,10 @@
-// Fire-retardant sprinklers 
+// Fire-retardant sprinklers
 
 /obj/machinery/fire_retardant_sprinkler
 	name = "fire-retardant sprinkler"
 	desc = "A ceiling-mounted suppression fixture. Draws from an internal reservoir and sprays water over a wide area when it detects fire conditions. Reservoir must be refilled by hand."
-	icon = 'icons/obj/machines/scp_monitor.dmi'
-	icon_state = "monitor"
+	icon = 'icons/obj/machines/sprinkler.dmi'
+	icon_state = ""
 	anchored = TRUE
 	density = FALSE
 	layer = ABOVE_WINDOW_LAYER
