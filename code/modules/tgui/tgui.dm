@@ -106,7 +106,7 @@
 			strict_mode = TRUE,
 			fancy = user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
 			assets = list(
-				get_asset_datum(/datum/asset/simple/tgui_v5),
+				get_asset_datum(/datum/asset/simple/tgui_v7),
 			))
 	else
 		window.send_message("ping")
@@ -391,17 +391,15 @@
 		// server state immediately.
 		if(!initialized)
 			initialized = TRUE
-			send_update(force = TRUE)
+			send_full_update(force = TRUE)
 		var/act_result = src_object.tgui_act(act_type, payload, src, state)
 		if(act_result)
 			SStgui.update_uis(src_object)
 		return FALSE
 	switch(type)
 		if("ready")
-			// Send a full update when the user manually refreshes the UI
-			if(initialized)
-				send_full_update()
 			initialized = TRUE
+			send_full_update(force = TRUE)
 		if("ping/reply")
 			initialized = TRUE
 		if("suspend")
