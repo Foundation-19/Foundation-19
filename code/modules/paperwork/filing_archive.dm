@@ -21,7 +21,10 @@ GLOBAL_LIST_EMPTY(filing_cabinets)
 
 SUBSYSTEM_DEF(filing_archive)
 	name = "Filing Archive"
-	flags = SS_NO_FIRE
+	// SS_NEEDS_SHUTDOWN is REQUIRED: Master.Shutdown only calls subsystem
+	// Shutdown() hooks for subsystems with this flag, and save_archive()
+	// runs from Shutdown(). Without it the JSON was never written.
+	flags = SS_NEEDS_SHUTDOWN
 	var/list/loaded_cabinets = list() // cabinet tag -> list of paper data
 	var/save_dirty = FALSE
 
