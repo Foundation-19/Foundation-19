@@ -387,7 +387,7 @@ SUBSYSTEM_DEF(scp_codex)
 /datum/controller/subsystem/scp_codex/proc/save_codex()
 	var/list/data = list("player_codexes" = manager.player_codexes)
 	var/result = rustg_file_write(json_encode(data), "data/scp_codex.json")
-	if(result != "ok" && result != "true")
+	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
 		log_game("Codex: save error [result]")
 
 /datum/controller/subsystem/scp_codex/Shutdown()
