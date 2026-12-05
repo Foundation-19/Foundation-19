@@ -334,7 +334,8 @@
 
 /obj/item/ammo_magazine/t12
 	name = "T12 magazine"
-	icon_state = "c762" //untill someone has a better sprite
+	icon = 'icons/SCP/guns/rifles/g36c.dmi'
+	icon_state = "magi"
 	mag_type = MAGAZINE
 	caliber = CALIBER_T12
 	matter = list(MATERIAL_STEEL = 2400)

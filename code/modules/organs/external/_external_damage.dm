@@ -278,10 +278,16 @@
 		owner.emote("scream")
 	return pain-last_pain
 
-/obj/item/organ/external/proc/stun_act(stun_amount, agony_amount)
+/// kinetic is TRUE for bullets, beanbags and rubber rounds. They make someone reel, drop what they hold or fall only once the hit
+/// limb hurts past half its limit, its new wound included, so a first hit hurts and slows rather than stuns unless that wound
+/// alone is that bad. Batons and tasers are not kinetic and work as before.
+/obj/item/organ/external/proc/stun_act(stun_amount, agony_amount, kinetic = FALSE)
 	if(agony_amount && owner && can_feel_pain())
 		agony_amount -= (owner.chem_effects[CE_PAINKILLER]/2)//painkillers does wonders!
-		agony_amount += get_pain()
+		var/existing_pain = get_pain()
+		if(kinetic && existing_pain - owner.chem_effects[CE_PAINKILLER]/2 <= 0.5 * max_damage)
+			return
+		agony_amount += existing_pain
 		if(agony_amount < 5) return
 
 		if(limb_flags & ORGAN_FLAG_CAN_GRASP)
