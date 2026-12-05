@@ -48,6 +48,10 @@
 /obj/structure/filingcabinet/Initialize()
 	for(var/obj/item/I in loc)
 		if(is_type_in_list(I, can_hold))
+			// Whatever was sitting on our tile at boot is map content: it
+			// respawns from the map every round. Archiving it would restore
+			// one more copy per round, growing the archive forever.
+			I.archive_persist = FALSE
 			I.forceMove(src)
 	. = ..()
 	// Cross-round archive: pick up our persisted paperwork.
@@ -99,3 +103,7 @@
 			usr.put_in_hands(P)
 			updateUsrDialog()
 			flick("[initial(icon_state)]-open",src)
+			// Persist the removal immediately. Filing saves but retrieval
+			// didn't, so the save file trailed reality: a reboot after
+			// taking a paper out resurrected it (filed "forever").
+			SSfiling_archive.save_archive()

@@ -643,6 +643,17 @@
 			var/datum/point/pcache = trajectory.copy_to()
 			beam_segments[beam_index] = pcache
 		generate_hitscan_tracers()
+	// The trajectory datum is created on every fire() but never deleted
+	// anywhere; abandon it explicitly so it (and, for processed vectors, its
+	// processing registration) is released with us.
+	QDEL_NULL(trajectory)
+	beam_segments = null
+	QDEL_NULL(beam_index)
+	permutated.Cut()
+	hitscan_last = null
+	original = null
+	firer = null
+	shot_from = null
 	STOP_PROCESSING(SSprojectiles, src)
 	return ..()
 
