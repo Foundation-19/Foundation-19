@@ -9,6 +9,8 @@
 	kinetic = TRUE
 	penetration_modifier = 1.0
 	var/mob_passthrough_check = 0
+	/// How much of its last hit on a mob that mob's armor stopped, 0 to 100
+	var/last_blocked = 0
 
 	muzzle_type = /obj/effect/projectile/muzzle/bullet
 	miss_sounds = list('sounds/weapons/guns/miss1.ogg','sounds/weapons/guns/miss2.ogg','sounds/weapons/guns/miss3.ogg','sounds/weapons/guns/miss4.ogg')
@@ -16,23 +18,29 @@
 							'sounds/weapons/guns/ricochet3.ogg', 'sounds/weapons/guns/ricochet4.ogg')
 	impact_sounds = list(BULLET_IMPACT_MEAT = SOUNDS_BULLET_MEAT, BULLET_IMPACT_METAL = SOUNDS_BULLET_METAL)
 
-/obj/item/projectile/bullet/on_hit(atom/target, blocked = 0)
-	if (..(target, blocked))
+/obj/item/projectile/bullet/on_hit(atom/target, blocked = 0, def_zone = null)
+	last_blocked = blocked
+	if (..(target, blocked, def_zone)) // the hit zone has to reach the hit effects: headshots, head concussion, limb pain
 		var/mob/living/L = target
 		shake_camera(L, 3, 2)
 
 /obj/item/projectile/bullet/attack_mob(mob/living/target_mob, distance, miss_modifier)
+	last_blocked = 0
 	if(penetrating > 0 && damage > 20 && prob(damage))
 		mob_passthrough_check = 1
 	else
 		mob_passthrough_check = 0
 	. = ..()
 
+	// Armor that stops the round (65% or more blocked, the point where the hit is blunted to a bruise) also stops it going on through
+	if(. == 1 && mob_passthrough_check && last_blocked >= 65)
+		mob_passthrough_check = 0
+
 	if(. == 1 && iscarbon(target_mob))
 		damage *= 0.7 //squishy mobs absorb KE
 
-/// Against walls, doors and machines a round hits with its damage plus half its armor penetration. Damage cuts for the
-/// limb-health port raised AP by the same amount, so rifles and slugs still chew through cover as they did.
+/// Against walls, doors and machines a round hits with its damage plus half its armor penetration, so rifles chew through
+/// cover faster than handguns and slugs.
 /obj/item/projectile/bullet/get_structure_damage()
 	. = ..()
 	if(.)
@@ -212,7 +220,7 @@
 /obj/item/projectile/bullet/pistol
 	fire_sound = 'sounds/weapons/gunshot/gunshot_9mm.ogg'
 	damage = DAM_BULLET_9MM
-	armor_penetration = 3
+	armor_penetration = 0
 	distance_falloff = 3
 
 /obj/item/projectile/bullet/pistol/holdout
@@ -225,7 +233,7 @@
 	damage = DAM_BULLET_357
 	penetration_modifier = 0.8
 	distance_falloff = 2.5
-	armor_penetration = 15
+	armor_penetration = 8
 
 /obj/item/projectile/bullet/pistol/rubber //"rubber" bullets
 	name = "rubber bullet"
@@ -241,33 +249,34 @@
 /obj/item/projectile/bullet/revolver
 	fire_sound = 'sounds/weapons/gunshot/revolver.ogg'
 	damage = DAM_BULLET_357
-	armor_penetration = 9
+	armor_penetration = 8
 	distance_falloff = 3
 
 /obj/item/projectile/bullet/revolver/rubber
 	name = "rubber bullet"
 	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
 	damage = DAM_BULLET_HEAVY_RUBBER
+	armor_penetration = 0 // like every rubber round, rather than the revolver's
 	agony = 40
 	embed = FALSE
 
 /obj/item/projectile/bullet/revolver/small
 	fire_sound = 'sounds/weapons/gunshot/revolver_light.ogg'
 	damage = DAM_BULLET_9MM
-	armor_penetration = 3
+	armor_penetration = 0
 	penetration_modifier = 1.2
 	distance_falloff = 4
 
 /obj/item/projectile/bullet/revolver/medium
 	damage = DAM_BULLET_357
-	armor_penetration = 9
+	armor_penetration = 8
 
 /obj/item/projectile/bullet/revolver/heavy
 	fire_sound = 'sounds/weapons/gunshot/revolver_heavy.ogg'
 	damage = DAM_BULLET_454
 	penetration_modifier = 0.8
 	distance_falloff = 2.5
-	armor_penetration = 33
+	armor_penetration = 12 // from the cartridge, not the role carrying it: a hotter .44 that gets through 45 and 50 vests, under every rifle
 
 //4mm. Tiny, very low damage, does not embed, but has very high penetration. Only to be used for the experimental SMG.
 /obj/item/projectile/bullet/flechette
@@ -295,12 +304,12 @@
 	damage = DAM_BULLET_HEAVY_RUBBER
 
 /obj/item/projectile/bullet/pistol/ap
-	damage = DAM_BULLET_10MM
-	armor_penetration = 15
+	damage = DAM_BULLET_9MM // full 9mm damage, so the AP load is never worse than ball
+	armor_penetration = 12
 
 /obj/item/projectile/bullet/pistol/hp
 	damage = DAM_BULLET_10MMHM
-	armor_penetration = -1
+	armor_penetration = -10 // hollow points flatten on armor
 
 /obj/item/projectile/bullet/rifle/military/practice
 	damage = DAM_BULLET_HEAVY_RUBBER
@@ -376,7 +385,7 @@
 /obj/item/projectile/bullet/pistol
 	fire_sound = 'sounds/weapons/gunshot/gunshot_9mm.ogg'
 	damage = DAM_BULLET_9MM //9mm, .38, etc
-	armor_penetration = 3
+	armor_penetration = 0
 	distance_falloff = 3
 
 /obj/item/projectile/bullet/pistol/holdout
@@ -399,61 +408,62 @@
 /obj/item/projectile/bullet/pistol/medium
 	fire_sound = 'sounds/weapons/guns/pistol/m1911.ogg'
 	damage = DAM_BULLET_45 //.45
-	armor_penetration = 9
+	armor_penetration = 5
 
 /obj/item/projectile/bullet/pistol/medium/ap
 	damage = DAM_BULLET_45 //.45
-	armor_penetration = 19
+	armor_penetration = 12
 
 /obj/item/projectile/bullet/pistol/medium/revolver
 	fire_sound = 'sounds/weapons/guns/revolvers/fire_revolver1.ogg'
 	damage = DAM_BULLET_44 //.44 magnum
-	armor_penetration = 10
+	armor_penetration = 8
 
 /obj/item/projectile/bullet/pistol/strong //matebas
 	fire_sound = 'sounds/weapons/gunshot/gunshot_strong.ogg'
 	damage = DAM_BULLET_44 //snowflake bullet
-	armor_penetration = 10
+	armor_penetration = 8
 	penetration_modifier = 0.8
 	distance_falloff = 2.5
 
 /obj/item/projectile/bullet/pistol/vstrong //tacrevolver
 	fire_sound = 'sounds/weapons/gunshot/gunshot_strong.ogg'
 	damage = DAM_BULLET_500SW //.500 S&W Magnum
-	armor_penetration = 13
+	armor_penetration = 14 // the heaviest handgun round: still below every rifle
+	penetration_modifier = 1.2 // a wide, heavy bullet: more likely to lodge or open an artery
 
 /obj/item/projectile/bullet/pistol/strong/revolver //revolvers
 	fire_sound = 'sounds/weapons/guns/revolvers/fire_revolver1.ogg'
 	damage = DAM_BULLET_127X50 //Revolvers get snowflake bullets, to keep them relevant
-	armor_penetration = 10
+	armor_penetration = 8
 
 // P90 SMG
 /obj/item/projectile/bullet/a57
 	fire_sound = 'sounds/weapons/guns/p90/shoot.ogg'
 	damage = DAM_BULLET_10MM
-	armor_penetration = 15
+	armor_penetration = 10
 	distance_falloff = 3
 
 /obj/item/projectile/bullet/a57/rubber
 	damage = DAM_BULLET_RUBBER
 	armor_penetration = 0
-	agony = 10 // This thing has 50 bullets and full auto, come on
+	agony = 15 // 50 rounds and full auto: on an unarmored target a first burst hurts and slows, a second disarms and knocks down
 	embed = 0
 	sharp = 0
 	damage_flags = DAM_BULLET // blunt: projectiles take their flags from damage_flags, not from sharp
 
 /obj/item/projectile/bullet/a57/hollowpoint
 	damage = DAM_BULLET_10MMHM //10mm hollowpoint
-	armor_penetration = 9
+	armor_penetration = 0
 	embed = 1
 
 /obj/item/projectile/bullet/a57/ap
 	damage = DAM_BULLET_10MM
-	armor_penetration = 25
+	armor_penetration = 14
 
 /obj/item/projectile/bullet/a57/silver
 	damage = DAM_BULLET_10MMSILVER
-	armor_penetration = 23
+	armor_penetration = 10
 
 /* shotgun projectiles */
 
@@ -461,7 +471,7 @@
 	name = "slug"
 	fire_sound = 'sounds/weapons/guns/shotguns/shoot.ogg'
 	damage = DAM_BULLET_12G_SLUG
-	armor_penetration = 23
+	armor_penetration = 5 // soft lead: built to stop an unarmored target, not to defeat armor
 	concussion = 0.5 // half of what armor stops still lands as blunt trauma
 
 /obj/item/projectile/bullet/shotgun/beanbag		//because beanbags are not bullets

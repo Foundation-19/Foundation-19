@@ -1,7 +1,11 @@
 //gives a baseline for bullet damage
 //Balance rule with the limb-health port: a person is knocked out once traumatic shock (pain + 0.7 x brute, +10 per broken limb) reaches 150.
 //No single bullet goes above 42, so three torso hits (3 x 42 x 1.1 + 10 = 148.6) never knock out an unarmoured person; four can.
-//When a round's damage was cut, its armor_penetration went up by the same amount, so damage + AP (what armor must reach to blunt it) is unchanged.
+//Armor penetration follows the cartridge, not the role that carries it, and every rifle round out-penetrates every handgun round:
+//pistol ball 0 (.45 5), magnums 8, 5.7mm 10, pistol AP loads 12 to 14, .454 12, .500 14, slug 5; rifles 15 (7.62x39) and up.
+//Damage tops out at 42, so the heaviest rounds differ in other ways: the .454 and .500 get through 45 and 50 vests, as the real
+//rounds get through soft armor, but 55 stops the .454 and 60 the .500; the .500 pierces best of the handguns and leaves the worst wounds;
+//the slug carries blunt trauma through armor at short range.
 
 #define	DAM_BULLET_RUBBER 2
 #define	DAM_BULLET_HEAVY_RUBBER 6
@@ -14,7 +18,7 @@
 #define	DAM_BULLET_4MM 20 //4mm
 #define	DAM_BULLET_4MMHP 35 //4mm hp
 
-#define	DAM_BULLET_9MM 32 //9mm, AP 3: four torso hits can drop someone, as with a 5.56 rifle, so a pistol keeps a fighting chance
+#define	DAM_BULLET_9MM 32 //9mm: four torso hits can drop someone, as with a 5.56 rifle, so a pistol keeps a fighting chance
 #define	DAM_BULLET_357 36 //.357 (9.07 mm)
 
 #define	DAM_BULLET_10MM 30 //10mm

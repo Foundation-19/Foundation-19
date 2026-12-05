@@ -996,27 +996,33 @@
 
 	if(shock_stage == 40)
 		custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", 40, nohalloss = TRUE)
+
+	// Pain alone wears someone down (blur, stutter and the slowdown in movement_delay()) without knocking them down: the falls,
+	// blackouts and collapse below also need a stopped heart, as they did before shock could build from pain.
+	var/heart_stopped = is_asystole()
 	if (shock_stage >= 60)
-		if(shock_stage == 60) visible_message("<b>[src]</b>'s body becomes limp.")
+		if(heart_stopped && shock_stage == 60) visible_message("<b>[src]</b>'s body becomes limp.")
 		if (prob(2))
 			custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", shock_stage, nohalloss = TRUE)
-			Weaken(10)
+			if(heart_stopped)
+				Weaken(10)
 
 	if(shock_stage >= 80)
 		if (prob(5))
 			custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", shock_stage, nohalloss = TRUE)
-			Weaken(20)
+			if(heart_stopped)
+				Weaken(20)
 
-	if(shock_stage >= 120)
+	if(heart_stopped && shock_stage >= 120)
 		if (prob(2))
 			custom_pain("[pick("You black out", "You feel like you could die any moment now", "You're about to lose consciousness")]!", shock_stage, nohalloss = TRUE)
 			Paralyse(5)
 
-	if(shock_stage == 150)
+	if(heart_stopped && shock_stage == 150)
 		visible_message("<b>[src]</b> can no longer stand, collapsing!")
 		Weaken(20)
 
-	if(shock_stage >= 150)
+	if(heart_stopped && shock_stage >= 150)
 		Weaken(20)
 
 /*

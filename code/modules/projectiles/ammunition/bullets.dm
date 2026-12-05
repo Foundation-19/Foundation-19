@@ -234,7 +234,7 @@
 
 /obj/item/ammo_casing/pistol/c45/practice
 	desc = "A .45 practice bullet casing."
-	projectile_type = /obj/item/projectile/bullet/pistol/ap
+	projectile_type = /obj/item/projectile/bullet/pistol/practice
 	icon_state = "pistol-brass-rubber"
 
 /obj/item/ammo_casing/pistol/c45/rubber

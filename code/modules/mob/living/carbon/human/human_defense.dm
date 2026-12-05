@@ -41,7 +41,7 @@ meteor_act
 		agony_amount *= siemens_coeff
 	agony_amount *= affected.get_agony_multiplier()
 
-	affected.stun_act(stun_amount, agony_amount)
+	affected.stun_act(stun_amount, agony_amount, kinetic)
 
 	radio_interrupt_cooldown = world.time + RADIO_INTERRUPT_DEFAULT
 
