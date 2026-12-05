@@ -5893,8 +5893,6 @@
 /obj/effect/paint_stripe/yellow,
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/ulcz/hallways)
-"bki" = (
-/area/site53/uhcz/scp106containment_inner)
 "bkm" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -70778,10 +70776,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/commandpanicbunker)
-"ooC" = (
-/obj/effect/floor_decal/corner/keter/border,
-/obj/structure/railing/mapped,
-/area/site53/uhcz/scp106containment_inner)
 "ooK" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/bridge)
@@ -71025,9 +71019,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/medical/exam_room)
-"orO" = (
-/turf/simulated/wall/r_titanium,
-/area/site53/uhcz/scp106containment_inner)
 "osy" = (
 /obj/effect/floor_decal/corner/paleblue/bordercorner{
 	dir = 1
@@ -83976,16 +83967,9 @@
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/lhcz/hallway)
 "qWQ" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 8
-	},
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
+/turf/simulated/floor/tiled/horizontal,
+/turf/simulated/wall/r_titanium,
+/area/site53/uhcz/scp106containment_inner)
 "qWX" = (
 /obj/machinery/atmospherics/binary/pump,
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
@@ -172569,7 +172553,7 @@ aTT
 aTT
 aTT
 aTT
-aTT
+cji
 aTT
 aTT
 aTT
@@ -172830,7 +172814,7 @@ aTT
 aTT
 aWx
 eJL
-eJL
+qWQ
 jjj
 dix
 xNo
@@ -235279,7 +235263,7 @@ dud
 dud
 dud
 dud
-qWQ
+dud
 dud
 dud
 ool
@@ -237594,7 +237578,7 @@ hML
 oZX
 bPo
 cji
-orO
+eJL
 dNe
 cPR
 alO
@@ -237851,7 +237835,7 @@ qbr
 mau
 uEh
 cji
-orO
+eJL
 dNe
 cPR
 alO
@@ -238105,7 +238089,7 @@ rNl
 eJL
 cji
 cji
-bki
+cji
 cji
 cji
 eJL
@@ -238366,7 +238350,7 @@ eJL
 eJL
 eJL
 eJL
-ooC
+dNe
 cPR
 alO
 bEr
