@@ -27,40 +27,39 @@
 		return
 
 	var/obj/item/holster_item = H.get_active_hand()
+	// Holster what we hold in the first free holster that takes it, the same pick quick-equip makes,
+	// so the key always draws back out whatever quick-equip put away.
+	if(holster_item && H.canUnEquip(holster_item))
+		var/datum/extension/holster/free = H.free_holster_for(holster_item)
+		if(free)
+			free.holster(holster_item, H)
+			return
+
+	// Otherwise draw from the first holster with something in it: the uniform's, then the belt's.
+	var/has_holster = FALSE
 	var/obj/item/clothing/under/U = H.w_uniform
-	for(var/obj/S in U.accessories)
-		if(istype(S, /obj/item/clothing/accessory/storage/holster))
-			var/datum/extension/holster/E = get_extension(S, /datum/extension/holster)
-			if(!E.holstered)
-				if(!holster_item)
-					to_chat(H, SPAN_WARNING("You're not holding anything to holster."))
-					return
-				if(!E.can_holster(holster_item))
-					to_chat(H, SPAN_WARNING("You can't holster [holster_item]."))
-					return
-				E.holster(holster_item, H)
-				return
-			else
+	for(var/obj/item/clothing/accessory/storage/holster/acc in U?.accessories)
+		var/datum/extension/holster/E = get_extension(acc, /datum/extension/holster)
+		if(!E)
+			continue
+		has_holster = TRUE
+		if(E.holstered)
+			E.unholster(H, TRUE)
+			return
+	if(istype(H.belt, /obj/item/storage/belt/holster))
+		var/datum/extension/holster/E = get_extension(H.belt, /datum/extension/holster)
+		if(E)
+			has_holster = TRUE
+			if(E.holstered)
 				E.unholster(H, TRUE)
 				return
 
-	if(istype(H.belt, /obj/item/storage/belt/holster))
-		var/obj/item/storage/belt/holster/B = H.belt
-		var/datum/extension/holster/E = get_extension(B, /datum/extension/holster)
-		if(!E.holstered)
-			if(!holster_item)
-				to_chat(H, SPAN_WARNING("You're not holding anything to holster."))
-				return
-			if(!E.can_holster(holster_item))
-				to_chat(H, SPAN_WARNING("You can't holster [holster_item]."))
-				return
-			E.holster(holster_item, H)
-			return
-		else
-			E.unholster(H, TRUE)
-			return
-
-	return TRUE
+	if(!has_holster)
+		return TRUE
+	if(holster_item)
+		to_chat(H, SPAN_WARNING("You can't holster \the [holster_item]."))
+	else
+		to_chat(H, SPAN_WARNING("You're not holding anything to holster."))
 
 /datum/keybinding/human/give
 	hotkey_keys = list("G")
