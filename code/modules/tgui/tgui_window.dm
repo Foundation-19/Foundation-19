@@ -130,17 +130,18 @@
 	// every window operation past this point would throw "bad client".
 	if(!client)
 		return
-	winset(client, id, "is-visible=true")
-	client << browse(HTML_SKELETON(html), "window=[id];[options]")
-	winset(client, id, "is-visible=true")
-	addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
-	if(!client)
-		return
-	// Detect whether the control is a browser
-	is_browser = winexists(client, id) == "BROWSER"
-	// Instruct the client to signal UI when the window is closed.
-	if(!is_browser)
-		winset(client, id, "on-close=\"uiclose [id]\"")
+	try
+		winset(client, id, "is-visible=true")
+		client << browse(HTML_SKELETON(html), "window=[id];[options]")
+		winset(client, id, "is-visible=true")
+		addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
+		// Detect whether the control is a browser
+		is_browser = winexists(client, id) == "BROWSER"
+		// Instruct the client to signal UI when the window is closed.
+		if(!is_browser)
+			winset(client, id, "on-close=\"uiclose [id]\"")
+	catch
+		return // Client vanished mid-initialize; harmless.
 
 /**
  * public
