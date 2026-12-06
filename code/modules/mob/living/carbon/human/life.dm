@@ -964,15 +964,12 @@
 		shock_stage = 0
 		return
 
-	// Shock builds while the pain lasts and only recovers once it eases. Recovering every tick meant shock never
-	// built up, so none of the effects below ever ran unless the heart had stopped.
-	var/heart_stopped = is_asystole() // checked once: this runs every Life() for every human
-	if(heart_stopped)
+	if(is_asystole())
 		shock_stage = max(shock_stage + 1, 61)
 	var/traumatic_shock = get_shock()
 	if(traumatic_shock >= max(30, 0.8*shock_stage))
 		shock_stage += 1
-	else if(!heart_stopped)
+	else if(!is_asystole())
 		shock_stage = min(shock_stage, 160)
 		var/recovery = 1
 		if(traumatic_shock < 0.5 * shock_stage) //lower shock faster if pain is gone completely
