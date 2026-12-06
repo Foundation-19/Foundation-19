@@ -94,7 +94,7 @@ SUBSYSTEM_DEF(scp_whitelist)
 		"granted_by" = granted_by,
 	)
 	var/result = rustg_file_write(json_encode(data), savefile)
-	if(result != "ok" && result != "true")
+	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
 		log_game("SCP Whitelist: save error [result]")
 
 /datum/scp_whitelist_manager/proc/load()
@@ -173,8 +173,18 @@ GLOBAL_LIST_EMPTY(open_scp_select_menus)
 	GLOB.open_scp_select_menus -= src
 	return ..()
 
+/// R_BAN to match the verb that opens the panel. admin_tgui_state
+/// (R_ADMIN|R_MOD) locked out staff ranks holding only R_BAN: the verb
+/// passed check_rights but the tgui state check closed the panel.
+GLOBAL_DATUM_INIT(scp_wl_panel_state, /datum/tgui_state/scp_wl_panel_state, new)
+
+/datum/tgui_state/scp_wl_panel_state/can_use_tgui_topic(src_object, mob/user)
+	if(check_rights(R_BAN, FALSE, user?.client))
+		return UI_INTERACTIVE
+	return UI_CLOSE
+
 /datum/scp_wl_panel/tgui_state(mob/user)
-	return GLOB.admin_tgui_state
+	return GLOB.scp_wl_panel_state
 
 /datum/scp_wl_panel/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)

@@ -106,13 +106,17 @@
 			strict_mode = TRUE,
 			fancy = user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
 			assets = list(
-				get_asset_datum(/datum/asset/simple/tgui_v5),
+				get_asset_datum(/datum/asset/simple/tgui_v7),
 			))
 	else
 		window.send_message("ping")
 	// Each send_asset can outlive the window (suspend Topic racing the
 	// asset loop) -- bail cleanly instead of runtime on a nulled window.
 	if(!window || !window.client || QDELETED(window.client))
+		// We hold the window's lock but never reached SStgui.on_open(), so
+		// close_uis() can't see us. Close now or we leak src_object forever.
+		if(!QDELETED(src))
+			close(can_be_suspended = FALSE)
 		return FALSE
 	var/flush_queue = window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/fontawesome))
 	flush_queue |= window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/tgfont))
@@ -125,6 +129,10 @@
 		// nulls `window`. Re-validate before using it again.
 		user.client.browse_queue_flush()
 		if(!window || closing || !user.client)
+			// Same as above: the mob can lose its client (joined, observed,
+			// logged out) and src_object can be qdel'd while we slept.
+			if(!QDELETED(src))
+				close(can_be_suspended = FALSE)
 			return FALSE
 	window.send_message("update", get_payload(
 		with_data = TRUE,
@@ -220,7 +228,7 @@
 		return
 	if(!COOLDOWN_FINISHED(src, refresh_cooldown))
 		refreshing = TRUE
-		addtimer(CALLBACK(src, PROC_REF(send_full_update)), TGUI_REFRESH_FULL_UPDATE_COOLDOWN, TIMER_UNIQUE)
+		addtimer(CALLBACK(src, PROC_REF(send_full_update)), TGUI_REFRESH_FULL_UPDATE_COOLDOWN, TIMER_UNIQUE | TIMER_OVERRIDE)
 		return
 	refreshing = FALSE
 	var/should_update_data = force || status >= UI_UPDATE
@@ -381,27 +389,17 @@
 		process_status()
 		if(!user || !user.client)
 			return FALSE
-		// A live act is definitive proof the page's JS works, even if the
-		// boot 'ready' was lost to a window-pool re-claim race (observed in
-		// tgui.log: lapvend claimed a suspended window, page never sent
-		// ready, and every server->client update was silently dropped by
-		// send_update's !initialized guard -- the UI froze on the first
-		// screen no matter how many times the user clicked). Un-stick here
-		// and push a full update so the UI synchronizes to the current
-		// server state immediately.
 		if(!initialized)
 			initialized = TRUE
-			send_update(force = TRUE)
+			send_full_update(force = TRUE)
 		var/act_result = src_object.tgui_act(act_type, payload, src, state)
 		if(act_result)
 			SStgui.update_uis(src_object)
 		return FALSE
 	switch(type)
 		if("ready")
-			// Send a full update when the user manually refreshes the UI
-			if(initialized)
-				send_full_update()
 			initialized = TRUE
+			send_full_update(force = TRUE)
 		if("ping/reply")
 			initialized = TRUE
 		if("suspend")
