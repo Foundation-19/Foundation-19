@@ -60,10 +60,29 @@
 	var/obj/structure/blast_door_assembly/assembly = assembly_type
 	return make_build_preview(initial(assembly.icon), initial(assembly.preview_icon_state), target, can_place_on(target, user, TRUE))
 
-// Things a blast door frame can share a tile with: doors (including windoors and emergency shutters),
-// windows and what they stand on, and tables.
 /obj/item/blast_door_frame/proc/is_allowed_obstacle(obj/O)
+	return blast_door_can_share_tile(O)
+
+// Things a blast door can share a tile with: doors (including windoors and emergency shutters),
+// windows and what they stand on, and tables.
+/proc/blast_door_can_share_tile(obj/O)
 	return istype(O, /obj/machinery/door) || istype(O, /obj/structure/window) || istype(O, /obj/structure/grille) || istype(O, /obj/structure/wall_frame) || istype(O, /obj/structure/table)
+
+// Returns why a blast door or shutter cannot stand on T, or null if it can. ignore is an assembly already there.
+/proc/blast_door_spot_problem(turf/T, atom/ignore)
+	if(!istype(T, /turf/simulated/floor))
+		return "It needs to stand on a floor."
+	var/area/A = get_area(T)
+	if(!A?.can_modify_area())
+		return "This area cannot be modified."
+	for(var/obj/O in T)
+		if(O != ignore && (istype(O, /obj/machinery/door/blast) || istype(O, /obj/structure/blast_door_assembly)))
+			return "There is already a blast door or shutter there."
+	for(var/obj/O in T)
+		if(O == ignore || !O.density || blast_door_can_share_tile(O))
+			continue
+		return "\The [O] is in the way."
+	return null
 
 /obj/item/blast_door_frame/shutters
 	name = "shutter frame"
@@ -101,23 +120,10 @@
 	return ..()
 
 /obj/item/blast_door_frame/proc/can_place_on(turf/T, mob/user, silent = FALSE)
-	if(!istype(T, /turf/simulated/floor))
-		if(!silent)
-			to_chat(user, SPAN_WARNING("\The [src] needs to stand on a floor."))
-		return FALSE
-	if((locate(/obj/machinery/door/blast) in T) || (locate(/obj/structure/blast_door_assembly) in T))
-		if(!silent)
-			to_chat(user, SPAN_WARNING("There is already a blast door or shutter there."))
-		return FALSE
-	for(var/obj/O in T)
-		if(!O.density)
-			continue
-		if(is_allowed_obstacle(O))
-			continue
-		if(!silent)
-			to_chat(user, SPAN_WARNING("\The [O] is in the way."))
-		return FALSE
-	return TRUE
+	var/problem = blast_door_spot_problem(T)
+	if(problem && !silent)
+		to_chat(user, SPAN_WARNING(problem))
+	return !problem
 
 /obj/item/blast_door_frame/proc/try_place(turf/T, mob/user)
 	if(!T || !can_place_on(T, user))
@@ -181,9 +187,14 @@
 	switch(state)
 		if(BLAST_ASSEMBLY_LOOSE)
 			if(isWrench(W))
+				// A loose frame can be dragged anywhere, so check the spot again before it is fixed there.
+				var/problem = blast_door_spot_problem(get_turf(src), src)
+				if(problem)
+					to_chat(user, SPAN_WARNING(problem))
+					return TRUE
 				playsound(loc, 'sounds/items/Ratchet.ogg', 100, 1)
 				user.visible_message(SPAN_NOTICE("\The [user] starts securing \the [src] to the floor."), SPAN_NOTICE("You start securing \the [src] to the floor."))
-				if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25) || state != BLAST_ASSEMBLY_LOOSE)
+				if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25) || state != BLAST_ASSEMBLY_LOOSE || blast_door_spot_problem(get_turf(src), src))
 					return TRUE
 				state = BLAST_ASSEMBLY_SECURED
 				anchored = TRUE

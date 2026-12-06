@@ -76,12 +76,16 @@
 
 	implicit_material = SSmaterials.get_material_by_name(MATERIAL_PLASTEEL)
 
-/obj/machinery/door/blast/examine(mob/user)
+/obj/machinery/door/blast/examine(mob/user, distance)
 	. = ..()
 	if((stat & BROKEN))
 		to_chat(user, "It's broken.")
 	if(panel_open)
 		to_chat(user, "Its maintenance panel is open.")
+		if(distance <= 1)
+			to_chat(user, "Its ID is [id_tag ? "\"[id_tag]\"" : "not set"]; a <b>multitool</b> would change it.")
+	else if(assembly_type && !density && distance <= 1)
+		to_chat(user, "Its maintenance panel could be opened with a <b>screwdriver</b> while it is open.")
 	switch(decon_stage)
 		if(BLAST_DECON_UNWELDED)
 			to_chat(user, "The welds holding its armour plates have been cut.")
@@ -200,7 +204,7 @@
 // Parameters: 2 (C - Item used, user - Mob using it)
 // Description: Handles the maintenance panel, changing the ID and taking the door apart. Returns TRUE if the
 // item was handled. All of it needs the door open, so closed (security) doors cannot be cut off from their
-// buttons or taken apart from the outside, and an open panel keeps the door from closing.
+// buttons or taken apart from the outside. Closing the door interrupts any step in progress.
 // With the panel unscrewed (screwdriver; slower on blast doors):
 //   multitool: set the ID
 //   shutters:    welder (cut out of the housing)
@@ -208,6 +212,10 @@
 // The blast door steps undo in reverse with the same tools, and the panel only closes once they are undone.
 /obj/machinery/door/blast/proc/maintenance_attackby(obj/item/C, mob/user)
 	if(isScrewdriver(C))
+		var/area/A = get_area(src)
+		if(!A?.can_modify_area())
+			to_chat(user, SPAN_NOTICE("\The [src] deflects all attempts to interact with it!"))
+			return TRUE
 		toggle_panel(user)
 		return TRUE
 	var/maintenance_tool = isMultitool(C) || isWelder(C) || (panel_open && (isCrowbar(C) || isWrench(C)))
@@ -296,7 +304,7 @@
 		return
 	panel_open = opening
 	if(opening)
-		to_chat(user, SPAN_NOTICE("You open the maintenance panel of \the [src]. It will not close until the panel is shut again."))
+		to_chat(user, SPAN_NOTICE("You open the maintenance panel of \the [src]."))
 	else
 		to_chat(user, SPAN_NOTICE("You close the maintenance panel of \the [src]."))
 
@@ -342,12 +350,12 @@
 // Parameters: None
 // Description: Closes the door. Does necessary checks.
 /obj/machinery/door/blast/close()
-	if (operating || panel_open || (stat & BROKEN || stat & NOPOWER))
+	if (operating || (stat & BROKEN || stat & NOPOWER))
 		return
 	force_close()
 
 /obj/machinery/door/blast/toggle()
-	if (operating || (panel_open && !density) || (stat & BROKEN || stat & NOPOWER))
+	if (operating || (stat & BROKEN || stat & NOPOWER))
 		return
 	force_toggle()
 
