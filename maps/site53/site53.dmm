@@ -54720,7 +54720,9 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/medical/morgue)
 "kWu" = (
-/obj/structure/closet/secure_closet/guard/guard_commander,
+/obj/structure/closet/secure_closet/guard/guard_commander{
+	storage_capacity = 60
+	},
 /obj/item/folder/white,
 /obj/item/folder/red,
 /obj/item/folder/blue,
