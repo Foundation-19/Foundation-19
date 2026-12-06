@@ -100,9 +100,11 @@ avoid code duplication. This includes items that may sometimes act as a standard
 	if(istype(AR))
 		if(AR.hit_zone)
 			apply_hit_effect(AR.attackee ? AR.attackee : M, user, AR.hit_zone)
+			SEND_SIGNAL(src, COMSIG_ITEM_HIT_MOB, AR.attackee ? AR.attackee : M, user, AR.hit_zone)
 		return 1
 	if(hit_zone)
 		apply_hit_effect(M, user, hit_zone)
+		SEND_SIGNAL(src, COMSIG_ITEM_HIT_MOB, M, user, hit_zone)
 
 	return 1
 

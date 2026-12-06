@@ -23,6 +23,8 @@
 	. = do_attack(A, their_T)
 
 	SEND_SIGNAL(src, COMSIG_HOSTILE_MELEE_EFFECT, A)
+	if(.)
+		SEND_SIGNAL(src, COMSIG_HOSTILE_POST_ATTACKINGTARGET, A, .)
 
 	if(melee_attack_delay)
 		melee_post_animation(A)

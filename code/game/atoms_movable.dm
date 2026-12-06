@@ -58,6 +58,7 @@
 	if(!QDELETED(throwing))
 		throwing.hit_atom(A)
 
+	SEND_SIGNAL(src, COMSIG_MOVABLE_BUMP, A)
 	if (A && yes)
 		A.last_bumped = world.time
 		INVOKE_ASYNC(A, TYPE_PROC_REF(/atom, Bumped), src) // Avoids bad actors sleeping or unexpected side effects, as the legacy behavior was to spawn here

@@ -139,6 +139,12 @@
 #define COMSIG_ITEM_UNEQUIPPED "item_unequipped"
 /// Called from `/obj/item/proc/afterattack`: (/atom/target, /mob/user, proximity_flag, click_parameters)
 #define COMSIG_ITEM_AFTERATTACK "item_afterattack"
+/// Called from `/obj/item/proc/attack` once a hit is confirmed: (/mob/living/target, /mob/living/user, hit_zone)
+#define COMSIG_ITEM_HIT_MOB "item_hit_mob"
+/// Called from `/atom/movable/Bump`: (/atom/bumped_into)
+#define COMSIG_MOVABLE_BUMP "movable_bump"
+/// Called from `/mob/living/simple_animal/hostile/proc/AttackingTarget` after a successful attack: (/atom/target, succeeded)
+#define COMSIG_HOSTILE_POST_ATTACKINGTARGET "hostile_post_attackingtarget"
 #define COMSIG_GLOB_LIVING_SAY_SPECIAL "glob_living_say_special"
 /// Called from `/atom/movable/proc/throw_at` after a throw starts: (/datum/thrownthing, spin)
 #define COMSIG_MOVABLE_POST_THROW "movable_post_throw"
@@ -155,6 +161,8 @@
 
 /// Called on `/mob/set_stat` (/mob, stat)
 #define COMSIG_SET_STAT "set_stat"
+/// Called on `/mob/get_ear_safety` contributors to reduce ear bang damage: (list/reflist)
+#define COMSIG_MOB_SOUNDBANG "mob_soundbang"
 /// Called on `/mob/set_see_in_dark` (/mob, old value, new value)
 #define COMSIG_SET_SEE_IN_DARK "set_see_in_dark"
 /// Called on `/mob/set_see_invisible` (/mob, old value, new value)
