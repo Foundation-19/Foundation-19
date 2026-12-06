@@ -64,6 +64,31 @@
 		return "\The [O] is in the way."
 	return null
 
+// Which way a blast door on T should face to sit in the wall line around it, the same way mapped ones do:
+// NORTH in an east-west line, EAST in a north-south line. Null if the surroundings don't say.
+/proc/blast_door_auto_dir(turf/T)
+	var/east_west = blast_door_blocks_side(get_step(T, EAST)) && blast_door_blocks_side(get_step(T, WEST))
+	var/north_south = blast_door_blocks_side(get_step(T, NORTH)) && blast_door_blocks_side(get_step(T, SOUTH))
+	if(east_west && !north_south)
+		return NORTH
+	if(north_south && !east_west)
+		return EAST
+	return null
+
+/proc/blast_door_blocks_side(turf/T)
+	if(!T)
+		return FALSE
+	if(T.density)
+		return TRUE
+	for(var/obj/O in T)
+		if(istype(O, /obj/structure/wall_frame) || istype(O, /obj/structure/grille) || istype(O, /obj/machinery/door) || istype(O, /obj/structure/blast_door_assembly))
+			return TRUE
+		if(istype(O, /obj/structure/window))
+			var/obj/structure/window/W = O
+			if(W.is_fulltile())
+				return TRUE
+	return FALSE
+
 /obj/item/blast_door_kit/attackby(obj/item/W, mob/user)
 	if(isWrench(W))
 		playsound(get_turf(src), 'sounds/items/Ratchet.ogg', 50, 1)
@@ -111,6 +136,9 @@
 	if(!user.unEquip(src, T))
 		return
 	var/obj/structure/blast_door_assembly/assembly = new assembly_type(T)
+	var/auto_dir = blast_door_auto_dir(T)
+	if(auto_dir)
+		assembly.setDir(auto_dir)
 	user.visible_message(SPAN_NOTICE("\The [user] sets up \the [assembly]."), SPAN_NOTICE("You set up \the [assembly]."))
 	qdel(src)
 
@@ -125,6 +153,11 @@
 	// Drawn above doors and windows, the same way closed blast doors are.
 	plane = OBJ_PLANE
 	layer = ABOVE_WINDOW_LAYER
+	// Reachable through a window on its tile, like finished blast doors, so it can be worked on from either side.
+	atom_flags = ATOM_FLAG_ADJACENT_EXCEPTION
+	// Faces along the wall line it is set up in; alt-click turns it while it is loose. The finished door keeps the facing.
+	obj_flags = OBJ_FLAG_ROTATABLE
+	dir = NORTH
 	var/state = BLAST_ASSEMBLY_LOOSE
 	var/kit_type = /obj/item/blast_door_kit
 	var/door_type = /obj/machinery/door/blast/regular/open
@@ -268,6 +301,7 @@
 
 /obj/structure/blast_door_assembly/proc/finish(mob/user)
 	var/obj/machinery/door/blast/door = new door_type(get_turf(src))
+	door.setDir(dir)
 	if(id_tag)
 		door.set_id_tag(id_tag)
 	to_chat(user, SPAN_NOTICE("You finish \the [door].[id_tag ? "" : " It has no ID yet; while it is open, pry its maintenance hatch, unscrew the panel and use a multitool to set one."]"))
@@ -278,6 +312,7 @@
 /obj/structure/blast_door_assembly/proc/set_from_door(obj/machinery/door/blast/door)
 	state = BLAST_ASSEMBLY_ELECTRONICS
 	anchored = TRUE
+	setDir(door.dir)
 	id_tag = door.id_tag
 	electronics = new /obj/item/airlock_electronics(src)
 	update_icon()
