@@ -93,7 +93,6 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	w_class = ITEM_SIZE_SMALL
 	build_machine_type = /obj/machinery/button/blast_door
 	refund_amt = 1
-	var/datum/build_preview/preview
 
 /obj/item/frame/button/resolve_attackby(atom/A, mob/user, click_params)
 	if(istype(A, /obj/structure/table))
@@ -115,9 +114,9 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	button.pixel_y = (on_wall.y - T.y) * 24
 	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [on_wall]."))
 
-// Wall buttons go on the holder's own tile (or from_turf, for previews), shifted towards the wall.
-/obj/item/frame/button/proc/can_mount_on_wall(turf/on_wall, mob/user, silent = FALSE, turf/from_turf)
-	var/turf/T = from_turf || get_turf(user)
+// Wall buttons go on the holder's own tile, shifted towards the wall.
+/obj/item/frame/button/proc/can_mount_on_wall(turf/on_wall, mob/user, silent = FALSE)
+	var/turf/T = get_turf(user)
 	var/wall_dir = get_dir(T, on_wall)
 	if(!(wall_dir in GLOB.cardinal))
 		if(!silent)
@@ -144,6 +143,11 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 	var/turf/T = get_turf(table)
 	if(!T)
 		return FALSE
+	var/area/A = get_area(T)
+	if(!A?.can_modify_area())
+		if(!silent)
+			to_chat(user, SPAN_WARNING("This area cannot be modified."))
+		return FALSE
 	if(locate(/obj/machinery/button) in T)
 		if(!silent)
 			to_chat(user, SPAN_WARNING("There's already a button on \the [table]."))
@@ -158,54 +162,6 @@ GLOBAL_LIST_INIT(possible_switch_offsets, list(
 		return
 	button.pixel_y = 4
 	to_chat(user, SPAN_NOTICE("You mount \the [button] on \the [table]."))
-
-/obj/item/frame/button/Initialize()
-	. = ..()
-	preview = new(src)
-
-/obj/item/frame/button/Destroy()
-	QDEL_NULL(preview)
-	return ..()
-
-/obj/item/frame/button/equipped(mob/user, slot)
-	. = ..()
-	if(slot == slot_l_hand || slot == slot_r_hand)
-		preview?.attach(user)
-	else
-		preview?.detach()
-
-/obj/item/frame/button/dropped(mob/user)
-	. = ..()
-	preview?.detach()
-
-/obj/item/frame/button/on_active_hand(mob/M)
-	. = ..()
-	preview?.attach(M)
-
-// Shows the button, see-through, where it would go: on the wall or table under the holder's mouse.
-// A wall button is shown on the wall's side facing the holder, which is where they would stand to mount it.
-/obj/item/frame/button/get_build_preview(mob/user, turf/target)
-	var/obj/machinery/button/button_type = build_machine_type
-	var/image/I
-	if(istype(target, /turf/simulated/wall))
-		var/turf/user_turf = get_turf(user)
-		var/dx = user_turf.x - target.x
-		var/dy = user_turf.y - target.y
-		if(!dx && !dy)
-			return
-		var/side = (abs(dx) >= abs(dy)) ? (dx > 0 ? EAST : WEST) : (dy > 0 ? NORTH : SOUTH)
-		var/turf/stand = get_step(target, side)
-		if(!stand)
-			return
-		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), stand, can_mount_on_wall(target, user, TRUE, stand), preview_layer = ABOVE_OBJ_LAYER)
-		I.pixel_x = (target.x - stand.x) * 24
-		I.pixel_y = (target.y - stand.y) * 24
-		return I
-	var/obj/structure/table/table = locate() in target
-	if(table)
-		I = make_build_preview(initial(button_type.icon), initial(button_type.icon_state), target, can_mount_on_table(table, user, TRUE), preview_layer = ABOVE_OBJ_LAYER)
-		I.pixel_y = 4
-		return I
 
 /obj/item/frame/button/proc/build_button(turf/T, mob/user)
 	if(QDELETED(src) || !user.unEquip(src, T))

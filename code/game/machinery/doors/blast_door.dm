@@ -49,6 +49,7 @@
 	var/panel_time = 6 SECONDS // How long the maintenance panel takes to unscrew.
 	var/heavy_plating = TRUE // Blast doors have armour plates to cut and pry off before they can be unbolted; shutters do not.
 	var/decon_stage = BLAST_DECON_INTACT
+	var/map_placed = FALSE // Placed by the map (not built in the round); see is_sealed().
 	autoset_access = FALSE // Uses different system with buttons.
 	pry_mod = 1.35
 
@@ -64,8 +65,9 @@
 	)
 	stock_part_presets = list(/decl/stock_part_preset/radio/receiver/blast_door = 1)
 
-/obj/machinery/door/blast/Initialize()
+/obj/machinery/door/blast/Initialize(mapload)
 	. = ..()
+	map_placed = mapload
 
 	if(!begins_closed)
 		icon_state = icon_state_open
@@ -84,8 +86,11 @@
 		to_chat(user, "Its maintenance panel is open.")
 		if(distance <= 1)
 			to_chat(user, "Its ID is [id_tag ? "\"[id_tag]\"" : "not set"]; a <b>multitool</b> would change it.")
-	else if(assembly_type && !density && distance <= 1)
-		to_chat(user, "Its maintenance panel could be opened with a <b>screwdriver</b> while it is open.")
+	else if(assembly_type && distance <= 1)
+		if(is_sealed())
+			to_chat(user, "Its maintenance panel is sealed; it is part of the facility's secured systems.")
+		else if(!density)
+			to_chat(user, "Its maintenance panel could be opened with a <b>screwdriver</b> while it is open.")
 	switch(decon_stage)
 		if(BLAST_DECON_UNWELDED)
 			to_chat(user, "The welds holding its armour plates have been cut.")
@@ -216,6 +221,9 @@
 		if(!A?.can_modify_area())
 			to_chat(user, SPAN_NOTICE("\The [src] deflects all attempts to interact with it!"))
 			return TRUE
+		if(is_sealed())
+			to_chat(user, SPAN_WARNING("The maintenance panel of \the [src] is sealed shut. It is part of the facility's secured systems."))
+			return TRUE
 		toggle_panel(user)
 		return TRUE
 	var/maintenance_tool = isMultitool(C) || isWelder(C) || (panel_open && (isCrowbar(C) || isWrench(C)))
@@ -262,6 +270,18 @@
 				return TRUE
 	to_chat(user, SPAN_WARNING("That will not help right now. Examine \the [src] to see how far it has been taken apart."))
 	return TRUE
+
+// Proc: is_sealed()
+// Description: Doors placed by the map that answer to an access-locked button (security, containment, armouries and
+// the like) keep their maintenance panel sealed, so they cannot be re-IDed or taken apart. Doors built in the round,
+// and mapped doors only public buttons control, can be worked on.
+/obj/machinery/door/blast/proc/is_sealed()
+	if(!map_placed || !id_tag)
+		return FALSE
+	for(var/obj/machinery/button/button in SSmachines.machinery)
+		if(button.id_tag == id_tag && length(button.req_access))
+			return TRUE
+	return FALSE
 
 // Proc: maintenance_step()
 // Description: Runs one timed maintenance step. Returns TRUE if it finished with the door still in the expected state.

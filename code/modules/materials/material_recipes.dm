@@ -100,8 +100,8 @@
 	if(reinforce_material)	//recipies below don't support composite materials
 		return
 	. += new/datum/stack_recipe/ai_core(src)
-	. += new/datum/stack_recipe/blast_door_frame(src)
-	. += new/datum/stack_recipe/blast_door_frame/shutters(src)
+	. += new/datum/stack_recipe/blast_door_kit(src)
+	. += new/datum/stack_recipe/blast_door_kit/shutters(src)
 	. += new/datum/stack_recipe/furniture/crate(src)
 	. += new/datum/stack_recipe/grip(src)
 

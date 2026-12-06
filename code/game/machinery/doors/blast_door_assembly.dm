@@ -1,10 +1,11 @@
 // BLAST DOOR AND SHUTTER CONSTRUCTION
 //
-// Plasteel sheets make a blast door or shutter frame item. Using the frame on a free tile (or on a
-// tile holding a regular door or a window) places an unfinished assembly, drawn above doors and windows.
+// Plasteel sheets make a blast door or shutter kit. Using the kit on a free floor tile, a door or a window
+// (or in hand, for the tile you stand on) sets up an unfinished frame there, drawn above doors and windows.
 // Construction steps, in order:
 //   wrench (secure) -> cable coil (wire) -> airlock electronics -> multitool (set ID) -> screwdriver (finish)
-// Each step can be reversed with the matching tool: wrench, wirecutters, crowbar.
+// Each step can be reversed with the matching tool: wrench, wirecutters, crowbar. A crowbar on a loose frame
+// packs it back into a kit, and a wrench takes a kit apart into sheets.
 // A finished door can only be worked on while it is open: unscrew its maintenance panel (slower on blast doors),
 // then set its ID with a multitool or take it apart (see /obj/machinery/door/blast/proc/maintenance_attackby()).
 
@@ -15,10 +16,10 @@
 
 #define BLAST_ASSEMBLY_CABLE_COST	2
 
-// The frame item, held in hand before placement.
-/obj/item/blast_door_frame
-	name = "blast door frame"
-	desc = "A heavy plasteel frame for a blast door. Use it on a free floor tile, or on a door or window, to put it in place."
+// The kit, held in hand before it is set up.
+/obj/item/blast_door_kit
+	name = "blast door kit"
+	desc = "The parts of a blast door, ready to be set up. Use it on a free floor tile, a door or a window, or use it in hand to set it up where you stand."
 	icon = 'icons/obj/doors/rapid_pdoor.dmi'
 	icon_state = "pdoor1"
 	w_class = ITEM_SIZE_HUGE
@@ -28,40 +29,19 @@
 	throw_range = 2
 	var/assembly_type = /obj/structure/blast_door_assembly
 	var/refund_amount = 8
-	var/datum/build_preview/preview
 
-/obj/item/blast_door_frame/Initialize()
+/obj/item/blast_door_kit/Initialize()
 	. = ..()
-	// The sprite is a full door; shrink it so the item reads as an object you can carry.
+	// The sprite is a full door; shrink it so the item reads as something you can carry.
 	transform = matrix(0.6, 0, 0, 0, 0.6, 0)
-	preview = new(src)
 
-/obj/item/blast_door_frame/Destroy()
-	QDEL_NULL(preview)
-	return ..()
-
-/obj/item/blast_door_frame/equipped(mob/user, slot)
-	. = ..()
-	if(slot == slot_l_hand || slot == slot_r_hand)
-		preview?.attach(user)
-	else
-		preview?.detach()
-
-/obj/item/blast_door_frame/dropped(mob/user)
-	. = ..()
-	preview?.detach()
-
-/obj/item/blast_door_frame/on_active_hand(mob/M)
-	. = ..()
-	preview?.attach(M)
-
-// Shows the closed door, see-through, on the tile under the holder's mouse.
-/obj/item/blast_door_frame/get_build_preview(mob/user, turf/target)
-	var/obj/structure/blast_door_assembly/assembly = assembly_type
-	return make_build_preview(initial(assembly.icon), initial(assembly.preview_icon_state), target, can_place_on(target, user, TRUE))
-
-/obj/item/blast_door_frame/proc/is_allowed_obstacle(obj/O)
-	return blast_door_can_share_tile(O)
+/obj/item/blast_door_kit/shutters
+	name = "shutter kit"
+	desc = "The parts of a set of shutters, ready to be set up. Use it on a free floor tile, a door or a window, or use it in hand to set it up where you stand."
+	icon_state = "shutter1"
+	w_class = ITEM_SIZE_LARGE
+	assembly_type = /obj/structure/blast_door_assembly/shutters
+	refund_amount = 4
 
 // Things a blast door can share a tile with: doors (including windoors and emergency shutters),
 // windows and what they stand on, and tables.
@@ -84,15 +64,7 @@
 		return "\The [O] is in the way."
 	return null
 
-/obj/item/blast_door_frame/shutters
-	name = "shutter frame"
-	desc = "A plasteel frame for a set of shutters. Use it on a free floor tile, or on a door or window, to put it in place."
-	icon_state = "shutter1"
-	w_class = ITEM_SIZE_LARGE
-	assembly_type = /obj/structure/blast_door_assembly/shutters
-	refund_amount = 4
-
-/obj/item/blast_door_frame/attackby(obj/item/W, mob/user)
+/obj/item/blast_door_kit/attackby(obj/item/W, mob/user)
 	if(isWrench(W))
 		playsound(get_turf(src), 'sounds/items/Ratchet.ogg', 50, 1)
 		to_chat(user, SPAN_NOTICE("You take \the [src] apart."))
@@ -101,34 +73,37 @@
 		return TRUE
 	return ..()
 
-/obj/item/blast_door_frame/resolve_attackby(atom/A, mob/user, click_params)
+/obj/item/blast_door_kit/attack_self(mob/user)
+	try_place(get_turf(user), user)
+
+/obj/item/blast_door_kit/resolve_attackby(atom/A, mob/user, click_params)
 	// Intercept clicks on turfs, doors, windows and tables before their own attackby (which would bash the window,
-	// put the frame on the table, etc.)
-	if(isturf(A) || (isobj(A) && is_allowed_obstacle(A)))
+	// put the kit on the table, etc.)
+	if(isturf(A) || (isobj(A) && blast_door_can_share_tile(A)))
 		try_place(get_turf(A), user)
 		return TRUE
 	return ..()
 
 // A click through a window's glass lands on the grille or floor under it, which the click code does not count as
-// reachable from the next tile (the window is in the way), so it arrives here as a ranged click. Place it anyway.
-/obj/item/blast_door_frame/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
-	if(!proximity_flag && isturf(user.loc) && (isturf(target) || (isobj(target) && is_allowed_obstacle(target))))
+// reachable from the next tile (the window is in the way), so it arrives here as a ranged click. Set it up anyway.
+/obj/item/blast_door_kit/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	if(!proximity_flag && isturf(user.loc) && (isturf(target) || (isobj(target) && blast_door_can_share_tile(target))))
 		var/turf/T = get_turf(target)
 		if(T && get_dist(user.loc, T) <= 1)
 			try_place(T, user)
 			return
 	return ..()
 
-/obj/item/blast_door_frame/proc/can_place_on(turf/T, mob/user, silent = FALSE)
+/obj/item/blast_door_kit/proc/can_place_on(turf/T, mob/user, silent = FALSE)
 	var/problem = blast_door_spot_problem(T)
 	if(problem && !silent)
 		to_chat(user, SPAN_WARNING(problem))
 	return !problem
 
-/obj/item/blast_door_frame/proc/try_place(turf/T, mob/user)
+/obj/item/blast_door_kit/proc/try_place(turf/T, mob/user)
 	if(!T || !can_place_on(T, user))
 		return
-	user.visible_message(SPAN_NOTICE("\The [user] starts setting \the [src] in place."), SPAN_NOTICE("You start setting \the [src] in place."))
+	user.visible_message(SPAN_NOTICE("\The [user] starts setting up \the [src]."), SPAN_NOTICE("You start setting up \the [src]."))
 	if(!do_after(user, 3 SECONDS, T, bonus_percentage = 25))
 		return
 	if(QDELETED(src) || user.get_active_hand() != src || get_dist(get_turf(user), T) > 1 || !can_place_on(T, user))
@@ -136,7 +111,7 @@
 	if(!user.unEquip(src, T))
 		return
 	var/obj/structure/blast_door_assembly/assembly = new assembly_type(T)
-	user.visible_message(SPAN_NOTICE("\The [user] sets \the [assembly] in place."), SPAN_NOTICE("You set \the [assembly] in place."))
+	user.visible_message(SPAN_NOTICE("\The [user] sets up \the [assembly]."), SPAN_NOTICE("You set up \the [assembly]."))
 	qdel(src)
 
 // The placed, unfinished assembly.
@@ -147,12 +122,11 @@
 	icon_state = "pdoor0" // The open door: just the housing, which is what the frame is.
 	anchored = FALSE
 	density = FALSE
-	var/preview_icon_state = "pdoor1" // The closed door, shown as the placement preview.
 	// Drawn above doors and windows, the same way closed blast doors are.
 	plane = OBJ_PLANE
 	layer = ABOVE_WINDOW_LAYER
 	var/state = BLAST_ASSEMBLY_LOOSE
-	var/frame_type = /obj/item/blast_door_frame
+	var/kit_type = /obj/item/blast_door_kit
 	var/door_type = /obj/machinery/door/blast/regular/open
 	var/obj/item/airlock_electronics/electronics
 	var/id_tag
@@ -161,8 +135,7 @@
 	name = "shutter frame"
 	desc = "An unfinished set of shutters."
 	icon_state = "shutter0"
-	preview_icon_state = "shutter1"
-	frame_type = /obj/item/blast_door_frame/shutters
+	kit_type = /obj/item/blast_door_kit/shutters
 	door_type = /obj/machinery/door/blast/shutters/open
 
 /obj/structure/blast_door_assembly/Destroy()
@@ -175,7 +148,7 @@
 		return
 	switch(state)
 		if(BLAST_ASSEMBLY_LOOSE)
-			to_chat(user, "It is not secured to the floor. A <b>wrench</b> would secure it, or a <b>crowbar</b> could pry it loose.")
+			to_chat(user, "It is not secured to the floor. A <b>wrench</b> would secure it, or a <b>crowbar</b> would pack it back into a kit.")
 		if(BLAST_ASSEMBLY_SECURED)
 			to_chat(user, "It is secured to the floor, but needs <b>wiring</b>.")
 		if(BLAST_ASSEMBLY_WIRED)
@@ -203,12 +176,12 @@
 				return TRUE
 			if(isCrowbar(W))
 				playsound(loc, 'sounds/items/Crowbar.ogg', 100, 1)
-				user.visible_message(SPAN_NOTICE("\The [user] starts prying \the [src] loose."), SPAN_NOTICE("You start prying \the [src] loose."))
+				user.visible_message(SPAN_NOTICE("\The [user] starts packing \the [src] back into a kit."), SPAN_NOTICE("You start packing \the [src] back into a kit."))
 				if(!do_after(user, 3 SECONDS, src, bonus_percentage = 25) || state != BLAST_ASSEMBLY_LOOSE || QDELETED(src))
 					return TRUE
-				var/obj/item/frame = new frame_type(get_turf(src))
-				to_chat(user, SPAN_NOTICE("You pry \the [src] loose."))
-				user.put_in_hands(frame)
+				var/obj/item/kit = new kit_type(get_turf(src))
+				to_chat(user, SPAN_NOTICE("You pack \the [src] back into \a [kit]."))
+				user.put_in_hands(kit)
 				qdel(src)
 				return TRUE
 

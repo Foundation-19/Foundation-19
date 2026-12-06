@@ -998,7 +998,6 @@
 #include "code\game\objects\items\ascent.dm"
 #include "code\game\objects\items\blueprints.dm"
 #include "code\game\objects\items\bodybag.dm"
-#include "code\game\objects\items\build_preview.dm"
 #include "code\game\objects\items\buttons.dm"
 #include "code\game\objects\items\contraband.dm"
 #include "code\game\objects\items\courtroom.dm"
