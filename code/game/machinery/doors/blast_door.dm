@@ -9,8 +9,13 @@
 
 // How far a blast door has been taken apart (see maintenance_attackby()).
 #define BLAST_DECON_INTACT		0
-#define BLAST_DECON_UNWELDED	1
-#define BLAST_DECON_UNPLATED	2
+#define BLAST_DECON_WIRES_CUT	1
+#define BLAST_DECON_UNWELDED	2
+#define BLAST_DECON_UNPLATED	3
+
+#define BLAST_HATCH_CLOSED	0
+#define BLAST_HATCH_PRIED	1
+#define BLAST_HATCH_OPEN	2
 
 /obj/machinery/door/blast
 	name = "blast door"
@@ -46,7 +51,12 @@
 	var/begins_closed = TRUE
 	var/material/implicit_material
 	var/assembly_type = /obj/structure/blast_door_assembly // What is left behind when the door is cut apart. Null to forbid deconstruction.
-	var/panel_time = 6 SECONDS // How long the maintenance panel takes to unscrew.
+	// How long the maintenance hatch takes to pry and its panel to unscrew, with and without power.
+	var/hatch_pry_time = 7 SECONDS
+	var/hatch_screw_time = 3 SECONDS
+	var/unpowered_hatch_pry_time = 2 SECONDS
+	var/unpowered_hatch_screw_time = 2 SECONDS
+	var/hatch_state = BLAST_HATCH_CLOSED
 	var/heavy_plating = TRUE // Blast doors have armour plates to cut and pry off before they can be unbolted; shutters do not.
 	var/decon_stage = BLAST_DECON_INTACT
 	var/map_placed = FALSE // Placed by the map (not built in the round); see is_sealed().
@@ -82,16 +92,20 @@
 	. = ..()
 	if((stat & BROKEN))
 		to_chat(user, "It's broken.")
-	if(panel_open)
-		to_chat(user, "Its maintenance panel is open.")
+	if(hatch_state == BLAST_HATCH_OPEN)
+		to_chat(user, "Its maintenance hatch is open.")
 		if(distance <= 1)
 			to_chat(user, "Its ID is [id_tag ? "\"[id_tag]\"" : "not set"]; a <b>multitool</b> would change it.")
 	else if(assembly_type && distance <= 1)
 		if(is_sealed())
-			to_chat(user, "Its maintenance panel is sealed; it is part of the facility's secured systems.")
+			to_chat(user, "Its maintenance hatch is sealed; it is part of the facility's secured systems.")
+		else if(hatch_state == BLAST_HATCH_PRIED)
+			to_chat(user, "Its maintenance hatch has been pried open; a <b>screwdriver</b> would open the panel behind it.")
 		else if(!density)
-			to_chat(user, "Its maintenance panel could be opened with a <b>screwdriver</b> while it is open.")
+			to_chat(user, "Its maintenance hatch could be pried open with a <b>crowbar</b> while it is open[(stat & NOPOWER) ? "" : ", though its powered locking motors will slow you down"].")
 	switch(decon_stage)
+		if(BLAST_DECON_WIRES_CUT)
+			to_chat(user, "Its wiring has been cut; it will not move until a <b>cable coil</b> splices it.")
 		if(BLAST_DECON_UNWELDED)
 			to_chat(user, "The welds holding its armour plates have been cut.")
 		if(BLAST_DECON_UNPLATED)
@@ -144,6 +158,7 @@
 // Description: Closes the door. No checks are done inside this proc.
 /obj/machinery/door/blast/proc/force_close()
 	operating = 1
+	close_hatch()
 	playsound(src.loc, close_sound, 100, 1)
 	layer = closed_layer
 	plane = closed_plane
@@ -207,53 +222,79 @@
 
 // Proc: maintenance_attackby()
 // Parameters: 2 (C - Item used, user - Mob using it)
-// Description: Handles the maintenance panel, changing the ID and taking the door apart. Returns TRUE if the
+// Description: Handles the maintenance hatch, changing the ID and taking the door apart. Returns TRUE if the
 // item was handled. All of it needs the door open, so closed (security) doors cannot be cut off from their
-// buttons or taken apart from the outside. Closing the door interrupts any step in progress.
-// With the panel unscrewed (screwdriver; slower on blast doors):
+// buttons or taken apart from the outside. Shutting the door closes the hatch again. Harm intent skips all of
+// this, so tools can still be used to bash the door or pry it (unpowered).
+// Opening the hatch (faster without power, and on shutters): crowbar (pry the hatch) -> screwdriver (unscrew the panel)
+// With the hatch open:
 //   multitool: set the ID
-//   shutters:    welder (cut out of the housing)
-//   blast doors: welder (cut the plate welds) -> crowbar (pry the plates loose) -> wrench (unbolt from the housing)
-// The blast door steps undo in reverse with the same tools, and the panel only closes once they are undone.
+//   shutters:    wirecutters (cut the wiring) -> welder (cut out of the housing)
+//   blast doors: wirecutters (cut the wiring) -> welder (cut the plate welds) -> crowbar (pry the plates loose)
+//                -> wrench (unbolt from the housing)
+// The steps undo in reverse (cable coil splices the wiring), and the panel only screws shut once they are undone.
+// While its wiring is cut the door will not move.
 /obj/machinery/door/blast/proc/maintenance_attackby(obj/item/C, mob/user)
-	if(isScrewdriver(C))
-		var/area/A = get_area(src)
-		if(!A?.can_modify_area())
-			to_chat(user, SPAN_NOTICE("\The [src] deflects all attempts to interact with it!"))
-			return TRUE
-		if(is_sealed())
-			to_chat(user, SPAN_WARNING("The maintenance panel of \the [src] is sealed shut. It is part of the facility's secured systems."))
-			return TRUE
-		toggle_panel(user)
-		return TRUE
-	var/maintenance_tool = isMultitool(C) || isWelder(C) || (panel_open && (isCrowbar(C) || isWrench(C)))
-	if(!maintenance_tool)
+	if(user.a_intent == I_HURT)
 		return FALSE
-	if(isWelder(C) && !panel_open && user.a_intent == I_HURT)
-		return FALSE // Let people still bash a door with a welder.
+	var/hatch_tool = isCrowbar(C) || isScrewdriver(C)
+	var/maintenance_tool = isMultitool(C) || isWelder(C) || isWirecutter(C) || isCoil(C) || isWrench(C)
+	if(!hatch_tool && !maintenance_tool)
+		return FALSE
 	if(density || operating)
-		to_chat(user, SPAN_WARNING("\The [src] must be open to reach its maintenance panel."))
+		if(isCrowbar(C) || isWrench(C) || isCoil(C) || isWirecutter(C))
+			return FALSE // Crowbars pry unpowered doors; the rest have nothing to do on a closed door.
+		to_chat(user, SPAN_WARNING("\The [src] must be open to reach its maintenance hatch."))
 		return TRUE
-	if(!panel_open)
-		to_chat(user, SPAN_WARNING("You need to unscrew the maintenance panel of \the [src] first."))
+	if(hatch_state != BLAST_HATCH_OPEN)
+		if(hatch_tool)
+			work_hatch(C, user)
+			return TRUE
+		if(isMultitool(C) || isWelder(C) || isWirecutter(C))
+			to_chat(user, SPAN_WARNING("You need to open the maintenance hatch of \the [src] first: pry it with a <b>crowbar</b>, then unscrew the panel with a <b>screwdriver</b>."))
+			return TRUE
+		return FALSE
+	if(isScrewdriver(C))
+		close_panel(user)
 		return TRUE
 	if(isMultitool(C))
 		try_set_id(C, user)
 		return TRUE
 	if(!heavy_plating)
-		if(isWelder(C) && maintenance_step(C, user, 6 SECONDS, "cutting \the [src] out of its housing", 'sounds/items/Welder2.ogg', BLAST_DECON_INTACT))
-			dismantle_into_assembly(user)
+		switch(decon_stage)
+			if(BLAST_DECON_INTACT)
+				if(isWirecutter(C))
+					if(maintenance_step(C, user, 1 SECOND, "cutting the wiring of \the [src]", 'sounds/items/Wirecutter.ogg', BLAST_DECON_INTACT))
+						set_decon_stage(BLAST_DECON_WIRES_CUT, user, "You cut the wiring of \the [src]. It will not move until it is spliced back with a cable coil.")
+					return TRUE
+			if(BLAST_DECON_WIRES_CUT)
+				if(isCoil(C))
+					splice_wiring(C, user, 1 SECOND)
+					return TRUE
+				if(isWelder(C))
+					if(maintenance_step(C, user, 6 SECONDS, "cutting \the [src] out of its housing", 'sounds/items/Welder2.ogg', BLAST_DECON_WIRES_CUT))
+						dismantle_into_assembly(user)
+					return TRUE
+		to_chat(user, SPAN_WARNING("That will not help right now. Examine \the [src] to see how far it has been taken apart."))
 		return TRUE
 	switch(decon_stage)
 		if(BLAST_DECON_INTACT)
+			if(isWirecutter(C))
+				if(maintenance_step(C, user, 3 SECONDS, "cutting the wiring of \the [src]", 'sounds/items/Wirecutter.ogg', BLAST_DECON_INTACT))
+					set_decon_stage(BLAST_DECON_WIRES_CUT, user, "You cut the wiring of \the [src]. It will not move until it is spliced back with a cable coil.")
+				return TRUE
+		if(BLAST_DECON_WIRES_CUT)
+			if(isCoil(C))
+				splice_wiring(C, user, 2 SECONDS)
+				return TRUE
 			if(isWelder(C))
-				if(maintenance_step(C, user, 8 SECONDS, "cutting the welds holding the armour plates of \the [src]", 'sounds/items/Welder2.ogg', BLAST_DECON_INTACT))
+				if(maintenance_step(C, user, 8 SECONDS, "cutting the welds holding the armour plates of \the [src]", 'sounds/items/Welder2.ogg', BLAST_DECON_WIRES_CUT))
 					set_decon_stage(BLAST_DECON_UNWELDED, user, "You cut through the welds holding the armour plates of \the [src].")
 				return TRUE
 		if(BLAST_DECON_UNWELDED)
 			if(isWelder(C))
 				if(maintenance_step(C, user, 8 SECONDS, "welding the armour plates of \the [src] back in place", 'sounds/items/Welder2.ogg', BLAST_DECON_UNWELDED))
-					set_decon_stage(BLAST_DECON_INTACT, user, "You weld the armour plates of \the [src] back in place.")
+					set_decon_stage(BLAST_DECON_WIRES_CUT, user, "You weld the armour plates of \the [src] back in place. The wiring still needs splicing.")
 				return TRUE
 			if(isCrowbar(C))
 				if(maintenance_step(C, user, 6 SECONDS, "prying the armour plates of \the [src] loose", 'sounds/items/Crowbar.ogg', BLAST_DECON_UNWELDED))
@@ -306,27 +347,68 @@
 	decon_stage = new_stage
 	to_chat(user, SPAN_NOTICE(message))
 
-// Proc: toggle_panel()
-// Description: Screws the maintenance panel open or shut. Only while the door is open.
-/obj/machinery/door/blast/proc/toggle_panel(mob/user)
-	if(density || operating)
-		to_chat(user, SPAN_WARNING("\The [src] must be open to reach its maintenance panel."))
+// Proc: splice_wiring()
+// Description: Splices cut wiring back together with one length of cable.
+/obj/machinery/door/blast/proc/splice_wiring(obj/item/stack/cable_coil/coil, mob/user, duration)
+	if(!coil.can_use(1))
+		to_chat(user, SPAN_WARNING("You need a length of cable to splice the wiring."))
 		return
+	if(maintenance_step(coil, user, duration, "splicing the wiring of \the [src]", 'sounds/items/Deconstruct.ogg', BLAST_DECON_WIRES_CUT) && coil.use(1))
+		set_decon_stage(BLAST_DECON_INTACT, user, "You splice the wiring of \the [src] back together.")
+
+// Proc: work_hatch()
+// Description: Pries the maintenance hatch open (crowbar), then unscrews the panel behind it (screwdriver). Slower while
+// the door has power, as its locking motors fight back. A crowbar on a pried hatch pushes it shut again.
+/obj/machinery/door/blast/proc/work_hatch(obj/item/C, mob/user)
+	var/area/A = get_area(src)
+	if(!A?.can_modify_area())
+		to_chat(user, SPAN_NOTICE("\The [src] deflects all attempts to interact with it!"))
+		return
+	if(is_sealed())
+		to_chat(user, SPAN_WARNING("The maintenance hatch of \the [src] is sealed shut. It is part of the facility's secured systems."))
+		return
+	var/powered = !(stat & NOPOWER)
+	switch(hatch_state)
+		if(BLAST_HATCH_CLOSED)
+			if(!isCrowbar(C))
+				to_chat(user, SPAN_WARNING("The maintenance hatch of \the [src] has to be pried open with a <b>crowbar</b> first."))
+				return
+			if(hatch_step(C, user, powered ? hatch_pry_time : unpowered_hatch_pry_time, "prying open the maintenance hatch of \the [src][powered ? " against its locking motors" : ""]", 'sounds/items/Crowbar.ogg', BLAST_HATCH_CLOSED))
+				hatch_state = BLAST_HATCH_PRIED
+				to_chat(user, SPAN_NOTICE("You pry open the maintenance hatch of \the [src], exposing the screws of its panel."))
+		if(BLAST_HATCH_PRIED)
+			if(isCrowbar(C))
+				playsound(loc, 'sounds/items/Crowbar.ogg', 50, 1)
+				hatch_state = BLAST_HATCH_CLOSED
+				to_chat(user, SPAN_NOTICE("You push the maintenance hatch of \the [src] shut."))
+				return
+			if(hatch_step(C, user, powered ? hatch_screw_time : unpowered_hatch_screw_time, "unscrewing the maintenance panel of \the [src]", 'sounds/items/Screwdriver.ogg', BLAST_HATCH_PRIED))
+				hatch_state = BLAST_HATCH_OPEN
+				panel_open = TRUE
+				to_chat(user, SPAN_NOTICE("You open the maintenance panel of \the [src]."))
+
+// Proc: close_panel()
+// Description: Screws the panel behind the hatch shut again. Only once any teardown has been undone.
+/obj/machinery/door/blast/proc/close_panel(mob/user)
 	if(decon_stage != BLAST_DECON_INTACT)
-		to_chat(user, SPAN_WARNING("The armour plates of \the [src] need to be back in place and welded before the panel will close."))
+		to_chat(user, SPAN_WARNING("\The [src] needs to be put back together before its panel will close."))
 		return
-	var/opening = !panel_open
-	playsound(loc, 'sounds/items/Screwdriver.ogg', 50, 1)
-	user.visible_message(SPAN_NOTICE("\The [user] starts [opening ? "unscrewing" : "screwing shut"] the maintenance panel of \the [src]."), SPAN_NOTICE("You start [opening ? "unscrewing" : "screwing shut"] the maintenance panel of \the [src]."))
-	if(!do_after(user, panel_time, src, bonus_percentage = 25))
-		return
-	if(QDELETED(src) || density || operating || panel_open == opening || decon_stage != BLAST_DECON_INTACT)
-		return
-	panel_open = opening
-	if(opening)
-		to_chat(user, SPAN_NOTICE("You open the maintenance panel of \the [src]."))
-	else
-		to_chat(user, SPAN_NOTICE("You close the maintenance panel of \the [src]."))
+	if(hatch_step(null, user, (stat & NOPOWER) ? unpowered_hatch_screw_time : hatch_screw_time, "screwing shut the maintenance panel of \the [src]", 'sounds/items/Screwdriver.ogg', BLAST_HATCH_OPEN) && decon_stage == BLAST_DECON_INTACT)
+		hatch_state = BLAST_HATCH_PRIED
+		panel_open = FALSE
+		to_chat(user, SPAN_NOTICE("You screw the maintenance panel of \the [src] shut. A <b>crowbar</b> would push the hatch closed, or shutting the door will."))
+
+/obj/machinery/door/blast/proc/hatch_step(obj/item/C, mob/user, duration, action, sound, expected_state)
+	playsound(loc, sound, 50, 1)
+	user.visible_message(SPAN_NOTICE("\The [user] starts [action]."), SPAN_NOTICE("You start [action]."))
+	if(!do_after(user, duration, src, bonus_percentage = 25))
+		return FALSE
+	return !QDELETED(src) && !density && !operating && hatch_state == expected_state
+
+// Shutting the door closes the hatch over everything.
+/obj/machinery/door/blast/proc/close_hatch()
+	hatch_state = BLAST_HATCH_CLOSED
+	panel_open = FALSE
 
 // Proc: dismantle_into_assembly()
 // Description: Turns the door back into a finished-but-unsealed assembly.
@@ -358,7 +440,7 @@
 // Parameters: None
 // Description: Opens the door. Does necessary checks. Automatically closes if autoclose is true
 /obj/machinery/door/blast/open()
-	if (operating || (stat & BROKEN || stat & NOPOWER))
+	if (operating || (stat & BROKEN || stat & NOPOWER) || decon_stage != BLAST_DECON_INTACT)
 		return
 	force_open()
 	if(autoclose)
@@ -370,12 +452,12 @@
 // Parameters: None
 // Description: Closes the door. Does necessary checks.
 /obj/machinery/door/blast/close()
-	if (operating || (stat & BROKEN || stat & NOPOWER))
+	if (operating || (stat & BROKEN || stat & NOPOWER) || decon_stage != BLAST_DECON_INTACT)
 		return
 	force_close()
 
 /obj/machinery/door/blast/toggle()
-	if (operating || (stat & BROKEN || stat & NOPOWER))
+	if (operating || (stat & BROKEN || stat & NOPOWER) || decon_stage != BLAST_DECON_INTACT)
 		return
 	force_toggle()
 
@@ -479,7 +561,10 @@
 	icon_state_closed_broken = "shutter_closed_broken"
 
 	assembly_type = /obj/structure/blast_door_assembly/shutters
-	panel_time = 2 SECONDS
+	hatch_pry_time = 4 SECONDS
+	hatch_screw_time = 3 SECONDS
+	unpowered_hatch_pry_time = 1 SECOND
+	unpowered_hatch_screw_time = 1 SECOND
 	heavy_plating = FALSE
 	open_sound = 'sounds/machines/shutters_open.ogg'
 	close_sound = 'sounds/machines/shutters_close.ogg'

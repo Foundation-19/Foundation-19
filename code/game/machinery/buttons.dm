@@ -25,8 +25,11 @@
 	var/cooldown = 1 SECOND
 	var/obj/item/airlock_electronics/access_board // Fitted by players to lock the button to the board's accesses.
 
-/obj/machinery/button/Initialize()
+/obj/machinery/button/Initialize(mapload)
 	. = ..()
+	// Buttons from map parts loaded after their doors' IDs were randomized pick up the same random ID.
+	if(mapload && istext(id_tag) && GLOB.blast_door_random_ids[id_tag])
+		apply_blast_door_random_id(src, GLOB.blast_door_random_ids)
 	update_icon()
 
 /obj/machinery/button/Destroy()

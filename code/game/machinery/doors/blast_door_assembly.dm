@@ -6,7 +6,7 @@
 //   wrench (secure) -> cable coil (wire) -> airlock electronics -> multitool (set ID) -> screwdriver (finish)
 // Each step can be reversed with the matching tool: wrench, wirecutters, crowbar. A crowbar on a loose frame
 // packs it back into a kit, and a wrench takes a kit apart into sheets.
-// A finished door can only be worked on while it is open: unscrew its maintenance panel (slower on blast doors),
+// A finished door can only be worked on while it is open: pry its maintenance hatch and unscrew the panel behind it,
 // then set its ID with a multitool or take it apart (see /obj/machinery/door/blast/proc/maintenance_attackby()).
 
 #define BLAST_ASSEMBLY_LOOSE		0
@@ -270,7 +270,7 @@
 	var/obj/machinery/door/blast/door = new door_type(get_turf(src))
 	if(id_tag)
 		door.set_id_tag(id_tag)
-	to_chat(user, SPAN_NOTICE("You finish \the [door].[id_tag ? "" : " It has no ID yet; while it is open, unscrew its maintenance panel and use a multitool to set one."]"))
+	to_chat(user, SPAN_NOTICE("You finish \the [door].[id_tag ? "" : " It has no ID yet; while it is open, pry its maintenance hatch, unscrew the panel and use a multitool to set one."]"))
 	// The electronics are used up by the door; deconstruction gives a fresh board back.
 	qdel(src)
 
