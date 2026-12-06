@@ -139,6 +139,8 @@
 #define COMSIG_ITEM_UNEQUIPPED "item_unequipped"
 /// Called from `/obj/item/proc/afterattack`: (/atom/target, /mob/user, proximity_flag, click_parameters)
 #define COMSIG_ITEM_AFTERATTACK "item_afterattack"
+/// Called from `/atom/attackby`: (/obj/item/used, /mob/user, click_parameters)
+#define COMSIG_ATOM_ATTACKBY "atom_attackby"
 /// Called from `/obj/item/proc/attack` once a hit is confirmed: (/mob/living/target, /mob/living/user, hit_zone)
 #define COMSIG_ITEM_HIT_MOB "item_hit_mob"
 /// Called from `/atom/movable/Bump`: (/atom/bumped_into)
