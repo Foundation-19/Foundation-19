@@ -21606,7 +21606,7 @@
 	pixel_y = -30
 	},
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_MEDICAL_LVL1")
+	req_access = list(ACCESS_MEDICAL_LVL1)
 	},
 /obj/effect/floor_decal/industrial/outline{
 	color = "#a8b2b6"
@@ -26434,7 +26434,7 @@
 	dir = 6
 	},
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_ENGINEERING_LVL1")
+	req_access = list(ACCESS_ENGINEERING_LVL1)
 	},
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
@@ -32944,7 +32944,7 @@
 "gGz" = (
 /obj/effect/floor_decal/industrial/outline/yellow,
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_ENGINEERING_LVL1")
+	req_access = list(ACCESS_ENGINEERING_LVL1)
 	},
 /turf/simulated/floor/tiled,
 /area/site53/engineering/biosupplies)
@@ -45088,7 +45088,7 @@
 	dir = 1
 	},
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_SECURITY_LVL1")
+	req_access = list(ACCESS_SECURITY_LVL1)
 	},
 /obj/effect/floor_decal/corner/safe/mono,
 /obj/effect/floor_decal/industrial/outline{
@@ -48320,7 +48320,7 @@
 /area/site53/uez/bridge)
 "jKZ" = (
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_MEDICAL_LVL1")
+	req_access = list(ACCESS_MEDICAL_LVL1)
 	},
 /obj/effect/floor_decal/corner/b_green/bordercorner{
 	dir = 8
@@ -53730,7 +53730,7 @@
 	dir = 1
 	},
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_SECURITY_LVL1")
+	req_access = list(ACCESS_SECURITY_LVL1)
 	},
 /obj/effect/floor_decal/corner/safe/mono,
 /obj/effect/floor_decal/industrial/outline{
@@ -61633,7 +61633,7 @@
 /area/site53/logistics/logistics)
 "msx" = (
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_MEDICAL_LVL1")
+	req_access = list(ACCESS_MEDICAL_LVL1)
 	},
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 1
@@ -62686,7 +62686,7 @@
 /area/site53/lhcz/scp343room)
 "mDJ" = (
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_MEDICAL_LVL1")
+	req_access = list(ACCESS_MEDICAL_LVL1)
 	},
 /obj/effect/floor_decal/industrial/outline{
 	color = "#a8b2b6"
@@ -63027,7 +63027,9 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/structure/closet/crate/secure/biohazard,
+/obj/structure/closet/crate/secure/biohazard{
+	req_access = list(ACCESS_SECURITY_LVL1)
+	},
 /obj/structure/sign/warning/lethal_turrets{
 	pixel_x = 32
 	},
@@ -63701,7 +63703,9 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/structure/closet/crate/secure/biohazard,
+/obj/structure/closet/crate/secure/biohazard{
+	req_access = list(ACCESS_SECURITY_LVL1)
+	},
 /obj/effect/floor_decal/industrial/outline{
 	color = "#65261e"
 	},
@@ -91830,7 +91834,7 @@
 /area/site53/lhcz/scp049containment)
 "svk" = (
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_MEDICAL_LVL1")
+	req_access = list(ACCESS_MEDICAL_LVL1)
 	},
 /obj/effect/floor_decal/industrial/outline{
 	color = "#a8b2b6"
@@ -94321,7 +94325,7 @@
 /area/site53/engineering/maintenance/llczmaint)
 "sVn" = (
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_MEDICAL_LVL1")
+	req_access = list(ACCESS_MEDICAL_LVL1)
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/janitorial)
@@ -96321,7 +96325,7 @@
 /area/site53/uhcz/scp106containment)
 "tpl" = (
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_SECURITY_LVL1")
+	req_access = list(ACCESS_SECURITY_LVL1)
 	},
 /obj/effect/floor_decal/corner/safe/mono,
 /obj/effect/floor_decal/industrial/outline{
@@ -113968,7 +113972,7 @@
 	dir = 1
 	},
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_SCIENCE_LVL1")
+	req_access = list(ACCESS_SCIENCE_LVL1)
 	},
 /turf/simulated/floor/tiled/white,
 /area/site53/reswing/disectlab)
@@ -114141,7 +114145,7 @@
 /area/site53/lhcz/scp1102room)
 "wZl" = (
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_SECURITY_LVL1")
+	req_access = list(ACCESS_SECURITY_LVL1)
 	},
 /obj/effect/floor_decal/corner/safe/mono,
 /obj/effect/floor_decal/industrial/outline{
@@ -119394,7 +119398,7 @@
 	color = "#b19664"
 	},
 /obj/structure/closet/crate/secure/biohazard{
-	req_access = list("ACCESS_ENGINEERING_LVL1")
+	req_access = list(ACCESS_ENGINEERING_LVL1)
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/logistics/logistics)
