@@ -114660,6 +114660,8 @@
 "xed" = (
 /obj/structure/closet/secure_closet/aengineering_chief,
 /obj/item/stamp/scp/ace,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/orange,
 /area/site53/engineering/aceoffice)
 "xef" = (
