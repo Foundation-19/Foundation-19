@@ -3310,6 +3310,7 @@
 #include "code\modules\SCP\personality\scp_personality_traits.dm"
 #include "code\modules\SCP\recontainment\scp079_terminal.dm"
 #include "code\modules\SCP\recontainment\scp_recontainment.dm"
+#include "code\modules\SCP\recontainment\scp_mtf_gear.dm"
 #include "code\modules\SCP\research\countermeasures.dm"
 #include "code\modules\SCP\research\dclass_requests.dm"
 #include "code\modules\SCP\research\research_director.dm"

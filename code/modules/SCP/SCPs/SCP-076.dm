@@ -88,6 +88,7 @@
 	berserk_action.Grant(src)
 	focus_action.Grant(src)
 	dormant_action.Grant(src)
+	AddComponent(/datum/component/unbreakable)
 	enter_dormant()
 
 /mob/living/scp076/Destroy()
@@ -507,6 +508,8 @@
 
 /obj/item/melee/scp076_blade/Initialize()
 	. = ..()
+	owner = loc
+	AddElement(/datum/element/lifesteal, 10)
 	START_PROCESSING(SSobj, src)
 
 /obj/item/melee/scp076_blade/Destroy()
