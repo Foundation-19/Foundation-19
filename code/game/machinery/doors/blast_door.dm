@@ -185,13 +185,14 @@
 // Proc: attackby()
 // Parameters: 2 (C - Item this object was clicked with, user - Mob which clicked this object)
 // Description: If we are clicked with crowbar or wielded fire axe, try to manually open the door.
-// This only works on broken doors or doors without power. Also allows repair with Plasteel.
+// This only works on broken doors, doors without power, or doors whose wiring has been cut (so a door shut while
+// its wiring was cut can always be pried back open to reach its hatch). Also allows repair with Plasteel.
 /obj/machinery/door/blast/attackby(obj/item/C as obj, mob/user as mob)
 	add_fingerprint(user, 0, C)
 	if(assembly_type && maintenance_attackby(C, user))
 		return
 	if(isCrowbar(C) || (istype(C, /obj/item/material/twohanded/fireaxe) && C:wielded == 1))
-		if(((stat & NOPOWER) || (stat & BROKEN)) && !( operating ))
+		if(((stat & NOPOWER) || (stat & BROKEN) || decon_stage != BLAST_DECON_INTACT) && !( operating ))
 			to_chat(user, SPAN_NOTICE("You begin prying at \the [src]..."))
 			if(do_after(user, 2.5 SECONDS, src, bonus_percentage = 25))
 				force_toggle()
@@ -364,7 +365,9 @@
 	if(!A?.can_modify_area())
 		to_chat(user, SPAN_NOTICE("\The [src] deflects all attempts to interact with it!"))
 		return
-	if(is_sealed())
+	// The seal only stops work starting on an intact door. A door that was already being worked on when it became
+	// sealed (an access board fitted to its button) can still be finished, put back together or have its hatch shut.
+	if(decon_stage == BLAST_DECON_INTACT && !(hatch_state == BLAST_HATCH_PRIED && isCrowbar(C)) && is_sealed())
 		to_chat(user, SPAN_WARNING("The maintenance hatch of \the [src] is sealed shut. It is part of the facility's secured systems."))
 		return
 	var/powered = !(stat & NOPOWER)
