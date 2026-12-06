@@ -21,6 +21,9 @@
 	card_slot = new/obj/item/stock_parts/computer/card_slot(src)
 	battery_module = new/obj/item/stock_parts/computer/battery_module/advanced(src)
 	battery_module.charge_to_full()
+	// Digital paperwork pipeline: scan a filled form into a file for the
+	// records database / email. Cheap laptops skip it to keep a price gap.
+	scanner = new /obj/item/stock_parts/computer/scanner/paper(src)
 
 /obj/item/modular_computer/laptop/preset/custom_loadout/standard/install_default_hardware()
 	..()
@@ -32,6 +35,7 @@
 	card_slot = new/obj/item/stock_parts/computer/card_slot(src)
 	battery_module = new/obj/item/stock_parts/computer/battery_module/advanced(src)
 	battery_module.charge_to_full()
+	scanner = new /obj/item/stock_parts/computer/scanner/paper(src)
 
 /obj/item/modular_computer/laptop/preset/custom_loadout/install_default_programs()
 	..()
@@ -39,6 +43,9 @@
 	if(!istype(H)) return
 	install_default_programs_by_job(H)
 	hard_drive.store_file(new/datum/computer_file/program/wordprocessor())
+	// Site research suite: usable from any job-issued laptop.
+	hard_drive.store_file(new/datum/computer_file/program/scp_database())
+	hard_drive.store_file(new/datum/computer_file/program/research_laboratory())
 
 //Map presets
 

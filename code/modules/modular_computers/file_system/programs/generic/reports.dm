@@ -81,10 +81,13 @@
 	var/choices = list()
 	for(var/datum/computer_file/report/R in program.computer.hard_drive.stored_files)
 		choices["[R.filename].[R.filetype]"] = R
-	var/choice = input(user, "Which report would you like to load?", "Loading Report") as null|anything in choices
+	if(!length(choices))
+		to_chat(user, SPAN_WARNING("No reports stored on the local drive."))
+		return
+	var/choice = tgui_input_list(user, "Which report would you like to load?", "Loading Report", choices)
 	if(choice in choices)
 		var/datum/computer_file/report/chosen_report = choices[choice]
-		var/editing = alert(user, "Would you like to view or edit the report", "Loading Report", "View", "Edit")
+		var/editing = tgui_alert(user, "Would you like to view or edit the report", "Loading Report", list("View", "Edit"))
 		if(editing == "View")
 			if(!chosen_report.verify_access(get_access(user)))
 				to_chat(user, SPAN_WARNING("You lack access to view this report."))
@@ -104,7 +107,7 @@
 		return 1
 
 	if(text2num(params["warning"]))
-		if(alert(usr, "Are you sure you want to leave this page? Unsubmitted data will be lost.",, "Yes.", "No.") == "No.")
+		if(tgui_alert(usr, "Are you sure you want to leave this page? Unsubmitted data will be lost.",, list("Yes.", "No.")) == "No.")
 			return 1
 
 	if(action == "load")
@@ -126,7 +129,7 @@
 			return 1
 		if(selected_report.submit(usr))
 			to_chat(usr, "The [src] has been submitted.")
-			if(alert(usr, "Would you like to save a copy?","Save Report", "Yes.", "No.") == "Yes.")
+			if(tgui_alert(usr, "Would you like to save a copy?","Save Report", list("Yes.", "No.")) == "Yes.")
 				save_report(usr)
 		return 1
 	if(action == "discard")

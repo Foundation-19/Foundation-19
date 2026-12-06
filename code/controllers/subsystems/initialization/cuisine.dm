@@ -11,6 +11,8 @@ SUBSYSTEM_DEF(cuisine)
 		/obj/item/tray/baking
 	)
 	var/list/microwave_accepts_items = list(/obj/item/reagent_containers/food)
+	// Instance cache for the Aurora-style /datum/cooking_recipe system
+	var/list/cooking_recipes = list()
 
 /datum/controller/subsystem/cuisine/Initialize()
 
@@ -22,4 +24,7 @@ SUBSYSTEM_DEF(cuisine)
 		for(var/thing in recipe.items)
 			stove_accepts_items |= thing
 		stove_maximum_item_storage = max(stove_maximum_item_storage, length(recipe.items))
+
+	for (var/cooking_recipe_type in subtypesof(/datum/cooking_recipe))
+		cooking_recipes += new cooking_recipe_type
 	. = ..()

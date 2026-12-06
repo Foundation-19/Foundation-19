@@ -38,7 +38,15 @@
 					if(istype(I,/obj/item/stack/material))//Only deconstructs one sheet at a time instead of the entire stack
 						var/obj/item/stack/material/S = I
 						if(S.use(1))
-							loaded_item = S
+							// use() deletes the stack when it drops to zero
+							// sheets -- never store a QDELETED stack in
+							// loaded_item (Eject would forceMove nullspace).
+							if(!QDELETED(S))
+								loaded_item = S
+							else
+								loaded_item = null
+								desc = initial(desc)
+								icon_state = initial(icon_state)
 						else
 							qdel(S)
 							desc = initial(desc)
@@ -67,12 +75,13 @@
 			to_chat(user, "Reserch server ping response timed out.  Unable to connect.  Please contact the system administrator.")
 			playsound(src.loc, 'sounds/machines/buzz-two.ogg', 50, 1)
 	if(response == "Eject")
-		if(loaded_item)
+		if(loaded_item && !QDELETED(loaded_item))
 			loaded_item.dropInto(loc)
 			desc = initial(desc)
 			icon_state = initial(icon_state)
 			loaded_item = null
 		else
+			loaded_item = null
 			to_chat(user, "The [src] is already empty.")
 
 

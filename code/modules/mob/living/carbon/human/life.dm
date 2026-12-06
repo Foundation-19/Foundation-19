@@ -18,13 +18,13 @@
 #define COLD_DAMAGE_LEVEL_3 3 //Amount of damage applied when your body temperature passes the 120K point
 
 //Note that gas heat damage is only applied once every FOUR ticks.
-#define HEAT_GAS_DAMAGE_LEVEL_1 2 //Amount of damage applied when the current breath's temperature just passes the 360.15k safety point
-#define HEAT_GAS_DAMAGE_LEVEL_2 4 //Amount of damage applied when the current breath's temperature passes the 400K point
-#define HEAT_GAS_DAMAGE_LEVEL_3 8 //Amount of damage applied when the current breath's temperature passes the 1000K point
+#define HEAT_GAS_DAMAGE_LEVEL_1 1 //Amount of damage applied when the current breath's temperature just passes the 360.15k safety point
+#define HEAT_GAS_DAMAGE_LEVEL_2 2 //Amount of damage applied when the current breath's temperature passes the 400K point
+#define HEAT_GAS_DAMAGE_LEVEL_3 4 //Amount of damage applied when the current breath's temperature passes the 1000K point
 
 #define COLD_GAS_DAMAGE_LEVEL_1 0.5 //Amount of damage applied when the current breath's temperature just passes the 260.15k safety point
-#define COLD_GAS_DAMAGE_LEVEL_2 1.5 //Amount of damage applied when the current breath's temperature passes the 200K point
-#define COLD_GAS_DAMAGE_LEVEL_3 3 //Amount of damage applied when the current breath's temperature passes the 120K point
+#define COLD_GAS_DAMAGE_LEVEL_2 1 //Amount of damage applied when the current breath's temperature passes the 200K point
+#define COLD_GAS_DAMAGE_LEVEL_3 2 //Amount of damage applied when the current breath's temperature passes the 120K point
 
 #define RADIATION_SPEED_COEFFICIENT 0.025
 
@@ -809,18 +809,33 @@
 					hydration_icon.icon_state = "hydration4"
 
 		if(sanity_icon)
-			var/sanity_lvl = getSanityLevel()
-			switch(sanity_lvl)
-				if(SL_SANE)
-					sanity_icon.icon_state = "sanity1"
-				if(SL_STRESSED)
-					sanity_icon.icon_state = "sanity2"
-				if(SL_DISTRESSED)
-					sanity_icon.icon_state = "sanity3"
-				if(SL_INSANE)
-					sanity_icon.icon_state = "sanity4"
-				else
-					sanity_icon.icon_state = "sanity-none" // fallback
+			// Reads the SCP psychological sanity datum (brain insanity /
+			// getSanityLevel is a separate system). Maps the datum's
+			// 7-state ladder onto the 4-icon DMI. Falls back to the
+			// brain-driven read for mobs without a sanity datum.
+			var/state_name = "sanity-none"
+			var/datum/sanity/S = src.sanity
+			if(S)
+				switch(S.current_sanity_state)
+					if(SANITY_GOOD, SANITY_NEUTRAL)
+						state_name = "sanity1"
+					if(SANITY_STRESSED, SANITY_DISTRESSED)
+						state_name = "sanity2"
+					if(SANITY_PANIC)
+						state_name = "sanity3"
+					else // INSANE, CATASTROPHIC
+						state_name = "sanity4"
+			else
+				switch(getSanityLevel())
+					if(SL_SANE)
+						state_name = "sanity1"
+					if(SL_STRESSED)
+						state_name = "sanity2"
+					if(SL_DISTRESSED)
+						state_name = "sanity3"
+					if(SL_INSANE)
+						state_name = "sanity4"
+			sanity_icon.icon_state = state_name
 
 		if(blink_icon)
 			var/obj/item/organ/internal/eyes/eyes = internal_organs_by_name[BP_EYES]
@@ -949,13 +964,12 @@
 		shock_stage = 0
 		return
 
+	if(is_asystole())
+		shock_stage = max(shock_stage + 1, 61)
 	var/traumatic_shock = get_shock()
 	if(traumatic_shock >= max(30, 0.8*shock_stage))
 		shock_stage += 1
-
-	if(is_asystole())
-		shock_stage = max(shock_stage + 1, 61)
-	else
+	else if(!is_asystole())
 		shock_stage = min(shock_stage, 160)
 		var/recovery = 1
 		if(traumatic_shock < 0.5 * shock_stage) //lower shock faster if pain is gone completely
@@ -980,27 +994,36 @@
 
 	if(shock_stage == 40)
 		custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", 40, nohalloss = TRUE)
+
+	// Pain alone wears someone down (blur, stutter and the slowdown in movement_delay()) without knocking them down: the falls,
+	// blackouts and collapse below also need a stopped heart, as they did before shock could build from pain.
+	var/heart_stopped = TRUE
+	var/obj/item/organ/internal/heart/heart = internal_organs_by_name[BP_HEART]
+	if(should_have_organ(BP_HEART) && heart)
+		heart_stopped = !heart.pulse
 	if (shock_stage >= 60)
-		if(shock_stage == 60) visible_message("<b>[src]</b>'s body becomes limp.")
+		if(heart_stopped && shock_stage == 60) visible_message("<b>[src]</b>'s body becomes limp.")
 		if (prob(2))
 			custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", shock_stage, nohalloss = TRUE)
-			Weaken(10)
+			if(heart_stopped)
+				Weaken(10)
 
 	if(shock_stage >= 80)
 		if (prob(5))
 			custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", shock_stage, nohalloss = TRUE)
-			Weaken(20)
+			if(heart_stopped)
+				Weaken(20)
 
-	if(shock_stage >= 120)
+	if(heart_stopped && shock_stage >= 120)
 		if (prob(2))
 			custom_pain("[pick("You black out", "You feel like you could die any moment now", "You're about to lose consciousness")]!", shock_stage, nohalloss = TRUE)
 			Paralyse(5)
 
-	if(shock_stage == 150)
+	if(heart_stopped && shock_stage == 150)
 		visible_message("<b>[src]</b> can no longer stand, collapsing!")
 		Weaken(20)
 
-	if(shock_stage >= 150)
+	if(heart_stopped && shock_stage >= 150)
 		Weaken(20)
 
 /*

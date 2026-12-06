@@ -74,18 +74,19 @@ var/const/PROXIMITY_EXCLUDE_HOLDER_TURF = 1 // When acquiring turfs to monitor, 
 		register_turfs()
 
 /datum/proximity_trigger/proc/register_turfs()
+	// re-registration is intentional (called on every holder move/direction change)
 	if(ismovable(holder))
-		RegisterSignal(holder, COMSIG_MOVED, TYPE_PROC_REF(/datum/proximity_trigger, on_holder_moved))
-	RegisterSignal(holder, COMSIG_ATOM_DIR_CHANGE, TYPE_PROC_REF(/datum/proximity_trigger, register_turfs)) // Changing direction might alter the relevant turfs
+		RegisterSignal(holder, COMSIG_MOVED, TYPE_PROC_REF(/datum/proximity_trigger, on_holder_moved), TRUE)
+	RegisterSignal(holder, COMSIG_ATOM_DIR_CHANGE, TYPE_PROC_REF(/datum/proximity_trigger, register_turfs), TRUE) // Changing direction might alter the relevant turfs
 
 	var/list/new_turfs = acquire_relevant_turfs()
 	if(listequal(turfs_in_range, new_turfs))
 		return
 
 	for(var/t in (turfs_in_range - new_turfs))
-		RegisterSignal(t, COMSIG_SET_OPACITY, TYPE_PROC_REF(/datum/proximity_trigger, on_turf_visibility_changed))
+		RegisterSignal(t, COMSIG_SET_OPACITY, TYPE_PROC_REF(/datum/proximity_trigger, on_turf_visibility_changed), TRUE)
 	for(var/t in (new_turfs - turfs_in_range))
-		RegisterSignal(t, COMSIG_SET_OPACITY, TYPE_PROC_REF(/datum/proximity_trigger, on_turf_visibility_changed))
+		RegisterSignal(t, COMSIG_SET_OPACITY, TYPE_PROC_REF(/datum/proximity_trigger, on_turf_visibility_changed), TRUE)
 
 	turfs_in_range = new_turfs
 	on_turf_visibility_changed()

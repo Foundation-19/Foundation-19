@@ -35,11 +35,19 @@ var/decl/appearance_manager/appearance_manager = new()
 		appearances_ -= viewer
 
 /decl/appearance_manager/proc/remove_appearances(mob/viewer)
+	// Signal handler for COMSIG_PARENT_QDELETING. The runtime fired when a
+	// dummy was deleted without ever having appearances registered (viewer
+	// not a key in appearances_ -> pq null -> pq.L null -= viewer).
 	var/PriorityQueue/pq = appearances_[viewer]
+	if(!pq)
+		return
 	for(var/entry in pq.L)
 		var/datum/appearance_data/ad = entry
 		ad.RemoveViewer(viewer, FALSE)
-	appearances_[viewer] -= viewer
+	appearances_ -= viewer
+	if(viewer && !QDELETED(viewer))
+		UnregisterSignal(viewer, COMSIG_MOB_LOGIN)
+		UnregisterSignal(viewer, COMSIG_PARENT_QDELETING)
 
 /decl/appearance_manager/proc/reset_appearance_images(mob/viewer)
 	clear_appearance_images(viewer)

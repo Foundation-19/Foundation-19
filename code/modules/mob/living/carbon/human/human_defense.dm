@@ -30,24 +30,25 @@ meteor_act
 
 	return blocked
 
-/mob/living/carbon/human/stun_effect_act(stun_amount, agony_amount, def_zone)
+/mob/living/carbon/human/stun_effect_act(stun_amount, agony_amount, def_zone, used_weapon = null, kinetic = FALSE)
 	var/obj/item/organ/external/affected = get_organ(check_zone(def_zone))
 	if(!affected)
 		return
 
-	var/siemens_coeff = get_siemens_coefficient_organ(affected)
-	stun_amount *= siemens_coeff
-	agony_amount *= siemens_coeff
+	if(!kinetic) // electrical insulation stops shocks; a bullet or beanbag goes through gloves and boots regardless
+		var/siemens_coeff = get_siemens_coefficient_organ(affected)
+		stun_amount *= siemens_coeff
+		agony_amount *= siemens_coeff
 	agony_amount *= affected.get_agony_multiplier()
 
-	affected.stun_act(stun_amount, agony_amount)
+	affected.stun_act(stun_amount, agony_amount, kinetic)
 
 	radio_interrupt_cooldown = world.time + RADIO_INTERRUPT_DEFAULT
 
 	if(!affected.can_feel_pain() || (chem_effects[CE_PAINKILLER]/3 > agony_amount))//stops blurry eyes and stutter if you can't feel pain
 		agony_amount = 0
 
-	..(stun_amount, agony_amount, def_zone)
+	..(stun_amount, agony_amount, def_zone, used_weapon, kinetic)
 
 /mob/living/carbon/human/get_blocked_ratio(def_zone, damage_type, damage_flags, armor_pen, damage)
 	if(!def_zone && (damage_flags & DAM_DISPERSED))
@@ -343,6 +344,9 @@ meteor_act
 		var/datum/wound/created_wound
 
 		src.visible_message(SPAN_WARNING("\The [src] has been hit in the [hit_area] by \the [O]."))
+		if(isitem(O))
+			var/obj/item/thrown_item = O
+			thrown_item.PlayThrownHitSound(src)
 		created_wound = apply_damage(throw_damage, dtype, zone, O.damage_flags(), O, O.armor_penetration)
 
 		if(TT.thrower)
@@ -505,8 +509,8 @@ meteor_act
 			if (get_sound_volume_multiplier() >= 0.2)
 				ear_damage += 30
 				ear_deaf += 120
-			if (prob(70))
-				Paralyse(10)
+			if (prob(50))
+				Paralyse(6)
 
 			var/atom/target = get_edge_target_turf(src, get_dir(src, get_step_away(src, src)))
 			throw_at(target, 7, 1)
@@ -516,9 +520,9 @@ meteor_act
 			f_loss = 60
 			if (get_sound_volume_multiplier() >= 0.2)
 				ear_damage += 15
-				ear_deaf += 60
-			if (prob(50))
-				Paralyse(10)
+				ear_deaf += 30
+			if (prob(20))
+				Weaken(2)
 
 	// focus most of the blast on one organ
 	apply_damage(0.7 * b_loss, BRUTE, null, DAM_EXPLODE, used_weapon = "Explosive blast")

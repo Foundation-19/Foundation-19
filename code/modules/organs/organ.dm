@@ -57,7 +57,7 @@ var/list/organ_cache = list()
 		given_dna = null
 
 	if(max_damage)
-		min_broken_damage = Floor(max_damage / 2)
+		min_broken_damage = Floor(max_damage * 0.75)
 	else
 		max_damage = min_broken_damage * 2
 
@@ -124,6 +124,12 @@ var/list/organ_cache = list()
 
 	// Don't process if we're in a freezer, an MMI or a stasis bag.or a freezer or something I dunno
 	if(is_preserved())
+		return
+
+	// Robotic prostheses don't rot: no decay, no infection. The printed
+	// posibrain sitting on a printer's floor must not die from exposure.
+	if(BP_IS_ROBOTIC(src) && !owner)
+		germ_level = 0
 		return
 
 	if(!owner && reagents)

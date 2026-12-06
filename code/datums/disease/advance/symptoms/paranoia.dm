@@ -9,7 +9,7 @@ GLOBAL_LIST_INIT(paranoia_items, list(
 	/obj/item/melee/baton,
 	/obj/item/melee/baton/cattleprod,
 	/obj/item/melee/energy/sword,
-	/obj/item/implantcase/adrenalin,
+	/obj/item/implantcase/adrenaline,
 	/obj/item/implantcase/explosive,
 	/obj/item/implanter/uplink,
 	/obj/item/gun/energy/gun,

@@ -17,15 +17,7 @@
 	var/fatally_errored = FALSE
 	var/message_queue
 	var/sent_assets = list()
-	/// Set when this window was deliberately suspended by its previous owner.
-	/// The page keeps sending 'suspend' until acknowledged; once we reuse the
-	/// window for a NEW ui, stale suspend echoes from the old page must be
-	/// ignored or they kill the fresh UI.
 	var/suspend_ownership = null
-	/// TRUE when the loaded page belongs to a PREVIOUS ui (suspended or hard-
-	/// closed). A newly locked ui must re-browse (initialize) instead of reusing
-	/// the stale page — otherwise the old interface renders/actions inside the
-	/// new ui's lock.
 	var/needs_fresh_page = FALSE
 	// Vars passed to initialize proc (and saved for later)
 	var/initial_strict_mode
@@ -78,6 +70,15 @@
 		window = src)
 	if(!client)
 		return
+	if(isfile(inline_html) && !length(file2text(inline_html)))
+		log_tgui(client, "Error: [id] inline_html is EMPTY (cloud placeholder or unreadable file). The page will not function.",
+			window = src)
+	if(isfile(inline_js) && !length(file2text(inline_js)))
+		log_tgui(client, "Error: [id] inline_js is EMPTY (cloud placeholder or unreadable file). The page will not function.",
+			window = src)
+	if(isfile(inline_css) && !length(file2text(inline_css)))
+		log_tgui(client, "Error: [id] inline_css is EMPTY (cloud placeholder or unreadable file). The page will not function.",
+			window = src)
 	src.initial_fancy = fancy
 	src.initial_assets = assets
 	src.initial_inline_html = inline_html
@@ -85,7 +86,6 @@
 	src.initial_inline_css = inline_css
 	status = TGUI_WINDOW_LOADING
 	fatally_errored = FALSE
-	world.log << "TGUI-TRACE initialize [id] (re-browse)"
 	// Build window options
 	var/options = "file=[id].html;can_minimize=0;auto_format=0;"
 	// Remove titlebar and resize handles for a fancy window
@@ -111,7 +111,10 @@
 		asset.send(client)
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
-	html = replacetextEx(html, "<!-- tgui:assets -->\n", inline_assets_str)
+	// NOTE: no trailing newline in the pattern — CRLF line endings in the
+	// compiled-in tgui.html would otherwise silently skip asset injection,
+	// leaving every window an empty black page.
+	html = replacetextEx(html, "<!-- tgui:assets -->", inline_assets_str)
 	// Inject inline HTML
 	if (inline_html)
 		html = replacetextEx(html, "<!-- tgui:inline-html -->", isfile(inline_html) ? file2text(inline_html) : inline_html)
@@ -123,21 +126,22 @@
 	if (inline_css)
 		inline_css = "<style>\n[isfile(inline_css) ? file2text(inline_css) : inline_css]\n</style>"
 		html = replacetextEx(html, "<!-- tgui:inline-css -->", inline_css)
-	// Open the window
-	client << browse(HTML_SKELETON(html), "window=[id];[options]")
-	// If this window was previously suspended, the JS layer hid it
-	// ('is-visible' false). BYOND 516 Chromium throttles JS in hidden browser
-	// controls, so a freshly browsed page in a hidden window never runs and
-	// never sends 'ready' — the zombie check then kills it. Make the window
-	// visible again so the new page actually lives. (A deferred re-show also
-	// guards against the old page's suspend handler hiding it late.)
-	winset(client, id, "is-visible=true")
-	addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
-	// Detect whether the control is a browser
-	is_browser = winexists(client, id) == "BROWSER"
-	// Instruct the client to signal UI when the window is closed.
-	if(!is_browser)
-		winset(client, id, "on-close=\"uiclose [id]\"")
+	// Client can vanish mid-initialize (logout racing lobby panel open);
+	// every window operation past this point would throw "bad client".
+	if(!client)
+		return
+	try
+		winset(client, id, "is-visible=true")
+		client << browse(HTML_SKELETON(html), "window=[id];[options]")
+		winset(client, id, "is-visible=true")
+		addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 0.5 SECONDS)
+		// Detect whether the control is a browser
+		is_browser = winexists(client, id) == "BROWSER"
+		// Instruct the client to signal UI when the window is closed.
+		if(!is_browser)
+			winset(client, id, "on-close=\"uiclose [id]\"")
+	catch
+		return // Client vanished mid-initialize; harmless.
 
 /**
  * public
@@ -204,12 +208,24 @@
 	// Clean up assets sent by tgui datum which requested the lock
 	if(locked)
 		sent_assets = list()
-		// Remember who owned us at release time; if this window was suspended
-		// right after (can_be_suspended path), the ownership mark lets
-		// on_message() discard stale suspend echoes from the dead page.
-		suspend_ownership = locked_by
+		record_suspend_ownership(locked_by)
 	locked = FALSE
 	locked_by = null
+
+/// Records which (usually just-qdel'd) UI owned the page we are suspending.
+/// The stale-suspend guard only needs this ref for the ~2s window in which a
+/// dead page can still emit 'suspend' echoes; expire it afterwards so the
+/// pooled window (which lives as long as the client) stops hard-referencing
+/// the qdel'd UI datum -- that lingering ref was every /datum/tgui GC failure.
+/datum/tgui_window/proc/record_suspend_ownership(datum/tgui/owner)
+	if(!owner)
+		return
+	suspend_ownership = owner
+	addtimer(CALLBACK(src, PROC_REF(expire_suspend_ownership), owner), 3 SECONDS)
+
+/datum/tgui_window/proc/expire_suspend_ownership(datum/tgui/owner)
+	if(suspend_ownership == owner)
+		suspend_ownership = null
 
 /**
  * public
@@ -241,7 +257,9 @@
  * optional can_be_suspended bool
  */
 /datum/tgui_window/proc/close(can_be_suspended = TRUE)
-	if(!client)
+	// The client can be qdel'd between close_user_uis and this call
+	// (logout/inactivity kick) -- every use below must re-check.
+	if(!client || QDELETED(client))
 		return
 	if(mouse_event_macro_set)
 		remove_mouse_macro()
@@ -250,31 +268,35 @@
 			context = "[id]/close (suspending)",
 			window = src)
 		status = TGUI_WINDOW_READY
-		suspend_ownership = locked_by || suspend_ownership
+		release_lock()
 		needs_fresh_page = TRUE
 		send_message("suspend")
-		// The old page will process the suspend and hide the window
-		// (backendSuspendSuccess -> winset is-visible false). If its suspend
-		// interval keeps retrying, that hide can land AFTER initialize()
-		// re-shows the window for the next UI — leaving a fresh, live page
-		// trapped in an invisible window. Schedule a re-show that wins.
-		addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 3 SECONDS)
+		// Deterministic hide: the page's own ack (winset is-visible false)
+		// is a convenience, not a requirement. If the page is stale,
+		// throttled, or crashed mid-error, the echo is never processed and
+		// the window would sit visible forever. Hide it server-side;
+		// initialize() re-shows the window when a UI claims it again.
+		// Client can vanish mid-close (logout racing this call).
+		if(client && !QDELETED(client))
+			// A disconnecting client can pass the ref checks above but still
+			// fail any window operation ("bad client"); tolerate it.
+			safe_winset(client, id, "is-visible=false")
+			addtimer(CALLBACK(src, PROC_REF(ensure_visible), client), 3 SECONDS)
 		return
 	log_tgui(client,
 		context = "[id]/close",
 		window = src)
-	// Hard close: the page is about to unload and its unload handler WILL emit
-	// suspend echoes for up to 2s. Stamp ownership so on_message can discard
-	// those echoes when a new UI claims this window in the meantime.
-	suspend_ownership = locked_by || suspend_ownership
 	needs_fresh_page = TRUE
 	release_lock()
 	status = TGUI_WINDOW_CLOSED
 	message_queue = null
 	// Do not close the window to give user some time
 	// to read the error message.
-	if(!fatally_errored)
-		client << browse(null, "window=[id]")
+	if(!fatally_errored && client && !QDELETED(client))
+		try
+			client << browse(null, "window=[id]")
+		catch
+			return
 
 /**
  * public
@@ -371,17 +393,20 @@
  * Callback for handling incoming tgui messages.
  */
 /datum/tgui_window/proc/on_message(type, payload, href_list)
-	world.log << "TGUI-TRACE msg [id] type=[type] locked=[locked ? locked_by : "null"]"
 	// BYOND 516 race: winexists() may run before the browser control finishes
 	// creating, misdetecting runtime browse() windows as non-browser and
 	// routing every output to a control that doesn't exist. Re-check the
 	// moment the page proves it's alive by sending a message.
 	if(!is_browser && winexists(client, id) == "BROWSER")
 		is_browser = TRUE
+		// The original payload (if any) went to a control that didn't exist.
+		// Whatever message just arrived proves the page is alive, so push a
+		// fresh full update even if this wasn't a 'ready' (an act arriving
+		// late would otherwise never recover the UI).
+		if(locked_by && !locked_by.initialized)
+			locked_by.send_update(force = TRUE)
 	// Status can be READY if user has refreshed the window.
 	if(type == "ready" && status == TGUI_WINDOW_READY)
-		// A fresh page is alive; any pending stale-suspend ownership is moot.
-		suspend_ownership = null
 		// Resend the assets
 		for(var/asset in sent_assets)
 			send_asset(asset)
@@ -394,11 +419,17 @@
 		status = TGUI_WINDOW_READY
 		flush_message_queue()
 	needs_fresh_page = FALSE
-	// If this is the first time we see the page alive and the output control
-	// was just corrected (516 winexists race), push a fresh full update so the
-	// UI renders even if the original payload went to a dead control.
-	if(type == "ready" && locked_by && !locked_by.initialized)
-		locked_by.send_update(force = TRUE)
+	// A 'ready' proves the CURRENT page is the live one; any stale-suspend
+	// ownership left over from the previous page is moot from here on, and
+	// suspends arriving after this are genuine (user closed the window).
+	if(type == "ready")
+		suspend_ownership = null
+		// If this is the first time we see the page alive and the output
+		// control was just corrected (516 winexists race), push a fresh full
+		// update so the UI renders even if the original payload went to a
+		// dead control.
+		if(locked_by && !locked_by.initialized)
+			locked_by.send_update(force = TRUE)
 	// Pass message to UI that requested the lock
 	if(locked && locked_by)
 		var/prevent_default = locked_by.on_message(type, payload, href_list)
@@ -416,16 +447,16 @@
 		if("ping")
 			send_message("ping/reply", payload)
 		if("suspend")
-			// Stale-suspend guard: any page we close (hard or suspend) keeps
-			// emitting 'suspend' for up to 2s from its unload handler. If a NEW
-			// ui has claimed the window since (lock owner differs from the
-			// suspend originator), the echo belongs to the DEAD page — ignore
-			// it, otherwise it would suspend/close the fresh UI. The dead
-			// page's suspend handler ALSO re-hides the window (winset
-			// is-visible false lands after initialize re-showed it), which
-			// traps the live new page invisible. Reclaim visibility.
-			if(locked_by && locked_by != suspend_ownership)
+			// Stale-suspend guard: a page we closed (hard or suspend) keeps
+			// emitting 'suspend' for up to 2s from its unload handler. If a
+			// NEW ui has claimed the window since, the echo belongs to the
+			// DEAD page -- ignore it, otherwise it would suspend/close the
+			// fresh UI. suspend_ownership is only set by close()/release_lock
+			// (i.e. a dead owner) and is cleared on 'ready', so a NULL value
+			// means the live page is talking to us: honor the suspend.
+			if(locked_by && suspend_ownership && locked_by != suspend_ownership)
 				winset(client, id, "is-visible=true")
+				suspend_ownership = null
 				return
 			suspend_ownership = null
 			close(can_be_suspended = TRUE)
@@ -441,8 +472,23 @@
 		return
 	// Only force-show if a UI is actually holding the lock (someone is using
 	// this window). Suspended-but-unused windows stay hidden for pooling.
-	if(locked && locked_by && C.mob)
-		winset(C, id, "is-visible=true")
+	if(!locked || !locked_by)
+		return
+	// A disconnecting client can pass the ref checks but still fail any
+	// window operation ("bad client"); tolerate it.
+	try
+		if(C.mob)
+			winset(C, id, "is-visible=true")
+	catch
+		return
+
+/// winset that tolerates a disconnecting client ("bad client")
+/datum/tgui_window/proc/safe_winset(client/C, control, params)
+	try
+		winset(C, control, params)
+	catch
+		return FALSE
+	return TRUE
 
 /datum/tgui_window/proc/set_mouse_macro()
 	if(mouse_event_macro_set)

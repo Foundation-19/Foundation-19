@@ -28,12 +28,6 @@
 	desc = "A small cartridge for a gas-powered dart gun. Contains 5 hollow darts."
 	path = /obj/item/ammo_magazine/chemdart
 
-/datum/uplink_item/item/ammo/speedloader
-	name = "Standard Speedloader"
-	desc = "A speedloader for standard revolvers. Contains 6 rounds."
-	item_cost = 8
-	path = /obj/item/ammo_magazine/speedloader
-
 /datum/uplink_item/item/ammo/rifle
 	name = "Rifle Magazine"
 	desc = "A magazine for assault rifles. Contains 20 rounds."

@@ -17,6 +17,14 @@
 /datum/proc/tgui_interact(mob/user, datum/tgui/ui)
 	return
 
+// Chunked act transport: big payloads (long paper writes, forms) exceed the
+// BYOND Topic href limit and arrive truncated, so the frontend splits them
+// into 'act/chunk' messages and sends a final act carrying the chunk id.
+// This buffer holds pending chunks until the closing act assembles them.
+GLOBAL_LIST_EMPTY(tgui_act_chunk_buffer)
+
+#define TGUI_ACT_CHUNK_MAX_BUFFERS 100
+
 /**
  * public
  *
@@ -86,8 +94,15 @@
  */
 /datum/proc/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	SHOULD_CALL_PARENT(TRUE)
-	// If UI is not interactive or usr calling Topic is not the UI user, bail.
-	if(!ui || ui.status != UI_INTERACTIVE)
+	// If UI is not interactive, bail. MUST log: a silent TRUE here looks
+	// exactly like a dead button to the player (airlock bolts at 2 tiles,
+	// look-only machines). The caller's own status gate will still block
+	// unprivileged acts; this is for diagnosing the UI_UPDATE dead zone.
+	if(!ui)
+		log_tgui(usr, "Act '[action]' arrived with no UI datum.", src_object = src)
+		return TRUE
+	if(ui.status != UI_INTERACTIVE)
+		log_tgui(usr, "Act '[action]' blocked by UI status [ui.status] (not INTERACTIVE).", src_object = src)
 		return TRUE
 
 /**
@@ -149,6 +164,8 @@
  */
 /client/var/tgui_cache_reloaded = FALSE
 
+GLOBAL_LIST_INIT(tgui_log_flood, list())
+
 /**
  * public
  *
@@ -185,8 +202,49 @@
 	if(!href_list["tgui"])
 		return FALSE
 	var/type = href_list["type"]
+	// Chunked act transport: stash incoming chunks; the closing act
+	// (carrying only the chunk id) reassembles them into the payload.
+	if(type == "act/chunk")
+		var/chunk_id = href_list["chunk_id"]
+		var/index = text2num(href_list["index"])
+		var/total = text2num(href_list["total"])
+		if(!chunk_id || !index || !total || index > total)
+			return TRUE
+		var/buffer_key = "[usr ? usr.ckey : "unknown"]/[chunk_id]"
+		var/list/chunks = GLOB.tgui_act_chunk_buffer[buffer_key]
+		if(!chunks)
+			if(length(GLOB.tgui_act_chunk_buffer) >= TGUI_ACT_CHUNK_MAX_BUFFERS)
+				GLOB.tgui_act_chunk_buffer.Cut()
+			chunks = new(total)
+			GLOB.tgui_act_chunk_buffer[buffer_key] = chunks
+		chunks[index + 1] = href_list["data"] // JS sends 0-based indexes
+		return TRUE
+	if(href_list["chunked"])
+		var/buffer_key = "[usr ? usr.ckey : "unknown"]/[href_list["chunked"]]"
+		var/list/chunks = GLOB.tgui_act_chunk_buffer[buffer_key]
+		GLOB.tgui_act_chunk_buffer -= buffer_key
+		if(chunks)
+			var/joined = jointext(chunks, null)
+			if(length(joined))
+				href_list["payload"] = joined
 	// Unconditionally collect tgui logs
 	if(type == "log")
+		var/log_key = "tgui_log_[usr ? usr.ckey : "unknown"]"
+		var/flooded = FALSE
+		if(GLOB.tgui_log_flood[log_key] > world.time)
+			flooded = TRUE
+			if(GLOB.tgui_log_flood[log_key + "_dropped"])
+				GLOB.tgui_log_flood[log_key + "_dropped"] += 1
+			else
+				GLOB.tgui_log_flood[log_key + "_dropped"] = 1
+		else
+			GLOB.tgui_log_flood[log_key] = world.time + 6 SECONDS
+			var/dropped = GLOB.tgui_log_flood[log_key + "_dropped"]
+			if(dropped)
+				log_tgui(usr, "[dropped] log message\s dropped by rate limiter.")
+				GLOB.tgui_log_flood[log_key + "_dropped"] = 0
+		if(flooded)
+			return TRUE
 		var/context = href_list["window_id"]
 		if (href_list["ns"])
 			context += " ([href_list["ns"]])"
@@ -219,7 +277,11 @@
 	// Decode payload
 	var/payload
 	if(href_list["payload"])
-		payload = json_decode(href_list["payload"])
+		try
+			payload = json_decode(href_list["payload"])
+		catch
+			log_tgui(usr, "Error: malformed act payload dropped.",
+				context = href_list["window_id"])
 	// Pass message to window
 	if(window)
 		window.on_message(type, payload, href_list)

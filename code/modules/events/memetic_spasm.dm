@@ -6,12 +6,13 @@
 	var/list/sound_tokens = list()	//associative list of radios and their looping sound tokens
 
 /datum/event/memetic_spasm/announce()
-	priority_announcement.Announce(
+	priority_announce(
 		"PRIORITY ALERT: MEMETIC SIGNAL TRAMISSION DETECTED: All personnel are advised to avoid \
 		exposure to active audio transmission equipment including radio headsets and intercoms \
 		for the duration of the memetic signal broadcast.",
 		"[GLOB.using_map.station_name] Memetic Sensor Array",
-		GLOB.using_map.command_report_sound
+		ANNOUNCER_CENTCOM,
+		do_not_modify = TRUE
 	)
 
 /datum/event/memetic_spasm/start()
@@ -52,6 +53,12 @@
 	for(var/obj/item/device/radio/radio in GLOB.listening_objects)
 		if(!(isnull(sound_tokens[radio])))
 			qdel(sound_tokens[radio])
+
+	// SSevent keeps this datum in finished_events for the round-end report.
+	// Drop the payload refs (sound tokens + mobs) or the whole token/mob
+	// cluster fails GC while the event datum sits in that list.
+	sound_tokens = null
+	affected = null
 
 /datum/event/memetic_spasm/proc/check_spasm(mob/living/victim)
 	switch(affected[victim])

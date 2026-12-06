@@ -1,4 +1,4 @@
-import { useBackend } from '../backend';
+import { useBackend, useLocalState } from '../backend';
 import { Button, Section, Box, Flex, ProgressBar, Tabs, LabeledList, NoticeBox } from '../components';
 import { NtosWindow } from '../layouts';
 
@@ -45,7 +45,7 @@ const SCPDatabaseContent = (props, context) => {
         <Tabs.Tab
           selected={tab === 'tree'}
           onClick={() => act('PRG_switch_tab', { tab: 'tree' })}>
-          Tech Tree
+          Research Web
         </Tabs.Tab>
         <Tabs.Tab
           selected={tab === 'projects'}
@@ -72,7 +72,7 @@ const SCPDatabaseContent = (props, context) => {
       {tab === 'detail' && <DetailTab />}
       {tab === 'breaches' && <BreachLogTab />}
       {tab === 'tests' && <TestLogTab />}
-      {tab === 'tree' && <TechTreeTab />}
+      {tab === 'tree' && <ResearchWebTab />}
       {tab === 'projects' && <ProjectsTab />}
       {tab === 'teams' && <TeamsTab />}
       {tab === 'safety' && <SafetyTab />}
@@ -99,9 +99,51 @@ const tagColor = (tag) => {
   }
 };
 
-const TechTreeTab = (props, context) => {
+// ---------------------------------------------------------------------------
+// Research Web — SVG layered graph + detail sidebar.
+// Server sends per-node layout coords (x/y), computed state (unlocked /
+// available / blocked / hidden_insight), and missing prerequisite names.
+// Card geometry must match the server defines (118x54, 150/64 spacing).
+// ---------------------------------------------------------------------------
+
+const WEB_CARD_W = 118;
+const WEB_CARD_H = 54;
+
+const webNodeFill = (node) => {
+  switch (node.state) {
+    case 'unlocked': return 'rgba(20,80,20,0.85)';
+    case 'available': return 'rgba(90,70,10,0.85)';
+    case 'hidden_insight': return 'rgba(40,40,55,0.9)';
+    default: return 'rgba(30,30,34,0.85)';
+  }
+};
+
+const webNodeStroke = (node) => {
+  switch (node.state) {
+    case 'unlocked': return '#4db84d';
+    case 'available': return '#d4a017';
+    case 'hidden_insight': return '#666680';
+    default: return '#3a3a42';
+  }
+};
+
+const categoryColor = (category) => {
+  switch (category) {
+    case 'Containment': return '#c06060';
+    case 'Medical': return '#60b0c0';
+    case 'Engineering': return '#c0a050';
+    case 'Cognitive': return '#a070c0';
+    case 'Analytical': return '#60a0c8';
+    case 'Insight': return '#c0c080';
+    default: return '#808080';
+  }
+};
+
+const ResearchWebTab = (props, context) => {
   const { act, data } = useBackend(context);
   const { director } = data;
+  const [selectedId, setSelectedId] = useLocalState(context, 'web_selected', '');
+  const [categoryFilter, setCategoryFilter] = useLocalState(context, 'web_filter', 'All');
 
   if (!director || !director.tech_nodes) {
     return <ResearchOffline />;
@@ -109,7 +151,6 @@ const TechTreeTab = (props, context) => {
 
   const {
     pool = 0,
-    safety_rating = 0,
     research_multiplier = 0,
     sanity_resist = 0,
     containment_floor = 0,
@@ -117,74 +158,235 @@ const TechTreeTab = (props, context) => {
     catalog = [],
   } = director;
 
-  const categories = ['Containment', 'Medical', 'Engineering', 'Cognitive', 'Analytical'];
-  const unlockedIds = tech_nodes.filter((node) => node.unlocked).map((node) => node.id);
+  const selected = tech_nodes.find((n) => n.id === selectedId);
+  const categories = ['All', 'Containment', 'Medical', 'Engineering', 'Cognitive', 'Analytical', 'Insight'];
+
+  // Graph extent for the SVG viewport.
+  let maxX = 400;
+  let maxY = 400;
+  tech_nodes.forEach((n) => {
+    if (n.x + WEB_CARD_W > maxX) maxX = n.x + WEB_CARD_W + 20;
+    if (n.y + WEB_CARD_H > maxY) maxY = n.y + WEB_CARD_H + 20;
+  });
+
+  // Node id -> node map for edge resolution.
+  const nodeById = {};
+  tech_nodes.forEach((n) => { nodeById[n.id] = n; });
+
+  // Highlight chain: when a blocked node is selected, mark all nodes on its
+  // cheapest missing-prereq path.
+  const highlightIds = {};
+  if (selected && selected.state !== 'unlocked') {
+    highlightIds[selected.id] = true;
+    (selected.missing_prereqs || []).forEach((m) => {
+      highlightIds[m.id] = true;
+    });
+  }
+
+  const nodeMatchesFilter = (n) =>
+    categoryFilter === 'All' || n.category === categoryFilter || n.state === 'hidden_insight';
 
   return (
     <Box>
       <Section title="Site Research Status">
         <LabeledList>
           <LabeledList.Item label="Site Pool">{pool}</LabeledList.Item>
-          <LabeledList.Item label="Safety Rating">{safety_rating}%</LabeledList.Item>
-          <LabeledList.Item label="Research Multiplier">+{research_multiplier}%</LabeledList.Item>
+          <LabeledList.Item label="Research Mult.">+{research_multiplier}%</LabeledList.Item>
           <LabeledList.Item label="Sanity Resist">{sanity_resist}%</LabeledList.Item>
           <LabeledList.Item label="Containment Floor">{containment_floor}%</LabeledList.Item>
         </LabeledList>
       </Section>
-      {categories.map((category) => {
-        const categoryNodes = tech_nodes.filter((node) => node.category === category);
-        if (!categoryNodes.length) {
-          return null;
-        }
-        return (
-          <Section key={category} title={category}>
-            {[1, 2, 3, 4, 5].map((tier) => {
-              const tierNodes = categoryNodes.filter((node) => node.tier === tier);
-              if (!tierNodes.length) {
-                return null;
-              }
-              return (
-                <Box key={tier} mb={1}>
-                  <Box bold color="label" mb={0.5}>Tier {tier}</Box>
-                  {tierNodes.map((node) => {
-                    const prereqMet = (node.prerequisites || []).every((id) => unlockedIds.includes(id));
-                    const affordable = pool >= node.cost;
-                    const canUnlock = prereqMet && affordable;
-                    return (
-                      <Box key={node.id} mb={1}>
-                        <Button
-                          fluid
-                          selected={node.unlocked}
-                          disabled={!node.unlocked && !canUnlock}
-                          onClick={() => !node.unlocked && act('PRG_unlock_node', { node_id: node.id })}>
-                          {node.name} (T{node.tier}) — {node.cost} pts
-                        </Button>
-                        <Box color="label" mt={0.5}>{node.description}</Box>
-                      </Box>
-                    );
-                  })}
-                </Box>
-              );
-            })}
+      <Box mb={1}>
+        {categories.map((cat) => (
+          <Button
+            key={cat}
+            selected={categoryFilter === cat}
+            content={cat}
+            mb={0.5}
+            onClick={() => setCategoryFilter(cat)} />
+        ))}
+      </Box>
+      <Flex>
+        <Flex.Item grow>
+          <Section title="Research Web" fill>
+            <Box overflowX="auto" overflowY="auto" maxHeight={420}>
+              <svg
+                width={maxX}
+                height={maxY}
+                style={{ display: 'block' }}>
+                {/* edges first, under cards */}
+                {tech_nodes.map((n) =>
+                  (n.prerequisite_branches || []).map((branch, bi) =>
+                    branch.map((pid, pi) => {
+                      const p = nodeById[pid];
+                      if (!p || !nodeMatchesFilter(n) || !nodeMatchesFilter(p)) {
+                        return null;
+                      }
+                      const x1 = p.x + WEB_CARD_W;
+                      const y1 = p.y + WEB_CARD_H / 2;
+                      const x2 = n.x;
+                      const y2 = n.y + WEB_CARD_H / 2;
+                      const active = p.unlocked && n.unlocked;
+                      const highlighted = selectedId === n.id || (selected && highlightIds[n.id] && p.unlocked);
+                      const stroke = active ? '#4db84d' : (highlighted ? '#d4a017' : '#333340');
+                      const mx = (x1 + x2) / 2;
+                      return (
+                        <path
+                          key={`edge-${n.id}-${bi}-${pi}`}
+                          d={`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`}
+                          stroke={stroke}
+                          strokeWidth={highlighted ? 2 : 1}
+                          fill="none"
+                          opacity={highlighted ? 0.95 : 0.5} />
+                      );
+                    })
+                  )
+                )}
+                {/* node cards */}
+                {tech_nodes.filter(nodeMatchesFilter).map((n) => {
+                  const isSel = n.id === selectedId;
+                  const highlighted = highlightIds[n.id];
+                  return (
+                    <g
+                      key={n.id}
+                      onClick={() => setSelectedId(isSel ? '' : n.id)}
+                      style={{ cursor: 'pointer' }}>
+                      <rect
+                        x={n.x}
+                        y={n.y}
+                        width={WEB_CARD_W}
+                        height={WEB_CARD_H}
+                        rx={4}
+                        fill={webNodeFill(n)}
+                        stroke={isSel ? '#ffffff' : highlighted ? '#d4a017' : webNodeStroke(n)}
+                        strokeWidth={isSel ? 2.5 : highlighted ? 2 : 1} />
+                      <rect
+                        x={n.x}
+                        y={n.y}
+                        width={4}
+                        height={WEB_CARD_H}
+                        fill={categoryColor(n.category)} />
+                      <text
+                        x={n.x + 10}
+                        y={n.y + 18}
+                        fill={n.state === 'hidden_insight' ? '#8888a0' : '#e0e0e0'}
+                        fontSize={n.state === 'hidden_insight' ? 9 : 10}
+                        fontWeight="bold"
+                        fontFamily="Consolas, monospace">
+                        {n.name.length > 17 ? n.name.slice(0, 16) + '…' : n.name}
+                      </text>
+                      <text
+                        x={n.x + 10}
+                        y={n.y + 34}
+                        fill={n.state === 'available' ? '#d4a017' : '#909098'}
+                        fontSize={9}
+                        fontFamily="Consolas, monospace">
+                        {n.state === 'hidden_insight'
+                          ? '??? pts'
+                          : `${n.cost} pts`}
+                      </text>
+                      {n.state === 'unlocked' && (
+                        <text x={n.x + 10} y={n.y + 46} fill="#4db84d" fontSize={8} fontFamily="Consolas, monospace">
+                          UNLOCKED
+                        </text>
+                      )}
+                      {n.state === 'available' && (
+                        <text x={n.x + 10} y={n.y + 46} fill="#d4a017" fontSize={8} fontFamily="Consolas, monospace">
+                          AVAILABLE
+                        </text>
+                      )}
+                      {n.state === 'blocked' && (
+                        <text x={n.x + 10} y={n.y + 46} fill="#707078" fontSize={8} fontFamily="Consolas, monospace">
+                          BLOCKED
+                        </text>
+                      )}
+                      {n.state === 'hidden_insight' && (
+                        <text x={n.x + 10} y={n.y + 46} fill="#8888a0" fontSize={8} fontFamily="Consolas, monospace">
+                          UNDISCOVERED
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+            </Box>
           </Section>
-        );
-      })}
-      <Section title="Research Catalog">
-        {catalog.length === 0 ? (
-          <Box color="label">No catalog items unlocked.</Box>
-        ) : (
-          <LabeledList>
-            {catalog.map((item, i) => (
-              <LabeledList.Item key={i} label={item.name}>
+        </Flex.Item>
+        <Flex.Item width="240px" ml={1}>
+          <Section title={selected ? selected.name : 'Select a node'} fill>
+            {!selected && (
+              <Box color="label">
+                Click a node in the web to inspect it.
+                <br /><br />
+                Green = unlocked. Amber = purchasable now. Grey = prerequisites missing. A card marked UNDISCOVERED becomes visible once field work reveals the phenomenon behind it.
+              </Box>
+            )}
+            {selected && (
+              <Box>
+                <Box mb={1}>
+                  <Box color={categoryColor(selected.category)} bold>
+                    {selected.category}
+                  </Box>
+                  <Box color="label">
+                    {selected.node_type === 'insight' ? 'Insight node'
+                      : selected.node_type === 'countermeasure' ? 'Countermeasure node'
+                      : 'Capability node'}
+                  </Box>
+                </Box>
+                <Box mb={1}>{selected.description}</Box>
+                {(selected.prerequisite_branches || []).length > 0 && (
+                  <Box mb={1}>
+                    <Box bold color="label" mb={0.5}>Prerequisites (any path):</Box>
+                    {(selected.missing_prereqs || []).length === 0 ? (
+                      <Box color="good">All satisfied.</Box>
+                    ) : (
+                      (selected.missing_prereqs || []).map((m, i) => (
+                        <Box key={i} color="bad">✗ {m.name}</Box>
+                      ))
+                    )}
+                  </Box>
+                )}
+                {selected.points_shortfall > 0 && (
+                  <Box color="bad" mb={1}>Pool shortfall: {selected.points_shortfall} pts</Box>
+                )}
+                {selected.cm_block && (
+                  <Box color="bad" mb={1}>
+                    Requires SCP-{selected.cm_block.scp} research at Tier {selected.cm_block.tier} (currently {selected.cm_block.current}).
+                  </Box>
+                )}
+                {selected.insight_hint && selected.node_type === 'insight' && (
+                  <Box color="average" mb={1}>
+                    <b>How to discover:</b> {selected.insight_hint}
+                  </Box>
+                )}
+                <Box bold mb={1}>Cost: {selected.cost} pts (pool: {pool})</Box>
                 <Button
-                  icon="print"
-                  content="Fabricate"
-                  onClick={() => act('PRG_fabricate_catalog', { type: item.type })} />
-              </LabeledList.Item>
-            ))}
-          </LabeledList>
-        )}
-      </Section>
+                  fluid
+                  icon="unlock"
+                  content={selected.unlocked ? 'Unlocked' : 'Unlock'}
+                  disabled={selected.unlocked || selected.state !== 'available'}
+                  selected={selected.state === 'available'}
+                  onClick={() => act('PRG_unlock_node', { node_id: selected.id })} />
+                {(catalog || []).filter((item) => item.node_id === selected.id || selected.unlocked).length > 0 && (
+                  <Box mt={1}>
+                    <Box bold color="label" mb={0.5}>Catalog unlocks:</Box>
+                    {catalog.map((item, i) => (
+                      <Box key={i}>
+                        {item.name}
+                        <Button
+                          ml={1}
+                          icon="print"
+                          content="Fabricate"
+                          onClick={() => act('PRG_fabricate_catalog', { type: item.type })} />
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+              </Box>
+            )}
+          </Section>
+        </Flex.Item>
+      </Flex>
     </Box>
   );
 };
@@ -253,8 +455,28 @@ const ProjectsTab = (props, context) => {
                   {project.contributed_points} / {project.required_points}
                 </ProgressBar>
               </LabeledList.Item>
+              <LabeledList.Item label="Contributors">
+                {(project.contributors && project.contributors.length)
+                  ? project.contributors.join(', ')
+                  : 'None yet'}
+              </LabeledList.Item>
             </LabeledList>
             <Box mt={1}>
+              {/* Join/leave: open to ALL researchers on open projects */}
+              {(project.status === 'proposed' || project.status === 'active') ? (
+                (project.contributors_raw || []).includes(data.user_ckey || data.ckey) ? (
+                  <Button
+                    icon="sign-out"
+                    content="Leave Project"
+                    onClick={() => act('PRG_leave_project', { project_id: String(project.id) })} />
+                ) : (
+                  <Button
+                    icon="sign-in"
+                    content="Join Project"
+                    color="good"
+                    onClick={() => act('PRG_join_project', { project_id: String(project.id) })} />
+                )
+              ) : null}
               {project.status === 'proposed' ? (
                 <Box>
                   <Button
@@ -310,8 +532,10 @@ const TeamsTab = (props, context) => {
       ) : (
         teams.map((team) => {
           const members = team.members || [];
+          const membersRaw = team.members_raw || [];
           const joinRequests = team.join_requests || [];
-          const isMember = currentCkey ? members.includes(currentCkey) : false;
+          const isMember = currentCkey ? membersRaw.includes(currentCkey) : false;
+          const isLeader = currentCkey && team.leader_ckey === currentCkey;
           return (
             <Box key={team.id} mb={1} p={1} style={{ border: '1px solid #444' }}>
               <Flex>
@@ -329,26 +553,58 @@ const TeamsTab = (props, context) => {
               {joinRequests.length > 0 ? (
                 <Box mt={1}>
                   <Box bold color="label" mb={0.5}>Join Requests</Box>
-                  {joinRequests.map((ckey) => (
-                    <Flex key={ckey} mb={0.5} align="center">
-                      <Flex.Item grow={1}>{ckey}</Flex.Item>
+                  {joinRequests.map((name, idx) => (
+                    <Flex key={name} mb={0.5} align="center">
+                      <Flex.Item grow={1}>{name}</Flex.Item>
                       <Flex.Item>
                         <Button
                           icon="check"
                           content="Approve"
                           color="good"
-                          onClick={() => act('PRG_approve_join', { team_id: team.id, ckey })} />
+                          onClick={() => act('PRG_approve_join', { team_id: team.id, ckey: (team.join_requests_raw || [])[idx] })} />
                         <Button
                           icon="times"
                           content="Deny"
                           color="bad"
                           ml={0.5}
-                          onClick={() => act('PRG_deny_join', { team_id: team.id, ckey })} />
+                          onClick={() => act('PRG_deny_join', { team_id: team.id, ckey: (team.join_requests_raw || [])[idx] })} />
                       </Flex.Item>
                     </Flex>
                   ))}
                 </Box>
               ) : null}
+              {isLeader && (
+                <Box mt={1}>
+                  <Button
+                    icon="user-plus"
+                    content="Invite Member"
+                    onClick={() => act('PRG_invite_member', { team_id: team.id })} />
+                </Box>
+              )}
+              {isLeader && membersRaw.length > 1 && (
+                <Box mt={1}>
+                  <Box bold color="label" mb={0.5}>Members</Box>
+                  {membersRaw.map((mckey, idx) => (
+                    mckey === team.leader_ckey ? (
+                      <Flex key={mckey} mb={0.5} align="center">
+                        <Flex.Item grow={1}>{members[idx] || mckey}</Flex.Item>
+                        <Flex.Item color="amber">(LEADER)</Flex.Item>
+                      </Flex>
+                    ) : (
+                      <Flex key={mckey} mb={0.5} align="center">
+                        <Flex.Item grow={1}>{members[idx] || mckey}</Flex.Item>
+                        <Flex.Item>
+                          <Button
+                            icon="times"
+                            content="Kick"
+                            color="bad"
+                            onClick={() => act('PRG_kick_member', { team_id: team.id, ckey: mckey })} />
+                        </Flex.Item>
+                      </Flex>
+                    )
+                  ))}
+                </Box>
+              )}
               {!isMember ? (
                 <Box mt={1}>
                   <Button
@@ -431,7 +687,7 @@ const SafetyTab = (props, context) => {
 
 const OverviewTab = (props, context) => {
   const { act, data } = useBackend(context);
-  const { scp_list = [], active_breaches = [], total_breaches = 0 } = data;
+  const { scp_list = [], active_breaches = [], total_breaches = 0, dclass_requests = [] } = data;
 
   const statusColor = (status) => {
     switch (status) {
@@ -569,6 +825,7 @@ const DetailTab = (props, context) => {
                 icon="user"
                 content="D-Class Test"
                 color="warning"
+                disabled={!open_request || open_request.status !== 'Subject ready'}
                 onClick={() => act('PRG_log_test', { test_type: 'dclass', risk: 'high' })} />
             </Flex.Item>
             <Flex.Item m={1}>

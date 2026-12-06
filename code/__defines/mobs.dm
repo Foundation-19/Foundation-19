@@ -324,6 +324,9 @@
 #define VISIBLE_MESSAGE 1
 #define AUDIBLE_MESSAGE 2
 
+/// Minimum time between emotes a player sends by hand.
+#define EMOTE_COOLDOWN (0.5 SECONDS)
+
 //used for getting species temp values
 #define COLD_LEVEL_1 -1
 #define COLD_LEVEL_2 -2
@@ -449,7 +452,11 @@
 #define ADJUSTED_GLIDE_SIZE(DELAY) (CEILING((WORLD_ICON_SIZE / max((DELAY), world.tick_lag) * world.tick_lag) - world.tick_lag, 1) + (config.glide_size_delay))
 
 /// Returns whether or not the given mob can succumb
-#define CAN_SUCCUMB(target) (HAS_TRAIT(target, TRAIT_CRITICAL_CONDITION))
+/// In some kind of critical condition. Is able to succumb.
+/// The succumb action additionally requires GENUINE critical condition:
+/// unconscious people who are merely asleep or knocked out (stuns) can
+/// never succumb -- see /mob/living/proc/in_critical_condition().
+#define CAN_SUCCUMB(target) (HAS_TRAIT(target, TRAIT_CRITICAL_CONDITION) && target.in_critical_condition())
 /// Returns true if the given mob is incapacitated or dead.
 #define IS_DEAD_OR_INCAP(mob) (mob.incapacitated() || mob.stat)
 

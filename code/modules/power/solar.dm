@@ -95,7 +95,7 @@ var/list/solars_list = list()
 		add_overlay(image('icons/obj/power.dmi', icon_state = "solar_panel-b", layer = ABOVE_HUMAN_LAYER))
 	else
 		add_overlay(image('icons/obj/power.dmi', icon_state = "solar_panel", layer = ABOVE_HUMAN_LAYER))
-		src.setDir(angle2dir(adir))
+		src.setDir(angle2dir(360 - adir))
 	return
 
 //calculates the fraction of the sunlight that the panel receives
@@ -302,7 +302,7 @@ var/list/solars_list = list()
 	var/lastgen = 0
 	var/track = 0			// 0= off  1=timed  2=auto (tracker)
 	var/trackrate = 600		// 300-900 seconds
-	var/nexttime = 0		// time for a panel to rotate of 1° in manual tracking
+	var/nexttime = 0		// time for a panel to rotate of 1 degrees in manual tracking
 	var/obj/machinery/power/tracker/connected_tracker = null
 	var/list/connected_panels = list()
 
@@ -375,7 +375,7 @@ var/list/solars_list = list()
 	icon_state = "solar"
 	cut_overlays()
 	if(cdir > -1)
-		add_overlay(image('icons/obj/computer.dmi', "solcon-o", ABOVE_OBJ_LAYER, angle2dir(cdir)))
+		add_overlay(image('icons/obj/computer.dmi', "solcon-o", ABOVE_OBJ_LAYER, angle2dir(360 - cdir)))
 	return
 
 /obj/machinery/power/solar_control/interface_interact(mob/user)
@@ -392,9 +392,9 @@ var/list/solars_list = list()
 	var/list/data = list()
 	data["lastgen"] = round(lastgen)
 	data["sun_angle"] = GLOB.sun ? GLOB.sun.angle : 0
-	data["sun_angle_text"] = angle2text(GLOB.sun ? GLOB.sun.angle : 0)
+	data["sun_angle_text"] = angle2text(360 - (GLOB.sun ? GLOB.sun.angle : 0))
 	data["cdir"] = cdir
-	data["cdir_text"] = angle2text(cdir)
+	data["cdir_text"] = angle2text(360 - cdir)
 	data["track"] = track
 	data["trackrate"] = trackrate
 	data["connected_panels"] = connected_panels.len
@@ -448,9 +448,9 @@ var/list/solars_list = list()
 			connected_tracker.unset_control()
 
 	if(track==1 && trackrate) //manual tracking and set a rotation speed
-		if(nexttime <= world.time) //every time we need to increase/decrease the angle by 1°...
+		if(nexttime <= world.time) //every time we need to increase/decrease the angle by 1 degrees...
 			targetdir = (targetdir + trackrate/abs(trackrate) + 360) % 360 	//... do it
-			nexttime += 36000/abs(trackrate) //reset the counter for the next 1°
+			nexttime += 36000/abs(trackrate) //reset the counter for the next 1 degrees
 
 	SStgui.update_uis(src)
 

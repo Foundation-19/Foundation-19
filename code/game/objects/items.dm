@@ -10,6 +10,14 @@
 	var/burn_point = null
 	var/burning = null
 	var/hitsound = SFX_SWING_HIT
+	/// Sound played when the item is taken into a hand.
+	var/pickup_sound
+	/// Sound played when the item is worn in a slot it is made for, like a belt around the waist.
+	var/equip_sound
+	/// Sound played when the item lands, or strikes anything but a living mob, after being thrown.
+	var/throw_impact_sound
+	/// Sound played when the item hits a living mob after being thrown. Falls back to hitsound.
+	var/mob_throw_hit_sound
 	var/slot_flags = 0		//This is used to determine on which slots an item can fit.
 	var/no_attack_log = FALSE			//If it's an item we don't want to log attack_logs with, set this to 1
 	pass_flags = PASS_FLAG_TABLE
@@ -108,15 +116,26 @@
 
 /obj/item/Destroy()
 	QDEL_NULL(hidden_uplink)
+	var/obj/item/storage/current_storage = istype(loc, /obj/item/storage) ? loc : null
 	if(ismob(loc))
 		var/mob/m = loc
-		m.drop_from_inventory(src)
-	var/obj/item/storage/storage = loc
-	if(istype(storage))
+		// Clear the slot WITHOUT dropping: drop_from_inventory() forceMoves
+		// us to the turf, and the turf then holds a ref to this deleted
+		// item ("unable to be GC'd" on every deleted worn item).
+		if(m.client)
+			m.client.screen -= src
+		m.u_equip(src)
+	if(current_storage)
 		// some ui cleanup needs to be done
-		storage.on_item_pre_deletion(src) // must be done before deletion
+		current_storage.on_item_pre_deletion(src) // must be done before deletion
+	// Detach from any holder before finalizing: a deleted item left in a
+	// mob's contents, a turf, or a container keeps that holder referencing
+	// the deleted datum and fails GC. Historic code dropped equipped items
+	// to the turf here, which produced the worn-gear GC floods.
+	loc = null
+	if(current_storage)
 		. = ..()
-		storage.on_item_post_deletion(src) // must be done after deletion
+		current_storage.on_item_post_deletion(src) // must be done after deletion
 	else
 		return ..()
 
@@ -311,6 +330,23 @@
 /obj/item/proc/pickup(mob/user)
 	return
 
+/obj/item/throw_impact(atom/hit_atom, datum/thrownthing/TT)
+	var/turf/impact_turf = get_turf(src)
+	. = ..()
+	// Living mobs play the hit sound from hitby(), once the hit has actually landed.
+	if(throw_impact_sound && impact_turf && !isliving(hit_atom))
+		playsound(impact_turf, throw_impact_sound, GetThrownSoundVolume(), TRUE, -1)
+
+/// Plays the sound of this thrown item striking a living mob. Called from hitby() once the hit has landed.
+/obj/item/proc/PlayThrownHitSound(mob/living/target)
+	var/hit_sound = throwforce > 0 ? (mob_throw_hit_sound || hitsound) : throw_impact_sound
+	if(hit_sound)
+		playsound(target, hit_sound, GetThrownSoundVolume(), TRUE, -1)
+
+/// Volume of this item's thrown impact sounds. Heavier items land louder.
+/obj/item/proc/GetThrownSoundVolume()
+	return min(INITIAL_THROW_IMPACT_SOUND_VOLUME * w_class, 100)
+
 // called when this item is removed from a storage item, which is passed on as S. The loc variable is already set to the new destination before this is called.
 /obj/item/proc/on_exit_storage(obj/item/storage/S as obj)
 	return
@@ -327,7 +363,7 @@
 // user is mob that equipped it
 // slot uses the slot_X defines found in setup.dm
 // for items that can be placed in multiple slots
-// note this isn't called during the initial dressing of a player
+// during the initial dressing of a player the mob holds TRAIT_SILENT_EQUIP, so no pickup or equip sounds play
 /obj/item/proc/equipped(mob/user, slot)
 	hud_layerise()
 	if(user.client)	user.client.screen |= src
@@ -342,8 +378,21 @@
 	if(M.r_hand)
 		M.r_hand.update_twohanding()
 
+	PlayEquipSound(user, slot)
+
 	SEND_SIGNAL(src, COMSIG_ITEM_EQUIPPED, user, slot)
 	SEND_SIGNAL(user, COMSIG_MOB_EQUIPPED_ITEM, src, slot)
+
+/// Plays the pickup sound for a hand, or the equip sound when worn in a slot the item is made for.
+/obj/item/proc/PlayEquipSound(mob/user, slot)
+	if(HAS_TRAIT(user, TRAIT_SILENT_EQUIP) || !get_turf(src))
+		return
+	if(slot == slot_l_hand || slot == slot_r_hand)
+		if(pickup_sound)
+			playsound(src, pickup_sound, PICKUP_SOUND_VOLUME, TRUE, ignore_walls = FALSE)
+		return
+	if(equip_sound && (slot_flags & slot_flags_enumeration["[slot]"]))
+		playsound(src, equip_sound, EQUIP_SOUND_VOLUME, TRUE, ignore_walls = FALSE)
 
 //Defines which slots correspond to which slot flags
 var/list/global/slot_flags_enumeration = list(
@@ -887,7 +936,7 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	. = (!throwing) ? ..() : FALSE
 
 /// Called when this item is microwaved. Return an instance of an atom to add it to the microwave's list.
-/obj/item/proc/microwave_act(obj/machinery/microwave/M)
+/obj/item/proc/microwave_act(obj/M)
 	return
 
 /obj/item/proc/has_embedded()
@@ -938,6 +987,7 @@ GLOBAL_LIST_INIT(items_conversion_blacklist, list(
 	/obj/item/clothing/under/scp/scp912,
 	/obj/item/storage/belt/holster/security/tactical/full912pistol,
 	/obj/item/material/twohanded/baseballbat/scp2398,
+	/obj/item/reagent_containers/food/snacks/scpXXXX,
 	/obj/item/card/id/captains_spare) \
 	+ typesof(/obj/item/spellbook) \
 	+ typesof(/obj/item/card/id/centcom) \

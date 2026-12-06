@@ -109,8 +109,6 @@
 			descriptors |= "juicy"
 		if(seed.get_trait(TRAIT_STINGS))
 			descriptors |= "stinging"
-		if(seed.get_trait(TRAIT_TELEPORTING))
-			descriptors |= "glowing"
 		if(seed.get_trait(TRAIT_EXPLOSIVE))
 			descriptors |= "bulbous"
 
@@ -308,6 +306,7 @@
 	desc = "A slice of some tasty fruit."
 	icon = 'icons/obj/hydroponics_misc.dmi'
 	icon_state = ""
+	var/datum/seed/seed // Used by cooking recipes ("tomato slice" tags)
 
 var/list/fruit_icon_cache = list()
 
@@ -317,6 +316,7 @@ var/list/fruit_icon_cache = list()
 	if(!istype(S))
 		qdel(src)
 		return
+	seed = S
 
 	name = "[S.seed_name] slice"
 	desc = "A slice of \a [S.seed_name]. Tasty, probably."

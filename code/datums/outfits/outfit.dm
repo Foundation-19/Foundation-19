@@ -95,6 +95,8 @@ var/list/outfits_decls_by_type_
 // end of check_and_try_equip_xeno
 
 /decl/hierarchy/outfit/proc/equip(mob/living/carbon/human/H, rank, assignment, equip_adjustments)
+	// The whole outfit goes on at once, so its items don't each play a pickup or equip sound.
+	ADD_TRAIT(H, TRAIT_SILENT_EQUIP, OUTFIT_TRAIT)
 	equip_pre_base(H, equip_adjustments)
 
 	rank = id_pda_assignment || rank
@@ -122,6 +124,7 @@ var/list/outfits_decls_by_type_
 		post_equip(H)
 	H.update_icons()
 
+	REMOVE_TRAIT(H, TRAIT_SILENT_EQUIP, OUTFIT_TRAIT)
 	return TRUE
 
 /decl/hierarchy/outfit/proc/equip_pre_base(mob/living/carbon/human/H, equip_adjustments)
@@ -202,7 +205,15 @@ var/list/outfits_decls_by_type_
 	if(OUTFIT_ADJUSTMENT_SKIP_ID_PDA & equip_adjustments)
 		return
 
-	var/obj/item/card/id/W = new id_type(H)
+	// Some decls define id_type as a list of candidates (e.g. ascent);
+	// pick the first valid path instead of runtime-ing on new(list).
+	var/id_path = id_type
+	if(islist(id_path))
+		id_path = length(id_path) ? id_path[1] : null
+	if(!id_path)
+		return
+
+	var/obj/item/card/id/W = new id_path(H)
 	if(id_desc)
 		W.desc = id_desc
 	if(rank)

@@ -9,6 +9,9 @@
 	var/min_time = 0
 
 	var/possessed = FALSE
+	/// Set TRUE on SCPs that roll their own possession announcement
+	/// (flavored lines, custom sounds) so the generic one doesn't double up.
+	var/custom_possession_announce = FALSE
 
 	var/atom/parent
 
@@ -55,7 +58,7 @@
 		var/mob/pMob = parent
 		if(LAZYLEN(name))
 			pMob.fully_replace_character_name(name)
-		pMob.status_flags += NO_ANTAG
+		pMob.status_flags |= NO_ANTAG // Not +=: most SCPs already have NO_ANTAG, and adding it twice cleared it and set NOTARGET.
 
 	if(metaFlags & SCP_DISABLED)
 		log_and_message_staff("Disabled SCP-[designation] spawned and subsequently deleted! Do not spawn disabled SCPs!", location = get_turf(parent))
@@ -64,6 +67,14 @@
 
 	RegisterSignal(parent, COMSIG_ATOM_EXAMINED, PROC_REF(OnExamine))
 	research = GLOB.scp_research_tracker.register_scp(src)
+	// Containment activity system: living entities get a chamber-upkeep
+	// datum (resources, integrity, interactions).
+	if(ismob(parent) && (metaFlags & SCP_PLAYABLE))
+		var/mob/living/pMob2 = parent
+		pMob2.setup_containment_system()
+		// Forensic holder: SCPs leave anomalous evidence traces for
+		// scanner-wielding researchers.
+		pMob2.add_forensic_anomaly("scp_" + (LAZYLEN(designation) ? "[designation]" : "unknown"), 50, "[designation]")
 	if(LAZYLEN(designation))
 		for(var/datum/containment_zone/CZ in GLOB.containment_zones)
 			if(!CZ.linked_scp && CZ.scp_designation == designation)
@@ -108,6 +119,10 @@
 	if(!ishuman(examinee))
 		return
 	var/mob/living/carbon/human/H = examinee
+	// Anomalies are immune to each other: an SCP examining itself (or
+	// any SCP examining an SCP) must not take exposure sanity damage.
+	if(H.SCP)
+		return
 	// Gazing upon an anomaly is stressful. Keter SCPs are worse.
 	if(H.sanity)
 		var/exposure_sev = (classification == SCP_KETER) ? 8 : 4
@@ -119,7 +134,39 @@
 		to_chat(examinee, SPAN_CLASS("scp", "You know this is SCP-[designation]!"))
 
 /datum/scp/proc/has_minimum_players()
-	return length(GLOB.clients) >= min_playercount
+	// Count players who have actually JOINED the round this round --
+	// not lobby connections. Lobby sitters shouldn't satisfy the
+	// population requirement for spawning SCPs.
+	return length(GLOB.round_player_list) >= min_playercount
+
+/datum/scp/proc/record_possession_join(mob/observer/ghost/possessor)
+	// A ghost possessing an SCP becomes a round participant.
+	if(!possessor?.ckey)
+		return
+	if(!(possessor in GLOB.round_player_list))
+		GLOB.round_player_list += possessor
+
+/// Generic takeover announcement, fired by every possession flow once the
+/// ckey transfer succeeds. Facility staff learn the anomaly just woke up.
+/datum/scp/proc/announce_possession()
+	if(custom_possession_announce || !(metaFlags & SCP_PLAYABLE))
+		return
+	// Keter/Euclid get a real alarm; Safe/roleplay oddities get a passive
+	// containment-system note instead of a full alert.
+	var/class_line
+	switch(classification)
+		if(SCP_KETER)
+			class_line = "PERIMETER ALERT"
+		if(SCP_EUCLID)
+			class_line = "Containment Advisory"
+		else
+			class_line = "Containment System"
+	priority_announcement.Announce(
+		"Automated containment system ([class_line]): anomalous activity signature detected in the SCP-[designation] containment zone. On-site personnel are advised to verify containment status.",
+		"SCP-[designation] Activity",
+		(classification == SCP_KETER) ? 'sounds/effects/siren.ogg' : null
+	)
+	log_game("SCP-[designation] was taken over by a player; announcement sent.")
 
 /datum/scp/proc/onGain()
 

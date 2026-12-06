@@ -63,6 +63,13 @@
 			to_chat(user, SPAN_NOTICE("You set the label to \"[tmp_label]\"."))
 			label_text = tmp_label
 			update_name_label()
+	else if(istype(W, /obj/item/reagent_containers/food/snacks))
+		//Dipping food into a container with a coating (batter, etc) in it
+		var/obj/item/reagent_containers/food/snacks/dipped = W
+		if (dipped.attempt_apply_coating(src, user))
+			return
+		else
+			return ..()
 	else
 		return ..()
 
@@ -109,6 +116,7 @@
 		admin_attack_log(user, target, "Used \the [name] containing [contained] to splash the victim.", "Was splashed by \the [name] containing [contained].", "used \the [name] containing [contained] to splash")
 
 	user.visible_message(SPAN_DANGER("[target] has been splashed with something by [user]!"), "<span class = 'notice'>You splash the solution onto [target].</span>")
+	playsound(target, SFX_SPLASH, 50, TRUE)
 	reagents.splash(target, reagents.total_volume)
 	return 1
 

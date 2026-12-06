@@ -258,9 +258,11 @@
 	LAZYOR(user.additional_vision_handlers, src)
 	update_pilots()
 	user.PushClickHandler(/datum/click_handler/default/mech)
-	var/mob/living/carbon/human/man = user
-	man.reset_view(null)
-	man.check_fov()
+	user.reset_view(null)
+	// check_fov is human-only; borgs and other silicons pilot mechs too.
+	var/mob/living/carbon/human/entering_pilot = user
+	if(istype(entering_pilot))
+		entering_pilot.check_fov()
 	return 1
 
 /mob/living/exosuit/proc/sync_access()
@@ -297,8 +299,9 @@
 		LAZYREMOVE(pilots, user)
 		UNSETEMPTY(pilots)
 		update_pilots()
-	var/mob/living/carbon/human/man = user
-	man.check_fov()
+	var/mob/living/carbon/human/exiting_pilot = user
+	if(istype(exiting_pilot))
+		exiting_pilot.check_fov()
 	return 1
 
 /mob/living/exosuit/attackby(obj/item/thing, mob/user)

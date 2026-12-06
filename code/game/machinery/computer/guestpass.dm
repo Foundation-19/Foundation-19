@@ -59,7 +59,7 @@
 
 	var/obj/item/card/id/giver
 	var/list/accesses = list()
-	var/operating_access_types = ACCESS_TYPE_NONE | ACCESS_TYPE_STATION
+	var/operating_access_types = ACCESS_TYPE_NONE | ACCESS_TYPE_STATION | ACCESS_TYPE_INNATE
 	var/special_access_types = ACCESS_TYPE_CONTAINMENT
 	var/giv_name = "NOT SPECIFIED"
 	var/reason = "NOT SPECIFIED"
@@ -185,7 +185,7 @@
 				var/list/access_descriptors = list()
 				for (var/A in accesses)
 					var/datum/access/acc = get_access_by_id(A)
-					if (((A in giver.access) || guestpass_access_check(acc)) && (acc.access_type in operating_access_types))
+					if (((A in giver.access) || guestpass_access_check(acc)) && (acc.access_type & (operating_access_types | special_access_types)))
 						access_descriptors += get_access_desc(A)
 				entry += english_list(access_descriptors, and_text = ", ")
 				entry += ". Expires at [time2text(SSticker.round_start_time + duration MINUTES, "hh:mm")]."

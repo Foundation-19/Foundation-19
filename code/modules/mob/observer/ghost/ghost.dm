@@ -593,48 +593,30 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	log_and_message_staff("has respawned.", M)
 	qdel(src)
 
-/mob/observer/ghost/verb/become_scp()
-	set category = "Ghost"
-	set name = "Become an SCP"
-	set desc = "Take control of a clientless SCP."
-
-	if(!MayRespawn(TRUE, SCP_SPAWN_DELAY))
-		return
-
-	var/list/scp_type_ref_list = list()
-
-	for(var/atom/PossibleSCP in GLOB.SCP_list)
-		if(!canBecomeSCP(PossibleSCP))
-			continue
-		var/datum/scp/PSCP = PossibleSCP.SCP
-		var/select_string = "SCP-[PSCP.designation] | [PSCP.classification][(PSCP.metaFlags & SCP_ROLEPLAY) ? " | Roleplay" : ""]"
-
-		var/new_select_string = select_string
-		var/count = 1
-		while(scp_type_ref_list[new_select_string])
-			new_select_string = "[select_string] ([count])"
-			count++
-
-		scp_type_ref_list[new_select_string] = PossibleSCP
-
-	if(LAZYLEN(scp_type_ref_list))
-		var/selected_scp_string = tgui_input_list(src, "Which SCP do you want to take control of?", "SCP Select", scp_type_ref_list)
-		if(!LAZYLEN(selected_scp_string))
-			return
-
-		var/atom/selected_scp = scp_type_ref_list[selected_scp_string]
-		var/agreement = tgui_alert(src, "Warning! SCPs are likley to spend a long amount of time within their containment chamber and are not guaranteed to be let out![(selected_scp.SCP.metaFlags & SCP_ROLEPLAY) ? " Additionally, this is a roleplay oriented SCP. That means you are expected to behave like the SCP would in lore, and failing to do so would result in ban from playing roleplay SCPs." : ""]", "Are you sure?", list("Yes","No"))
-		if(!LAZYLEN(agreement) || (agreement == "No"))
-			return
-		if(!canBecomeSCP(selected_scp))
-			to_chat(src, SPAN_WARNING("SCP-[selected_scp.SCP.designation] is no longer avalible!"))
-			return
-		selected_scp.do_possession(src)
-	else
-		to_chat(src, SPAN_WARNING("There are no SCPs avalible yet! Keep in mind that not all SCPs are avalible round start and more may become avalible as the round goes on!"))
+// Become an SCP lives in scp_select_menu.dm (tgui menu with lock reasons).
 
 /mob/observer/ghost/proc/canBecomeSCP(atom/PossibleSCP)
 	var/datum/scp/PSCP = PossibleSCP.SCP
+	// Admin override: admins (R_ADMIN+) skip timers, player counts and
+	// whitelists when possessing an SCP. Hard state (occupied/deceased,
+	// playbans) still applies so they can't double-possess or ban-evade.
+	if(check_rights(R_ADMIN, 0, client))
+		if(!(PSCP.metaFlags & SCP_PLAYABLE))
+			return FALSE
+		if(ismob(PossibleSCP))
+			var/mob/M = PossibleSCP
+			if(M.client || M.stat == DEAD)
+				return FALSE
+		if(PSCP.possessed)
+			return FALSE
+		if(PSCP.classification == SCP_SAFE)
+			if(jobban_isbanned(src, "Safe SCP"))
+				return FALSE
+		else
+			if(jobban_isbanned(src, "Non-Safe SCP"))
+				return FALSE
+		return TRUE
+
 	if(!(PSCP.metaFlags & SCP_PLAYABLE))
 		return FALSE
 	if(world.time < PSCP.min_time)
@@ -647,11 +629,17 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			return FALSE
 	if(PSCP.possessed)
 		return FALSE
+	// Round-affecting SCPs additionally require an admin-granted whitelist.
+	if((PSCP.metaFlags & SCP_WHITELISTED) && !SSscp_whitelist.manager.has_whitelist(src.ckey, PSCP.designation))
+		return FALSE
 	if((PSCP.classification == SCP_SAFE))
 		if(jobban_isbanned(src, "Safe SCP"))
 			return FALSE
 	else
 		if(jobban_isbanned(src,"Non-Safe SCP"))
 			return FALSE
+	// Round-affecting SCPs additionally require an admin-granted whitelist.
+	if((PSCP.metaFlags & SCP_WHITELISTED) && !SSscp_whitelist.manager.has_whitelist(ckey, PSCP.designation))
+		return FALSE
 
 	return TRUE

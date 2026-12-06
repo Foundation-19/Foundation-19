@@ -24,11 +24,11 @@
 
 
 /obj/item/clothing/ears/headphones/attack_self(mob/user)
-	jukebox.ui_interact(user)
+	jukebox.tgui_interact(user)
 
 
 /obj/item/clothing/ears/headphones/MouseDrop(mob/user)
-	jukebox.ui_interact(user)
+	jukebox.tgui_interact(user)
 
 
 /obj/item/clothing/ears/headphones/on_update_icon()

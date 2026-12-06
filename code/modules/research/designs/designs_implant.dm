@@ -37,7 +37,7 @@
 	name = "adrenaline"
 	id = "implant_adrenaline"
 	req_tech = list(TECH_MATERIAL = 2, TECH_BIO = 3, TECH_ESOTERIC = 3)
-	build_path = /obj/item/implantcase/adrenalin
+	build_path = /obj/item/implantcase/adrenaline
 	sort_string = "MFAAE"
 
 /datum/design/item/implant/freedom

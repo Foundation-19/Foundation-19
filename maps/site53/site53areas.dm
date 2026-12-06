@@ -341,7 +341,7 @@
 	sound_env = LARGE_ENCLOSED
 
 /area/site53/lowertrams/restaurantkitchenarea
-	name = "\improper Restaurant Kitchen Area"
+	name = "\improper Cafeteria"
 	icon_state = "cafeteria"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	sound_env = MEDIUM_SOFTFLOOR
@@ -670,6 +670,36 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
 
+/area/site53/uez/sitemanager
+	name = "\improper Site Manager's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/sitedirector
+	name = "\improper Site Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/engineerdirector
+	name = "\improper Engineering Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/researchdirector
+	name = "\improper Research Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/medicaldirector
+	name = "\improper Medical Director's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
+/area/site53/uez/guardcommander
+	name = "\improper Guard Commander's Office"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "heads_sr"
+
 /area/site53/uez/hallway
 	name = "\improper Entrance Zone"
 	area_flags = AREA_FLAG_RAD_SHIELDED
@@ -694,6 +724,10 @@
 	name = "EZ Equipment Room"
 	icon_state = "security"
 
+/area/site53/uez/probequipmentroom
+	name = "EZ Probationary Agent Equipment Room"
+	icon_state = "security"
+	
 /area/site53/uez/senioragentoffice
 	name = "\improper EZ Zone Supervisor's Office"
 	icon_state = "security"
@@ -920,6 +954,11 @@
 
 /area/site53/uhcz/scp106containment
 	name = "\improper SCP-106 Containment Chamber"
+	icon_state = "research"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
+/area/site53/uhcz/scp106containment_inner
+	name = "\improper SCP-106 Inner Containment Chamber"
 	icon_state = "research"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
@@ -1270,6 +1309,12 @@
 	icon_state = "checkpoint1"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
+
+/area/site53/lhcz/divisions
+	name = "\improper HCZ Divisions Preperation Room"
+	icon_state = "checkpoint1"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/lhcz/scp1102entrance
 	name = "\improper SCP-1102 Bunker Entrance"
 	icon_state = "checkpoint1"
@@ -1297,8 +1342,8 @@
 	requires_power = 0
 	dynamic_lighting = 1
 
-/area/site53/uhcz/generalpurpose3
-	name = "\improper Third General Purpose Testing Laboratory"
+/area/site53/uhcz/scp939
+	name = "\improper SCP-939 Containment Chamber"
 	icon_state = "research"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 

@@ -3,7 +3,7 @@
 //  - tier score from F19-native signals: active breaches (research tracker),
 //    security level, casualties, round time
 //  - event pools trimmed to F19-supported actions (announcements, power events,
-//    SCP agitation, trait reveals) — no TG-only systems referenced
+//    SCP agitation, trait reveals) -- no TG-only systems referenced
 
 #define INTENSITY_CALM 1
 #define INTENSITY_TENSION 2
@@ -75,7 +75,7 @@ SUBSYSTEM_DEF(intensity_director)
 
 	security_contribution = 0
 	var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
-	// Security levels are ordered green→delta in all_security_levels; use index.
+	// Security levels are ordered green->delta in all_security_levels; use index.
 	var/current_index = security_state.all_security_levels.Find(security_state.current_security_level.type) - 1
 	security_contribution = clamp(current_index * 3, 0, 10)
 
@@ -156,12 +156,20 @@ SUBSYSTEM_DEF(intensity_director)
 /datum/controller/subsystem/intensity_director/proc/trigger_calm_event()
 	var/list/candidates = list()
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(H.stat != DEAD && H.client && H.mind)
+		if(H.stat != DEAD && H.client && H.mind && H.ckey)
 			candidates += H
 	if(length(candidates))
 		var/mob/living/carbon/human/H = pick(candidates)
-		var/xp = SSengagement?.get_player(H.ckey)?.award_xp(25, "calm_period")
-		to_chat(H, SPAN_NOTICE("You find a quiet moment at Site-53. <b>+25 XP</b>"))
+		if(!SSengagement)
+			log_game("Intensity Director: unable to award calm-period XP; engagement subsystem is unavailable.")
+			return
+		var/datum/engagement_data/E = SSengagement.get_player(H.ckey)
+		if(!E)
+			log_game("Intensity Director: unable to award calm-period XP to [H.ckey]; no engagement record was returned.")
+			return
+		var/xp = E.award_xp(25, "calm_period")
+		SSengagement.save_data()
+		to_chat(H, SPAN_NOTICE("You find a quiet moment at Site-53. <b>+[xp] XP</b>"))
 	else
 		priority_announcement.Announce("Facility systems nominal. Scheduled maintenance proceeding.", "Automated Systems")
 
@@ -192,7 +200,7 @@ SUBSYSTEM_DEF(intensity_director)
 			if(desg)
 				priority_announcement.Announce("SCP-[desg] containment stress rising. All personnel clear the containment wing.", "Containment Command")
 		if("single_breach")
-			// Force a single contained SCP's zone integrity warning → natural breach pressure.
+			// Force a single contained SCP's zone integrity warning -> natural breach pressure.
 			var/desg = pick_random_contained_scp()
 			if(desg)
 				priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised. Security to containment wing immediately.", "Containment Command")

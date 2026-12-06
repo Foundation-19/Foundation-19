@@ -192,7 +192,7 @@
 	department = "Civilian"
 	department_flag = CIV|SRV
 	selection_color = "#515151"
-	total_positions = 1
+	total_positions = 2
 	spawn_positions = 1
 	supervisors = "the Human Resources Officer"
 	ideal_character_age = 18

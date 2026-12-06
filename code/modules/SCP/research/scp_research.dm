@@ -76,6 +76,11 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/last_contained_time = 0
 	var/total_time_breached = 0
 	var/breach_start_time = 0
+	/// Set after the first breach->recontain cycle pays out, so repeated
+	/// recontainments of the same SCP award no further research points.
+	var/breach_resolution_awarded = FALSE
+	/// Per-ckey D-Class test count this round — feeds the dclass_empathy insight.
+	var/static/list/dclass_tests_this_round = list()
 
 /datum/scp_research/New(datum/scp/scp_datum)
 	if(!scp_datum)
@@ -97,6 +102,17 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	// and any active research projects targeting this SCP.
 	if(GLOB.scp_research_director)
 		GLOB.scp_research_director.on_points_earned(src, amount, source)
+		// Research web: insight triggers keyed on point sources.
+		switch(source)
+			if("scanner_observation")
+				scanner_observation_count++
+				if(scanner_observation_count >= 15)
+					GLOB.scp_research_director.observe_event("anomaly_residual_charge", designation, null)
+			if("cross_interaction_discovery")
+				GLOB.scp_research_director.observe_event("cross_anomaly_discovery", designation, null)
+
+/datum/scp_research
+	var/scanner_observation_count = 0
 
 /datum/scp_research/proc/check_tier_upgrade()
 	var/next_tier = research_level + 1
@@ -119,6 +135,39 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 /datum/scp_research/proc/perform_test(mob/tester, test_type, risk_level)
 	if(!can_test())
 		return FALSE
+	// Anti-abuse: a test is a physical act. The researcher must actually
+	// be present in the SCP's containment area -- no point-farming from an
+	// office terminal on the other side of the site.
+	// parent is the /datum/scp datum; its own parent is the SCP atom.
+	var/atom/scp_atom = parent?.parent
+	if(!scp_atom || QDELETED(scp_atom))
+		return FALSE
+	if(!istype(tester) || tester.stat == DEAD)
+		return FALSE
+	var/turf/turf_user = get_turf(tester)
+	var/turf/turf_scp = get_turf(scp_atom)
+	var/area/area_user = get_area(turf_user)
+	var/area/area_scp = get_area(turf_scp)
+	// Same area OR physically near the anomaly (same z-level). Chambers
+	// commonly span multiple areas (cells + airlocks + observation), so
+	// strict area equality wrongly rejects researchers standing inside
+	// the chamber complex.
+	if(!turf_scp || (area_user != area_scp && (turf_user.z != turf_scp.z || get_dist(turf_user, turf_scp) > 8)))
+		to_chat(tester, SPAN_WARNING("You must be physically inside SCP-[designation]'s containment chamber to conduct a test."))
+		return FALSE
+	// D-class tests consume a request whose subject has actually arrived.
+	if(test_type == "dclass")
+		var/datum/dclass_request/request = null
+		for(var/datum/dclass_request/R in GLOB.dclass_requests)
+			if(R.scp_designation == designation && R.status == DCLASS_REQUEST_ARRIVED)
+				request = R
+				break
+		if(!request)
+			to_chat(tester, SPAN_WARNING("No Class-D subject is present in the chamber. File a request and wait for security to escort one before running a D-Class test."))
+			return FALSE
+		request.complete(tester)
+		if(QDELETED(tester) || tester.stat == DEAD)
+			return FALSE
 	last_test_time = world.time
 	var/point_multiplier = 1
 	switch(test_type)
@@ -143,9 +192,17 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 			point_multiplier *= 3
 	var/points = round(25 * point_multiplier)
 	add_research_points(points, "test_[test_type]")
-	GLOB.scp_research_tracker.log_test(parent, tester, test_type, "+[points] points ([risk_level] risk)")
+	GLOB.scp_research_tracker.log_test(parent, tester, test_type, "+[points] points ([risk_level] risk) in [area_scp.name]")
 	// Codex: tests advance personal knowledge to detailed.
 	codex_on_test(designation, tester, CODEX_DETAILED)
+	// Research web: insight triggers fired by test activities.
+	if(GLOB.scp_research_director)
+		if(risk_level == "extreme")
+			GLOB.scp_research_director.observe_event("extreme_stress", designation, tester)
+		if(test_type == "dclass")
+			dclass_tests_this_round[tester.ckey] = (dclass_tests_this_round[tester.ckey] || 0) + 1
+			if(dclass_tests_this_round[tester.ckey] >= 5)
+				GLOB.scp_research_director.observe_event("dclass_empathy", designation, tester)
 	// Cross-SCP interactions: testing an SCP may discover a hidden pairing.
 	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && tester)
 		SSscp_cross_interactions.try_discover_interaction(designation, tester.ckey)
@@ -171,14 +228,21 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		var/area/A = parent ? get_area(parent.parent) : null
 		GLOB.scp_research_tracker.log_breach(parent, A)
 		SEND_SIGNAL(parent, COMSIG_CONTAINMENT_BREACH, src, parent)
-		hook_scp_breach(designation, parent)
+		// The hook expects the SCP ATOM (it reads atom.SCP for the
+		// classification); parent is the /datum/scp -- pass parent.parent.
+		hook_scp_breach(designation, parent?.parent)
 		update_containment_rating()
 	else if(new_status == SCP_CONTAINED && old_status == SCP_BREACHED)
 		last_contained_time = world.time
 		if(breach_start_time)
 			total_time_breached += (world.time - breach_start_time)
 			breach_start_time = 0
-		add_research_points(50, "breach_resolution")
+		if(!breach_resolution_awarded)
+			breach_resolution_awarded = TRUE
+			add_research_points(50, "breach_resolution")
+		// Research web: swift recontainment is an insight trigger.
+		if(GLOB.scp_research_director && (world.time - last_breach_time) < 5 MINUTES)
+			GLOB.scp_research_director.observe_event("breach_psychology", designation, null)
 		SEND_SIGNAL(parent, COMSIG_CONTAINMENT_RECONTAINED, src, parent)
 		hook_scp_recontained(designation, parent)
 		update_containment_rating()

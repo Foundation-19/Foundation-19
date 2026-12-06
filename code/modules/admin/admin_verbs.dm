@@ -109,6 +109,7 @@ var/list/admin_verbs_ban = list(
 	/client/proc/ban_panel,
 	/client/proc/BCCM_toggle,
 	/client/proc/BCCM_WhitelistPanel,
+	/client/proc/scp_whitelist_panel,
 	/client/proc/cmd_admin_cryo
 	)
 var/list/admin_verbs_sounds = list(
@@ -200,6 +201,7 @@ var/list/admin_verbs_debug = list(
 	/turf/proc/view_chunk,
 	/turf/proc/update_chunk,
 	/datum/admins/proc/capture_map,
+	/datum/admins/proc/export_holomaps,
 	/datum/admins/proc/view_runtimes,
 	/client/proc/cmd_analyse_health_context,
 	/client/proc/cmd_analyse_health_panel,
@@ -975,18 +977,4 @@ var/list/admin_verbs_mentors = list(
 		to_chat(usr, SPAN_DANGER("This can only be used on instances of type /mob/living/carbon/human or /mob/observer/ghost"))
 		return
 
-	var/decl/hierarchy/outfit/outfit = input("Select outfit.", "Select equipment.") as null|anything in outfits()
-	if(!outfit)
-		return
-
-	if(QDELETED(M) || isnull(M))
-		to_chat(usr, SPAN_DANGER("The target mob has been deleted while you were choosing the outfit!"))
-		return
-
-	if(isghost(M))
-		if(!M.client)
-			M = new /mob/living/carbon/human(get_turf(M))
-		else
-			M = M.client.SpawnPrefsCharacter(get_turf(M))
-
-	dressup_human(M, outfit, TRUE)
+	dressup_menu_open(usr.client, M)

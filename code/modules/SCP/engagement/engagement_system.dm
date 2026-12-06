@@ -56,7 +56,7 @@ SUBSYSTEM_DEF(engagement)
 		var/datum/engagement_data/E = player_data[ckey]
 		out[ckey] = E.save_to()
 	var/result = rustg_file_write(json_encode(out), ENGAGEMENT_FILE)
-	if(result != "ok" && result != "true")
+	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
 		log_game("Engagement: save error [result]")
 
 // ---------------------------------------------------------------------------
@@ -181,9 +181,9 @@ SUBSYSTEM_DEF(engagement)
 		if(30) title = "Foundation Loyalist"
 	if(title && !(title in E.unlocked_titles))
 		E.unlocked_titles += title
-		to_chat(H, SPAN_NOTICE("<b>Login Streak: Day [streak]</b> — +[xp] XP, Title unlocked: <b>[title]</b>"))
+		to_chat(H, SPAN_NOTICE("<b>Login Streak: Day [streak]</b> -- +[xp] XP, Title unlocked: <b>[title]</b>"))
 	else
-		to_chat(H, SPAN_NOTICE("<b>Login Streak: Day [streak]</b> — +[xp] XP"))
+		to_chat(H, SPAN_NOTICE("<b>Login Streak: Day [streak]</b> -- +[xp] XP"))
 
 // Hook from client login.
 /mob/Login()
@@ -212,4 +212,4 @@ SUBSYSTEM_DEF(engagement)
 	))
 	if(E.round_awards.len > 50)
 		E.round_awards.Cut(1, 2)
-	to_chat(player, SPAN_NOTICE("<b>Round Award:</b> [title] — [desc]"))
+	to_chat(player, SPAN_NOTICE("<b>Round Award:</b> [title] -- [desc]"))

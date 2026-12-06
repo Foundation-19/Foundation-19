@@ -23,6 +23,8 @@
 #define SCP_MEMETIC			(1<<2)
 ///Is this SCP disabled and should be prevented from spawning?
 #define SCP_DISABLED (1<<3)
+///Does possessing this SCP require an admin-granted whitelist?
+#define SCP_WHITELISTED (1<<4)
 
 //Memetic bitflags
 
@@ -60,6 +62,12 @@
 
 // Research point thresholds per tier
 #define SCP_RESEARCH_THRESHOLDS list(50, 150, 350, 700, 1500)
+
+// Research web node types (used across research_director / tech tree /
+// console / program files — defined here so include order never matters)
+#define TECH_TYPE_CAPABILITY		"capability"
+#define TECH_TYPE_INSIGHT			"insight"
+#define TECH_TYPE_COUNTERMEASURE	"countermeasure"
 
 // Containment signals
 #define COMSIG_CONTAINMENT_BREACH		"containment_breach"

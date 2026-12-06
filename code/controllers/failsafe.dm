@@ -38,7 +38,11 @@ GLOBAL_REAL(Failsafe, /datum/controller/failsafe)
 
 /datum/controller/failsafe/Destroy()
 	running = FALSE
-	..()
+	// Clear the global ref BEFORE ..(): the MC's periodic failsafe check
+	// reads Failsafe during our teardown, and the global holding the
+	// deleted datum would fail GC ("unable to be GC'd").
+	if(Failsafe == src)
+		Failsafe = null
 	return QDEL_HINT_HARDDEL_NOW
 
 /datum/controller/failsafe/proc/Loop()

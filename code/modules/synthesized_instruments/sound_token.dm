@@ -32,7 +32,8 @@
 	listeners = list()
 	listener_status = list()
 
-	RegisterSignal(source, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum, qdel_self))
+	// multiple tokens can watch the same source across its lifetime; override silences the re-registration warning
+	RegisterSignal(source, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum, qdel_self), TRUE)
 
 	player.subscribe(src)
 

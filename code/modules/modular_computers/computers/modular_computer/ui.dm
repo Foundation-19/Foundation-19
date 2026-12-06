@@ -57,9 +57,11 @@
 	if(portable_drive)
 		data["removable_media"] = portable_drive.name
 
-	var/datum/computer_file/data/autorun = hard_drive.find_file_by_name("autorun")
+	// hard_drive can already be detached while a pending UI open lands on
+	// a torn-down computer (qdel raced the open) -- degrade to no autorun.
+	var/datum/computer_file/data/autorun = hard_drive?.find_file_by_name("autorun")
 	data["programs"] = list()
-	for(var/datum/computer_file/program/P in hard_drive.stored_files)
+	for(var/datum/computer_file/program/P in hard_drive?.stored_files)
 		if(P.program_malicious)
 			continue
 		var/running = FALSE

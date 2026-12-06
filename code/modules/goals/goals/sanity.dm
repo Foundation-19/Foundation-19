@@ -38,6 +38,8 @@
 	RegisterSignal(M.current, COMSIG_GAVE_HUG, PROC_REF(handle_progress))
 
 /datum/goal/sanity/give_hug/proc/handle_progress(mob/living/carbon/human/H, mob/living/target)
+	if(!container)
+		return // Goal already finished/detached but the registered mob signal still fired.
 	success_description = "Gave \the [target.name] a hug."
 	var/datum/mind/M = container.parent
 	UnregisterSignal(M.current, COMSIG_GAVE_HUG)
@@ -54,7 +56,11 @@
 	RegisterSignal(M.current, COMSIG_SMOKED_SMOKABLE, PROC_REF(handle_progress))
 
 /datum/goal/sanity/smoke/proc/handle_progress(smoker, obj/item/clothing/mask/smokable/smokable, amount)
+	if(!container || !container.parent)
+		return // Stale signal: goal already finished or mind gone.
 	success_description = "Smoke a [smokable.name]."
 	var/datum/mind/M = container.parent
+	if(!M || !M.current)
+		return // Mind lost its mob (ghosted) between smoke ticks.
 	UnregisterSignal(M.current, COMSIG_SMOKED_SMOKABLE)
 	goal_finish(TRUE)

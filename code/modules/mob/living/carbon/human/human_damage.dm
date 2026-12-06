@@ -11,7 +11,17 @@
 	//TODO: fix husking
 	if(((maxHealth - getFireLoss()) < config.health_threshold_dead) && stat == DEAD)
 		ChangeToHusk()
+	// Health crossings while unconscious (stuns/sleep) must refresh the
+	// succumb alert so it tracks genuine condition, not just stat.
+	update_succumb_action()
 	return
+
+/// Humans: the `health` var only tracks brain damage, so compute the real
+/// aggregate organ damage for the critical-condition check. At or below
+/// zero the subject is actually dying (organ damage, oxyloss, halloss,
+/// pain-crit shock) -- not merely asleep or stunned.
+/mob/living/carbon/human/in_critical_condition()
+	return (maxHealth - getBruteLoss() - getFireLoss() - getToxLoss() - getOxyLoss() - getCloneLoss() - getHalLoss() - getBrainLoss()) <= 0
 
 /mob/living/carbon/human/adjustBrainLoss(amount)
 	if(status_flags & GODMODE)	return 0	//godmode
