@@ -24,7 +24,7 @@
 	r_pocket = /obj/item/grenade/flashbang
 	id_type = /obj/item/card/id/mtf/ninetail
 	belt = /obj/item/storage/belt/holster/security/fullmk9
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 2,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/scp/stanag_mag = 3,/obj/item/ammo_magazine/c45m = 2,/obj/item/scp_tether_anchor = 1)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 2,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/scp/stanag_mag = 3,/obj/item/ammo_magazine/c45m = 2,/obj/item/scp_tether_anchor = 1,/obj/item/deployable_kit/barricade_kit = 2)
 
 /decl/hierarchy/outfit/mtf/epsilon_11/breacher
 	name = OUTFIT_JOB_NAME("MTF Epsilon-11 Breacher")

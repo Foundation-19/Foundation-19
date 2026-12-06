@@ -40,3 +40,16 @@
 	target.AddComponent(/datum/component/tether, user, 4, "containment tether")
 	visible_message(SPAN_NOTICE("[user] latches the tether anchor onto [target], anchoring them to [user]."))
 	qdel(src)
+
+// Deployable barricade kit: unfolds into a steel barricade in front of the
+// user, giving MTF a portable containment line.
+/obj/item/deployable_kit/barricade_kit
+	name = "barricade kit"
+	desc = "A folded steel barricade frame. Deploy it to raise a solid containment barrier."
+	icon = 'icons/obj/items.dmi'
+	icon_state = "e-welder"
+	w_class = ITEM_SIZE_NORMAL
+
+/obj/item/deployable_kit/barricade_kit/Initialize()
+	. = ..()
+	AddComponent(/datum/component/deployable, 4 SECONDS, /obj/structure/barricade)
