@@ -334,6 +334,18 @@
 	new /obj/item/handcuffs(src)
 	update_icon()
 
+// Heavy-revolver variant for Internal Tribunal (Omega-1) staff: .454 Casull.
+/obj/item/storage/belt/holster/security/fullheavy/Initialize()
+	. = ..()
+	new /obj/item/reagent_containers/spray/pepper(src)
+	new /obj/item/device/flash(src)
+	new /obj/item/device/flashlight/maglight(src)
+	new /obj/item/gun/projectile/revolver/military/heavy(src)
+	new /obj/item/ammo_magazine/speedloader/heavy(src)
+	new /obj/item/ammo_magazine/speedloader/heavy(src)
+	new /obj/item/handcuffs(src)
+	update_icon()
+
 
 /obj/item/storage/belt/holster/security/fullmk9/Initialize()
 	. = ..()
