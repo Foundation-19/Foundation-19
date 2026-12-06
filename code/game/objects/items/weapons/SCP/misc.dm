@@ -28,3 +28,7 @@
 /obj/item/stamp/scp/guardcommander
 	name = "Guard Commander's rubber stamp"
 	icon_state = "stamp-hop"
+
+/obj/item/stamp/scp/ace
+	name = "Assistant Engineering Director's rubber stamp"
+	icon_state = "stamp-ce"

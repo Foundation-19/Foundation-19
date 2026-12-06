@@ -1016,6 +1016,11 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	turf_initializer = /decl/turf_initializer/maintenance
 
+/area/site53/engineering/aceoffice
+	name = "\improper Assistant Engineering Director's Office"
+	icon_state = "heads_sr"
+	area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/engineering/atmos
 	name = "\improper Atmospherics"
 	icon_state = "atmos"

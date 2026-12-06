@@ -28,6 +28,31 @@
 		/obj/item/crowbar/brace_jack
 	)
 
+/obj/structure/closet/secure_closet/aengineering_chief
+	name = "assistant engineering director's locker"
+	req_access = list(ACCESS_ENGINEERING_LVL4)
+	icon_state = "securece1"
+	icon_closed = "securece"
+	icon_locked = "securece1"
+	icon_opened = "secureceopen"
+	icon_off = "secureceoff"
+
+/obj/structure/closet/secure_closet/aengineering_chief/WillContain()
+	return list(
+		/obj/item/clothing/head/hardhat/firefighter/Chief,
+		/obj/item/clothing/head/welding,
+		/obj/item/clothing/gloves/insulated,
+		/obj/item/clothing/shoes/brown,
+		/obj/item/device/radio/headset/heads/ce,
+		/obj/item/storage/toolbox/mechanical,
+		/obj/item/clothing/suit/storage/hazardvest,
+		/obj/item/clothing/mask/gas,
+		/obj/item/device/multitool,
+		/obj/item/device/flash,
+		/obj/item/taperoll/engineering,
+		/obj/item/crowbar/brace_jack
+	)
+
 /obj/structure/closet/secure_closet/engineering_electrical
 	name = "electrical supplies"
 	req_access = list(ACCESS_ENGINEERING_LVL2)
