@@ -6,6 +6,8 @@
 //Damage tops out at 42, so the heaviest rounds differ in other ways: the .454 and .500 get through 45 and 50 vests, as the real
 //rounds get through soft armor, but 55 stops the .454 and 60 the .500; the .500 pierces best of the handguns and leaves the worst wounds;
 //the slug carries blunt trauma through armor at short range.
+//Admin-issued response weapons are enhanced on purpose: the T12 (Alpha-1) and the O5 representative's enhanced
+//.454 load hit anomalies x1.5, and the enhanced .454 has AP 33; against people both keep the 42 cap.
 
 #define	DAM_BULLET_RUBBER 2
 #define	DAM_BULLET_HEAVY_RUBBER 6

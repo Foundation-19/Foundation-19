@@ -11,6 +11,9 @@
 	var/mob_passthrough_check = 0
 	/// How much of its last hit on a mob that mob's armor stopped, 0 to 100
 	var/last_blocked = 0
+	/// Damage multiplier against anomalies (anything with an SCP datum), for the enhanced rounds of admin-issued response weapons.
+	/// People and other mobs take the round's normal damage.
+	var/anomaly_damage_mult = 1
 
 	muzzle_type = /obj/effect/projectile/muzzle/bullet
 	miss_sounds = list('sounds/weapons/guns/miss1.ogg','sounds/weapons/guns/miss2.ogg','sounds/weapons/guns/miss3.ogg','sounds/weapons/guns/miss4.ogg')
@@ -30,7 +33,11 @@
 		mob_passthrough_check = 1
 	else
 		mob_passthrough_check = 0
+	var/base_damage = damage
+	if(anomaly_damage_mult != 1 && target_mob.SCP)
+		damage *= anomaly_damage_mult
 	. = ..()
+	damage = base_damage
 
 	// Armor that stops the round (65% or more blocked, the point where the hit is blunted to a bruise) also stops it going on through
 	if(. == 1 && mob_passthrough_check && last_blocked >= 65)
@@ -277,6 +284,12 @@
 	penetration_modifier = 0.8
 	distance_falloff = 2.5
 	armor_penetration = 12 // from the cartridge, not the role carrying it: a hotter .44 that gets through 45 and 50 vests, under every rifle
+
+/// The O5 representative's load, enhanced for their protection, so the cartridge rule above does not bind it. It gets through armor
+/// below 75 (Chaos Insurgency armor is 65) and hits anomalies half again as hard; against people it keeps the 42 damage cap.
+/obj/item/projectile/bullet/revolver/heavy/enhanced
+	armor_penetration = 33
+	anomaly_damage_mult = 1.5
 
 //4mm. Tiny, very low damage, does not embed, but has very high penetration. Only to be used for the experimental SMG.
 /obj/item/projectile/bullet/flechette
@@ -586,6 +599,7 @@
 	fire_sound = 'sounds/weapons/guns/t12/fire1.ogg'
 	damage = DAM_BULLET_10X24 // If you buff the damage I will murder you, it is meant to have high AP low damage
 	armor_penetration = 85
+	anomaly_damage_mult = 1.5 // an enhanced round, issued only to Alpha-1: people still take 22, anomalies 33
 
 /obj/item/projectile/bullet/rifle/m16
 	fire_sound = 'sounds/weapons/gunshot/m16.ogg'

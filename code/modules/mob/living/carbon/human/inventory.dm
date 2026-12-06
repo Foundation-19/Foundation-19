@@ -11,6 +11,9 @@ This saves us from having to call add_fingerprint() any time something is put in
 		var/mob/living/carbon/human/H = src
 		var/obj/item/I = H.get_active_hand()
 		if(!I)
+			// An empty hand draws: from the belt's holster, or the uniform's if the belt has none or it is empty.
+			if(!H.incapacitated() && H.draw_from_holsters(belt_first = TRUE))
+				return
 			to_chat(H, SPAN_NOTICE("You are not holding anything to equip."))
 			return
 		if(istype(I, /obj/item/underwear))
@@ -24,9 +27,9 @@ This saves us from having to call add_fingerprint() any time something is put in
 		// Only real earwear goes on the ears first. Screwdrivers, pens, cigarettes and the like
 		// go to the belt or storage, and use an ear only if nothing else has room.
 		var/skip_ears = !istype(I, /obj/item/clothing/ears) && !istype(I, /obj/item/device/radio/headset)
-		// A free holster beats wearing a gun in the belt slot. Things we can actually wear,
-		// like a pet on the head, still go on first.
-		var/datum/extension/holster/free_holster = H.free_holster_for(I)
+		// A free holster beats wearing a gun in the belt slot, and a belt holster comes before a uniform's.
+		// Things we can actually wear, like a pet on the head, still go on first.
+		var/datum/extension/holster/free_holster = H.free_holster_for(I, belt_first = TRUE)
 		// Small things that fit an ear AND the belt slot (screwdrivers, pens, autoinjectors) would
 		// otherwise be worn as the belt when no belt is on. They try storage first too.
 		var/skip_belt = (skip_ears && (I.slot_flags & SLOT_EARS)) || free_holster
@@ -87,21 +90,48 @@ This saves us from having to call add_fingerprint() any time something is put in
 
 	return quick_store_in_clothing(wear_suit, I, silent) || quick_store_in_clothing(w_uniform, I, silent)
 
-/// The first free holster that can take I: the uniform's holsters, then the belt's. Same order as the holster key.
-/mob/living/carbon/human/proc/free_holster_for(obj/item/I)
-	RETURN_TYPE(/datum/extension/holster)
-	var/datum/extension/holster/H
+/// The holsters clipped to our uniform, in the order they were attached.
+/mob/living/carbon/human/proc/uniform_holsters()
+	. = list()
 	var/obj/item/clothing/under/uniform = w_uniform
-	if(istype(uniform))
-		for(var/obj/item/clothing/accessory/storage/holster/acc in uniform.accessories)
-			H = get_extension(acc, /datum/extension/holster)
-			if(H?.storage && !H.holstered && H.can_holster(I))
-				return H
+	if(!istype(uniform))
+		return
+	for(var/obj/item/clothing/accessory/storage/holster/acc in uniform.accessories)
+		var/datum/extension/holster/H = get_extension(acc, /datum/extension/holster)
+		if(H)
+			. += H
+
+/// Our belt's holster, if the belt is a holster belt.
+/mob/living/carbon/human/proc/belt_holster()
+	RETURN_TYPE(/datum/extension/holster)
 	if(istype(belt, /obj/item/storage/belt/holster))
-		H = get_extension(belt, /datum/extension/holster)
-		if(H?.storage && !H.holstered && H.can_holster(I))
+		return get_extension(belt, /datum/extension/holster)
+
+/// Our holsters, the uniform's first and the belt's last, or the belt's first with belt_first.
+/mob/living/carbon/human/proc/all_holsters(belt_first = FALSE)
+	. = uniform_holsters()
+	var/datum/extension/holster/B = belt_holster()
+	if(B)
+		if(belt_first)
+			. = list(B) + .
+		else
+			. += B
+
+/// The first free holster that can take I, in the order all_holsters() gives.
+/mob/living/carbon/human/proc/free_holster_for(obj/item/I, belt_first = FALSE)
+	RETURN_TYPE(/datum/extension/holster)
+	for(var/datum/extension/holster/H in all_holsters(belt_first))
+		if(H.storage && !H.holstered && H.can_holster(I))
 			return H
 	return null
+
+/// Draws from the first of our holsters with something in it, in the order all_holsters() gives. TRUE if we drew.
+/mob/living/carbon/human/proc/draw_from_holsters(belt_first = FALSE)
+	for(var/datum/extension/holster/H in all_holsters(belt_first))
+		if(H.holstered)
+			H.unholster(src, TRUE)
+			return TRUE
+	return FALSE
 
 /// Puts I into storage S with the storage's sound, and says so unless silent. FALSE if S is missing, can't take I, or I can't leave our hand.
 /mob/living/carbon/human/proc/quick_store(obj/item/storage/S, obj/item/I, silent = FALSE)

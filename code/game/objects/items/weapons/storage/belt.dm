@@ -372,6 +372,13 @@
 	new /obj/item/handcuffs(src)
 	update_icon()
 
+/// Alpha-1's combat belt: the O5-issue Casull holstered, with two speed loaders of its rounds.
+/obj/item/storage/belt/holster/security/tactical/alpha1/Initialize()
+	. = ..()
+	spawn_holstered(/obj/item/gun/projectile/revolver/military/heavy/overseer)
+	new /obj/item/ammo_magazine/speedloader/heavy/enhanced(src)
+	new /obj/item/ammo_magazine/speedloader/heavy/enhanced(src)
+
 /obj/item/storage/belt/holster/security/tactical/full912pistol/Initialize()
 	. = ..()
 	new /obj/item/reagent_containers/spray/pepper(src)

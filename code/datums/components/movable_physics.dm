@@ -102,7 +102,8 @@
 
 	horizontal_velocity = max(0, horizontal_velocity - 2 * horizontal_friction)
 
-	moving_atom.pixel_z = max(z_floor, moving_atom.pixel_z + vertical_velocity)
+	// Kept to whole pixels so a casing always comes to rest: with fractions, the smallest hops can bounce forever and never stop processing
+	moving_atom.pixel_z = max(z_floor, floor(moving_atom.pixel_z + vertical_velocity))
 	if(moving_atom.pixel_z > z_floor)
 		vertical_velocity -= (z_gravity * 0.1)
 

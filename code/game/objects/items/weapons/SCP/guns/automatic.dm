@@ -55,7 +55,7 @@
 
 /obj/item/gun/projectile/scp/automatic/t12
 	name = "\improper T12 rifle"
-	desc = "An assault rifle produced and used by the Global Occult Coalition, rarely seen loaned to high-intensity Foundation units. Highly lethal and capable of holding up to 50 rounds in its standard magazines."
+	desc = "An assault rifle produced and used by the Global Occult Coalition, rarely seen loaned to high-intensity Foundation units. Highly lethal and capable of holding up to 50 rounds in its standard magazines. The Coalition makes its caseless rounds for one job: putting down the things they hunt."
 	icon = 'icons/SCP/guns/rifles/g36c.dmi'
 	icon_state = "g36c"
 	item_state = "t12"

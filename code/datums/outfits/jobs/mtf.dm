@@ -179,7 +179,7 @@
 	l_pocket = /obj/item/grenade/frag
 	r_pocket = /obj/item/grenade/flashbang/clusterbang //gods must be strong
 	id_type = /obj/item/card/id/mtf/alpha
-	belt = /obj/item/storage/belt/holster/security/tactical
+	belt = /obj/item/storage/belt/holster/security/tactical/alpha1
 	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/ammo_magazine/t12 = 5, /obj/item/plastique = 2, /obj/item/grenade/frag = 5, /obj/item/crowbar/red = 1) //Breach and clear.
 
 /decl/hierarchy/outfit/mtf/omega1 // Laws Left Hand
@@ -235,7 +235,7 @@
 	glasses = /obj/item/clothing/glasses/sunglasses
 	shoes = /obj/item/clothing/shoes/laceup
 	l_pocket = /obj/item/flame/lighter/zippo/brass
-	r_pocket = /obj/item/ammo_magazine/speedloader/heavy
+	r_pocket = /obj/item/ammo_magazine/speedloader/heavy/enhanced
 	id_type = /obj/item/card/id/mtf/o5rep
-	backpack_contents = list(/obj/item/ammo_magazine/speedloader/heavy = 2)
-	belt = /obj/item/gun/projectile/revolver/military/heavy
+	backpack_contents = list(/obj/item/ammo_magazine/speedloader/heavy/enhanced = 2)
+	belt = /obj/item/gun/projectile/revolver/military/heavy/overseer

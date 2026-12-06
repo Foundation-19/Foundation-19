@@ -966,12 +966,13 @@
 
 	// Shock builds while the pain lasts and only recovers once it eases. Recovering every tick meant shock never
 	// built up, so none of the effects below ever ran unless the heart had stopped.
-	if(is_asystole())
+	var/heart_stopped = is_asystole() // checked once: this runs every Life() for every human
+	if(heart_stopped)
 		shock_stage = max(shock_stage + 1, 61)
 	var/traumatic_shock = get_shock()
 	if(traumatic_shock >= max(30, 0.8*shock_stage))
 		shock_stage += 1
-	else if(!is_asystole())
+	else if(!heart_stopped)
 		shock_stage = min(shock_stage, 160)
 		var/recovery = 1
 		if(traumatic_shock < 0.5 * shock_stage) //lower shock faster if pain is gone completely
@@ -999,7 +1000,6 @@
 
 	// Pain alone wears someone down (blur, stutter and the slowdown in movement_delay()) without knocking them down: the falls,
 	// blackouts and collapse below also need a stopped heart, as they did before shock could build from pain.
-	var/heart_stopped = is_asystole()
 	if (shock_stage >= 60)
 		if(heart_stopped && shock_stage == 60) visible_message("<b>[src]</b>'s body becomes limp.")
 		if (prob(2))

@@ -69,6 +69,10 @@
 	caliber = CALIBER_REVOLVER_HEAVY
 	projectile_type = /obj/item/projectile/bullet/revolver/heavy
 
+/obj/item/ammo_casing/revolver/heavy/enhanced
+	desc = "A high-power revolver bullet casing with a hardened, black-tipped bullet. The headstamp is an O5 seal."
+	projectile_type = /obj/item/projectile/bullet/revolver/heavy/enhanced
+
 /obj/item/ammo_casing/gyrojet
 	desc = "A minirocket casing."
 	caliber = CALIBER_GYROJET
