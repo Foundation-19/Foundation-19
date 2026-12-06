@@ -268,7 +268,7 @@
 			context = "[id]/close (suspending)",
 			window = src)
 		status = TGUI_WINDOW_READY
-		record_suspend_ownership(locked_by)
+		release_lock()
 		needs_fresh_page = TRUE
 		send_message("suspend")
 		// Deterministic hide: the page's own ack (winset is-visible false)
@@ -286,10 +286,6 @@
 	log_tgui(client,
 		context = "[id]/close",
 		window = src)
-	// Hard close: the page is about to unload and its unload handler WILL emit
-	// suspend echoes for up to 2s. Stamp ownership so on_message can discard
-	// those echoes when a new UI claims this window in the meantime.
-	record_suspend_ownership(locked_by)
 	needs_fresh_page = TRUE
 	release_lock()
 	status = TGUI_WINDOW_CLOSED
