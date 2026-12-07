@@ -291,6 +291,7 @@
 	if(!user || !user.client)
 		return
 	var/list/json_data = list()
+	var/list/tgui_prefs = user.client?.get_tgui_pref_cache()
 	json_data["config"] = list(
 		"title" = title,
 		"status" = status,
@@ -298,23 +299,25 @@
 		"refreshing" = refreshing,
 		// Only config/data/shared survive the frontend reducer -- anything
 		// outside those three keys is dropped, so per-user flags must ride
-		// inside config (see Layout.js light-mode override).
-		"light_mode" = user.client ? (user.client.get_preference_value(/datum/client_preference/tgui_light_mode) == GLOB.PREF_YES) : FALSE,
+		// inside config (see Layout.js light-mode override). client/user
+		// used to be top-level here, which the reducer dropped -- interfaces
+		// reading config.client.ckey then crashed on undefined (OffsitePanel).
+		"client" = list(
+			"ckey" = user.client.ckey,
+			"address" = user.client.address,
+			"computer_id" = user.client.computer_id,
+		),
+		"user" = list(
+			"name" = "[user]",
+			"observer" = isobserver(user),
+		),
+		"light_mode" = tgui_prefs ? tgui_prefs["light_mode"] : FALSE,
 		"font_color" = user.client?.prefs?.tgui_font_color || null,
 		"window" = list(
 			"key" = window_key,
-			"fancy" = user.client ? (user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES) : FALSE,
-			"locked" = user.client ? (user.client.get_preference_value(/datum/client_preference/lock_tgui) == GLOB.PREF_YES) : FALSE,
+			"fancy" = tgui_prefs ? tgui_prefs["fancy"] : FALSE,
+			"locked" = tgui_prefs ? tgui_prefs["locked"] : FALSE,
 		),
-	)
-	json_data["client"] = list(
-		"ckey" = user.client.ckey,
-		"address" = user.client.address,
-		"computer_id" = user.client.computer_id,
-	)
-	json_data["user"] = list(
-		"name" = "[user]",
-		"observer" = isobserver(user),
 	)
 	var/data = custom_data || with_data && src_object.tgui_data(user)
 	if(data)
