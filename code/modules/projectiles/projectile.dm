@@ -267,6 +267,14 @@
 		new_Angle += (rand(-5,5) * 5)
 	setAngle(new_Angle)
 
+/// TRUE if an aura on the target stopped this projectile; a personal shield for example~
+/// asked before bullet_act() on every path that hits a mob; i.e; attack_mob() for a round that flew and fire() for a target on the shooter's own tile~
+/obj/item/projectile/proc/stopped_by_aura(atom/target, zone)
+	if(!isliving(target))
+		return FALSE
+	var/mob/living/L = target
+	return !L.aura_check(AURA_TYPE_BULLET, src, zone)
+
 //Called when the projectile intercepts a mob. Returns 1 if the projectile hit the mob, 0 if it missed and should keep flying.
 /obj/item/projectile/proc/attack_mob(mob/living/target_mob, distance, special_miss_modifier=0)
 	if(!istype(target_mob))
@@ -304,7 +312,7 @@
 	var/result = PROJECTILE_FORCE_MISS
 	if(hit_zone)
 		def_zone = hit_zone //set def_zone, so if the projectile ends up hitting someone else later (to be implemented), it is more likely to hit the same part
-		if(!target_mob.aura_check(AURA_TYPE_BULLET, src,def_zone))
+		if(stopped_by_aura(target_mob, def_zone))
 			return TRUE
 		result = target_mob.bullet_act(src, def_zone)
 
@@ -453,7 +461,8 @@
 /obj/item/projectile/proc/fire(angle, atom/direct_target)
 	//If no Angle needs to resolve it from xo/yo!
 	if(direct_target)
-		direct_target.bullet_act(src, def_zone)
+		if(!stopped_by_aura(direct_target, def_zone))
+			direct_target.bullet_act(src, def_zone)
 		on_impact(direct_target)
 		qdel(src)
 		return
