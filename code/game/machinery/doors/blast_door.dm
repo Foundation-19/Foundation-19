@@ -36,7 +36,9 @@
 	var/close_sound = 'sounds/machines/blastdoor_close.ogg'
 
 	var/open_plane = DEFAULT_PLANE
-	var/closed_plane = OBJ_PLANE
+	// Mapped closed blast doors start on DEFAULT_PLANE (above airlocks, below windows and objects); closing used to move
+	// them up to OBJ_PLANE, over everything on the tile. Keep them where they start. Shutters set their own.
+	var/closed_plane = DEFAULT_PLANE
 
 	closed_layer = ABOVE_WINDOW_LAYER
 	dir = 1
@@ -102,7 +104,7 @@
 		else if(hatch_state == BLAST_HATCH_PRIED)
 			to_chat(user, "Its maintenance hatch has been pried open; a <b>screwdriver</b> would open the panel behind it.")
 		else if(!density)
-			to_chat(user, "Its maintenance hatch could be pried open with a <b>crowbar</b> while it is open[(stat & NOPOWER) ? "" : ", though its powered locking motors will slow you down"].")
+			to_chat(user, "Its maintenance hatch could be pried open with a <b>crowbar</b> while it is open[motors_live() ? ", though its powered locking motors will slow you down" : ""].")
 	switch(decon_stage)
 		if(BLAST_DECON_WIRES_CUT)
 			to_chat(user, "Its wiring has been cut; it will not move until a <b>cable coil</b> splices it.")
@@ -192,7 +194,9 @@
 	if(assembly_type && maintenance_attackby(C, user))
 		return
 	if(isCrowbar(C) || (istype(C, /obj/item/material/twohanded/fireaxe) && C:wielded == 1))
-		if(((stat & NOPOWER) || (stat & BROKEN) || decon_stage != BLAST_DECON_INTACT) && !( operating ))
+		if(operating)
+			to_chat(user, SPAN_NOTICE("\The [src] is still moving."))
+		else if(!motors_live())
 			to_chat(user, SPAN_NOTICE("You begin prying at \the [src]..."))
 			if(do_after(user, 2.5 SECONDS, src, bonus_percentage = 25))
 				force_toggle()
@@ -325,9 +329,17 @@
 			return TRUE
 	return FALSE
 
+// Proc: motors_live()
+// Description: Whether the door's motors are working: it has power, is not broken and its wiring is intact.
+// Dead motors let the door be pried by hand and its hatch opened quickly.
+/obj/machinery/door/blast/proc/motors_live()
+	return !(stat & (NOPOWER|BROKEN)) && decon_stage == BLAST_DECON_INTACT
+
 // Proc: maintenance_step()
 // Description: Runs one timed maintenance step. Returns TRUE if it finished with the door still in the expected state.
 /obj/machinery/door/blast/proc/maintenance_step(obj/item/C, mob/user, duration, action, sound, expected_stage)
+	if(!can_start_step(user))
+		return FALSE
 	if(isWelder(C))
 		var/obj/item/weldingtool/WT = C
 		if(!WT.remove_fuel(0, user))
@@ -335,8 +347,10 @@
 	playsound(loc, sound, 50, 1)
 	user.visible_message(SPAN_WARNING("\The [user] starts [action]."), SPAN_NOTICE("You start [action]."))
 	if(!do_after(user, duration, src, bonus_percentage = 25))
+		step_interrupted(user, action)
 		return FALSE
 	if(QDELETED(src) || density || operating || !panel_open || decon_stage != expected_stage || user.get_active_hand() != C)
+		step_interrupted(user, action)
 		return FALSE
 	if(isWelder(C))
 		var/obj/item/weldingtool/WT = C
@@ -370,7 +384,7 @@
 	if(decon_stage == BLAST_DECON_INTACT && !(hatch_state == BLAST_HATCH_PRIED && isCrowbar(C)) && is_sealed())
 		to_chat(user, SPAN_WARNING("The maintenance hatch of \the [src] is sealed shut. It is part of the facility's secured systems."))
 		return
-	var/powered = !(stat & NOPOWER)
+	var/powered = motors_live()
 	switch(hatch_state)
 		if(BLAST_HATCH_CLOSED)
 			if(!isCrowbar(C))
@@ -396,17 +410,36 @@
 	if(decon_stage != BLAST_DECON_INTACT)
 		to_chat(user, SPAN_WARNING("\The [src] needs to be put back together before its panel will close."))
 		return
-	if(hatch_step(null, user, (stat & NOPOWER) ? unpowered_hatch_screw_time : hatch_screw_time, "screwing shut the maintenance panel of \the [src]", 'sounds/items/Screwdriver.ogg', BLAST_HATCH_OPEN) && decon_stage == BLAST_DECON_INTACT)
+	if(hatch_step(null, user, motors_live() ? hatch_screw_time : unpowered_hatch_screw_time, "screwing shut the maintenance panel of \the [src]", 'sounds/items/Screwdriver.ogg', BLAST_HATCH_OPEN) && decon_stage == BLAST_DECON_INTACT)
 		hatch_state = BLAST_HATCH_PRIED
 		panel_open = FALSE
 		to_chat(user, SPAN_NOTICE("You screw the maintenance panel of \the [src] shut. A <b>crowbar</b> would push the hatch closed, or shutting the door will."))
 
 /obj/machinery/door/blast/proc/hatch_step(obj/item/C, mob/user, duration, action, sound, expected_state)
+	if(!can_start_step(user))
+		return FALSE
 	playsound(loc, sound, 50, 1)
 	user.visible_message(SPAN_NOTICE("\The [user] starts [action]."), SPAN_NOTICE("You start [action]."))
-	if(!do_after(user, duration, src, bonus_percentage = 25))
+	if(!do_after(user, duration, src, bonus_percentage = 25) || QDELETED(src) || density || operating || hatch_state != expected_state)
+		step_interrupted(user, action)
 		return FALSE
-	return !QDELETED(src) && !density && !operating && hatch_state == expected_state
+	return TRUE
+
+// Timed steps on a door cannot overlap: a second one would be refused by do_after without a word.
+/obj/machinery/door/blast/proc/can_start_step(mob/user)
+	if(LAZYACCESS(user.do_afters, src))
+		to_chat(user, SPAN_WARNING("You are already working on \the [src]."))
+		return FALSE
+	return TRUE
+
+// do_after() stops silently when the user moves, swaps hands or changes what they hold, so say what happened.
+/obj/machinery/door/blast/proc/step_interrupted(mob/user, action)
+	if(QDELETED(src) || QDELETED(user))
+		return
+	if(density || operating)
+		to_chat(user, SPAN_WARNING("\The [src] shut before you finished [action]."))
+	else
+		to_chat(user, SPAN_WARNING("You stop [action]. Stay still and keep the tool in hand until it is done."))
 
 // Shutting the door closes the hatch over everything.
 /obj/machinery/door/blast/proc/close_hatch()
@@ -577,6 +610,7 @@
 	open_sound = 'sounds/machines/shutters_open.ogg'
 	close_sound = 'sounds/machines/shutters_close.ogg'
 	open_plane = OBJ_PLANE
+	closed_plane = OBJ_PLANE
 	plane = OBJ_PLANE
 	min_force = 15
 	maxhealth = 500
