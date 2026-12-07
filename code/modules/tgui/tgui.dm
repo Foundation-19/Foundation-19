@@ -127,7 +127,11 @@
 		// asset-verify page to confirm. During that window the user can
 		// close the UI (or log out), qdel'ing this datum -- its Destroy
 		// nulls `window`. Re-validate before using it again.
-		user.client.browse_queue_flush()
+		// Cap the wait at 2 seconds: a slow/lossy client must not stall
+		// the server proc (and this window's first paint) for the full
+		// 50-tick ceiling. Unverified assets still land; the client just
+		// re-requests them if genuinely missing.
+		user.client.browse_queue_flush(timeout = 20)
 		if(!window || closing || !user.client)
 			// Same as above: the mob can lose its client (joined, observed,
 			// logged out) and src_object can be qdel'd while we slept.
