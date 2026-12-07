@@ -504,6 +504,11 @@
 	desc = "It controls blast doors, remotely."
 	icon_state = "blastctrl"
 	stock_part_presets = list(/decl/stock_part_preset/radio/basic_transmitter/blast_door_button = 1)
+	// Mapped buttons carry the same blast door chip players build, so opening one shows (and can yield) the chip.
+	uncreated_component_parts = list(
+		/obj/item/stock_parts/power/apc,
+		/obj/item/stock_parts/radio/transmitter/basic/buildable/blast_door
+	)
 
 /decl/stock_part_preset/radio/basic_transmitter/blast_door_button
 	transmit_on_change = list(
