@@ -173,7 +173,7 @@
 			brain.take_internal_damage(dealt * H.species.headshot_brain_mult)
 	// A gun pressed to the head drops them where they stand, unless a helmet blunted the round
 	if(point_blank && dealt >= 15 && blocked < 65 && check_zone(def_zone) == BP_HEAD && H.stat == CONSCIOUS && !H.lying)
-		H.visible_message(SPAN_DANGER("\The [H] drops from the shot to the head!"), SPAN_DANGER("The shot to your head throws you to the ground!"))
+		H.visible_message(SPAN_DANGER("\The [H] drops from the shot to the head!"), SPAN_DANGER("The shot to your head causes you to collapse!"))
 		H.Weaken(3)
 	if(dealt > 10 && H.stat == CONSCIOUS && last_flinched != H) // as a melee hit does
 		last_flinched = H
