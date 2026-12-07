@@ -20,3 +20,27 @@
 	hotkey_keys = list("F4", "M")
 	name = "Me"
 	full_name = "Custom Emote (/Me)"
+
+/datum/keybinding/client/communication/say/down(client/user)
+	if(user?.mob && user.tgui_say)
+		user.tgui_say.open_modal(SAY_CHANNEL)
+		return TRUE
+	return FALSE
+
+/datum/keybinding/client/communication/ooc/down(client/user)
+	if(user?.mob && user.tgui_say)
+		user.tgui_say.open_modal(OOC_CHANNEL)
+		return TRUE
+	return FALSE
+
+/datum/keybinding/client/communication/looc/down(client/user)
+	if(user?.mob && user.tgui_say)
+		user.tgui_say.open_modal("LOOC")
+		return TRUE
+	return FALSE
+
+/datum/keybinding/client/communication/me/down(client/user)
+	if(user?.mob && user.tgui_say)
+		user.tgui_say.open_modal(ME_CHANNEL)
+		return TRUE
+	return FALSE

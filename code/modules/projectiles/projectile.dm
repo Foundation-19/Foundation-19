@@ -1,6 +1,10 @@
 //Amount of time in deciseconds to wait before deleting all drawn segments of a projectile.
 #define SEGMENT_DELETION_DELAY 5
 #define MUZZLE_EFFECT_PIXEL_INCREMENT 16
+//Spawn the hitscan glow light (an invislight atom + light_source) once every N
+//tiles travelled instead of on every tile. Reduces GC/lighting churn from
+//continuously-firing beams without a visible gap (light radius is >= 2 tiles).
+#define HITSCAN_LIGHT_TILE_STRIDE 3
 
 /obj/item/projectile
 	name = "projectile"
@@ -104,6 +108,10 @@
 	var/list/beam_segments	//assoc list of datum/point or datum/point/vector, start = end. Used for hitscan effect generation.
 	var/datum/point/beam_index
 	var/turf/hitscan_last	//last turf touched during hitscanning.
+	/// Counts tiles crossed during hitscanning so the per-tile glow light (the
+	/// main GC/lighting churn for continuously-firing beams like emitters and
+	/// gyrotrons) is only spawned every HITSCAN_LIGHT_TILE_STRIDE tiles.
+	var/hitscan_tiles_crossed = 0
 
 /obj/item/projectile/Initialize()
 	damtype = damage_type //TODO unify these vars properly
@@ -413,11 +421,24 @@
 	return
 
 /obj/item/projectile/proc/after_move()
-	if(hitscan && tracer_type && !(locate(/obj/effect/projectile) in loc))
-		var/obj/effect/projectile/invislight/light = new
-		light.forceMove(loc)
-		light.copy_from(tracer_type)
-		QDEL_IN(light, 3)
+	if(!hitscan || !tracer_type)
+		return
+	hitscan_tiles_crossed++
+	// The visible beam is drawn by the tracer sprite (a single segment per
+	// shot); this invislight atom exists only to throw the beam's light glow,
+	// and each one carries a /datum/light_source. Spawning it on every tile is
+	// by far the largest source of hard-deleted effect atoms + light datums for
+	// rapid-fire hitscan beams (containment emitters, gyrotrons, RUST). The
+	// light has a radius of at least 2, so staggering it leaves no visible gap
+	// while roughly halving the churn.
+	if(hitscan_tiles_crossed % HITSCAN_LIGHT_TILE_STRIDE != 0)
+		return
+	if(locate(/obj/effect/projectile) in loc)
+		return
+	var/obj/effect/projectile/invislight/light = new
+	light.forceMove(loc)
+	light.copy_from(tracer_type)
+	QDEL_IN(light, 3)
 
 /obj/item/projectile/after_wounding(obj/item/organ/external/organ, datum/wound/wound)
 	//Check if we even broke skin in first place

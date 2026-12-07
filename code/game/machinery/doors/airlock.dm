@@ -1433,6 +1433,7 @@ About the new airlock wires panel:
 		if (!window_color)
 			window_color = window_material.icon_colour
 	. = ..()
+	AddElement(/datum/element/contextual_screentip_bare_hands, "Open/Close")
 
 /obj/machinery/door/airlock/Destroy()
 	if(brace)

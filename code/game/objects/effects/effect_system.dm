@@ -120,9 +120,10 @@ steam.start() -- spawns the effect
 
 /obj/effect/sparks/Move()
 	..()
-	var/turf/T = src.loc
-	if (istype(T, /turf))
-		T.hotspot_expose(1000,100)
+	// No per-step hotspot_expose: sparks are short-lived cosmetics and the
+	// New()/Destroy() exposures already cover ignition. Doing a fire-grid
+	// check on every step of every spark was a measurable cost under heavy
+	// spark output (emitters, explosions).
 
 /datum/effect/effect/system/spark_spread
 

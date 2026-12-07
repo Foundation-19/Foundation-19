@@ -1,3 +1,9 @@
+// Minimum time between "unable to be GC'd" log lines for the same type. Without
+// this, every failed soft-GC writes a synchronous log_world line (which TGS then
+// relays over the network), and transient effect types (accelerated_particle,
+// emitter projectiles, sparks) fail by the thousand every 2s during engine use.
+#define GC_FAILURE_LOG_COOLDOWN (1 MINUTES)
+
 SUBSYSTEM_DEF(garbage)
 	name = "Garbage"
 	priority = SS_PRIORITY_GARBAGE
@@ -24,6 +30,8 @@ SUBSYSTEM_DEF(garbage)
 
 	//Queue
 	var/list/queues
+	/// type path -> last world.time we logged a soft-GC failure for it (log throttling)
+	var/list/last_failure_log = list()
 	#ifdef REFERENCE_TRACKING
 	var/list/reference_find_on_fail = list()
 	#endif
@@ -180,13 +188,19 @@ SUBSYSTEM_DEF(garbage)
 				var/type = D.type
 				var/datum/qdel_item/I = items[type]
 
-				log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
-				#ifdef TESTING
-				for(var/client/admin as anything in GLOB.admins) //Using testing() here would fill the logs with ADMIN_VV garbage
-					if(!check_rights_for(admin, R_ADMIN))
-						continue
-					to_chat(admin, "## TESTING: GC: -- [ADMIN_VV(D)] | [type] was unable to be GC'd --")
-				#endif
+				// Throttle per-type: transient effect types fail by the thousand
+				// during engine use and each line is a synchronous log_world write
+				// relayed to TGS. Failures are still counted in I.failures below.
+				var/last_logged = last_failure_log[type]
+				if(isnull(last_logged) || (world.time - last_logged) >= GC_FAILURE_LOG_COOLDOWN)
+					last_failure_log[type] = world.time
+					log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
+					#ifdef TESTING
+					for(var/client/admin as anything in GLOB.admins) //Using testing() here would fill the logs with ADMIN_VV garbage
+						if(!check_rights_for(admin, R_ADMIN))
+							continue
+						to_chat(admin, "## TESTING: GC: -- [ADMIN_VV(D)] | [type] was unable to be GC'd --")
+					#endif
 				I.failures++
 
 				if (I.qdel_flags & QDEL_ITEM_SUSPENDED_FOR_LAG)
