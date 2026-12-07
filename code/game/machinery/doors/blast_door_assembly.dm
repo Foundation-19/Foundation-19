@@ -150,9 +150,8 @@
 	icon_state = "pdoor0" // The open door: just the housing, which is what the frame is.
 	anchored = FALSE
 	density = FALSE
-	// Drawn like a closed door of its kind: blast door frames above airlocks but below windows and objects,
-	// shutter frames on the object plane like shutters. Under a window, alt-click the tile to reach it.
-	plane = DEFAULT_PLANE
+	// Drawn above the airlock or window it is set up on (and still below mobs), so it can be seen and clicked.
+	plane = OBJ_PLANE
 	layer = ABOVE_WINDOW_LAYER
 	// Reachable through a window on its tile, like finished blast doors, so it can be worked on from either side.
 	atom_flags = ATOM_FLAG_ADJACENT_EXCEPTION
@@ -171,7 +170,6 @@
 	icon_state = "shutter0"
 	kit_type = /obj/item/blast_door_kit/shutters
 	door_type = /obj/machinery/door/blast/shutters/open
-	plane = OBJ_PLANE
 
 /obj/structure/blast_door_assembly/Destroy()
 	QDEL_NULL(electronics)
