@@ -35,14 +35,12 @@
 	var/open_sound = 'sounds/machines/blastdoor_open.ogg'
 	var/close_sound = 'sounds/machines/blastdoor_close.ogg'
 
-	// Blast doors and shutters, open or shut, are drawn under the airlocks, windows, low walls and grilles they share a
-	// tile with (and over floors, pipes and wires). Unfinished frames are drawn above all of those instead.
+	// Shut, a blast door is drawn above everything it shares a tile with (airlocks, windows, low walls, grilles,
+	// tables); open, it is drawn below them.
 	var/open_plane = DEFAULT_PLANE
-	var/closed_plane = DEFAULT_PLANE
-	plane = DEFAULT_PLANE
-	layer = BELOW_DOOR_LAYER
-	open_layer = BELOW_DOOR_LAYER
-	closed_layer = BELOW_DOOR_LAYER
+	var/closed_plane = OBJ_PLANE
+
+	closed_layer = ABOVE_WINDOW_LAYER
 	dir = 1
 	explosion_resistance = 25
 	atom_flags = ATOM_FLAG_ADJACENT_EXCEPTION
@@ -89,6 +87,11 @@
 		set_opacity(0)
 		layer = open_layer
 		plane = open_plane
+	else
+		// Doors that start shut used to keep the type's default plane until they first moved, so mapped blast doors
+		// were drawn under windows until they had been cycled once.
+		layer = closed_layer
+		plane = closed_plane
 
 	implicit_material = SSmaterials.get_material_by_name(MATERIAL_PLASTEEL)
 
@@ -611,6 +614,8 @@
 	heavy_plating = FALSE
 	open_sound = 'sounds/machines/shutters_open.ogg'
 	close_sound = 'sounds/machines/shutters_close.ogg'
+	open_plane = OBJ_PLANE
+	plane = OBJ_PLANE
 	min_force = 15
 	maxhealth = 500
 	explosion_resistance = 10
