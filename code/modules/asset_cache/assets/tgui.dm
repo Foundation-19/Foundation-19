@@ -18,11 +18,11 @@
 	)
 
 
-/datum/asset/simple/tgui_v9
+/datum/asset/simple/tgui_v10
 	keep_local_name = TRUE
 	assets = list(
-		"tgui9.bundle.js" = file("tgui/public/tgui.bundle.js"),
-		"tgui9.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui10.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui10.bundle.css" = file("tgui/public/tgui.bundle.css"),
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 

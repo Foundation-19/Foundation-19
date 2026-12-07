@@ -27,6 +27,7 @@ LEGACY_RECORD_STRUCTURE(all_warrants, warrant)
 
 /datum/nano_module/program/digitalwarrant/tgui_data(mob/user)
 	var/list/data = host.initial_data()
+	data["editing"] = !!activewarrant
 
 	if(activewarrant)
 		data["warrantname"] = activewarrant.fields["namewarrant"]
