@@ -171,13 +171,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 /obj/item/storage/box/samplebags
 	name = "sample bag box"
 	desc = "A box claiming to contain sample bags."
-
-/obj/item/storage/box/samplebags/New()
-	..()
-	for(var/i = 1 to 7)
-		var/obj/item/evidencebag/S = new(src)
-		S.SetName("sample bag")
-		S.desc = "a bag for holding research samples."
+	startswith = list(/obj/item/evidencebag/sample = 7)
 
 /obj/item/device/ano_scanner
 	name = "\improper Alden-Saraspova counter"
