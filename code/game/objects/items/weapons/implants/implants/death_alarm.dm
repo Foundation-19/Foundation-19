@@ -65,7 +65,7 @@
 
 	// security is split by zone here; every zone hears it~
 	for(var/channel in list("HCZ-Security", "LCZ-Security", "ECZ-Security", "Medical", "Command"))
-		GLOB.global_headset.autosay(death_message, "[mobname]'s Death Alarm", channel)
+		GLOB.global_headset.autosay(death_message, "[mobname]'s Death Alarm", channel, through_telecomms = TRUE)
 
 /obj/item/implant/death_alarm/disable()
 	. = ..()

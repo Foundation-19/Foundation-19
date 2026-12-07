@@ -295,7 +295,8 @@
 		SStgui.update_uis(src)
 
 // needs fixes later on, but at least its more optimized
-/obj/item/device/radio/proc/autosay(message, from, channel) //BS12 EDIT
+/// says a message with no speaker; through_telecomms sends it over the network so it arrives tagged and coloured as its channel~
+/obj/item/device/radio/proc/autosay(message, from, channel, through_telecomms = FALSE) //BS12 EDIT
 	var/datum/radio_frequency/connection = null
 	if(channel && channels && channels.len > 0)
 		if (channel == "department")
@@ -308,10 +309,61 @@
 		return
 
 	var/turf/position = get_turf(src)
+	if(through_telecomms)
+		// the network can sleep on lag; callers such as SSobj processing must not~
+		INVOKE_ASYNC(src, PROC_REF(autosay_subspace), message, from, connection, position.z)
+		return
 	Broadcast_Message(connection = connection, M = null,
 						vmask = FALSE, vmessage = message, radio = src,
 						message = message, name = from, job = null, realname = from, vname = from,
 						data = 0, compression = 0, level = GetConnectedZlevels(position.z), freq = connection.frequency, verbage = "states", speaking = null,
+						channel_tag = "[connection.frequency]", channel_color = channel_color_presets["Menacing Maroon"])
+
+/// sends an autosay through receiver then hub then server then broadcaster like a headset does; the channel's server stamps its name and colour~
+/// falls back to the direct broadcast when no broadcaster picks it up i.e; telecomms is down~
+/obj/item/device/radio/proc/autosay_subspace(message, from, datum/radio_frequency/connection, source_z)
+	var/datum/signal/signal = new
+	signal.transmission_method = 2 // subspace~
+	signal.frequency = connection.frequency
+	signal.data = list(
+		"mob" = null, // no speaker; Broadcast_Message() shows the from name to everyone~
+		"mobtype" = null,
+		"realname" = from,
+		"name" = from,
+		"job" = "Automated Announcement",
+		"key" = null,
+		"vmessage" = message,
+		"vname" = from,
+		"vmask" = FALSE,
+		"compression" = 0,
+		"message" = message,
+		"connection" = connection,
+		"radio" = src,
+		"slow" = 0,
+		"traffic" = 0,
+		"type" = 0, // normal broadcast~
+		"server" = null,
+		"reject" = 0,
+		"level" = source_z,
+		"channel_tag" = "[connection.frequency]", // the server swaps this for the channel name~
+		"channel_color" = channel_color_presets["Menacing Maroon"],
+		"language" = null,
+		"verb" = "states"
+	)
+
+	for(var/obj/machinery/telecomms/receiver/R in telecomms_list)
+		R.receive_signal(signal)
+	for(var/obj/machinery/telecomms/allinone/R in telecomms_list)
+		R.receive_signal(signal)
+
+	if(signal.data["done"] && (source_z in signal.data["level"]))
+		return
+
+	// telecomms is down or out of reach; say it straight on the frequency as before~
+	Broadcast_Message(connection = connection, M = null,
+						vmask = FALSE, vmessage = message, radio = src,
+						message = message, name = from, job = null, realname = from, vname = from,
+						data = 0, compression = 0, level = GetConnectedZlevels(source_z), freq = connection.frequency, verbage = "states", speaking = null,
 						channel_tag = "[connection.frequency]", channel_color = channel_color_presets["Menacing Maroon"])
 
 // Interprets the message mode when talking into a radio, possibly returning a connection datum
