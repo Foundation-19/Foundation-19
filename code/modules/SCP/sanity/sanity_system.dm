@@ -551,10 +551,6 @@
 	QDEL_NULL(sanity)
 	return ..()
 
-/mob/living/carbon/human/Life()
-	if(sanity)
-		sanity.process_sanity()
-	return ..()
 
 // SCP proximity/interaction exposure entry points.
 /mob/living/carbon/human/proc/adjust_sanity(amount, source)

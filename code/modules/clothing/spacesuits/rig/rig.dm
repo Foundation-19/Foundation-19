@@ -191,6 +191,20 @@
 /obj/item/rig/Destroy()
 	for(var/obj/item/piece in list(gloves,boots,helmet,chest))
 		qdel(piece)
+	for(var/obj/item/rig_module/module in installed_modules)
+		module.holder = null
+		qdel(module)
+	installed_modules = null
+	selected_module = null
+	visor = null
+	speech = null
+	QDEL_NULL(air_supply)
+	QDEL_NULL(cell)
+	if(wearer)
+		if(wearer.wearing_rig == src)
+			wearer.wearing_rig = null
+		wearer = null
+	mob_icon = null
 	STOP_PROCESSING(SSobj, src)
 	qdel(wires)
 	wires = null
