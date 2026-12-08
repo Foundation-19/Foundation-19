@@ -69,5 +69,6 @@
 		active_bounties += B
 
 /datum/controller/subsystem/supply/proc/check_bounties(atom/A)
-	for(var/datum/bounty/B in active_bounties)
+	// Copy the list: contribute() -> complete() removes from active_bounties.
+	for(var/datum/bounty/B in active_bounties.Copy())
 		B.contribute(A)

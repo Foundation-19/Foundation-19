@@ -1,8 +1,3 @@
-// Breach Aftermath -- post-breach structural repair, decontamination,
-// lessons learned and debriefs. Ported from daedalusdock, adapted to F19:
-//  - research rewards go through scp_systems_award_research (per-SCP datums)
-//  - aftermath records are created automatically from hook_scp_breach
-//    and stamped on recontainment via hook_scp_recontained
 
 SUBSYSTEM_DEF(breach_aftermath)
 	name = "Breach Aftermath"

@@ -1,11 +1,4 @@
-// Sanity System for Foundation-19.
-// Ported from daedalusdock code/datums/sanity_system.dm (AGPL), adapted:
-//  - uses F19 SSmobs processing pattern via Life() calls instead of SSobj datum
-//    processing (datum processing here lacks a per-datum processor)
-//  - hallucinations ride F19's existing adjust_hallucination() pipeline
-//  - medications hook into existing reagents/amnestics
-//  - no TG quirks/mood dependencies
-//  - state/trauma/insanity defines live in sanity_defines.dm (dme order)
+
 
 #define SANITY_NEUTRAL "neutral"
 #define SANITY_GOOD "good"

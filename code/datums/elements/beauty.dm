@@ -1,8 +1,6 @@
-// Room beauty -> mood. Decorative atoms carry a beauty value via this element,
-// which accumulates on their area; mobs in very nice or very ugly rooms get a
-// small, persistent mood modifier. Adapted in concept from daedalusdock.
+
 /datum/element/beauty
-	element_flags = ELEMENT_BESPOKE
+	element_flags = ELEMENT_BESPOKE | ELEMENT_DETACH
 	id_arg_index = 2
 	var/beauty = 0
 

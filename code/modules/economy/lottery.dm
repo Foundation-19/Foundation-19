@@ -48,7 +48,7 @@
 	else if(roll >= 850)
 		prize = 25
 	else if(roll >= 700)
-		prize = 5
+		prize = 10
 	scratched = TRUE
 
 	if(prize > 0)

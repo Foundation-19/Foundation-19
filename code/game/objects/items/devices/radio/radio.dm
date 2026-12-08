@@ -88,6 +88,9 @@
 			radio_controller.remove_object(src, radiochannels[ch_name])
 	if(get_cell())
 		STOP_PROCESSING(SSobj, src)
+	// The cell is an instantiated child of the radio; free it or it harddels.
+	if(istype(cell))
+		QDEL_NULL(cell)
 	return ..()
 
 /obj/item/device/radio/attack_self(mob/user as mob)

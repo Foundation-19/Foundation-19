@@ -1,9 +1,4 @@
-// SCP cross-round persistence for Foundation-19.
-// Ported from daedalusdock's scp_persistence.dm, adapted:
-//  - keyed by our /datum/scp designation ("035", "082", ...)
-//  - no TG skill persistence (F19 has no /datum/skills)
-//  - no /mob/living/scp base class; works off atom.SCP like the rest of F19
-// Data file: data/scp_persistence.json via rustg_file_write / file2text.
+
 
 SUBSYSTEM_DEF(scp_persistence)
 	name = "SCP Persistence"

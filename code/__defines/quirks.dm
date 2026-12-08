@@ -13,7 +13,6 @@
 
 #define QUIRK_TRAIT "quirk"
 
-/// Location string for item quirks, mirrors daedalusdock LOCATION_BACKPACK.
 #define QUIRK_LOCATION_BACKPACK "backpack"
 
 /// Maximum number of quirks a character can select.

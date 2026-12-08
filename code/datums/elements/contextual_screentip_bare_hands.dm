@@ -1,7 +1,4 @@
-// Contextual screentip shown while hovering this atom with an empty hand.
-// Adapted from daedalusdock; our tree uses atom_flags + harm-intent (no
-// combat_mode toggle) and fires COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM with
-// (context, held_item, user).
+
 /datum/element/contextual_screentip_bare_hands
 	element_flags = ELEMENT_BESPOKE | ELEMENT_DETACH
 	id_arg_index = 2

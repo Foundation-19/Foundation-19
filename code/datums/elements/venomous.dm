@@ -1,8 +1,4 @@
-/**
- * Venomous element: makes an item's or hostile simplemob's attacks poison the
- * target. Adapted from daedalusdock; the projectile branch is dropped because
- * our tree fires no on-hit projectile signal (guns hook COMSIG_GUN_FIRED).
- */
+
 /datum/element/venomous
 	element_flags = ELEMENT_BESPOKE
 	id_arg_index = 2

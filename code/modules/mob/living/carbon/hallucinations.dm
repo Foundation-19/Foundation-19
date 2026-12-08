@@ -416,3 +416,22 @@
 	var/image/I = image('icons/effects/blood.dmi', pick("mfloor1", "mfloor2", "mfloor3", "mfloor4", "mfloor5", "mfloor6", "mfloor7"), layer = BELOW_TABLE_LAYER)
 	I.color = COLOR_BLOOD_HUMAN
 	return I
+
+// A phantom cinematic message briefly flashes onto the screen. This is the
+// automatic, in-play caller for the screen_alerts system.
+/datum/hallucination/screen_text
+	min_power = 25
+	allow_duplicates = 0
+	var/list/screen_messages = list(
+		"YOU ARE NOT ALONE",
+		"IT SEES YOU",
+		"THE WALLS ARE BREATHING",
+		"RUN.",
+		"CONTAINMENT FAILURE",
+		"LOOK BEHIND YOU",
+	)
+
+/datum/hallucination/screen_text/start()
+	if(!holder || !holder.client)
+		return
+	holder.play_screen_text(pick(screen_messages))

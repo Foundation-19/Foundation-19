@@ -1,9 +1,4 @@
-// Player Engagement Pack for Foundation-19.
-// Ported from daedalusdock persistent_progression (login_streak, prestige,
-// progressive_job_unlock, round_awards), consolidated and adapted:
-//  - single JSON persistence file data/player_engagement.json via rustg
-//  - no TG persistent_progression dependency; this datum IS the store
-//  - no skill system hooks; progressive unlock gates by playtime instead
+
 
 #define ENGAGEMENT_FILE "data/player_engagement.json"
 #define ENGAGEMENT_SAVE_INTERVAL 5 MINUTES

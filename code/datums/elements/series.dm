@@ -1,9 +1,4 @@
-/**
- * ## series element!
- *
- * Assigns a series number to collectables and shows it on examine.
- * Adapted from daedalusdock for our COMSIG_ATOM_EXAMINED(to_chat) contract.
- */
+
 /datum/element/series
 	element_flags = ELEMENT_BESPOKE | ELEMENT_DETACH
 	id_arg_index = 2

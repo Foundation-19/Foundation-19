@@ -37,6 +37,8 @@
 	mechanical_difficulty = "Easy"
 	duties = "Communicate with your site's department heads. Delegate high-level responsibilities. Manage the site during on-going threats."
 
+	software_on_spawn = list(/datum/computer_file/program/directives)
+
 /datum/job/captain/get_access()
 	return get_all_site_access()
 
@@ -91,6 +93,8 @@
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Low - Medium"
 	duties = "Manage available jobs. Change people's jobs and access levels. Assist the Site Director with human resources."
+
+	software_on_spawn = list(/datum/computer_file/program/directives)
 
 // COMMUNICATIONS
 

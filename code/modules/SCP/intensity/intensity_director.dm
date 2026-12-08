@@ -1,9 +1,3 @@
-// Intensity Director for Foundation-19.
-// Ported from daedalusdock scp_intensity_director.dm, adapted:
-//  - tier score from F19-native signals: active breaches (research tracker),
-//    security level, casualties, round time
-//  - event pools trimmed to F19-supported actions (announcements, power events,
-//    SCP agitation, trait reveals) -- no TG-only systems referenced
 
 #define INTENSITY_CALM 1
 #define INTENSITY_TENSION 2

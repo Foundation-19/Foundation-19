@@ -1,8 +1,4 @@
-// Central event hooks that drive world reactions to SCP events.
-// Ported from daedalusdock scp_integration_hooks.dm, adapted to F19:
-//  - no TG security_level enum; uses F19 security state escalation
-//  - no SSfacility_announcements; uses priority_announcement
-//  - zone lighting via F19 area power helpers
+
 
 var/list/scp_breach_cooldown = list()
 

@@ -1,9 +1,3 @@
-// SCP Personality Traits for Foundation-19.
-// Ported from daedalusdock scp_personality_traits.dm, adapted:
-//  - F19 has no /mob/living/scp base class; traits key off the SCP designation
-//    and apply via a generic trait-effects map on the SCP datum.
-//  - Effects readable by any system via SSscp_personality.get_trait_effects(designation).
-//  - Discovery: anomaly scanner and observation events feed scan_for_trait().
 
 #define SCP_PERSONALITY_HIDDEN 1
 #define SCP_PERSONALITY_PARTIAL 2

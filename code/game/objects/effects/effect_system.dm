@@ -31,6 +31,13 @@ would spawn and follow the beaker, even if it is carried or thrown.
 /datum/effect/effect/system/proc/attach(atom/atom)
 		holder = atom
 
+/datum/effect/effect/system/Destroy()
+	// Break the system <-> holder reference cycle so a destroyed holder (e.g. an
+	// RCD and its spark_system) can be collected rather than hard-deleting.
+	holder = null
+	location = null
+	return ..()
+
 /datum/effect/effect/system/proc/start()
 
 /datum/effect/effect/system/proc/spread()

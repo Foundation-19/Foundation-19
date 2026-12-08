@@ -1,5 +1,4 @@
-// Contextual screentip shown while hovering this atom with a specific item
-// type. Adapted from daedalusdock for our screentip signal contract.
+
 /datum/element/contextual_screentip_item_typechecks
 	element_flags = ELEMENT_BESPOKE | ELEMENT_DETACH
 	id_arg_index = 2

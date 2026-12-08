@@ -1,12 +1,3 @@
-/**
- * Queued, typewriter-style cinematic text overlays.
- *
- * Adapted from daedalusdock. Our codebase already has a bottom-left
- * typewriter (show_blurb) and a bare /atom/movable/screen/text; this adds the
- * generic, queueable screen_text system with picture / admin-announce / HUD
- * variants used for events, hallucinations and breach alerts.
- */
-
 /// Play a screen text on a mob. Queues behind any already-running text.
 /mob/proc/play_screen_text(text, alert = /atom/movable/screen/text/screen_text)
 	set waitfor = FALSE
@@ -26,7 +17,8 @@
 	text_box.owner_ref = weakref(client)
 
 	if(LAZYLEN(client.screen_texts) == 1) // one at a time, for readability
-		text_box.play_to_client()
+		INVOKE_ASYNC(text_box, TYPE_PROC_REF(/atom/movable/screen/text/screen_text, play_to_client))
+	return text_box
 
 /atom/movable/screen/text/screen_text
 	icon = null
@@ -174,7 +166,7 @@
 	auto_end = FALSE
 
 // Admin entry point so the screen-text system is usable without custom event
-// code: pick a player and a message, then play it to them.
+// code: pick a player, a message and one of the available styles.
 /client/proc/cmd_admin_screen_text()
 	set name = "Show Screen Text"
 	set category = "Admin"
@@ -187,7 +179,21 @@
 	var/text = input(src, "What should it say?", "Screen Text") as null|text
 	if(!text)
 		return
-	target.play_screen_text(text)
+	var/list/styles = list(
+		"Default" = /atom/movable/screen/text/screen_text,
+		"Picture" = /atom/movable/screen/text/screen_text/picture,
+		"Hardsuit Visor" = /atom/movable/screen/text/screen_text/picture/hardsuit_visor,
+		"Admin Announce" = /atom/movable/screen/text/screen_text/admin_announce,
+		"Atom HUD (persistent)" = /atom/movable/screen/text/screen_text/atom_hud,
+	)
+	var/style_choice = input(src, "Which style?", "Screen Text") as null|anything in styles
+	if(!style_choice)
+		return
+	var/atom/movable/screen/text/screen_text/box = target.play_screen_text(text, styles[style_choice])
+	if(box && !box.auto_end)
+		// Persistent styles (atom_hud) are cleared automatically so they don't
+		// linger on the player's screen forever.
+		addtimer(CALLBACK(box, TYPE_PROC_REF(/atom/movable/screen/text/screen_text, end_play)), 15 SECONDS)
 	to_chat(src, SPAN_NOTICE("Sent screen text to [key_name(target)]."))
 	log_admin("[key_name(src)] sent a screen text to [key_name(target)]: [text]")
 	message_admins("[key_name_admin(src)] sent a screen text to [key_name_admin(target)].")

@@ -1,7 +1,3 @@
-// Facility Morale -- site-wide and per-zone personnel morale with timed
-// modifiers and threshold effects. Ported from daedalusdock, adapted:
-//  - priority_announcement instead of daedalus announce procs
-//  - zone keys kept generic (LCZ/HCZ/EZ/Surface/Engineering/Medical)
 
 #define FACILITY_MORALE_CRISIS 20
 #define FACILITY_MORALE_LOW 40

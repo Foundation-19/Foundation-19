@@ -306,3 +306,16 @@
 	)
 	cost = 20
 	containername = "pronoun badge crate"
+
+/decl/hierarchy/supply_pack/nonessent/scratchcards
+	name = "Rec - Morale Scratchcards"
+	contains = list(/obj/item/lottery_ticket = 20)
+	cost = 40
+	containername = "morale scratchcard crate"
+
+/decl/hierarchy/supply_pack/nonessent/combat_manuals
+	name = "Training - Combat Manuals"
+	contains = list(/obj/item/martial_manual/sol_combat,
+					/obj/item/martial_manual/wrestling)
+	cost = 30
+	containername = "combat manual crate"

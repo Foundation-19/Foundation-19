@@ -1,8 +1,4 @@
-// SCP Codex System for Foundation-19.
-// Ported from daedalusdock scp_codex_system.dm, adapted:
-//  - per-ckey unlock states persisted via SSscp_persistence's JSON file
-//  - discovery hooks: first examine, tests, breaches (fed from research system)
-//  - no TG persistent_progression XP; discovery is its own reward
+
 
 #define CODEX_LOCKED 0
 #define CODEX_BASIC 1

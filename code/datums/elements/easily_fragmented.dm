@@ -1,8 +1,4 @@
-/*
- * Makes an item fragile: a chance to snap into pieces after it is used.
- * Adapted from daedalusdock. Our /obj/item has no deconstruct(), so the
- * broken item is simply destroyed.
- */
+
 
 /datum/element/easily_fragmented
 	element_flags = ELEMENT_BESPOKE

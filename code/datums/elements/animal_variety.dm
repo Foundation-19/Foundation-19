@@ -1,10 +1,4 @@
-/**
- * # animal variety element!
- *
- * Picks a sprite suffix from a list given on creation and appends it to the
- * simplemob's icon state, so batches of animals look varied. Adapted from
- * daedalusdock (our simplemobs have no base_pixel_x, so we use initial()).
- */
+
 /datum/element/animal_variety
 	element_flags = ELEMENT_BESPOKE | ELEMENT_DETACH
 	id_arg_index = 2
