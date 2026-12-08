@@ -88,6 +88,38 @@
 	basic_hit(A, D, rand(6, 10))
 	return TRUE
 
+/datum/martial_art/mtf_combatives
+	name = "MTF Combatives"
+	id = "mtf_combatives"
+
+/datum/martial_art/mtf_combatives/harm_act(mob/living/carbon/human/A, mob/living/D)
+	if(!isliving(D))
+		return FALSE
+	basic_hit(A, D, rand(9, 15))
+	if(prob(25))
+		D.AdjustWeakened(2 SECONDS)
+	return TRUE
+
+/datum/martial_art/mtf_combatives/disarm_act(mob/living/carbon/human/A, mob/living/D)
+	if(!isliving(D))
+		return FALSE
+	var/obj/item/I = D.get_active_hand()
+	if(I && D.unEquip(I))
+		I.throw_at_random(FALSE, 1, 1)
+		A.visible_message(SPAN_DANGER("\The [A] strips \the [I] from \the [D]'s grip!"))
+	if(prob(30))
+		D.AdjustStunned(1 SECONDS)
+	return TRUE
+
+/datum/martial_art/mtf_combatives/grab_act(mob/living/carbon/human/A, mob/living/D)
+	if(!isliving(D) || D.anchored)
+		return FALSE
+	A.visible_message(SPAN_DANGER("\The [A] sweeps \the [D]'s legs out and drives them down!"))
+	D.apply_damage(rand(6, 10), BRUTE, BP_CHEST)
+	D.AdjustWeakened(2 SECONDS)
+	playsound(get_turf(D), 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
+	return TRUE
+
 // Manuals teach their art on use in-hand.
 /obj/item/martial_manual
 	name = "combat manual"
@@ -104,7 +136,13 @@
 		return
 	var/mob/living/carbon/human/H = user
 	var/datum/martial_art/MA = new art_type()
+	if(H.knows_martial_art(MA.type))
+		to_chat(user, SPAN_WARNING("You already know [MA.name]."))
+		qdel(MA)
+		return
 	MA.teach(H)
+	// A manual is a one-use consumable; study it once and it falls apart.
+	qdel(src)
 
 /obj/item/martial_manual/sol_combat
 	name = "\improper Sol Combat manual"
@@ -113,6 +151,51 @@
 /obj/item/martial_manual/wrestling
 	name = "wrestling manual"
 	art_type = /datum/martial_art/wrestling
+
+/obj/item/martial_manual/mtf_combatives
+	name = "\improper MTF Combatives manual"
+	desc = "A restricted manual of Mobile Task Force close-quarters take-down drills."
+	art_type = /datum/martial_art/mtf_combatives
+
+// Does this human already know an art of the given typepath?
+/mob/living/carbon/human/proc/knows_martial_art(datum/martial_art/check_type)
+	for(var/datum/martial_art/known in known_martial_arts)
+		if(known.type == check_type)
+			return TRUE
+	return FALSE
+
+// Switch which learned style drives our unarmed combat hooks.
+/mob/living/carbon/human/verb/switch_martial_art()
+	set name = "Switch Fighting Style"
+	set category = "IC"
+	set desc = "Change which of your learned fighting styles you use in unarmed combat."
+
+	if(!length(known_martial_arts))
+		to_chat(src, SPAN_WARNING("You don't know any fighting styles."))
+		return
+	var/list/choices = list()
+	for(var/datum/martial_art/MA in known_martial_arts)
+		if(!QDELETED(MA))
+			choices[MA.name] = MA
+	if(!length(choices))
+		return
+	if(length(choices) == 1)
+		var/datum/martial_art/only_one
+		for(var/nm in choices)
+			only_one = choices[nm]
+			break
+		if(!QDELETED(only_one))
+			primary_martial_art = only_one
+			to_chat(src, SPAN_NOTICE("You ready your knowledge of [only_one.name]."))
+		return
+	var/pickname = input(src, "Which fighting style will you use?", "Fighting Style") as null|anything in choices
+	if(!pickname)
+		return
+	var/datum/martial_art/chosen = choices[pickname]
+	if(QDELETED(chosen))
+		return
+	primary_martial_art = chosen
+	to_chat(src, SPAN_NOTICE("You shift your stance into [chosen.name]."))
 
 // Admin entry point so martial arts are testable without map/asset work.
 /client/proc/cmd_admin_teach_martial_art()

@@ -785,10 +785,10 @@ About the new airlock wires panel:
 /obj/machinery/door/airlock/attack_ghost(mob/user)
 	tgui_interact(user)
 
-/obj/machinery/door/airlock/tgui_interact(mob/user, datum/tgui/ui)
+/obj/machinery/door/airlock/tgui_interact(mob/user, datum/tgui/ui, datum/tgui_state/state = GLOB.default_tgui_state)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "Airlock", "Airlock Controls")
+		ui = new(user, src, "Airlock", "Airlock Controls", state = state)
 		ui.open()
 
 /obj/machinery/door/airlock/tgui_data(mob/user)

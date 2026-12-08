@@ -708,7 +708,7 @@ var/list/admin_verbs_mentors = list(
 	if(!S) return
 
 	var/datum/nano_module/law_manager/L = new(S)
-	L.ui_interact(usr, state = GLOB.admin_state)
+	L.tgui_interact(usr, state = GLOB.admin_tgui_state)
 	log_and_message_staff("has opened [S]'s law manager.")
 	SSstatistics.add_field_details("admin_verb","MSL") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
@@ -723,7 +723,7 @@ var/list/admin_verbs_mentors = list(
 	if(!H) return
 
 	log_and_message_staff("is altering the appearance of [H].")
-	H.change_appearance(APPEARANCE_ALL, FALSE, usr, state = GLOB.admin_state)
+	H.change_appearance(APPEARANCE_ALL, FALSE, usr, state = GLOB.admin_tgui_state)
 	SSstatistics.add_field_details("admin_verb","CHAA") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/change_human_appearance_self()

@@ -165,6 +165,21 @@
 	play_delay = 0.5
 	auto_end = FALSE
 
+// Cinematic red banner shown to the whole crew when the site escalates to a
+// severe security level (code red and above).
+/atom/movable/screen/text/screen_text/security_alert
+	plane = ABOVE_HUD_PLANE
+	screen_loc = "CENTER,TOP-2"
+	style_open = "<span class='maptext' style='font-size:24pt;text-align:center;color:#e12525;font-weight:bold;-dm-text-outline: 2px black' valign='top'>"
+	style_close = "</span>"
+
+	maptext_width = 512
+	maptext_height = 64
+	maptext_x = -256
+	maptext_y = 0
+	play_delay = 0.5
+	fade_out_delay = 6 SECONDS
+
 // Admin entry point so the screen-text system is usable without custom event
 // code: pick a player, a message and one of the available styles.
 /client/proc/cmd_admin_screen_text()

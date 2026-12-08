@@ -316,6 +316,7 @@
 /decl/hierarchy/supply_pack/nonessent/combat_manuals
 	name = "Training - Combat Manuals"
 	contains = list(/obj/item/martial_manual/sol_combat,
-					/obj/item/martial_manual/wrestling)
+					/obj/item/martial_manual/wrestling,
+					/obj/item/martial_manual/mtf_combatives)
 	cost = 30
 	containername = "combat manual crate"
