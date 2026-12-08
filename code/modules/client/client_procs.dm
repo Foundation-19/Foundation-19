@@ -249,9 +249,8 @@
 	// Ship the tgui bundles during the connection idle window instead of
 	// on the first window open: otherwise the first UI click stalls for
 	// seconds while browse_rsc transfers ~2MB and the verify round-trip
-	// completes. tgui_panel/say ride along so the chat/status panes are
+	// completes. tgui_panel rides along so the chat/status panes are
 	// warm too.
-	src.tgui_say = new(src, "tgui_say")
 	INVOKE_ASYNC(src, PROC_REF(preload_tgui_assets))
 
 	connection_time = world.time
@@ -317,7 +316,6 @@
 	// logout path (log showed 0.8-1.7s per disconnect). Clearing these lets the
 	// screen atoms be collected independently, and queuing the hard delete
 	// (QDEL_HINT_HARDDEL) keeps the remainder off the disconnect call stack.
-	QDEL_NULL(tgui_say)
 	if(islist(screen_texts))
 		QDEL_LIST(screen_texts)
 		screen_texts = null

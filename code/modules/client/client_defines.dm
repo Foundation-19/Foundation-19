@@ -57,9 +57,6 @@
 	/// Queue of cinematic typewriter texts (see code/modules/screen_alerts).
 	var/list/screen_texts
 
-	/// TGUI-Say chat modal (see code/modules/mob/typing_indicator.dm).
-	var/datum/tgui_say/tgui_say
-
 	///custom movement keys for this client
 	var/list/movement_keys = list()
 	///Are we locking our movement input?
