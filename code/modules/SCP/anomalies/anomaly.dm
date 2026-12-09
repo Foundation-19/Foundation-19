@@ -1,8 +1,10 @@
+GLOBAL_LIST_EMPTY(active_anomalies)
+
 /obj/effect/anomaly
 	name = "anomaly"
 	desc = "An unstable, localized disruption of local reality."
-	icon = 'icons/effects/effects.dmi'
-	icon_state = "static"
+	icon = 'icons/effects/anomalies.dmi'
+	icon_state = "anom"
 	anchored = TRUE
 	density = FALSE
 
@@ -17,11 +19,13 @@
 /obj/effect/anomaly/New()
 	. = ..()
 	spawn_time = world.time
+	GLOB.active_anomalies += src
 	pulse_timer = addtimer(CALLBACK(src, PROC_REF(pulse)), pulse_interval, TIMER_LOOP | TIMER_STOPPABLE)
 	detonate_timer = addtimer(CALLBACK(src, PROC_REF(detonate)), lifetime, TIMER_STOPPABLE)
 	announce_spawn()
 
 /obj/effect/anomaly/Destroy()
+	GLOB.active_anomalies -= src
 	if(pulse_timer)
 		deltimer(pulse_timer)
 		pulse_timer = null
@@ -64,6 +68,9 @@
 	visible_message(SPAN_NOTICE("[src] stabilizes, its energies dispersing harmlessly."))
 	if(user)
 		to_chat(user, SPAN_NOTICE("You neutralize [src]."))
+	var/turf/core_turf = get_turf(src)
+	if(core_turf)
+		new /obj/item/anomaly_core(core_turf)
 	qdel(src)
 
 /obj/effect/anomaly/examine(mob/user)
@@ -74,6 +81,7 @@
 /obj/effect/anomaly/grav
 	name = "gravitational anomaly"
 	desc = "A localized gravitational distortion dragging its surroundings inward."
+	icon_state = "vortex"
 
 /obj/effect/anomaly/grav/anomalyEffect()
 	for(var/atom/movable/M in range(radius, src))
@@ -86,6 +94,40 @@
 		step_towards(M, src)
 
 /obj/effect/anomaly/grav/detonation_effect()
+	explosion(get_turf(src), 0, 1, 2, 3)
+
+/obj/effect/anomaly/bluespace
+	name = "bluespace anomaly"
+	desc = "A localized tear in local space, randomly displacing nearby matter."
+	icon_state = "anom"
+
+/obj/effect/anomaly/bluespace/anomalyEffect()
+	for(var/mob/living/L in range(radius, src))
+		if(prob(20))
+			var/turf/T = get_step(L, pick(GLOB.alldirs))
+			if(T)
+				L.forceMove(T)
+
+/obj/effect/anomaly/bluespace/detonation_effect()
+	for(var/mob/living/L in range(radius + 2, src))
+		var/turf/T = locate(rand(1, world.maxx), rand(1, world.maxy), src.z)
+		if(T)
+			L.forceMove(T)
+
+/obj/effect/anomaly/flux
+	name = "flux anomaly"
+	desc = "A crackling electromagnetic anomaly bleeding energy into its surroundings."
+	icon_state = "flux"
+
+/obj/effect/anomaly/flux/anomalyEffect()
+	for(var/mob/living/L in range(radius, src))
+		if(prob(15))
+			L.adjustFireLoss(5)
+	for(var/obj/machinery/light/L2 in range(radius, src))
+		if(prob(20))
+			L2.flicker()
+
+/obj/effect/anomaly/flux/detonation_effect()
 	explosion(get_turf(src), 0, 1, 2, 3)
 
 /obj/item/anomaly_neutralizer
@@ -110,3 +152,20 @@
 	user.visible_message(SPAN_NOTICE("[user] aims [src] at [A]."), SPAN_NOTICE("You engage [src] on [A]."))
 	addtimer(CALLBACK(A, TYPE_PROC_REF(/obj/effect/anomaly, neutralize), user), 5 SECONDS)
 	return ..()
+
+/obj/item/anomaly_core
+	name = "anomaly core"
+	desc = "A stabilized fragment of a localized anomaly. Research can extract data from it."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "health"
+	w_class = ITEM_SIZE_SMALL
+	var/harvested = FALSE
+
+/obj/item/anomaly_core/attack_self(mob/user)
+	if(harvested)
+		return
+	harvested = TRUE
+	if(user)
+		to_chat(user, SPAN_NOTICE("You extract research data from \the [src]."))
+	scp_systems_award_research(25, "anomaly_core", null)
+	qdel(src)

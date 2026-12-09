@@ -30,7 +30,7 @@ var/list/scp_breach_cooldown = list()
 
 	// Breach aftermath record (repair/decon/debrief loop)
 	if(SSbreach_aftermath)
-		SSbreach_aftermath.on_breach(designation, breach_zone)
+		SSbreach_aftermath.on_breach(designation, breach_zone, scp_atom)
 
 	// Persistence bookkeeping
 	if(SSscp_persistence && SSscp_persistence.manager)

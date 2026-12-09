@@ -322,3 +322,15 @@
 					/obj/item/martial_manual/krav_maga)
 	cost = 30
 	containername = "combat manual crate"
+
+/decl/hierarchy/supply_pack/nonessent/supermatter_manual
+	name = "Reference - Supermatter Operations Manual"
+	contains = list(/obj/item/book/manual/supermatter)
+	cost = 15
+	containername = "supermatter reference crate"
+/decl/hierarchy/supply_pack/nonessent/anomaly_kit
+	name = "Engineering - Anomaly Response Kit"
+	contains = list(/obj/item/anomaly_neutralizer,
+					/obj/item/scp_scanner/experimental)
+	cost = 40
+	containername = "anomaly response crate"

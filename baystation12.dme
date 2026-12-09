@@ -3315,6 +3315,7 @@
 #include "code\modules\SCP\hud_data.dm"
 #include "code\modules\SCP\scp.dm"
 #include "code\modules\SCP\anomalies\anomaly.dm"
+#include "code\modules\SCP\systems\site_command_program.dm"
 #include "code\modules\SCP\Abnormalities\white_night.dm"
 #include "code\modules\SCP\Abnormalities\white_night_apostles.dm"
 #include "code\modules\SCP\codex\scp_codex_system.dm"

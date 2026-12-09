@@ -15,14 +15,14 @@ SUBSYSTEM_DEF(breach_aftermath)
 		aftermath_log.Cut(1, 50)
 
 // Called from hook_scp_breach. Creates (or reuses) an aftermath record.
-/datum/controller/subsystem/breach_aftermath/proc/on_breach(scp_id, zone)
+/datum/controller/subsystem/breach_aftermath/proc/on_breach(scp_id, zone, atom/scp_atom = null)
 	if(!scp_id)
 		return
 	for(var/a_id in active_aftermaths)
 		var/list/a = active_aftermaths[a_id]
 		if(a["scp_id"] == scp_id)
 			return
-	create_aftermath(scp_id, zone, 0)
+	create_aftermath(scp_id, zone, 0, scp_atom)
 
 // Called from hook_scp_recontained. Stamps the elapsed breach duration
 // onto any open aftermath record for this SCP.
@@ -33,6 +33,13 @@ SUBSYSTEM_DEF(breach_aftermath)
 		var/list/a = active_aftermaths[a_id]
 		if(a["scp_id"] == scp_id && !a["breach_duration"])
 			a["breach_duration"] = round((world.time - a["start_time"]) / 600, 1)
+			var/turf/breach_turf = a["breach_loc"] ? a["breach_loc"].resolve() : null
+			var/atom/scp_atom_ref = a["scp_ref"] ? a["scp_ref"].resolve() : null
+			if(breach_turf || scp_atom_ref)
+				var/list/measured = measure_aftermath(breach_turf, scp_atom_ref)
+				a["structural_damage"] = measured["structural"]
+				a["contamination_level"] = measured["contamination"]
+				a["personnel_casualties"] = measured["casualties"]
 			log_event(list(
 				"id" = a_id,
 				"event" = "recontained",
@@ -41,17 +48,21 @@ SUBSYSTEM_DEF(breach_aftermath)
 				"time" = time2text(world.time, "hh:mm:ss"),
 			))
 
-/datum/controller/subsystem/breach_aftermath/proc/create_aftermath(scp_id, zone, breach_duration)
+/datum/controller/subsystem/breach_aftermath/proc/create_aftermath(scp_id, zone, breach_duration, atom/scp_atom = null)
 	var/aftermath_id = "after_[world.time]_[scp_id]"
+	var/weakref/loc_ref = scp_atom ? weakref(get_turf(scp_atom)) : null
+	var/weakref/scp_ref = scp_atom ? weakref(scp_atom) : null
 	active_aftermaths[aftermath_id] = list(
 		"id" = aftermath_id,
 		"scp_id" = scp_id,
 		"zone" = zone || "unknown",
 		"breach_duration" = breach_duration,
 		"start_time" = world.time,
-		"structural_damage" = rand(10, 50),
-		"contamination_level" = rand(0, 30),
-		"personnel_casualties" = rand(0, 3),
+		"breach_loc" = loc_ref,
+		"scp_ref" = scp_ref,
+		"structural_damage" = loc_ref ? 0 : rand(10, 50),
+		"contamination_level" = scp_ref ? 0 : rand(0, 30),
+		"personnel_casualties" = loc_ref ? 0 : rand(0, 3),
 		"lessons_learned" = list(),
 		"repairs_done" = 0,
 		"debrief_done" = FALSE,
@@ -64,6 +75,30 @@ SUBSYSTEM_DEF(breach_aftermath)
 		"time" = time2text(world.time, "hh:mm:ss"),
 	))
 	return aftermath_id
+
+/datum/controller/subsystem/breach_aftermath/proc/measure_aftermath(turf/breach_turf, atom/scp_atom)
+	. = list("structural" = 0, "contamination" = 0, "casualties" = 0)
+	if(breach_turf)
+		var/structural = 0
+		for(var/obj/machinery/M in range(15, breach_turf))
+			if(M.stat & BROKEN)
+				structural += 10
+		.["structural"] = min(structural, 80)
+		var/cas = 0
+		for(var/mob/living/carbon/human/H in range(20, breach_turf))
+			if(H.stat == DEAD)
+				cas++
+		.["casualties"] = cas
+	if(scp_atom && scp_atom.SCP)
+		var/cont = 5
+		switch(scp_atom.SCP.classification)
+			if(SCP_KETER)
+				cont = 30
+			if(SCP_EUCLID)
+				cont = 15
+		if(scp_atom.SCP.metaFlags & SCP_MEMETIC)
+			cont += 15
+		.["contamination"] = cont
 
 /datum/controller/subsystem/breach_aftermath/proc/repair_damage(aftermath_id, amount, mob/living/carbon/human/engineer)
 	if(!active_aftermaths[aftermath_id] || !istype(engineer))
@@ -103,6 +138,8 @@ SUBSYSTEM_DEF(breach_aftermath)
 		to_chat(submitter, SPAN_NOTICE("Lesson learned submitted: [lesson_text]."))
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("aftermath_lesson_[aftermath_id]", 2, "all", 3 MINUTES, 0)
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.observe_event("breach_psychology", aftermath["scp_id"], submitter)
 	return TRUE
 
 /datum/controller/subsystem/breach_aftermath/proc/complete_debrief(aftermath_id, mob/living/carbon/human/officer)
@@ -132,6 +169,8 @@ SUBSYSTEM_DEF(breach_aftermath)
 	))
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("debrief_[aftermath_id]", 6, "all", 4 MINUTES, 0)
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.observe_event("breach_psychology", aftermath["scp_id"], officer)
 	active_aftermaths -= aftermath_id
 	return TRUE
 

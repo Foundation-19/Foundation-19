@@ -118,6 +118,9 @@
 		SSevidence_board.file_scan_evidence(user, target, result, src)
 
 /obj/item/scp_scanner/proc/resolve_scan_atom(atom/target, mob/living/user)
+	if(istype(target, /obj/effect/anomaly))
+		scan_anomaly_entity(target, user)
+		return
 	if(target.SCP)
 		scan_anomaly(target, user)
 	if(target.forensic_holder)
@@ -125,6 +128,16 @@
 	else if(!target.SCP)
 		last_scan_result = "No significant readings detected on [target]."
 		to_chat(user, SPAN_NOTICE(last_scan_result))
+
+/obj/item/scp_scanner/proc/scan_anomaly_entity(atom/target, mob/living/user)
+	var/obj/effect/anomaly/A = target
+	var/remaining = max(0, round((A.spawn_time + A.lifetime - world.time) / 10))
+	var/list/output = list()
+	output += SPAN_WARNING("<b>Anomaly Scan -- [A.name]</b>")
+	output += SPAN_NOTICE("Readings indicate a localized anomaly.")
+	output += SPAN_WARNING("Estimated detonation in ~[remaining] seconds. Recommend neutralizer deployment.")
+	last_scan_result = jointext(output, "\n")
+	to_chat(user, last_scan_result)
 
 /obj/item/scp_scanner/afterattack(atom/target, mob/living/user, proximity)
 	if(!proximity || !target || isliving(target))
