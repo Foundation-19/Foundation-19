@@ -143,6 +143,15 @@ SUBSYSTEM_DEF(facility_morale)
 		return 0.7
 	return 1.0
 
+/datum/controller/subsystem/facility_morale/proc/get_speed_mult_gentle()
+	return clamp(get_speed_mult(), 0.85, 1.15)
+
+/datum/controller/subsystem/facility_morale/proc/get_research_mult_gentle()
+	return clamp(get_research_mult(), 0.85, 1.15)
+
+/datum/controller/subsystem/facility_morale/proc/get_breach_chance_mult_gentle()
+	return clamp(get_breach_chance_mult(), 0.85, 1.15)
+
 /obj/machinery/facility_morale_console
 	name = "Facility morale console"
 	desc = "A console for monitoring and managing facility-wide personnel morale."

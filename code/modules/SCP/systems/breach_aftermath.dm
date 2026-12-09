@@ -74,6 +74,8 @@ SUBSYSTEM_DEF(breach_aftermath)
 	aftermath["repairs_done"] += amount
 	scp_systems_award_research(amount, "aftermath_repair", aftermath["scp_id"])
 	to_chat(engineer, SPAN_NOTICE("Structural repairs: -[amount] damage. Remaining: [aftermath["structural_damage"]]."))
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("aftermath_repair_[aftermath_id]", 1, "all", 2 MINUTES, 0)
 	return TRUE
 
 /datum/controller/subsystem/breach_aftermath/proc/decontaminate(aftermath_id, amount, mob/living/carbon/human/medic)
@@ -84,6 +86,8 @@ SUBSYSTEM_DEF(breach_aftermath)
 	aftermath["contamination_level"] = max(0, aftermath["contamination_level"] - amount)
 	scp_systems_award_research(amount, "aftermath_decon", aftermath["scp_id"])
 	to_chat(medic, SPAN_NOTICE("Decontamination: -[amount]. Remaining: [aftermath["contamination_level"]]."))
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("aftermath_decon_[aftermath_id]", 1, "all", 2 MINUTES, 0)
 	return TRUE
 
 /datum/controller/subsystem/breach_aftermath/proc/submit_lesson(aftermath_id, lesson_text, mob/living/carbon/human/submitter)
@@ -97,6 +101,8 @@ SUBSYSTEM_DEF(breach_aftermath)
 	))
 	if(scp_systems_award_research(8, "aftermath_lesson", aftermath["scp_id"]))
 		to_chat(submitter, SPAN_NOTICE("Lesson learned submitted: [lesson_text]."))
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("aftermath_lesson_[aftermath_id]", 2, "all", 3 MINUTES, 0)
 	return TRUE
 
 /datum/controller/subsystem/breach_aftermath/proc/complete_debrief(aftermath_id, mob/living/carbon/human/officer)
@@ -106,7 +112,8 @@ SUBSYSTEM_DEF(breach_aftermath)
 	aftermath["debrief_done"] = TRUE
 	total_debriefs++
 	var/lesson_count = length(aftermath["lessons_learned"])
-	var/reward = 20 + (lesson_count * 5) + aftermath["repairs_done"]
+	var/coop = SSdepartment_reputation ? SSdepartment_reputation.get_cooperation_mult("Security", "Science") : 1
+	var/reward = round((20 + (lesson_count * 5) + aftermath["repairs_done"]) * coop)
 	if(scp_systems_award_research(reward, "aftermath_debrief:[aftermath["scp_id"]]", aftermath["scp_id"]))
 		to_chat(officer, SPAN_NOTICE("Debrief completed for SCP-[aftermath["scp_id"]]. [lesson_count] lessons, [aftermath["repairs_done"]] repairs."))
 	else
@@ -114,6 +121,7 @@ SUBSYSTEM_DEF(breach_aftermath)
 	if(SSdepartment_reputation)
 		SSdepartment_reputation.adjust_reputation("Security", 3, "debrief_completed")
 		SSdepartment_reputation.adjust_reputation("Science", 2, "debrief_lessons")
+		SSdepartment_reputation.record_interaction("Security", "Science", "debrief", TRUE)
 	log_event(list(
 		"id" = aftermath_id,
 		"event" = "debriefed",
@@ -122,6 +130,8 @@ SUBSYSTEM_DEF(breach_aftermath)
 		"lessons" = lesson_count,
 		"time" = time2text(world.time, "hh:mm:ss"),
 	))
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("debrief_[aftermath_id]", 6, "all", 4 MINUTES, 0)
 	active_aftermaths -= aftermath_id
 	return TRUE
 

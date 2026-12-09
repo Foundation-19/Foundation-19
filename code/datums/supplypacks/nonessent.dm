@@ -317,6 +317,8 @@
 	name = "Training - Combat Manuals"
 	contains = list(/obj/item/martial_manual/sol_combat,
 					/obj/item/martial_manual/wrestling,
-					/obj/item/martial_manual/mtf_combatives)
+					/obj/item/martial_manual/mtf_combatives,
+					/obj/item/martial_manual/boxing,
+					/obj/item/martial_manual/krav_maga)
 	cost = 30
 	containername = "combat manual crate"

@@ -23,6 +23,10 @@ var/list/scp_breach_cooldown = list()
 		breach_zone = A ? A.name : "unknown"
 
 	log_game("SCP Breach: [designation] at [scp_atom ? get_area_name(scp_atom) : "unknown"]")
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("breach_[designation]", -8, "all", 5 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Security", -2, "containment_breach")
 
 	// Breach aftermath record (repair/decon/debrief loop)
 	if(SSbreach_aftermath)
@@ -79,6 +83,12 @@ var/list/scp_breach_cooldown = list()
 			SSscp_persistence.manager.calculate_global_metrics()
 			SSscp_persistence.manager.save_scp_data()
 	log_game("SCP Recontained: [designation]")
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("recontained_[designation]", 10, "all", 3 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Security", 3, "recontainment")
+		SSdepartment_reputation.adjust_reputation("Science", 2, "recontainment")
+		SSdepartment_reputation.record_interaction("Security", "Science", "recontainment", TRUE)
 	if(SSbreach_aftermath)
 		SSbreach_aftermath.on_recontained(designation)
 	priority_announcement.Announce(

@@ -20,6 +20,7 @@ SUBSYSTEM_DEF(intensity_director)
 	var/time_contribution = 0
 
 	var/total_casualties_this_round = 0
+	var/last_dead_players = 0
 	var/round_start_time = 0
 
 	var/last_event_time = 0
@@ -65,6 +66,11 @@ SUBSYSTEM_DEF(intensity_director)
 		if(H.stat == DEAD)
 			dead_players++
 	total_casualties_this_round = dead_players
+	if(dead_players > last_dead_players)
+		var/new_deaths = dead_players - last_dead_players
+		if(SSfacility_morale)
+			SSfacility_morale.add_morale_modifier("casualty_[world.time]", -3 * new_deaths, "all", 8 MINUTES, 0)
+	last_dead_players = dead_players
 	casualty_contribution = min(dead_players * 4, 20)
 
 	security_contribution = 0

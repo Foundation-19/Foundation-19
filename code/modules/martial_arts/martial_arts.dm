@@ -120,6 +120,48 @@
 	playsound(get_turf(D), 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 	return TRUE
 
+/datum/martial_art/boxing
+	name = "Boxing"
+	id = "boxing"
+
+/datum/martial_art/boxing/harm_act(mob/living/carbon/human/A, mob/living/D)
+	if(!isliving(D))
+		return FALSE
+	basic_hit(A, D, rand(7, 12))
+	if(prob(15))
+		D.AdjustWeakened(1 SECONDS)
+	return TRUE
+
+/datum/martial_art/krav_maga
+	name = "Krav Maga"
+	id = "krav_maga"
+
+/datum/martial_art/krav_maga/harm_act(mob/living/carbon/human/A, mob/living/D)
+	if(!isliving(D))
+		return FALSE
+	basic_hit(A, D, rand(7, 13))
+	return TRUE
+
+/datum/martial_art/krav_maga/disarm_act(mob/living/carbon/human/A, mob/living/D)
+	if(!isliving(D))
+		return FALSE
+	var/obj/item/I = D.get_active_hand()
+	if(I && D.unEquip(I))
+		I.throw_at_random(FALSE, 1, 1)
+		A.visible_message(SPAN_DANGER("\The [A] wrenches \the [I] out of \the [D]'s grasp!"))
+	if(prob(40))
+		D.AdjustWeakened(2 SECONDS)
+	return TRUE
+
+/datum/martial_art/krav_maga/grab_act(mob/living/carbon/human/A, mob/living/D)
+	if(!isliving(D) || D.anchored)
+		return FALSE
+	A.visible_message(SPAN_DANGER("\The [A] drives a knee into \the [D]!"))
+	D.apply_damage(rand(5, 9), BRUTE, BP_CHEST)
+	D.AdjustStunned(1 SECONDS)
+	playsound(get_turf(D), 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
+	return TRUE
+
 // Manuals teach their art on use in-hand.
 /obj/item/martial_manual
 	name = "combat manual"
@@ -156,6 +198,16 @@
 	name = "\improper MTF Combatives manual"
 	desc = "A restricted manual of Mobile Task Force close-quarters take-down drills."
 	art_type = /datum/martial_art/mtf_combatives
+
+/obj/item/martial_manual/boxing
+	name = "boxing manual"
+	desc = "A worn guide to the sweet science of pugilism."
+	art_type = /datum/martial_art/boxing
+
+/obj/item/martial_manual/krav_maga
+	name = "krav maga manual"
+	desc = "A practical self-defence manual focused on fast, decisive disarms."
+	art_type = /datum/martial_art/krav_maga
 
 // Does this human already know an art of the given typepath?
 /mob/living/carbon/human/proc/knows_martial_art(datum/martial_art/check_type)
@@ -196,6 +248,40 @@
 		return
 	primary_martial_art = chosen
 	to_chat(src, SPAN_NOTICE("You shift your stance into [chosen.name]."))
+
+// Forget a learned style, freeing the slot. If it was the active style, fall
+// back to any remaining known art (or bare hands).
+/mob/living/carbon/human/verb/forget_martial_art()
+	set name = "Forget Fighting Style"
+	set category = "IC"
+	set desc = "Forget one of your learned fighting styles."
+
+	if(!length(known_martial_arts))
+		to_chat(src, SPAN_WARNING("You don't know any fighting styles."))
+		return
+	var/list/choices = list()
+	for(var/datum/martial_art/MA in known_martial_arts)
+		if(!QDELETED(MA))
+			choices[MA.name] = MA
+	if(!length(choices))
+		return
+	var/pickname = input(src, "Which fighting style will you forget?", "Forget Fighting Style") as null|anything in choices
+	if(!pickname)
+		return
+	var/datum/martial_art/chosen = choices[pickname]
+	if(QDELETED(chosen))
+		return
+	var/art_name = chosen.name
+	var/was_primary = (primary_martial_art == chosen)
+	chosen.remove(src)
+	qdel(chosen)
+	to_chat(src, SPAN_NOTICE("You forget [art_name]."))
+	if(was_primary && !primary_martial_art)
+		for(var/datum/martial_art/MA in known_martial_arts)
+			if(!QDELETED(MA))
+				primary_martial_art = MA
+				to_chat(src, SPAN_NOTICE("You fall back into [MA.name]."))
+				break
 
 // Admin entry point so martial arts are testable without map/asset work.
 /client/proc/cmd_admin_teach_martial_art()

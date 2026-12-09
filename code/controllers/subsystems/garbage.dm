@@ -83,6 +83,9 @@ SUBSYSTEM_DEF(garbage)
 				dellog += "\tHard Deletes Over Threshold: [I.hard_deletes_over_threshold]"
 		if (I.slept_destroy)
 			dellog += "\tSleeps: [I.slept_destroy]"
+		if (I.extra_details)
+			for (var/detail in I.extra_details)
+				dellog += "\tDetail: [detail]"
 		if (I.no_respect_force)
 			dellog += "\tIgnored force: [I.no_respect_force] times"
 		if (I.no_hint)
@@ -198,6 +201,9 @@ SUBSYSTEM_DEF(garbage)
 				if(isnull(last_logged) || (world.time - last_logged) >= GC_FAILURE_LOG_COOLDOWN)
 					last_failure_log[type] = world.time
 					log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
+					var/detail = D.dump_harddel_info()
+					if(detail)
+						LAZYADD(I.extra_details, detail)
 					#ifdef TESTING
 					for(var/client/admin as anything in GLOB.admins) //Using testing() here would fill the logs with ADMIN_VV garbage
 						if(!check_rights_for(admin, R_ADMIN))
@@ -254,6 +260,11 @@ SUBSYSTEM_DEF(garbage)
 	var/type = D.type
 	var/refID = "\ref[D]"
 
+	var/datum/qdel_item/detail_item = items[type]
+	var/detail = D.dump_harddel_info()
+	if(detail)
+		LAZYADD(detail_item.extra_details, detail)
+
 	var/tick_usage = TICK_USAGE
 	del(D)
 	tick_usage = TICK_USAGE_TO_MS(tick_usage)
@@ -301,6 +312,7 @@ SUBSYSTEM_DEF(garbage)
 	var/no_hint = 0 //!Number of times it's not even bother to give a qdel hint
 	var/slept_destroy = 0 //!Number of times it's slept in its destroy
 	var/qdel_flags = 0 //!Flags related to this type's trip thru qdel.
+	var/list/extra_details
 
 /datum/qdel_item/New(mytype)
 	name = "[mytype]"
