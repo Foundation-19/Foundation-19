@@ -130,6 +130,35 @@ GLOBAL_LIST_EMPTY(active_anomalies)
 /obj/effect/anomaly/flux/detonation_effect()
 	explosion(get_turf(src), 0, 1, 2, 3)
 
+/obj/effect/anomaly/pyroclastic
+	name = "pyroclastic anomaly"
+	desc = "A writhing mass of superheated matter that scorches its surroundings."
+	icon_state = "pyroclastic"
+
+/obj/effect/anomaly/pyroclastic/anomalyEffect()
+	for(var/mob/living/L in range(radius, src))
+		if(prob(20))
+			L.adjustFireLoss(8)
+
+/obj/effect/anomaly/pyroclastic/detonation_effect()
+	explosion(get_turf(src), 1, 2, 3, 4)
+
+/obj/effect/anomaly/hallucination
+	name = "hallucination anomaly"
+	desc = "A shimmering distortion that assails the minds of those who look upon it."
+	icon_state = "hallucination"
+
+/obj/effect/anomaly/hallucination/anomalyEffect()
+	for(var/mob/living/carbon/human/H in range(radius, src))
+		if(!H.glasses)
+			H.hallucination_power = max(H.hallucination_power, 60)
+			H.hallucination_duration = max(H.hallucination_duration, 20 SECONDS)
+
+/obj/effect/anomaly/hallucination/detonation_effect()
+	for(var/mob/living/carbon/human/H in range(radius + 2, src))
+		H.hallucination_power = max(H.hallucination_power, 200)
+		H.hallucination_duration = max(H.hallucination_duration, 3 MINUTES)
+
 /obj/item/anomaly_neutralizer
 	name = "anomaly neutralizer"
 	desc = "A handheld field-stabiliser used to safely collapse a localized anomaly."

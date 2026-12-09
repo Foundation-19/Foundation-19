@@ -229,7 +229,7 @@ SUBSYSTEM_DEF(intensity_director)
 	var/turf/T = get_turf(H)
 	if(!T)
 		return FALSE
-	var/anom_type = pick(/obj/effect/anomaly/grav, /obj/effect/anomaly/bluespace, /obj/effect/anomaly/flux)
+	var/anom_type = pick(/obj/effect/anomaly/grav, /obj/effect/anomaly/bluespace, /obj/effect/anomaly/flux, /obj/effect/anomaly/pyroclastic, /obj/effect/anomaly/hallucination)
 	new anom_type(T)
 	priority_announcement.Announce("A localized anomaly has manifested near personnel. Containment teams respond with neutralizers.", "Anomaly Detection")
 	return TRUE

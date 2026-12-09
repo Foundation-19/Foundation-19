@@ -334,3 +334,10 @@
 					/obj/item/scp_scanner/experimental)
 	cost = 40
 	containername = "anomaly response crate"
+/decl/hierarchy/supply_pack/nonessent/deployable_equipment
+	name = "Engineering - Deployable Equipment"
+	contains = list(/obj/item/flatpak/floodlight = 2,
+					/obj/item/flatpak/heater = 2,
+					/obj/item/flatpak/generator = 1)
+	cost = 45
+	containername = "deployable equipment crate"
