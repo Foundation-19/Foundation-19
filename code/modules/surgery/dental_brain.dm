@@ -38,7 +38,6 @@
 		SPAN_NOTICE("You implant \the [pill] beneath [target]'s tooth."))
 
 /decl/surgery_step/dental_implant/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
 		SPAN_WARNING("[user]'s hand slips, and \the [tool] goes flying!"),
 		SPAN_WARNING("Your hand slips, and \the [tool] goes flying!"))

@@ -341,3 +341,8 @@
 					/obj/item/flatpak/generator = 1)
 	cost = 45
 	containername = "deployable equipment crate"
+/decl/hierarchy/supply_pack/nonessent/portable_smes
+	name = "Engineering - Portable SMES Bank"
+	contains = list(/obj/machinery/power/smes/portable)
+	cost = 60
+	containername = "portable SMES crate"

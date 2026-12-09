@@ -17,3 +17,7 @@
 
 /// Maximum number of quirks a character can select.
 #define QUIRK_MAX_POINTS 3
+/// Base trait points available on top of points granted by banes.
+#define QUIRK_POINT_BUDGET 4
+/// Default point magnitude for a boon (spent) or bane (granted) when a quirk doesn't set quirk_points.
+#define QUIRK_DEFAULT_POINTS 2
