@@ -3594,6 +3594,8 @@
 #include "code\modules\surgery\limb_reattach.dm"
 #include "code\modules\surgery\organs_internal.dm"
 #include "code\modules\surgery\other.dm"
+#include "code\modules\surgery\tend_wounds.dm"
+#include "code\modules\surgery\dental_brain.dm"
 #include "code\modules\surgery\robotics.dm"
 #include "code\modules\surgery\slimes.dm"
 #include "code\modules\surgery\surgery.dm"
