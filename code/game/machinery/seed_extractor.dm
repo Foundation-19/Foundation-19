@@ -56,18 +56,41 @@
 	return
 
 /obj/machinery/seed_extractor/interface_interact(mob/user)
+	show_seeds(user)
+	return TRUE
+
+// Direct empty-hand / silicon access so the take-list opens reliably, independent
+// of the legacy NanoUI CanUseTopic gate.
+/obj/machinery/seed_extractor/attack_hand(mob/user)
+	if(..())
+		return TRUE
+	if(Adjacent(user) && ishuman(user))
+		show_seeds(user)
+		return TRUE
+
+/obj/machinery/seed_extractor/attack_ai(mob/user)
+	show_seeds(user)
+	return TRUE
+
+/obj/machinery/seed_extractor/attack_robot(mob/user)
+	if(Adjacent(user))
+		show_seeds(user)
+		return TRUE
+	return ..()
+
+/obj/machinery/seed_extractor/proc/show_seeds(mob/user)
 	var/list/counts = list()
 	for(var/obj/item/seeds/S in stored_seeds)
 		counts[S.seed_type] = (counts[S.seed_type] || 0) + 1
 	if(!length(counts))
 		to_chat(user, SPAN_NOTICE("\The [src] has no stored seeds."))
-		return TRUE
+		return
 	var/list/choices = list()
 	for(var/seed_type in counts)
 		choices["[counts[seed_type]]x [seed_type] seed packet\s"] = seed_type
 	var/choice = tgui_input_list(user, "Which seeds do you wish to take?", "Seed Extractor", choices)
 	if(!choice)
-		return TRUE
+		return
 	var/target_type = choices[choice]
 	for(var/obj/item/seeds/S in stored_seeds)
 		if(S.seed_type == target_type)
@@ -76,7 +99,6 @@
 				S.forceMove(get_turf(src))
 			to_chat(user, SPAN_NOTICE("You take \a [S] out of \the [src]."))
 			break
-	return TRUE
 
 /obj/machinery/seed_extractor/Destroy()
 	QDEL_LIST(stored_seeds)

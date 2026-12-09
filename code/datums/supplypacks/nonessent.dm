@@ -346,3 +346,20 @@
 	contains = list(/obj/machinery/power/smes/portable)
 	cost = 60
 	containername = "portable SMES crate"
+/decl/hierarchy/supply_pack/nonessent/parasite_samples
+	name = "Research - Parasite Samples"
+	contains = list(/obj/item/reagent_containers/glass/bottle/parasite_sample = 3)
+	cost = 30
+	containername = "biological sample crate"
+/decl/hierarchy/supply_pack/nonessent/contaminated_rations
+	name = "Food - Contaminated Rations"
+	contains = list(/obj/item/reagent_containers/food/snacks/meat/contaminated_ration = 4)
+	cost = 20
+	containername = "contaminated ration crate"
+/decl/hierarchy/supply_pack/nonessent/tesla_kit
+	name = "Engineering - Tesla Engine Kit"
+	contains = list(/obj/machinery/the_singularitygen/tesla,
+					/obj/machinery/power/tesla_coil = 3,
+					/obj/machinery/power/grounding_rod = 2)
+	cost = 80
+	containername = "tesla engine crate"

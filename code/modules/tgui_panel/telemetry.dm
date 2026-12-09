@@ -50,6 +50,8 @@
 		message_staff("[key_name(client)] sent telemetry more than once.")
 		return
 	telemetry_analyzed_at = world.time
+	ensure_known_alts_loaded()
+	ensure_stickybans_loaded()
 	if(!payload)
 		return
 	telemetry_connections = payload["connections"]
@@ -90,16 +92,24 @@
 			found = row
 			break
 
+		var/list/sticky = check_stickyban(row["ckey"], row["address"], row["computer_id"])
+		if(sticky)
+			message_staff("[key_name(client)] has a connection history matching a STICKYBAN! (Matched: [row["ckey"]], [row["address"]], [row["computer_id"]] | Reason: [sticky["reason"]])")
+			log_admin("[key_name(client)] connection history matched a stickyban (reason: [sticky["reason"]]).")
+
 		CHECK_TICK
 
 	// This fucker has a history of playing on a banned account.
 	if(found)
-		var/msg = "[key_name(client)] has a banned account in connection history! (Matched: [found["ckey"]], [found["address"]], [found["computer_id"]])"
+		var/known = check_known_alt(ckey, found["ckey"])
+		var/msg = "[key_name(client)] has a banned account in connection history![known ? " (KNOWN ALT)" : ""] (Matched: [found["ckey"]], [found["address"]], [found["computer_id"]])"
 		message_staff(msg)
 		log_admin(msg)
 
 	// Only log them all at the end, since it's not as important as reporting an evader
 	if(length(query_data))
+		for(var/list/record_query in query_data)
+			add_known_alt(ckey, record_query["telemetry_ckey"])
 		var/list/rows = list()
 		for(var/list/one_query in query_data)
 			rows += list(list(

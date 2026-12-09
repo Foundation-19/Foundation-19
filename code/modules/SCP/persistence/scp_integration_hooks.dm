@@ -71,6 +71,11 @@ var/list/scp_breach_cooldown = list()
 	// NOTE: security escalation is owned by SSscp_security (containment/security_integration.dm)
 	// which reacts to the same COMSIG_CONTAINMENT_BREACH signal -- no duplicate escalation here.
 
+	// SCP behaviour: a loose anomaly becomes agitated and actively hunts.
+	if(istype(scp_atom, /mob/living))
+		var/mob/living/scp_mob = scp_atom
+		scp_mob.scp_set_agitated(2 MINUTES)
+
 	return TRUE
 
 /proc/hook_scp_recontained(designation, atom/scp_atom)
@@ -95,6 +100,12 @@ var/list/scp_breach_cooldown = list()
 		"SCP-[designation] has been successfully returned to containment. Site personnel stand down to standard alert posture.",
 		"SCP-[designation] Recontainment Confirmed"
 	)
+	// SCP behaviour: calmed down and sent back toward its chamber.
+	if(istype(scp_atom, /mob/living))
+		var/mob/living/scp_mob = scp_atom
+		scp_mob.scp_clear_agitation()
+		if(scp_mob.ai_holder)
+			scp_mob.ai_holder.go_home()
 	return TRUE
 
 /proc/hook_scp_interaction(designation, mob/actor, summary)

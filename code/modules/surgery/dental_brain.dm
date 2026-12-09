@@ -31,6 +31,9 @@
 	if(!istype(tool, /obj/item/reagent_containers/pill))
 		return
 	var/obj/item/reagent_containers/pill/pill = tool
+	if(ishuman(user))
+		var/mob/living/carbon/human/U = user
+		U.drop_from_inventory(pill)
 	pill.forceMove(target)
 	LAZYADD(target.dental_implants, pill)
 	user.visible_message(
@@ -41,6 +44,9 @@
 	user.visible_message(
 		SPAN_WARNING("[user]'s hand slips, and \the [tool] goes flying!"),
 		SPAN_WARNING("Your hand slips, and \the [tool] goes flying!"))
+	if(ishuman(user))
+		var/mob/living/carbon/human/U = user
+		U.drop_from_inventory(tool)
 	tool.forceMove(get_turf(target))
 
 /mob/living/carbon/human/verb/activate_dental_implant()
