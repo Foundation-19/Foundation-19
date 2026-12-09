@@ -27190,6 +27190,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
+/obj/machinery/fire_retardant_sprinkler,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/scp457containment)
 "fsX" = (
@@ -48378,6 +48379,7 @@
 	dir = 4;
 	icon_state = "pipe-c"
 	},
+/obj/machinery/fire_retardant_sprinkler,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/scp457containment)
 "jEj" = (
@@ -60327,9 +60329,8 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/hallways)
 "lVc" = (
-/obj/effect/floor_decal/corner/keter/mono,
 /obj/machinery/fire_retardant_sprinkler,
-/turf/simulated/floor/tiled/dark/monotile,
+/turf/simulated/floor/plating,
 /area/site53/uhcz/scp457containment)
 "lVm" = (
 /turf/simulated/floor/tiled/steel_grid,
@@ -67021,6 +67022,7 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/machinery/fire_retardant_sprinkler,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/scp457containment)
 "nmF" = (
@@ -88166,6 +88168,7 @@
 /area/site53/lowertrams/redline)
 "rwp" = (
 /obj/structure/disposalpipe/segment,
+/obj/machinery/fire_retardant_sprinkler,
 /turf/simulated/floor/reinforced,
 /area/site53/uhcz/scp457containment)
 "rwt" = (
@@ -108607,6 +108610,10 @@
 /obj/machinery/light,
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp106containment)
+"vze" = (
+/obj/machinery/fire_retardant_sprinkler,
+/turf/simulated/floor/reinforced,
+/area/site53/uhcz/scp457containment)
 "vzl" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -235547,7 +235554,7 @@ wre
 wre
 wre
 wre
-ozO
+mpg
 mpg
 mpg
 mpg
@@ -235804,7 +235811,7 @@ sXA
 oaO
 meq
 wre
-ozO
+mpg
 mpg
 mpg
 mpg
@@ -236057,7 +236064,7 @@ mpg
 mpg
 wre
 pBV
-lVc
+uYm
 uYm
 uYm
 wre
@@ -236577,9 +236584,9 @@ rHv
 wre
 qoT
 lzH
-ijt
+vze
 pub
-ebi
+lVc
 ijt
 coW
 wre
@@ -237091,9 +237098,9 @@ wJN
 wre
 fbB
 rQT
-ebi
+lVc
 ijt
-ijt
+vze
 ebi
 fbB
 wre
