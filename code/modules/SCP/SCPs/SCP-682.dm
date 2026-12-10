@@ -34,6 +34,8 @@
 
 	var/datum/action/innate/scp682_rampage/rampage_action
 	var/datum/action/innate/scp682_berserk/berserk_action
+	var/rampage_cooldown = 0
+	var/berserk_cooldown = 0
 
 /mob/living/scp/scp682/Initialize()
 	. = ..()
@@ -258,13 +260,20 @@
 	name = "Rampage"
 	desc = "Lash out at everything around you."
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "genetic_hulk"
+	button_icon_state = "gib"
 
 /datum/action/innate/scp682_rampage/IsAvailable(feedback = FALSE)
-	return TRUE
+	if(!istype(owner, /mob/living/scp/scp682))
+		return FALSE
+	var/mob/living/scp/scp682/S = owner
+	return S.stat != DEAD && world.time >= S.rampage_cooldown
 
 /datum/action/innate/scp682_rampage/Activate()
 	var/mob/living/scp/scp682/S = owner
+	if(world.time < S.rampage_cooldown)
+		to_chat(S, SPAN_WARNING("You are not ready to rampage again yet."))
+		return
+	S.rampage_cooldown = world.time + 30 SECONDS
 	S.visible_message(SPAN_DANGER("[S] goes on a rampage, lashing out at everything!"))
 	playsound(S, 'sounds/weapons/punch1.ogg', 80, TRUE)
 	for(var/mob/living/L in range(2, S))
@@ -293,10 +302,17 @@
 	button_icon_state = "genetic_hulk"
 
 /datum/action/innate/scp682_berserk/IsAvailable(feedback = FALSE)
-	return TRUE
+	if(!istype(owner, /mob/living/scp/scp682))
+		return FALSE
+	var/mob/living/scp/scp682/S = owner
+	return S.stat != DEAD && world.time >= S.berserk_cooldown
 
 /datum/action/innate/scp682_berserk/Activate()
 	var/mob/living/scp/scp682/S = owner
+	if(world.time < S.berserk_cooldown)
+		to_chat(S, SPAN_WARNING("You are already recovering from your last frenzy."))
+		return
+	S.berserk_cooldown = world.time + 60 SECONDS
 	S.add_movespeed_modifier(/datum/movespeed_modifier/scp682_berserk)
 	S.damage_modifier = 0.5
 	S.visible_message(SPAN_DANGER("[S] enters a berserk frenzy!"), SPAN_NOTICE("RAGE CONSUMES YOU. DESTROY. KILL."))

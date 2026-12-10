@@ -1,5 +1,7 @@
+#define SCP1048_MAX_HARVESTS 3
+
 /mob/living/scp/scp1048
-	dextrous = FALSE
+	dextrous = TRUE
 	name = "SCP-1048"
 	desc = "A small, soft teddy bear with button eyes. It looks adorable and harmless."
 	icon = 'icons/SCP/scp-1048.dmi'
@@ -194,6 +196,8 @@
 	for(var/mob/living/carbon/human/H in range(parent.collection_range, parent))
 		if(H.stat != DEAD)
 			continue
+		if(H.scp1048_harvests >= SCP1048_MAX_HARVESTS)
+			continue
 		var/dist = get_dist(parent, H)
 		if(dist < closest_dist)
 			closest_dist = dist
@@ -204,6 +208,10 @@
 /datum/scp1048_collection_system/proc/harvest_from_body(mob/living/carbon/human/body)
 	if(!parent || !body)
 		return
+	if(body.scp1048_harvests >= SCP1048_MAX_HARVESTS)
+		parent.visible_message(SPAN_WARNING("[parent] picks over [body], but finds nothing usable left."))
+		return
+	body.scp1048_harvests++
 	collection_cooldown = world.time + collection_delay
 	parent.materials_collected++
 	parent.body_parts_harvested++
@@ -268,12 +276,14 @@
 	for(var/mob/living/carbon/human/H in range(S.collection_range, S))
 		if(H.stat != DEAD)
 			continue
+		if(H.scp1048_harvests >= SCP1048_MAX_HARVESTS)
+			continue
 		var/dist = get_dist(S, H)
 		if(dist < closest_dist)
 			closest_dist = dist
 			closest_dead = H
 	if(!closest_dead)
-		to_chat(S, SPAN_WARNING("There is no corpse within reach to harvest."))
+		to_chat(S, SPAN_WARNING("There is no fresh corpse within reach to harvest."))
 		return
 	S.collection_system.harvest_from_body(closest_dead)
 	to_chat(S, SPAN_NOTICE("You harvest material from [closest_dead]. ([S.materials_collected]/[S.materials_needed])"))
