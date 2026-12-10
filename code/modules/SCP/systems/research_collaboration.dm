@@ -6,13 +6,17 @@ SUBSYSTEM_DEF(research_collaboration)
 	var/zone_bonus_cooldown = 5 MINUTES
 	var/min_researchers = 2
 
-/datum/controller/subsystem/research_collaboration/proc/has_science_access(obj/item/card/id/id_card)
-	if(!id_card)
+/datum/controller/subsystem/research_collaboration/proc/is_researcher(mob/living/carbon/human/H)
+	if(!H || !H.mind)
 		return FALSE
-	for(var/token in list(ACCESS_SCIENCE_LVL1, ACCESS_SCIENCE_LVL2, ACCESS_SCIENCE_LVL3, ACCESS_SCIENCE_LVL4, ACCESS_SCIENCE_LVL5))
-		if(token in id_card.access)
-			return TRUE
-	return FALSE
+	var/datum/job/J = H.mind.assigned_job
+	if(!J && H.mind.assigned_role)
+		J = SSjobs.get_by_title(H.mind.assigned_role)
+	if(!J)
+		return FALSE
+	if(J.department_flag & SEC)
+		return FALSE
+	return (J.department_flag & SCI)
 
 /datum/controller/subsystem/research_collaboration/fire(resumed = 0)
 	if(!GLOB.scp_research_director)
@@ -21,7 +25,7 @@ SUBSYSTEM_DEF(research_collaboration)
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
 		if(QDELETED(H) || H.stat == DEAD || !H.client)
 			continue
-		if(!has_science_access(H.GetIdCard()))
+		if(!is_researcher(H))
 			continue
 		var/zone = scp_zone_of(get_area(H))
 		if(!zone)
