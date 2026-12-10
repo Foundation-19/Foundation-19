@@ -9,9 +9,9 @@ var/global/stickybans_loaded = FALSE
 /proc/ensure_stickybans_loaded()
 	if(stickybans_loaded)
 		return
-	stickybans_loaded = TRUE
 	if(!SSdbcore || !SSdbcore.IsConnected())
-		return
+		return // try again on the next call; the database may still be connecting~
+	stickybans_loaded = TRUE
 	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT id, ckey, ip, cid, reason FROM [format_table_name("stickyban")] WHERE active = 1")
 	if(!Q.Execute(async = FALSE))
 		qdel(Q)
@@ -49,9 +49,10 @@ var/global/stickybans_loaded = FALSE
 		"admin" = admin_ckey ? ckey(admin_ckey) : null,
 	))
 	var/ok = Q.Execute(async = TRUE)
+	var/new_id = Q.last_insert_id // kept so "Remove Stickyban" can find this ban before the next restart~
 	qdel(Q)
 	if(ok)
-		GLOB.stickybans += list(list("id" = null, "ckey" = ck, "ip" = ip, "cid" = cid, "reason" = reason))
+		GLOB.stickybans += list(list("id" = new_id, "ckey" = ck, "ip" = ip, "cid" = cid, "reason" = reason))
 	return ok
 
 /proc/remove_stickyban(ban_id)
@@ -67,10 +68,10 @@ var/global/stickybans_loaded = FALSE
 	GLOB.stickybans = kept
 	return ok
 
-/client/verb/add_stickyban_verb()
+/client/proc/add_stickyban_verb()
 	set category = "Admin"
 	set name = "Add Stickyban"
-	if(!check_rights(R_ADMIN))
+	if(!check_rights(R_BAN))
 		return
 	var/target = input(src, "Target ckey (leave blank to ban by IP/CID only):", "Stickyban") as null|text
 	var/ip = input(src, "IP (optional):", "Stickyban") as null|text
@@ -83,10 +84,10 @@ var/global/stickybans_loaded = FALSE
 	else
 		to_chat(mob, SPAN_WARNING("Could not add stickyban (database unavailable or migration not applied)."))
 
-/client/verb/view_stickybans_verb()
+/client/proc/view_stickybans_verb()
 	set category = "Admin"
 	set name = "View Stickybans"
-	if(!check_rights(R_ADMIN))
+	if(!check_rights(R_BAN))
 		return
 	ensure_stickybans_loaded()
 	if(!length(GLOB.stickybans))
@@ -95,10 +96,10 @@ var/global/stickybans_loaded = FALSE
 	for(var/list/S in GLOB.stickybans)
 		to_chat(mob, SPAN_WARNING("#[S["id"]] ckey:[S["ckey"] || "-"] ip:[S["ip"] || "-"] cid:[S["cid"] || "-"]: [S["reason"]]"))
 
-/client/verb/remove_stickyban_verb()
+/client/proc/remove_stickyban_verb()
 	set category = "Admin"
 	set name = "Remove Stickyban"
-	if(!check_rights(R_ADMIN))
+	if(!check_rights(R_BAN))
 		return
 	var/ban_id = input(src, "Stickyban ID to remove:", "Stickyban") as null|num
 	if(!ban_id)

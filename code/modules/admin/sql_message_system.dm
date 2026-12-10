@@ -26,7 +26,7 @@
 	if(msg_type)
 		Q = SSdbcore.NewQuery("SELECT id, admin_ckey, text, timestamp FROM [format_table_name("admin_messages")] WHERE target_ckey = :target AND type = :type AND deleted = 0 ORDER BY timestamp ASC", list("target" = ckey(target_ckey), "type" = msg_type))
 	else
-		Q = SSdbcore.NewQuery("SELECT id, admin_ckey, title = type, text, timestamp FROM [format_table_name("admin_messages")] WHERE target_ckey = :target AND deleted = 0 ORDER BY timestamp ASC", list("target" = ckey(target_ckey)))
+		Q = SSdbcore.NewQuery("SELECT id, admin_ckey, text, timestamp FROM [format_table_name("admin_messages")] WHERE target_ckey = :target AND deleted = 0 ORDER BY timestamp ASC", list("target" = ckey(target_ckey)))
 	if(!Q.Execute(async = FALSE))
 		qdel(Q)
 		return
@@ -47,7 +47,7 @@
 	qdel(Q)
 	return ok
 
-/client/verb/add_db_note()
+/client/proc/add_db_note()
 	set category = "Admin"
 	set name = "Add DB Note"
 	if(!check_rights(R_ADMIN))
@@ -63,7 +63,7 @@
 	else
 		to_chat(mob, SPAN_WARNING("Could not store note (database unavailable or migration not applied)."))
 
-/client/verb/view_db_notes()
+/client/proc/view_db_notes()
 	set category = "Admin"
 	set name = "View DB Notes"
 	if(!check_rights(R_ADMIN))
@@ -78,7 +78,7 @@
 	for(var/list/N in notes)
 		to_chat(mob, SPAN_NOTICE("#[N["id"]] [N["admin_ckey"]] ([N["timestamp"]]): [N["text"]]"))
 
-/client/verb/add_watchlist()
+/client/proc/add_watchlist()
 	set category = "Admin"
 	set name = "Add Watchlist Entry"
 	if(!check_rights(R_ADMIN))
@@ -94,7 +94,7 @@
 	else
 		to_chat(mob, SPAN_WARNING("Could not store watchlist entry (database unavailable or migration not applied)."))
 
-/client/verb/view_watchlist()
+/client/proc/view_watchlist()
 	set category = "Admin"
 	set name = "View Watchlist"
 	if(!check_rights(R_ADMIN))
