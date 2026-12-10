@@ -10,77 +10,87 @@
 #define MAINT_OVERDUE 4
 
 SUBSYSTEM_DEF(containment_integrity)
-	name = "Containment Integrity"
+	name = "SCP Containment Integrity"
 	wait = 30 SECONDS
 
-	var/list/containment_zones = list()
+	var/list/scp_state = list()
 	var/list/maintenance_tasks = list()
 	var/list/integrity_log = list()
 	var/overall_integrity = 100
 	var/total_breach_repairs = 0
 	var/total_maintenance_done = 0
 	var/overdue_tasks = 0
+	var/base_decay_rate = 0.3
 
-/datum/controller/subsystem/containment_integrity/Initialize()
-	. = ..()
-	build_containment_zones()
+/datum/controller/subsystem/containment_integrity/proc/get_scp_mob(designation)
+	if(!designation)
+		return null
+	for(var/atom/A in GLOB.SCP_list)
+		if(istype(A, /mob/living/scp) && A.SCP && A.SCP.designation == designation)
+			return A
+	return null
 
-/datum/controller/subsystem/containment_integrity/proc/build_containment_zones()
-	containment_zones = list()
-	var/list/zone_defs = list(
-		list("name" = "Light Containment", "zone_tag" = SCP_ZONE_LCZ, "base_integrity" = 100, "decay_rate" = 0.3),
-		list("name" = "Heavy Containment", "zone_tag" = SCP_ZONE_HCZ, "base_integrity" = 100, "decay_rate" = 0.5),
-		list("name" = "Entrance Zone", "zone_tag" = SCP_ZONE_EZ, "base_integrity" = 100, "decay_rate" = 0.2),
-		list("name" = "Surface", "zone_tag" = SCP_ZONE_SURFACE, "base_integrity" = 100, "decay_rate" = 0.15),
-	)
-	for(var/list/Z in zone_defs)
-		containment_zones += list(list(
-			"name" = Z["name"],
-			"zone_tag" = Z["zone_tag"],
-			"integrity" = Z["base_integrity"],
-			"decay_rate" = Z["decay_rate"],
+/datum/controller/subsystem/containment_integrity/proc/ensure_state(designation)
+	if(!scp_state[designation])
+		scp_state[designation] = list(
+			"critical" = FALSE,
 			"last_maintained" = world.time,
 			"maintenance_status" = MAINT_NONE,
-			"breached" = FALSE,
 			"reinforced" = FALSE,
-		))
+		)
+	return scp_state[designation]
+
+/datum/controller/subsystem/containment_integrity/proc/get_integrity(designation)
+	var/mob/living/scp/S = get_scp_mob(designation)
+	return S ? S.containment_integrity : CONTAINMENT_INTEGRITY_OPTIMAL
 
 /datum/controller/subsystem/containment_integrity/fire(resumed = 0)
 	var/total_integrity = 0
-	var/zone_count = 0
-	for(var/list/Z in containment_zones)
-		var/zname = Z["name"]
-		if(Z["breached"])
-			total_integrity += 0
-			zone_count++
+	var/scp_count = 0
+	for(var/atom/A in GLOB.SCP_list)
+		if(!istype(A, /mob/living/scp))
 			continue
-		var/decay = Z["decay_rate"] * scp_alert_containment_drain_mult()
+		var/mob/living/scp/S = A
+		if(QDELETED(S) || !S.SCP || !S.SCP.designation)
+			continue
+		if(S.stat == DEAD)
+			continue
+		var/designation = S.SCP.designation
+		var/list/ST = ensure_state(designation)
+		if(S.breached)
+			total_integrity += S.containment_integrity
+			scp_count++
+			continue
+		var/decay = base_decay_rate * scp_alert_containment_drain_mult()
 		if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.active_breaches > 0)
 			decay *= 2
-		Z["integrity"] = max(0, Z["integrity"] - decay)
-		if(Z["integrity"] <= CONTAINMENT_INTEGRITY_CRITICAL && !Z["breached"])
-			Z["breached"] = TRUE
-			var/zint = round(Z["integrity"])
-			priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: [zname] integrity at [zint]%. Immediate maintenance required.", "CONTAINMENT ALERT")
-		if(Z["integrity"] <= CONTAINMENT_INTEGRITY_LOW)
+		S.containment_integrity = clamp(S.containment_integrity - decay, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
+		if(S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
+			if(!ST["critical"])
+				ST["critical"] = TRUE
+				priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(S.containment_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
 			if(prob(10))
-				generate_maintenance_task(zname, "low_integrity")
-		if(Z["integrity"] > CONTAINMENT_INTEGRITY_MODERATE)
-			if((world.time - Z["last_maintained"]) > 15 MINUTES)
-				if(prob(5))
-					generate_maintenance_task(zname, "scheduled")
-		total_integrity += Z["integrity"]
-		zone_count++
-	if(zone_count > 0)
-		overall_integrity = round(total_integrity / zone_count)
+				generate_maintenance_task(designation, "low_integrity")
+		else
+			ST["critical"] = FALSE
+			if(S.containment_integrity <= CONTAINMENT_INTEGRITY_LOW)
+				if(prob(10))
+					generate_maintenance_task(designation, "low_integrity")
+			else if(S.containment_integrity > CONTAINMENT_INTEGRITY_MODERATE)
+				if((world.time - ST["last_maintained"]) > 15 MINUTES && prob(5))
+					generate_maintenance_task(designation, "scheduled")
+		total_integrity += S.containment_integrity
+		scp_count++
+	if(scp_count > 0)
+		overall_integrity = round(total_integrity / scp_count)
 	check_overdue_tasks()
 
-/datum/controller/subsystem/containment_integrity/proc/generate_maintenance_task(zone_name, reason)
+/datum/controller/subsystem/containment_integrity/proc/generate_maintenance_task(designation, reason)
 	var/task_id = "maint_[world.time]_[rand(100,999)]"
 	var/priority = reason == "low_integrity" ? 2 : 1
 	maintenance_tasks += list(list(
 		"task_id" = task_id,
-		"zone" = zone_name,
+		"target" = designation,
 		"reason" = reason,
 		"priority" = priority,
 		"status" = MAINT_SCHEDULED,
@@ -94,9 +104,9 @@ SUBSYSTEM_DEF(containment_integrity)
 		if(T["task_id"] == task_id && T["status"] == MAINT_SCHEDULED)
 			T["assigned_engineer"] = engineer.real_name
 			T["status"] = MAINT_IN_PROGRESS
-			var/task_zone = T["zone"]
-			var/task_detail = T["reason"] == "low_integrity" ? "Integrity critical, immediate repair required." : "Scheduled maintenance."
-			to_chat(engineer, SPAN_NOTICE("<b>MAINTENANCE TASK:</b> [task_zone] - [task_detail]. Report to the area with your tools."))
+			var/task_detail = T["reason"] == "low_integrity" ? "Containment integrity critical, immediate repair required." : "Scheduled containment maintenance."
+			var/target = T["target"]
+			to_chat(engineer, SPAN_NOTICE("<b>MAINTENANCE TASK:</b> SCP-[target] - [task_detail]. Report to its containment cell with your tools."))
 			return TRUE
 	return FALSE
 
@@ -105,38 +115,57 @@ SUBSYSTEM_DEF(containment_integrity)
 		if(T["task_id"] == task_id && T["status"] == MAINT_IN_PROGRESS)
 			T["status"] = MAINT_COMPLETE
 			total_maintenance_done++
-			for(var/list/Z in containment_zones)
-				if(Z["name"] == T["zone"])
-					Z["integrity"] = min(CONTAINMENT_INTEGRITY_OPTIMAL, Z["integrity"] + repair_amount)
-					Z["last_maintained"] = world.time
-					Z["breached"] = FALSE
-					Z["reinforced"] = repair_amount >= 30
-					var/task_zone = T["zone"]
-					log_integrity_event("Maintenance complete: [task_zone] +[repair_amount]% integrity", T["assigned_engineer"])
-					break
-			return TRUE
+			var/target = T["target"]
+			if(repair_scp(target, repair_amount))
+				log_integrity_event("Maintenance complete: SCP-[target] +[repair_amount]% integrity", T["assigned_engineer"])
+				return TRUE
+			return FALSE
 	return FALSE
 
-/datum/controller/subsystem/containment_integrity/proc/repair_zone(zone_name, amount)
-	for(var/list/Z in containment_zones)
-		if(Z["name"] == zone_name)
-			Z["integrity"] = min(CONTAINMENT_INTEGRITY_OPTIMAL, Z["integrity"] + amount)
-			Z["breached"] = FALSE
-			Z["last_maintained"] = world.time
-			total_breach_repairs++
-			log_integrity_event("Emergency repair: [zone_name] +[amount]% integrity", "Engineering")
-			return TRUE
-	return FALSE
+/datum/controller/subsystem/containment_integrity/proc/repair_scp(designation, amount)
+	var/mob/living/scp/S = get_scp_mob(designation)
+	if(!S)
+		return FALSE
+	S.containment_integrity = clamp(S.containment_integrity + amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
+	var/list/ST = ensure_state(designation)
+	ST["last_maintained"] = world.time
+	ST["reinforced"] = amount >= 30
+	ST["critical"] = (S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
+	total_breach_repairs++
+	log_integrity_event("Emergency repair: SCP-[designation] +[amount]% integrity", "Engineering")
+	return TRUE
 
-/datum/controller/subsystem/containment_integrity/proc/damage_zone(zone_name, amount)
-	for(var/list/Z in containment_zones)
-		if(Z["name"] == zone_name)
-			Z["integrity"] = max(0, Z["integrity"] - amount)
-			if(Z["integrity"] <= 0)
-				Z["breached"] = TRUE
-			log_integrity_event("Damage: [zone_name] -[amount]% integrity", "System")
-			return TRUE
-	return FALSE
+/datum/controller/subsystem/containment_integrity/proc/damage_scp(designation, amount)
+	var/mob/living/scp/S = get_scp_mob(designation)
+	if(!S)
+		return FALSE
+	S.containment_integrity = clamp(S.containment_integrity - amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
+	log_integrity_event("Damage: SCP-[designation] -[amount]% integrity", "System")
+	return TRUE
+
+/datum/controller/subsystem/containment_integrity/proc/damage_random_scp(amount)
+	var/list/candidates = list()
+	for(var/atom/A in GLOB.SCP_list)
+		if(istype(A, /mob/living/scp) && A.SCP && A.SCP.designation)
+			candidates += A.SCP.designation
+	if(!length(candidates))
+		return FALSE
+	return damage_scp(pick(candidates), amount)
+
+/datum/controller/subsystem/containment_integrity/proc/repair_all_scps(amount)
+	var/repaired = FALSE
+	for(var/atom/A in GLOB.SCP_list)
+		if(istype(A, /mob/living/scp) && A.SCP && A.SCP.designation)
+			var/mob/living/scp/S = A
+			S.containment_integrity = clamp(S.containment_integrity + amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
+			var/list/ST = ensure_state(A.SCP.designation)
+			ST["last_maintained"] = world.time
+			ST["critical"] = FALSE
+			repaired = TRUE
+	if(repaired)
+		total_breach_repairs++
+		log_integrity_event("Site-wide containment integrity surge: +[amount]% to all SCPs", "System")
+	return repaired
 
 /datum/controller/subsystem/containment_integrity/proc/check_overdue_tasks()
 	overdue_tasks = 0

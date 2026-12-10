@@ -113,9 +113,6 @@ SUBSYSTEM_DEF(foundation_events)
 	for(var/mob/living/carbon/human/H in mobs)
 		to_chat(H, SPAN_NOTICE("[label]: the site gained research points for your participation."))
 
-/datum/controller/subsystem/foundation_events/proc/random_integrity_zone()
-	return pick(list("Light Containment", "Heavy Containment", "Entrance Zone", "Surface"))
-
 /datum/controller/subsystem/foundation_events/proc/get_status()
 	var/list/events_info = list()
 	for(var/datum/foundation_event/event in active_events)
@@ -216,8 +213,8 @@ SUBSYSTEM_DEF(foundation_events)
 /datum/foundation_event/containment_degradation/on_start()
 	priority_announcement.Announce("CONTAINMENT ALERT: Multiple chambers showing degradation. Maintenance teams dispatched.", "CONTAINMENT")
 	if(SScontainment_integrity)
-		SScontainment_integrity.damage_zone(SSfoundation_events.random_integrity_zone(), 20)
-		SScontainment_integrity.damage_zone(SSfoundation_events.random_integrity_zone(), 20)
+		SScontainment_integrity.damage_random_scp(20)
+		SScontainment_integrity.damage_random_scp(20)
 
 /datum/foundation_event/power_cascade
 	name = "Power Cascade Failure"
@@ -313,8 +310,7 @@ SUBSYSTEM_DEF(foundation_events)
 /datum/foundation_event/recontainment_opportunity/on_start()
 	priority_announcement.Announce("CONTAINMENT ADVISORY: Containment field stabilised - integrity surge detected. Recontainment efforts eased.", "CONTAINMENT")
 	if(SScontainment_integrity)
-		for(var/zone in list("Light Containment", "Heavy Containment", "Entrance Zone", "Surface"))
-			SScontainment_integrity.repair_zone(zone, 15)
+		SScontainment_integrity.repair_all_scps(15)
 
 /datum/foundation_event/interdepartmental_meeting
 	name = "Interdepartmental Coordination Meeting"

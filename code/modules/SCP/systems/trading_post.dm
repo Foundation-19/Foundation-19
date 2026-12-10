@@ -66,7 +66,7 @@ SUBSYSTEM_DEF(supply_trading)
 	extended_desc = "Post and accept inter-department trade offers for supplies and anomalous materials."
 	size = 3
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	tgui_id = "TradingPost"
 

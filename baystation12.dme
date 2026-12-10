@@ -3391,6 +3391,8 @@
 #include "code\modules\SCP\systems\research_collaboration.dm"
 #include "code\modules\SCP\systems\supply_contracts.dm"
 #include "code\modules\SCP\systems\trading_post.dm"
+#include "code\modules\SCP\systems\scp_program_drives.dm"
+#include "code\datums\supplypacks\scp_software.dm"
 #include "code\modules\SCP\systems\anomalous_refinery.dm"
 #include "code\modules\SCP\systems\scp_behavior.dm"
 #include "code\modules\SCP\Abnormalities\white_night.dm"

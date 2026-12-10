@@ -94,7 +94,7 @@ SUBSYSTEM_DEF(supply_contracts)
 	extended_desc = "Negotiate and sign supply contracts with various suppliers to bolster departments."
 	size = 4
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	required_access = ACCESS_CARGO
 	tgui_id = "SupplyContracts"

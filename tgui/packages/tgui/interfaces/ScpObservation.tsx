@@ -4,6 +4,7 @@ import { NtosWindow } from '../layouts';
 
 type ScpEntry = {
   scp_id: string;
+  observed?: boolean;
 };
 
 type Observation = {
@@ -35,7 +36,12 @@ export const ScpObservation = (props, context) => {
             </LabeledList>
           ) : (
             scps.map((s) => (
-              <Button key={s.scp_id} content={`Observe SCP-${s.scp_id}`} onClick={() => act('begin', { scp_id: s.scp_id })} />
+              <Button
+                key={s.scp_id}
+                content={s.observed ? `SCP-${s.scp_id} (observing)` : `Observe SCP-${s.scp_id}`}
+                disabled={!!s.observed}
+                onClick={() => act('begin', { scp_id: s.scp_id })}
+              />
             ))
           )}
         </Section>

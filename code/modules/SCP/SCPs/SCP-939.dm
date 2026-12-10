@@ -748,7 +748,7 @@
 	name = "Hibernate"
 	action_type = AB_INNATE
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "sleep"
+	button_icon_state = "blind"
 
 /datum/action/scp939_hibernate/IsAvailable()
 	var/mob/living/simple_animal/hostile/scp939/S = owner

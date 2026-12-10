@@ -6,7 +6,7 @@
 	extended_desc = "Compose zone-scoped public address announcements or trigger canned emergency pages."
 	size = 3
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	required_access = ACCESS_ADMIN_LVL1
 	tgui_id = "FacilityPA"

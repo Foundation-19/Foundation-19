@@ -6,7 +6,7 @@
 	extended_desc = "List BSL-4 infections from the disease subsystem, administer cures, and declare or lift area quarantines."
 	size = 4
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	required_access = ACCESS_MEDICAL
 	tgui_id = "QuarantineControl"

@@ -600,8 +600,8 @@ SUBSYSTEM_DEF(scp_personality)
 	effects = list("max_photos_bonus" = 2)
 
 /datum/scp_personality_trait/scp105/prolific/apply_effects(atom/scp_atom)
-	if(istype(scp_atom, /mob/living/scp/scp105))
-		var/mob/living/scp/scp105/S = scp_atom
+	if(istype(scp_atom, /mob/living/carbon/human/scp105))
+		var/mob/living/carbon/human/scp105/S = scp_atom
 		S.max_active_photos += 2
 
 /datum/scp_personality_trait/scp105/quick_reach
@@ -611,8 +611,8 @@ SUBSYSTEM_DEF(scp_personality)
 	effects = list("reach_cooldown_mult" = 0.5)
 
 /datum/scp_personality_trait/scp105/quick_reach/apply_effects(atom/scp_atom)
-	if(istype(scp_atom, /mob/living/scp/scp105))
-		var/mob/living/scp/scp105/S = scp_atom
+	if(istype(scp_atom, /mob/living/carbon/human/scp105))
+		var/mob/living/carbon/human/scp105/S = scp_atom
 		S.reach_cooldown_duration = max(5 SECONDS, S.reach_cooldown_duration / 2)
 
 /datum/scp_personality_trait/scp3199/fecund

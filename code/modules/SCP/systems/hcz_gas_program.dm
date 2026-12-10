@@ -6,7 +6,7 @@
 	extended_desc = "Release or halt gas agents in the Heavy Containment Zone for containment of SCP-008, SCP-457, and biological breaches."
 	size = 4
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	required_access = ACCESS_ADMIN_LVL3
 	tgui_id = "HczGasControl"

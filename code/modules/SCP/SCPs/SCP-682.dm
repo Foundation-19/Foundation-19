@@ -219,8 +219,12 @@
 		if(ishuman(L))
 			var/mob/living/carbon/human/H = L
 			var/damage = attack_damage
-			apply_damage_type(H, damage, DAMAGE_ABSTRACT_ANOMALOUS)
-			visible_message(SPAN_DANGER("[src] attacks [H] with devastating force!"))
+			var/obj/item/organ/external/E = H.get_organ(pick(BP_L_ARM, BP_R_ARM, BP_L_LEG, BP_R_LEG, BP_HEAD, BP_CHEST))
+			if(E)
+				H.apply_damage(damage, BRUTE, E.organ_tag, damage_flags = DAM_SHARP|DAM_EDGE, used_weapon = src)
+			else
+				apply_damage_type(H, damage, DAMAGE_ABSTRACT_ANOMALOUS)
+			visible_message(SPAN_DANGER("[src] [pick("rips into", "tears at", "mauls")] [H] with devastating force!"))
 			playsound(src, 'sounds/weapons/punch1.ogg', 50, TRUE)
 			if(threat_system)
 				threat_system.remember_threat(H, "brute", damage)
@@ -254,7 +258,7 @@
 	name = "Rampage"
 	desc = "Lash out at everything around you."
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "frenzy"
+	button_icon_state = "genetic_hulk"
 
 /datum/action/innate/scp682_rampage/IsAvailable(feedback = FALSE)
 	return TRUE
@@ -265,7 +269,15 @@
 	playsound(S, 'sounds/weapons/punch1.ogg', 80, TRUE)
 	for(var/mob/living/L in range(2, S))
 		if(L != S)
-			apply_damage_type(L, 40, DAMAGE_ABSTRACT_ANOMALOUS)
+			if(ishuman(L))
+				var/mob/living/carbon/human/HH = L
+				var/obj/item/organ/external/EA = HH.get_organ(pick(BP_L_ARM, BP_R_ARM, BP_L_LEG, BP_R_LEG, BP_HEAD, BP_CHEST))
+				if(EA)
+					HH.apply_damage(40, BRUTE, EA.organ_tag, damage_flags = DAM_SHARP|DAM_EDGE, used_weapon = S)
+				else
+					apply_damage_type(L, 40, DAMAGE_ABSTRACT_ANOMALOUS)
+			else
+				apply_damage_type(L, 40, DAMAGE_ABSTRACT_ANOMALOUS)
 			apply_damage_type(L, 20, DAMAGE_ABSTRACT_BURN)
 			L.visible_message(SPAN_DANGER("[S] savages [L]!"), SPAN_USERDANGER("[S] tears into you!"))
 	for(var/obj/machinery/door/D in range(2, S))
@@ -278,7 +290,7 @@
 	name = "Berserk Frenzy"
 	desc = "Enter a berserk frenzy, increasing speed and damage."
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "frenzy"
+	button_icon_state = "genetic_hulk"
 
 /datum/action/innate/scp682_berserk/IsAvailable(feedback = FALSE)
 	return TRUE

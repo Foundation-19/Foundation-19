@@ -28,6 +28,16 @@ SUBSYSTEM_DEF(scp_observation)
 /datum/controller/subsystem/scp_observation/proc/begin_observation(mob/living/carbon/human/researcher, scp_id)
 	if(!ishuman(researcher) || !scp_id)
 		return FALSE
+	for(var/obs_id in active_observations)
+		var/list/obs = active_observations[obs_id]
+		if(obs["completed"])
+			continue
+		if(obs["researcher_ckey"] == researcher.ckey)
+			to_chat(researcher, SPAN_WARNING("You are already conducting an observation. Finish it before starting another."))
+			return FALSE
+		if(obs["scp_id"] == scp_id)
+			to_chat(researcher, SPAN_WARNING("SCP-[scp_id] is already under active observation."))
+			return FALSE
 	var/obs_id = "obs_[world.time]_[researcher.ckey]"
 	active_observations[obs_id] = list(
 		"obs_id" = obs_id,
@@ -46,11 +56,15 @@ SUBSYSTEM_DEF(scp_observation)
 	return obs_id
 
 /datum/controller/subsystem/scp_observation/fire(resumed = 0)
-	for(var/obs_id in active_observations)
+	var/list/obs_ids = active_observations.Copy()
+	for(var/obs_id in obs_ids)
 		var/list/obs = active_observations[obs_id]
-		if(obs["completed"])
+		if(!obs || obs["completed"])
+			active_observations -= obs_id
 			continue
 		process_observation(obs_id, obs)
+		if(active_observations[obs_id] && active_observations[obs_id]["completed"])
+			active_observations -= obs_id
 
 /datum/controller/subsystem/scp_observation/proc/process_observation(obs_id, list/obs)
 	obs["duration"] += wait
@@ -109,22 +123,30 @@ SUBSYSTEM_DEF(scp_observation)
 	extended_desc = "Initiate structured observation protocols to gradually identify an SCP's behavioural traits."
 	size = 4
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	required_access = ACCESS_SCIENCE_LVL1
 	tgui_id = "ScpObservation"
 
 /datum/computer_file/program/scp_observation/tgui_data(mob/user)
 	var/list/data = get_header_data()
+	var/list/observing = list()
+	for(var/obs_id in SSscp_observation.active_observations)
+		var/list/obs = SSscp_observation.active_observations[obs_id]
+		if(obs["completed"])
+			continue
+		observing[obs["scp_id"]] = TRUE
 	var/list/scps = list()
 	for(var/atom/A in GLOB.SCP_list)
 		if(!A.SCP || !A.SCP.designation)
 			continue
-		scps += list(list("scp_id" = A.SCP.designation))
+		scps += list(list("scp_id" = A.SCP.designation, "observed" = observing[A.SCP.designation] ? TRUE : FALSE))
 	data["scps"] = scps
 	var/list/active = list()
 	for(var/obs_id in SSscp_observation.active_observations)
 		var/list/obs = SSscp_observation.active_observations[obs_id]
+		if(obs["completed"])
+			continue
 		active += list(list(
 			"obs_id" = obs_id,
 			"researcher" = obs["researcher"],

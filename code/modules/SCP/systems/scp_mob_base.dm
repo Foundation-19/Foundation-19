@@ -259,3 +259,35 @@
 	ai_state = "wander"
 	if(ai_holder && ai_home_turf)
 		ai_holder.give_destination(ai_home_turf)
+
+/mob/living/scp/put_in_active_hand(obj/item/W)
+	return (hand ? put_in_l_hand(W) : put_in_r_hand(W))
+
+/mob/living/scp/put_in_inactive_hand(obj/item/W)
+	return (hand ? put_in_r_hand(W) : put_in_l_hand(W))
+
+/mob/living/scp/put_in_hands(obj/item/W)
+	if(!W)
+		return 0
+	if(put_in_active_hand(W) || put_in_inactive_hand(W))
+		W.update_held_icon()
+		return 1
+	return ..()
+
+/mob/living/scp/put_in_l_hand(obj/item/W)
+	if(!dextrous || lying || !istype(W) || l_hand)
+		return 0
+	W.forceMove(src)
+	l_hand = W
+	W.equipped(src, slot_l_hand)
+	update_inv_l_hand(1)
+	return 1
+
+/mob/living/scp/put_in_r_hand(obj/item/W)
+	if(!dextrous || lying || !istype(W) || r_hand)
+		return 0
+	W.forceMove(src)
+	r_hand = W
+	W.equipped(src, slot_r_hand)
+	update_inv_r_hand(1)
+	return 1

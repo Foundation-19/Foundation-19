@@ -1,11 +1,10 @@
-/mob/living/scp/scp105
-	ai_enabled = TRUE
+/mob/living/carbon/human/scp105
 	name = "SCP-105"
 	desc = "A young woman with blonde hair. She possesses the ability to see and interact with objects through photographs."
 	icon = 'icons/unsorted/simple_human.dmi'
 	icon_state = "nanotrasen"
 	real_name = "SCP-105"
-	persistence_id = "SCP-105"
+	gender = FEMALE
 
 	var/reach_cooldown = 0
 	var/reach_cooldown_duration = 15 SECONDS
@@ -18,11 +17,12 @@
 	var/datum/action/innate/scp105_reach/reach_action
 	var/datum/action/innate/scp105_close/close_action
 
-/mob/living/scp/scp105/Initialize()
+/mob/living/carbon/human/scp105/Initialize(mapload, new_species)
 	. = ..()
+	name = "SCP-105"
+	real_name = "SCP-105"
 	SCP = new /datum/scp(src, "SCP-105", SCP_SAFE, "105")
-	max_scp_health = 100
-	scp_health = max_scp_health
+	update_icon()
 	photo_action = new /datum/action/innate/scp105_photo(src)
 	view_action = new /datum/action/innate/scp105_view(src)
 	reach_action = new /datum/action/innate/scp105_reach(src)
@@ -32,7 +32,15 @@
 	reach_action.Grant(src)
 	close_action.Grant(src)
 
-/mob/living/scp/scp105/Destroy()
+/mob/living/carbon/human/scp105/update_icons()
+	return
+
+/mob/living/carbon/human/scp105/on_update_icon()
+	icon_state = "nanotrasen"
+	transform = null
+	return
+
+/mob/living/carbon/human/scp105/Destroy()
 	QDEL_NULL(photo_action)
 	QDEL_NULL(view_action)
 	QDEL_NULL(reach_action)
@@ -42,7 +50,7 @@
 	QDEL_NULL(SCP)
 	return ..()
 
-/mob/living/scp/scp105/Life()
+/mob/living/carbon/human/scp105/Life()
 	. = ..()
 	var/stale = list()
 	for(var/obj/item/photo/scp105_photo/P in active_photo_links)
@@ -55,18 +63,18 @@
 	name = "Take Photo"
 	desc = "Take a photograph of your current location to establish a link."
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "eye"
+	button_icon_state = "genetic_view"
 
 /datum/action/innate/scp105_photo/IsAvailable(feedback = FALSE)
-	if(!istype(owner, /mob/living/scp/scp105))
+	if(!istype(owner, /mob/living/carbon/human/scp105))
 		return FALSE
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	if(S.stat == DEAD)
 		return FALSE
 	return TRUE
 
 /datum/action/innate/scp105_photo/Activate()
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	if(length(S.active_photo_links) >= S.max_active_photos)
 		to_chat(S, SPAN_WARNING("You have too many active photo links. Close one first."))
 		return
@@ -88,18 +96,18 @@
 	name = "View Through Photo"
 	desc = "Look through a held photo to see its location in real-time."
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "eye"
+	button_icon_state = "genetic_view"
 
 /datum/action/innate/scp105_view/IsAvailable(feedback = FALSE)
-	if(!istype(owner, /mob/living/scp/scp105))
+	if(!istype(owner, /mob/living/carbon/human/scp105))
 		return FALSE
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	if(S.stat == DEAD)
 		return FALSE
 	return TRUE
 
 /datum/action/innate/scp105_view/Activate()
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	var/obj/item/photo/scp105_photo/target_photo = S.select_held_photo()
 	if(!target_photo)
 		return
@@ -125,12 +133,12 @@
 	name = "Reach Through Photo"
 	desc = "Reach through a photo to interact with objects at its linked location."
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "grab"
+	button_icon_state = "genetic_project"
 
 /datum/action/innate/scp105_reach/IsAvailable(feedback = FALSE)
-	if(!istype(owner, /mob/living/scp/scp105))
+	if(!istype(owner, /mob/living/carbon/human/scp105))
 		return FALSE
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	if(S.stat == DEAD)
 		return FALSE
 	if(world.time < S.reach_cooldown)
@@ -138,7 +146,7 @@
 	return TRUE
 
 /datum/action/innate/scp105_reach/Activate()
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	if(world.time < S.reach_cooldown)
 		to_chat(S, SPAN_WARNING("Your reach is still recovering. Wait [max(1, round((S.reach_cooldown - world.time) / 10))] seconds."))
 		return
@@ -194,18 +202,18 @@
 	name = "Close Photo Link"
 	desc = "Stop viewing through a photo and close the link."
 	button_icon = 'icons/hud/actions.dmi'
-	button_icon_state = "light"
+	button_icon_state = "jaunt"
 
 /datum/action/innate/scp105_close/IsAvailable(feedback = FALSE)
-	if(!istype(owner, /mob/living/scp/scp105))
+	if(!istype(owner, /mob/living/carbon/human/scp105))
 		return FALSE
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	if(S.stat == DEAD)
 		return FALSE
 	return TRUE
 
 /datum/action/innate/scp105_close/Activate()
-	var/mob/living/scp/scp105/S = owner
+	var/mob/living/carbon/human/scp105/S = owner
 	var/obj/item/photo/scp105_photo/target_photo = S.select_held_photo()
 	if(!target_photo)
 		return
@@ -216,7 +224,7 @@
 		target_photo.linked_turf = null
 	to_chat(S, SPAN_NOTICE("You close the link to the photograph. Active links: [length(S.active_photo_links)]/[S.max_active_photos]"))
 
-/mob/living/scp/scp105/proc/close_all_photo_links()
+/mob/living/carbon/human/scp105/proc/close_all_photo_links()
 	for(var/obj/item/photo/scp105_photo/P in active_photo_links)
 		if(!QDELETED(P))
 			P.linked_turf = null
@@ -224,14 +232,14 @@
 	active_photo_links.Cut()
 	close_current_view()
 
-/mob/living/scp/scp105/proc/close_current_view()
+/mob/living/carbon/human/scp105/proc/close_current_view()
 	if(viewing_photo && !QDELETED(viewing_photo))
 		viewing_photo.being_viewed = FALSE
 		to_chat(src, SPAN_NOTICE("Your vision returns to normal."))
 	viewing_photo = null
 	sight = initial(sight)
 
-/mob/living/scp/scp105/proc/select_held_photo()
+/mob/living/carbon/human/scp105/proc/select_held_photo()
 	var/list/held_photos = list()
 	for(var/obj/item/photo/scp105_photo/P in src)
 		held_photos += P
@@ -243,12 +251,12 @@
 	var/obj/item/photo/scp105_photo/choice = input(src, "Select a photograph:", "SCP-105 Photo") as null|anything in held_photos
 	return choice
 
-/mob/living/scp/scp105/examine(mob/user)
+/mob/living/carbon/human/scp105/examine(mob/user)
 	. = ..()
 	if(ishuman(user))
 		to_chat(user, SPAN_NOTICE("This is SCP-105, 'Iris'. A young woman with blonde hair. She possesses the ability to see and interact with objects through photographs."))
 
-/mob/living/scp/scp105/get_status_tab_items()
+/mob/living/carbon/human/scp105/get_status_tab_items()
 	. = ..()
 	. += "Active Photo Links: [length(active_photo_links)]/[max_active_photos]"
 	. += "Reach Cooldown: [world.time < reach_cooldown ? "[max(1, round((reach_cooldown - world.time) / 10))]s" : "Ready"]"
@@ -293,6 +301,6 @@
 		to_chat(user, SPAN_NOTICE("A faded photograph. The image seems static and lifeless."))
 
 /obj/item/photo/scp105_photo/attack_self(mob/user)
-	if(istype(user, /mob/living/scp/scp105))
+	if(istype(user, /mob/living/carbon/human/scp105))
 		return
 	return ..()

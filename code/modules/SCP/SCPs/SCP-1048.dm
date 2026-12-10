@@ -28,6 +28,10 @@
 	var/body_parts_harvested = 0
 	var/infant_parts = 0
 
+	var/datum/action/innate/scp1048_harvest/harvest_action
+	var/datum/action/innate/scp1048_build/build_action
+	var/datum/action/innate/scp1048_status/status_action
+
 /mob/living/scp/scp1048/Initialize()
 	. = ..()
 	SCP = new /datum/scp(src, "Builder Bear", SCP_KETER, "1048", SCP_PLAYABLE)
@@ -35,9 +39,18 @@
 	SCP.min_time = 15 MINUTES
 	behavior_system = new /datum/scp1048_behavior_system(src)
 	collection_system = new /datum/scp1048_collection_system(src)
+	harvest_action = new /datum/action/innate/scp1048_harvest(src)
+	build_action = new /datum/action/innate/scp1048_build(src)
+	status_action = new /datum/action/innate/scp1048_status(src)
+	harvest_action.Grant(src)
+	build_action.Grant(src)
+	status_action.Grant(src)
 
 /mob/living/scp/scp1048/Destroy()
 	copies_spawned = list()
+	QDEL_NULL(harvest_action)
+	QDEL_NULL(build_action)
+	QDEL_NULL(status_action)
 	QDEL_NULL(behavior_system)
 	QDEL_NULL(collection_system)
 	QDEL_NULL(SCP)
@@ -126,6 +139,8 @@
 /datum/scp1048_behavior_system/proc/process_behavior()
 	if(!parent || parent.stat == DEAD)
 		return
+	if(parent.client)
+		return
 	if(!parent.follow_target || QDELETED(parent.follow_target))
 		find_friend()
 	else
@@ -167,6 +182,8 @@
 
 /datum/scp1048_collection_system/proc/process_collection()
 	if(!parent || parent.stat == DEAD)
+		return
+	if(parent.client)
 		return
 	if(world.time < collection_cooldown)
 		return
@@ -232,6 +249,69 @@
 	. += "Copies: [length(copies_spawned)]/[max_copies]"
 	. += "Build Ready: [materials_collected >= materials_needed ? "Yes" : "No"]"
 	. += "Body Parts Harvested: [body_parts_harvested]"
+
+/datum/action/innate/scp1048_harvest
+	name = "Harvest Corpse"
+	desc = "Harvest material from a nearby corpse to build a copy of yourself."
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "gib"
+
+/datum/action/innate/scp1048_harvest/IsAvailable(feedback = FALSE)
+	return istype(owner, /mob/living/scp/scp1048)
+
+/datum/action/innate/scp1048_harvest/Activate()
+	var/mob/living/scp/scp1048/S = owner
+	if(!S.collection_system)
+		return
+	var/mob/living/carbon/human/closest_dead = null
+	var/closest_dist = S.collection_range + 1
+	for(var/mob/living/carbon/human/H in range(S.collection_range, S))
+		if(H.stat != DEAD)
+			continue
+		var/dist = get_dist(S, H)
+		if(dist < closest_dist)
+			closest_dist = dist
+			closest_dead = H
+	if(!closest_dead)
+		to_chat(S, SPAN_WARNING("There is no corpse within reach to harvest."))
+		return
+	S.collection_system.harvest_from_body(closest_dead)
+	to_chat(S, SPAN_NOTICE("You harvest material from [closest_dead]. ([S.materials_collected]/[S.materials_needed])"))
+
+/datum/action/innate/scp1048_build
+	name = "Build Copy"
+	desc = "Assemble a grotesque copy of yourself from harvested material and corpses."
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "genetic_project"
+
+/datum/action/innate/scp1048_build/IsAvailable(feedback = FALSE)
+	return istype(owner, /mob/living/scp/scp1048)
+
+/datum/action/innate/scp1048_build/Activate()
+	var/mob/living/scp/scp1048/S = owner
+	if(S.materials_collected < S.materials_needed)
+		to_chat(S, SPAN_WARNING("You need more harvested material to build a copy ([S.materials_collected]/[S.materials_needed])."))
+		return
+	if(world.time < S.build_cooldown)
+		to_chat(S, SPAN_WARNING("You are not ready to build another copy yet."))
+		return
+	if(length(S.copies_spawned) >= S.max_copies)
+		to_chat(S, SPAN_WARNING("You have built all the copies you can."))
+		return
+	S.attempt_build_copy()
+
+/datum/action/innate/scp1048_status
+	name = "Build Status"
+	desc = "Review your collected materials and active copies."
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "genetic_view"
+
+/datum/action/innate/scp1048_status/IsAvailable(feedback = FALSE)
+	return istype(owner, /mob/living/scp/scp1048)
+
+/datum/action/innate/scp1048_status/Activate()
+	var/mob/living/scp/scp1048/S = owner
+	S.view_build_status()
 
 /mob/living/scp/scp1048_copy
 	dextrous = FALSE

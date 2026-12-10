@@ -6,7 +6,7 @@
 	extended_desc = "Initiate or lift a partial or full facility lockdown, securing zone bulkheads and escalating to code red."
 	size = 4
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	required_access = ACCESS_ADMIN_LVL3
 	tgui_id = "FacilityLockdown"

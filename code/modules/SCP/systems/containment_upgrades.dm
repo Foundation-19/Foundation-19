@@ -125,7 +125,7 @@ SUBSYSTEM_DEF(containment_upgrades)
 	extended_desc = "Install hardened containment-cell upgrades per SCP to reduce breach probability."
 	size = 4
 	requires_ntnet = 0
-	available_on_ntnet = 1
+	available_on_ntnet = 0
 	available_on_syndinet = 0
 	required_access = ACCESS_SCIENCE_LVL1
 	tgui_id = "ContainmentUpgrades"
