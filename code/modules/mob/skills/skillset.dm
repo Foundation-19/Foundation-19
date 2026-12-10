@@ -32,11 +32,17 @@
 		. += SB.buffs[skill_path]
 
 /datum/skillset/proc/obtain_from_mob(mob/mob)
-	if(!istype(mob) || !skills_transferable || !mob.skillset?.skills_transferable)
+	if(!istype(mob) || !skills_transferable || !mob.skillset?.skills_transferable || mob.skillset == src)
 		return
 	skill_list = mob.skillset.skill_list
 	default_value = mob.skillset.default_value
-	skill_buffs = mob.skillset.skill_buffs
+	// buffs already on this body are kept; i.e; quirks are added before the mind moves in from the lobby~
+	// the old body's buffs move over instead of sharing one list; deleting the old body would delete them too~
+	for(var/datum/skill_buff/SB in mob.skillset.skill_buffs)
+		SB.skillset = src
+		LAZYADD(skill_buffs, SB)
+	mob.skillset.skill_buffs = null
+	tailor_buffs()
 	nm_type = mob.skillset.nm_type
 	QDEL_NULL(NM) //Clean all nano_modules for simplicity.
 	QDEL_NULL(mob.skillset.NM)
