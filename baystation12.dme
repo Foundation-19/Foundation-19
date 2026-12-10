@@ -3384,6 +3384,8 @@
 #include "code\modules\SCP\systems\containment_protocols.dm"
 #include "code\modules\SCP\systems\signal_interception.dm"
 #include "code\modules\SCP\systems\scp_observation.dm"
+#include "code\modules\SCP\systems\research_collaboration.dm"
+#include "code\modules\SCP\systems\supply_contracts.dm"
 #include "code\modules\SCP\systems\scp_behavior.dm"
 #include "code\modules\SCP\Abnormalities\white_night.dm"
 #include "code\modules\SCP\Abnormalities\white_night_apostles.dm"
