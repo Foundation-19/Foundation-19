@@ -73,6 +73,7 @@
 	for(var/decl/hierarchy/skill/S in GLOB.skills)
 		var/min = job ? given_client.prefs.get_min_skill(job, S) : SKILL_MIN
 		skill_list[S.type] = min + (allocation[S] || 0)
+	tailor_buffs()
 	on_levels_change()
 
 /datum/skillset/proc/obtain_from_job(datum/job/job)
@@ -83,7 +84,18 @@
 
 	for(var/decl/hierarchy/skill/S in GLOB.skills)
 		skill_list[S.type] = job.get_min_skill(S)
+	tailor_buffs()
 	on_levels_change()
+
+/// clamps every buff again against the skill values now in skill_list; call it after skill_list is replaced~
+/// i.e; quirk buffs are added before the job loads the character's skills; without this a skill at SKILL_MAX could read one higher~
+/datum/skillset/proc/tailor_buffs()
+	if(!owner)
+		return
+	for(var/datum/skill_buff/SB in skill_buffs)
+		SB.buffs = list() // cleared first; each buff is then measured in order as if it was just applied~
+	for(var/datum/skill_buff/SB in skill_buffs)
+		SB.tailor_buff(owner)
 
 //Skill-related mob helper procs
 
