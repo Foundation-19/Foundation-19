@@ -90,6 +90,19 @@
 	health = 0
 	death()
 
+/mob/living/scp/death(gibbed, deathmessage = "seizes up and falls limp...", show_dead_message = "You have died.")
+	. = ..()
+	if(!gibbed && !QDELETED(src))
+		apply_death_pose()
+
+/// Most SCP mobs have no dedicated death sprite in their DMI, so lay the
+/// living sprite on its side and desaturate it to read as a corpse.
+/mob/living/scp/proc/apply_death_pose()
+	if(!get_turf(src))
+		return
+	transform = matrix().Turn(90)
+	color = "#7a7a7a"
+
 /mob/living/scp/proc/modify_incoming_damage(damage, damagetype, forced = FALSE)
 	if(!damage || damage <= 0)
 		return 0

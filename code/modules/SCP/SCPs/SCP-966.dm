@@ -59,7 +59,7 @@
 		if(prob(30))
 			to_chat(H, SPAN_WARNING("An oppressive exhaustion presses upon you. Your eyelids feel heavy."))
 		if(H.has_status_effect(/datum/status_effect/drowsiness) && prob(15))
-			H.AdjustSleeping(20 SECONDS)
+			H.Sleeping(10)
 			to_chat(H, SPAN_WARNING("You can't keep your eyes open any longer..."))
 			victims_sleep_deprived++
 

@@ -13,6 +13,7 @@
 	scp_class = SCP_KETER
 	persistence_id = "SCP-1048"
 	ai_enabled = TRUE
+	holder_type = /obj/item/holder/scp1048
 
 	var/materials_collected = 0
 	var/materials_needed = 5
@@ -78,11 +79,17 @@
 	return ..()
 
 /mob/living/scp/scp1048/attack_hand(mob/living/carbon/human/M)
+	if(M && M.a_intent == I_GRAB)
+		get_scooped(M)
+		return
 	. = ..()
 	if(M)
 		visible_message(SPAN_NOTICE("[src] hugs [M]'s hand affectionately!"))
 		to_chat(M, SPAN_NOTICE("[src] feels warm and soft. You feel a bit calmer."))
 		hook_scp_interaction("1048", M, "care")
+
+/obj/item/holder/scp1048
+	w_class = ITEM_SIZE_SMALL
 
 /mob/living/scp/scp1048/proc/cuddle_person(mob/living/carbon/human/H)
 	cuddle_cooldown = world.time + 10 SECONDS
@@ -344,7 +351,9 @@
 
 /mob/living/scp/scp1048_copy/Initialize()
 	. = ..()
-	SCP = new /datum/scp(src, "SCP-1048 Copy", SCP_EUCLID, "1048")
+	SCP = new /datum/scp(src, "SCP-1048 Copy", SCP_EUCLID, "1048", SCP_PLAYABLE)
+	SCP.min_playercount = 8
+	SCP.min_time = 15 MINUTES
 
 /mob/living/scp/scp1048_copy/UnarmedAttack(atom/A)
 	. = ..()
