@@ -97,6 +97,24 @@
 		return damage
 	return max(0, damage * (1 - (scp_armor / 100)))
 
+/mob/living/scp/adjustBruteLoss(amount)
+	if(amount > 0)
+		amount = modify_incoming_damage(amount, BRUTE)
+	adjust_scp_health(-amount)
+
+/mob/living/scp/adjustFireLoss(amount)
+	if(amount > 0)
+		amount = modify_incoming_damage(amount, BURN)
+	adjust_scp_health(-amount)
+
+/mob/living/scp/adjustToxLoss(amount)
+	if(amount > 0)
+		amount = modify_incoming_damage(amount, TOX)
+	adjust_scp_health(-amount)
+
+/mob/living/scp/adjustHalLoss(amount)
+	return
+
 /mob/living/scp/proc/calculate_breach_chance()
 	var/chance = 10
 	chance += (100 - containment_integrity) * 0.3

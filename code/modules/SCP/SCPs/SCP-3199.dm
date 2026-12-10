@@ -19,10 +19,20 @@
 	var/next_research = 0
 	var/research_interval = 30 SECONDS
 	var/eggs_produced = 0
+	var/is_adult = TRUE
+	var/acid_cooldown = 0
+	var/datum/action/innate/scp3199_acid/acid_action
 
 /mob/living/scp/scp3199/Initialize()
 	. = ..()
 	SCP = new /datum/scp(src, "sapient biological entity", SCP_KETER, "3199", SCP_PLAYABLE)
+	acid_action = new /datum/action/innate/scp3199_acid(src)
+	acid_action.Grant(src)
+
+/mob/living/scp/scp3199/Destroy()
+	QDEL_NULL(acid_action)
+	QDEL_NULL(SCP)
+	return ..()
 
 /mob/living/scp/scp3199/Life()
 	. = ..()
@@ -80,8 +90,18 @@
 
 /mob/living/scp/scp3199/UnarmedAttack(atom/A)
 	. = ..()
+	if(is_adult && can_acid(A))
+		if(world.time >= acid_cooldown)
+			acid_cooldown = world.time + 5 SECONDS
+			to_chat(src, SPAN_NOTICE("You secrete a corrosive substance onto \the [A]."))
+			playsound(src, 'sounds/effects/slosh.ogg', 50, TRUE)
+			if(A.acid_melt())
+				hook_scp_interaction("3199", src, "barrier_melted")
+		return
 	if(isliving(A))
 		var/mob/living/L = A
+		if(L.stat == DEAD)
+			return
 		apply_damage_type(L, 25, DAMAGE_ABSTRACT_ANOMALOUS)
 		apply_damage_type(L, 15, DAMAGE_ABSTRACT_TOXIC)
 		visible_message(SPAN_DANGER("[src] liquefies [L]'s internal structure!"))
@@ -89,6 +109,9 @@
 		scp_award_research("3199", 25, "combat")
 		if(ishuman(L))
 			on_liquefaction_attack(L)
+
+/mob/living/scp/scp3199/proc/can_acid(atom/A)
+	return istype(A, /obj/machinery/door) || istype(A, /obj/structure/window) || istype(A, /obj/structure/grille) || istype(A, /obj/structure/wall_frame)
 
 /mob/living/scp/scp3199/proc/ai_find_prey()
 	return find_ai_target()
@@ -200,6 +223,7 @@
 	hatchling.icon_state = "scp-3199-hatchling"
 	hatchling.max_scp_health = 50
 	hatchling.scp_health = 50
+	hatchling.is_adult = FALSE
 	hatchling.updatehealth()
 	if(parent_entity)
 		hook_scp_interaction("3199", hatchling, "egg_hatching")
@@ -222,3 +246,36 @@
 		. += SPAN_WARNING("The egg will hatch in approximately [time_remaining] minutes.")
 	if(icon_state == "3199_egg_cluster")
 		. += SPAN_DANGER("The egg is being affected by heat exposure!")
+
+/datum/action/innate/scp3199_acid
+	name = "Acid Barrier"
+	desc = "Secrete corrosive acid onto an adjacent door, blast door, shutter, window, grille, or low wall, melting through it over time."
+	button_icon = 'icons/hud/actions.dmi'
+	button_icon_state = "gib"
+
+/datum/action/innate/scp3199_acid/IsAvailable(feedback = FALSE)
+	if(!istype(owner, /mob/living/scp/scp3199))
+		return FALSE
+	var/mob/living/scp/scp3199/S = owner
+	if(!S.is_adult || S.stat == DEAD)
+		return FALSE
+	return TRUE
+
+/datum/action/innate/scp3199_acid/Activate()
+	var/mob/living/scp/scp3199/S = owner
+	var/atom/target = null
+	for(var/atom/A in range(1, S))
+		if(S.can_acid(A))
+			target = A
+			break
+	if(!target)
+		to_chat(S, SPAN_WARNING("There is no barrier adjacent to you to dissolve."))
+		return
+	if(world.time < S.acid_cooldown)
+		to_chat(S, SPAN_WARNING("Your acid glands are still recovering."))
+		return
+	S.acid_cooldown = world.time + 5 SECONDS
+	to_chat(S, SPAN_NOTICE("You secrete a corrosive substance onto \the [target]."))
+	playsound(S, 'sounds/effects/slosh.ogg', 50, TRUE)
+	if(target.acid_melt())
+		hook_scp_interaction("3199", S, "barrier_melted")
