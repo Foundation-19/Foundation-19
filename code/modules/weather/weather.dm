@@ -161,7 +161,7 @@ SUBSYSTEM_DEF(weather)
 	active[z_level] = W
 	return TRUE
 
-/client/verb/set_weather_verb()
+/client/proc/set_weather_verb()
 	set category = "Admin"
 	set name = "Set Weather"
 	if(!check_rights(R_ADMIN))

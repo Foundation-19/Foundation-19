@@ -104,7 +104,12 @@ var/list/admin_verbs_admin = list(
 	/datum/admins/proc/sendFax,
 	/client/proc/open_offsite_panel,
 	/client/proc/check_fax_history,
-	/client/proc/cmd_admin_notarget
+	/client/proc/cmd_admin_notarget,
+	/client/proc/add_db_note,
+	/client/proc/view_db_notes,
+	/client/proc/add_watchlist,
+	/client/proc/view_watchlist,
+	/client/proc/set_weather_verb
 )
 var/list/admin_verbs_ban = list(
 	/client/proc/unban_panel,
@@ -113,7 +118,10 @@ var/list/admin_verbs_ban = list(
 	/client/proc/BCCM_toggle,
 	/client/proc/BCCM_WhitelistPanel,
 	/client/proc/scp_whitelist_panel,
-	/client/proc/cmd_admin_cryo
+	/client/proc/cmd_admin_cryo,
+	/client/proc/add_stickyban_verb,
+	/client/proc/view_stickybans_verb,
+	/client/proc/remove_stickyban_verb
 	)
 var/list/admin_verbs_sounds = list(
 	/client/proc/play_local_sound,

@@ -457,7 +457,7 @@ SUBSYSTEM_DEF(spatial_grid)
 		return
 
 	if(!target_turf || !old_target.spatial_grid_key)
-		stack_trace("/datum/controller/subsystem/spatial_grid/proc/exit_cell() was given null arguments or a old_target that doesn't use the spatial grid!")
+		stack_trace("SSspatial_grid exit_cell() was given null arguments or a old_target that doesn't use the spatial grid!")
 		return FALSE
 
 	var/x_index = GET_SPATIAL_INDEX(target_turf.x)
@@ -491,7 +491,7 @@ SUBSYSTEM_DEF(spatial_grid)
 ///acts like exit_cell() but only removes the target from the specified type of grid cell contents list
 /datum/controller/subsystem/spatial_grid/proc/remove_single_type(atom/movable/old_target, turf/target_turf, exclusive_type)
 	if(!target_turf || !exclusive_type || !old_target.spatial_grid_key)
-		stack_trace("/datum/controller/subsystem/spatial_grid/proc/remove_single_type() was given null arguments or an old_target that doesn't use the spatial grid!")
+		stack_trace("SSspatial_grid remove_single_type() was given null arguments or an old_target that doesn't use the spatial grid!")
 		return FALSE
 
 	if(!(exclusive_type in spatial_grid_categories[old_target.spatial_grid_key]))
