@@ -108,13 +108,36 @@ var/list/scp_breach_cooldown = list()
 			scp_mob.ai_holder.go_home()
 	return TRUE
 
-/proc/hook_scp_interaction(designation, mob/actor, summary)
-	if(!designation || !actor)
+/proc/hook_scp_interaction(a, b, c, list/data = null)
+	var/designation
+	var/mob/actor
+	var/summary
+	if(istext(a))
+		designation = a
+		actor = ismob(b) ? b : null
+		summary = c
+	else if(ismob(a))
+		actor = a
+		designation = b
+		summary = c
+	if(!designation)
 		return FALSE
 	if(SSscp_persistence && SSscp_persistence.manager)
 		var/datum/scp_instance/instance = SSscp_persistence.manager.get_instance(designation)
-		if(instance)
+		if(instance && actor)
 			instance.add_interaction_record(actor.ckey || actor.name, summary)
+			return TRUE
+	return FALSE
+
+/proc/scp_award_research(scp_id, amount, source = "interaction")
+	if(!scp_id || amount <= 0)
+		return FALSE
+	if(!GLOB.scp_research_tracker)
+		return FALSE
+	var/datum/scp_research/R = GLOB.scp_research_tracker.get_research(scp_id)
+	if(!R)
+		return FALSE
+	R.add_research_points(amount, "hook_[source]")
 	return TRUE
 
 /proc/hook_scp_terminated(designation, atom/scp_atom)
@@ -131,4 +154,60 @@ var/list/scp_breach_cooldown = list()
 		"SCP-[designation] has been terminated. Site command has been notified for contingency review.",
 		"SCP-[designation] Termination Report"
 	)
+	return TRUE
+
+/proc/hook_scp_recontainment(scp_id, list/participants)
+	if(!scp_id)
+		return FALSE
+	scp_award_research(scp_id, 15, "recontainment")
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("recontainment_[scp_id]", 8, "all", 3 MINUTES, 0)
+	return TRUE
+
+/proc/hook_scp_combat(mob/living/carbon/human/fighter, scp_id, damage_dealt = 0, damage_taken = 0)
+	if(!scp_id)
+		return FALSE
+	var/points = round((damage_dealt + damage_taken) / 10)
+	scp_award_research(scp_id, max(1, points), "combat")
+	return TRUE
+
+/proc/hook_scp_care(mob/living/carbon/human/caregiver, scp_id, care_type = "standard")
+	if(!scp_id)
+		return FALSE
+	scp_award_research(scp_id, 5, "care")
+	return TRUE
+
+/proc/hook_scp_research(mob/living/carbon/human/researcher, scp_id, research_type = "general")
+	if(!scp_id)
+		return FALSE
+	scp_award_research(scp_id, 10, "research")
+	return TRUE
+
+/proc/hook_scp_experiment(mob/living/carbon/human/researcher, scp_id, experiment_type)
+	if(!scp_id)
+		return FALSE
+	scp_award_research(scp_id, 20, "experiment")
+	return TRUE
+
+/proc/hook_scp_observation(mob/living/carbon/human/observer, scp_id)
+	if(!scp_id)
+		return FALSE
+	scp_award_research(scp_id, 2, "observation")
+	return TRUE
+
+/proc/hook_scp_communication(mob/living/carbon/human/speaker, scp_id, message = "")
+	if(!scp_id)
+		return FALSE
+	scp_award_research(scp_id, 3, "communication")
+	return TRUE
+
+/proc/hook_scp_exploration(mob/living/carbon/human/explorer, scp_id, depth = 0, duration = 0)
+	if(!scp_id)
+		return FALSE
+	scp_award_research(scp_id, max(1, round(depth)), "exploration")
+	return TRUE
+
+/proc/hook_scp_damage(scp_id, damage_percent)
+	if(!scp_id)
+		return FALSE
 	return TRUE

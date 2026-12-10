@@ -1,0 +1,343 @@
+/mob/living/scp/scp1048
+	dextrous = FALSE
+	name = "SCP-1048"
+	desc = "A small, soft teddy bear with button eyes. It looks adorable and harmless."
+	max_scp_health = 50
+	scp_health = 50
+	density = FALSE
+	scp_designation = "1048"
+	scp_class = SCP_KETER
+	persistence_id = "SCP-1048"
+	ai_enabled = TRUE
+
+	var/materials_collected = 0
+	var/materials_needed = 5
+	var/build_cooldown = 0
+	var/build_cooldown_time = 90 SECONDS
+	var/collection_range = 5
+	var/mob/living/follow_target = null
+	var/list/copies_spawned = list()
+	var/max_copies = 3
+	var/cuddle_cooldown = 0
+
+	var/datum/scp1048_behavior_system/behavior_system
+	var/datum/scp1048_collection_system/collection_system
+
+	var/body_parts_harvested = 0
+	var/infant_parts = 0
+
+/mob/living/scp/scp1048/Initialize()
+	. = ..()
+	SCP = new /datum/scp(src, "Builder Bear", SCP_KETER, "1048", SCP_PLAYABLE)
+	SCP.min_playercount = 8
+	SCP.min_time = 15 MINUTES
+	behavior_system = new /datum/scp1048_behavior_system(src)
+	collection_system = new /datum/scp1048_collection_system(src)
+
+/mob/living/scp/scp1048/Destroy()
+	copies_spawned = list()
+	QDEL_NULL(behavior_system)
+	QDEL_NULL(collection_system)
+	QDEL_NULL(SCP)
+	return ..()
+
+/mob/living/scp/scp1048/Life()
+	. = ..()
+	if(stat == DEAD)
+		return
+	if(behavior_system)
+		behavior_system.process_behavior()
+	if(collection_system)
+		collection_system.process_collection()
+	if(materials_collected >= materials_needed && world.time >= build_cooldown && length(copies_spawned) < max_copies)
+		attempt_build_copy()
+
+/mob/living/scp/scp1048/UnarmedAttack(atom/A)
+	if(ishuman(A))
+		var/mob/living/carbon/human/H = A
+		if(world.time >= cuddle_cooldown)
+			cuddle_person(H)
+		return
+	return ..()
+
+/mob/living/scp/scp1048/attack_hand(mob/living/carbon/human/M)
+	. = ..()
+	if(M)
+		visible_message(SPAN_NOTICE("[src] hugs [M]'s hand affectionately!"))
+		to_chat(M, SPAN_NOTICE("[src] feels warm and soft. You feel a bit calmer."))
+		hook_scp_interaction("1048", M, "care")
+
+/mob/living/scp/scp1048/proc/cuddle_person(mob/living/carbon/human/H)
+	cuddle_cooldown = world.time + 10 SECONDS
+	visible_message(SPAN_NOTICE("[src] hugs [H] affectionately! It seems so innocent and friendly."))
+	to_chat(H, SPAN_NOTICE("[src] wraps its tiny arms around you. It's surprisingly warm for a stuffed bear."))
+	hook_scp_interaction("1048", H, "care")
+
+/mob/living/scp/scp1048/proc/attempt_build_copy()
+	if(length(copies_spawned) >= max_copies)
+		return
+	build_cooldown = world.time + build_cooldown_time
+	materials_collected = 0
+	var/copy_type = determine_copy_type()
+	if(!copy_type)
+		return
+	var/turf/T = get_turf(src)
+	var/mob/living/scp/scp1048_copy/copy = new copy_type(T)
+	copies_spawned += copy
+	visible_message(SPAN_DANGER("[src] presents a grotesque copy of itself made from harvested materials!"))
+	playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
+	hook_scp_breach("1048", src)
+	hook_scp_interaction("1048", src, "copy_built")
+
+/mob/living/scp/scp1048/proc/determine_copy_type()
+	var/static/list/copy_types = list(
+		/mob/living/scp/scp1048_copy/scp1048_a,
+		/mob/living/scp/scp1048_copy/scp1048_b,
+		/mob/living/scp/scp1048_copy/scp1048_c
+	)
+	var/list/available = list()
+	for(var/T in copy_types)
+		var/found = FALSE
+		for(var/mob/living/scp/scp1048_copy/C in copies_spawned)
+			if(C.type == T && !QDELETED(C))
+				found = TRUE
+				break
+		if(!found)
+			available += T
+	if(!length(available))
+		return null
+	if(infant_parts > 0)
+		infant_parts--
+		return /mob/living/scp/scp1048_copy/scp1048_b
+	if(body_parts_harvested >= 3)
+		return /mob/living/scp/scp1048_copy/scp1048_a
+	return pick(available)
+
+/datum/scp1048_behavior_system
+	var/mob/living/scp/scp1048/parent
+	var/wander_timer = 0
+	var/hug_timer = 0
+
+/datum/scp1048_behavior_system/New(mob/living/scp/scp1048/P)
+	parent = P
+
+/datum/scp1048_behavior_system/proc/process_behavior()
+	if(!parent || parent.stat == DEAD)
+		return
+	if(!parent.follow_target || QDELETED(parent.follow_target))
+		find_friend()
+	else
+		follow_friend()
+	if(parent.follow_target && get_dist(parent, parent.follow_target) <= 1)
+		hug_timer++
+		if(hug_timer >= 20 && prob(10))
+			parent.visible_message(SPAN_NOTICE("[parent] hugs [parent.follow_target]'s leg!"))
+			hug_timer = 0
+
+/datum/scp1048_behavior_system/proc/find_friend()
+	if(!parent)
+		return
+	var/closest_dist = 999
+	var/mob/living/carbon/human/closest_friend = null
+	for(var/mob/living/carbon/human/H in range(10, parent))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		var/dist = get_dist(parent, H)
+		if(dist < closest_dist)
+			closest_dist = dist
+			closest_friend = H
+	parent.follow_target = closest_friend
+
+/datum/scp1048_behavior_system/proc/follow_friend()
+	if(!parent || !parent.follow_target)
+		return
+	var/mob/living/friend = parent.follow_target
+	if(get_dist(parent, friend) > 2)
+		step_towards(parent, friend)
+
+/datum/scp1048_collection_system
+	var/mob/living/scp/scp1048/parent
+	var/collection_cooldown = 0
+	var/collection_delay = 30 SECONDS
+
+/datum/scp1048_collection_system/New(mob/living/scp/scp1048/P)
+	parent = P
+
+/datum/scp1048_collection_system/proc/process_collection()
+	if(!parent || parent.stat == DEAD)
+		return
+	if(world.time < collection_cooldown)
+		return
+	if(parent.materials_collected >= parent.materials_needed)
+		return
+	var/mob/living/carbon/human/closest_dead = null
+	var/closest_dist = parent.collection_range + 1
+	for(var/mob/living/carbon/human/H in range(parent.collection_range, parent))
+		if(H.stat != DEAD)
+			continue
+		var/dist = get_dist(parent, H)
+		if(dist < closest_dist)
+			closest_dist = dist
+			closest_dead = H
+	if(closest_dead)
+		harvest_from_body(closest_dead)
+
+/datum/scp1048_collection_system/proc/harvest_from_body(mob/living/carbon/human/body)
+	if(!parent || !body)
+		return
+	collection_cooldown = world.time + collection_delay
+	parent.materials_collected++
+	parent.body_parts_harvested++
+	var/list/harvest_messages = list(
+		"[parent] quietly removes something from the corpse.",
+		"[parent] seems to be examining the body closely.",
+		"[parent] reaches into the body with tiny arms."
+	)
+	var/harvest_message = pick(harvest_messages)
+	parent.visible_message(SPAN_WARNING("[harvest_message]"))
+	if(prob(30))
+		parent.infant_parts++
+	hook_scp_interaction("1048", parent, "material_harvested")
+
+/mob/living/scp/scp1048/examine(mob/user)
+	. = ..()
+	if(ishuman(user))
+		to_chat(user, SPAN_NOTICE("A small, adorable teddy bear. It looks completely harmless and seems to want a hug."))
+		if(materials_collected > 0)
+			to_chat(user, SPAN_NOTICE("Its button eyes seem to watch you carefully..."))
+
+/mob/living/scp/scp1048/death(gibbed)
+	visible_message(SPAN_DANGER("[src] falls over, its stuffing spilling out!"))
+	hook_scp_recontainment("1048", list())
+	return ..()
+
+/mob/living/scp/scp1048/proc/view_build_status()
+	var/message = "<h2>SCP-1048 Builder Bear Status</h2>"
+	message += "<b>Materials Collected:</b> [materials_collected]/[materials_needed]<br>"
+	message += "<b>Body Parts Harvested:</b> [body_parts_harvested]<br>"
+	message += "<b>Infant Parts:</b> [infant_parts]<br>"
+	message += "<b>Copies Built:</b> [length(copies_spawned)]/[max_copies]<br>"
+	if(length(copies_spawned) > 0)
+		message += "<h3>Active Copies:</h3>"
+		for(var/mob/living/scp/scp1048_copy/C in copies_spawned)
+			if(!QDELETED(C))
+				message += "- [C.name] ([C.stat == DEAD ? "Dead" : "Active"])<br>"
+	to_chat(src, SPAN_NOTICE("[message]"))
+
+/mob/living/scp/scp1048/get_status_tab_items()
+	. = ..()
+	. += "Materials: [materials_collected]/[materials_needed]"
+	. += "Copies: [length(copies_spawned)]/[max_copies]"
+	. += "Build Ready: [materials_collected >= materials_needed ? "Yes" : "No"]"
+	. += "Body Parts Harvested: [body_parts_harvested]"
+
+/mob/living/scp/scp1048_copy
+	dextrous = FALSE
+	name = "SCP-1048 Copy"
+	desc = "A grotesque copy of SCP-1048, made from harvested body parts. It is hostile."
+	max_scp_health = 75
+	scp_health = 75
+	see_in_dark = 8
+	see_invisible = SEE_INVISIBLE_LIVING
+	scp_designation = "1048"
+	scp_class = SCP_EUCLID
+	persistence_id = "SCP-1048-Copy"
+	ai_enabled = TRUE
+	containment_status = SCP_STATUS_BREACHED
+
+	var/special_ability_cooldown = 0
+	var/special_ability_cooldown_time = 30 SECONDS
+
+/mob/living/scp/scp1048_copy/Initialize()
+	. = ..()
+	SCP = new /datum/scp(src, "SCP-1048 Copy", SCP_EUCLID, "1048")
+
+/mob/living/scp/scp1048_copy/UnarmedAttack(atom/A)
+	. = ..()
+	if(ismob(A))
+		var/mob/living/L = A
+		if(L.stat != DEAD)
+			hook_scp_combat(L, "1048", 20, 0)
+
+/mob/living/scp/scp1048_copy/scp1048_a
+	name = "SCP-1048-A"
+	desc = "A malformed copy of SCP-1048 constructed entirely from human ears. It writhes and twitches horribly."
+	var/scream_range = 7
+	var/scream_stun_duration = 40
+	var/scream_damage = 5
+
+/mob/living/scp/scp1048_copy/scp1048_a/Life()
+	. = ..()
+	if(stat == DEAD)
+		return
+	if(world.time >= special_ability_cooldown && ai_target)
+		if(get_dist(src, ai_target) <= scream_range && prob(15))
+			perform_scream()
+
+/mob/living/scp/scp1048_copy/scp1048_a/proc/perform_scream()
+	special_ability_cooldown = world.time + special_ability_cooldown_time
+	visible_message(SPAN_DANGER("[src] emits an earsplitting, inhuman shriek!"))
+	playsound(src, 'sounds/effects/screech.ogg', 100, TRUE)
+	for(var/mob/living/carbon/human/H in range(scream_range, src))
+		if(H == src || H.SCP)
+			continue
+		H.Stun(scream_stun_duration)
+		H.do_jitter_animation(20)
+		apply_damage_type(H, scream_damage, DAMAGE_ABSTRACT_ANOMALOUS)
+		to_chat(H, SPAN_USERDANGER("A deafening, unnatural scream fills your mind with overwhelming terror!"))
+		hook_scp_combat(H, "1048", scream_damage, 0)
+
+/mob/living/scp/scp1048_copy/scp1048_b
+	name = "SCP-1048-B"
+	desc = "A horrifying copy of SCP-1048 made from the body of a human infant. It moves with violent, jerking motions."
+	max_scp_health = 60
+	scp_health = 60
+
+/mob/living/scp/scp1048_copy/scp1048_b/UnarmedAttack(atom/A)
+	. = ..()
+	if(ishuman(A))
+		var/mob/living/carbon/human/H = A
+		if(prob(25))
+			H.Stun(20)
+			visible_message(SPAN_DANGER("[src] tackles [H] to the ground with terrifying force!"))
+
+/mob/living/scp/scp1048_copy/scp1048_c
+	name = "SCP-1048-C"
+	desc = "A disturbing copy of SCP-1048 made from unidentifiable organic material. Its form seems to shift and pulse."
+	max_scp_health = 100
+	scp_health = 100
+	var/ability_cooldown = 0
+	var/ability_cooldown_time = 45 SECONDS
+
+/mob/living/scp/scp1048_copy/scp1048_c/Life()
+	. = ..()
+	if(stat == DEAD)
+		return
+	if(world.time >= ability_cooldown && ai_target)
+		if(prob(8))
+			perform_special_ability()
+
+/mob/living/scp/scp1048_copy/scp1048_c/proc/perform_special_ability()
+	ability_cooldown = world.time + ability_cooldown_time
+	visible_message(SPAN_DANGER("[src]'s form ripples and distorts, releasing a wave of nauseating energy!"))
+	for(var/mob/living/carbon/human/H in range(5, src))
+		if(H.SCP || H == src)
+			continue
+		apply_damage_type(H, 10, DAMAGE_ABSTRACT_TOXIC)
+		H.Stun(15)
+		H.do_jitter_animation(15)
+		to_chat(H, SPAN_USERDANGER("A wave of sickening energy washes over you from [src]!"))
+		hook_scp_combat(H, "1048", 10, 0)
+
+/mob/living/scp/scp1048_copy/death(gibbed)
+	visible_message(SPAN_DANGER("[src] collapses into a pile of grotesque organic matter!"))
+	playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
+	return ..()
+
+/mob/living/scp/scp1048_copy/examine(mob/user)
+	. = ..()
+	to_chat(user, SPAN_DANGER("This is not SCP-1048 itself - it is one of its hostile copies."))
+
+/mob/living/scp/scp1048_copy/get_status_tab_items()
+	. = ..()
+	. += "Type: [name]"

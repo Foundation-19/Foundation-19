@@ -109,7 +109,7 @@
 	return set_security_level(all_security_levels[current_index - 1], force_change)
 
 /decl/security_state/proc/notify_station()
-	SEND_SIGNAL(src, COMSIG_SECURITY_LEVEL_CHANGED)
+	SEND_SIGNAL(src, COMSIG_SECURITY_LEVEL_CHANGED, scp_security_tag(current_security_level))
 
 	post_status("alert")
 
