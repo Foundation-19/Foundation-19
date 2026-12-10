@@ -3,12 +3,21 @@ SUBSYSTEM_DEF(scp_chain_breach)
 	wait = 30 SECONDS
 	var/list/chain_breaches = list()
 	var/check_counter = 0
+	var/round_active_since = 0
+	var/startup_grace = 2 MINUTES
 
 /datum/controller/subsystem/scp_chain_breach/Initialize()
 	initialize_chain_breaches()
 	return ..()
 
 /datum/controller/subsystem/scp_chain_breach/fire(resumed = 0)
+	if(!SSticker || !SSticker.HasRoundStarted())
+		round_active_since = 0
+		return
+	if(!round_active_since)
+		round_active_since = world.time
+	if(world.time - round_active_since < startup_grace)
+		return
 	check_counter++
 	for(var/datum/scp_chain_breach/CB in chain_breaches)
 		if(CB.check_trigger())
@@ -50,7 +59,12 @@ SUBSYSTEM_DEF(scp_chain_breach)
 	for(var/obj/machinery/power/apc/APC in SSmachines.machinery)
 		if(QDELETED(APC))
 			continue
-		if(scp_zone_of(get_area(APC)) && (APC.stat & NOPOWER))
+		if(!scp_zone_of(get_area(APC)))
+			continue
+		if(!(APC.stat & NOPOWER))
+			continue
+		var/obj/item/cell/C = APC.get_cell()
+		if(!C || C.charge <= 0)
 			failed++
 	return failed
 
