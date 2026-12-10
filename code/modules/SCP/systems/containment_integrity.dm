@@ -61,10 +61,6 @@ SUBSYSTEM_DEF(containment_integrity)
 			total_integrity += S.containment_integrity
 			scp_count++
 			continue
-		var/decay = base_decay_rate * scp_alert_containment_drain_mult()
-		if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.active_breaches > 0)
-			decay *= 2
-		S.containment_integrity = clamp(S.containment_integrity - decay, 0, CONTAINMENT_INTEGRITY_OPTIMAL)
 		if(S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
 			if(!ST["critical"])
 				ST["critical"] = TRUE
@@ -76,7 +72,7 @@ SUBSYSTEM_DEF(containment_integrity)
 			if(S.containment_integrity <= CONTAINMENT_INTEGRITY_LOW)
 				if(prob(10))
 					generate_maintenance_task(designation, "low_integrity")
-			else if(S.containment_integrity > CONTAINMENT_INTEGRITY_MODERATE)
+			else if(S.containment_integrity < CONTAINMENT_INTEGRITY_OPTIMAL)
 				if((world.time - ST["last_maintained"]) > 15 MINUTES && prob(5))
 					generate_maintenance_task(designation, "scheduled")
 		total_integrity += S.containment_integrity
