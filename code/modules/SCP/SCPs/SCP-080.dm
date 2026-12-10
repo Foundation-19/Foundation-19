@@ -2,6 +2,8 @@
 	dextrous = FALSE
 	name = "vague shadow"
 	desc = "A vaguely humanoid patch of impenetrable darkness. The air around it is freezing."
+	icon = 'icons/SCP/scp-080.dmi'
+	icon_state = "scp_080"
 	real_name = "SCP-080"
 	persistence_id = "SCP-080"
 	status_flags = 0

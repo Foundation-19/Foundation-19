@@ -1,6 +1,7 @@
 /obj/item/clothing/glasses/scp178
 	name = "3D glasses"
 	desc = "A pair of cardboard 3D glasses with red and cyan lenses. They seem ordinary enough."
+	icon_state = "glasses"
 	w_class = ITEM_SIZE_SMALL
 
 	var/scp_active = FALSE

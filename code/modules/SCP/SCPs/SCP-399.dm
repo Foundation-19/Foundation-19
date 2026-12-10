@@ -1,6 +1,7 @@
 /obj/item/clothing/ring/scp399
 	name = "metallic ring"
 	desc = "A ring consisting of two metallic bands with six purple glass segments set between them. It hums faintly when held."
+	icon_state = "material"
 	w_class = ITEM_SIZE_SMALL
 
 	var/scp_active = FALSE

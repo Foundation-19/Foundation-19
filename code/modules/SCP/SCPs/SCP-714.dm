@@ -1,6 +1,7 @@
 /obj/item/clothing/ring/scp714
 	name = "jade ring"
 	desc = "An ornate jade ring with intricate carvings. It feels cold to the touch."
+	icon_state = "material"
 	w_class = ITEM_SIZE_SMALL
 
 	var/scp_active = FALSE

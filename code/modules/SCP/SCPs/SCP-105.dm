@@ -2,8 +2,8 @@
 	ai_enabled = TRUE
 	name = "SCP-105"
 	desc = "A young woman with blonde hair. She possesses the ability to see and interact with objects through photographs."
-	icon = 'icons/mob/human.dmi'
-	icon_state = "human_basic"
+	icon = 'icons/unsorted/simple_human.dmi'
+	icon_state = "nanotrasen"
 	real_name = "SCP-105"
 	persistence_id = "SCP-105"
 

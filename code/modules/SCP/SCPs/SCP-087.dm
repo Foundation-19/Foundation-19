@@ -1,7 +1,8 @@
 /obj/structure/scp087
 	name = "SCP-087"
 	desc = "A seemingly endless stairwell that descends into darkness. The air feels heavy with dread."
-	icon_state = "stairs"
+	icon = 'icons/turf/structures.dmi'
+	icon_state = "stage_stairs"
 	density = FALSE
 	anchored = TRUE
 

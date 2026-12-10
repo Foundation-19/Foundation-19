@@ -2,7 +2,7 @@
 	name = "SCP-1981"
 	desc = "A video recording that appears to show Ronald Reagan being cut up while talking."
 	icon = 'icons/obj/device.dmi'
-	icon_state = "scp1981"
+	icon_state = "magtape"
 	w_class = ITEM_SIZE_SMALL
 
 	var/datum/scp1981_video_system/video_system

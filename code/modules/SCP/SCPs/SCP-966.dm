@@ -3,6 +3,8 @@
 	ai_enabled = TRUE
 	name = "SCP-966"
 	desc = "An invisible creature that causes sleep deprivation. You can barely make out its shimmering outline."
+	icon = 'icons/SCP/scp-966.dmi'
+	icon_state = "scp-966"
 	real_name = "SCP-966"
 	status_flags = 0
 	persistence_id = "SCP-966"

@@ -7,6 +7,8 @@
 	ai_enabled = TRUE
 	name = "SCP-1128"
 	desc = "An aquatic predator that manifests when its victims are submerged in water. Those who know of its existence become vulnerable."
+	icon = 'icons/mob/simple_animal/carp.dmi'
+	icon_state = "carp"
 	real_name = "SCP-1128"
 	persistence_id = "SCP-1128"
 

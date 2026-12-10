@@ -2,6 +2,8 @@
 	dextrous = FALSE
 	name = "SCP-1048"
 	desc = "A small, soft teddy bear with button eyes. It looks adorable and harmless."
+	icon = 'icons/SCP/scp-1048.dmi'
+	icon_state = "scp-1048"
 	max_scp_health = 50
 	scp_health = 50
 	density = FALSE
@@ -235,6 +237,8 @@
 	dextrous = FALSE
 	name = "SCP-1048 Copy"
 	desc = "A grotesque copy of SCP-1048, made from harvested body parts. It is hostile."
+	icon = 'icons/SCP/scp-1048.dmi'
+	icon_state = "scp-1048"
 	max_scp_health = 75
 	scp_health = 75
 	see_in_dark = 8
@@ -262,6 +266,8 @@
 /mob/living/scp/scp1048_copy/scp1048_a
 	name = "SCP-1048-A"
 	desc = "A malformed copy of SCP-1048 constructed entirely from human ears. It writhes and twitches horribly."
+	icon = 'icons/SCP/scp-1048-A.dmi'
+	icon_state = "scp-1048-A"
 	var/scream_range = 7
 	var/scream_stun_duration = 40
 	var/scream_damage = 5
@@ -290,6 +296,8 @@
 /mob/living/scp/scp1048_copy/scp1048_b
 	name = "SCP-1048-B"
 	desc = "A horrifying copy of SCP-1048 made from the body of a human infant. It moves with violent, jerking motions."
+	icon = 'icons/SCP/scp-1048-B.dmi'
+	icon_state = "scp-1048-B_dormant"
 	max_scp_health = 60
 	scp_health = 60
 
@@ -304,6 +312,8 @@
 /mob/living/scp/scp1048_copy/scp1048_c
 	name = "SCP-1048-C"
 	desc = "A disturbing copy of SCP-1048 made from unidentifiable organic material. Its form seems to shift and pulse."
+	icon = 'icons/SCP/scp-1048-C.dmi'
+	icon_state = "scp-1048"
 	max_scp_health = 100
 	scp_health = 100
 	var/ability_cooldown = 0

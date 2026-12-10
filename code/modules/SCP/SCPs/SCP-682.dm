@@ -3,6 +3,8 @@
 	ai_enabled = TRUE
 	name = "SCP-682"
 	desc = "A massive, hostile reptilian creature with extreme regenerative abilities and adaptive evolution."
+	icon = 'icons/SCP/scp-682.dmi'
+	icon_state = "scp-682"
 	real_name = "SCP-682"
 	persistence_id = "SCP-682"
 

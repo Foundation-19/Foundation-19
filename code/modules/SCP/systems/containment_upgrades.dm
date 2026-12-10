@@ -29,6 +29,11 @@ SUBSYSTEM_DEF(containment_upgrades)
 	if(tier > CELL_TIER_BASIC && tier <= cell["tier"])
 		to_chat(installer, SPAN_WARNING("This cell already has upgrades at or above this tier."))
 		return FALSE
+	var/cost = get_upgrade_cost(upgrade_type)
+	if(!GLOB.scp_research_director || !GLOB.scp_research_director.spend_points(cost))
+		to_chat(installer, SPAN_WARNING("Not enough site research points to install [upgrade_type] ([cost] required, [GLOB.scp_research_director ? GLOB.scp_research_director.get_pool() : 0] available)."))
+		return FALSE
+	cell["upgrades"] += list(upgrade_type)
 	switch(upgrade_type)
 		if("reinforced_walls")
 			cell["tier"] = max(cell["tier"], CELL_TIER_REINFORCED)
@@ -43,20 +48,15 @@ SUBSYSTEM_DEF(containment_upgrades)
 			cell["breach_reduction"] += 40
 			cell["integrity_bonus"] += 30
 		if("signal_jammer")
-			cell["upgrades"] += list("signal_jammer")
 			cell["breach_reduction"] += 10
 		if("emp_hardening")
-			cell["upgrades"] += list("emp_hardening")
 			cell["breach_reduction"] += 10
 			cell["integrity_bonus"] += 5
 		if("cognitohazard_filter")
-			cell["upgrades"] += list("cognitohazard_filter")
 			cell["breach_reduction"] += 5
 		if("bio_containment_seal")
-			cell["upgrades"] += list("bio_containment_seal")
 			cell["breach_reduction"] += 10
 		if("thermal_regulator")
-			cell["upgrades"] += list("thermal_regulator")
 			cell["integrity_bonus"] += 10
 	cell["breach_reduction"] = min(cell["breach_reduction"], 80)
 	cell["integrity_bonus"] = min(cell["integrity_bonus"], 50)
@@ -69,8 +69,33 @@ SUBSYSTEM_DEF(containment_upgrades)
 	))
 	if(length(upgrade_log) > 200)
 		upgrade_log.Cut(1, 50)
-	to_chat(installer, SPAN_NOTICE("[upgrade_type] installed for SCP-[scp_id]. Breach reduction: [cell["breach_reduction"]]%. Integrity bonus: [cell["integrity_bonus"]]%."))
+	to_chat(installer, SPAN_NOTICE("[upgrade_type] installed for SCP-[scp_id] (-[cost] research points). Breach reduction: [cell["breach_reduction"]]%. Integrity bonus: [cell["integrity_bonus"]]%."))
 	return TRUE
+
+/datum/controller/subsystem/containment_upgrades/proc/get_upgrade_cost(upgrade_type)
+	switch(upgrade_type)
+		if("reinforced_walls")
+			return 150
+		if("scranton_lining")
+			return 300
+		if("reality_anchor")
+			return 600
+		if("signal_jammer")
+			return 100
+		if("emp_hardening")
+			return 100
+		if("cognitohazard_filter")
+			return 120
+		if("bio_containment_seal")
+			return 120
+		if("thermal_regulator")
+			return 80
+	return 0
+
+/datum/controller/subsystem/containment_upgrades/proc/get_installed_upgrades(scp_id)
+	if(!cell_upgrades[scp_id])
+		return list()
+	return cell_upgrades[scp_id]["upgrades"] || list()
 
 /datum/controller/subsystem/containment_upgrades/proc/get_upgrade_tier(upgrade_type)
 	switch(upgrade_type)
@@ -117,9 +142,18 @@ SUBSYSTEM_DEF(containment_upgrades)
 			"tier" = SScontainment_upgrades.get_cell_tier(SCPD.designation),
 			"breach_reduction" = SScontainment_upgrades.get_breach_reduction(SCPD.designation),
 			"integrity_bonus" = SScontainment_upgrades.get_integrity_bonus(SCPD.designation),
+			"installed" = SScontainment_upgrades.get_installed_upgrades(SCPD.designation),
+		))
+	var/list/upgrade_list = list()
+	for(var/id in list("reinforced_walls", "scranton_lining", "reality_anchor", "signal_jammer", "emp_hardening", "cognitohazard_filter", "bio_containment_seal", "thermal_regulator"))
+		upgrade_list += list(list(
+			"id" = id,
+			"cost" = SScontainment_upgrades.get_upgrade_cost(id),
+			"tier" = SScontainment_upgrades.get_upgrade_tier(id),
 		))
 	data["cells"] = cells
-	data["upgrades"] = list("reinforced_walls", "scranton_lining", "reality_anchor", "signal_jammer", "emp_hardening", "cognitohazard_filter", "bio_containment_seal", "thermal_regulator")
+	data["upgrades"] = upgrade_list
+	data["points"] = GLOB.scp_research_director ? GLOB.scp_research_director.get_pool() : 0
 	return data
 
 /datum/computer_file/program/containment_upgrades/tgui_act(action, params, datum/tgui/ui, datum/tgui_state/state)

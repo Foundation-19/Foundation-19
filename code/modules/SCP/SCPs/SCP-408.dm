@@ -8,7 +8,7 @@
 	ai_enabled = TRUE
 	name = "SCP-408"
 	desc = "A swarm of iridescent butterflies that can become invisible and disrupt visual perception."
-	icon = 'icons/mob/animal.dmi'
+	icon = 'icons/obj/crafting_icons.dmi'
 	icon_state = "butterfly"
 	real_name = "SCP-408"
 	persistence_id = "SCP-408"
@@ -44,7 +44,7 @@
 	process_swarm_effects()
 	affect_perception_sanity()
 	if(prob(3) && !invisibility_active)
-		flick("butterfly_flutter", src)
+		flick("butterfly", src)
 
 /mob/living/scp/scp408/proc/update_swarm_state()
 	if(swarm_size < 50)

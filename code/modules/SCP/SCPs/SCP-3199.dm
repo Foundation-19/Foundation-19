@@ -2,6 +2,8 @@
 	dextrous = FALSE
 	name = "SCP-3199"
 	desc = "A hairless, 2.9-meter tall entity stained with albumen-like excretion. Its neck can twist 340 degrees in either direction."
+	icon = 'icons/SCP/scp-3199.dmi'
+	icon_state = "scp-3199-grown"
 	status_flags = 0
 	max_scp_health = 100
 	scp_health = 100
@@ -157,6 +159,8 @@
 /obj/item/scp3199_egg
 	name = "SCP-3199 egg"
 	desc = "A large off-white egg with a rubbery appearance. Extremely resilient to damage."
+	icon = 'icons/SCP/scp-3199.dmi'
+	icon_state = "3199_egg"
 	w_class = 4
 	var/mob/living/scp/scp3199/parent_entity
 	var/hatching_cooldown = 0
@@ -185,7 +189,7 @@
 /obj/item/scp3199_egg/proc/accelerated_hatching()
 	if(hatching_cooldown > 0)
 		hatching_cooldown = max(0, hatching_cooldown - 600)
-		icon_state = "egg_hot"
+		icon_state = "3199_egg_cluster"
 		desc = "A large off-white egg with a rubbery appearance. It's getting hot!"
 
 /obj/item/scp3199_egg/proc/hatch()
@@ -193,6 +197,7 @@
 	var/mob/living/scp/scp3199/hatchling = new /mob/living/scp/scp3199(egg_turf)
 	hatchling.name = "SCP-3199 hatchling"
 	hatchling.desc = "A juvenile instance of SCP-3199."
+	hatchling.icon_state = "scp-3199-hatchling"
 	hatchling.max_scp_health = 50
 	hatchling.scp_health = 50
 	hatchling.updatehealth()
@@ -215,5 +220,5 @@
 	if(hatching_cooldown > 0)
 		var/time_remaining = round(hatching_cooldown / 600, 1)
 		. += SPAN_WARNING("The egg will hatch in approximately [time_remaining] minutes.")
-	if(icon_state == "egg_hot")
+	if(icon_state == "3199_egg_cluster")
 		. += SPAN_DANGER("The egg is being affected by heat exposure!")

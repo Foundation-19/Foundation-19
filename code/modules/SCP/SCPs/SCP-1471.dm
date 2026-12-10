@@ -1,8 +1,8 @@
 /obj/item/device/scp1471
 	name = "smartphone"
 	desc = "A smartphone with an app called 'MalO ver1.0.0' pre-installed."
-	icon = 'icons/obj/device.dmi'
-	icon_state = "export_scanner"
+	icon = 'icons/obj/modular_tablet.dmi'
+	icon_state = "tablet"
 	w_class = ITEM_SIZE_SMALL
 
 	var/installed = TRUE
@@ -95,6 +95,8 @@
 /obj/effect/scp1471_entity
 	name = "shadowy entity"
 	desc = "A tall, shadowy canine-like creature with a skull-like face."
+	icon = 'icons/mob/simple_animal/nightmaremonsters.dmi'
+	icon_state = "horror"
 	density = FALSE
 	anchored = TRUE
 	alpha = 80

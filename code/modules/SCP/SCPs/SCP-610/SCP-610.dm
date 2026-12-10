@@ -346,7 +346,7 @@
 /mob/living/simple_animal/hostile/scp610_fleshman
 	name = "SCP-610 Fleshman"
 	desc = "A shambling mass of mutated flesh. It was once human."
-	icon = 'icons/scp/newscp610/slasher.dmi'
+	icon = 'icons/SCP/newscp610/slasher.dmi'
 	icon_state = "slasher"
 	icon_living = "slasher"
 	icon_dead = "slasher"
@@ -403,7 +403,7 @@
 /mob/living/simple_animal/hostile/scp610_flesh_walker
 	name = "SCP-610 Fleshwalker"
 	desc = "A horrifying abomination of flesh and bone, moving on spiky protrusions with terrifying speed."
-	icon = 'icons/scp/newscp610/leaper.dmi'
+	icon = 'icons/SCP/newscp610/leaper.dmi'
 	icon_state = "body"
 	icon_living = "body"
 	icon_dead = "body_lying"
@@ -460,7 +460,7 @@
 /mob/living/simple_animal/hostile/scp610_half_infested
 	name = "SCP-610 Half-Infested"
 	desc = "A human being consumed by SCP-610. Flesh bubbles and writhes across half their body."
-	icon = 'icons/scp/newscp610/puker.dmi'
+	icon = 'icons/SCP/newscp610/puker.dmi'
 	icon_state = "puker"
 	icon_living = "puker"
 	icon_dead = "puker"
@@ -660,7 +660,7 @@
 /turf/open/flesh
 	name = "flesh creep"
 	desc = "The ground is covered in a thin layer of pulsating flesh. It's warm to the touch."
-	icon = 'icons/scp/newscp610/flesh_tile.dmi'
+	icon = 'icons/SCP/newscp610/flesh_tile.dmi'
 	icon_state = "flesh_tile-0"
 
 	var/infection_chance = 5
