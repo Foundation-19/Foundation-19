@@ -51,7 +51,8 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		rating_mult = 0.5
 	else if(safety_rating < 50)
 		rating_mult = 0.75
-	var/credited = round(amount * tech_tree.get_research_multiplier() * rating_mult, 1)
+	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
+	var/credited = round(amount * tech_tree.get_research_multiplier() * rating_mult * morale_mult, 1)
 	site_research_points += credited
 	// Credit projects targeting this SCP.
 	for(var/datum/scp_research_project/project in projects)

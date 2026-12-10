@@ -1,9 +1,3 @@
-// Intensity Director for Foundation-19.
-// Ported from daedalusdock scp_intensity_director.dm, adapted:
-//  - tier score from F19-native signals: active breaches (research tracker),
-//    security level, casualties, round time
-//  - event pools trimmed to F19-supported actions (announcements, power events,
-//    SCP agitation, trait reveals) -- no TG-only systems referenced
 
 #define INTENSITY_CALM 1
 #define INTENSITY_TENSION 2
@@ -26,6 +20,7 @@ SUBSYSTEM_DEF(intensity_director)
 	var/time_contribution = 0
 
 	var/total_casualties_this_round = 0
+	var/last_dead_players = 0
 	var/round_start_time = 0
 
 	var/last_event_time = 0
@@ -71,6 +66,11 @@ SUBSYSTEM_DEF(intensity_director)
 		if(H.stat == DEAD)
 			dead_players++
 	total_casualties_this_round = dead_players
+	if(dead_players > last_dead_players)
+		var/new_deaths = dead_players - last_dead_players
+		if(SSfacility_morale)
+			SSfacility_morale.add_morale_modifier("casualty_[world.time]", -3 * new_deaths, "all", 8 MINUTES, 0)
+	last_dead_players = dead_players
 	casualty_contribution = min(dead_players * 4, 20)
 
 	security_contribution = 0
@@ -189,7 +189,7 @@ SUBSYSTEM_DEF(intensity_director)
 				minor_announcement.Announce("Behavioral sensors report elevated activity from SCP-[desg]. Monitoring escalated.", "Research Advisory")
 
 /datum/controller/subsystem/intensity_director/proc/trigger_escalation_event()
-	var/list/options = list("power_fluctuation", "stress_escalation", "single_breach")
+	var/list/options = list("power_fluctuation", "stress_escalation", "single_breach", "anomaly")
 	var/choice = pick(options)
 	switch(choice)
 		if("power_fluctuation")
@@ -204,15 +204,35 @@ SUBSYSTEM_DEF(intensity_director)
 			var/desg = pick_random_contained_scp()
 			if(desg)
 				priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised. Security to containment wing immediately.", "Containment Command")
+		if("anomaly")
+			spawn_random_anomaly()
 
 /datum/controller/subsystem/intensity_director/proc/trigger_crisis_event()
-	var/list/options = list("multi_warning", "lockdown_drill")
+	var/list/options = list("multi_warning", "lockdown_drill", "anomaly")
 	var/choice = pick(options)
 	switch(choice)
 		if("multi_warning")
 			priority_announcement.Announce("MULTIPLE containment integrity warnings active. Full security response authorized.", "Containment Command")
 		if("lockdown_drill")
 			priority_announcement.Announce("Site lockdown drill initiated. All personnel to emergency stations.", "Site Director")
+		if("anomaly")
+			spawn_random_anomaly()
+
+/datum/controller/subsystem/intensity_director/proc/spawn_random_anomaly()
+	var/list/candidates = list()
+	for(var/mob/living/carbon/human/H in GLOB.player_list)
+		if(H.stat != DEAD && H.client && H.z)
+			candidates += H
+	if(!length(candidates))
+		return FALSE
+	var/mob/living/carbon/human/H = pick(candidates)
+	var/turf/T = get_turf(H)
+	if(!T)
+		return FALSE
+	var/anom_type = pick(/obj/effect/anomaly/grav, /obj/effect/anomaly/bluespace, /obj/effect/anomaly/flux, /obj/effect/anomaly/pyroclastic, /obj/effect/anomaly/hallucination)
+	new anom_type(T)
+	priority_announcement.Announce("A localized anomaly has manifested near personnel. Containment teams respond with neutralizers.", "Anomaly Detection")
+	return TRUE
 
 /datum/controller/subsystem/intensity_director/proc/trigger_catastrophe_event()
 	last_catastrophe_time = world.time

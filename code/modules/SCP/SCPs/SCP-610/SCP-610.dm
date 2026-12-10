@@ -202,6 +202,10 @@
 
 	target.adjustToxLoss(5)
 
+	var/obj/item/organ/external/chest = target.get_organ(BP_CHEST)
+	if(chest)
+		target.infest_with_parasite(/obj/item/organ/internal/parasite/malignant_tumour, chest, 60)
+
 	addtimer(CALLBACK(src, PROC_REF(progress_infection), target, "stage_1"), infection_stages["stage_1"])
 
 /datum/scp610_infection_system/proc/progress_infection(mob/living/carbon/human/target, stage)

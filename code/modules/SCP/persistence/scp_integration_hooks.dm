@@ -1,8 +1,4 @@
-// Central event hooks that drive world reactions to SCP events.
-// Ported from daedalusdock scp_integration_hooks.dm, adapted to F19:
-//  - no TG security_level enum; uses F19 security state escalation
-//  - no SSfacility_announcements; uses priority_announcement
-//  - zone lighting via F19 area power helpers
+
 
 var/list/scp_breach_cooldown = list()
 
@@ -27,10 +23,14 @@ var/list/scp_breach_cooldown = list()
 		breach_zone = A ? A.name : "unknown"
 
 	log_game("SCP Breach: [designation] at [scp_atom ? get_area_name(scp_atom) : "unknown"]")
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("breach_[designation]", -8, "all", 5 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Security", -2, "containment_breach")
 
 	// Breach aftermath record (repair/decon/debrief loop)
 	if(SSbreach_aftermath)
-		SSbreach_aftermath.on_breach(designation, breach_zone)
+		SSbreach_aftermath.on_breach(designation, breach_zone, scp_atom)
 
 	// Persistence bookkeeping
 	if(SSscp_persistence && SSscp_persistence.manager)
@@ -71,6 +71,11 @@ var/list/scp_breach_cooldown = list()
 	// NOTE: security escalation is owned by SSscp_security (containment/security_integration.dm)
 	// which reacts to the same COMSIG_CONTAINMENT_BREACH signal -- no duplicate escalation here.
 
+	// SCP behaviour: a loose anomaly becomes agitated and actively hunts.
+	if(istype(scp_atom, /mob/living))
+		var/mob/living/scp_mob = scp_atom
+		scp_mob.scp_set_agitated(2 MINUTES)
+
 	return TRUE
 
 /proc/hook_scp_recontained(designation, atom/scp_atom)
@@ -83,12 +88,24 @@ var/list/scp_breach_cooldown = list()
 			SSscp_persistence.manager.calculate_global_metrics()
 			SSscp_persistence.manager.save_scp_data()
 	log_game("SCP Recontained: [designation]")
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("recontained_[designation]", 10, "all", 3 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Security", 3, "recontainment")
+		SSdepartment_reputation.adjust_reputation("Science", 2, "recontainment")
+		SSdepartment_reputation.record_interaction("Security", "Science", "recontainment", TRUE)
 	if(SSbreach_aftermath)
 		SSbreach_aftermath.on_recontained(designation)
 	priority_announcement.Announce(
 		"SCP-[designation] has been successfully returned to containment. Site personnel stand down to standard alert posture.",
 		"SCP-[designation] Recontainment Confirmed"
 	)
+	// SCP behaviour: calmed down and sent back toward its chamber.
+	if(istype(scp_atom, /mob/living))
+		var/mob/living/scp_mob = scp_atom
+		scp_mob.scp_clear_agitation()
+		if(scp_mob.ai_holder)
+			scp_mob.ai_holder.go_home()
 	return TRUE
 
 /proc/hook_scp_interaction(designation, mob/actor, summary)

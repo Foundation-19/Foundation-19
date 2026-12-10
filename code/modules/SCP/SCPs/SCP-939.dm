@@ -1,14 +1,4 @@
-// SCP-939 - With Many Voices. Overhauled (daedalusdock behaviors, F19 engine):
-//  - hunger/nutrition system: feeding heals, full nutrition forces a healing
-//    sleep, starvation drains health and dulls the senses
-//  - action bar abilities: Mimic Voice, Pounce, Lure Call, Hibernate,
-//    Adrenaline Burst, Detect Weakness (daedalusdock set, F19 AB_INNATE)
-//  - detection model: 939 is blind -- it "sees" via sound. Nearby humans are
-//    detected when they speak, breathe close, or are already known targets.
-//    The AI holder ignores mobs 939 hasn't heard; the PLAYER's view is gated
-//    by the same detection (smell/sound hint messages replace true sight).
-//  - amnestic breath cloud retained (Class-H reagent on proximity)
-//  - pack sharing: learned victims are broadcast to other 939s in range
+
 
 /// Hunger levels
 #define SCP939_HUNGER_HUNGRY	200
