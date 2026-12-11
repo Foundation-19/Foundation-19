@@ -59,8 +59,9 @@ jobs:
           TEST: CODE
         run: |
           sudo apt-get install -y file unzip
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* /etc/apt/sources.list.d/*vscode* || true
           sudo dpkg --add-architecture i386
-          sudo apt-get update -qq
+          sudo apt-get update -qq || true
           sudo apt-get install -y --no-install-recommends libcurl4t64:i386
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
@@ -102,8 +103,9 @@ jobs:
           MAP_PATH: ${{ matrix.map_path }}
         run: |
           sudo apt-get install -y file unzip
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*azure* /etc/apt/sources.list.d/*vscode* || true
           sudo dpkg --add-architecture i386
-          sudo apt-get update -qq
+          sudo apt-get update -qq || true
           sudo apt-get install -y --no-install-recommends libcurl4t64:i386
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
