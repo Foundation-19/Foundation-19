@@ -66,6 +66,7 @@
 	var/ckey = client?.ckey
 	if (!ckey)
 		return
+	var/computer_id = client.computer_id // server-side value; the payload's computer ids come from the client~
 
 	var/list/found
 
