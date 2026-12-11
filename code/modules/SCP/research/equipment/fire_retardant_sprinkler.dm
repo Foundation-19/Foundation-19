@@ -27,6 +27,8 @@
 	var/spray_interval = 2 SECONDS
 	/// World.time of the next allowed spray pulse.
 	var/next_spray = 0
+	var/next_sense = 0
+	var/sense_interval = 3 SECONDS
 	/// Whether the suppression cycle is currently engaged.
 	var/active = FALSE
 	/// Consecutive pulses fired this engagement (for status readout).
@@ -92,20 +94,23 @@
 	if(!istype(T))
 		return
 
-	var/reason = detect_fire_conditions(T)
-	if(reason)
-		if(!active)
-			active = TRUE
-			visible_message(SPAN_DANGER("\The [src] clicks - [reason]!"))
+	if(world.time >= next_sense)
+		next_sense = world.time + (active ? spray_interval : sense_interval)
+		var/reason = detect_fire_conditions(T)
+		if(reason)
+			if(!active)
+				active = TRUE
+				visible_message(SPAN_DANGER("\The [src] clicks - [reason]!"))
+				update_icon()
+		else if(active)
+			active = FALSE
+			pulses_fired = 0
+			visible_message(SPAN_NOTICE("\The [src] clicks off."))
 			update_icon()
-		if(world.time >= next_spray && reservoir >= spray_cost)
-			spray_pulse()
-			next_spray = world.time + spray_interval
-	else if(active)
-		active = FALSE
-		pulses_fired = 0
-		visible_message(SPAN_NOTICE("\The [src] clicks off."))
-		update_icon()
+
+	if(active && world.time >= next_spray && reservoir >= spray_cost)
+		spray_pulse()
+		next_spray = world.time + spray_interval
 
 /// Returns a human-readable reason string if suppression should engage, else null.
 /obj/machinery/fire_retardant_sprinkler/proc/detect_fire_conditions(turf/T)
@@ -147,19 +152,18 @@
 			add_wet_floor(ST, 2, 45 SECONDS, 15 SECONDS)
 
 	// Spawn a few visual water particles toward random coverage tiles.
-	for(var/i in 1 to 3)
-		var/list/valid = list()
-		for(var/turf/simulated/ST in range(coverage_radius, T))
-			if(!ST.blocks_air)
-				valid += ST
-		if(!length(valid))
-			break
-		var/turf/target = pick(valid)
-		var/obj/effect/effect/water/W = new(get_turf(src))
-		W.create_reagents(spray_cost / 2)
-		W.reagents.add_reagent(/datum/reagent/water, spray_cost / 2)
-		W.set_color()
-		W.set_up(target, 4, 3)
+	var/list/valid = list()
+	for(var/turf/simulated/ST in range(coverage_radius, T))
+		if(!ST.blocks_air)
+			valid += ST
+	if(length(valid))
+		for(var/i in 1 to 3)
+			var/turf/target = pick(valid)
+			var/obj/effect/effect/water/W = new(get_turf(src))
+			W.create_reagents(spray_cost / 2)
+			W.reagents.add_reagent(/datum/reagent/water, spray_cost / 2)
+			W.set_color()
+			W.set_up(target, 4, 3)
 
 	if(reservoir <= 0)
 		visible_message(SPAN_WARNING("\The [src] sputters - its reservoir is empty!"))

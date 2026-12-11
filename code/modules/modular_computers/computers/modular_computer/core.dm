@@ -231,10 +231,6 @@
 	return 1
 
 /obj/item/modular_computer/proc/update_uis()
-	// active_program can be set while the program datum is being torn
-	// down (killed program racing this Process tick) -- cache both the
-	// program and its NM before touching the UI so a synchronous delete
-	// during update_uis() cannot null us mid-proc.
 	var/datum/computer_file/program/program = active_program
 	if(program && !QDELETED(program)) //Should we update program ui or computer ui?
 		var/datum/nano_module/skill_ui/nm = program.NM
