@@ -8,6 +8,7 @@ GLOBAL_LIST_INIT(default_uplink_source_priority, list(
 	/decl/uplink_source/unit))
 
 /decl/uplink_source
+	decl_flags = DECL_FLAG_MANDATORY_UID
 	var/name
 	var/desc
 

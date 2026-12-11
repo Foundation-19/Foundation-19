@@ -64,6 +64,8 @@
 	// unique text id for UIs and hrefs and saves; never change or reuse one since saved preferences point at it~
 	// subtypes inherit it so give every concrete subtype its own~
 	var/uid
+	// bitflags; i.e; DECL_FLAG_MANDATORY_UID~
+	var/decl_flags = 0
 
 /decl/proc/Initialize()
 	SHOULD_CALL_PARENT(TRUE)
