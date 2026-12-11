@@ -23,7 +23,63 @@
 			return "Catastrophe"
 	return "Calm"
 
+GLOBAL_DATUM_INIT(foundation_chronicle_panel, /datum/foundation_chronicle_panel, new)
+
+/datum/foundation_chronicle_panel
+	var/epithet = "Foundation Round Chronicle"
+	var/subtitle = ""
+	var/list/sections = list()
+
+/datum/foundation_chronicle_panel/proc/set_report(list/report)
+	if(!islist(report))
+		return
+	if(report["epithet"])
+		epithet = report["epithet"]
+	if(report["subtitle"])
+		subtitle = report["subtitle"]
+	sections = report["sections"] || list()
+
+/datum/foundation_chronicle_panel/tgui_state(mob/user)
+	return GLOB.always_tgui_state
+
+/datum/foundation_chronicle_panel/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "RoundChronicle", "Foundation Round Chronicle", 760, 640)
+		ui.open()
+
+/datum/foundation_chronicle_panel/tgui_data(mob/user)
+	var/list/data = list()
+	data["epithet"] = epithet
+	data["subtitle"] = subtitle
+	var/list/section_data = list()
+	for(var/list/section in sections)
+		var/list/lines = list()
+		for(var/line in section["lines"])
+			lines += "[line]"
+		section_data += list(list("title" = "[section["title"]]", "lines" = lines))
+	data["sections"] = section_data
+	return data
+
+/datum/foundation_chronicle_panel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	return FALSE
+
+/client/verb/view_round_chronicle()
+	set name = "View Round Chronicle"
+	set category = "OOC"
+	set desc = "Open the Foundation round chronicle for this shift."
+	if(!GLOB.foundation_chronicle_panel || !length(GLOB.foundation_chronicle_panel.sections))
+		to_chat(src, SPAN_WARNING("No round chronicle is available yet."))
+		return
+	GLOB.foundation_chronicle_panel.tgui_interact(mob)
+
 /proc/gather_foundation_round_report()
+	var/list/report = gather_foundation_chronicle()
+	return report["sections"]
+
+/proc/gather_foundation_chronicle()
 	var/list/sections = list()
 
 	var/tracked = 0
@@ -236,7 +292,44 @@
 		personnel += "Personnel casualties observed: [dead_humans]"
 	sections += list(list("title" = "Personnel", "lines" = personnel))
 
-	return sections
+	var/epithet
+	if(stability < 40 || length(breached) >= 3)
+		epithet = "The Night Containment Bent"
+	else if(breaches_round == 0 && !dead_humans)
+		epithet = "A Quiet Rotation"
+	else if(intensity_name == "Crisis" || intensity_name == "Catastrophe")
+		epithet = "The Long Emergency"
+	else if(length(hostile_gois))
+		epithet = "A Contested Site"
+	else if(top_designation)
+		epithet = "A Season of Discovery"
+	else
+		epithet = "The Shift the Site Held"
+
+	var/subtitle = "[SSticker && SSticker.mode ? SSticker.mode.name : "Unknown"] | Intensity: [intensity_name] | Morale: [morale_label]"
+
+	var/list/beats = list()
+	beats += "The rotation opened under the [policy_name] storyteller directive; intensity settled at [intensity_name] ([intensity_score])."
+	if(GLOB.scp_research_tracker && length(GLOB.scp_research_tracker.breach_log) && islist(GLOB.scp_research_tracker.breach_log[1]))
+		var/list/first_breach = GLOB.scp_research_tracker.breach_log[1]
+		beats += "The first containment failure was SCP-[first_breach["designation"]], slipping out of [first_breach["area"]] at [first_breach["time"]]."
+	else
+		beats += "No containment failure was recorded over the shift."
+	if(most_breached_count > 0)
+		beats += "SCP-[most_breached_designation] defined the crisis, breaching [most_breached_count] time[most_breached_count == 1 ? "" : "s"]."
+	else if(busiest_designation)
+		beats += "Research attention concentrated on SCP-[busiest_designation], with [busiest_count] test[busiest_count == 1 ? "" : "s"] logged."
+	else
+		beats += "The division found little to bring to the testing floor."
+	if(dead_humans > 0)
+		beats += "[dead_humans] personnel were confirmed dead by the shift's close."
+	else
+		beats += "No personnel fatalities were confirmed."
+	beats += (length(breached) >= 3 || stability < 40) ? "The site held, but only just." : (!length(breached) ? "The site never wavered." : "The site held.")
+
+	sections.Insert(1, list("title" = "Chronicle", "lines" = beats))
+
+	return list("epithet" = epithet, "subtitle" = subtitle, "sections" = sections)
 
 /proc/format_foundation_round_report_html(list/sections)
 	var/html = "<div class='danger'>"
@@ -284,9 +377,14 @@
 	chronicle_text << text_lines.Join("\n")
 
 /proc/broadcast_foundation_round_report()
-	var/list/sections = gather_foundation_round_report()
+	var/list/report = gather_foundation_chronicle()
+	var/list/sections = report["sections"]
 	if(!length(sections))
 		return
+	GLOB.foundation_chronicle_panel.set_report(report)
+	for(var/client/C in GLOB.clients)
+		if(C.mob)
+			GLOB.foundation_chronicle_panel.tgui_interact(C.mob)
 	to_world("<br><H1>Foundation Round Chronicle</H1>")
 	to_world(format_foundation_round_report_html(sections))
 	write_foundation_chronicle(sections)

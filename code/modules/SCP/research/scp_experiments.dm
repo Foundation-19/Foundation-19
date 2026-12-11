@@ -217,16 +217,7 @@ SUBSYSTEM_DEF(scp_experiments)
 	if(!tester || !GLOB.scp_research_tracker)
 		return FALSE
 	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(designation)
-	var/atom/scp_atom = research?.parent?.parent
-	if(!scp_atom || QDELETED(scp_atom))
-		return FALSE
-	var/turf/turf_user = get_turf(tester)
-	var/turf/turf_scp = get_turf(scp_atom)
-	if(!turf_scp)
-		return FALSE
-	var/area/area_user = get_area(turf_user)
-	var/area/area_scp = get_area(turf_scp)
-	return (area_user == area_scp) || (turf_user.z == turf_scp.z && get_dist(turf_user, turf_scp) <= 8)
+	return scp_test_range_ok(tester, research?.parent?.parent)
 
 /proc/start_scp_experiment(experiment_id, mob/user, designation)
 	if(!experiment_id || !user || !designation)
