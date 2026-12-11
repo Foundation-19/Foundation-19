@@ -5,7 +5,7 @@
 
 # byond version
 export BYOND_MAJOR=516
-export BYOND_MINOR=1661
+export BYOND_MINOR=1689
 
 #rust_g git tag (7.1.0 includes the `hash` feature by default; 3.3.0 did NOT,
 # which removed hash_file/hash_string and broke asset md5ing / TGUI)
