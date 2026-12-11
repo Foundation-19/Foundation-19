@@ -4,7 +4,6 @@
 	economic_power = 10
 	req_admin_notify = 1
 	minimal_player_age = 15
-	ideal_character_age = 48
 	outfit_type = /decl/hierarchy/outfit/job/command/cmo
 	class = CLASS_A
 	hud_icon = "hudchiefmedicalofficer"
@@ -59,7 +58,6 @@
 	economic_power = 10
 	req_admin_notify = 1
 	minimal_player_age = 15
-	ideal_character_age = 44
 	outfit_type = /decl/hierarchy/outfit/job/command/acmo
 	class = CLASS_A
 	hud_icon = "hudassistantmedicalofficer"
@@ -110,7 +108,6 @@
 	selection_color = "#013d3b"
 	total_positions = 3
 	spawn_positions = 3
-	ideal_character_age = 30
 	economic_power = 5
 	requirements = list(EXP_TYPE_MEDICAL = 360)
 	supervisors = "the Medical Director and Assistant Medical Director"
@@ -156,7 +153,6 @@
 	selection_color = "#013d3b"
 	economic_power = 4
 	alt_titles = list("Pharmacist")
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/medical/chemist
 	class = CLASS_C
 	hud_icon = "hudpharmacist"
@@ -195,7 +191,6 @@
 	total_positions = 1
 	spawn_positions = 1
 	minimal_player_age = 3
-	ideal_character_age = 40
 	economic_power = 5
 	supervisors = "the Medical Director, Assistant Medical Director and Senior Doctor"
 	alt_titles = list("Counselor")
@@ -237,7 +232,6 @@
 	spawn_positions = 5
 	requirements = list(EXP_TYPE_MEDICAL = 120)
 	supervisors = "the Medical Director, Assistant Medical Director and Senior Doctor"
-	ideal_character_age = 26
 	minimal_player_age = 3
 	economic_power = 5
 	alt_titles = list("Coroner")
@@ -282,7 +276,6 @@
 	selection_color = "#013d3b"
 	total_positions = 4
 	spawn_positions = 4
-	ideal_character_age = 40
 	economic_power = 5
 	requirements = list(EXP_TYPE_MEDICAL = 240)
 	//duties = "<big><b>As the EMT it is your job to man the medical post near the Class D cell block, and treat any injuries there of the guards or Class D's. You only have limited supplies, so it's best to make them count.</b></big>"
@@ -330,7 +323,6 @@
 	selection_color = "#013d3b"
 	total_positions = 4
 	spawn_positions = 4
-	ideal_character_age = 40
 	economic_power = 5
 	supervisors = "the Medical Director and Assistant Medical Director"
 	alt_titles = list("Resident", "Medical Attendant")

@@ -29,8 +29,6 @@
 	var/head_position = FALSE
 	/// The minimum age your character has to be (to be this job).
 	var/minimum_character_age
-	/// The "ideal" age for characters with this job. Affects candidate weighting.area
-	var/ideal_character_age = 30
 	/// Do we make records for people who spawn with this job?
 	var/create_record = 1
 	/// Whether or not this job is given semi-antagonist status.

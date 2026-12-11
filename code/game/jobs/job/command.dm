@@ -7,7 +7,6 @@
 	req_admin_notify = 1
 	minimal_player_age = 20
 	economic_power = 15
-	ideal_character_age = 50
 	outfit_type = /decl/hierarchy/outfit/job/command/facilitydir
 	class = CLASS_A
 	hud_icon = "hudsitedirector"
@@ -54,7 +53,6 @@
 	req_admin_notify = 1
 	economic_power = 10
 	minimal_player_age = 15
-	ideal_character_age = 45
 	outfit_type = /decl/hierarchy/outfit/job/command/headofhr
 	class = CLASS_A
 	hud_icon = "hudhumanresources"
@@ -109,7 +107,6 @@
 	spawn_positions = 1
 	economic_power = 10
 	minimal_player_age = 15
-	ideal_character_age = 45
 	outfit_type = /decl/hierarchy/outfit/job/command/commsofficer
 	class = CLASS_B
 	hud_icon = "hudcommsofficer"
@@ -176,7 +173,6 @@
 	supervisors = "The Tribunal Department"
 	economic_power = 4
 	minimal_player_age = 5
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/civ/tribunal
 	requirements = list(EXP_TYPE_COMMAND = 600, EXP_TYPE_SECURITY = 600, EXP_TYPE_BUR = 60)
 	class = CLASS_A
@@ -220,7 +216,6 @@
 	supervisors = "the Ethics Committee"
 	economic_power = 4
 	minimal_player_age = 5
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/civ/ethics
 	requirements = list(EXP_TYPE_BUR = 300)
 	class = CLASS_A
@@ -263,7 +258,6 @@
 	spawn_positions = 1
 	economic_power = 5
 	minimal_player_age = 9
-	ideal_character_age = 30
 	alt_titles = list(
 		"Global Occult Coalition Ambassador",
 		"UIU Relations Agent" = /decl/hierarchy/outfit/job/civ/uiu,
@@ -310,7 +304,6 @@
 	department_flag = ENG
 	economic_power = 5
 	minimal_player_age = 7
-	ideal_character_age = 30
 	requirements = list(EXP_TYPE_ENGINEERING = 300)
 	alt_titles = list(
 		"Communications Programmer",

@@ -12,7 +12,6 @@
 	spawn_positions = 1
 	alt_titles = list("Security Chief", "Head of Security")
 	minimal_player_age = 15
-	ideal_character_age = 35
 	outfit_type = /decl/hierarchy/outfit/job/command/cos
 	class = CLASS_A
 	hud_icon = "hudguardcommander"
@@ -81,7 +80,6 @@
 	economic_power = 4
 	requirements = list(EXP_TYPE_LCZ = 720)
 	minimal_player_age = 10
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_zone_commander
 	class = CLASS_B
 	hud_icon = "hudlczcommander"
@@ -129,7 +127,6 @@
 	economic_power = 4
 	requirements = list(EXP_TYPE_HCZ = 720)
 	minimal_player_age = 10
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_zone_commander
 	class = CLASS_B
 	hud_icon = "hudhczcommander"
@@ -179,7 +176,6 @@
 	economic_power = 4
 	requirements = list(EXP_TYPE_ECZ = 720)
 	minimal_player_age = 10
-	ideal_character_age = 27
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_zone_commander
 	class = CLASS_B
 	hud_icon = "hudezcommander"
@@ -241,7 +237,6 @@
 	requirements = list(EXP_TYPE_COMMAND = 120, EXP_TYPE_SECURITY = 180, EXP_TYPE_ENGINEERING = 90, EXP_TYPE_BUR = 60)
 	alt_titles = list()
 	minimal_player_age = 7
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/raisa_agent
 	class = CLASS_B
 	hud_icon = "hudraisa"
@@ -293,7 +288,6 @@
 	requirements = list(EXP_TYPE_LCZ = 480)
 	alt_titles = list("LCZ Senior Combat Medic" = /decl/hierarchy/outfit/job/security/lcz_medic, "LCZ Senior Riot Control Unit" = /decl/hierarchy/outfit/job/security/lcz_riot)
 	minimal_player_age = 5
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_sergeant
 	class = CLASS_C
 	hud_icon = "hudlczsarge"
@@ -342,7 +336,6 @@
 	requirements = list(EXP_TYPE_HCZ = 480)
 	alt_titles = list("HCZ Senior Containment Response Agent", "HCZ Containment Response Sergeant", "HCZ Senior Combat Medic", "HCZ Senior Agent")
 	minimal_player_age = 5
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_sergeant
 	class = CLASS_C
 	hud_icon = "hudhczsarge"
@@ -386,7 +379,6 @@
 	requirements = list(EXP_TYPE_ECZ = 480)
 	alt_titles = list("Investigation Officer" = /decl/hierarchy/outfit/job/security/ez_sergeant_investigative, "EZ Senior Combat Medic" = /decl/hierarchy/outfit/job/security/ez_medic)
 	minimal_player_age = 5
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_sergeant
 	class = CLASS_C
 	hud_icon = "hudezsarge"
@@ -439,7 +431,6 @@
 	requirements = list(EXP_TYPE_LCZ = 220)
 	alt_titles = list("LCZ Combat Medic" = /decl/hierarchy/outfit/job/security/lcz_medic, "LCZ Riot Control Unit" = /decl/hierarchy/outfit/job/security/lcz_riot)
 	minimal_player_age = 0
-	ideal_character_age = 25
 	balance_limited = TRUE
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_guard
 	class = CLASS_C
@@ -488,7 +479,6 @@
 	requirements = list(EXP_TYPE_HCZ = 220)
 	alt_titles = list("HCZ Containment Response Agent", "HCZ Containment Response Guard", "HCZ Combat Medic", "HCZ Agent")
 //	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_guard
 	class = CLASS_C
 	hud_icon = "hudhczsenior"
@@ -533,7 +523,6 @@
 	requirements = list(EXP_TYPE_ECZ = 220)
 	alt_titles = list("Investigation Agent" = /decl/hierarchy/outfit/job/security/ez_guard_investigative, "EZ Combat Medic" = /decl/hierarchy/outfit/job/security/ez_medic)
 	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_guard
 	class = CLASS_C
 	hud_icon = "hudezsenior"
@@ -579,7 +568,6 @@
 	supervisors = "the LCZ Security and Zone Lieutenant"
 	economic_power = 4
 	minimal_player_age = 0
-	ideal_character_age = 25
 	balance_limited = TRUE
 	outfit_type = /decl/hierarchy/outfit/job/security/lcz_cadet
 	class = CLASS_C
@@ -625,7 +613,6 @@
 	supervisors = "the HCZ Security and Zone Lieutenant"
 	economic_power = 4
 //	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/hcz_cadet
 	class = CLASS_C
 	hud_icon = "hudhczguard"
@@ -666,7 +653,6 @@
 	supervisors = "the EZ Security and Zone Supervisor"
 	economic_power = 4
 	minimal_player_age = 0
-	ideal_character_age = 25
 	outfit_type = /decl/hierarchy/outfit/job/security/ez_probationary
 	class = CLASS_C
 	hud_icon = "hudezguard"

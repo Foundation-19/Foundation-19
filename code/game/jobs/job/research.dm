@@ -11,7 +11,6 @@
 	req_admin_notify = 1
 	supervisors = "the Site Director"
 	minimal_player_age = 20
-	ideal_character_age = 40
 	spawn_positions = 6
 	outfit_type = /decl/hierarchy/outfit/job/command/researchdirector
 	class = CLASS_A
@@ -71,7 +70,6 @@
 	req_admin_notify = 1
 	supervisors = "the Site Director and Research Director"
 	minimal_player_age = 18
-	ideal_character_age = 40
 	spawn_positions = 6
 	outfit_type = /decl/hierarchy/outfit/job/command/aresearchdirector
 	class = CLASS_A
@@ -129,7 +127,6 @@
 	requirements = list(EXP_TYPE_SCIENCE = 620)
 	alt_titles = list("Senior Mentalist")
 	minimal_player_age = 10
-	ideal_character_age = 35
 	outfit_type = /decl/hierarchy/outfit/job/science/seniormentalist
 	class = CLASS_B
 	hud_icon = "hudseniorresearcher"
@@ -184,7 +181,6 @@
 	requirements = list(EXP_TYPE_SCIENCE = 480)
 	alt_titles = list("Mentalist")
 	minimal_player_age = 10
-	ideal_character_age = 35
 	outfit_type = /decl/hierarchy/outfit/job/science/mentalist
 	class = CLASS_C
 	hud_icon = "hudseniorresearcher"
@@ -229,7 +225,6 @@
 
 	alt_titles = list("Senior Xenobiologist", "Senior Xenoarcheologist", "Senior Xenobotanist")
 	minimal_player_age = 7
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/science/seniorscientist
 	class = CLASS_B
 	hud_icon = "hudseniorresearcher"
@@ -278,7 +273,6 @@
 	requirements = list(EXP_TYPE_SCIENCE = 480)
 	alt_titles = list("Senior Exoskeleton Technician", "Senior Hardsuit Technician")
 	minimal_player_age = 7
-	ideal_character_age = 30
 	outfit_type = /decl/hierarchy/outfit/job/science/seniorroboticist
 	class = CLASS_B
 	hud_icon = "hudseniorresearcher"
@@ -327,7 +321,6 @@
 	requirements = list(EXP_TYPE_SCIENCE = 60)
 	alt_titles = list("Xenobiologist", "Xenoarcheologist", "Xenobotanist", "Junior Mentalist")
 	minimal_player_age = 3
-	ideal_character_age = 24
 	outfit_type = /decl/hierarchy/outfit/job/science/scientist
 	class = CLASS_C
 	hud_icon = "hudscientist"
@@ -370,7 +363,6 @@
 	requirements = list(EXP_TYPE_SCIENCE = 60)
 	alt_titles = list("Exoskeleton Technician", "Hardsuit Technician")
 	minimal_player_age = 3
-	ideal_character_age = 24
 	outfit_type = /decl/hierarchy/outfit/job/science/roboticist
 	class = CLASS_C
 	hud_icon = "hudscientist"
@@ -415,7 +407,6 @@
 	supervisors = "the Research Director and Assistant Research Director"
 	economic_power = 4
 	alt_titles = list("Junior Xenobiologist", "Junior Xenoarcheologist", "Junior Xenobotanist", "Assistant Researcher", "Research Assistant", "Research Intern", "Junior Researcher")
-	ideal_character_age = 20
 	outfit_type = /decl/hierarchy/outfit/job/science/juniorscientist
 	class = CLASS_C
 	hud_icon = "hudresearchassistant"
@@ -456,7 +447,6 @@
 	supervisors = "the Research Director and Assistant Research Director"
 	economic_power = 4
 	alt_titles = list("Junior Exoskeleton Technician", "Junior Hardsuit Technician")
-	ideal_character_age = 20
 	outfit_type = /decl/hierarchy/outfit/job/science/juniorroboticist
 	class = CLASS_C
 	hud_icon = "hudresearchassistant"
