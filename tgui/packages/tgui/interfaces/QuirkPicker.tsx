@@ -108,8 +108,14 @@ export const QuirkPicker = (props, context) => {
             {available} (granted {granted})
           </Box>
         </Section>
-        <QuirkSection title="Boons (cost)" list={boons} act={act} />
-        <QuirkSection title="Banes (grant)" list={banes} act={act} />
+        <Flex align="flex-start">
+          <Flex.Item grow mr={1}>
+            <QuirkSection title="Boons (cost)" list={boons} act={act} />
+          </Flex.Item>
+          <Flex.Item grow>
+            <QuirkSection title="Banes (grant)" list={banes} act={act} />
+          </Flex.Item>
+        </Flex>
         {neutrals.length > 0 && (
           <QuirkSection title="Neutral" list={neutrals} act={act} />
         )}
