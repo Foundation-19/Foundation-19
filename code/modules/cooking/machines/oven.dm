@@ -15,7 +15,7 @@
 	optimal_power = 1.2
 	light_x = 2
 	max_contents = 5
-	construct_state = /decl/machine_construction/default/panel_closed
+	construct_state = /decl/machine_construction/default/panel_closed/appliance
 	var/open = FALSE // Start closed so people don't heat up ovens with the door open
 	///Looping sound for the oven
 	var/datum/looping_sound/oven/oven_loop

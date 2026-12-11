@@ -17,7 +17,7 @@
 	resistance = 10000	// Approx. 4 minutes.
 	max_contents = 2
 	stat = NOPOWER//Starts turned off
-	construct_state = /decl/machine_construction/default/panel_closed
+	construct_state = /decl/machine_construction/default/panel_closed/appliance
 	starts_with = list(
 		/obj/item/reagent_containers/cooking_container/fryer,
 		/obj/item/reagent_containers/cooking_container/fryer
