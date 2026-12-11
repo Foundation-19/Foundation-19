@@ -92,6 +92,8 @@
 		return FALSE
 	var/count = 0
 	for(var/obj/item/organ/internal/parasite/existing in internal_organs)
+		if(istype(existing, parasite_type))
+			return FALSE
 		count++
 	if(count >= 3)
 		return FALSE

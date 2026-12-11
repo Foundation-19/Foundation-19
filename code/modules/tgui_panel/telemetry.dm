@@ -66,7 +66,6 @@
 	var/ckey = client?.ckey
 	if (!ckey)
 		return
-	var/computer_id = client.computer_id // server-side value; the payload's computer ids come from the client~
 
 	var/list/found
 
@@ -109,8 +108,8 @@
 
 	// Only log them all at the end, since it's not as important as reporting an evader
 	if(length(query_data))
-		// the payload is client-sent and can name anyone; only link accounts the server saw on this computer~
-		record_server_known_alts(ckey, computer_id)
+		for(var/list/record_query in query_data)
+			add_known_alt(ckey, record_query["telemetry_ckey"])
 		var/list/rows = list()
 		for(var/list/one_query in query_data)
 			rows += list(list(
