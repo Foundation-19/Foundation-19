@@ -56,7 +56,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 28
+	skill_points = 34
 
 	software_on_spawn = list(/datum/computer_file/program/digitalwarrant,
 							 /datum/computer_file/program/camera_monitor)
@@ -110,7 +110,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 25
+	skill_points = 31
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -158,7 +158,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 25
+	skill_points = 31
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -215,7 +215,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 25
+	skill_points = 31
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -268,7 +268,7 @@
 	    SKILL_COMPUTER    = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_EXPERIENCED
 	)
-	skill_points = 17
+	skill_points = 23
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
@@ -321,7 +321,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 21
+	skill_points = 27
 
 /datum/job/ncoofficerhcz
 	title = "HCZ Sergeant"
@@ -364,7 +364,7 @@
 	    SKILL_WEAPONS     = SKILL_MASTER,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 21
+	skill_points = 27
 
 /datum/job/ncoofficerez
 	title = "EZ Senior Agent"
@@ -412,7 +412,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 21
+	skill_points = 27
 //##
 //JUNIOR OFFICER
 //##
@@ -464,7 +464,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 17
+	skill_points = 23
 
 /datum/job/enlistedofficerhcz
 	title = "HCZ Guard"
@@ -507,7 +507,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 17
+	skill_points = 23
 
 /datum/job/enlistedofficerez
 
@@ -555,7 +555,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_MASTER
 	)
-	skill_points = 17
+	skill_points = 23
 
 /datum/job/guardlcz
 	title = "LCZ Cadet"
@@ -600,7 +600,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 15
+	skill_points = 21
 
 /datum/job/guardhcz
 	title = "HCZ Private"
@@ -640,7 +640,7 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_TRAINED
 	)
-	skill_points = 15
+	skill_points = 21
 
 /datum/job/guardez
 	title = "EZ Probationary Agent"
@@ -684,5 +684,5 @@
 	    SKILL_WEAPONS     = SKILL_EXPERIENCED,
 	    SKILL_FORENSICS   = SKILL_EXPERIENCED
 	)
-	skill_points = 15
+	skill_points = 21
 

@@ -28,7 +28,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 22
+	skill_points = 28
 
 	requirements = list(EXP_TYPE_COMMAND = 1200)
 
@@ -87,7 +87,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Low - Medium"
@@ -154,7 +154,7 @@
 		SKILL_ATMOS         = SKILL_MASTER,
 		SKILL_ENGINES       = SKILL_MASTER
 	)
-	skill_points = 30
+	skill_points = 36
 
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium"
@@ -199,7 +199,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
@@ -242,7 +242,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
@@ -288,7 +288,7 @@
 		SKILL_COMPUTER		= SKILL_MASTER,
 		SKILL_FINANCE       = SKILL_MASTER,
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
@@ -341,7 +341,7 @@
 		SKILL_ATMOS         = SKILL_MASTER,
 		SKILL_ENGINES       = SKILL_MASTER
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Medium"

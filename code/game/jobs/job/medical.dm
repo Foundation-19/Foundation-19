@@ -47,7 +47,7 @@
 	    SKILL_ANATOMY     = SKILL_MASTER,
 	    SKILL_CHEMISTRY   = SKILL_MASTER
 	)
-	skill_points = 28
+	skill_points = 34
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium - Hard"
 	duties = "Manage the Medical department. Delegate treatment and surgeries. Facilitate responses to emergencies."
@@ -99,7 +99,7 @@
 	    SKILL_ANATOMY     = SKILL_MASTER,
 	    SKILL_CHEMISTRY   = SKILL_MASTER
 	)
-	skill_points = 26
+	skill_points = 32
 
 /datum/job/surgeon
 	title = "Surgeon"
@@ -139,7 +139,7 @@
 	    SKILL_ANATOMY     = SKILL_MASTER,
 	    SKILL_CHEMISTRY   = SKILL_MASTER
 	)
-	skill_points = 27
+	skill_points = 33
 
 /datum/job/chemist
 	title = "Chemist"
@@ -177,7 +177,7 @@
 	    SKILL_ANATOMY     = SKILL_MASTER,
 	    SKILL_CHEMISTRY   = SKILL_MASTER
 	)
-	skill_points = 24
+	skill_points = 30
 
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Medium - Hard"
@@ -217,7 +217,7 @@
 	    SKILL_ANATOMY     = SKILL_MASTER,
 	    SKILL_CHEMISTRY   = SKILL_MASTER
 	)
-	skill_points = 24
+	skill_points = 30
 
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Easy"
@@ -261,7 +261,7 @@
 	    SKILL_ANATOMY     = SKILL_MASTER,
 	    SKILL_CHEMISTRY   = SKILL_MASTER
 	)
-	skill_points = 24
+	skill_points = 30
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Medium"
 	duties = "Diagnose and administer treatment to incoming patients. Triage the wounded in times of duress."
@@ -308,7 +308,7 @@
 	    SKILL_ANATOMY     = SKILL_MASTER,
 	    SKILL_CHEMISTRY   = SKILL_MASTER
 	)
-	skill_points = 20
+	skill_points = 26
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Hard"
 	duties = "Perform surgery on patients, both routine and during emergencies."
@@ -351,7 +351,7 @@
 	    SKILL_ANATOMY     = SKILL_TRAINED,
 	    SKILL_CHEMISTRY   = SKILL_EXPERIENCED
 	)
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Medium - Hard"

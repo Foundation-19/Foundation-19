@@ -60,8 +60,8 @@
 	/// Maximum skills allowed for the job. List should contain skill (as in /decl/hierarchy/skill path), with values which are numbers.
 	var/max_skill = list()
 	/// The number of unassigned skill points the job comes with (on top of the minimum skills).
-	var/skill_points = 16
-	/// If true, age doesn't buff skill. // TODO: age shouldn't buff skill at all lol
+	var/skill_points = 22
+	/// if TRUE the species job_skill_buffs don't apply to this job~
 	var/no_skill_buffs = FALSE
 	/// If false, you can't join as this role roundstart
 	var/available_by_default = TRUE

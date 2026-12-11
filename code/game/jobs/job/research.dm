@@ -48,7 +48,7 @@
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
 
-	skill_points = 25
+	skill_points = 31
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium - Hard"
 	duties = "Manage the Research department. Coordinate experiments and technological developments."
@@ -107,7 +107,7 @@
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
 
-	skill_points = 12
+	skill_points = 18
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Easy - Medium"
 	software_on_spawn = list(
@@ -161,7 +161,7 @@
 		PSI_ENERGISTICS = PSI_RANK_OPERANT
 	)
 
-	skill_points = 20
+	skill_points = 26
 	roleplay_difficulty = "Medium - Hard"
 	mechanical_difficulty = "Medium"
 	software_on_spawn = list(
@@ -251,7 +251,7 @@
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
 
-	skill_points = 20
+	skill_points = 26
 
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium"
@@ -300,7 +300,7 @@
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
 
-	skill_points = 18
+	skill_points = 24
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium"
 	software_on_spawn = list(
@@ -345,7 +345,7 @@
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
 
-	skill_points = 15
+	skill_points = 21
 	software_on_spawn = list(
 		/datum/computer_file/program/scp_database,
 		/datum/computer_file/program/research_laboratory,
@@ -388,7 +388,7 @@
 	    SKILL_DEVICES     = SKILL_MASTER,
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
-	skill_points = 20
+	skill_points = 26
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium - Hard"
 	software_on_spawn = list(
@@ -428,7 +428,7 @@
 	    SKILL_DEVICES     = SKILL_MASTER,
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
-	skill_points = 12
+	skill_points = 18
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Easy - Medium"
 	duties = "Assist with experiments and technological developments."
@@ -472,7 +472,7 @@
 	    SKILL_SCIENCE     = SKILL_MASTER
 	)
 
-	skill_points = 12
+	skill_points = 18
 	roleplay_difficulty = "Easy"
 	mechanical_difficulty = "Easy - Medium"
 	duties = "Assist with experiments and technological developments."

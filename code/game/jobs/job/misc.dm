@@ -70,7 +70,7 @@
 	)
 
 	max_skill = list()
-	skill_points = 18
+	skill_points = 24
 
 	software_on_spawn = list(/datum/computer_file/program/supply,
 							/datum/computer_file/program/reports,
@@ -111,7 +111,7 @@
 	)
 
 	max_skill = list()
-	skill_points = 18
+	skill_points = 24
 
 	software_on_spawn = list(/datum/computer_file/program/supply,
 							/datum/computer_file/program/reports,
