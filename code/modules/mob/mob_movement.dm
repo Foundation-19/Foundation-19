@@ -1,6 +1,14 @@
 /mob
 	var/moving           = FALSE
 
+/mob/forceMove(atom/dest)
+	. = ..()
+	// teleports and shoves skip the grab's own adjacency check; drop holds that end up out of reach~
+	// the grabber moves first on ladders and the victim lands on their tile; so this stays on the victim's side~
+	for(var/obj/item/grab/G in grabbed_by)
+		if(get_dist(G.assailant, src) > 1 || G.assailant.z != z)
+			qdel(G)
+
 /mob/proc/SelfMove(direction)
 	if(direction == UP || direction == DOWN)
 		if(buckled)
