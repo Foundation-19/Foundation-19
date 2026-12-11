@@ -80,9 +80,14 @@
 		return
 	return ..()
 
-// an empty chamber under the hammer is just a click; a spun cylinder must not tell you what comes next~
+// names only the chamber that just clicked; a spun cylinder still tells you nothing about the next one~
 /obj/item/gun/projectile/scp/revolver/empty_click_alert(mob/user)
-	return
+	if(!user || world.time < last_empty_alert + 1 SECOND)
+		return
+	if(chambered && !chambered.is_spent) // a live round that didn't fire misfired; expend() already said so~
+		return
+	last_empty_alert = world.time
+	balloon_alert(user, chambered ? "spent casing!" : "empty chamber!")
 
 /obj/item/gun/projectile/scp/revolver/get_chamber_text()
 	if(is_bolt_open)

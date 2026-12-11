@@ -206,23 +206,26 @@
 		return FALSE
 	return TRUE
 
-// tells only the shooter why nothing fired; a balloon over the gun that nobody else sees~
+// tells only the shooter why the trigger just clicked; a balloon over the gun that nobody else sees~
 /obj/item/gun/projectile/scp/proc/empty_click_alert(mob/user)
 	if(!user || world.time < last_empty_alert + 1 SECOND)
 		return
-	if(!is_jammed && !is_bolt_open && chambered && !chambered.is_spent) // a live round that didn't fire misfired; expend() already said so~
+	if(!is_jammed && !is_bolt_open && is_cocked && chambered && !chambered.is_spent) // a live round that didn't fire misfired; expend() already said so~
 		return
 	last_empty_alert = world.time
 	if(is_jammed)
 		balloon_alert(user, "jammed!")
 	else if(is_bolt_open)
 		balloon_alert(user, check_magazine_empty() ? "empty!" : "bolt open!")
+	else if(chambered && !chambered.is_spent) // a live round with the hammer down; work the action to cock it~
+		balloon_alert(user, "not cocked!")
 	else if(!check_magazine_empty()) // nothing in the chamber or only a spent casing; i.e; a pump not worked after a shot~
 		balloon_alert(user, "not chambered!")
 	else
 		balloon_alert(user, "empty!")
 
 /obj/item/gun/projectile/scp/handle_click_empty(mob/user, is_cocked, automatic)
+	empty_click_alert(user) // every click gets its reason; bystanders still only hear the click~
 	if(is_cocked)
 		playsound(src.loc, trigger_click_sound, 40)
 		if(user)
@@ -256,8 +259,6 @@
 			break
 		var/obj/projectile = consume_next_projectile(user)
 		if(!projectile)
-			if(i == 1)
-				empty_click_alert(user)
 			handle_click_empty(user, is_cocked, automatic)
 			is_cocked = FALSE
 			break
@@ -312,7 +313,6 @@
 		if(bolt_release_on_trigger_pull && !check_magazine_empty() && ammo_magazine && bolt_hold_on_empty_mag)
 			bolt_forward(user, TRUE)
 			return
-		empty_click_alert(user)
 		handle_click_empty(user, FALSE, automatic)
 		return
 
