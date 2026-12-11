@@ -532,7 +532,8 @@
 	mouthshoot = 1
 	admin_attacker_log(user, "is attempting to suicide with \a [src]")
 	M.visible_message(SPAN_DANGER("[user] sticks their gun in their mouth, ready to pull the trigger..."))
-	if(!do_after(user, 4 SECONDS))
+	// the gun has to still be in the active hand after the wait; it could have been dropped or swapped~
+	if(!do_after(user, 4 SECONDS) || user.get_active_hand() != src)
 		M.visible_message(SPAN_NOTICE("[user] decided life was worth living"))
 		mouthshoot = 0
 		return
@@ -550,13 +551,14 @@
 			return
 
 		in_chamber.on_hit(M)
-		if (in_chamber.damage_type != PAIN)
+		// tasers and rubber rounds carry a token burn or brute value; only a round that does more harm than pain is lethal~
+		if(in_chamber.nodamage || in_chamber.damage_type == PAIN || in_chamber.damage_type == STUN || in_chamber.agony >= in_chamber.damage)
+			to_chat(user, SPAN_NOTICE("Ow..."))
+			user.apply_effect(110,PAIN,0)
+		else
 			admin_attacker_log(user, "commited suicide using \a [src]")
 			user.apply_damage(in_chamber.damage*2.5, in_chamber.damage_type, BP_HEAD, in_chamber.damage_flags(), used_weapon = "Point blank shot in the mouth with \a [in_chamber]")
 			user.death()
-		else
-			to_chat(user, SPAN_NOTICE("Ow..."))
-			user.apply_effect(110,PAIN,0)
 		qdel(in_chamber)
 		mouthshoot = 0
 		return
