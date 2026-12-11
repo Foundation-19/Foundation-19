@@ -609,9 +609,14 @@ var/list/global/slot_flags_enumeration = list(
 
 /obj/item/proc/get_parry_chance(mob/user)
 	. = base_parry_chance
-	if(user)
-		if(base_parry_chance || user.skill_check(SKILL_COMBAT, SKILL_TRAINED))
-			. += 10 * (user.get_skill_value(SKILL_COMBAT) - SKILL_BASIC)
+	if(!user)
+		return
+	// nobody parries while not trying to fight; help intent targets already can't make attackers miss~
+	if(user.a_intent == I_HELP)
+		return 0
+	// only real weapons parry; combat skill adds 10 percent per level above basic and never takes any away~
+	if(.)
+		. += clamp(10 * (user.get_skill_value(SKILL_COMBAT) - SKILL_BASIC), 0, 75)
 
 /obj/item/proc/on_disarm_attempt(mob/target, mob/living/attacker)
 	if(force < 1)
