@@ -2,10 +2,10 @@ GLOBAL_DATUM_INIT(goi_manager, /datum/goi_manager, new)
 
 /datum/goi_manager
 	var/relations = list(
-		FACTION_GOC = -20,
+		FACTION_GOC = -50,
 		FACTION_CHAOS_INSURGENCY = -60,
-		FACTION_SERPENT_HAND = -30,
-		FACTION_UIU = 0,
+		FACTION_SERPENT_HAND = -50,
+		FACTION_UIU = -45,
 	)
 
 /datum/goi_manager/proc/get_relation(group)

@@ -20,22 +20,45 @@ var/global/goi_dispatch_active = FALSE
 /datum/antagonist/goi_squad/greet(datum/mind/player)
 	if(!..())
 		return
-	to_chat(player.current, "Your cell has been inserted to hit this facility. Seize anomalies, steal intel, and withdraw before the Foundation recovers.")
+	if(group == FACTION_GOC)
+		to_chat(player.current, "You are an operative of the Global Occult Coalition. Destroy the parathreats and deny the Foundation their materials.")
+	else if(group == FACTION_UIU)
+		to_chat(player.current, "You are a field agent of the Unusual Incidents Unit. Secure the anomaly, contain the incident, and keep it quiet.")
+	else if(group == FACTION_SERPENT_HAND)
+		to_chat(player.current, "You are an adept of the Serpent's Hand. Free the anomalies from Foundation captivity and slip back into the shadows.")
+	else
+		to_chat(player.current, "You are an operative of the Chaos Insurgency. Seize anomalous material and disrupt Foundation operations.")
 	to_chat(player.current, "Gear up with your team before moving out. Do not take needless risks; your handlers expect a return.")
 	to_chat(player.current, "You should first gear up and discuss a plan with your team. More members may be joining, don't move out before you're ready.")
 
 /datum/antagonist/goi_squad/equip(mob/living/carbon/human/player)
 	player.add_language(LANGUAGE_ENGLISH)
 	var/is_leader = (player.mind == leader)
-	var/outfit_path = is_leader ? /decl/hierarchy/outfit/chaos/leader : /decl/hierarchy/outfit/chaos/soldier
+	var/outfit_path
+	var/role
+	switch(group)
+		if(FACTION_GOC)
+			outfit_path = is_leader ? /decl/hierarchy/outfit/goi/goc/leader : /decl/hierarchy/outfit/goi/goc/soldier
+			role = is_leader ? "GOC Strike Leader" : "GOC Strike Operative"
+		if(FACTION_UIU)
+			outfit_path = is_leader ? /decl/hierarchy/outfit/goi/uiu/leader : /decl/hierarchy/outfit/goi/uiu/agent
+			role = is_leader ? "UIU Field Team Lead" : "UIU Field Agent"
+		if(FACTION_SERPENT_HAND)
+			outfit_path = is_leader ? /decl/hierarchy/outfit/goi/serpents_hand/leader : /decl/hierarchy/outfit/goi/serpents_hand/adept
+			role = is_leader ? "Serpent's Hand Cell Leader" : "Serpent's Hand Adept"
+		else
+			outfit_path = is_leader ? /decl/hierarchy/outfit/chaos/leader : /decl/hierarchy/outfit/chaos/soldier
+			role = is_leader ? "Chaos Insurgency Cell Leader" : "Chaos Insurgency Operative"
 	var/decl/hierarchy/outfit/outfit = outfits_decls_by_type_[outfit_path]
 	if(outfit)
 		dressup_human(player, outfit, TRUE)
-	var/role = is_leader ? "Chaos Insurgency Cell Leader" : "Chaos Insurgency Operative"
+	if(group == FACTION_CHAOS_INSURGENCY)
+		setup_uplink_source(player, DEFAULT_TELECRYSTAL_AMOUNT)
 	player.mind.assigned_role = role
 	player.mind.role_alt_title = null
 	player.mind.special_role = role
 	role_text = role
+	role_text_plural = "[role]s"
 	var/obj/item/card/id/W = player.GetIdCard()
 	if(W)
 		W.assignment = role
@@ -60,7 +83,7 @@ var/global/goi_dispatch_active = FALSE
 	return TRUE
 
 /client/verb/join_goi_squad()
-	set name = "Join Chaos Insurgency Cell"
+	set name = "Join Group of Interest Squad"
 	set category = "IC"
 
 	if(!MayRespawn(1))

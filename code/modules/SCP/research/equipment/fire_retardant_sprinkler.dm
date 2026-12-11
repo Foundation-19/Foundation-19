@@ -81,14 +81,19 @@
 			emagged = FALSE
 		return
 
+	if(!enabled)
+		if(active)
+			active = FALSE
+			pulses_fired = 0
+			update_icon()
+		return
+
 	var/turf/T = get_turf(src)
 	if(!istype(T))
 		return
 
 	var/reason = detect_fire_conditions(T)
 	if(reason)
-		if(!enabled)
-			return
 		if(!active)
 			active = TRUE
 			visible_message(SPAN_DANGER("\The [src] clicks — [reason]!"))
@@ -109,19 +114,21 @@
 		last_reason = "high temperature detected"
 		return last_reason
 
-	// Direct flame detection: any living SCP-457 flame object in coverage.
-	for(var/obj/effect/scp457_fire/F in range(coverage_radius, T))
-		last_reason = "open flame in coverage area"
-		return last_reason
-
-	// Ambient scorch check: extremely hot turfs (fires raging nearby).
-	for(var/turf/simulated/NT in range(coverage_radius, T))
-		if(NT.blocks_air)
+	var/hot_threshold = trigger_temperature + 100
+	for(var/atom/A in range(coverage_radius, T))
+		if(A == T)
 			continue
-		var/datum/gas_mixture/NT_env = NT.return_air()
-		if(NT_env && NT_env.temperature >= trigger_temperature + 100)
-			last_reason = "adjacent fire conditions"
+		if(istype(A, /obj/effect/scp457_fire))
+			last_reason = "open flame in coverage area"
 			return last_reason
+		if(istype(A, /turf/simulated))
+			var/turf/simulated/NT = A
+			if(NT.blocks_air)
+				continue
+			var/datum/gas_mixture/NT_env = NT.return_air()
+			if(NT_env && NT_env.temperature >= hot_threshold)
+				last_reason = "adjacent fire conditions"
+				return last_reason
 	return null
 
 /// One spray pulse: water particles + floor wetting in the coverage radius.

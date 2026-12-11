@@ -239,9 +239,10 @@
 		if(episode)
 			end_episode()
 		return
-	update_isolation()
-	update_seen_creatures()
-	update_environmental_factors()
+	var/list/visible = view(7, owner)
+	update_isolation(visible)
+	update_seen_creatures(visible)
+	update_environmental_factors(visible)
 	update_sanity()
 	update_hallucinations()
 	update_insanity_effects()
@@ -253,15 +254,17 @@
 // contact, sustained solitude builds isolation. D-Class locked alone in
 // cells, hermit researchers, lost explorers -- all naturally covered by
 // this shared Life-tick path (no per-job special-casing needed).
-/datum/sanity/proc/update_isolation()
+/datum/sanity/proc/update_isolation(list/visible)
 	// Playable SCPs live alone by nature of their containment; isolation
 	// would be a meaningless constant drain on them.
 	if(owner.SCP)
 		social_isolation = 0
 		return
+	if(!visible)
+		visible = view(7, owner)
 	var/nearby_humans = 0
 	var/nearby_therapists = 0
-	for(var/mob/living/carbon/human/H in view(7, owner))
+	for(var/mob/living/carbon/human/H in visible)
 		if(H == owner || H.stat == DEAD)
 			continue
 		nearby_humans++
@@ -290,13 +293,15 @@
 		hallucination_level = max(0, hallucination_level - 0.5 * nearby_therapists)
 		scp_mood_add(MOOD_CATEGORY_THERAPY, /datum/mood_event/therapy)
 
-/datum/sanity/proc/update_environmental_factors()
+/datum/sanity/proc/update_environmental_factors(list/visible)
 	if(owner.SCP)
 		return
 	if(owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
 		return
+	if(!visible)
+		visible = view(7, owner)
 	var/list/seen_designations = list()
-	for(var/atom/scp_atom in view(7, owner))
+	for(var/atom/scp_atom in visible)
 		if(scp_atom == owner)
 			continue
 		if(scp_atom.SCP)
@@ -319,10 +324,12 @@
 		if(breach_pressure > 0)
 			adjust_sanity(-min(breach_pressure, 1.0), "breach_exposure")
 
-/datum/sanity/proc/update_seen_creatures()
+/datum/sanity/proc/update_seen_creatures(list/visible)
 	if(!owner)
 		return
-	for(var/mob/M in oview(7, owner))
+	if(!visible)
+		visible = view(7, owner)
+	for(var/mob/M in visible)
 		if(M == owner)
 			continue
 		if(!ishuman(M) && !M.SCP)
