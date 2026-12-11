@@ -51,6 +51,8 @@
 	pickup_sound = 'sounds/items/equip/gun_equip.ogg'
 	obj_flags =  OBJ_FLAG_CONDUCTIBLE
 	slot_flags = SLOT_BELT|SLOT_HOLSTER
+	time_to_equip = 0.3 SECONDS // slinging or clipping it to a worn slot; holsters and storage pay the same wait~
+	time_to_unequip = 0.3 SECONDS
 	matter = list(MATERIAL_STEEL = 2000)
 	w_class = ITEM_SIZE_NORMAL
 	throwforce = 5
@@ -127,6 +129,9 @@
 	autofiring_at = null
 	autofiring_by = null
 	. = ..()
+
+/obj/item/gun/equip_delay_action(taking_off)
+	return taking_off ? "drawing" : "stowing"
 
 /obj/item/gun/proc/set_autofire(atom/fire_at, mob/fire_by)
 	. = TRUE
