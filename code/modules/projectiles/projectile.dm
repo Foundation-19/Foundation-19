@@ -579,6 +579,8 @@
 		forceMove(T)
 		trajectory_ignore_forcemove = FALSE
 		after_move()
+		if(QDELETED(src)) // it hit something on the way and stopped; Destroy() has already dropped the trajectory~
+			return
 		if(!hitscanning)
 			pixel_x = trajectory.return_px()
 			pixel_y = trajectory.return_py()
@@ -586,6 +588,8 @@
 		before_move()
 		step_along(T)
 		after_move()
+		if(QDELETED(src)) // it hit something on the way and stopped; Destroy() has already dropped the trajectory~
+			return
 		if(!hitscanning)
 			pixel_x = trajectory.return_px() - trajectory.mpx * trajectory_multiplier
 			pixel_y = trajectory.return_py() - trajectory.mpy * trajectory_multiplier
@@ -595,6 +599,8 @@
 		hitscan_last = loc
 	if(can_hit_target(original, permutated))
 		Bump(original, TRUE)
+		if(QDELETED(src))
+			return
 	check_distance_left()
 
 /// One step towards T, the same as step_towards() except at a corner. A diagonal is still split into two straight steps,
@@ -773,6 +779,8 @@
 		return
 	for(var/i in 1 to required_moves)
 		pixel_move(required_moves)
+		if(QDELETED(src)) // stopped this tick; the rest of the moves have nothing left to move~
+			return
 
 /obj/item/projectile/proc/setAngle(new_Angle)	//wrapper for overrides.
 	Angle = new_Angle
