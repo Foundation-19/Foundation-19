@@ -458,7 +458,7 @@
 	var/start = 0
 	while(i <= len)
 		if(in_redacted)
-			if(copytext(html, i, i+7) == "</span>")
+			if(copytext(html, i, i+7) == "</span" + ">")
 				in_redacted = FALSE
 				i += 7
 			else
