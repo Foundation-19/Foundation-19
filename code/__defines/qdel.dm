@@ -49,9 +49,11 @@
 #define QDESTROYING(X) (!X || X.gc_destroyed == GC_CURRENTLY_BEING_QDELETED)
 
 //Qdel helper macros.
-// past the gc filter window QDEL_IN holds a weakref; if something else deletes the item first~
-// the pending timer won't keep it alive until the timer fires~
+// QDEL_IN uses a weak reference for delays past the filter window so the pending
+// timer doesn't hold a strong reference to the object (which would keep it out of
+// the GC's reach and force a hard delete).
 #define QDEL_IN(item, time) if(!isnull(item)) {addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(qdel_weakref), (time) > GC_FILTER_QUEUE ? weakref(item) : item), time, TIMER_STOPPABLE)}
+#define QDEL_IN_STOPPABLE(item, time) if(!isnull(item)) {addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(qdel_weakref), (time) > GC_FILTER_QUEUE ? weakref(item) : item), time, TIMER_STOPPABLE)}
 #define QDEL_IN_CLIENT_TIME(item, time) if(!isnull(item)) {addtimer(CALLBACK(item, TYPE_PROC_REF(/datum, qdel_self)), time, TIMER_STOPPABLE | TIMER_CLIENT_TIME)}
 #define QDEL_NULL(item) if(item) {qdel(item); item = null}
 #define QDEL_NULL_LIST QDEL_LIST_NULL

@@ -21,6 +21,7 @@ SUBSYSTEM_DEF(intensity_director)
 
 	var/total_casualties_this_round = 0
 	var/last_dead_players = 0
+	var/last_dead_players = 0
 	var/round_start_time = 0
 
 	var/last_event_time = 0
@@ -30,15 +31,19 @@ SUBSYSTEM_DEF(intensity_director)
 	var/catastrophe_cooldown = 15 MINUTES
 
 	var/enabled = TRUE
+	var/datum/storyteller_policy/policy
 
 /datum/controller/subsystem/intensity_director/Initialize()
 	round_start_time = world.time
+	policy = new /datum/storyteller_policy
 	return ..()
 
 /datum/controller/subsystem/intensity_director/fire()
 	if(!enabled)
 		return
 	recalculate_intensity_score()
+	if(policy)
+		intensity_score = policy.modify_intensity(intensity_score)
 	apply_anti_frustration()
 	check_tier_transitions()
 	maybe_schedule_event()
@@ -66,6 +71,11 @@ SUBSYSTEM_DEF(intensity_director)
 		if(H.stat == DEAD)
 			dead_players++
 	total_casualties_this_round = dead_players
+	if(dead_players > last_dead_players)
+		var/new_deaths = dead_players - last_dead_players
+		if(SSfacility_morale)
+			SSfacility_morale.add_morale_modifier("casualty_[world.time]", -3 * new_deaths, "all", 8 MINUTES, 0)
+	last_dead_players = dead_players
 	if(dead_players > last_dead_players)
 		var/new_deaths = dead_players - last_dead_players
 		if(SSfacility_morale)
@@ -140,16 +150,26 @@ SUBSYSTEM_DEF(intensity_director)
 
 	trigger_tier_event()
 	last_event_time = world.time
-	// Higher tiers schedule the next event sooner.
-	next_scheduled_event_time = world.time + event_cooldown * (6 - intensity_tier) * 0.5
+	var/mult = policy ? policy.event_cooldown_multiplier : 1
+	next_scheduled_event_time = world.time + event_cooldown * (6 - intensity_tier) * 0.5 * mult
 
 /datum/controller/subsystem/intensity_director/proc/trigger_tier_event()
-	switch(intensity_tier)
-		if(INTENSITY_CALM) trigger_calm_event()
-		if(INTENSITY_TENSION) trigger_tension_event()
-		if(INTENSITY_ESCALATION) trigger_escalation_event()
-		if(INTENSITY_CRISIS) trigger_crisis_event()
-		if(INTENSITY_CATASTROPHE) trigger_catastrophe_event()
+	var/list/options = policy ? policy.get_event_options(intensity_tier) : null
+	if(!length(options))
+		options = default_event_options(intensity_tier)
+	execute_event(pick(options))
+
+/datum/controller/subsystem/intensity_director/proc/default_event_options(tier)
+	switch(tier)
+		if(INTENSITY_TENSION)
+			return list("flicker", "false_alarm", "agitation")
+		if(INTENSITY_ESCALATION)
+			return list("power_fluctuation", "stress_escalation", "single_breach", "anomaly")
+		if(INTENSITY_CRISIS)
+			return list("multi_warning", "lockdown_drill", "anomaly")
+		if(INTENSITY_CATASTROPHE)
+			return list("catastrophe")
+	return list("calm")
 
 // ---- Event implementations (F19-native) ----
 
@@ -173,18 +193,20 @@ SUBSYSTEM_DEF(intensity_director)
 	else
 		priority_announcement.Announce("Facility systems nominal. Scheduled maintenance proceeding.", "Automated Systems")
 
-/datum/controller/subsystem/intensity_director/proc/trigger_tension_event()
-	var/list/options = list("flicker", "false_alarm", "agitation")
-	var/choice = pick(options)
+/datum/controller/subsystem/intensity_director/proc/execute_event(choice)
+	var/desg
 	switch(choice)
+		if("calm")
+			trigger_calm_event()
+		if("catastrophe")
+			trigger_catastrophe_event()
 		if("flicker")
 			priority_announcement.Announce("Minor power fluctuation detected in containment systems. Engineering notified.", "Automated Systems")
 			flick_lights_random_zone()
 		if("false_alarm")
 			minor_announcement.Announce("Automated containment alarm triggered... sensor error confirmed. Resetting.", "Containment Systems")
 		if("agitation")
-			// SCP agitation: research advisory hints at behavioral shift.
-			var/desg = pick_random_contained_scp()
+			desg = pick_random_contained_scp()
 			if(desg)
 				minor_announcement.Announce("Behavioral sensors report elevated activity from SCP-[desg]. Monitoring escalated.", "Research Advisory")
 
@@ -196,12 +218,11 @@ SUBSYSTEM_DEF(intensity_director)
 			priority_announcement.Announce("Power grid instability in containment sectors. Backup generators priming.", "Engineering")
 			flick_lights_random_zone()
 		if("stress_escalation")
-			var/desg = pick_random_contained_scp()
+			desg = pick_random_contained_scp()
 			if(desg)
 				priority_announcement.Announce("SCP-[desg] containment stress rising. All personnel clear the containment wing.", "Containment Command")
 		if("single_breach")
-			// Force a single contained SCP's zone integrity warning -> natural breach pressure.
-			var/desg = pick_random_contained_scp()
+			desg = pick_random_contained_scp()
 			if(desg)
 				priority_announcement.Announce("WARNING: SCP-[desg] containment integrity compromised. Security to containment wing immediately.", "Containment Command")
 		if("anomaly")
@@ -297,3 +318,32 @@ SUBSYSTEM_DEF(intensity_director)
 			return
 	to_chat(usr, "Intensity tier forced to [choice]. Auto mode disabled.")
 	SS.announce_tier()
+
+/client/proc/set_storyteller_policy()
+	set name = "Set Storyteller Policy"
+	set category = "Admin"
+	set desc = "Swap the intensity director's event policy."
+	if(!check_rights(R_ADMIN))
+		return
+	var/list/policies = list("Standard", "Calm", "Chaotic", "Siege", "Research")
+	var/choice = tgui_input_list(usr, "Select storyteller policy:", "Storyteller Policy", policies)
+	if(!choice)
+		return
+	var/policy_type
+	switch(choice)
+		if("Standard")
+			policy_type = /datum/storyteller_policy
+		if("Calm")
+			policy_type = /datum/storyteller_policy/calm
+		if("Chaotic")
+			policy_type = /datum/storyteller_policy/chaotic
+		if("Siege")
+			policy_type = /datum/storyteller_policy/siege
+		if("Research")
+			policy_type = /datum/storyteller_policy/research
+	if(!policy_type)
+		return
+	SSintensity_director.policy = new policy_type()
+	SSintensity_director.enabled = TRUE
+	log_and_message_staff("STORYTELLER: [usr.ckey] set the intensity policy to [choice].")
+	to_chat(usr, SPAN_NOTICE("Storyteller policy set to [choice]."))
