@@ -491,7 +491,6 @@
 			current_sanity_state = SANITY_CATASTROPHIC
 	if(current_sanity_state == SANITY_CATASTROPHIC && previous_sanity_state != SANITY_CATASTROPHIC)
 		sanity_breakdowns++
-		owner.visible_message(SPAN_DANGER("[owner] breaks down completely, screaming and clawing at the air!"))
 		owner.emote("scream")
 	// Research web: surviving full insanity and recovering is an insight trigger.
 	if(previous_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC))

@@ -361,8 +361,8 @@ SUBSYSTEM_DEF(spatial_grid)
 	if(!spatial_grid_categories[update.spatial_grid_key])
 		spatial_grid_categories[update.spatial_grid_key] = new_list
 	if(length(new_list))
-		RegisterSignal(update, COMSIG_MOVED, TYPE_PROC_REF(/atom/movable, spatial_grid_moved))
-		RegisterSignal(update, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/atom/movable, spatial_grid_qdel_cleanup))
+		update.RegisterSignal(update, COMSIG_MOVED, TYPE_PROC_REF(/atom/movable, spatial_grid_moved), override = TRUE)
+		update.RegisterSignal(update, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/atom/movable, spatial_grid_qdel_cleanup), override = TRUE)
 
 ///find the spatial map cell that target belongs to, then add the target to it, as its type prefers.
 ///make sure to provide the turf new_target is "in"

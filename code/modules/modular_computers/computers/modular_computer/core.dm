@@ -232,14 +232,16 @@
 
 /obj/item/modular_computer/proc/update_uis()
 	// active_program can be set while the program datum is being torn
-	// down (killed program racing this Process tick) -- guard NM, and
-	// guard against NM being deleted between the check and the update.
-	if(active_program && !QDELETED(active_program)) //Should we update program ui or computer ui?
-		SStgui.update_uis(active_program)
-		var/datum/nano_module/skill_ui/nm = active_program.NM
+	// down (killed program racing this Process tick) -- cache both the
+	// program and its NM before touching the UI so a synchronous delete
+	// during update_uis() cannot null us mid-proc.
+	var/datum/computer_file/program/program = active_program
+	if(program && !QDELETED(program)) //Should we update program ui or computer ui?
+		var/datum/nano_module/skill_ui/nm = program.NM
+		SStgui.update_uis(program)
 		if(nm && !QDELETED(nm))
 			SStgui.update_uis(nm)
-	else if(QDELETED(active_program))
+	else if(QDELETED(program))
 		active_program = null
 		SStgui.update_uis(src)
 	else

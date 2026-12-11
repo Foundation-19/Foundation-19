@@ -149,12 +149,12 @@
 	to_chat(target, SPAN_USERDANGER("You feel a burning sensation as the flesh touches your skin!"))
 	return ..()
 
-/obj/item/reagent_containers/glass/bottle/scp610/examine(mob/user)
+/obj/item/reagent_containers/glass/bottle/scp610/examine(mob/user, distance)
 	. = ..()
 	if(containment_breached)
-		. += SPAN_DANGER("The seal has been broken. The sample is exposed.")
+		to_chat(user, SPAN_DANGER("The seal has been broken. The sample is exposed."))
 	else
-		. += SPAN_NOTICE("The biocontainment seal is intact.")
+		to_chat(user, SPAN_NOTICE("The biocontainment seal is intact."))
 
 // ============================================================================
 // SCP-610 INFECTION SYSTEM
@@ -783,7 +783,7 @@
 				to_chat(user, SPAN_WARNING("You need a breach to study active infection patterns."))
 
 /obj/item/reagent_containers/glass/bottle/scp610/proc/on_containment_breach()
-	hook_scp_breach("SCP-610", src)
+	hook_scp_breach("610", src)
 
 /obj/item/reagent_containers/glass/bottle/scp610/proc/on_recontainment()
 	containment_breached = FALSE
@@ -792,6 +792,7 @@
 		if(core.source_bottle == src)
 			qdel(core)
 			break
+	hook_scp_recontained("610", src)
 
 // ============================================================================
 // SCP-610 AMNESTIC CURE

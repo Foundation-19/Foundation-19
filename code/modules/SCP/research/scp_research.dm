@@ -49,6 +49,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/list/data = list()
 	for(var/key in research_datums)
 		var/datum/scp_research/research = research_datums[key]
+		if(!research)
+			continue
 		data += list(research.get_data())
 	return data
 
@@ -56,6 +58,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/list/breaches = list()
 	for(var/key in research_datums)
 		var/datum/scp_research/research = research_datums[key]
+		if(!research)
+			continue
 		if(research.containment_status == SCP_BREACHED)
 			breaches += list(research.get_data())
 	return breaches
