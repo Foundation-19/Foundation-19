@@ -127,3 +127,4 @@
 	/// dme include order -- the datum itself is created in human/New()
 	/// from sanity_system.dm.
 	var/datum/sanity/sanity
+	var/scp1048_harvests = 0

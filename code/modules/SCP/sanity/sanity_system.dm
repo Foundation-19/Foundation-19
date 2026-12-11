@@ -164,10 +164,13 @@
 	// Only witnessing counts: view distance of the owner.
 	if(!(dead_mob in view(7, owner)))
 		return
-	// Gibs hit harder.
-	var/severity = 15
-	if(gibbed)
-		severity = 25
+	if(!ishuman(dead_mob) && !istype(dead_mob, /mob/living/carbon))
+		return
+	var/severity
+	if(ishuman(dead_mob))
+		severity = gibbed ? 25 : 15
+	else
+		severity = gibbed ? 8 : 5
 	on_witness_death(severity)
 	scp_mood_add(MOOD_CATEGORY_DEATH_WITNESS, gibbed ? /datum/mood_event/witnessed_gruesome_death : /datum/mood_event/witnessed_death)
 
@@ -347,6 +350,7 @@
 			if(MOOD_LEVEL_SAD1)
 				sanity_change -= 0.2
 
+	sanity_change = max(sanity_change, 0)
 	adjust_sanity(sanity_change)
 
 /datum/sanity/proc/adjust_sanity(amount, source)
