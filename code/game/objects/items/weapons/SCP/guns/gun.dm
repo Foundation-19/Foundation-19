@@ -38,6 +38,8 @@
 	var/bolt_release_on_trigger_pull = FALSE
 	/// Determines the need to cycle bolt manually after each shot (pump action shotgun)
 	var/manual_action = FALSE
+	/// world.time of the last "empty!" / "not chambered!" balloon, so automatic fire on an empty gun does not stack them
+	var/tmp/last_empty_alert = 0
 	fire_sound = null
 	appearance_flags = KEEP_TOGETHER
 	codex_special_info = "Use it in hand to work the bolt or pump, which ejects the chambered round and chambers the next one. \
@@ -204,6 +206,20 @@
 		return FALSE
 	return TRUE
 
+/// Tells only the shooter why nothing fired: a balloon over the gun that nobody else sees
+/obj/item/gun/projectile/scp/proc/empty_click_alert(mob/user)
+	if(!user || world.time < last_empty_alert + 1 SECOND)
+		return
+	last_empty_alert = world.time
+	if(is_jammed)
+		balloon_alert(user, "jammed!")
+	else if(is_bolt_open)
+		balloon_alert(user, check_magazine_empty() ? "empty!" : "bolt open!")
+	else if(!chambered && !check_magazine_empty())
+		balloon_alert(user, "not chambered!")
+	else
+		balloon_alert(user, "empty!")
+
 /obj/item/gun/projectile/scp/handle_click_empty(mob/user, is_cocked, automatic)
 	if(is_cocked)
 		playsound(src.loc, trigger_click_sound, 40)
@@ -238,6 +254,8 @@
 			break
 		var/obj/projectile = consume_next_projectile(user)
 		if(!projectile)
+			if(i == 1)
+				empty_click_alert(user)
 			handle_click_empty(user, is_cocked, automatic)
 			is_cocked = FALSE
 			break
@@ -292,6 +310,7 @@
 		if(bolt_release_on_trigger_pull && !check_magazine_empty() && ammo_magazine && bolt_hold_on_empty_mag)
 			bolt_forward(user, TRUE)
 			return
+		empty_click_alert(user)
 		handle_click_empty(user, FALSE, automatic)
 		return
 
@@ -483,7 +502,11 @@
 /obj/item/gun/projectile/scp/examine(mob/user)
 	. = ..()
 	to_chat(user, "Its caliber is [caliber].")
-	to_chat(user, "It has [chambered ? "a round chambered" : "no chambered round"].")
+	to_chat(user, get_chamber_text())
+
+/// The examine line about what is ready to fire. Revolvers and break-actions have no chamber to speak of and say what their cylinder holds.
+/obj/item/gun/projectile/scp/proc/get_chamber_text()
+	return "It has [chambered ? "a round chambered" : "no chambered round"]."
 
 #define EXP_TAC_RELOAD 1 SECOND
 #define PROF_TAC_RELOAD 0.5 SECONDS

@@ -16,6 +16,10 @@
 	has_bolt_icon = TRUE
 	manual_action = TRUE //We cycle action before firing
 	ejection_side = GUN_CASING_EJECTION_DOWN
+	/// What opens with a use in hand, named in its messages: the cylinder, or a break-action's breech
+	var/cylinder_name = "cylinder"
+	/// How it opens, as "You [open_verb] open..." and "[user] [open_verb]s open...": a cylinder swings out, a break-action breaks
+	var/open_verb = "swing"
 
 
 /obj/item/gun/projectile/scp/revolver/Initialize()
@@ -48,11 +52,56 @@
 	last_bolt_cycle = world.time
 	if(!is_bolt_open)
 		bolt_back(user, manual = TRUE)
+		if(user)
+			user.visible_message(
+				SPAN_NOTICE("\The [user] [open_verb]s open the [cylinder_name] of \the [src]."),
+				SPAN_NOTICE("You [open_verb] open the [cylinder_name] of \the [src]: [get_cylinder_text()]."),
+				range = 3
+			)
+			balloon_alert(user, "[get_live_count()]/[max_shells] live")
 	else
 		bolt_forward(user, manual = TRUE)
+		if(user)
+			user.visible_message(
+				SPAN_NOTICE("\The [user] snaps the [cylinder_name] of \the [src] shut."),
+				SPAN_NOTICE("You snap the [cylinder_name] of \the [src] shut."),
+				range = 3
+			)
+			balloon_alert(user, "[cylinder_name] closed")
 	if(has_bolt_icon)
 		update_icon()
 	return TRUE
+
+/// Pulling the trigger with the cylinder swung out does nothing, so say why rather than fall through to an empty click
+/obj/item/gun/projectile/scp/revolver/Fire(atom/target, mob/living/user, clickparams, pointblank = 0, reflex = 0, set_click_cooldown = TRUE, automatic)
+	if(is_bolt_open)
+		if(can_fire(user, target))
+			balloon_alert(user, "[cylinder_name] open!")
+		return
+	return ..()
+
+/// An empty chamber under the hammer is just a *click*: a spun cylinder must not tell you what comes next
+/obj/item/gun/projectile/scp/revolver/empty_click_alert(mob/user)
+	return
+
+/obj/item/gun/projectile/scp/revolver/get_chamber_text()
+	if(is_bolt_open)
+		return "Its [cylinder_name] is open: [get_cylinder_text()]."
+	return "Its [cylinder_name] is closed."
+
+/// "4 live rounds, 1 spent casing, and 1 empty chamber"
+/obj/item/gun/projectile/scp/revolver/proc/get_cylinder_text()
+	var/live = get_live_count()
+	var/spent = get_ammo_count() - live
+	var/empty = max_shells - get_ammo_count()
+	var/list/parts = list()
+	if(live)
+		parts += "[live] live round\s"
+	if(spent)
+		parts += "[spent] spent casing\s"
+	if(empty)
+		parts += "[empty] empty chamber\s"
+	return english_list(parts, nothing_text = "nothing")
 
 /obj/item/gun/projectile/scp/revolver/bolt_back(mob/user, manual)
 	is_bolt_open = TRUE
