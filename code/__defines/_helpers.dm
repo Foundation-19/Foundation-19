@@ -13,3 +13,8 @@
 		return; \
 	} \
 	sleep(time);
+
+// the cached instance of decl type D; same result as decls_repository.get_decl(D)~
+// reads the cache directly and only calls get_decl() on a miss so hot lookups skip a proc call~
+// D is read twice on a miss; pass a plain var or path and never pick() or anything with side effects~
+#define GET_DECL(D) (decls_repository.fetched_decls[D] || decls_repository.get_decl(D))
