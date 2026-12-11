@@ -2,7 +2,7 @@
 	var/spin_rate = 1 SECOND
 	var/_size = 48
 	var/_factor = 0.5
-	var/_density = 4
+	var/_ray_dens = 4
 	var/_offset = 30
 	var/_color = COLOR_ORANGE
 	plane = EFFECTS_ABOVE_LIGHTING_PLANE
@@ -12,7 +12,7 @@
 
 /obj/spinning_light/Initialize()
 	. = ..()
-	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _density, flags = FILTER_OVERLAY, offset = _offset)
+	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _ray_dens, flags = FILTER_OVERLAY, offset = _offset)
 
 	alpha = 200
 
@@ -29,7 +29,7 @@
 
 
 /obj/spinning_light/set_color(_color)
-	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _density, flags = FILTER_OVERLAY, offset = _offset)
+	filters = filter(type="rays", size = _size, color = _color, factor = _factor, density = _ray_dens, flags = FILTER_OVERLAY, offset = _offset)
 
 
 /obj/machinery/rotating_alarm
