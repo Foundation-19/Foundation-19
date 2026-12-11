@@ -14,6 +14,7 @@
 	var/lose_text
 	var/medical_record_text
 	var/mob_trait
+	var/list/incompatible_quirks = list()
 
 /datum/quirk/Destroy()
 	if(quirk_holder)

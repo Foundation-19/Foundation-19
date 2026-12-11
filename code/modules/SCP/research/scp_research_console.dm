@@ -88,6 +88,9 @@
 				var/known = get_scp216_known_codes(r216 ? r216.research_level : 0)
 				if(known)
 					data["known_codes"] = known
+		var/list/experiment_data = scp_experiment_data(user, selected_scp)
+		data["experiments"] = experiment_data["experiments"]
+		data["active_experiments"] = experiment_data["active"]
 	var/list/director_data = list()
 	if(GLOB.scp_research_director)
 		var/datum/scp_research_director/D = GLOB.scp_research_director
@@ -292,6 +295,22 @@
 			new type_path(get_turf(src))
 			to_chat(user, SPAN_NOTICE("[cm["name"]] fabricated at the console."))
 			log_game("[key_name(user)] fabricated [cm["name"]] (SCP-[selected_scp] countermeasure).")
+			return TRUE
+		if("PRG_start_experiment")
+			if(!selected_scp)
+				return
+			if(!allowed(user))
+				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required to run experiments."))
+				return
+			start_scp_experiment(params["experiment_id"], user, selected_scp)
+			return TRUE
+		if("PRG_abort_experiment")
+			if(!selected_scp)
+				return
+			if(!allowed(user))
+				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required."))
+				return
+			abort_scp_experiment(selected_scp, user)
 			return TRUE
 		if("PRG_clear_selection")
 			selected_scp = null
@@ -532,6 +551,9 @@
 				var/known = get_scp216_known_codes(r216 ? r216.research_level : 0)
 				if(known)
 					data["known_codes"] = known
+		var/list/experiment_data = scp_experiment_data(user, selected_scp)
+		data["experiments"] = experiment_data["experiments"]
+		data["active_experiments"] = experiment_data["active"]
 	var/list/director_data = list()
 	if(GLOB.scp_research_director)
 		var/datum/scp_research_director/D = GLOB.scp_research_director

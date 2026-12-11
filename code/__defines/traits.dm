@@ -133,6 +133,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_CLUMSY "clumsy"
 /// The mob can't talk
 #define TRAIT_MUTE "mute"
+#define TRAIT_DESENSITIZED "desensitized"
+#define TRAIT_INSANE "insane"
 /// The mob can use complicated tools
 #define TRAIT_ADVANCED_TOOL_USER "advanced_tool_user"
 /// The mob can't use complicated tools, even if they have TRAIT_ADVANCED_TOOL_USER
