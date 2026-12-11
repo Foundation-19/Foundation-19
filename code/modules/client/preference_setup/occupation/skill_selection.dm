@@ -108,9 +108,25 @@
 		if(!job.no_skill_buffs)
 			points_by_job[job] += S.job_skill_buffs[job.type]			//Applies the per-job species modifier, if any.
 
-		if((points_by_job[job] >= sum) && sum)				//we didn't overspend, so use sanitized imported data
+		// overspent saves lose their priciest levels one at a time until they fit; the rest is kept~
+		while(sum > points_by_job[job])
+			var/decl/hierarchy/skill/priciest
+			var/priciest_cost = 0
+			for(var/decl/hierarchy/skill/skill in L)
+				var/cost = skill.get_cost(get_min_skill(job, skill) + L[skill])
+				if(cost > priciest_cost)
+					priciest = skill
+					priciest_cost = cost
+			if(!priciest)
+				break
+			sum -= priciest_cost
+			L[priciest]--
+			if(!L[priciest])
+				L -= priciest
+
+		if(sum && sum <= points_by_job[job])
 			.[job] = L
-			points_by_job[job] -= sum						//if we overspent, or did no spending, default to not including the job at all
+			points_by_job[job] -= sum
 		purge_skills_missing_prerequisites(job)
 
 /datum/preferences/proc/check_skill_prerequisites(datum/job/job, decl/hierarchy/skill/S)
