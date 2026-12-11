@@ -162,32 +162,36 @@
 	if(downgrade_on_action)
 		G.downgrade()
 
-	if(G.check_action_cooldown() && !G.attacking)
-		var/intent = G.assailant.a_intent
-		switch(intent)
+	// a pin or jointlock do_after is still running and shows its own progress; the cooldown has run out by now so a wait message would count below zero~
+	if(G.attacking)
+		return
 
-			if(I_HELP)
-				if(on_hit_help(G))
-					G.action_used()
-					make_log(G, help_action)
+	if(!G.check_action_cooldown())
+		G.affecting.balloon_alert(G.assailant, "wait [max(1, round(((G.last_action + action_cooldown) - world.time) / (1 SECOND), 1))] seconds!") // never shows 0; under half a second still reads as 1~
+		return
 
-			if(I_DISARM)
-				if(on_hit_disarm(G))
-					G.action_used()
-					make_log(G, disarm_action)
+	var/intent = G.assailant.a_intent
+	switch(intent)
 
-			if(I_GRAB)
-				if(on_hit_grab(G))
-					G.action_used()
-					make_log(G, grab_action)
+		if(I_HELP)
+			if(on_hit_help(G))
+				G.action_used()
+				make_log(G, help_action)
 
-			if(I_HURT)
-				if(on_hit_harm(G))
-					G.action_used()
-					make_log(G, harm_action)
+		if(I_DISARM)
+			if(on_hit_disarm(G))
+				G.action_used()
+				make_log(G, disarm_action)
 
-	else
-		G.affecting.balloon_alert(G.assailant, "wait [round(((G.last_action + action_cooldown) - world.time) / (1 SECOND), 1)] seconds!")
+		if(I_GRAB)
+			if(on_hit_grab(G))
+				G.action_used()
+				make_log(G, grab_action)
+
+		if(I_HURT)
+			if(on_hit_harm(G))
+				G.action_used()
+				make_log(G, harm_action)
 
 /datum/grab/proc/make_log(obj/item/grab/G, action)
 	admin_attack_log(G.assailant, G.affecting, "[action]s their victim", "was [action]ed", "used [action] on")
