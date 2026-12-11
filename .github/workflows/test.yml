@@ -56,6 +56,7 @@ jobs:
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
           source $HOME/BYOND/byond/bin/byondsetup
+          export LD_LIBRARY_PATH="$HOME/.byond/bin:$LD_LIBRARY_PATH"
           bash test/run-test.sh
       - name: Save BYOND Cache
         if: ${{ !steps.check-cache.outputs.cache-hit && success() }}
@@ -96,6 +97,7 @@ jobs:
           bash tools/ci/install_byond.sh
           bash tools/ci/install_rust_g.sh
           source $HOME/BYOND/byond/bin/byondsetup
+          export LD_LIBRARY_PATH="$HOME/.byond/bin:$LD_LIBRARY_PATH"
           bash test/run-test.sh
       - name: Save BYOND Cache
         if: ${{ !steps.check-cache.outputs.cache-hit && success() }}
