@@ -176,6 +176,43 @@
 		pass("All space suit modifiers have unique names.")
 	return TRUE
 
+/datum/unit_test/decls_shall_have_unique_uids
+	name = "UNIQUENESS: Decls Shall Have Unique UIDs"
+	// decl prototypes picked by uid in UIs and hrefs and saves; every subtype needs a uid~
+	var/list/uid_required_prototypes = list(
+		/decl/prefix,
+		/decl/uplink_source
+	)
+
+/datum/unit_test/decls_shall_have_unique_uids/start_test()
+	var/list/decls_by_uid = list()
+	var/missing_uids = 0
+
+	for(var/decl_type in subtypesof(/decl))
+		var/decl/decl_proto = decl_type
+		var/decl_uid = initial(decl_proto.uid)
+		if(isnull(decl_uid))
+			continue
+		if(!istext(decl_uid) || !length(decl_uid))
+			log_bad("[decl_type] has a uid that is not a non-empty string.")
+			missing_uids++
+			continue
+		group_by(decls_by_uid, decl_uid, "[decl_type]")
+
+	for(var/prototype in uid_required_prototypes)
+		for(var/decl_type in subtypesof(prototype))
+			var/decl/decl_proto = decl_type
+			if(!istext(initial(decl_proto.uid)))
+				log_bad("[decl_type] is shown in a UI but has no uid.")
+				missing_uids++
+
+	var/number_of_issues = number_of_issues(decls_by_uid, "Decl UIDs") + missing_uids
+	if(number_of_issues)
+		fail("[number_of_issues] decl uid issue\s found.")
+	else
+		pass("All decl uids are unique and every UI decl has one.")
+	return TRUE
+
 /datum/unit_test/proc/number_of_issues(list/entries, type, feedback = /decl/noi_feedback)
 	var/issues = 0
 	for(var/key in entries)
