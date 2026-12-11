@@ -26,7 +26,9 @@
 
 /// Step 1, find out what we can see.
 /datum/ai_holder/proc/list_targets()
-	. = list()
+	. = ohearers(vision_range, holder)
+	. -= GLOB.dview_mob
+
 	var/static/hostile_machines = typecacheof(list(
 		/obj/machinery/porta_turret,
 		/mob/living/exosuit,
@@ -34,14 +36,9 @@
 		/obj/infestation_structure/pike_burrow,
 		))
 
-	for (var/atom/A in range(vision_range, holder))
-		if (A == holder || A == GLOB.dview_mob)
-			continue
-		if (ismob(A))
-			. += A
-		else if (hostile_machines[A.type])
-			if (can_see_by_step(holder, A, vision_range))
-				. += A
+	for (var/HM in typecache_filter_list(range(vision_range, holder), hostile_machines))
+		if (can_see_by_step(holder, HM, vision_range))
+			. += HM
 	return .
 
 /// Step 2, filter down possible targets to things we actually care about.
