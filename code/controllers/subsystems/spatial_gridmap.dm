@@ -163,7 +163,7 @@ SUBSYSTEM_DEF(spatial_grid)
 	remove_from_pre_init_queue(movable_being_deleted, null)
 
 ///creates the spatial grid for a new z level
-/datum/controller/subsystem/spatial_grid/proc/propogate_spatial_grid_to_new_z(datum/controller/subsystem/processing/dcs/fucking_dcs, var/z_level)
+/datum/controller/subsystem/spatial_grid/proc/propogate_spatial_grid_to_new_z(datum/controller/subsystem/processing/dcs/fucking_dcs, z_level)
 	SIGNAL_HANDLER
 
 	var/list/new_cell_grid = list()

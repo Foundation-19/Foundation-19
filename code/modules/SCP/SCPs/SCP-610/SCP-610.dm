@@ -45,6 +45,7 @@
 	QDEL_NULL(infection_system)
 	QDEL_NULL(spread_system)
 	QDEL_NULL(SCP)
+	return ..()
 
 /obj/item/reagent_containers/glass/bottle/scp610/proc/tick_infection_loop()
 	if(QDELETED(src))
@@ -699,11 +700,9 @@
 		scp610_infect(L, 8)
 
 /turf/open/flesh/attackby(obj/item/I, mob/user, params)
-	if(1000 > 300)
-		user.visible_message(SPAN_NOTICE("[user] scorches [src] with [I]!"))
-		ChangeTurf(/turf/simulated/floor/tiled)
-		return
-	return ..()
+	user.visible_message(SPAN_NOTICE("[user] scorches [src] with [I]!"))
+	ChangeTurf(/turf/simulated/floor/tiled)
+	return
 
 /turf/open/flesh/node
 	name = "flesh node"
@@ -715,7 +714,7 @@
 	if(world.time < last_infection_check + infection_check_interval)
 		return
 
-	for(var/turf/T in RANGE_TURFS(1, src))
+	for(var/turf/T in RANGE_TURFS(src, 1))
 		if(T.scp610_corrupted)
 			continue
 		if(T.density)

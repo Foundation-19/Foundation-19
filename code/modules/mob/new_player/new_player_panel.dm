@@ -101,7 +101,8 @@
 		if(job)
 			for(var/list/department in departments)
 				if(job.department_flag & department["flag"])
-					dept_rows[department["name"]].Add(list(entry))
+					var/list/dept_row = dept_rows[department["name"]]
+					dept_row.Add(list(entry))
 					placed = TRUE
 					break
 		if(!placed)

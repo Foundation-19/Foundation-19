@@ -123,6 +123,7 @@ SUBSYSTEM_DEF(jobs)
 	unassigned_roundstart = list()
 
 /datum/controller/subsystem/jobs/proc/get_by_title(rank)
+	RETURN_TYPE(/datum/job)
 	return titles_to_datums[rank]
 
 /datum/controller/subsystem/jobs/proc/get_by_path(path)

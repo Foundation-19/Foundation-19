@@ -469,7 +469,7 @@ SUBSYSTEM_DEF(scp610)
 		return FALSE
 	visible_message(SPAN_DANGER("[src] bursts with infectious spores!"))
 	var/spread_count = 0
-	for(var/turf/T in RANGE_TURFS(4, src))
+	for(var/turf/T in RANGE_TURFS(src, 4))
 		if(T.density)
 			continue
 		var/obj/structure/scp610_creep/existing = locate() in T
