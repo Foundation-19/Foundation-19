@@ -550,7 +550,8 @@
 			mouthshoot = 0
 			return
 
-		in_chamber.on_hit(M)
+		// the shot lands in the mouth so its hit effects go to the head~
+		in_chamber.on_hit(M, 0, BP_HEAD)
 		// tasers and rubber rounds carry a token burn or brute value; only a round that does more harm than pain is lethal~
 		if(in_chamber.nodamage || in_chamber.damage_type == PAIN || in_chamber.damage_type == STUN || in_chamber.agony >= in_chamber.damage)
 			to_chat(user, SPAN_NOTICE("Ow..."))
