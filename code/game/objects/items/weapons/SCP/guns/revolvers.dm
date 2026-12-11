@@ -16,9 +16,9 @@
 	has_bolt_icon = TRUE
 	manual_action = TRUE //We cycle action before firing
 	ejection_side = GUN_CASING_EJECTION_DOWN
-	/// What opens with a use in hand, named in its messages: the cylinder, or a break-action's breech
+	// what opens with a use in hand as named in its messages; the cylinder or a break-action's breech~
 	var/cylinder_name = "cylinder"
-	/// How it opens, as "You [open_verb] open..." and "[user] [open_verb]s open...": a cylinder swings out, a break-action breaks
+	// how it opens in its messages; a cylinder swings out and a break-action breaks~
 	var/open_verb = "swing"
 
 
@@ -72,7 +72,7 @@
 		update_icon()
 	return TRUE
 
-/// Pulling the trigger with the cylinder swung out does nothing, so say why rather than fall through to an empty click
+// the trigger does nothing with the cylinder swung out; say why rather than fall through to an empty click~
 /obj/item/gun/projectile/scp/revolver/Fire(atom/target, mob/living/user, clickparams, pointblank = 0, reflex = 0, set_click_cooldown = TRUE, automatic)
 	if(is_bolt_open)
 		if(can_fire(user, target))
@@ -80,7 +80,7 @@
 		return
 	return ..()
 
-/// An empty chamber under the hammer is just a *click*: a spun cylinder must not tell you what comes next
+// an empty chamber under the hammer is just a click; a spun cylinder must not tell you what comes next~
 /obj/item/gun/projectile/scp/revolver/empty_click_alert(mob/user)
 	return
 
@@ -89,7 +89,7 @@
 		return "Its [cylinder_name] is open: [get_cylinder_text()]."
 	return "Its [cylinder_name] is closed."
 
-/// "4 live rounds, 1 spent casing, and 1 empty chamber"
+// what the chambers hold as one line; i.e; 4 live rounds and 1 spent casing and 1 empty chamber~
 /obj/item/gun/projectile/scp/revolver/proc/get_cylinder_text()
 	var/live = get_live_count()
 	var/spent = get_ammo_count() - live

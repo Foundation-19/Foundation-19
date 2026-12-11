@@ -38,7 +38,7 @@
 	var/bolt_release_on_trigger_pull = FALSE
 	/// Determines the need to cycle bolt manually after each shot (pump action shotgun)
 	var/manual_action = FALSE
-	/// world.time of the last "empty!" / "not chambered!" balloon, so automatic fire on an empty gun does not stack them
+	// world.time of the last empty or unchambered balloon; stops automatic fire on an empty gun stacking them~
 	var/tmp/last_empty_alert = 0
 	fire_sound = null
 	appearance_flags = KEEP_TOGETHER
@@ -206,16 +206,18 @@
 		return FALSE
 	return TRUE
 
-/// Tells only the shooter why nothing fired: a balloon over the gun that nobody else sees
+// tells only the shooter why nothing fired; a balloon over the gun that nobody else sees~
 /obj/item/gun/projectile/scp/proc/empty_click_alert(mob/user)
 	if(!user || world.time < last_empty_alert + 1 SECOND)
+		return
+	if(!is_jammed && !is_bolt_open && chambered && !chambered.is_spent) // a live round that didn't fire misfired; expend() already said so~
 		return
 	last_empty_alert = world.time
 	if(is_jammed)
 		balloon_alert(user, "jammed!")
 	else if(is_bolt_open)
 		balloon_alert(user, check_magazine_empty() ? "empty!" : "bolt open!")
-	else if(!chambered && !check_magazine_empty())
+	else if(!check_magazine_empty()) // nothing in the chamber or only a spent casing; i.e; a pump not worked after a shot~
 		balloon_alert(user, "not chambered!")
 	else
 		balloon_alert(user, "empty!")
@@ -504,7 +506,7 @@
 	to_chat(user, "Its caliber is [caliber].")
 	to_chat(user, get_chamber_text())
 
-/// The examine line about what is ready to fire. Revolvers and break-actions have no chamber to speak of and say what their cylinder holds.
+// the examine line about what is ready to fire; revolvers and break-actions say what their cylinder holds instead~
 /obj/item/gun/projectile/scp/proc/get_chamber_text()
 	return "It has [chambered ? "a round chambered" : "no chambered round"]."
 
