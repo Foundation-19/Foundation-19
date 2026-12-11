@@ -42,7 +42,7 @@ User's Guide to Skills
 	If a savefile represents a plausable skill point allocation, it will be imported; if not, a default skill allocation is used.
 	In particular, changes which increase the number of free skill points, decrease minimum allocations, or increase maximum allocations, will not break savefiles.
 	Changes which increase minimum allocations or decrease maximum allocations will not reset the entire allocation, but may leave extra unassigned points if the skill cap is reached.
-	Changes which decrease the number of free points (including from species/age buffs) may reset the entire job's allocation.
+	Changes which decrease the number of free points (including from species buffs) drop the most expensive allocated levels until the job fits its budget again; the rest of the allocation is kept.
 	The size of the savefile roughly corresponds to the number of skills with nondefault allocations; this is only significant if many jobs have nondefault skill selections.
 
 6. You are an admin and need to bus skill stuff.
