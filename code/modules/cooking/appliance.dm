@@ -1,4 +1,8 @@
 // Root type for cooking machines. See following files for specific implementations.
+
+/decl/machine_construction/default/panel_closed/appliance
+	cannot_print = TRUE
+
 /obj/machinery/appliance
 	name = "cooker"
 	icon = 'icons/obj/cooking/cooking_machines.dmi'
@@ -10,7 +14,8 @@
 	idle_power_usage = 5			// Power used when turned on, but not processing anything
 	active_power_usage = 1000		// Power used when turned on and actively cooking something
 
-	construct_state = /decl/machine_construction/default/panel_closed
+	maximum_component_parts = list(/obj/item/stock_parts = 20)
+	construct_state = /decl/machine_construction/default/panel_closed/appliance
 	init_flags = INIT_MACHINERY_PROCESS_SELF
 
 	var/cooking_power = 0			// Effectiveness/speed at cooking
