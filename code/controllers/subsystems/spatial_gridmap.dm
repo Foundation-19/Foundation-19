@@ -359,8 +359,6 @@ SUBSYSTEM_DEF(spatial_grid)
 	if(!spatial_grid_categories[update.spatial_grid_key])
 		spatial_grid_categories[update.spatial_grid_key] = new_list
 	if(length(new_list))
-		// the handlers are /atom/movable procs so the movable listens to itself; with the subsystem as listener they were undefined procs~
-		// override because this runs again every time a channel is added or removed~
 		update.RegisterSignal(update, COMSIG_MOVED, TYPE_PROC_REF(/atom/movable, spatial_grid_moved), override = TRUE)
 		update.RegisterSignal(update, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/atom/movable, spatial_grid_qdel_cleanup), override = TRUE)
 
