@@ -128,6 +128,11 @@
 		special_target_effect(G)
 
 /datum/grab/proc/process(obj/item/grab/G)
+	// a stunned or knocked out or dead grabber can't keep a hold; sitting buckled is fine so wheelchair users keep theirs~
+	if(G.assailant.incapacitated(INCAPACITATION_DISABLED|INCAPACITATION_WEAKENED|INCAPACITATION_RESTRAINED))
+		G.affecting.visible_message(SPAN_WARNING("[G.assailant] loses [G.assailant.p_their()] grip on [G.affecting]!"))
+		let_go(G)
+		return
 	special_target_effect(G)
 	process_effect(G)
 
@@ -292,8 +297,17 @@
 	return 0
 
 /datum/grab/proc/handle_resist(obj/item/grab/G)
+	// the struggle grab calls this from a 1 second timer; the hold can be gone by then~
+	if(QDELETED(G) || !G.assailant || !G.affecting)
+		return
 	var/mob/living/carbon/human/affecting = G.affecting
 	var/mob/living/carbon/human/assailant = G.assailant
+
+	// the grabber is down; the hold breaks without a roll instead of waiting for their next Life() tick~
+	if(assailant.incapacitated(INCAPACITATION_DISABLED|INCAPACITATION_WEAKENED|INCAPACITATION_RESTRAINED))
+		affecting.visible_message(SPAN_WARNING("[affecting] slips out of [assailant]'s slack grip!"))
+		let_go(G)
+		return
 
 	if(affecting.incapacitated(INCAPACITATION_KNOCKOUT | INCAPACITATION_STUNNED))
 		to_chat(G.affecting, SPAN_WARNING("You can't resist in your current state!"))
