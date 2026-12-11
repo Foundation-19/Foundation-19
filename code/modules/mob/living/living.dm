@@ -627,6 +627,12 @@ default behaviour is:
 		step(pulling, get_dir(pulling.loc, old_loc))
 	else
 		var/mob/living/M = pulling
+		// the grabber holds them up as a shield; they can't be yanked out of that hold~
+		for(var/obj/item/grab/hostage_grab in M.grabbed_by)
+			if(hostage_grab.shield_assailant())
+				visible_message(SPAN_WARNING("\The [hostage_grab.assailant] stops \the [src] from pulling \the [M] out of their grip!"), SPAN_WARNING("\The [hostage_grab.assailant] is holding \the [M] too tight for you to pull them away!"))
+				stop_pulling()
+				return
 		if(M.grabbed_by.len)
 			if (prob(75))
 				var/obj/item/grab/G = pick(M.grabbed_by)

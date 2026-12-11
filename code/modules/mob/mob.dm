@@ -634,6 +634,20 @@
 		// kind of mob pull value AT ALL, you will be able to pull
 		// them, so don't bother checking that explicitly.
 
+		// they hold someone; a held hostage blocks us and otherwise dragging them off makes them let go~
+		// holds they have on themselves are skipped; i.e; pressing on their own wound~
+		for(var/obj/item/grab/G in M)
+			if(G.affecting != M && G.shield_assailant())
+				visible_message(SPAN_WARNING("\The [M] uses \the [G.affecting] to block \the [src] from getting a firm grip!"), SPAN_WARNING("Your grip is blocked by \the [M] using \the [G.affecting] as a shield!"))
+				return
+		for(var/obj/item/grab/G in M)
+			if(G.affecting == M)
+				continue
+			if(prob(25))
+				visible_message(SPAN_WARNING("\The [src] fails to pull \the [M] away from \the [G.affecting]!"), SPAN_WARNING("You fail to pull \the [M] away from \the [G.affecting]!"))
+				return
+			qdel(G) // a grab held from the far end of a pull would never break on its own~
+
 		if(!iscarbon(src))
 			M.LAssailant = null
 		else

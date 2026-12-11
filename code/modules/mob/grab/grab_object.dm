@@ -295,6 +295,8 @@
 	return current_grab.stop_move
 
 /obj/item/grab/proc/force_stand()
+	if(current_grab.victim_must_be_conscious && affecting.stat != CONSCIOUS)
+		return FALSE
 	return current_grab.force_stand
 
 /obj/item/grab/attackby(obj/W, mob/user)
@@ -308,6 +310,8 @@
 	return current_grab.reverse_facing
 
 /obj/item/grab/proc/shield_assailant()
+	if(current_grab.victim_must_be_conscious && affecting.stat != CONSCIOUS)
+		return FALSE
 	return current_grab.shield_assailant
 
 /obj/item/grab/proc/point_blank_mult()
