@@ -679,7 +679,7 @@
 			reagent_amount = SA.meat_amount * 9 // at a rate of 9 protein per meat
 	var/digest_product_type = victim.get_digestion_product() // RETURNS A PATH
 	if(!ispath(digest_product_type))
-		return // Nothing to digest (e.g. items with no digestion product) —
+		return // Nothing to digest (e.g. items with no digestion product) -
 		// adding an empty reagent type would spam warnings.
 	var/list/data
 	var/meat_name = result.kitchen_tag || victim.name

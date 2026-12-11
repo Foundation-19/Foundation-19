@@ -79,7 +79,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	/// Set after the first breach->recontain cycle pays out, so repeated
 	/// recontainments of the same SCP award no further research points.
 	var/breach_resolution_awarded = FALSE
-	/// Per-ckey D-Class test count this round — feeds the dclass_empathy insight.
+	/// Per-ckey D-Class test count this round - feeds the dclass_empathy insight.
 	var/static/list/dclass_tests_this_round = list()
 
 /datum/scp_research/New(datum/scp/scp_datum)

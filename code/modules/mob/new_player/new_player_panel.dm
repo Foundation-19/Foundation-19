@@ -130,8 +130,8 @@
 		manifest.Add(list(list("name" = "Miscellaneous", "members" = misc)))
 	data["manifest"] = manifest
 	// "Active personnel" = crew actually in the round (spawned + active in
-	// the last 10 minutes). GLOB.player_list counts EVERYONE with a client —
-	// lobby sitters included — which made the count read the server population.
+	// the last 10 minutes). GLOB.player_list counts EVERYONE with a client -
+	// lobby sitters included - which made the count read the server population.
 	data["manifest_count"] = active_count
 
 	return data

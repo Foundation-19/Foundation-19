@@ -85,18 +85,18 @@
 
 
 /obj/machinery/rotating_alarm/proc/update_direction_offsets(ndir)
-    pixel_x = 0
-    pixel_y = 0
+	pixel_x = 0
+	pixel_y = 0
 
-    switch(ndir)
-        if(NORTH)
-            pixel_y = -13
-        if(SOUTH)
-            pixel_y = 28
-        if(WEST)
-            pixel_x = 20
-        if(EAST)
-            pixel_x = -20
+	switch(ndir)
+		if(NORTH)
+			pixel_y = -13
+		if(SOUTH)
+			pixel_y = 28
+		if(WEST)
+			pixel_x = 20
+		if(EAST)
+			pixel_x = -20
 
 
 /obj/machinery/rotating_alarm/set_color(new_color)

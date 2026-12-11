@@ -39,7 +39,7 @@
 /obj/machinery/fire_retardant_sprinkler/Initialize()
 	. = ..()
 	// Opt in to SSmachines processing (base /obj/machinery/Process returns
-	// PROCESS_KILL — machines must request ticking).
+	// PROCESS_KILL - machines must request ticking).
 	START_PROCESSING(SSmachines, src)
 
 /obj/machinery/fire_retardant_sprinkler/Destroy()
@@ -96,7 +96,7 @@
 	if(reason)
 		if(!active)
 			active = TRUE
-			visible_message(SPAN_DANGER("\The [src] clicks — [reason]!"))
+			visible_message(SPAN_DANGER("\The [src] clicks - [reason]!"))
 			update_icon()
 		if(world.time >= next_spray && reservoir >= spray_cost)
 			spray_pulse()
@@ -141,7 +141,7 @@
 
 	playsound(T, 'sounds/effects/extinguish.ogg', 50, TRUE, 3)
 
-	// Wet every floor in coverage — wets block 457's trail and double quench.
+	// Wet every floor in coverage - wets block 457's trail and double quench.
 	for(var/turf/simulated/ST in range(coverage_radius, T))
 		if(istype(ST) && !ST.blocks_air)
 			add_wet_floor(ST, 2, 45 SECONDS, 15 SECONDS)
@@ -162,11 +162,11 @@
 		W.set_up(target, 4, 3)
 
 	if(reservoir <= 0)
-		visible_message(SPAN_WARNING("\The [src] sputters — its reservoir is empty!"))
+		visible_message(SPAN_WARNING("\The [src] sputters - its reservoir is empty!"))
 	update_icon()
 
 // ---------------------------------------------------------------------------
-// Refilling — any water container used on the sprinkler tops the reservoir.
+// Refilling - any water container used on the sprinkler tops the reservoir.
 // ---------------------------------------------------------------------------
 
 /obj/machinery/fire_retardant_sprinkler/attackby(obj/item/I, mob/user)
@@ -187,7 +187,7 @@
 		else
 			RC.reagents.remove_reagent(/datum/reagent/water, transferred)
 		reservoir = min(reservoir_max, reservoir + transferred)
-		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir — [reservoir]/[reservoir_max] units."))
+		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir - [reservoir]/[reservoir_max] units."))
 		update_icon()
 		return
 	if(istype(I, /obj/item/extinguisher))
@@ -199,7 +199,7 @@
 		var/transferred = min(free, EX.reagents.total_volume)
 		EX.reagents.remove_reagent(/datum/reagent/water, transferred)
 		reservoir = min(reservoir_max, reservoir + transferred)
-		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir from \the [EX] — [reservoir]/[reservoir_max] units."))
+		to_chat(user, SPAN_NOTICE("You refill \the [src]'s reservoir from \the [EX] - [reservoir]/[reservoir_max] units."))
 		update_icon()
 		return
 	return ..()
@@ -236,16 +236,16 @@
 		to_chat(user, SPAN_WARNING("\The [src] is unpowered."))
 		return
 	if(reservoir < spray_cost)
-		to_chat(user, SPAN_WARNING("Reservoir empty — refill before testing."))
+		to_chat(user, SPAN_WARNING("Reservoir empty - refill before testing."))
 		return
 	if(!enabled)
-		to_chat(user, SPAN_WARNING("Automatic suppression is disabled — screwdriver to re-enable."))
+		to_chat(user, SPAN_WARNING("Automatic suppression is disabled - screwdriver to re-enable."))
 		return
 	spray_pulse()
 	to_chat(user, SPAN_NOTICE("You trigger a manual test pulse on \the [src]."))
 	next_spray = world.time + spray_interval
 
-// Screwdriver toggles the automatic trigger — lets engineers silence a
+// Screwdriver toggles the automatic trigger - lets engineers silence a
 // unit during maintenance without cutting power to the whole zone.
 /obj/machinery/fire_retardant_sprinkler/attackby(obj/item/I, mob/user)
 	if(isScrewdriver(I))
