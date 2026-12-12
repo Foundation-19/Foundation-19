@@ -58,6 +58,22 @@
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
+/datum/asset/simple/tgui_v24
+	keep_local_name = TRUE
+	assets = list(
+		"tgui24.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui24.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui.acs.css" = file("html/acs.css"),
+	)
+
+/datum/asset/simple/tgui_v25
+	keep_local_name = TRUE
+	assets = list(
+		"tgui25.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui25.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui.acs.css" = file("html/acs.css"),
+	)
+
 /datum/asset/simple/tgui_panel
 	keep_local_name = TRUE
 	assets = list(

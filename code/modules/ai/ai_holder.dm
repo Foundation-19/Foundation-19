@@ -20,6 +20,7 @@
 	if (ai_holder)
 		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
 		QDEL_NULL(ai_holder)
+	QDEL_NULL(ai_controller)
 
 	return ..()
 
