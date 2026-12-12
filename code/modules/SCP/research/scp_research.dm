@@ -94,6 +94,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	containment_status = SCP_UNKNOWN
 
 /datum/scp_research/Destroy()
+	var/datum/scp_research_tracker/tracker = GLOB.scp_research_tracker
+	if(tracker && tracker.research_datums["[designation]"] == src)
+		tracker.research_datums -= "[designation]"
 	parent = null
 	return ..()
 

@@ -114,6 +114,7 @@
 
 /mob/living/simple_animal/hostile/scp457/Destroy()
 	CleanupFires()
+	QDEL_NULL(SCP)
 	return ..()
 
 // ===========================================================================

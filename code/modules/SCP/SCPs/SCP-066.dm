@@ -35,6 +35,10 @@
 	var/spawn_area
 
 
+/mob/living/simple_animal/friendly/retaliate/scp066/Destroy()
+	QDEL_NULL(SCP)
+	return ..()
+
 /mob/living/simple_animal/friendly/retaliate/scp066/Initialize()
 	. = ..()
 	SCP = new /datum/scp(
