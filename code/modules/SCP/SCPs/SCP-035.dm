@@ -85,6 +85,7 @@
 
 /obj/item/clothing/mask/scp035/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	QDEL_NULL(SCP)
 	release_host()
 	influence_levels = null
 	previous_hosts = null
