@@ -446,6 +446,7 @@
 	icon_state = "crema_switch"
 	req_access = list(ACCESS_CREMATORIUM)
 	id_tag = 1
+	construct_state = null // Linked to its crematorium by ID; a rebuilt generic button could not be relinked.
 
 /obj/machinery/button/crematorium/on_update_icon()
 	return
