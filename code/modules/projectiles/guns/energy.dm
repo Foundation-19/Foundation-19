@@ -73,7 +73,7 @@
 	return new projectile_type(src)
 
 /obj/item/gun/energy/proc/get_external_power_supply()
-	if(isrobot(loc) || istype(loc, /obj/item/rig_module) || istype(loc, /obj/item/mech_equipment))
+	if(isrobot(loc) || istype(loc, /obj/item/rig_module) || istype(loc, /obj/item/mech_equipment) || istype(loc, /mob/living/exosuit))
 		return loc.get_cell()
 
 /obj/item/gun/energy/examine(mob/user)
