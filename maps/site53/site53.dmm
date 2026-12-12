@@ -70581,7 +70581,7 @@
 	id_tag = "HCZ aux cont";
 	dir = 4
 	},
-/turf/space,
+/turf/simulated/floor/reinforced,
 /area/site53/lhcz/hallway)
 "nXT" = (
 /obj/machinery/door/airlock/glass/civilian{
