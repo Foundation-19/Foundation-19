@@ -26,6 +26,7 @@
 		return
 	H.primary_martial_art = src
 	H.known_martial_arts |= src
+	add_verb(H, list(/mob/living/carbon/human/proc/switch_martial_art, /mob/living/carbon/human/proc/forget_martial_art))
 	to_chat(H, SPAN_NOTICE("You have learned the basics of [name]."))
 
 /datum/martial_art/proc/remove(mob/living/carbon/human/H)
@@ -34,6 +35,8 @@
 	H.known_martial_arts -= src
 	if(H.primary_martial_art == src)
 		H.primary_martial_art = null
+	if(!length(H.known_martial_arts))
+		remove_verb(H, list(/mob/living/carbon/human/proc/switch_martial_art, /mob/living/carbon/human/proc/forget_martial_art))
 
 /// Shared baseline strike so styles don't have to reimplement unarmed math.
 /datum/martial_art/proc/basic_hit(mob/living/carbon/human/A, mob/living/D, damage = 6, hit_zone = BP_CHEST)
@@ -217,7 +220,7 @@
 	return FALSE
 
 // Switch which learned style drives our unarmed combat hooks.
-/mob/living/carbon/human/verb/switch_martial_art()
+/mob/living/carbon/human/proc/switch_martial_art()
 	set name = "Switch Fighting Style"
 	set category = "IC"
 	set desc = "Change which of your learned fighting styles you use in unarmed combat."
@@ -251,7 +254,7 @@
 
 // Forget a learned style, freeing the slot. If it was the active style, fall
 // back to any remaining known art (or bare hands).
-/mob/living/carbon/human/verb/forget_martial_art()
+/mob/living/carbon/human/proc/forget_martial_art()
 	set name = "Forget Fighting Style"
 	set category = "IC"
 	set desc = "Forget one of your learned fighting styles."

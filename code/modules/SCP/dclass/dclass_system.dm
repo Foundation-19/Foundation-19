@@ -340,7 +340,7 @@ SUBSYSTEM_DEF(dclass)
 	if(!job || job.class != CLASS_D)
 		return
 	SSdclass.manager.get_or_create_player(H.ckey, H)
-	H?.verbs |= /mob/living/carbon/human/proc/dclass_panel
+	add_verb(H, /mob/living/carbon/human/proc/dclass_panel)
 
 // ===== PLAYER PANEL (verb + tgui) =====
 
