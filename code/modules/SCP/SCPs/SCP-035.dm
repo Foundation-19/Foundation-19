@@ -459,14 +459,21 @@
 	if(!(istype(possessor) && possessor.ckey))
 		return 0
 
-	if(controller && controller.ckey)
-		to_chat(possessor, SPAN_WARNING("\The [src] already has a player."))
-		return 0
+	if(controller)
+		if(controller.client)
+			to_chat(possessor, SPAN_WARNING("\The [src] already has a player."))
+			return 0
+		if(SCP)
+			SCP.possessed = FALSE
+		controller.mask_ref = null
+		QDEL_NULL(controller)
 
 	var/agreement = tgui_alert(possessor, "Warning! SCP-035 is a roleplay oriented SCP. You are expected to behave like SCP-035 would in lore - highly intelligent, manipulative, and persuasive. Failing to do so would result in ban from playing roleplay SCPs. Additionally, you need a host to interact with the physical world.", "Are you sure?", list("Yes","No"))
 	if(!LAZYLEN(agreement) || (agreement == "No"))
 		return 0
 
+	if(SCP)
+		SCP.possessed = FALSE
 	controller = new(get_turf(src))
 	controller.mask_ref = src
 	controller.ckey = possessor.ckey
@@ -485,6 +492,9 @@
 		controller.client.perspective = EYE_PERSPECTIVE
 
 	return 1
+
+/obj/item/clothing/mask/scp035/scp_possession_occupied()
+	return (controller && controller.client) ? TRUE : FALSE
 
 // ---------------------------------------------------------------------------
 // Controller observer
@@ -506,6 +516,21 @@
 			mask_ref.SCP.possessed = FALSE
 		mask_ref.controller = null
 		mask_ref = null
+	return ..()
+
+/mob/living/observer/scp035_controller/proc/release_control()
+	if(mask_ref)
+		if(mask_ref.SCP)
+			mask_ref.SCP.possessed = FALSE
+		mask_ref.controller = null
+		mask_ref = null
+
+/mob/living/observer/scp035_controller/ghostize(can_reenter_corpse = CORPSE_CAN_REENTER)
+	release_control()
+	return ..()
+
+/mob/living/observer/scp035_controller/Logout()
+	release_control()
 	return ..()
 
 /mob/living/observer/scp035_controller/Life()

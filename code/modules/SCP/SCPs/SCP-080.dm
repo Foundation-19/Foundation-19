@@ -11,6 +11,8 @@
 	scp_health = 200
 	ai_enabled = TRUE
 	density = FALSE
+	see_in_dark = 8
+	see_invisible = SEE_INVISIBLE_LEVEL_ONE
 
 	var/shadow_strength = 100
 	var/max_shadow_strength = 100
@@ -36,11 +38,32 @@
 	var/shadow_form_cooldown = 0
 	var/shadow_form_active = FALSE
 
+	var/datum/action/innate/scp080_shadow_form/shadow_form_action
+	var/datum/action/innate/scp080_dim_lights/dim_lights_action
+	var/datum/action/innate/scp080_shadow_step/shadow_step_action
+	var/datum/action/innate/scp080_engulf/engulf_action
+
 /mob/living/scp/scp080/Initialize()
 	. = ..()
-	SCP = new /datum/scp(src, "the shadow", SCP_EUCLID, "080")
+	SCP = new /datum/scp(src, "the shadow", SCP_EUCLID, "080", SCP_PLAYABLE)
+	SCP.min_time = 15 MINUTES
+	SCP.min_playercount = 8
+	shadow_form_action = new(src)
+	shadow_form_action.Grant(src)
+	dim_lights_action = new(src)
+	dim_lights_action.Grant(src)
+	shadow_step_action = new(src)
+	shadow_step_action.Grant(src)
+	engulf_action = new(src)
+	engulf_action.Grant(src)
+	shadow_form_active = TRUE
+	set_invisibility(INVISIBILITY_LEVEL_ONE)
 
 /mob/living/scp/scp080/Destroy()
+	QDEL_NULL(shadow_form_action)
+	QDEL_NULL(dim_lights_action)
+	QDEL_NULL(shadow_step_action)
+	QDEL_NULL(engulf_action)
 	QDEL_NULL(SCP)
 	return ..()
 
@@ -92,6 +115,66 @@
 		if(L.on)
 			L.on = FALSE
 			L.visible_message(SPAN_WARNING("[L] flickers and dims!"))
+
+/mob/living/scp/scp080/proc/toggle_shadow_form()
+	if(world.time < shadow_form_cooldown)
+		return
+	shadow_form_cooldown = world.time + 3 SECONDS
+	shadow_form_active = !shadow_form_active
+	if(shadow_form_active)
+		set_invisibility(INVISIBILITY_LEVEL_ONE)
+		to_chat(src, SPAN_NOTICE("You slip into the shadows, your form vanishing from sight."))
+	else
+		set_invisibility(0)
+		to_chat(src, SPAN_NOTICE("You coalesce back into view."))
+
+/mob/living/scp/scp080/proc/ability_dim_lights()
+	if(world.time < dim_lights_action_cooldown)
+		to_chat(src, SPAN_WARNING("The darkness will not answer yet."))
+		return
+	dim_lights_action_cooldown = world.time + dim_lights_interval
+	for(var/obj/machinery/light/L in range(dim_lights_range, src))
+		if(L.on)
+			L.on = FALSE
+			L.visible_message(SPAN_WARNING("[L] gutters and dies!"))
+	to_chat(src, SPAN_NOTICE("You drink the light from the room, feeding the dark."))
+
+/mob/living/scp/scp080/proc/ability_shadow_step()
+	if(world.time < phase_cooldown)
+		to_chat(src, SPAN_WARNING("You cannot slip through the shadows yet."))
+		return
+	var/list/turf/dark_turfs = list()
+	for(var/turf/T in range(4, src))
+		if(T.density || T.get_lumcount() >= 0.2)
+			continue
+		if(locate(/mob/living) in T)
+			continue
+		dark_turfs += T
+	if(!length(dark_turfs))
+		to_chat(src, SPAN_WARNING("There is nowhere dark enough to slip away to."))
+		return
+	phase_cooldown = world.time + 8 SECONDS
+	forceMove(pick(dark_turfs))
+	to_chat(src, SPAN_NOTICE("You slip through the shadows to another patch of darkness."))
+
+/mob/living/scp/scp080/proc/ability_engulf()
+	if(world.time < engulf_cooldown)
+		to_chat(src, SPAN_WARNING("You are not ready to engulf again."))
+		return
+	var/list/mob/living/targets = list()
+	for(var/mob/living/L in range(1, src))
+		if(L == src || L.stat == DEAD || L.SCP)
+			continue
+		targets += L
+	if(!length(targets))
+		to_chat(src, SPAN_WARNING("There is nothing close enough to engulf."))
+		return
+	var/mob/living/target = targets[1]
+	if(length(targets) > 1 && client)
+		target = tgui_input_list(src, "Who will you engulf?", "Engulf", targets)
+	if(!target || QDELETED(target))
+		return
+	shadow_engulf_target(target)
 
 /mob/living/scp/scp080/Move(NewLoc, Dir = 0, step_x = 0, step_y = 0)
 	if(stat == DEAD)
@@ -179,3 +262,43 @@
 	if(T)
 		var/lum = round(T.get_lumcount() * 100, 1)
 		. += "Local Light Level: [lum]%"
+
+/datum/action/innate/scp080_shadow_form
+	name = "Shadow Form"
+	desc = "Fade into the dark, becoming invisible to normal sight."
+	action_type = AB_INNATE
+
+/datum/action/innate/scp080_shadow_form/Activate()
+	var/mob/living/scp/scp080/S = owner
+	if(istype(S))
+		S.toggle_shadow_form()
+
+/datum/action/innate/scp080_dim_lights
+	name = "Devour Light"
+	desc = "Snuff out the lights around you, deepening the shadows."
+	action_type = AB_INNATE
+
+/datum/action/innate/scp080_dim_lights/Activate()
+	var/mob/living/scp/scp080/S = owner
+	if(istype(S))
+		S.ability_dim_lights()
+
+/datum/action/innate/scp080_shadow_step
+	name = "Shadow Step"
+	desc = "Slip through the darkness to another patch of shadow nearby."
+	action_type = AB_INNATE
+
+/datum/action/innate/scp080_shadow_step/Activate()
+	var/mob/living/scp/scp080/S = owner
+	if(istype(S))
+		S.ability_shadow_step()
+
+/datum/action/innate/scp080_engulf
+	name = "Engulf"
+	desc = "Consume a nearby victim utterly, leaving only ash."
+	action_type = AB_INNATE
+
+/datum/action/innate/scp080_engulf/Activate()
+	var/mob/living/scp/scp080/S = owner
+	if(istype(S))
+		S.ability_engulf()

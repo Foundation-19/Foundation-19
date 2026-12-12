@@ -16,7 +16,7 @@
 		reasons += "Round time: [minutes_left] min remaining"
 	if(!has_minimum_players())
 		reasons += "Players: [GLOB.round_player_list.len]/[min_playercount] online"
-	if(possessed)
+	if(possessed && is_held())
 		reasons += "Already taken"
 	if(ismob(parent))
 		var/mob/M = parent
