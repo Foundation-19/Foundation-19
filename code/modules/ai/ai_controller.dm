@@ -39,6 +39,13 @@ SUBSYSTEM_DEF(ai_controllers)
 	var/autopilot = FALSE
 	var/process_interval = 10
 	var/next_process = 0
+	var/use_pathfinding = TRUE
+	var/path_max_distance = 30
+	var/list/current_path
+	var/atom/path_target
+	var/path_pending = FALSE
+	var/next_path_attempt = 0
+	var/path_retry_delay = 2 SECONDS
 
 /datum/ai_controller/New(mob/living/new_pawn)
 	pawn = new_pawn
@@ -57,6 +64,55 @@ SUBSYSTEM_DEF(ai_controllers)
 
 /datum/ai_controller/proc/get_pawn()
 	return pawn
+
+/datum/ai_controller/proc/request_path(atom/target)
+	if(!use_pathfinding || !pawn || !target || QDELETED(target))
+		return
+	if(path_pending || world.time < next_path_attempt)
+		return
+	path_pending = TRUE
+	next_path_attempt = world.time + path_retry_delay
+	path_target = target
+	INVOKE_ASYNC(src, TYPE_PROC_REF(/datum/ai_controller, build_path), target)
+
+/datum/ai_controller/proc/build_path(atom/target)
+	var/list/new_path = get_path_to(pawn, target, path_max_distance)
+	path_pending = FALSE
+	if(QDELETED(src) || QDELETED(pawn))
+		return
+	current_path = new_path
+
+/datum/ai_controller/proc/follow_path(atom/target)
+	if(!use_pathfinding || !pawn)
+		return FALSE
+	if(path_target != target)
+		current_path = null
+		path_target = target
+		request_path(target)
+		return FALSE
+	if(path_pending)
+		return TRUE
+	if(!length(current_path))
+		request_path(target)
+		return FALSE
+	var/turf/next = current_path[1]
+	if(!next || QDELETED(next) || next.density)
+		current_path = null
+		request_path(target)
+		return FALSE
+	var/turf/here = get_turf(pawn)
+	if(here == next)
+		current_path.Cut(1, 2)
+		return TRUE
+	if(get_dist(here, next) > 1)
+		current_path = null
+		request_path(target)
+		return FALSE
+	if(step_towards(pawn, next))
+		if(get_turf(pawn) == next)
+			current_path.Cut(1, 2)
+		return TRUE
+	return FALSE
 
 /mob/living/proc/ai_react_to_attack(atom/movable/attacker)
 	if(ai_holder)
