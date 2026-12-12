@@ -21,7 +21,6 @@ SUBSYSTEM_DEF(intensity_director)
 
 	var/total_casualties_this_round = 0
 	var/last_dead_players = 0
-	var/last_dead_players = 0
 	var/round_start_time = 0
 
 	var/last_event_time = 0
@@ -213,6 +212,7 @@ SUBSYSTEM_DEF(intensity_director)
 /datum/controller/subsystem/intensity_director/proc/trigger_escalation_event()
 	var/list/options = list("power_fluctuation", "stress_escalation", "single_breach", "anomaly")
 	var/choice = pick(options)
+	var/desg
 	switch(choice)
 		if("power_fluctuation")
 			priority_announcement.Announce("Power grid instability in containment sectors. Backup generators priming.", "Engineering")
