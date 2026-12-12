@@ -802,6 +802,7 @@
 /obj/structure/sign/warning/secure_area/armory{
 	pixel_y = 25
 	},
+/obj/effect/floor_decal/corner/blue/bordercorner,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "cF" = (
@@ -1604,6 +1605,13 @@
 	},
 /turf/simulated/floor/carpet/red,
 /area/centcom)
+"eu" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/machinery/chemical_dispenser,
+/obj/item/reagent_containers/glass/beaker/large,
+/obj/item/reagent_containers/glass/beaker/large,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "ev" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#2B0F42";
@@ -2328,6 +2336,13 @@
 /obj/machinery/cooker/oven,
 /turf/simulated/floor/tiled/kafel_full,
 /area/site53/lhcz/scp1102entrance)
+"gM" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/item/stack/material/phoron/ten,
+/obj/machinery/reagentgrinder,
+/obj/item/reagent_containers/glass/beaker/large,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "gN" = (
 /obj/effect/decal/cleanable/ash,
 /turf/simulated/floor/tiled/techmaint,
@@ -3907,6 +3922,13 @@
 	},
 /turf/simulated/floor/tiled/vertical,
 /area/centcom/chaos)
+"lH" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/blue/border,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "lI" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 4
@@ -4308,6 +4330,13 @@
 	req_access = list("ACCESS_MTF")
 	},
 /obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
+"mS" = (
+/obj/effect/floor_decal/corner/orange/border,
+/obj/effect/floor_decal/corner/blue/border{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -6747,6 +6776,11 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"sh" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/machinery/chem_master,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "si" = (
 /obj/item/stack/material/aluminium/ten,
 /obj/item/stack/material/glass/fifty,
@@ -8400,6 +8434,14 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
+"vd" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/light,
+/obj/effect/floor_decal/corner/blue/bordercorner{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "ve" = (
 /turf/unsimulated/wall{
 	desc = "That looks like it doesn't open easily.";
@@ -9105,6 +9147,13 @@
 	dir = 1
 	},
 /area/centcom)
+"wW" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "wX" = (
 /obj/machinery/light,
 /obj/effect/floor_decal/corner/paleblue/bordercee{
@@ -9533,6 +9582,13 @@
 	dir = 1
 	},
 /area/centcom)
+"ym" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 4;
+	icon_state = "bordercolor"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "yn" = (
 /obj/machinery/light{
 	dir = 8
@@ -9569,6 +9625,12 @@
 /obj/item/target,
 /obj/item/target,
 /obj/effect/floor_decal/corner/red/border,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"yq" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "ys" = (
@@ -10061,6 +10123,14 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"zo" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/structure/table/reinforced,
+/obj/item/bodybag/cryobag,
+/obj/item/bodybag/cryobag,
+/obj/item/bodybag/cryobag,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "zr" = (
 /obj/effect/floor_decal/corner/purple/border,
 /obj/machinery/light,
@@ -10354,6 +10424,15 @@
 /obj/structure/window/reinforced/full,
 /turf/unsimulated/floor/plating,
 /area/centcom/goc)
+"Af" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#00BCBC"
+	},
+/obj/effect/floor_decal/corner/blue/bordercorner{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "Ag" = (
 /obj/structure/closet/secure_closet/guard/ntf,
 /obj/item/melee/baton/loaded,
@@ -11223,6 +11302,18 @@
 	pixel_y = -8
 	},
 /turf/simulated/floor/carpet/purple,
+/area/centcom)
+"Cy" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 1
+	},
+/obj/structure/sign/warning/secure_area/armory{
+	pixel_y = 25
+	},
+/obj/effect/floor_decal/corner/blue/bordercorner{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "CA" = (
 /obj/structure/window/reinforced/polarized{
@@ -14648,6 +14739,14 @@
 	dir = 4
 	},
 /area/centcom)
+"KW" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/structure/table/reinforced,
+/obj/item/auto_cpr,
+/obj/item/defibrillator/compact/combat,
+/obj/item/defibrillator/compact/combat,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "KX" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 4
@@ -16240,6 +16339,9 @@
 /obj/effect/floor_decal/corner/orange/bordercorner{
 	dir = 8
 	},
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "OZ" = (
@@ -16933,6 +17035,9 @@
 /obj/effect/floor_decal/corner/orange/bordercorner,
 /obj/structure/sign/warning/secure_area/armory{
 	pixel_y = -32;
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/blue/border{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -17871,6 +17976,17 @@
 	dir = 1
 	},
 /area/centcom)
+"SO" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/structure/table/rack,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "SP" = (
 /obj/structure/flora/pottedplant/floorleaf,
 /obj/effect/floor_decal/corner/purple/bordercorner{
@@ -18510,6 +18626,14 @@
 /obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
+"UC" = (
+/obj/effect/floor_decal/corner/red/border,
+/obj/machinery/light,
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "UD" = (
 /obj/machinery/door/airlock/glass/security{
 	name = "Dispatch Center Exit";
@@ -19033,6 +19157,17 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom/goc)
+"Wk" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/structure/table/rack,
+/obj/item/storage/firstaid/brute,
+/obj/item/storage/firstaid/adv,
+/obj/item/storage/firstaid/burn,
+/obj/item/storage/firstaid/toxin,
+/obj/item/storage/firstaid/stab,
+/obj/item/storage/firstaid/surgery,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "Wl" = (
 /obj/structure/table/reinforced,
 /obj/machinery/recharger{
@@ -19497,6 +19632,9 @@
 	dir = 8
 	},
 /obj/effect/floor_decal/corner/red/bordercorner,
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "XF" = (
@@ -19589,6 +19727,23 @@
 	req_access = list("ACCESS_MTF")
 	},
 /turf/simulated/floor/tiled/dark/small,
+/area/centcom)
+"XZ" = (
+/obj/effect/floor_decal/industrial/hatch/blue,
+/obj/structure/table/reinforced,
+/obj/item/storage/box/syringes,
+/obj/item/storage/box/syringes,
+/obj/item/storage/box/syringes,
+/obj/item/reagent_containers/hypospray/vial,
+/obj/item/reagent_containers/hypospray/vial,
+/obj/item/reagent_containers/hypospray/vial,
+/obj/item/reagent_containers/hypospray/vial,
+/obj/item/reagent_containers/hypospray/vial,
+/obj/item/reagent_containers/hypospray/vial,
+/obj/item/reagent_containers/hypospray/vial,
+/obj/item/storage/lockbox/vials,
+/obj/item/storage/lockbox/vials,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Yc" = (
 /obj/effect/floor_decal/corner/lime/border{
@@ -26936,8 +27091,8 @@ ui
 vo
 tq
 cD
-ur
-ZK
+ym
+Af
 Il
 NA
 ur
@@ -27137,8 +27292,8 @@ ur
 ur
 Ba
 wF
-jK
-ur
+lH
+XZ
 XD
 tq
 KV
@@ -27339,9 +27494,9 @@ gp
 gp
 Rd
 XX
-jK
-ur
-Ba
+lH
+sh
+wW
 tq
 tq
 mq
@@ -27541,9 +27696,9 @@ rY
 Nf
 uj
 Tv
-jK
-ur
-LB
+lH
+eu
+UC
 tq
 tq
 tq
@@ -27743,9 +27898,9 @@ Gl
 Gl
 mD
 ot
-jK
-ur
-Ba
+lH
+SO
+wW
 tq
 tq
 kp
@@ -27945,8 +28100,8 @@ gp
 gp
 Rd
 ot
-jK
-ur
+lH
+gM
 QO
 tq
 CH
@@ -28147,9 +28302,9 @@ AW
 DN
 DN
 wF
-jK
-ur
-Jb
+lH
+Wk
+mS
 Vg
 wE
 ur
@@ -28349,8 +28504,8 @@ Gl
 Gl
 mD
 XX
-jK
-ur
+lH
+KW
 OY
 tq
 nP
@@ -28551,9 +28706,9 @@ ur
 ur
 Ba
 TL
-jK
-ur
-Ba
+lH
+zo
+wW
 tq
 tq
 EZ
@@ -28753,9 +28908,9 @@ te
 ul
 vq
 tq
-cD
-ur
-LB
+Cy
+yq
+vd
 tq
 tq
 tq
