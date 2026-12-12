@@ -281,6 +281,14 @@ GLOBAL_DATUM_INIT(foundation_chronicle_panel, /datum/foundation_chronicle_panel,
 			event_lines += event.name
 		sections += list(list("title" = "Site Events", "lines" = event_lines))
 
+	if(SSstation_goals && SSstation_goals.goal)
+		var/datum/station_goal/goal = SSstation_goals.goal
+		var/list/goal_lines = list()
+		goal_lines += "Objective: [goal.name] ([goal.department])"
+		goal_lines += goal.completed ? "Outcome: COMPLETED - [goal.reward_text]" : "Outcome: INCOMPLETE ([goal.get_percent()]%, [goal.progress]/[goal.target])"
+		goal_lines += "Requirement: [goal.get_progress_hint()]"
+		sections += list(list("title" = "Site Objective", "lines" = goal_lines))
+
 	sections += list(list("title" = "Intensity", "lines" = list(
 		"Intensity: [intensity_name] ([intensity_score])",
 		"Storyteller policy: [policy_name]",

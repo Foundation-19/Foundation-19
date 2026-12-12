@@ -84,8 +84,9 @@
 
 /datum/scp/Destroy()
 	. = ..()
-	GLOB.SCP_list -= src
-	UnregisterSignal(parent, COMSIG_ATOM_EXAMINED)
+	if(parent)
+		GLOB.SCP_list -= parent
+		UnregisterSignal(parent, COMSIG_ATOM_EXAMINED)
 	if(research)
 		QDEL_NULL(research)
 	if(containment_zone)
