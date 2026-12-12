@@ -1,17 +1,3 @@
-// SCP-035 - The Possessive Mask. Overhauled (daedalusdock systems, F19 engine):
-//  - consciousness drain: the host's mind erodes on a visible clock -- the 035
-//    player sees the meter, the host sees the whispers
-//  - degradation ladder: possession length produces escalating anomatic
-//    damage, vomiting, and eventually forced abandonment
-//  - telepathic influence: per-target influence levels (0-100) on nearby
-//    humans; escalation changes whisper frequency, causes stamina loss and
-//    memetic damage. SCRAMBLE-style visual insulation grants resistance,
-//    as does job hardening (security/science/medical) and the Cognitive
-//    tech-tree sanity resist
-//  - comedy/tragedy expression toggle: changes the mask's whisper tone
-//  - possession history & host stats on the status panel
-//  - existing F19 hooks kept: comms-integrity hazard, breach hooks,
-//    memetic compulsion, controller observer mob
 
 /// Consciousness drain per possession tick
 #define SCP035_CONSCIOUSNESS_DRAIN	0.5
@@ -422,12 +408,15 @@
 			to_chat(old_host, SPAN_WARNING("Your mind is your own again... but the memories of what the mask did linger."))
 		if(forced)
 			// Forceful removal hurts: the corruption lingers as damage.
-			old_host.apply_damage(5, TOX)
-			old_host.adjust_stamina(-25)
+			INVOKE_ASYNC(src, PROC_REF(apply_forced_removal), old_host)
 			to_chat(old_host, SPAN_DANGER("The mask's influence is ripped away! You feel weakened!"))
 	if(!forcing_removal && SCP && SCP.research && SCP.research.containment_status == SCP_BREACHED)
 		SCP.research.set_containment_status(SCP_CONTAINED)
 	SScomms_integrity.end_035_hazard()
+
+/obj/item/clothing/mask/scp035/proc/apply_forced_removal(mob/living/carbon/human/old_host)
+	old_host.apply_damage(5, TOX)
+	old_host.adjust_stamina(-25)
 
 /obj/item/clothing/mask/scp035/proc/announce_possession(mob/living/carbon/human/H)
 	var/area/A = get_area(H)
@@ -566,7 +555,7 @@
 	// radio prefixes, emote prefixes all behave as if the host typed it).
 	mask_ref.host_body.say(message)
 
-/mob/living/observer/scp035_controller/custom_emote(var/type, var/message)
+/mob/living/observer/scp035_controller/custom_emote(type, message)
 	if(!mask_ref || !mask_ref.host_body)
 		to_chat(src, SPAN_WARNING("You need a host to emote."))
 		return

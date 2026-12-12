@@ -11,7 +11,6 @@
 	outfit_type = /decl/hierarchy/outfit/job/civ/classd
 	class = CLASS_D
 	hud_icon = "huddclass"
-	var/static/list/used_numbers = list()
 
 	max_skill = list(
 		SKILL_COMBAT = SKILL_TRAINED,
@@ -23,15 +22,7 @@
 	duties = "You're a prisoner. You have no duties!"
 
 /datum/job/classd/equip(mob/living/carbon/human/H)
-	H.fully_replace_character_name(random_name(H.gender, H.species.name))
 	. = ..()
-	var/r = rand(100,9000)
-	while (used_numbers.Find(r))
-		r = rand(100,9000)
-	used_numbers += r
-	if(istype(H.wear_id, /obj/item/card/id))
-		var/obj/item/card/id/ID = H.wear_id
-		ID.registered_name = "D-[used_numbers[used_numbers.len]]"
 	dclass_register_spawn(H)
 
 // LOGISTICS DEPARTMENT
@@ -74,7 +65,8 @@
 	skill_points = 18
 
 	software_on_spawn = list(/datum/computer_file/program/supply,
-							/datum/computer_file/program/reports)
+							/datum/computer_file/program/reports,
+							/datum/computer_file/program/bounty_board)
 
 	roleplay_difficulty = "Medium"
 	mechanical_difficulty = "Medium"
@@ -115,7 +107,8 @@
 	skill_points = 18
 
 	software_on_spawn = list(/datum/computer_file/program/supply,
-							/datum/computer_file/program/reports)
+							/datum/computer_file/program/reports,
+							/datum/computer_file/program/bounty_board)
 
 	roleplay_difficulty = "Easy - Medium"
 	mechanical_difficulty = "Medium"

@@ -148,6 +148,7 @@ SUBSYSTEM_DEF(scp610)
 /datum/scp610_biomass_source/proc/on_biomass_depletion()
 	if(master)
 		master.remove_biomass_source(src)
+	qdel(src)
 
 /datum/scp610_biomass_source/Destroy()
 	if(master)
@@ -264,7 +265,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_core
 	name = "SCP-610 Mass"
 	desc = "A pulsating mass of flesh and bone. It radiates an aura of malice and disease. The heart of the infection."
-	icon = 'icons/scp/newscp610/scp_610_structure_128x128.dmi'
+	icon = 'icons/SCP/newscp610/scp_610_structure_128x128.dmi'
 	icon_state = "static"
 	pixel_x = -48
 	pixel_y = -48
@@ -339,16 +340,16 @@ SUBSYSTEM_DEF(scp610)
 			set_light(0)
 		if(SCP610_CORE_DORMANT)
 			icon_state = "static"
-			set_light(2, 1, 1, 2, COLOR_RED)
+			set_light(0.5, 1, 2, 2, COLOR_RED)
 		if(SCP610_CORE_ACTIVE)
 			icon_state = "pulsing"
-			set_light(4, 2, 2, 2, COLOR_RED)
+			set_light(0.7, 2, 4, 2, COLOR_RED)
 		if(SCP610_CORE_EXPANDED)
 			icon_state = "bursting"
-			set_light(6, 3, 3, 2, COLOR_RED)
+			set_light(0.85, 2, 6, 2, COLOR_RED)
 		if(SCP610_CORE_CRITICAL)
 			icon_state = "burst"
-			set_light(8, 4, 4, 2, COLOR_RED)
+			set_light(1, 3, 8, 2, COLOR_RED)
 
 /obj/structure/scp610_core/proc/activate()
 	if(core_state != SCP610_CORE_INACTIVE && core_state != SCP610_CORE_DORMANT)
@@ -469,7 +470,7 @@ SUBSYSTEM_DEF(scp610)
 		return FALSE
 	visible_message(SPAN_DANGER("[src] bursts with infectious spores!"))
 	var/spread_count = 0
-	for(var/turf/T in RANGE_TURFS(4, src))
+	for(var/turf/T in RANGE_TURFS(src, 4))
 		if(T.density)
 			continue
 		var/obj/structure/scp610_creep/existing = locate() in T
@@ -496,7 +497,6 @@ SUBSYSTEM_DEF(scp610)
 
 /obj/structure/scp610_core/proc/remove_biomass_source(datum/scp610_biomass_source/source)
 	biomass_sources -= source
-	qdel(source)
 
 /obj/structure/scp610_core/proc/register_node(datum/scp610_flesh_node/node)
 	nodes += node
@@ -688,7 +688,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_creep
 	name = "flesh creep"
 	desc = "A creeping mass of flesh and sinew. It pulses with unnatural life."
-	icon = 'icons/scp/newscp610/flesh_tile.dmi'
+	icon = 'icons/SCP/newscp610/flesh_tile.dmi'
 	icon_state = "flesh_tile-0"
 	layer = TURF_LAYER
 	plane = OBJ_PLANE
@@ -895,7 +895,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure
 	name = "flesh structure"
 	desc = "An organic structure grown from SCP-610 biomass."
-	icon = 'icons/scp/newscp610/structure.dmi'
+	icon = 'icons/SCP/newscp610/structure.dmi'
 	density = FALSE
 	anchored = TRUE
 	health_max = 100
@@ -1090,7 +1090,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure/growth_node
 	name = "flesh node"
 	desc = "A thick mass of flesh that pulses with energy. The corruption spreads from here."
-	icon = 'icons/scp/newscp610/scp_610_structure.dmi'
+	icon = 'icons/SCP/newscp610/scp_610_structure.dmi'
 	icon_state = "flesh_pillar"
 	density = TRUE
 	health_max = 150
@@ -1116,7 +1116,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure/eye
 	name = "flesh eye"
 	desc = "A fleshy stalk with a single unblinking eye. It watches."
-	icon = 'icons/scp/newscp610/scp_610_32x32.dmi'
+	icon = 'icons/SCP/newscp610/scp_610_32x32.dmi'
 	icon_state = "eyeball"
 	density = FALSE
 	health_max = 50
@@ -1149,7 +1149,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure/cyst
 	name = "flesh cyst"
 	desc = "A swollen cyst on the wall. It looks ready to burst."
-	icon = 'icons/scp/newscp610/scp_610_32x32.dmi'
+	icon = 'icons/SCP/newscp610/scp_610_32x32.dmi'
 	icon_state = "spikes_idle"
 	density = FALSE
 	health_max = 60
@@ -1186,7 +1186,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure/snare
 	name = "flesh snare"
 	desc = "A patch of viscous flesh on the ground. It clings to anything that steps on it."
-	icon = 'icons/scp/newscp610/structure.dmi'
+	icon = 'icons/SCP/newscp610/structure.dmi'
 	icon_state = "corruption-1"
 	density = FALSE
 	health_max = 40
@@ -1208,7 +1208,7 @@ SUBSYSTEM_DEF(scp610)
 /obj/structure/scp610_flesh_structure/cluster
 	name = "flesh cluster"
 	desc = "A dense mass of hardened flesh and bone. It blocks passage and lashes out at intruders."
-	icon = 'icons/scp/newscp610/scp_610_structures48x48.dmi'
+	icon = 'icons/SCP/newscp610/scp_610_structures48x48.dmi'
 	icon_state = "flesh_cluster"
 	density = TRUE
 	health_max = 300

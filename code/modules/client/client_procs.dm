@@ -221,6 +221,8 @@
 
 	. = ..()	//calls mob.Login()
 
+	try_reconnect_to_body()
+
 	GLOB.using_map.map_info(src)
 
 	if (config.event)
@@ -249,7 +251,7 @@
 	// Ship the tgui bundles during the connection idle window instead of
 	// on the first window open: otherwise the first UI click stalls for
 	// seconds while browse_rsc transfers ~2MB and the verify round-trip
-	// completes. tgui_panel/say ride along so the chat/status panes are
+	// completes. tgui_panel rides along so the chat/status panes are
 	// warm too.
 	INVOKE_ASYNC(src, PROC_REF(preload_tgui_assets))
 
@@ -291,6 +293,28 @@
 	/// Initializes jobtime datum
 	jobtime = new /datum/jobtime(src)
 
+/client/proc/try_reconnect_to_body()
+	if(!ckey)
+		return FALSE
+	var/mob/living/body
+	for(var/mob/living/M in GLOB.living_mob_list_)
+		if(QDELETED(M) || M.client || M.stat == DEAD)
+			continue
+		if(!M.mind || ckey(M.mind.key) != ckey)
+			continue
+		body = M
+		break
+	if(!body)
+		return FALSE
+	var/mob/old_mob = mob
+	body.ckey = ckey
+	if(mob != body)
+		return FALSE
+	if(old_mob && old_mob != body)
+		qdel(old_mob)
+	to_chat(body, SPAN_NOTICE("You reconnect to your body after the disconnect."))
+	return TRUE
+
 //////////////
 //DISCONNECT//
 //////////////
@@ -311,8 +335,23 @@
 	return ..()
 
 /client/Destroy()
+	// Drop the large UI/visual object graph before deletion. Deleting a client
+	// used to walk all of its screen atoms/images/tgui synchronously on the
+	// logout path (log showed 0.8-1.7s per disconnect). Clearing these lets the
+	// screen atoms be collected independently, and queuing the hard delete
+	// (QDEL_HINT_HARDDEL) keeps the remainder off the disconnect call stack.
+	if(islist(screen_texts))
+		QDEL_LIST(screen_texts)
+		screen_texts = null
+	if(islist(completed_asset_jobs))
+		completed_asset_jobs = null
+	if(screen)
+		screen.Cut()
+	if(images)
+		images.Cut()
+	mob = null
 	..()
-	return QDEL_HINT_HARDDEL_NOW
+	return QDEL_HINT_HARDDEL
 
 /**
  * Handles incoming messages from the stat-panel TGUI.
@@ -337,8 +376,8 @@
 	stoplag(2 SECONDS)
 	if(!src)
 		return
-	var/datum/asset/simple/tgui_v9 = get_asset_datum(/datum/asset/simple/tgui_v9)
-	tgui_v9.send(src)
+	var/datum/asset/simple/tgui_v23 = get_asset_datum(/datum/asset/simple/tgui_v23)
+	tgui_v23.send(src)
 	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
 	tgui_panel.send(src)
 

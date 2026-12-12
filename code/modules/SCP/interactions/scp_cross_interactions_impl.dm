@@ -1,6 +1,4 @@
-// Cross-SCP interaction implementations -- ported from daedalusdock
-// scp_interactions_impl.dm, adapted to F19 atoms (designation-keyed,
-// sanity datum, priority_announcement, F19 939/035 APIs).
+
 
 // Resolves a partner's parent atom by designation (handles "008-N" instances).
 /proc/cross_partner(atom/scp1, atom/scp2, designation)
@@ -121,7 +119,7 @@
 	for(var/mob/living/carbon/human/H in range(3, predator))
 		if(H.stat == DEAD || H.SCP)
 			continue
-		H.apply_damage(15, BRUTE, sharp = TRUE)
+		H.apply_damage(15, BRUTE)
 		to_chat(H, SPAN_USERDANGER("A dark puddle drags you briefly into a decaying void!"))
 		to_chat(predator, SPAN_NOTICE("The prey's terror echoes... delicious. New voice patterns acquired."))
 		return TRUE

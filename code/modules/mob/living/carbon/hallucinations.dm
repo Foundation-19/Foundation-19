@@ -230,7 +230,7 @@
 		holder.client.images += things
 
 /datum/hallucination/mirage/end()
-	if(holder.client)
+	if(holder && holder.client)
 		holder.client.images -= things
 
 //LOADSEMONEY
@@ -278,3 +278,310 @@
 
 /datum/hallucination/fakeattack/hypo/start()
 	holder.custom_pain(SPAN_WARNING("You feel a tiny prick!"), 1, TRUE)
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+// Additional hallucination types (adapted from Aurora.3, reimplemented on our datum base)
+//////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// A disembodied voice whispers directly into your mind.
+/datum/hallucination/whisper
+	min_power = 20
+	var/list/voices = list("A familiar voice", "A distant voice", "A child's voice", "Something inside your head", "Your own voice", "A ghastly voice")
+	var/list/messages = list("You are not alone.", "It is right behind you.", "Run.", "Do you hear it too?", "They know what you did.", "It's in your blood.", "Look behind you.", "You should not have come here.", "It can see you.", "We are always watching.")
+
+/datum/hallucination/whisper/start()
+	to_chat(holder, SPAN_WARNING("<b>[pick(voices)]</b> whispers directly into your mind, <i>\"[pick(messages)]\"</i>"))
+	holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/behind_you1.ogg', 'sounds/hallucinations/behind_you2.ogg', 'sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/turn_around1.ogg', 'sounds/hallucinations/turn_around2.ogg'), 50)
+	holder.emote("shiver")
+
+// Imagining a nearby person acting against you.
+/datum/hallucination/paranoia
+	min_power = 15
+	allow_duplicates = 0
+	var/list/actions = list("glances at you suspiciously.", "reaches for something at their belt.", "mutters something under their breath.", "clenches their fists.", "watches you a little too closely.", "smiles at you without any warmth.")
+
+/datum/hallucination/paranoia/can_affect(mob/living/carbon/C)
+	if(!..())
+		return 0
+	for(var/mob/living/M in oview(C))
+		if(!M.stat)
+			return 1
+	return 0
+
+/datum/hallucination/paranoia/start()
+	var/list/nearby = list()
+	for(var/mob/living/M in oview(holder))
+		if(!M.stat)
+			nearby += M
+	if(!length(nearby))
+		return
+	to_chat(holder, SPAN_WARNING("<b>[pick(nearby)]</b> [pick(actions)]"))
+
+// A phantom needle.
+/datum/hallucination/prick
+	min_power = 15
+	max_power = 40
+
+/datum/hallucination/prick/can_affect(mob/living/carbon/C)
+	if(!..())
+		return 0
+	for(var/mob/living/M in oview(C, 1))
+		if(!M.stat)
+			return 1
+	return 0
+
+/datum/hallucination/prick/start()
+	holder.custom_pain(SPAN_WARNING("You feel a tiny prick!"), 1, TRUE)
+
+// Something moving inside you.
+/datum/hallucination/insides
+	min_power = 35
+	max_power = 75
+
+/datum/hallucination/insides/start()
+	var/verb_word = pick("moving", "squirming", "skittering", "writhing", "burrowing", "crawling")
+	if(ishuman(holder))
+		var/mob/living/carbon/human/H = holder
+		if(length(H.organs))
+			var/obj/O = pick(H.organs)
+			to_chat(holder, SPAN_DANGER("You feel something [verb_word] inside your [O.name]!"))
+			return
+	to_chat(holder, SPAN_DANGER("You feel something [verb_word] inside of you!"))
+
+// Phantom pain.
+/datum/hallucination/pain
+	min_power = 10
+
+/datum/hallucination/pain/start()
+	var/pain_word = pick("a sharp pain in your chest", "a throbbing ache behind your eyes", "a dull pain in your limbs", "a burning sensation across your skin", "a stabbing pain in your side", "your joints aching")
+	to_chat(holder, SPAN_DANGER("You feel [pain_word]!"))
+
+// A nearby person suddenly seems trustworthy.
+/datum/hallucination/friendly
+	min_power = 5
+	max_power = 45
+
+/datum/hallucination/friendly/can_affect(mob/living/carbon/C)
+	if(!..())
+		return 0
+	for(var/mob/living/M in oview(C))
+		if(!M.stat)
+			return 1
+	return 0
+
+/datum/hallucination/friendly/start()
+	var/list/nearby = list()
+	for(var/mob/living/M in oview(holder))
+		if(!M.stat)
+			nearby += M
+	if(!length(nearby))
+		return
+	var/mob/living/pal = pick(nearby)
+	var/list/thoughts = list("[pal] looks trustworthy.", "You feel as if [pal] is a relatively friendly individual.", "You feel yourself paying more attention to what [pal] is saying.", "[pal] has your best interests at heart, you can feel it.", "A quiet voice tells you that [pal] should be considered a friend.", "[pal] will keep you safe.", "You feel captivated by [pal]'s charisma.")
+	to_chat(holder, SPAN_NOTICE("<i>[pick(thoughts)]</i>"))
+
+// Temporary hallucinated pacifism.
+/datum/hallucination/passive
+	min_power = 25
+	allow_duplicates = 0
+	duration = 45 SECONDS
+
+/datum/hallucination/passive/can_affect(mob/living/carbon/C)
+	if(HAS_TRAIT(C, TRAIT_PACIFISM))
+		return 0
+	return ..()
+
+/datum/hallucination/passive/start()
+	var/message = pick("You hurt so many people before... You have to stop.", "You won't hurt anyone ever again.", "Violence has caused so many problems. It's time to stop.", "The idea of conflict is terrifying!", "You realize that violence isn't the answer. Ever.", "You're struck by an overwhelming sense of guilt for your past acts of violence!")
+	to_chat(holder, SPAN_DANGER("A sudden realization surges to the forefront of your mind. [message]"))
+	ADD_TRAIT(holder, TRAIT_PACIFISM, "hallucination_passive")
+
+/datum/hallucination/passive/end()
+	if(holder)
+		REMOVE_TRAIT(holder, TRAIT_PACIFISM, "hallucination_passive")
+		to_chat(holder, SPAN_NOTICE("You no longer feel passive."))
+
+// Hallucinated blood pooling around you.
+/datum/hallucination/mirage/bleeding
+	min_power = 30
+	duration = 20 SECONDS
+	allow_duplicates = 0
+	number = 4
+
+/datum/hallucination/mirage/bleeding/start()
+	to_chat(holder, SPAN_DANGER("The flesh on your body splits open. It doesn't hurt, but the blood won't stop coming..."))
+	..()
+
+/datum/hallucination/mirage/bleeding/generate_mirage()
+	var/image/I = image('icons/effects/blood.dmi', pick("mfloor1", "mfloor2", "mfloor3", "mfloor4", "mfloor5", "mfloor6", "mfloor7"), layer = BELOW_TABLE_LAYER)
+	I.color = COLOR_BLOOD_HUMAN
+	return I
+
+// A phantom cinematic message briefly flashes onto the screen. This is the
+// automatic, in-play caller for the screen_alerts system.
+/datum/hallucination/screen_text
+	min_power = 25
+	allow_duplicates = 0
+	var/list/screen_messages = list(
+		"YOU ARE NOT ALONE",
+		"IT SEES YOU",
+		"THE WALLS ARE BREATHING",
+		"RUN.",
+		"CONTAINMENT FAILURE",
+		"LOOK BEHIND YOU",
+	)
+
+/datum/hallucination/screen_text/start()
+	if(!holder || !holder.client)
+		return
+	holder.play_screen_text(pick(screen_messages))
+
+// A dark humanoid silhouette glimpsed at the edge of vision that drifts and
+// then vanishes. Client-only image; no mob is created.
+/datum/hallucination/peripheral_figure
+	min_power = 25
+	duration = 7 SECONDS
+	allow_duplicates = 0
+	var/image/figure
+
+/datum/hallucination/peripheral_figure/can_affect(mob/living/carbon/C)
+	if(!..())
+		return 0
+	for(var/turf/T in view(7, C))
+		if(get_dist(C, T) >= 6)
+			return 1
+	return 0
+
+/datum/hallucination/peripheral_figure/start()
+	if(!holder || !holder.client)
+		return
+	var/list/candidates = list()
+	for(var/turf/T in view(7, holder))
+		if(get_dist(holder, T) >= 6)
+			candidates += T
+	if(!length(candidates))
+		return
+	var/turf/spot = pick(candidates)
+	figure = image(icon = 'icons/mob/human.dmi', loc = spot, icon_state = "body_m_s", layer = MOB_LAYER + 0.1)
+	figure.color = "#0b0b0d"
+	figure.alpha = 220
+	figure.pixel_x = rand(-8, 8)
+	figure.pixel_y = rand(-4, 4)
+	holder.client.images += figure
+	if(prob(50))
+		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
+	spawn(20)
+		if(figure && holder && holder.client)
+			figure.pixel_x += rand(-24, 24)
+			figure.pixel_y += rand(-16, 16)
+
+/datum/hallucination/peripheral_figure/end()
+	if(figure && holder && holder.client)
+		holder.client.images -= figure
+	qdel(figure)
+
+/datum/hallucination/apparition
+	min_power = 35
+	duration = 16 SECONDS
+	allow_duplicates = 0
+	var/image/ghost
+	var/borrowed_name
+	var/turf/ghost_turf
+
+/datum/hallucination/apparition/start()
+	if(!holder || !holder.client)
+		return
+	var/list/source = pick_source()
+	var/turf/spot = pick_spawn_turf()
+	if(!spot)
+		return
+	ghost_turf = spot
+	if(source && source["icon"])
+		borrowed_name = source["name"]
+		ghost = image(icon = source["icon"], loc = spot, layer = MOB_LAYER + 0.1)
+		to_chat(holder, SPAN_WARNING("[borrowed_name] is standing there, watching you. They should not be here."))
+		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/behind_you1.ogg'), 45)
+	else
+		ghost = image(icon = 'icons/mob/human.dmi', icon_state = "body_m_s", loc = spot, layer = MOB_LAYER + 0.1)
+		ghost.color = "#0b0b0d"
+		ghost.alpha = 220
+		to_chat(holder, SPAN_WARNING("A featureless figure stands at the edge of your vision."))
+	holder.client.images += ghost
+	run_actor()
+
+/datum/hallucination/apparition/proc/pick_source()
+	var/mob/living/carbon/human/H = holder
+	if(!istype(H) || !H.sanity)
+		return null
+	var/list/seen = H.sanity.seen_creatures
+	if(!length(seen))
+		return null
+	return seen[pick(seen)]
+
+/datum/hallucination/apparition/proc/pick_spawn_turf()
+	var/list/candidates = list()
+	for(var/turf/T in view(7, holder))
+		if(get_dist(holder, T) >= 5 && !T.density)
+			candidates += T
+	return length(candidates) ? pick(candidates) : null
+
+/datum/hallucination/apparition/proc/remove_ghost()
+	if(ghost)
+		if(holder && holder.client)
+			holder.client.images -= ghost
+		QDEL_NULL(ghost)
+
+/datum/hallucination/apparition/proc/run_actor()
+	set waitfor = FALSE
+	for(var/i in 1 to 10)
+		if(!ghost || !holder || !holder.client)
+			return
+		var/turf/dest = get_step_towards(ghost_turf, get_turf(holder))
+		if(!dest || dest == ghost_turf)
+			break
+		ghost_turf = dest
+		ghost.loc = ghost_turf
+		if((i == 3 || i == 6) && prob(75))
+			speak_line()
+			sleep(12)
+		if(get_dist(ghost_turf, get_turf(holder)) <= 1)
+			break
+		sleep(7)
+	if(!ghost)
+		return
+	var/ghost_name = borrowed_name ? borrowed_name : "The figure"
+	if(holder && holder.client)
+		to_chat(holder, SPAN_USERDANGER("[ghost_name] is gone the instant you look straight at it."))
+	remove_ghost()
+
+/datum/hallucination/apparition/proc/speak_line()
+	if(!holder || !holder.client || !ghost_turf)
+		return
+	var/image/typing = image('icons/mob/talk.dmi', ghost_turf, "typing")
+	holder.client.images += typing
+	sleep(8)
+	if(holder && holder.client)
+		holder.client.images -= typing
+	qdel(typing)
+	var/speaker = borrowed_name ? borrowed_name : "A faceless figure"
+	var/list/lines = list(
+		"Can you see me?",
+		"You should not have come here.",
+		"You left me behind.",
+		"Help me.",
+		"Don't look away.",
+		"It is already too late.",
+		"I am still here.",
+		"Why didn't you save me?",
+	)
+	var/message = pick(lines)
+	to_chat(holder, SPAN_CLASS("game say", "<span class='name'>[speaker]</span> [holder.say_quote(message)], <span class='message'><span class='body'>\"[message]\"</span></span>"))
+	var/image/bubble = image('icons/mob/talk.dmi', ghost_turf, "h[holder.say_test(message)]")
+	holder.client.images += bubble
+	spawn(12)
+		if(holder && holder.client)
+			holder.client.images -= bubble
+		qdel(bubble)
+
+/datum/hallucination/apparition/end()
+	remove_ghost()

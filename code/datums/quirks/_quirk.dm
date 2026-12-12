@@ -6,12 +6,15 @@
 	var/name = "Test Quirk"
 	var/desc = "This is a test quirk."
 	var/quirk_genre = QUIRK_GENRE_NEUTRAL
+	/// Signed point value: negative = cost (boon), positive = points granted (bane). Null derives from genre.
+	var/quirk_points = null
 	var/quirk_flags = QUIRK_HUMAN_ONLY
 	var/mob/living/quirk_holder
 	var/gain_text
 	var/lose_text
 	var/medical_record_text
 	var/mob_trait
+	var/list/incompatible_quirks = list()
 
 /datum/quirk/Destroy()
 	if(quirk_holder)
@@ -165,6 +168,8 @@
 /mob/living/proc/transfer_quirk_datums(mob/living/to_mob)
 	var/datum/preferences/to_pass = client || to_mob.client
 	for(var/datum/quirk/quirk as anything in quirks)
+		if((quirk.quirk_flags & QUIRK_HUMAN_ONLY) && !ishuman(to_mob))
+			continue
 		quirk.remove_from_current_holder(quirk_transfer = TRUE)
 		quirk.add_to_holder(to_mob, quirk_transfer = TRUE, client_source = to_pass)
 

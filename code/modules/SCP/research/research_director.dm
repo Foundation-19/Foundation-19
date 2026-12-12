@@ -15,6 +15,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/datum/scp_tech_tree/tech_tree
 	var/site_research_points = 0
 	var/total_points_earned = 0
+	var/research_boost_multiplier = 1
 	var/list/datum/scp_research_project/projects = list()
 	var/list/datum/scp_research_team/teams = list()
 	var/list/safety_protocols = list()
@@ -51,7 +52,8 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		rating_mult = 0.5
 	else if(safety_rating < 50)
 		rating_mult = 0.75
-	var/credited = round(amount * tech_tree.get_research_multiplier() * rating_mult, 1)
+	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
+	var/credited = round(amount * tech_tree.get_research_multiplier() * rating_mult * morale_mult * research_boost_multiplier, 1)
 	site_research_points += credited
 	// Credit projects targeting this SCP.
 	for(var/datum/scp_research_project/project in projects)
@@ -64,6 +66,22 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		if(project.contributed_points >= project.required_points)
 			complete_project(project)
 	add_research_log("POINTS", "SCP-[research.designation] gained [amount] points from [source] (site pool +[credited]).")
+
+/datum/scp_research_director/proc/award_pool_points(amount, source)
+	if(amount <= 0)
+		return 0
+	total_points_earned += amount
+	var/rating_mult = 1
+	if(safety_rating < 25)
+		rating_mult = 0.5
+	else if(safety_rating < 50)
+		rating_mult = 0.75
+	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
+	var/tech_mult = tech_tree ? tech_tree.get_research_multiplier() : 1
+	var/credited = round(amount * tech_mult * rating_mult * morale_mult * research_boost_multiplier, 1)
+	site_research_points += credited
+	add_research_log("COLLABORATION", "Site pool +[credited] from [source].")
+	return credited
 
 /datum/scp_research_director/proc/get_pool()
 	return site_research_points
@@ -217,7 +235,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		team.leader_ckey = team.members.len ? team.members[1] : null
 	return TRUE
 
-/// Leader (or admin) directly invites a player by ckey — bypasses the
+/// Leader (or admin) directly invites a player by ckey - bypasses the
 /// join-request flow. Added members are notified.
 /datum/scp_research_director/proc/invite_member(datum/scp_research_team/team, invited_ckey, mob/inviter)
 	if(!team || !invited_ckey)
@@ -292,7 +310,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	observe_event("extreme_stress", designation, null)
 
 // ---------------------------------------------------------------------------
-// Insight discovery — the research web's discovery layer. Any gameplay
+// Insight discovery - the research web's discovery layer. Any gameplay
 // system reports a trigger id; the first firing unlocks the insight node
 // for purchase (persisted forever, never decays).
 // ---------------------------------------------------------------------------
@@ -306,13 +324,13 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 			if(node)
 				add_research_log("INSIGHT", "Discovery: '[node.name]' is now available for research.[discoverer ? " Credited to [key_name(discoverer)]." : ""]")
 				log_game("SCP Research Web: insight '[trigger_id]' discovered by [discoverer ? key_name(discoverer) : "unknown"].")
-				// Researchers hear about the discovery — it changes what's purchasable.
+				// Researchers hear about the discovery - it changes what's purchasable.
 				for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
 					if(H.stat == DEAD)
 						continue
 					var/datum/job/job = SSjobs.get_by_title(H.job)
 					if(job && (job.department_flag & SCI))
-						to_chat(H, SPAN_NOTICE("<b>Research Discovery:</b> New phenomenon documented by [discoverer ? discoverer.real_name : "field personnel"] — '[node.name]' is now available in the research web."))
+						to_chat(H, SPAN_NOTICE("<b>Research Discovery:</b> New phenomenon documented by [discoverer ? discoverer.real_name : "field personnel"] - '[node.name]' is now available in the research web."))
 			return TRUE
 	return FALSE
 
@@ -321,14 +339,14 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 /datum/scp_research_director/proc/on_round_end_breach(designation)
 	var/datum/scp_tech_node/victim = tech_tree.apply_round_decay(designation)
 	if(victim)
-		add_research_log("DECAY", "Site instability degraded research node '[victim.name]' — it must be re-purchased (half cost).")
+		add_research_log("DECAY", "Site instability degraded research node '[victim.name]' - it must be re-purchased (half cost).")
 		log_game("SCP Research Web: node '[victim.name]' decayed due to unrecontained Keter breach.")
 		for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
 			if(H.stat == DEAD)
 				continue
 			var/datum/job/job = SSjobs.get_by_title(H.job)
 			if(job && (job.department_flag & SCI))
-				to_chat(H, SPAN_WARNING("<b>Research Setback:</b> Site instability has invalidated '[victim.name]' — it must be re-researched."))
+				to_chat(H, SPAN_WARNING("<b>Research Setback:</b> Site instability has invalidated '[victim.name]' - it must be re-researched."))
 
 // ---------------------------------------------------------------------------
 // Logging & data for UIs

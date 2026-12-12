@@ -1,6 +1,10 @@
 //Amount of time in deciseconds to wait before deleting all drawn segments of a projectile.
 #define SEGMENT_DELETION_DELAY 5
 #define MUZZLE_EFFECT_PIXEL_INCREMENT 16
+//Spawn the hitscan glow light (an invislight atom + light_source) once every N
+//tiles travelled instead of on every tile. Reduces GC/lighting churn from
+//continuously-firing beams without a visible gap (light radius is >= 2 tiles).
+#define HITSCAN_LIGHT_TILE_STRIDE 3
 
 /obj/item/projectile
 	name = "projectile"
@@ -64,6 +68,8 @@
 	var/tmp/falloff_mult = 1
 	/// Last mob that blurted out a pained sound from this projectile, so a shotgun shell makes them yelp once rather than per pellet
 	var/tmp/mob/last_flinched
+	/// Fired point blank (set in /obj/item/gun/proc/process_point_blank()): a round that gets through to the head drops the target
+	var/tmp/point_blank = FALSE
 
 	var/step_delay = 1	// the delay between iterations if not a hitscan projectile
 
@@ -104,6 +110,10 @@
 	var/list/beam_segments	//assoc list of datum/point or datum/point/vector, start = end. Used for hitscan effect generation.
 	var/datum/point/beam_index
 	var/turf/hitscan_last	//last turf touched during hitscanning.
+	/// Counts tiles crossed during hitscanning so the per-tile glow light (the
+	/// main GC/lighting churn for continuously-firing beams like emitters and
+	/// gyrotrons) is only spawned every HITSCAN_LIGHT_TILE_STRIDE tiles.
+	var/hitscan_tiles_crossed = 0
 
 /obj/item/projectile/Initialize()
 	damtype = damage_type //TODO unify these vars properly
@@ -161,6 +171,10 @@
 		var/obj/item/organ/internal/brain/brain = H.internal_organs_by_name[BP_BRAIN]
 		if(brain && !(brain.status & ORGAN_DEAD))
 			brain.take_internal_damage(dealt * H.species.headshot_brain_mult)
+	// A gun pressed to the head drops them where they stand, unless a helmet blunted the round
+	if(point_blank && dealt >= 15 && blocked < 65 && check_zone(def_zone) == BP_HEAD && H.stat == CONSCIOUS && !H.lying)
+		H.visible_message(SPAN_DANGER("\The [H] drops from the shot to the head!"), SPAN_DANGER("The shot to your head causes you to collapse!"))
+		H.Weaken(3)
 	if(dealt > 10 && H.stat == CONSCIOUS && last_flinched != H) // as a melee hit does
 		last_flinched = H
 		INVOKE_ASYNC(H, TYPE_PROC_REF(/mob/living/carbon/human, forcesay), GLOB.hit_appends) // reads the input bar, which can sleep
@@ -421,11 +435,24 @@
 	return
 
 /obj/item/projectile/proc/after_move()
-	if(hitscan && tracer_type && !(locate(/obj/effect/projectile) in loc))
-		var/obj/effect/projectile/invislight/light = new
-		light.forceMove(loc)
-		light.copy_from(tracer_type)
-		QDEL_IN(light, 3)
+	if(!hitscan || !tracer_type)
+		return
+	hitscan_tiles_crossed++
+	// The visible beam is drawn by the tracer sprite (a single segment per
+	// shot); this invislight atom exists only to throw the beam's light glow,
+	// and each one carries a /datum/light_source. Spawning it on every tile is
+	// by far the largest source of hard-deleted effect atoms + light datums for
+	// rapid-fire hitscan beams (containment emitters, gyrotrons, RUST). The
+	// light has a radius of at least 2, so staggering it leaves no visible gap
+	// while roughly halving the churn.
+	if(hitscan_tiles_crossed % HITSCAN_LIGHT_TILE_STRIDE != 0)
+		return
+	if(locate(/obj/effect/projectile) in loc)
+		return
+	var/obj/effect/projectile/invislight/light = new
+	light.forceMove(loc)
+	light.copy_from(tracer_type)
+	QDEL_IN(light, 3)
 
 /obj/item/projectile/after_wounding(obj/item/organ/external/organ, datum/wound/wound)
 	//Check if we even broke skin in first place
@@ -558,6 +585,8 @@
 		forceMove(T)
 		trajectory_ignore_forcemove = FALSE
 		after_move()
+		if(QDELETED(src) || !trajectory) // hit something on the way and stopped; Destroy() has dropped the trajectory
+			return
 		if(!hitscanning)
 			pixel_x = trajectory.return_px()
 			pixel_y = trajectory.return_py()
@@ -565,6 +594,8 @@
 		before_move()
 		step_along(T)
 		after_move()
+		if(QDELETED(src) || !trajectory) // hit something on the way and stopped; Destroy() has dropped the trajectory
+			return
 		if(!hitscanning)
 			pixel_x = trajectory.return_px() - trajectory.mpx * trajectory_multiplier
 			pixel_y = trajectory.return_py() - trajectory.mpy * trajectory_multiplier
@@ -574,6 +605,8 @@
 		hitscan_last = loc
 	if(can_hit_target(original, permutated))
 		Bump(original, TRUE)
+		if(QDELETED(src))
+			return
 	check_distance_left()
 
 /// One step towards T, the same as step_towards() except at a corner. A diagonal is still split into two straight steps,
@@ -752,6 +785,8 @@
 		return
 	for(var/i in 1 to required_moves)
 		pixel_move(required_moves)
+		if(QDELETED(src))
+			return
 
 /obj/item/projectile/proc/setAngle(new_Angle)	//wrapper for overrides.
 	Angle = new_Angle

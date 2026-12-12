@@ -1,6 +1,4 @@
-// Research Laboratory program -- ported from daedalusdock research_laboratory.
-// Laptop/tablet program exposing the site research overhaul: tech tree,
-// projects, teams, safety, logs. Uses the same director APIs as the console.
+
 
 /datum/computer_file/program/research_laboratory
 	filename = "research_lab"
@@ -275,7 +273,7 @@
 				if(GLOB.scp_research_director.invite_member(team, invited, user))
 					to_chat(user, SPAN_NOTICE("[invited] added to [team.name]."))
 				else
-					to_chat(user, SPAN_WARNING("Could not add [invited] — already a member or invalid ckey."))
+					to_chat(user, SPAN_WARNING("Could not add [invited] - already a member or invalid ckey."))
 				return TRUE
 			return TRUE
 		if("PRG_kick_member")

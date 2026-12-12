@@ -45,6 +45,7 @@
 	QDEL_NULL(infection_system)
 	QDEL_NULL(spread_system)
 	QDEL_NULL(SCP)
+	return ..()
 
 /obj/item/reagent_containers/glass/bottle/scp610/proc/tick_infection_loop()
 	if(QDELETED(src))
@@ -148,12 +149,12 @@
 	to_chat(target, SPAN_USERDANGER("You feel a burning sensation as the flesh touches your skin!"))
 	return ..()
 
-/obj/item/reagent_containers/glass/bottle/scp610/examine(mob/user)
+/obj/item/reagent_containers/glass/bottle/scp610/examine(mob/user, distance)
 	. = ..()
 	if(containment_breached)
-		. += SPAN_DANGER("The seal has been broken. The sample is exposed.")
+		to_chat(user, SPAN_DANGER("The seal has been broken. The sample is exposed."))
 	else
-		. += SPAN_NOTICE("The biocontainment seal is intact.")
+		to_chat(user, SPAN_NOTICE("The biocontainment seal is intact."))
 
 // ============================================================================
 // SCP-610 INFECTION SYSTEM
@@ -201,6 +202,10 @@
 	target.visible_message(SPAN_WARNING("[target] scratches at their skin frantically!"))
 
 	target.adjustToxLoss(5)
+
+	var/obj/item/organ/external/chest = target.get_organ(BP_CHEST)
+	if(chest)
+		target.infest_with_parasite(/obj/item/organ/internal/parasite/malignant_tumour, chest, 60)
 
 	addtimer(CALLBACK(src, PROC_REF(progress_infection), target, "stage_1"), infection_stages["stage_1"])
 
@@ -342,7 +347,7 @@
 /mob/living/simple_animal/hostile/scp610_fleshman
 	name = "SCP-610 Fleshman"
 	desc = "A shambling mass of mutated flesh. It was once human."
-	icon = 'icons/scp/newscp610/slasher.dmi'
+	icon = 'icons/SCP/newscp610/slasher.dmi'
 	icon_state = "slasher"
 	icon_living = "slasher"
 	icon_dead = "slasher"
@@ -399,7 +404,7 @@
 /mob/living/simple_animal/hostile/scp610_flesh_walker
 	name = "SCP-610 Fleshwalker"
 	desc = "A horrifying abomination of flesh and bone, moving on spiky protrusions with terrifying speed."
-	icon = 'icons/scp/newscp610/leaper.dmi'
+	icon = 'icons/SCP/newscp610/leaper.dmi'
 	icon_state = "body"
 	icon_living = "body"
 	icon_dead = "body_lying"
@@ -456,7 +461,7 @@
 /mob/living/simple_animal/hostile/scp610_half_infested
 	name = "SCP-610 Half-Infested"
 	desc = "A human being consumed by SCP-610. Flesh bubbles and writhes across half their body."
-	icon = 'icons/scp/newscp610/puker.dmi'
+	icon = 'icons/SCP/newscp610/puker.dmi'
 	icon_state = "puker"
 	icon_living = "puker"
 	icon_dead = "puker"
@@ -656,7 +661,7 @@
 /turf/open/flesh
 	name = "flesh creep"
 	desc = "The ground is covered in a thin layer of pulsating flesh. It's warm to the touch."
-	icon = 'icons/scp/newscp610/flesh_tile.dmi'
+	icon = 'icons/SCP/newscp610/flesh_tile.dmi'
 	icon_state = "flesh_tile-0"
 
 	var/infection_chance = 5
@@ -695,11 +700,9 @@
 		scp610_infect(L, 8)
 
 /turf/open/flesh/attackby(obj/item/I, mob/user, params)
-	if(1000 > 300)
-		user.visible_message(SPAN_NOTICE("[user] scorches [src] with [I]!"))
-		ChangeTurf(/turf/simulated/floor/tiled)
-		return
-	return ..()
+	user.visible_message(SPAN_NOTICE("[user] scorches [src] with [I]!"))
+	ChangeTurf(/turf/simulated/floor/tiled)
+	return
 
 /turf/open/flesh/node
 	name = "flesh node"
@@ -711,7 +714,7 @@
 	if(world.time < last_infection_check + infection_check_interval)
 		return
 
-	for(var/turf/T in RANGE_TURFS(1, src))
+	for(var/turf/T in RANGE_TURFS(src, 1))
 		if(T.scp610_corrupted)
 			continue
 		if(T.density)
@@ -780,7 +783,7 @@
 				to_chat(user, SPAN_WARNING("You need a breach to study active infection patterns."))
 
 /obj/item/reagent_containers/glass/bottle/scp610/proc/on_containment_breach()
-	hook_scp_breach("SCP-610", src)
+	hook_scp_breach("610", src)
 
 /obj/item/reagent_containers/glass/bottle/scp610/proc/on_recontainment()
 	containment_breached = FALSE
@@ -789,6 +792,7 @@
 		if(core.source_bottle == src)
 			qdel(core)
 			break
+	hook_scp_recontained("610", src)
 
 // ============================================================================
 // SCP-610 AMNESTIC CURE

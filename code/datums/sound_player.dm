@@ -197,6 +197,13 @@ GLOBAL_DATUM_INIT(sound_player, /decl/sound_player, new)
 		if(!(v.abilities & VIRTUAL_ABILITY_HEAR))
 			return
 		listener = v.host
+	if(!listener || isobserver(listener))
+		return
+	if(!ismob(listener))
+		return
+	var/mob/listener_mob = listener
+	if(!listener_mob.client)
+		return
 	if(listener in listeners)
 		return
 

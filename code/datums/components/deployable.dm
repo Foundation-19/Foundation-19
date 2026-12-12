@@ -1,6 +1,4 @@
-// Deployable: an item that unfolds into a structure in front of the user
-// after a short build delay. Adapted from daedalusdock; uses our
-// attack_self-less afterattack signal and do_after signature.
+
 /datum/component/deployable
 	var/deploy_time = 5 SECONDS
 	var/thing_to_be_deployed
@@ -33,6 +31,9 @@
 	deploying = TRUE
 	to_chat(user, SPAN_NOTICE("You begin deploying \the [source]..."))
 	playsound(source, 'sounds/items/Ratchet.ogg', 50, TRUE)
+	INVOKE_ASYNC(src, PROC_REF(deploy_async), source, user, deploy_location)
+
+/datum/component/deployable/proc/deploy_async(obj/item/source, mob/user, turf/deploy_location)
 	if(!do_after(user, deploy_time, source))
 		deploying = FALSE
 		return
