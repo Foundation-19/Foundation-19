@@ -73,11 +73,15 @@
 	return new projectile_type(src)
 
 /obj/item/gun/energy/proc/get_external_power_supply()
-	if(isrobot(loc) || istype(loc, /obj/item/rig_module) || istype(loc, /obj/item/mech_equipment))
+	if(isrobot(loc) || istype(loc, /obj/item/rig_module) || istype(loc, /obj/item/mech_equipment) || istype(loc, /mob/living/exosuit))
 		return loc.get_cell()
 
 /obj/item/gun/energy/examine(mob/user)
 	. = ..(user)
+	describe_charge(user)
+
+/// Tells the examiner how much power is left. Separate from examine() so guns that don't fire shots can word it their own way.
+/obj/item/gun/energy/proc/describe_charge(mob/user)
 	if(!power_supply)
 		to_chat(user, "Seems like it's dead.")
 		return
