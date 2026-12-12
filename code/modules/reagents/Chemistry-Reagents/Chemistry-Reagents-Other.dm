@@ -358,6 +358,16 @@
 	color = "#808080"
 	value = 8
 
+// Salted hydrogel, the same family as the gel under defibrillator pads and ECG electrodes. Electrolasers spray it: the salt carries the current and the glycerol keeps the jet in one piece.
+/datum/reagent/electrolyte_gel
+	name = "Electrolytic Gel"
+	description = "A clear, salty hydrogel of water, glycerol and sodium chloride, like the conductive gel used under defibrillator pads. It conducts electricity very well and holds together in a long, unbroken stream."
+	taste_description = "salty slime"
+	reagent_state = LIQUID
+	color = "#a8dcef"
+	alpha = 170
+	value = 2
+
 /datum/reagent/nitroglycerin
 	name = "Nitroglycerin"
 	description = "Nitroglycerin is a heavy, colorless, oily, explosive liquid obtained by nitrating glycerol."

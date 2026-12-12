@@ -418,6 +418,13 @@
 	required_reagents = list(/datum/reagent/sodium = 1, /datum/reagent/acid/hydrochloric = 1)
 	result_amount = 2
 
+/datum/chemical_reaction/electrolyte_gel
+	name = "Electrolytic Gel"
+	result = /datum/reagent/electrolyte_gel
+	required_reagents = list(/datum/reagent/water = 2, /datum/reagent/glycerol = 1, /datum/reagent/sodiumchloride = 1)
+	result_amount = 4
+	mix_message = "The solution thickens into a clear, slippery gel."
+
 /datum/chemical_reaction/condensedcapsaicin
 	name = "Condensed Capsaicin"
 	result = /datum/reagent/capsaicin/condensed

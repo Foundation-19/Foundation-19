@@ -33,6 +33,11 @@
 	use_external_power = TRUE
 	has_safety = FALSE
 	self_recharge = TRUE
+	// Built-in reservoir instead of a canister; refill by clicking a water tank with it selected
+	allow_canister = FALSE
+	allow_pack = FALSE
+	canister_type = null
+	reservoir_volume = 1500
 
 /obj/item/gun/energy/ionrifle/mounted/mech
 	use_external_power = TRUE
