@@ -611,7 +611,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			var/mob/M = PossibleSCP
 			if(M.client || M.stat == DEAD)
 				return FALSE
-		if(PSCP.possessed)
+		if(PSCP.possessed && PSCP.is_held())
 			return FALSE
 		if(PSCP.classification == SCP_SAFE)
 			if(jobban_isbanned(src, "Safe SCP"))
@@ -631,7 +631,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		var/mob/M = PossibleSCP
 		if(M.client || M.stat == DEAD)
 			return FALSE
-	if(PSCP.possessed)
+	if(PSCP.possessed && PSCP.is_held())
 		return FALSE
 	if(SSscp_blacklist.manager.is_blacklisted(src.ckey, PSCP.designation))
 		return FALSE
