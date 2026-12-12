@@ -23,13 +23,19 @@
 
 	var/datum/research/files
 	var/list/datum/design/queue = list()
+	/// Most designs the build queue will hold, so bulk orders can't grow it forever.
+	var/max_queue = 50
 	var/progress = 0
 	var/busy = 0
+	/// Paused fabricators keep their queue but don't work on it.
+	var/paused = FALSE
 
 	var/list/categories = list()
 	var/category = null
 	var/manufacturer = null
 	var/sync_message = ""
+	/// world.time of the last research sync; syncing scans the whole area, so it's rate limited.
+	var/last_sync = 0
 
 /obj/machinery/robotics_fabricator/Initialize()
 	files = new /datum/research(src) //Setup the research data holder.
@@ -70,6 +76,7 @@
 
 	T += total_component_rating_of_type(/obj/item/stock_parts/micro_laser)// Not resetting T is intended; speed is affected by both
 	speed = T / 2 // 1 -> 3
+	update_static_data_for_all_viewers() // costs and build times changed
 
 /obj/machinery/robotics_fabricator/interface_interact(mob/user)
 	tgui_interact(user)
@@ -88,9 +95,7 @@
 	if(current)
 		data["current"] = current.name
 	data["queue"] = get_queue_names()
-	data["buildable"] = get_build_options()
 	data["category"] = category
-	data["categories"] = categories
 	if(all_robolimbs)
 		var/list/T = list()
 		for(var/A in all_robolimbs)
@@ -105,7 +110,19 @@
 	data["sync"] = sync_message
 	if(current)
 		data["builtperc"] = round((progress / current.time) * 100)
+	data["busy"] = busy
+	data["paused"] = paused
+	data["max_queue"] = max_queue
 
+	return data
+
+// The design list only changes on a research sync or a parts change, so it goes
+// in static data (sent once) instead of every update. The UI works out what's
+// missing from the live material counts in tgui_data.
+/obj/machinery/robotics_fabricator/tgui_static_data(mob/user)
+	var/list/data = list()
+	data["buildable"] = get_build_options()
+	data["categories"] = categories
 	return data
 
 /obj/machinery/robotics_fabricator/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
@@ -113,10 +130,27 @@
 		return TRUE
 
 	if(action == "build")
-		add_to_queue(text2num(params["build"]))
+		var/build_index = text2num(params["build"])
+		var/build_amount = sanitize_integer(text2num(params["amount"]), 1, 25, 1)
+		for(var/i in 1 to build_amount)
+			if(!add_to_queue(build_index))
+				break
 
 	if(action == "remove")
 		remove_from_queue(text2num(params["remove"]))
+
+	if(action == "pause")
+		paused = !paused
+		update_busy()
+
+	if(action == "clear_queue")
+		// The design being built stays, like the other lathes; the rest goes.
+		if(busy && length(queue))
+			queue.Cut(2)
+		else
+			queue.Cut()
+			progress = 0
+		update_busy()
 
 	if(action == "category")
 		if(params["category"] in categories)
@@ -191,7 +225,9 @@
 	return 1
 
 /obj/machinery/robotics_fabricator/proc/update_busy()
-	if(queue.len)
+	if(paused)
+		busy = 0
+	else if(queue.len)
 		if(can_build(queue[1]))
 			busy = 1
 		else
@@ -200,11 +236,20 @@
 		busy = 0
 
 /obj/machinery/robotics_fabricator/proc/add_to_queue(index)
+	// The index comes from the client, so check it points at a design this fab can make.
+	if(!isnum(index) || !is_valid_index(index, files.known_designs) || length(queue) >= max_queue)
+		return FALSE
 	var/datum/design/D = files.known_designs[index]
+	if(!D.build_path || !(D.build_type & MECHFAB))
+		return FALSE
 	queue += D
 	update_busy()
+	return TRUE
 
 /obj/machinery/robotics_fabricator/proc/remove_from_queue(index)
+	// The index comes from the client.
+	if(!isnum(index) || !is_valid_index(index, queue))
+		return
 	if(index == 1)
 		progress = 0
 	if (length(queue) >= index)
@@ -250,7 +295,11 @@
 		var/datum/design/D = files.known_designs[i]
 		if(!D.build_path || !(D.build_type & MECHFAB))
 			continue
-		. += list(list("name" = D.name, "id" = i, "category" = D.category, "resourses" = get_design_resourses(D), "time" = get_design_time(D)))
+		var/list/cost_list = list()
+		for(var/M in D.materials)
+			// Same test as can_build(), so a flagged material is what blocks the build.
+			cost_list += list(list("name" = capitalize(M), "amount" = D.materials[M] * mat_efficiency))
+		. += list(list("name" = D.name, "id" = i, "category" = D.category, "resourses" = get_design_resourses(D), "cost_list" = cost_list, "time" = get_design_time(D)))
 
 /obj/machinery/robotics_fabricator/proc/get_design_resourses(datum/design/D)
 	var/list/F = list()
@@ -272,6 +321,7 @@
 		categories |= D.category
 	if(!category || !(category in categories))
 		category = categories[1]
+	update_static_data_for_all_viewers() // designs may have changed (sync)
 
 /obj/machinery/robotics_fabricator/proc/get_materials()
 	. = list()
@@ -308,8 +358,11 @@
 		else
 			return
 	var/obj/item/stack/material/S = new mattype(loc)
+	// The amount comes from the client: whole sheets, at most one full stack.
+	amount = round(amount)
 	if(amount <= 0)
 		amount = S.max_amount
+	amount = min(amount, S.max_amount)
 	var/ejected = min(round(materials[material] / S.perunit), amount)
 	S.amount = min(ejected, amount)
 	if(S.amount <= 0)
@@ -321,7 +374,12 @@
 	update_busy()
 
 /obj/machinery/robotics_fabricator/proc/sync()
+	if(world.time < last_sync + 3 SECONDS)
+		sync_message = "Sync in progress, try again in a moment."
+		return
+	last_sync = world.time
 	sync_message = "Error: no console found."
+	var/synced = FALSE
 	for(var/obj/machinery/computer/rdconsole/RDC in get_area_all_atoms(get_area(src)))
 		if(!RDC.sync)
 			continue
@@ -329,6 +387,8 @@
 			files.AddTech2Known(T)
 		for(var/datum/design/D in RDC.files.known_designs)
 			files.AddDesign2Known(D)
-		files.RefreshResearch()
+		synced = TRUE
 		sync_message = "Sync complete."
+	if(synced)
+		files.RefreshResearch()
 	update_categories()

@@ -28,6 +28,7 @@
 				A.fab_status_flags &= ~FAB_HACKED
 			else
 				A.fab_status_flags |= FAB_HACKED
+			A.recipes_changed()
 		if(WIRE_ELECTRIFY)
 			if(mend)
 				A.fab_status_flags &= ~FAB_SHOCKED
@@ -46,9 +47,11 @@
 	switch(wire)
 		if(WIRE_AUTOLATHE_HACK)
 			A.fab_status_flags ^= FAB_HACKED
+			A.recipes_changed()
 			spawn(50)
 				if(A && !is_cut(wire))
 					A.fab_status_flags &= ~FAB_HACKED
+					A.recipes_changed()
 		if(WIRE_ELECTRIFY)
 			A.fab_status_flags ^= FAB_SHOCKED
 			spawn(50)

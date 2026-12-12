@@ -10,7 +10,8 @@
 
 	// Print the item.
 	if(ispath(currently_building.target_recipe.path, /obj/item/stack))
-		new currently_building.target_recipe.path(get_turf(src), amount = currently_building.multiplier)
+		// Positional: stack subtypes name this argument differently (cable coil calls it length).
+		new currently_building.target_recipe.path(get_turf(src), currently_building.multiplier)
 	else
 		new currently_building.target_recipe.path(get_turf(src))
 	QDEL_NULL(currently_building)
@@ -20,8 +21,13 @@
 /obj/machinery/fabricator/proc/start_building()
 	if(!(fab_status_flags & FAB_BUSY) && is_functioning())
 		fab_status_flags |= FAB_BUSY
-		update_use_power(POWER_USE_ACTIVE)
+		update_use_power(paused ? POWER_USE_IDLE : POWER_USE_ACTIVE)
 		update_icon()
+
+/obj/machinery/fabricator/proc/toggle_pause()
+	paused = !paused
+	if(fab_status_flags & FAB_BUSY)
+		update_use_power(paused ? POWER_USE_IDLE : POWER_USE_ACTIVE)
 
 /obj/machinery/fabricator/proc/stop_building()
 	if(fab_status_flags & FAB_BUSY)
@@ -44,8 +50,13 @@
 	// Do some basic sanity checking.
 	if(!is_functioning() || !istype(recipe) || !(recipe in SSfabrication.get_recipes(fabricator_class)))
 		return
+	// Hidden recipes need a hacked lathe; the reference comes from the client.
+	if(recipe.hidden && !(fab_status_flags & FAB_HACKED))
+		return
+	if(length(queued_orders) >= max_queue)
+		return
 	multiplier = sanitize_integer(multiplier, 1, 100, 1)
-	if(!ispath(recipe, /obj/item/stack) && multiplier > 1)
+	if(!ispath(recipe.path, /obj/item/stack) && multiplier > 1)
 		multiplier = 1
 
 	// Check if sufficient resources exist.
@@ -70,3 +81,4 @@
 		get_next_build()
 	else
 		start_building()
+	return TRUE
