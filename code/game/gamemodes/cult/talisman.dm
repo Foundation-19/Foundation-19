@@ -34,9 +34,9 @@
 		M.set_silence_if_lower(15 SECONDS)
 	else if(iscarbon(M))
 		var/mob/living/carbon/C = M
-		C.set_silence_if_lower(15 SECONDS)
-		C.Weaken(20)
-		C.Stun(20)
+		C.set_silence_if_lower(10 SECONDS)
+		C.Weaken(10)
+		C.Stun(10)
 	admin_attack_log(user, M, "Used a stun talisman.", "Was victim of a stun talisman.", "used a stun talisman on")
 	user.unEquip(src)
 	qdel(src)

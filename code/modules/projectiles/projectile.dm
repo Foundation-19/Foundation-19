@@ -785,7 +785,7 @@
 		return
 	for(var/i in 1 to required_moves)
 		pixel_move(required_moves)
-		if(QDELETED(src))
+		if(QDELETED(src)) // stopped this tick; the rest of the moves have nothing left to move~
 			return
 
 /obj/item/projectile/proc/setAngle(new_Angle)	//wrapper for overrides.
