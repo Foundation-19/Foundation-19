@@ -463,3 +463,57 @@ var/global/list/all_objectives = list()
 
 /datum/objective/informant
 	explanation_text = "Report useful information to the LCZ guards."
+
+/datum/objective/dclass_target
+
+/datum/objective/dclass_target/find_target(list/excluded_minds)
+	var/list/possible_targets = list()
+	for(var/datum/mind/possible_target in SSticker.minds)
+		if(possible_target == owner || (possible_target in excluded_minds))
+			continue
+		if(!istype(possible_target.assigned_job, /datum/job/classd))
+			continue
+		if(ishuman(possible_target.current) && possible_target.current.stat != DEAD)
+			possible_targets += possible_target
+	if(length(possible_targets))
+		target = pick(possible_targets)
+	return target
+
+// the target's name plus the D-number on their ID; both are what other D-class know them by~
+/datum/objective/dclass_target/proc/get_target_label()
+	if(!target?.current)
+		return "nobody"
+	var/obj/item/card/id/target_id = target.current.GetIdCard()
+	if(target_id?.registered_name && target_id.registered_name != target.current.real_name)
+		return "[target.current.real_name] ([target_id.registered_name])"
+	return target.current.real_name
+
+/datum/objective/dclass_target/debt
+	/// dollars the debtor owes the enforcer
+	var/debt_amount = 0
+
+/datum/objective/dclass_target/debt/find_target(list/excluded_minds)
+	// Traders are the usual debtors when one is on shift.
+	if(prob(50))
+		var/list/trader_minds = GLOB.traders.current_antagonists - owner - excluded_minds
+		for(var/datum/mind/trader_mind in trader_minds)
+			if(!ishuman(trader_mind.current) || trader_mind.current.stat == DEAD)
+				trader_minds -= trader_mind
+		if(length(trader_minds))
+			target = pick(trader_minds)
+	if(!target)
+		..()
+	debt_amount = rand(10, 20) * 10
+	if(target)
+		explanation_text = "Collect [debt_amount] dollars, or goods worth as much, from [get_target_label()] before the shift ends."
+	else
+		explanation_text = "Free Objective"
+	return target
+
+// tell the debtor who they owe so both sides share the same story~
+/datum/objective/dclass_target/debt/proc/notify_debtor()
+	if(!target?.current || !owner?.current)
+		return
+	var/debt_note = "You owe [owner.current.real_name] [debt_amount] dollars from an old deal. They will come to collect."
+	to_chat(target.current, SPAN_WARNING(debt_note))
+	target.current.StoreMemory(debt_note, /decl/memory_options/system)

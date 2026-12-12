@@ -57,6 +57,8 @@
 #define MODE_HUNTER        "hunter"
 #define MODE_TRADER        "trader"
 #define MODE_INFORMANT     "informant"
+#define MODE_RINGLEADER    "ringleader"
+#define MODE_ENFORCER      "enforcer"
 
 #define DEFAULT_TELECRYSTAL_AMOUNT 130
 #define IMPLANT_TELECRYSTAL_AMOUNT(x) (round(x * 0.49)) // If this cost is ever greater than half of DEFAULT_TELECRYSTAL_AMOUNT then it is possible to buy more TC than you spend
