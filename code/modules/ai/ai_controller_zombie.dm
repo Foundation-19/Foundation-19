@@ -54,6 +54,11 @@
 			return BT_SUCCESS
 	else if(get_dist(pawn, target) <= 1)
 		return BT_SUCCESS
+	if(controller.follow_path(target))
+		stuck_steps = 0
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
 	var/turf/next = get_step_towards(pawn, target)
 	if(next)
 		for(var/atom/movable/obstacle in next)

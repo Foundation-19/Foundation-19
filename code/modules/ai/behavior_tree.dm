@@ -197,6 +197,11 @@
 		stuck_steps = 0
 	if(pawn.loc == target.loc || get_dist(pawn, target) <= stop_distance)
 		return BT_SUCCESS
+	if(controller.follow_path(target))
+		stuck_steps = 0
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
 	if(step_towards(pawn, target))
 		stuck_steps = 0
 		return BT_RUNNING
