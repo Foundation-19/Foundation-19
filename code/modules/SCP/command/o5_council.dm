@@ -59,7 +59,7 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 	message_admins("[key_name_admin(user)] ordered an emergency redeployment.")
 	return TRUE
 
-/client/verb/o5_emergency_announcement()
+/client/proc/o5_emergency_announcement()
 	set name = "O5: Emergency Announcement"
 	set category = "O5 Command"
 	set desc = "Broadcast a site-wide message under O5 authority."
@@ -71,7 +71,7 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 		return
 	GLOB.o5_council.emergency_announcement(mob, message)
 
-/client/verb/o5_authorize_lockdown()
+/client/proc/o5_authorize_lockdown()
 	set name = "O5: Initiate Lockdown"
 	set category = "O5 Command"
 	set desc = "Authorize a facility-wide lockdown."
@@ -84,7 +84,7 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 	var/reason = tgui_input_text(mob, "Reason for lockdown:", "O5 Authorization", "Site command directive.", 120)
 	GLOB.o5_council.authorize_lockdown(mob, reason)
 
-/client/verb/o5_lift_lockdown()
+/client/proc/o5_lift_lockdown()
 	set name = "O5: Lift Lockdown"
 	set category = "O5 Command"
 	set desc = "Rescind a facility-wide lockdown."
@@ -96,7 +96,7 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 		return
 	GLOB.o5_council.lift_lockdown(mob)
 
-/client/verb/o5_emergency_redeployment()
+/client/proc/o5_emergency_redeployment()
 	set name = "O5: Emergency Redeployment"
 	set category = "O5 Command"
 	set desc = "Lift lockdown, stand down to green alert, and recall all personnel."
@@ -107,3 +107,15 @@ GLOBAL_DATUM_INIT(o5_council, /datum/o5_council, new)
 	if(confirm != "Order")
 		return
 	GLOB.o5_council.emergency_redeployment(mob)
+
+/client/proc/sync_o5_verbs()
+	var/static/list/o5_verbs = list(
+		/client/proc/o5_emergency_announcement,
+		/client/proc/o5_authorize_lockdown,
+		/client/proc/o5_lift_lockdown,
+		/client/proc/o5_emergency_redeployment,
+	)
+	if(mob && GLOB.o5_council && GLOB.o5_council.is_o5(mob))
+		add_verb(src, o5_verbs)
+	else
+		remove_verb(src, o5_verbs)
