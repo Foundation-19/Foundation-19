@@ -51,6 +51,7 @@ GLOBAL_VAR(href_logfile)
 /world/New()
 	//set window title
 	name = "[server_name] - [GLOB.using_map.full_name]"
+	log_world("TGS-DIAG: world/New after GLOB")
 
 	if(isnull(game_id))
 		game_id = ""
@@ -69,12 +70,14 @@ GLOBAL_VAR(href_logfile)
 			t = round(t / l)
 
 	make_datum_references_lists() //initialises global lists for referencing frequently used datums (so that we only ever do it once)
+	log_world("TGS-DIAG: world/New after make_datum_references_lists")
 
 	//logs
 	SetupLogs()
 	var/date_string = time2text(world.realtime, "YYYY/MM/DD")
 	diary = file("data/logs/[date_string].log")
 	to_file(diary, "[log_end]\n[log_end]\nStarting up. (ID: [game_id]) [time2text(world.timeofday, "hh:mm.ss")][log_end]\n---------------------[log_end]")
+	log_world("TGS-DIAG: world/New after log setup")
 
 	if(config && config.log_runtime)
 		var/runtime_log = file("data/logs/runtime/[date_string]_[time2text(world.timeofday, "hh-mm")]_[game_id].log")
@@ -91,6 +94,7 @@ GLOBAL_VAR(href_logfile)
 		to_world_log("Your server's byond version does not meet the recommended requirements for this server. Please update BYOND")
 
 	LoadVerbs(/datum/verbs/menu)
+	log_world("TGS-DIAG: world/New after LoadVerbs")
 
 	GLOB.timezoneOffset = world.timezone * 36000
 
@@ -100,11 +104,14 @@ GLOBAL_VAR(href_logfile)
 	// Database masterinit
 	SSdbcore.CheckSchemaVersion()
 	SSdbcore.SetRoundID()
+	log_world("TGS-DIAG: world/New after SSdbcore")
 
 	callHook("startup")
+	log_world("TGS-DIAG: world/New after callHook startup")
 
 	//TGS
 	TgsNew(new /datum/tgs_event_handler/impl, TGS_SECURITY_TRUSTED)
+	log_world("TGS-DIAG: world/New after TgsNew")
 	revdata.load_tgs_info()
 	TgsInitializationComplete();
 

@@ -151,7 +151,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	project.description = description
 	project.scp_targets = scp_targets ? scp_targets.Copy() : list()
 	project.required_points = required_points
-	project.proposed_by = proposer ? key_name(proposer) : "system"
+	project.proposed_by = proposer ? strip_html_properly(key_name(proposer)) : "system"
 	project.status = PROJECT_PROPOSED
 	projects += project
 	add_research_log("PROJECT", "New project proposed: '[title]' by [project.proposed_by].")
@@ -161,7 +161,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	if(!project || project.status != PROJECT_PROPOSED)
 		return FALSE
 	project.status = PROJECT_ACTIVE
-	project.approved_by = approver ? key_name(approver) : "system"
+	project.approved_by = approver ? strip_html_properly(key_name(approver)) : "system"
 	project.approval_time = world.time
 	add_research_log("PROJECT", "Project '[project.title]' approved by [project.approved_by].")
 	return TRUE
@@ -353,6 +353,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 // ---------------------------------------------------------------------------
 
 /datum/scp_research_director/proc/add_research_log(tag, text)
+	text = strip_html_properly(text)
 	research_log += list(list("tag" = tag, "text" = text, "time" = station_time_timestamp()))
 	if(research_log.len > 200)
 		research_log.Cut(1, 2)
