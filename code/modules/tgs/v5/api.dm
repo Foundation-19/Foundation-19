@@ -31,8 +31,8 @@
 
 	var/detached = FALSE
 
-/datum/tgs_api/v5/New()
-	. = ..()
+/datum/tgs_api/v5/New(datum/tgs_event_handler/event_handler, datum/tgs_version/version)
+	. = ..(event_handler, version)
 	interop_version = version
 	TGS_DEBUG_LOG("V5 API created: [json_encode(args)]")
 
