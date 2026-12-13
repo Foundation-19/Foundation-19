@@ -132,15 +132,19 @@
 
 	return ..()
 
-/obj/item/organ/internal/brain/examine(mob/user)
-	. = ..()
-	if(brainmob && brainmob.client)//if thar be a brain inside... the brain.
-		to_chat(user, SPAN_NOTICE(SPAN_BOLD("You can feel the small spark of life still left in this one.")))
-	else
-		to_chat(user, SPAN_DEADSAY("This one seems particularly lifeless. Perhaps it will regain some of its luster later.."))
-
 /obj/item/organ/internal/brain/show_decay_status(mob/user)
+	// A brain in a head or an MMI has no decay worth reporting.
+	if(owner || is_preserved())
+		return
+	// the same rules mmi/attackby() checks; nothing to bond means no MMI will take it~
+	if(!brainmob || !can_use_mmi)
+		to_chat(user, SPAN_WARNING("There's nothing left in \the [src] for an MMI to bond with."))
+		return
 	if(!(status & ORGAN_DEAD))
+		if(germ_level >= INFECTION_LEVEL_TWO)
+			to_chat(user, SPAN_NOTICE("\The [src] is starting to spoil, but an MMI would still take it."))
+		else
+			to_chat(user, SPAN_NOTICE("\The [src] is still fresh enough for an MMI."))
 		return
 	if(rot >= max_damage)
 		to_chat(user, SPAN_WARNING("\The [src] has rotted too far for any MMI to take it."))
