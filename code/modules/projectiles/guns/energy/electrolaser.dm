@@ -16,10 +16,11 @@
 
 #define ELECTROLASER_CONDUCTIVITY 1
 #define ELECTROLASER_COHESION 2
+#define ELECTROLASER_FOREIGN 3
 
-/// Returns list(conductivity, cohesion), each 0..1, for a reagent mixture.
+/// Returns list(conductivity, cohesion, foreign) for a reagent mixture. Conductivity and cohesion are 0..1; foreign is the volume of reagents that aren't electrolytes.
 /proc/electrolaser_fluid_profile(datum/reagents/fluid)
-	. = list(0, 0)
+	. = list(0, 0, 0)
 	if(!fluid || fluid.total_volume <= 0)
 		return
 
@@ -27,6 +28,7 @@
 	var/salt = 0
 	var/conduct = 0
 	var/cohesion = 0
+	var/foreign = 0
 	for(var/datum/reagent/R in fluid.reagent_list)
 		var/amount = R.volume
 		if(istype(R, /datum/reagent/electrolyte_gel))
@@ -41,7 +43,7 @@
 			conduct += amount * 0.2
 			carrier += amount
 		else if(istype(R, /datum/reagent/water))
-			conduct += amount * 0.08
+			conduct += amount * 0.18
 			carrier += amount
 		else if(istype(R, /datum/reagent/ethanol))
 			conduct += amount * 0.03
@@ -50,12 +52,15 @@
 			salt += amount
 		else if(istype(R, /datum/reagent/glycerol) || istype(R, /datum/reagent/slime_jelly))
 			cohesion += amount * 0.8
+		else
+			foreign += amount
 
 	if(salt && carrier)
 		conduct += carrier * 0.65 * min((salt / carrier) / 0.1, 1)
 
 	.[ELECTROLASER_CONDUCTIVITY] = Clamp(conduct / fluid.total_volume, 0, 1)
 	.[ELECTROLASER_COHESION] = Clamp(cohesion / fluid.total_volume, 0, 1)
+	.[ELECTROLASER_FOREIGN] = foreign
 
 /// Prints the conductivity gauge reading if the examiner has basic weapons or chemistry training.
 /proc/electrolaser_describe_conductivity(mob/user, datum/reagents/fluid)
@@ -74,8 +79,8 @@
 			rating = "very poor"
 	to_chat(user, "Its conductivity gauge reads <b>[rating]</b>.")
 
-/// Fills a fluid holder from an adjacent reagent dispenser tank.
-/proc/electrolaser_refill_from_dispenser(atom/holder, obj/structure/reagent_dispensers/tank, mob/user, delay = 1 SECOND, atom/source)
+/// Fills any atom holding reagents from an adjacent reagent dispenser tank, for holders that are not reagent_containers and so lack standard_dispenser_refill().
+/proc/refill_holder_from_dispenser(atom/holder, obj/structure/reagent_dispensers/tank, mob/user, delay = 1 SECOND, atom/source)
 	if(!holder)
 		to_chat(user, SPAN_WARNING("\The [source] lacks a fluid container."))
 		return
@@ -90,6 +95,9 @@
 	if(QDELETED(holder) || QDELETED(tank) || !tank.reagents?.total_volume)
 		return
 	var/moved = tank.reagents.trans_to_obj(holder, holder.reagents.get_free_space())
+	holder.add_fingerprint(user)
+	source?.add_fingerprint(user)
+	tank.add_fingerprint(user)
 	to_chat(user, SPAN_NOTICE("You fill \the [holder] with [moved] unit\s from \the [tank]."))
 	playsound(holder, 'sounds/effects/refill.ogg', 45, 1, -6)
 
@@ -229,12 +237,24 @@
 	var/stream_delay = 2
 	var/volume_per_tick = 1
 	var/stream_agony = 4
+	/// Share of stream_agony delivered one tile out, dropping by falloff_per_tile each tile after, never below min_falloff
+	var/close_falloff = 0.85
+	var/falloff_per_tile = 0.03
+	var/min_falloff = 0.4
+	/// Shocks weaker than these do nothing
+	var/min_stream_agony = 0.5
+	var/min_stray_agony = 0.3
+	/// Chance the jet breaks into droplets on the first tile past its cohesive length, rising each tile after
+	var/break_chance = 35
+	var/break_chance_per_tile = 20
 	var/spark_chance = 45
 	var/stray_shock_chance = 30
 	var/stray_agony = 1
 	var/knockback_threshold = 2
 	var/knockback_cooldown = 1 SECOND
 	var/splash_every = 5
+	/// With anything but electrolytes in the tank, this share of each splash leaks onto the firer as well
+	var/leak_fraction = 0.5
 	var/min_burst_ticks = 3
 	var/gel_hang_time = 6
 
@@ -249,6 +269,7 @@
 	var/tmp/last_energized = -INFINITY
 	var/tmp/last_conductivity = 0
 	var/tmp/list/shocked_this_burst
+	var/tmp/list/sprayed_this_burst
 	var/tmp/list/next_shock_message
 	var/tmp/list/next_knockback
 	var/tmp/spray_sound_tick = 0
@@ -313,6 +334,9 @@
 	pack = new_pack
 	new_pack.gun = src
 	if(user)
+		add_fingerprint(user)
+		new_pack.add_fingerprint(user)
+	if(user)
 		user.visible_message(SPAN_NOTICE("\The [user] plugs \the [new_pack]'s hose into \the [src]."), SPAN_NOTICE("You plug \the [new_pack]'s hose into \the [src]."), range = 3)
 	playsound(src, 'sounds/machines/click.ogg', 30, 1)
 	return TRUE
@@ -344,6 +368,8 @@
 			return TRUE
 		if(!user.unEquip(W, src))
 			return TRUE
+		add_fingerprint(user)
+		W.add_fingerprint(user)
 		W.atom_flags |= ATOM_FLAG_OPEN_CONTAINER
 		canister = W
 		user.visible_message(SPAN_NOTICE("\The [user] clicks \a [W] into \the [src]."), SPAN_NOTICE("You click \the [W] into \the [src]."), range = 3)
@@ -360,6 +386,9 @@
 			to_chat(user, SPAN_NOTICE("\The [holder] is full."))
 		else
 			var/moved = C.reagents.trans_to_obj(holder, C.amount_per_transfer_from_this)
+			add_fingerprint(user)
+			holder.add_fingerprint(user)
+			C.add_fingerprint(user)
 			to_chat(user, SPAN_NOTICE("You pour [moved] unit\s into \the [holder]."))
 			playsound(src, 'sounds/effects/pour.ogg', 25, 1)
 		return TRUE
@@ -383,7 +412,7 @@
 /obj/item/gun/energy/taser/carbine/afterattack(atom/A, mob/living/user, adjacent, params)
 	if(adjacent && istype(A, /obj/structure/reagent_dispensers))
 		stop_stream()
-		electrolaser_refill_from_dispenser(get_fluid_holder(), A, user, 1 SECOND, src)
+		refill_holder_from_dispenser(get_fluid_holder(), A, user, 1 SECOND, src)
 		return
 	return ..()
 
@@ -449,7 +478,7 @@
 		return
 	add_fingerprint(user)
 	if(!streaming && istype(target, /obj/structure/reagent_dispensers) && user.Adjacent(target))
-		electrolaser_refill_from_dispenser(get_fluid_holder(), target, user, 1 SECOND, src)
+		refill_holder_from_dispenser(get_fluid_holder(), target, user, 1 SECOND, src)
 		return
 	start_stream(target, user, FALSE)
 
@@ -462,16 +491,12 @@
 			else
 				burst_ticks_left = max(burst_ticks_left, min_burst_ticks)
 		return
-	if(!istype(target) || !istype(firer) || HAS_TRAIT(firer, TRAIT_PACIFISM) || (!waterproof && submerged()))
+	if(!istype(target) || !istype(firer) || !can_pull_trigger(firer))
 		return
-	if(!istype(firer, /mob/living/exosuit) && !special_check(firer))
+	var/atom/holder = get_fluid_holder()
+	if(!holder?.reagents.total_volume)
+		handle_click_empty(firer)
 		return
-	if(safety())
-		if(firer.a_intent == I_HURT && !firer.skill_fail_prob(SKILL_WEAPONS, 100, SKILL_EXPERIENCED, 0.5))
-			toggle_safety(firer)
-		else
-			handle_click_safety(firer)
-			return
 
 	streaming = TRUE
 	trigger_held = held
@@ -483,6 +508,7 @@
 	last_safety_check = world.time
 	RegisterSignal(firer, COMSIG_MOVED, PROC_REF(on_firer_moved))
 	stream_timer = addtimer(CALLBACK(src, PROC_REF(stream_tick)), stream_delay, TIMER_STOPPABLE | TIMER_LOOP)
+	handle_post_fire(firer, target)	// fire message, recoil and breaking rig cloaks, once per burst
 	stream_tick()
 
 /obj/item/gun/energy/taser/carbine/proc/stop_stream()
@@ -498,9 +524,11 @@
 	stream_firer = null
 	stream_reach = 0
 	shocked_this_burst = null
+	sprayed_this_burst = null
 	prune_cells(null, TRUE)
 
 /obj/item/gun/energy/taser/carbine/proc/on_firer_moved(atom/movable/mover, atom/old_loc, atom/new_loc)
+	SIGNAL_HANDLER
 	if(get_turf(old_loc) == get_turf(new_loc))
 		return
 	prune_cells(null, TRUE)
@@ -575,7 +603,7 @@
 		var/turf/T = path[i]
 		if(electrolaser_stream_blocked(prev, T))
 			break
-		if(!broken && (i > stream_range || (i > intact_length && prob(35 + 20 * (i - intact_length)))))
+		if(!broken && (i > stream_range || (i > intact_length && prob(break_chance + break_chance_per_tile * (i - intact_length)))))
 			broken = TRUE
 
 		var/obj/effect/electrolaser_gel/cell = gel_cells[T]
@@ -605,7 +633,7 @@
 
 	if(++splash_tick >= splash_every)
 		splash_tick = 0
-		fluid.splash(struck || splash_turf, volume_per_tick * splash_every)
+		spray_out(fluid, struck || splash_turf, profile[ELECTROLASER_FOREIGN] > 0)
 	if(splash_turf != start)
 		new /obj/effect/temp_visual/electrolaser_puff(start, splash_turf, fluid_color, 0)
 		new /obj/effect/temp_visual/electrolaser_puff(start, splash_turf, fluid_color, 1)
@@ -623,6 +651,25 @@
 			shock_mob(struck, conductivity, 0, FALSE)
 	check_backsplash()
 
+/// Puts one splash of the tank's contents on what the jet reached. Anything that isn't an electrolyte gets logged and also leaks back onto the firer.
+/obj/item/gun/energy/taser/carbine/proc/spray_out(datum/reagents/fluid, atom/hit, has_foreign)
+	var/amount = volume_per_tick * splash_every
+	if(has_foreign || fluid.should_admin_log())
+		var/hit_ref = "\ref[hit]"
+		LAZYINITLIST(sprayed_this_burst)
+		if(!(hit_ref in sprayed_this_burst))
+			sprayed_this_burst += hit_ref
+			var/contained = fluid.get_reagents()
+			if(ismob(hit))
+				admin_attack_log(stream_firer, hit, "Sprayed with \a [src] containing [contained]", "Was sprayed by \a [src] containing [contained]", "sprayed with \a [src] containing [contained]")
+			else
+				admin_attacker_log(stream_firer, "Sprayed \a [src] containing [contained] at [hit] ([hit.x],[hit.y],[hit.z])")
+	if(has_foreign)
+		// The pump seals are only made for electrolytes. Anything else seeps out around the grip onto whoever is holding it.
+		var/atom/leak_onto = istype(stream_firer, /mob/living/exosuit) ? get_turf(stream_firer) : stream_firer
+		fluid.splash(leak_onto, amount * leak_fraction)
+	fluid.splash(hit, amount)
+
 /// Loose gel on the firer's own tile closes the circuit from the nozzle straight through them.
 /obj/item/gun/energy/taser/carbine/proc/check_backsplash()
 	if(!streaming || !stream_firer || istype(stream_firer, /mob/living/exosuit) || world.time > last_energized + stream_delay * 2)
@@ -637,16 +684,27 @@
 		return
 	var/stray = !length
 	// A longer column of fluid is a bigger resistor
-	var/agony = conductivity * (stray ? stray_agony : stream_agony * max(0.4, 0.85 - 0.03 * (length - 1)))
-	if(agony < (stray ? 0.3 : 0.5))
+	var/agony = conductivity * (stray ? stray_agony : stream_agony * max(min_falloff, close_falloff - falloff_per_tile * (length - 1)))
+	if(agony < (stray ? min_stray_agony : min_stream_agony))
 		return
 
 	var/zone = (!backsplash && stream_firer?.zone_sel) ? stream_firer.zone_sel.selecting : BP_CHEST
-	// Melee armor on the zone hit keeps the gel off the skin. Weighed against about a second of spraying, not one small tick,
-	// since the armor system blocks small hits almost completely.
-	var/blocked = victim.get_blocked_ratio(zone, BRUTE, 0, 0, stream_agony * (10 / stream_delay))
-	agony *= 1 - Clamp(blocked, 0, 1)
-	if(agony < (stray ? 0.2 : 0.3))
+	var/siemens = 1
+	if(ishuman(victim))
+		var/mob/living/carbon/human/H = victim
+		if(!backsplash && shield_blocks(H))
+			return
+		var/obj/item/organ/external/affected = H.get_organ(check_zone(zone))
+		siemens = affected ? H.get_siemens_coefficient_organ(affected) : 0
+	if(siemens <= 0)
+		return
+	// Melee armor keeps the gel off the skin and insulation keeps current out. Only whichever stops more counts, not both.
+	// Armor is weighed against about a second of spraying, not one small tick, since the armor system blocks small hits almost completely.
+	// stun_effect_act() applies the insulation itself, so scale by what is left over after it.
+	var/blocked = Clamp(victim.get_blocked_ratio(zone, BRUTE, 0, 0, stream_agony * (10 / stream_delay)), 0, 1)
+	agony *= min(1 - blocked, siemens) / siemens
+	var/felt = agony * siemens
+	if(felt < (stray ? min_stray_agony : min_stream_agony) * 0.6)
 		return
 
 	var/victim_ref = "\ref[victim]"
@@ -657,14 +715,11 @@
 			to_chat(victim, SPAN_WARNING("A faintly stinging fluid hits you!"))
 		return
 
-	if(!victim.anchored && !victim.buckled && !victim.lying && world.time >= LAZYACCESS(next_knockback, victim_ref))
-		var/felt = agony
-		if(ishuman(victim))
-			var/mob/living/carbon/human/H = victim
-			var/obj/item/organ/external/affected = H.get_organ(check_zone(zone))
-			felt = affected ? felt * H.get_siemens_coefficient_organ(affected) : 0
+	if(felt >= knockback_threshold && !victim.anchored && !victim.buckled && !victim.lying && world.time >= LAZYACCESS(next_knockback, victim_ref))
 		var/push_dir = backsplash ? turn(victim.dir, 180) : get_dir(stream_firer, victim)
-		if(felt >= knockback_threshold && push_dir)
+		var/turf/landing = push_dir && get_step(victim, push_dir)
+		// Never shove someone off a ledge or out into space
+		if(landing && !isopenspace(landing) && !isspaceturf(landing))
 			LAZYSET(next_knockback, victim_ref, world.time + knockback_cooldown)
 			var/facing = victim.dir
 			step(victim, push_dir)
@@ -684,6 +739,21 @@
 	if(!(victim_ref in shocked_this_burst))
 		shocked_this_burst += victim_ref
 		admin_attack_log(stream_firer, victim, "Shocked with \a [src]", "Was shocked by \a [src]", "shocked with \a [src]")
+		if(!backsplash)
+			victim.ai_holder?.react_to_attack(stream_firer)
+
+/// A shield held up toward the nozzle catches the spray.
+/obj/item/gun/energy/taser/carbine/proc/shield_blocks(mob/living/carbon/human/H)
+	if(H.incapacitated())
+		return FALSE
+	for(var/obj/item/shield/S in list(H.l_hand, H.r_hand))
+		if(istype(S, /obj/item/shield/energy))
+			var/obj/item/shield/energy/E = S
+			if(!E.active)
+				continue
+		if(check_shield_arc(H, reverse_direction(H.dir), null, stream_firer))
+			return TRUE
+	return FALSE
 
 /*
  * Clip-in canister & backpack tank
@@ -702,6 +772,11 @@
 	. = ..()
 	if(distance <= 2)
 		electrolaser_describe_conductivity(user, reagents)
+
+/obj/item/reagent_containers/glass/electrolyte_canister/attackby(obj/item/W, mob/user)
+	if(istype(W, /obj/item/reagent_containers))
+		add_fingerprint(user)
+	return ..()
 
 /obj/item/reagent_containers/glass/electrolyte_canister/throw_impact(atom/hit_atom)
 	return
@@ -744,11 +819,13 @@
 		else
 			T.connect_pack(src, user)
 		return TRUE
+	if(istype(W, /obj/item/reagent_containers))
+		add_fingerprint(user)
 	return ..()
 
 /obj/item/electrolyte_pack/afterattack(atom/target, mob/user, proximity)
 	if(proximity && istype(target, /obj/structure/reagent_dispensers))
-		electrolaser_refill_from_dispenser(src, target, user, 2 SECONDS, src)
+		refill_holder_from_dispenser(src, target, user, 2 SECONDS, src)
 		return
 	return ..()
 
@@ -772,8 +849,11 @@
 	if(alert(usr, "Dump the whole pack out on the floor?", "Drain Pack", "Yes", "No") != "Yes")
 		return
 	if(!usr.incapacitated() && (src in usr) && isturf(usr.loc))
+		if(reagents.should_admin_log())
+			admin_attacker_log(usr, "Drained \a [src] containing [reagents.get_reagents()] onto the floor ([usr.x],[usr.y],[usr.z])")
 		reagents.splash(usr.loc, reagents.total_volume)
 		to_chat(usr, SPAN_NOTICE("You open the drain cock and empty \the [src] onto the floor."))
 
 #undef ELECTROLASER_CONDUCTIVITY
 #undef ELECTROLASER_COHESION
+#undef ELECTROLASER_FOREIGN
