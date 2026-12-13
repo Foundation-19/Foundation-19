@@ -25,14 +25,28 @@
 		im.blend_mode = BLEND_ADD
 		dust_cache["[i]"] = im
 
+/turf/space/proc/get_dust_appearance(dust_index)
+	var/static/list/appearance_cache = list()
+	var/image/cached = appearance_cache[dust_index]
+	if(cached)
+		return cached
+	cached = image('icons/turf/space.dmi')
+	cached.icon_state = "white"
+	cached.layer = TURF_LAYER
+	cached.plane = SPACE_PLANE
+	var/image/dust = dust_cache["[dust_index]"]
+	if(dust)
+		cached.overlays = list(dust)
+	appearance_cache[dust_index] = cached
+	return cached
 
 /turf/space/Initialize()
 	. = ..()
-	icon_state = "white"
-	update_starlight()
 	if (!dust_cache)
 		build_dust_cache()
-	add_overlay(dust_cache["[((x + y) ^ ~(x * y) + z) % 25]"])
+	appearance = get_dust_appearance(((x + y) ^ ~(x * y) + z) % 25)
+	if(config.starlight)
+		update_starlight()
 
 	if(!HasBelow(z))
 		return

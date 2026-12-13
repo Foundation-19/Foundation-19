@@ -1,13 +1,27 @@
 /proc/iconstate2appearance(icon, iconstate)
+	var/static/list/cache = list()
+	var/key = "[icon]|[iconstate]"
+	var/cached = cache[key]
+	if(cached)
+		return cached
 	var/static/image/stringbro = new()
 	stringbro.icon = icon
 	stringbro.icon_state = iconstate
-	return stringbro.appearance
+	cached = stringbro.appearance
+	cache[key] = cached
+	return cached
 
 /proc/icon2appearance(icon)
+	var/static/list/cache = list()
+	var/key = "[icon]"
+	var/cached = cache[key]
+	if(cached)
+		return cached
 	var/static/image/iconbro = new()
 	iconbro.icon = icon
-	return iconbro.appearance
+	cached = iconbro.appearance
+	cache[key] = cached
+	return cached
 
 /atom/proc/build_appearance_list(list/build_overlays)
 	if (!islist(build_overlays))
