@@ -77,13 +77,13 @@
 /// Fills a fluid holder from an adjacent reagent dispenser tank.
 /proc/electrolaser_refill_from_dispenser(atom/holder, obj/structure/reagent_dispensers/tank, mob/user, delay = 1 SECOND, atom/source)
 	if(!holder)
-		to_chat(user, SPAN_WARNING("\The [source] has nothing to hold fluid. Fit a canister or a pack hose first."))
+		to_chat(user, SPAN_WARNING("\The [source] lacks a fluid container."))
 		return
 	if(!tank.reagents?.total_volume)
 		to_chat(user, SPAN_NOTICE("\The [tank] is empty."))
 		return
 	if(!holder.reagents.get_free_space())
-		to_chat(user, SPAN_NOTICE("\The [holder] is already full."))
+		to_chat(user, SPAN_NOTICE("\The [holder] is full."))
 		return
 	if(ismob(user) && !istype(user, /mob/living/exosuit) && !do_after(user, delay, tank))
 		return
@@ -146,7 +146,7 @@
  */
 /obj/effect/electrolaser_gel
 	name = "gel spray"
-	desc = "A jet of conductive fluid."
+	desc = "A jet of fluid."
 	icon = 'icons/effects/electrolaser.dmi'
 	icon_state = "droplets"
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -195,8 +195,8 @@
  */
 /obj/item/gun/energy/taser/carbine
 	name = "electrolaser carbine"
-	desc = "The NT Mk44 NL is a two-handed stream stunner. It sprays a twin jet of conductive gel and drives a pulsed current down it, so anyone the jet touches gets an agonising jolt. \
-	It only works while the jet is unbroken, so stay close and keep the trigger held. Takes a clip-in electrolyte canister, or a hose from an electrolyte pack."
+	desc = " A electrolyte-drive fluidic blaster, designed by XXX, it fires two jets of electrified fluid over a distance to shock the target upon impact, \
+	can cause severe pain or discomfort if the fluid is applied to exposed skin for an extended period."
 	icon = 'icons/obj/guns/taser_carbine.dmi'
 	icon_state = "tasercarbine"
 	wielded_item_state = "tasercarbine-wielded"
@@ -213,10 +213,8 @@
 	charge_cost = 4
 	projectile_type = /obj/item/projectile/beam/stun	// Not fired; kept for gun comparison checks (e.g. SCP-914).
 	combustion = 0
-	codex_special_info = "Hold the trigger down to keep spraying; a single click only gives a short burst. The jet needs a moment to reach full length and breaks up if you move. \
-	The shock only lands while the jet is unbroken from the nozzle to the target, up to four tiles out, and loses strength down the length of the fluid column; beyond four tiles the fluid flies on as loose spray that mostly just wets people. Electrolytic gel conducts best and holds together the furthest; salt water (about one part table salt to ten parts water) is serviceable; plain water barely conducts. \
-	A solid shock makes the target stagger back a step, at most once a second. Windows, grilles and doors stop the jet. Armor keeps the gel off whatever it covers (energy armor best, hard vests and plates nearly as well), and insulated clothing helps on top. Don't walk forward into your own spray: loose gel on your own tile closes the circuit through your body and shocks you as hard as a point-blank hit.<br><br>\
-	Use the gun in hand to pop out its canister or unplug the pack hose. Pour fluid straight into the gun, or click a water or fuel tank next to you to fill it."
+	codex_special_info = "Automatic; holding the trigger down releases spray until the tank is empty. While it is capable of accepting any conductive fluid, performance might be degraded. \
+	Generally, it is adviseable to stand still when firing to prevent the gel from breaking up or splashing over the user. Note: backpack fluid containers may be used to extend the capacity of hand sprayers."
 
 	var/canister_type = /obj/item/reagent_containers/glass/electrolyte_canister/full
 	var/obj/item/reagent_containers/glass/electrolyte_canister/canister
@@ -234,7 +232,6 @@
 	var/spark_chance = 45
 	var/stray_shock_chance = 30
 	var/stray_agony = 1
-	var/physical_armor_weight = 0.6
 	var/knockback_threshold = 2
 	var/knockback_cooldown = 1 SECOND
 	var/splash_every = 5
@@ -356,7 +353,7 @@
 		var/obj/item/reagent_containers/C = W
 		var/atom/holder = get_fluid_holder()
 		if(!holder)
-			to_chat(user, SPAN_WARNING("\The [src] has nothing to hold fluid. Fit a canister or a pack hose first."))
+			to_chat(user, SPAN_WARNING("\The [src] lacks a fluid storage canister."))
 		else if(!C.reagents?.total_volume)
 			to_chat(user, SPAN_NOTICE("\The [C] is empty."))
 		else if(!holder.reagents.get_free_space())
@@ -391,7 +388,7 @@
 	return ..()
 
 /obj/item/gun/energy/taser/carbine/describe_charge(mob/user)
-	to_chat(user, power_supply ? "Its battery is at [round(power_supply.percent())]%." : "Its battery is missing.")
+	to_chat(user, power_supply ? "The battery is at [round(power_supply.percent())]%." : "The battery is missing.")
 
 /obj/item/gun/energy/taser/carbine/examine(mob/user, distance)
 	. = ..()
@@ -437,9 +434,8 @@
 	if(!istype(fire_at) || !istype(fire_by) || fire_by.get_active_hand() != src)
 		clear_autofire()
 		return FALSE
-	// Right next to you, intent decides: help intent never sprays (so you can use doors, consoles and teammates normally); any other intent sprays whatever you clicked.
-	// Never yourself, and never an adjacent tank, which you click to refill.
-	if(!streaming && fire_by.Adjacent(fire_at) && (fire_at == fire_by || istype(fire_at, /obj/structure/reagent_dispensers) || (fire_by.a_intent == I_HELP && !fire_by.aiming?.active)))
+	// Allow spraying adjacent floor turfs and non-help-intent mobs, without misfiring when clicking doors, consoles, tanks, yourself, or teammates on help intent
+	if(!streaming && fire_by.Adjacent(fire_at) && (fire_at == fire_by || isobj(fire_at) || (isliving(fire_at) && fire_by.a_intent == I_HELP && !fire_by.aiming?.active)))
 		return FALSE
 	start_stream(fire_at, fire_by, TRUE)
 	return streaming
@@ -646,11 +642,9 @@
 		return
 
 	var/zone = (!backsplash && stream_firer?.zone_sel) ? stream_firer.zone_sel.selecting : BP_CHEST
-	var/sample = stream_agony * (10 / stream_delay)
-	var/blocked = max(
-		victim.get_blocked_ratio(zone, BURN, 0, 0, sample),
-		physical_armor_weight * max(victim.get_blocked_ratio(zone, BRUTE, 0, 0, sample), victim.get_blocked_ratio(zone, BRUTE, DAM_BULLET, 0, sample))
-	)
+	// Melee armor on the zone hit keeps the gel off the skin. Weighed against about a second of spraying, not one small tick,
+	// since the armor system blocks small hits almost completely.
+	var/blocked = victim.get_blocked_ratio(zone, BRUTE, 0, 0, stream_agony * (10 / stream_delay))
 	agony *= 1 - Clamp(blocked, 0, 1)
 	if(agony < (stray ? 0.2 : 0.3))
 		return
@@ -660,10 +654,9 @@
 		victim.stun_effect_act(0, agony, zone, src)
 		if(world.time >= LAZYACCESS(next_shock_message, victim_ref))
 			LAZYSET(next_shock_message, victim_ref, world.time + 5 SECONDS)
-			to_chat(victim, SPAN_WARNING("The spray stings, faintly charged."))
+			to_chat(victim, SPAN_WARNING("A faintly stinging fluid hits you!"))
 		return
 
-	var/staggered = FALSE
 	if(!victim.anchored && !victim.buckled && !victim.lying && world.time >= LAZYACCESS(next_knockback, victim_ref))
 		var/felt = agony
 		if(ishuman(victim))
@@ -674,7 +667,7 @@
 		if(felt >= knockback_threshold && push_dir)
 			LAZYSET(next_knockback, victim_ref, world.time + knockback_cooldown)
 			var/facing = victim.dir
-			staggered = step(victim, push_dir)
+			step(victim, push_dir)
 			victim.setDir(facing)
 
 	victim.stun_effect_act(0, agony, zone, src)
@@ -687,19 +680,6 @@
 	else if(prob(50))
 		playsound(victim, 'sounds/weapons/taser2.ogg', 35, 1, -2)
 
-	if(world.time >= LAZYACCESS(next_shock_message, victim_ref))
-		LAZYSET(next_shock_message, victim_ref, world.time + 3 SECONDS)
-		if(backsplash)
-			victim.visible_message(
-				SPAN_DANGER("\The [victim] jerks as \the [src]'s current arcs back through the gel they walked into[staggered ? " and they stumble backwards" : ""]!"),
-				SPAN_DANGER("You've walked into your own spray! The current slams back through your body[staggered ? " and throws you back" : ""]!")
-			)
-		else
-			victim.visible_message(
-				SPAN_DANGER("\The [victim] convulses as current crackles down \the [src]'s gel stream into them[staggered ? ", staggering backwards" : ""]!"),
-				SPAN_DANGER("The gel stream sticks to you and current tears through your body[staggered ? ", driving you back a step" : ""]!")
-			)
-
 	LAZYINITLIST(shocked_this_burst)
 	if(!(victim_ref in shocked_this_burst))
 		shocked_this_burst += victim_ref
@@ -710,7 +690,7 @@
  */
 /obj/item/reagent_containers/glass/electrolyte_canister
 	name = "electrolyte canister"
-	desc = "A squat, screw-capped polymer canister that clips into the grip of an electrolaser carbine. Electrolytic gel works best; salt water will do in a pinch."
+	desc = "A polymer container designed to clip to a Mk 44 electrolyte gun."
 	icon = 'icons/obj/tools.dmi'
 	icon_state = "tank_normal"
 	volume = 60
@@ -732,14 +712,14 @@
 
 /obj/item/electrolyte_pack
 	name = "electrolyte pack"
-	desc = "A backpack reservoir of electrolytic gel with a reinforced feed hose. Plug an electrolaser carbine into it to feed the gun from the pack instead of its own canister."
+	desc = "A large fluid container, meant to hold gels, or fluids, for the Mk 44 electrolyte gun, fitted with a hose and a internal, motion-charged internal pump, designed for maximum pain compliance."
 	icon = 'icons/obj/storage.dmi'
 	icon_state = "welderpack"
 	slot_flags = SLOT_BACK
 	w_class = ITEM_SIZE_HUGE
 	atom_flags = ATOM_FLAG_OPEN_CONTAINER
 	matter = list(MATERIAL_STEEL = 4000, MATERIAL_PLASTIC = 4000)
-	var/volume = 600
+	var/volume = 700
 	var/start_full = FALSE
 	var/obj/item/gun/energy/taser/carbine/gun
 
