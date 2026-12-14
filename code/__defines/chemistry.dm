@@ -1,6 +1,10 @@
 #define DEFAULT_HUNGER_FACTOR 0.03 // Factor of how fast mob nutrition decreases
 #define DEFAULT_THIRST_FACTOR 0.03 // Factor of how fast mob hydration decreases
 
+#define ACTIVITY_HUNGER_MULT  0.1
+#define ACTIVITY_HUNGER_DECAY 0.5
+#define ACTIVITY_HUNGER_MAX   10
+
 #define REM 0.2 // Means 'Reagent Effect Multiplier'. This is how many units of reagent are consumed per tick
 
 #define CHEM_TOUCH 1

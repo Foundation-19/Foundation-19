@@ -13,7 +13,7 @@
 	var/processing = FALSE
 	var/mutable = TRUE //set to FALSE to prevent most in-game methods of altering the disease via virology
 	var/oldres //To prevent setting new cures unless resistance changes.
-	var/drift = 0 //Antigenic drift counter; changes the disease ID so old immunity no longer matches.
+	var/drift = 0
 
 	// The order goes from easy to cure to hard to cure. Keep in mind that sentient diseases pick two cures from tier 6 and up, ensure they won't react away in bodies.
 	var/static/list/advance_cures = list(
@@ -211,7 +211,6 @@
 		SetSeverity(properties["severity"])
 		GenerateCure(properties)
 
-		// Map engineered stats onto the realism load/transmission model.
 		replication_rate = max_viral_load / max(60, (get_incubation_period() + get_prodromal_period())) * clamp(1 + properties["stage_rate"] / 20, 0.5, 3)
 		clearance_rate = max_viral_load / max(120, get_illness_duration()) * clamp(1 - properties["resistance"] / 40, 0.5, 2)
 		shedding_rate = clamp(8 + properties["transmittable"] * 1.5, 2, 60)
@@ -316,8 +315,6 @@
 	var/datum/disease/advance/A = SSdisease.archive_diseases[GetDiseaseID()]
 	A.name = name
 
-// Low-rate antigenic drift during active infection. Changes the strain ID so prior
-// immunity and vaccines no longer match, without altering the symptom set.
 /datum/disease/advance/proc/TryAntigenicDrift()
 	if(!mutable || phase != DISEASE_PHASE_ILLNESS)
 		return

@@ -1,10 +1,5 @@
-/*
-	Concrete pathogen examples across the non-viral classes. These are authored against
-	the shared load/phase engine and the class hooks in _pathogen_classes.dm, so their
-	symptoms scale with pathogen load and respect the correct drug category.
-*/
 
-// Prions
+
 /datum/disease/prion/spongiform
 	name = "Spongiform Encephalopathy"
 	desc = "A prion disease that slowly vacuolates the brain, causing progressive neurological decline."
@@ -25,7 +20,6 @@
 	if(prob(2))
 		H.emote(pick("shiver", "twitch"))
 
-// Protozoa and amoebae
 /datum/disease/protozoan/amoeba
 	name = "Amoebic Meningoencephalitis"
 	desc = "A fulminant amoebic infection of the brain, contracted from contaminated warm water."
@@ -52,18 +46,11 @@
 	illness_duration = 900
 
 /datum/disease/protozoan/dysentery/ApplyPathogenEffects(dt)
-	var/mob/living/carbon/human/H = affected_mob
-	if(!istype(H) || H.stat == DEAD)
+	var/mob/living/carbon/human/H = get_symptomatic_host()
+	if(!H)
 		return
-	if(phase != DISEASE_PHASE_ILLNESS && phase != DISEASE_PHASE_PRODROMAL)
-		return
-	var/fraction = get_load_fraction()
-	H.adjust_hydration(-2 * fraction * dt)
-	H.adjust_nutrition(-1 * fraction * dt)
-	if(prob(4))
-		to_chat(H, SPAN_WARNING(pick("Your stomach cramps.", "You feel a sudden urge to defecate.", "Your guts churn.")))
+	syndrome_enteric(H, dt, get_load_fraction(), 1)
 
-// Bacteria
 /datum/disease/bacterial/sepsis
 	name = "Sepsis"
 	desc = "A systemic bacterial infection causing fever, hypotension and widespread organ stress."
@@ -93,18 +80,13 @@
 	toxin_damage_rate = 0.02
 
 /datum/disease/bacterial/cholera/ApplyPathogenEffects(dt)
-	..()
-	var/mob/living/carbon/human/H = affected_mob
-	if(!istype(H) || H.stat == DEAD)
-		return
-	if(phase != DISEASE_PHASE_ILLNESS && phase != DISEASE_PHASE_PRODROMAL)
+	var/mob/living/carbon/human/H = get_symptomatic_host()
+	if(!H)
 		return
 	var/fraction = get_load_fraction()
-	H.adjust_hydration(-3 * fraction * dt)
-	if(prob(5))
-		to_chat(H, SPAN_WARNING(pick("You are wracked by watery diarrhea.", "Severe cramps grip your abdomen.", "You feel dangerously thirsty.")))
+	syndrome_enteric(H, dt, fraction, 1.3)
+	syndrome_toxin(H, dt, fraction, 0.5)
 
-// Fungi
 /datum/disease/fungal/aspergillosis
 	name = "Invasive Aspergillosis"
 	desc = "A fungal infection of the lungs that spreads aggressively in immunocompromised hosts."
@@ -122,7 +104,6 @@
 	if(prob(4))
 		to_chat(H, SPAN_WARNING(pick("You cough up something dark.", "Your chest feels tight.", "It hurts to breathe.")))
 
-// Helminths
 /datum/disease/helminth/ascariasis
 	name = "Ascariasis"
 	desc = "A roundworm infestation of the intestines that can obstruct the bowel."

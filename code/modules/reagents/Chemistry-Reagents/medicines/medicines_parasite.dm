@@ -121,7 +121,14 @@
 	reagents.add_reagent(/datum/reagent/toxin/parasite_water, 5)
 	reagents.add_reagent(/datum/reagent/toxin/nerveworm_eggs, 3)
 
-// Environmental pathogen vectors (ingested)
+/obj/item/reagent_containers/food/snacks/meat/pathogen_ration
+	name = "tainted meat"
+	desc = "A slab of undercooked meat crawling with something just beneath the surface."
+
+/obj/item/reagent_containers/food/snacks/meat/pathogen_ration/New()
+	. = ..()
+	reagents.add_reagent(/datum/reagent/toxin/pathogen_meat, 5)
+
 /datum/reagent/toxin/pathogen_water
 	name = "Contaminated water"
 	description = "Foul water carrying enteric pathogens."

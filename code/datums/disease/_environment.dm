@@ -1,17 +1,11 @@
-/*
-	Environmental persistence (fomites).
 
-	Shedding pathogens deposit transmissible contamination on turfs, which then decays
-	over time at a class dependent rate and can infect hosts standing on it. Resistant
-	agents (spores, cysts, prions) persist far longer and survive ordinary decontamination.
-*/
 
 GLOBAL_LIST_EMPTY(pathogen_contaminations)
 
 /datum/pathogen_contamination
 	var/datum/disease/sample
 	var/load = 0
-	/// Load lost per second of decay.
+	
 	var/decay_rate = 0.2
 	var/expire_at = 0
 

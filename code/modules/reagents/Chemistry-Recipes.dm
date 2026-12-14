@@ -367,14 +367,32 @@
 /datum/chemical_reaction/fluconazole
 	name = "Fluconazole"
 	result = /datum/reagent/medicine/antifungal
-	required_reagents = list(/datum/reagent/copper = 1, /datum/reagent/carbon = 1, /datum/reagent/water = 1)
+	required_reagents = list(/datum/reagent/copper = 1, /datum/reagent/carbon = 1, /datum/reagent/ammonia = 1)
 	result_amount = 2
 
 /datum/chemical_reaction/metronidazole
 	name = "Metronidazole"
 	result = /datum/reagent/medicine/antiprotozoal
-	required_reagents = list(/datum/reagent/medicine/dylovene = 1, /datum/reagent/carbon = 1)
+	required_reagents = list(/datum/reagent/iron = 1, /datum/reagent/carbon = 1, /datum/reagent/ammonia = 1)
 	result_amount = 2
+
+/datum/chemical_reaction/spaceacillin
+	name = "Spaceacillin"
+	result = /datum/reagent/medicine/penicillin/spaceacillin
+	required_reagents = list(/datum/reagent/copper = 1, /datum/reagent/radium = 1, /datum/reagent/ammonia = 1)
+	result_amount = 2
+
+/datum/chemical_reaction/antiparasitic
+	name = "Antiparasitic"
+	result = /datum/reagent/medicine/antiparasitic
+	required_reagents = list(/datum/reagent/iron = 1, /datum/reagent/radium = 1, /datum/reagent/ammonia = 1)
+	result_amount = 2
+
+/datum/chemical_reaction/grauel
+	name = "Grauel"
+	result = /datum/reagent/grauel
+	required_reagents = list(/datum/reagent/mercury = 1, /datum/reagent/silicon = 1, /datum/reagent/ammonia = 1)
+	result_amount = 1
 
 /datum/chemical_reaction/imidazoline
 	name = "Imidazoline"

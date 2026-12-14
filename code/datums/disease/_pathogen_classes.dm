@@ -1,13 +1,5 @@
-/*
-	Pathogen class base datums.
 
-	These sit on top of the shared load/phase engine in _disease.dm and only override
-	the behavior hooks that differ between pathogen classes. Concrete diseases (content)
-	subtype these. Viral agents use the base /datum/disease behavior/defaults.
-*/
 
-// Prions: infectious misfolded proteins. No nucleic acid, no immune response, no drug
-// therapy, extreme resistance to decontamination, and irreversibly fatal.
 /datum/disease/prion
 	pathogen_class = PATHOGEN_PRION
 	form = "Prion"
@@ -35,8 +27,6 @@
 /datum/disease/prion/decontamination_resistance()
 	return 100
 
-// Bacteria: reproduce in the host, respond to antibiotics (not antivirals), and damage
-// the host with toxins even as the immune system clears them.
 /datum/disease/bacterial
 	pathogen_class = PATHOGEN_BACTERIAL
 	form = "Bacterial infection"
@@ -62,8 +52,6 @@
 		return
 	C.adjustToxLoss(toxin_damage_rate * fraction * dt)
 
-// Fungi: opportunistic, only meaningfully harmful when the host is immunocompromised,
-// and cleared by antifungals.
 /datum/disease/fungal
 	pathogen_class = PATHOGEN_FUNGAL
 	form = "Fungal infection"
@@ -79,8 +67,6 @@
 /datum/disease/fungal/needs_immunosuppression()
 	return TRUE
 
-// Protozoa and amoebae: cleared by specific antiprotozoals, with route/tissue tropism
-// handled by content datums.
 /datum/disease/protozoan
 	pathogen_class = PATHOGEN_PROTOZOAN
 	form = "Protozoan infection"
@@ -93,8 +79,6 @@
 /datum/disease/protozoan/cure_chem_effect()
 	return CE_ANTIPROTOZOAL
 
-// Helminths: multicellular parasites that do not reproduce in the host, so load is a
-// fixed worm burden cleared by anthelmintics (reusing CE_ANTIPARASITE).
 /datum/disease/helminth
 	pathogen_class = PATHOGEN_HELMINTH
 	form = "Helminth infection"
@@ -111,8 +95,6 @@
 /datum/disease/helminth/cure_chem_effect()
 	return CE_ANTIPARASITE
 
-// Anomalous pathogens: SCP agents that pick a biomechanically consistent behavior by
-// overriding hooks (e.g. SCP-008 behaves as a prion).
 /datum/disease/anomalous
 	pathogen_class = PATHOGEN_ANOMALOUS
 	form = "Anomalous pathogen"

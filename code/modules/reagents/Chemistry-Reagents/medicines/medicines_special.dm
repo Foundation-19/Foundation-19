@@ -67,7 +67,6 @@
 	if (prob(3))
 		M.adjustToxLoss(1)
 
-// Uncraftable, advanced antiviral agent. Has no antibacterial action.
 /datum/reagent/medicine/penicillin/spaceacillin
 	name = "Spaceacillin"
 	description = "An advanced broad-spectrum antiviral that slows viral replication and aids immune clearance."

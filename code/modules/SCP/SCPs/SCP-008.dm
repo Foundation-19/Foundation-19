@@ -48,8 +48,6 @@
 /datum/reagent/scp008/affect_ingest(mob/living/carbon/M, alien, removed)
 	affect_blood(M, alien, removed)
 
-// SCP-008 prion disease. Progresses like other prions (immune-exempt, incurable, decon
-// resistant) but drives the host into the ravenous, infectious zombie state at the end.
 /datum/disease/prion/scp008
 	name = "SCP-008"
 	desc = "A prion-like agent that necrotizes tissue and drives the host into a ravenous, infectious state."

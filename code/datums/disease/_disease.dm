@@ -3,7 +3,6 @@
 	var/visibility_flags = 0
 	var/disease_flags = CURABLE|CAN_CARRY|CAN_RESIST
 	var/spread_flags = DISEASE_SPREAD_AIRBORNE | DISEASE_SPREAD_CONTACT_FLUIDS | DISEASE_SPREAD_CONTACT_SKIN
-	/// Pathogen class, see PATHOGEN_* defines. Drives drug, immune and transmission behavior.
 	var/pathogen_class = PATHOGEN_VIRAL
 
 	//Fluff
@@ -39,42 +38,28 @@
 	var/process_dead = FALSE //if this ticks while the host is dead
 	var/copy_type = null //if this is null, copies will use the type of the instance being copied
 
-	// Realism / epidemiological model. Load and phase drive progression, infectivity and cure.
 	var/viral_load = 0
 	var/max_viral_load = DISEASE_DEFAULT_MAX_LOAD
 	var/infectious_threshold = DISEASE_DEFAULT_INFECTIOUS_THRESHOLD
-	/// Load added per second at full replication (0 means use a derived default).
 	var/replication_rate = 0
-	/// Load cleared per second by a fully activated immune system (0 means derived default).
 	var/clearance_rate = 0
-	/// 0 to 1 adaptive immune activation over the course of infection.
 	var/immune_response = 0
-	/// Seconds for the adaptive immune response to fully activate.
 	var/immune_ramp_time = 120
 	var/phase = DISEASE_PHASE_INCUBATION
-	/// Seconds since the host was infected.
 	var/infection_age = 0
 	var/incubation_period = 180
 	var/prodromal_period = 90
 	var/illness_duration = 720
 	var/convalescence_period = 180
 	var/convalescence_started = 0
-	/// Load shed per second at peak replication (0 means derived default).
 	var/shedding_rate = 0
-	/// Delivered dose needed to reliably infect a susceptible host.
 	var/infectious_dose = 10
 	var/airborne_range = 2
-	/// If FALSE the infection never self-resolves (e.g. prions).
 	var/naturally_clears = TRUE
-	/// World time (deciseconds) of the last load update.
 	var/last_load_update = 0
-	/// World time (deciseconds) of the next aerosol spread attempt.
 	var/next_spread = 0
-	/// Associative list: weak target ref -> world time it can next be infected by this instance.
 	var/list/contact_cooldowns
-	/// 0 to 0.85. Built up under sustained drug pressure, reduces drug clearance.
 	var/drug_resistance = 0
-	/// Seconds spent under a matching drug, drives drug_resistance.
 	var/treatment_exposure = 0
 
 /datum/disease/Destroy()
@@ -115,7 +100,6 @@
 /datum/disease/proc/AdminDetails()
 	return "[src.name] : [src.type]"
 
-///Proc to advance the disease and decide whether its symptoms should act this tick. Returns a boolean on whether to continue acting on the symptoms or not.
 /datum/disease/proc/StageAct()
 	if(!UpdateProgress())
 		return FALSE
@@ -141,7 +125,6 @@
 /datum/disease/proc/AntiViralEffect()
 	return affected_mob.has_chem_effect(CE_ANTIVIRAL, round(50 / cure_chance))
 
-/// Is the host receiving a drug that is effective against this pathogen class?
 /datum/disease/proc/IsUnderTreatment()
 	var/drug = cure_chem_effect()
 	if(!drug)
@@ -150,41 +133,30 @@
 		return AntiViralEffect()
 	return affected_mob.has_chem_effect(drug, 1)
 
-// Pathogen class behavior hooks. Subclasses override these for non-viral agents.
-/// Does the agent reproduce inside the host? Helminths do not, their load is a fixed burden.
 /datum/disease/proc/agent_replicates()
 	return TRUE
 
-/// Can the adaptive immune system recognise and clear this agent?
 /datum/disease/proc/immune_susceptible()
 	return !bypasses_immunity
 
-/// Which chemical effect clears this agent's load. Return null for agents with no drug therapy.
 /datum/disease/proc/cure_chem_effect()
 	return CE_ANTIVIRAL
 
-/// Produces a toxin that damages the host while the agent is present.
 /datum/disease/proc/produces_toxin()
 	return FALSE
 
-/// Only causes meaningful disease when the host is immunocompromised.
 /datum/disease/proc/needs_immunosuppression()
 	return FALSE
 
-/// Progresses irreversibly to death and cannot be recovered from.
 /datum/disease/proc/fatal_irreversible()
 	return FALSE
 
-/// 0 to 100. At 100 the agent survives standard decontamination (e.g. prions).
 /datum/disease/proc/decontamination_resistance()
 	return 0
 
-/// Per-tick class specific effects. Called after the load update.
 /datum/disease/proc/ApplyPathogenEffects(dt)
 	return
 
-/// Generic adaptive-immune clinical signs (malaise, feverishness) during active infection.
-/// Agents the immune system cannot see (e.g. prions) produce none.
 /datum/disease/proc/ApplySystemicResponse(dt)
 	if(!immune_susceptible())
 		return
@@ -200,12 +172,88 @@
 	if(prob(2))
 		to_chat(H, SPAN_WARNING(pick("You feel feverish and achy.", "A deep fatigue settles over you.", "Your muscles ache.", "You feel chilled and shaky.")))
 
-/*
-	Realism engine. Infection progresses through incubation, prodromal, illness and
-	convalescence phases on real timers, while a pathogen load grows by replication and
-	is cleared by the adaptive immune response, antivirals and cure reagents. Stage is
-	derived from load so existing symptom datums continue to work unchanged.
-*/
+/datum/disease/proc/get_symptomatic_host()
+	if(phase != DISEASE_PHASE_PRODROMAL && phase != DISEASE_PHASE_ILLNESS)
+		return null
+	var/mob/living/carbon/human/H = affected_mob
+	if(!istype(H) || H.stat == DEAD)
+		return null
+	return H
+
+/datum/disease/proc/syndrome_fever(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H || !H.species)
+		return
+	H.bodytemperature = min(H.bodytemperature + 1.5 * power * fraction * dt, H.species.heat_level_2)
+	if(prob(3))
+		to_chat(H, SPAN_WARNING(pick("You feel feverish.", "You feel hot and clammy.", "A chill runs through you.")))
+
+/datum/disease/proc/syndrome_respiratory(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	H.adjustOxyLoss(0.1 * power * fraction * dt)
+	if(prob(4))
+		H.emote(pick("cough", "gasp"))
+		to_chat(H, SPAN_WARNING(pick("Your chest feels tight.", "It hurts to breathe.", "You cough up something foul.")))
+
+/datum/disease/proc/syndrome_enteric(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	H.adjust_hydration(-2 * power * fraction * dt)
+	H.adjust_nutrition(-1 * power * fraction * dt)
+	if(prob(4 * power * fraction))
+		H.defecate(power)
+	if(prob(4))
+		to_chat(H, SPAN_WARNING(pick("Your stomach cramps.", "You feel nauseated.", "Your guts churn.", "You feel a sudden, urgent need for a toilet.")))
+
+/datum/disease/proc/syndrome_neurological(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	H.adjustBrainLoss(0.05 * power * fraction * dt)
+	if(prob(3))
+		to_chat(H, SPAN_WARNING(pick("Your head pounds.", "You feel disoriented.", "Your vision swims.")))
+
+/datum/disease/proc/syndrome_hemorrhagic(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	H.adjustBruteLoss(0.05 * power * fraction * dt)
+	if(prob(2))
+		H.drip(rand(1, 3))
+	if(prob(3))
+		to_chat(H, SPAN_WARNING(pick("You bruise easily.", "Blood drips from your nose.", "You feel faint.")))
+
+/datum/disease/proc/syndrome_toxin(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	H.adjustToxLoss(0.08 * power * fraction * dt)
+
+/datum/disease/proc/syndrome_dermatologic(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	if(prob(2))
+		H.adjustBruteLoss(0.5 * power)
+	if(prob(3))
+		to_chat(H, SPAN_WARNING(pick("Your skin itches.", "A rash spreads across your skin.", "Your skin feels raw.")))
+
+/datum/disease/proc/syndrome_musculoskeletal(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	H.adjustBruteLoss(0.05 * power * fraction * dt)
+	if(prob(2))
+		H.custom_pain(pick("Your muscles ache.", "Your joints throb.", "A deep ache settles into your bones."), 10)
+
+/datum/disease/proc/syndrome_paralysis(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H || phase != DISEASE_PHASE_ILLNESS)
+		return
+	if(prob(0.5 * power * fraction))
+		H.Paralyse(rand(2, 5))
+
+/datum/disease/proc/syndrome_blindness(mob/living/carbon/human/H, dt, fraction, power = 1)
+	if(!H)
+		return
+	if(prob(1 * power * fraction))
+		H.adjust_temp_blindness(rand(3, 8))
+		to_chat(H, SPAN_WARNING("Your vision fades."))
+
 /datum/disease/proc/UpdateProgress()
 	var/now = world.time
 	var/dt = 0
@@ -348,7 +396,6 @@
 /datum/disease/proc/get_convalescence_period()
 	return convalescence_period * DISEASE_TIMESCALE
 
-/// Current pathogen load as a 0 to 1 fraction of its peak.
 /datum/disease/proc/get_load_fraction()
 	return clamp(viral_load / max(1, max_viral_load), 0, 1)
 
@@ -380,7 +427,6 @@
 			return "anthelmintics"
 	return "none known"
 
-/// Fraction of peak load currently being shed, or 0 if not yet infectious.
 /datum/disease/proc/get_infectious()
 	if(viral_load < infectious_threshold)
 		return 0
@@ -389,7 +435,6 @@
 /datum/disease/proc/get_shed_dose()
 	return get_shedding_rate() * get_infectious()
 
-/// Probability reduction from the target's respiratory protection against aerosols.
 /datum/disease/proc/GetAirbornePPE(mob/living/C)
 	if(!istype(C, /mob/living/carbon/human))
 		return 1
@@ -404,7 +449,6 @@
 		factor *= 0.1
 	return factor
 
-/// Attempt to infect a susceptible target with a delivered dose, factoring in PPE.
 /datum/disease/proc/TryContract(mob/living/target, dose = 0, ppe_factor = 1, make_copy = TRUE)
 	if(ppe_factor <= 0 || !target)
 		return FALSE

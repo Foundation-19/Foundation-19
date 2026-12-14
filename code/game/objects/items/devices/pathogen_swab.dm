@@ -1,7 +1,4 @@
-/*
-	Pathogen test kit. A handheld swab for detecting pathogens in a host or on a surface.
-	Early infections can be below the limit of detection, so a negative result is not proof.
-*/
+
 /obj/item/device/pathogen_swab
 	name = "pathogen test kit"
 	desc = "A disposable swab kit for detecting pathogenic contamination in hosts and on surfaces. Early infections may be below the limit of detection."
