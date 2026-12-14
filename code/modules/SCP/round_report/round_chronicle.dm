@@ -351,18 +351,43 @@ GLOBAL_DATUM_INIT(foundation_chronicle_panel, /datum/foundation_chronicle_panel,
 
 /proc/write_foundation_chronicle(list/sections)
 	var/mode_name = (SSticker && SSticker.mode) ? SSticker.mode.name : "Unknown"
+	var/list/entry = list(
+		"time" = station_time_timestamp(),
+		"world_time" = world.time,
+		"mode" = mode_name,
+		"sections" = sections,
+	)
+	var/inserted = FALSE
 	if(SSdbcore.Connect())
 		var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_foundation_chronicle (entry_time, world_time, mode, sections) VALUES (:t, :wt, :m, :s)", list(
-			"t" = station_time_timestamp(),
-			"wt" = world.time,
-			"m" = mode_name,
+			"t" = entry["time"],
+			"wt" = entry["world_time"],
+			"m" = entry["mode"],
 			"s" = json_encode(sections)
 		))
-		Q.Execute()
+		inserted = Q.Execute()
 		qdel(Q)
+	if(inserted)
 		var/datum/db_query/C = SSdbcore.NewQuery("DELETE FROM erro_foundation_chronicle WHERE id NOT IN (SELECT id FROM (SELECT id FROM erro_foundation_chronicle ORDER BY id DESC LIMIT 200) AS keep)")
 		C.Execute()
 		qdel(C)
+	else
+		var/list/history = list()
+		if(fexists("data/foundation_chronicle.json"))
+			var/raw = file2text("data/foundation_chronicle.json")
+			if(raw)
+				try
+					history = json_decode(raw)
+				catch
+					history = list()
+		if(!islist(history))
+			history = list()
+		history += list(entry)
+		if(length(history) > 200)
+			history.Cut(1, length(history) - 199)
+		var/chronicle_file = file("data/foundation_chronicle.json")
+		fdel(chronicle_file)
+		chronicle_file << json_encode(history)
 	log_game("Foundation Chronicle: round entry recorded ([mode_name]).")
 
 /proc/write_foundation_chronicle_text(list/sections)

@@ -403,8 +403,12 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 // ---------------------------------------------------------------------------
 
 /datum/scp_research_director/proc/save_persistent_data()
-	if(!SSdbcore.Connect())
+	if(SSdbcore.Connect() && save_persistent_data_sql())
 		return
+	save_persistent_data_json()
+	last_save = world.time
+
+/datum/scp_research_director/proc/save_persistent_data_sql()
 	var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_scp_research (id, site_research_points, total_points_earned, safety_violations, achievements_total, tech_tree) VALUES (1, :srp, :tpe, :sv, :at, :tt) ON DUPLICATE KEY UPDATE site_research_points=VALUES(site_research_points), total_points_earned=VALUES(total_points_earned), safety_violations=VALUES(safety_violations), achievements_total=VALUES(achievements_total), tech_tree=VALUES(tech_tree)", list(
 		"srp" = site_research_points,
 		"tpe" = total_points_earned,
@@ -412,16 +416,33 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		"at" = achievements.len,
 		"tt" = json_encode(tech_tree.serialize())
 	))
-	Q.Execute()
+	var/ok = Q.Execute()
 	qdel(Q)
-	last_save = world.time
+	return ok
+
+/datum/scp_research_director/proc/save_persistent_data_json()
+	var/list/data = list(
+		"site_research_points" = site_research_points,
+		"total_points_earned" = total_points_earned,
+		"safety_violations" = safety_violations,
+		"tech_tree" = tech_tree.serialize(),
+		"achievements_total" = achievements.len,
+	)
+	var/f = file("data/scp_research_director.json")
+	fdel(f)
+	f << json_encode(data)
 
 /datum/scp_research_director/proc/load_persistent_data()
-	if(!SSdbcore.Connect())
-		log_game("SCP Research Director: no database connection; skipping load.")
+	if(SSdbcore.Connect() && load_persistent_data_sql())
 		return
+	load_persistent_data_json()
+
+/datum/scp_research_director/proc/load_persistent_data_sql()
 	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT site_research_points, total_points_earned, safety_violations, achievements_total, tech_tree FROM erro_scp_research WHERE id = 1")
-	if(Q.Execute() && Q.NextRow())
+	if(!Q.Execute())
+		qdel(Q)
+		return FALSE
+	if(Q.NextRow())
 		site_research_points = text2num(Q.item[1]) || 0
 		total_points_earned = text2num(Q.item[2]) || 0
 		safety_violations = text2num(Q.item[3]) || 0
@@ -430,28 +451,33 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 			tech_tree.deserialize(tt)
 		update_safety_rating()
 		qdel(Q)
-		log_game("SCP Research Director: loaded [tech_tree.unlocked_nodes.len] unlocked tech nodes, [site_research_points] site points.")
-		return
+		log_game("SCP Research Director: loaded [tech_tree.unlocked_nodes.len] unlocked tech nodes, [site_research_points] site points (SQL).")
+		return TRUE
 	qdel(Q)
-	if(fexists("data/scp_research_director.json"))
-		var/raw = file2text("data/scp_research_director.json")
-		if(raw)
-			var/idx = findlasttext(raw, "{\"site_research_points\"")
-			if(idx)
-				raw = copytext(raw, idx)
-			var/list/data
-			try
-				data = json_decode(raw)
-			catch
-				data = null
-			if(islist(data))
-				site_research_points = data["site_research_points"] || 0
-				total_points_earned = data["total_points_earned"] || 0
-				safety_violations = data["safety_violations"] || 0
-				tech_tree.deserialize(data["tech_tree"])
-				update_safety_rating()
-				save_persistent_data()
-				log_game("SCP Research Director: migrated legacy JSON ([tech_tree.unlocked_nodes.len] nodes, [site_research_points] points).")
+	return FALSE
+
+/datum/scp_research_director/proc/load_persistent_data_json()
+	if(!fexists("data/scp_research_director.json"))
+		return
+	var/raw = file2text("data/scp_research_director.json")
+	if(!raw)
+		return
+	var/idx = findlasttext(raw, "{\"site_research_points\"")
+	if(idx)
+		raw = copytext(raw, idx)
+	var/list/data
+	try
+		data = json_decode(raw)
+	catch
+		data = null
+	if(islist(data))
+		site_research_points = data["site_research_points"] || 0
+		total_points_earned = data["total_points_earned"] || 0
+		safety_violations = data["safety_violations"] || 0
+		tech_tree.deserialize(data["tech_tree"])
+		update_safety_rating()
+		save_persistent_data()
+		log_game("SCP Research Director: loaded [tech_tree.unlocked_nodes.len] unlocked tech nodes, [site_research_points] site points (JSON).")
 
 // ---------------------------------------------------------------------------
 // Project datum

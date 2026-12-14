@@ -190,8 +190,11 @@ SUBSYSTEM_DEF(scp_persistence)
 	global_containment_stability = clamp(stability, 0, 100)
 
 /datum/scp_persistence_manager/proc/save_scp_data()
-	if(!SSdbcore.Connect())
+	if(SSdbcore.Connect() && save_scp_data_sql())
 		return
+	save_scp_data_json()
+
+/datum/scp_persistence_manager/proc/save_scp_data_sql()
 	for(var/desg in scp_instances)
 		var/datum/scp_instance/I = scp_instances[desg]
 		var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_scp_instances (designation, containment_status, containment_health, containment_class, times_breached_total, total_recontained, last_breach, breach_history, interaction_history, containment_protocols) VALUES (:d, :cs, :ch, :cc, :tb, :tr, :lb, :bh, :ih, :cp) ON DUPLICATE KEY UPDATE containment_status=VALUES(containment_status), containment_health=VALUES(containment_health), containment_class=VALUES(containment_class), times_breached_total=VALUES(times_breached_total), total_recontained=VALUES(total_recontained), last_breach=VALUES(last_breach), breach_history=VALUES(breach_history), interaction_history=VALUES(interaction_history), containment_protocols=VALUES(containment_protocols)", list(
@@ -206,8 +209,10 @@ SUBSYSTEM_DEF(scp_persistence)
 			"ih" = json_encode(I.interaction_history),
 			"cp" = json_encode(I.containment_protocols)
 		))
-		Q.Execute()
+		var/ok = Q.Execute()
 		qdel(Q)
+		if(!ok)
+			return FALSE
 	var/datum/db_query/M = SSdbcore.NewQuery("INSERT INTO erro_scp_persistence_meta (id, global_containment_stability, active_breaches, enabled_scps, disabled_scps, global_scp_management_mode) VALUES (1, :gs, :ab, :en, :dis, :mode) ON DUPLICATE KEY UPDATE global_containment_stability=VALUES(global_containment_stability), active_breaches=VALUES(active_breaches), enabled_scps=VALUES(enabled_scps), disabled_scps=VALUES(disabled_scps), global_scp_management_mode=VALUES(global_scp_management_mode)", list(
 		"gs" = global_containment_stability,
 		"ab" = active_breaches,
@@ -215,19 +220,38 @@ SUBSYSTEM_DEF(scp_persistence)
 		"dis" = json_encode(disabled_scps),
 		"mode" = global_scp_management_mode
 	))
-	M.Execute()
+	var/mok = M.Execute()
 	qdel(M)
+	return mok
+
+/datum/scp_persistence_manager/proc/save_scp_data_json()
+	var/list/data = list()
+	var/list/serializable = list()
+	for(var/desg in scp_instances)
+		serializable[desg] = scp_instances[desg].serialize()
+	data["scp_instances"] = serializable
+	data["global_containment_stability"] = global_containment_stability
+	data["active_breaches"] = active_breaches
+	data["enabled_scps"] = enabled_scps
+	data["disabled_scps"] = disabled_scps
+	data["global_scp_management_mode"] = global_scp_management_mode
+	var/f = file("data/scp_persistence.json")
+	fdel(f)
+	f << json_encode(data)
 
 /datum/scp_persistence_manager/proc/load_scp_data()
-	if(!SSdbcore.Connect())
-		log_game("SCP Persistence: no database connection; starting empty")
-		return FALSE
+	if(SSdbcore.Connect() && load_scp_data_sql() && length(scp_instances))
+		log_game("SCP Persistence: loaded [length(scp_instances)] records (SQL)")
+		return TRUE
+	load_scp_data_json()
+	log_game("SCP Persistence: loaded [length(scp_instances)] records (JSON)")
+	return TRUE
+
+/datum/scp_persistence_manager/proc/load_scp_data_sql()
 	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT designation, containment_status, containment_health, containment_class, times_breached_total, total_recontained, last_breach, breach_history, interaction_history, containment_protocols FROM erro_scp_instances")
 	if(!Q.Execute())
-		log_game("SCP Persistence: load failed: [SSdbcore.ErrorMsg()]")
 		qdel(Q)
 		return FALSE
-	var/count = 0
 	while(Q.NextRow())
 		var/desg = Q.item[1]
 		if(!scp_instances[desg])
@@ -250,7 +274,6 @@ SUBSYSTEM_DEF(scp_persistence)
 		if(islist(cp))
 			raw["containment_protocols"] = cp
 		scp_instances[desg].deserialize(raw)
-		count++
 	qdel(Q)
 	var/datum/db_query/M = SSdbcore.NewQuery("SELECT global_containment_stability, active_breaches, enabled_scps, disabled_scps, global_scp_management_mode FROM erro_scp_persistence_meta WHERE id = 1")
 	if(M.Execute() && M.NextRow())
@@ -264,25 +287,26 @@ SUBSYSTEM_DEF(scp_persistence)
 			disabled_scps = dis
 		global_scp_management_mode = M.item[5] || "standard"
 	qdel(M)
-	if(!count && fexists("data/scp_persistence.json"))
-		var/legacy = file2text("data/scp_persistence.json")
-		if(rustg_json_is_valid(legacy))
-			var/list/ldata = json_decode(legacy)
-			if(ldata)
-				var/list/raw_instances = ldata["scp_instances"] || list()
-				for(var/mdesg in raw_instances)
-					if(!scp_instances[mdesg])
-						scp_instances[mdesg] = new /datum/scp_instance(mdesg)
-					scp_instances[mdesg].deserialize(raw_instances[mdesg])
-				global_containment_stability = ldata["global_containment_stability"] || 100
-				enabled_scps = ldata["enabled_scps"] || list()
-				disabled_scps = ldata["disabled_scps"] || list()
-				global_scp_management_mode = ldata["global_scp_management_mode"] || "standard"
-				save_scp_data()
-				count = length(raw_instances)
-				log_game("SCP Persistence: migrated [count] records from legacy JSON")
-	log_game("SCP Persistence: loaded [count] SCP records")
 	return TRUE
+
+/datum/scp_persistence_manager/proc/load_scp_data_json()
+	if(!fexists("data/scp_persistence.json"))
+		return
+	var/legacy = file2text("data/scp_persistence.json")
+	if(!rustg_json_is_valid(legacy))
+		return
+	var/list/ldata = json_decode(legacy)
+	if(!ldata)
+		return
+	var/list/raw_instances = ldata["scp_instances"] || list()
+	for(var/mdesg in raw_instances)
+		if(!scp_instances[mdesg])
+			scp_instances[mdesg] = new /datum/scp_instance(mdesg)
+		scp_instances[mdesg].deserialize(raw_instances[mdesg])
+	global_containment_stability = ldata["global_containment_stability"] || 100
+	enabled_scps = ldata["enabled_scps"] || list()
+	disabled_scps = ldata["disabled_scps"] || list()
+	global_scp_management_mode = ldata["global_scp_management_mode"] || "standard"
 
 /datum/scp_persistence_manager/proc/get_instance(designation)
 	return scp_instances[designation]

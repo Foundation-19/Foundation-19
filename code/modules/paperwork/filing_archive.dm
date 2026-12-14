@@ -44,11 +44,16 @@ SUBSYSTEM_DEF(filing_archive)
 	return ..()
 
 /datum/controller/subsystem/filing_archive/proc/save_archive()
-	if(!SSdbcore.Connect())
+	if(SSdbcore.Connect() && save_archive_sql())
 		return
+	save_archive_json()
+
+/datum/controller/subsystem/filing_archive/proc/save_archive_sql()
 	var/datum/db_query/D = SSdbcore.NewQuery("DELETE FROM erro_filing_archive")
-	D.Execute()
+	var/ok = D.Execute()
 	qdel(D)
+	if(!ok)
+		return FALSE
 	var/total = 0
 	for(var/obj/structure/filingcabinet/cabinet in GLOB.filing_cabinets)
 		if(QDELETED(cabinet))
@@ -61,8 +66,7 @@ SUBSYSTEM_DEF(filing_archive)
 		var/order = 0
 		for(var/list/entry in items)
 			if(total >= FILING_ARCHIVE_MAX_TOTAL)
-				log_game("Filing Archive: hit total cap, truncating save")
-				break
+				return TRUE
 			var/stamped_json = entry["stamped"] ? json_encode(entry["stamped"]) : null
 			var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_filing_archive (cabinet_tag, sort_order, kind, item_type, item_name, paper_raw, stamped, stamps_text, language, author_ckey) VALUES (:tag, :ord, :kind, :type, :name, :raw, :stamped, :stext, :lang, :author)", list(
 				"tag" = tag,
@@ -76,23 +80,45 @@ SUBSYSTEM_DEF(filing_archive)
 				"lang" = entry["language"],
 				"author" = entry["author_ckey"]
 			))
-			Q.Execute()
+			var/iok = Q.Execute()
 			qdel(Q)
+			if(!iok)
+				return FALSE
 			order++
 			total++
+	return TRUE
+
+/datum/controller/subsystem/filing_archive/proc/save_archive_json()
+	var/list/data = list("cabinets" = list())
+	var/total = 0
+	for(var/obj/structure/filingcabinet/cabinet in GLOB.filing_cabinets)
+		if(QDELETED(cabinet))
+			GLOB.filing_cabinets -= cabinet
+			continue
+		var/list/items = cabinet.archive_items()
+		if(!length(items))
+			continue
+		data["cabinets"][cabinet.archive_tag()] = items
+		total += length(items)
 		if(total >= FILING_ARCHIVE_MAX_TOTAL)
 			break
+	var/f = file("data/filing_cabinets.json")
+	fdel(f)
+	f << json_encode(data)
 
 /datum/controller/subsystem/filing_archive/proc/load_archive()
 	loaded_cabinets = list()
-	if(!SSdbcore.Connect())
-		log_game("Filing Archive: no database connection; starting empty")
+	if(SSdbcore.Connect() && load_archive_sql() && length(loaded_cabinets))
+		log_game("Filing Archive: loaded [length(loaded_cabinets)] cabinet records (SQL)")
 		return
+	load_archive_json()
+	log_game("Filing Archive: loaded [length(loaded_cabinets)] cabinet records (JSON)")
+
+/datum/controller/subsystem/filing_archive/proc/load_archive_sql()
 	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT cabinet_tag, kind, item_type, item_name, paper_raw, stamped, stamps_text, language, author_ckey FROM erro_filing_archive ORDER BY cabinet_tag, sort_order")
 	if(!Q.Execute())
-		log_game("Filing Archive: load failed: [SSdbcore.ErrorMsg()]")
 		qdel(Q)
-		return
+		return FALSE
 	while(Q.NextRow())
 		var/tag = Q.item[1]
 		var/list/entry = list(
@@ -111,15 +137,18 @@ SUBSYSTEM_DEF(filing_archive)
 			loaded_cabinets[tag] = list()
 		loaded_cabinets[tag] += list(entry)
 	qdel(Q)
-	if(!length(loaded_cabinets) && fexists("data/filing_cabinets.json"))
-		var/legacy = file2text("data/filing_cabinets.json")
-		if(rustg_json_is_valid(legacy))
-			var/list/ldata = json_decode(legacy)
-			var/list/cabs = ldata ? (ldata["cabinets"] || list()) : list()
-			if(length(cabs))
-				loaded_cabinets = cabs
-				log_game("Filing Archive: migrated [length(cabs)] cabinet records from legacy JSON")
-	log_game("Filing Archive: loaded [length(loaded_cabinets)] cabinet records")
+	return TRUE
+
+/datum/controller/subsystem/filing_archive/proc/load_archive_json()
+	if(!fexists("data/filing_cabinets.json"))
+		return
+	var/legacy = file2text("data/filing_cabinets.json")
+	if(!rustg_json_is_valid(legacy))
+		return
+	var/list/ldata = json_decode(legacy)
+	var/list/cabs = ldata ? (ldata["cabinets"] || list()) : list()
+	if(islist(cabs))
+		loaded_cabinets = cabs
 
 // Cabinets call this after Initialize to regrow their archived contents.
 /datum/controller/subsystem/filing_archive/proc/restore_into(obj/structure/filingcabinet/cabinet)

@@ -1434,6 +1434,10 @@ About the new airlock wires panel:
 			window_color = window_material.icon_colour
 	. = ..()
 	AddElement(/datum/element/contextual_screentip_bare_hands, "Open/Close")
+	if(!door_color && color)
+		door_color = color
+		color = null
+	update_icon() // rebuild overlays so map-set door/stripe/window colors show on load
 
 /obj/machinery/door/airlock/Destroy()
 	if(brace)
