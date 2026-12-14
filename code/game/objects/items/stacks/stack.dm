@@ -154,7 +154,7 @@
 		if (!user.do_skilled(recipe.time, SKILL_CONSTRUCTION))
 			return
 
-	if(user.skill_fail_prob(SKILL_CONSTRUCTION, 50, recipe.difficulty))
+	if(user.skill_fail_prob(SKILL_CONSTRUCTION, 90, recipe.difficulty))
 		to_chat(user, SPAN_WARNING("You fail to build \the [recipe.display_name()]!"))
 		return
 
