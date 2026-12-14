@@ -227,6 +227,12 @@
 	catalysts = list(/datum/reagent/toxin/phoron = 5)
 	result_amount = 2
 
+/datum/chemical_reaction/cortolin
+	name = "Cortolin"
+	result = /datum/reagent/medicine/cortolin
+	required_reagents = list(/datum/reagent/medicine/dylovene = 1, /datum/reagent/lithium = 1, /datum/reagent/potassium = 1)
+	result_amount = 3
+
 /datum/chemical_reaction/leporazine
 	name = "Leporazine"
 	result = /datum/reagent/medicine/leporazine
