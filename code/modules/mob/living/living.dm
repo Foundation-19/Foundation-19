@@ -903,6 +903,19 @@ default behaviour is:
 	return 1
 
 /mob/living/Destroy()
+	if(ai_holder)
+		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
+		QDEL_NULL(ai_holder)
+	QDEL_NULL(ai_controller)
+
+	if(aiming)
+		qdel(aiming)
+		aiming = null
+	if(aimed)
+		aimed.Cut()
+	QDEL_NULL(psi)
+	QDEL_NULL(say_list)
+
 	if(auras)
 		for(var/a in auras)
 			remove_aura(a)

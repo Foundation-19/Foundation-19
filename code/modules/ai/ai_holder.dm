@@ -16,14 +16,6 @@
 	var/ai_holder_type = null
 	var/image/ai_status_image
 
-/mob/living/Destroy()
-	if (ai_holder)
-		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
-		QDEL_NULL(ai_holder)
-	QDEL_NULL(ai_controller)
-
-	return ..()
-
 /mob/living/Login()
 	if (!stat && ai_holder)
 		ai_holder.manage_processing(AI_NO_PROCESS)

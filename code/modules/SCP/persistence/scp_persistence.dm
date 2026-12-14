@@ -201,9 +201,9 @@ SUBSYSTEM_DEF(scp_persistence)
 	data["disabled_scps"] = disabled_scps
 	data["global_scp_management_mode"] = global_scp_management_mode
 	var/filename = "data/scp_persistence.json"
-	var/result = rustg_file_write(json_encode(data), filename)
-	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
-		log_game("SCP Persistence: save error [result]")
+	var/f = file(filename)
+	fdel(f)
+	f << json_encode(data)
 
 /datum/scp_persistence_manager/proc/load_scp_data()
 	var/filename = "data/scp_persistence.json"

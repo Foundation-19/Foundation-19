@@ -1,5 +1,7 @@
 
 
+#define SANITY_SCAN_INTERVAL 3
+
 // Core sanity datum, attached to humans on init.
 // (State/trauma/insanity defines are in sanity_defines.dm.)
 /datum/sanity
@@ -58,6 +60,10 @@
 	var/total_sanity_lost = 0
 	var/total_sanity_gained = 0
 	var/sanity_breakdowns = 0
+
+	// Cached view(7) for the environmental scan; rebuilt every SANITY_SCAN_INTERVAL ticks.
+	var/scan_ticks = 0
+	var/list/visible_cache
 
 /datum/sanity/New(mob/living/carbon/human/H)
 	. = ..()
@@ -163,6 +169,7 @@
 	remove_skill_debuff()
 	QDEL_NULL(episode)
 	paranoia_target = null
+	visible_cache = null
 	owner = null
 	return ..()
 
@@ -217,7 +224,11 @@
 		if(episode)
 			end_episode()
 		return
-	var/list/visible = view(7, owner)
+	scan_ticks++
+	if(scan_ticks >= SANITY_SCAN_INTERVAL || !visible_cache)
+		scan_ticks = 0
+		visible_cache = view(7, owner)
+	var/list/visible = visible_cache
 	update_isolation(visible)
 	update_seen_creatures(visible)
 	update_environmental_factors(visible)
@@ -776,10 +787,6 @@
 
 /mob/living/carbon/human/New()
 	sanity = new /datum/sanity(src)
-	return ..()
-
-/mob/living/carbon/human/Destroy()
-	QDEL_NULL(sanity)
 	return ..()
 
 
