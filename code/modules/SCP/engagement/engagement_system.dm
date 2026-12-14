@@ -32,27 +32,66 @@ SUBSYSTEM_DEF(engagement)
 	return player_data[ckey]
 
 /datum/controller/subsystem/engagement/proc/load_data()
-	if(!fexists(ENGAGEMENT_FILE))
+	if(!SSdbcore.Connect())
+		log_game("Engagement: no database connection; starting empty.")
 		return
-	var/json_data = file2text(ENGAGEMENT_FILE)
-	if(!rustg_json_is_valid(json_data))
+	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT ckey, first_login, last_login, current_streak, longest_streak, total_playtime, total_xp, prestige_level, unlocked_titles, current_title, round_awards FROM erro_engagement")
+	if(!Q.Execute())
+		log_game("Engagement: load failed: [SSdbcore.ErrorMsg()]")
+		qdel(Q)
 		return
-	var/list/data = json_decode(json_data)
-	for(var/ckey in data || list())
-		var/list/raw = data[ckey]
-		var/datum/engagement_data/E = new /datum/engagement_data(ckey)
-		E.load_from(raw)
-		player_data[ckey] = E
+	while(Q.NextRow())
+		var/ck = Q.item[1]
+		var/datum/engagement_data/E = new /datum/engagement_data(ck)
+		E.first_login = text2num(Q.item[2]) || 0
+		E.last_login = text2num(Q.item[3]) || 0
+		E.current_streak = text2num(Q.item[4]) || 0
+		E.longest_streak = text2num(Q.item[5]) || 0
+		E.total_playtime = text2num(Q.item[6]) || 0
+		E.total_xp = text2num(Q.item[7]) || 0
+		E.prestige_level = text2num(Q.item[8]) || 0
+		var/list/titles = Q.item[9] ? json_decode(Q.item[9]) : null
+		if(islist(titles))
+			E.unlocked_titles = titles
+		E.current_title = Q.item[10] || null
+		var/list/awards = Q.item[11] ? json_decode(Q.item[11]) : null
+		if(islist(awards))
+			E.round_awards = awards
+		player_data[ck] = E
+	qdel(Q)
+	if(!length(player_data) && fexists(ENGAGEMENT_FILE))
+		var/legacy = file2text(ENGAGEMENT_FILE)
+		if(rustg_json_is_valid(legacy))
+			var/list/legacy_data = json_decode(legacy)
+			for(var/lckey in legacy_data || list())
+				var/datum/engagement_data/LE = new /datum/engagement_data(lckey)
+				LE.load_from(legacy_data[lckey])
+				player_data[lckey] = LE
+			if(length(player_data))
+				save_data()
+				log_game("Engagement: migrated [player_data.len] records from legacy JSON")
 	log_game("Engagement: loaded [player_data.len] player records")
 
 /datum/controller/subsystem/engagement/proc/save_data()
-	var/list/out = list()
+	if(!SSdbcore.Connect())
+		return
 	for(var/ckey in player_data)
 		var/datum/engagement_data/E = player_data[ckey]
-		out[ckey] = E.save_to()
-	var/f = file(ENGAGEMENT_FILE)
-	fdel(f)
-	f << json_encode(out)
+		var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_engagement (ckey, first_login, last_login, current_streak, longest_streak, total_playtime, total_xp, prestige_level, unlocked_titles, current_title, round_awards) VALUES (:ck, :fl, :ll, :cs, :ls, :tp, :xp, :pl, :ut, :ct, :ra) ON DUPLICATE KEY UPDATE first_login=VALUES(first_login), last_login=VALUES(last_login), current_streak=VALUES(current_streak), longest_streak=VALUES(longest_streak), total_playtime=VALUES(total_playtime), total_xp=VALUES(total_xp), prestige_level=VALUES(prestige_level), unlocked_titles=VALUES(unlocked_titles), current_title=VALUES(current_title), round_awards=VALUES(round_awards)", list(
+			"ck" = ckey,
+			"fl" = E.first_login,
+			"ll" = E.last_login,
+			"cs" = E.current_streak,
+			"ls" = E.longest_streak,
+			"tp" = E.total_playtime,
+			"xp" = E.total_xp,
+			"pl" = E.prestige_level,
+			"ut" = json_encode(E.unlocked_titles),
+			"ct" = E.current_title,
+			"ra" = json_encode(E.round_awards)
+		))
+		Q.Execute()
+		qdel(Q)
 
 // ---------------------------------------------------------------------------
 

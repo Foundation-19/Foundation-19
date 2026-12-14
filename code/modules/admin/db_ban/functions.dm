@@ -526,3 +526,120 @@
 			qdel(select_query)
 
 	show_browser(usr, output,"window=lookupbans;size=900x700")
+
+/client/proc/cmd_admin_import_legacy_bans()
+	set category = "Special Verbs"
+	set name = "Import Legacy Bans to DB"
+	set desc = "One-time: copy bans from data/banlist.bdb and data/job_full.ban into erro_ban."
+
+	if(!check_rights(R_SERVER))
+		return
+	if(!SSdbcore.Connect())
+		to_chat(src, SPAN_CLASS("error", "No database connection; cannot import legacy bans."))
+		return
+	var/confirm = alert(usr, "Import legacy bans from data/banlist.bdb and data/job_full.ban into erro_ban? This is a one-time migration; do not run it twice.", "Import Legacy Bans", "Import", "Cancel")
+	if(confirm != "Import")
+		return
+
+	var/list/existing = list()
+	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT ckey, bantype, ip, computerid, job FROM erro_ban")
+	if(!Q.Execute())
+		to_chat(src, SPAN_CLASS("error", "Could not read erro_ban (missing table or DB error): [SSdbcore.ErrorMsg()]"))
+		qdel(Q)
+		return
+	while(Q.NextRow())
+		var/exjob = Q.item[5] ? "[Q.item[5]]" : ""
+		existing["[Q.item[1]]|[Q.item[2]]|[Q.item[3]]|[Q.item[4]]|[exjob]"] = TRUE
+	qdel(Q)
+
+	var/imported_full = 0
+	var/skipped_full = 0
+	var/expired_full = 0
+	var/imported_job = 0
+	var/skipped_job = 0
+
+	try
+		var/savefile/B = new("data/banlist.bdb")
+		B.cd = "/base"
+		var/list/folders = B.dir.Copy()
+		for(var/folder in folders)
+			B.cd = "/base/[folder]"
+			var/bkey_raw = B["key"]
+			if(!bkey_raw)
+				skipped_full++
+				continue
+			var/bid_raw = B["id"]
+			var/bip_raw = B["ip"]
+			var/breason_raw = B["reason"]
+			var/bby_raw = B["bannedby"]
+			var/bip = bip_raw ? "[bip_raw]" : ""
+			var/breason = breason_raw ? "[breason_raw]" : ""
+			var/bby = bby_raw ? "[bby_raw]" : ""
+			var/bcid = bid_raw ? "[bid_raw]" : ""
+			var/ck = ckey("[bkey_raw]")
+			var/btemp = B["temp"]
+			var/bminutes = B["minutes"]
+			var/bantype_str = "PERMABAN"
+			var/duration = -1
+			if(btemp)
+				if(!isnum(bminutes))
+					expired_full++
+					continue
+				var/remaining = round(bminutes - (world.realtime / 10) / 60)
+				if(remaining <= 0)
+					expired_full++
+					continue
+				bantype_str = "TEMPBAN"
+				duration = remaining
+			var/dedup = "[ck]|[bantype_str]|[bip]|[bcid]|"
+			if(existing[dedup])
+				skipped_full++
+				continue
+			existing[dedup] = TRUE
+			var/exp_string = (duration > 0) ? "Now() + INTERVAL [duration] MINUTE" : "Now()"
+			var/ackey = ckey(bby)
+			if(!ackey)
+				ackey = "legacy_import"
+			var/sql = "INSERT INTO erro_ban (`bantime`,`serverip`,`bantype`,`reason`,`job`,`duration`,`rounds`,`expiration_time`,`ckey`,`computerid`,`ip`,`a_ckey`,`a_computerid`,`a_ip`,`who`,`adminwho`,`edits`,`unbanned`) VALUES (Now(), '', '[bantype_str]', '[sql_sanitize_text(breason)]', null, [duration], 0, [exp_string], '[ck]', '[sql_sanitize_text(bcid)]', '[sql_sanitize_text(bip)]', '[ackey]', '', '', '', 'legacy import', '', null)"
+			var/datum/db_query/IQ = SSdbcore.NewQuery(sql)
+			if(IQ.Execute())
+				imported_full++
+			qdel(IQ)
+	catch(var/exception/e)
+		to_chat(src, SPAN_CLASS("error", "Failed reading data/banlist.bdb: [e]"))
+
+	try
+		var/savefile/J = new("data/job_full.ban")
+		var/list/joblist = list()
+		from_save(J["keys[0]"], joblist)
+		if(islist(joblist))
+			for(var/entry in joblist)
+				var/estr = "[entry]"
+				var/dash = findtext(estr, " - ")
+				if(!dash)
+					skipped_job++
+					continue
+				var/jck = ckey(copytext(estr, 1, dash))
+				var/rest = copytext(estr, dash + 3)
+				var/hash = findtext(rest, " ## ")
+				var/jobtitle = hash ? copytext(rest, 1, hash) : rest
+				var/jreason = hash ? copytext(rest, hash + 4) : ""
+				if(!jck || !jobtitle)
+					skipped_job++
+					continue
+				var/job_sql = istext(jobtitle) ? "'[sql_sanitize_text(jobtitle)]'" : "null"
+				var/dedup = "[jck]|JOB_PERMABAN|||[jobtitle]"
+				if(existing[dedup])
+					skipped_job++
+					continue
+				existing[dedup] = TRUE
+				var/sql = "INSERT INTO erro_ban (`bantime`,`serverip`,`bantype`,`reason`,`job`,`duration`,`rounds`,`expiration_time`,`ckey`,`computerid`,`ip`,`a_ckey`,`a_computerid`,`a_ip`,`who`,`adminwho`,`edits`,`unbanned`) VALUES (Now(), '', 'JOB_PERMABAN', '[sql_sanitize_text(jreason)]', [job_sql], -1, 0, Now(), '[jck]', '', '', 'legacy_import', '', '', '', 'legacy import', '', null)"
+				var/datum/db_query/JQ = SSdbcore.NewQuery(sql)
+				if(JQ.Execute())
+					imported_job++
+				qdel(JQ)
+	catch(var/exception/e2)
+		to_chat(src, SPAN_CLASS("error", "Failed reading data/job_full.ban: [e2]"))
+
+	to_chat(src, SPAN_NOTICE("Legacy ban import complete: [imported_full] full bans ([skipped_full] skipped, [expired_full] expired), [imported_job] job bans ([skipped_job] skipped)."))
+	log_and_message_staff("imported legacy bans into erro_ban: [imported_full] full ([skipped_full] skipped, [expired_full] expired), [imported_job] job ([skipped_job] skipped).")

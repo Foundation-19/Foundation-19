@@ -177,7 +177,8 @@ var/list/admin_verbs_server = list(
 	/client/proc/panicbunker,
 	/client/proc/panicbunker_ckey_bypass,
 	/datum/admins/proc/shutdown_server,
-	/client/proc/BCCM_ASNPanel
+	/client/proc/BCCM_ASNPanel,
+	/client/proc/cmd_admin_import_legacy_bans
 	)
 var/list/admin_verbs_debug = list(
 	/datum/admins/proc/jump_to_fluid_source,

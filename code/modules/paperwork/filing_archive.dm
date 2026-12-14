@@ -44,7 +44,11 @@ SUBSYSTEM_DEF(filing_archive)
 	return ..()
 
 /datum/controller/subsystem/filing_archive/proc/save_archive()
-	var/list/data = list("cabinets" = list())
+	if(!SSdbcore.Connect())
+		return
+	var/datum/db_query/D = SSdbcore.NewQuery("DELETE FROM erro_filing_archive")
+	D.Execute()
+	qdel(D)
 	var/total = 0
 	for(var/obj/structure/filingcabinet/cabinet in GLOB.filing_cabinets)
 		if(QDELETED(cabinet))
@@ -53,28 +57,69 @@ SUBSYSTEM_DEF(filing_archive)
 		var/list/items = cabinet.archive_items()
 		if(!length(items))
 			continue
-		data["cabinets"][cabinet.archive_tag()] = items
-		total += length(items)
+		var/tag = cabinet.archive_tag()
+		var/order = 0
+		for(var/list/entry in items)
+			if(total >= FILING_ARCHIVE_MAX_TOTAL)
+				log_game("Filing Archive: hit total cap, truncating save")
+				break
+			var/stamped_json = entry["stamped"] ? json_encode(entry["stamped"]) : null
+			var/datum/db_query/Q = SSdbcore.NewQuery("INSERT INTO erro_filing_archive (cabinet_tag, sort_order, kind, item_type, item_name, paper_raw, stamped, stamps_text, language, author_ckey) VALUES (:tag, :ord, :kind, :type, :name, :raw, :stamped, :stext, :lang, :author)", list(
+				"tag" = tag,
+				"ord" = order,
+				"kind" = entry["kind"],
+				"type" = entry["type"],
+				"name" = entry["name"],
+				"raw" = entry["raw"],
+				"stamped" = stamped_json,
+				"stext" = entry["stamps_text"],
+				"lang" = entry["language"],
+				"author" = entry["author_ckey"]
+			))
+			Q.Execute()
+			qdel(Q)
+			order++
+			total++
 		if(total >= FILING_ARCHIVE_MAX_TOTAL)
-			log_game("Filing Archive: hit total cap, truncating save")
 			break
-	var/result = rustg_file_write(json_encode(data), "data/filing_cabinets.json")
-	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
-		log_game("Filing Archive: save error [result]")
 
 /datum/controller/subsystem/filing_archive/proc/load_archive()
-	var/filename = "data/filing_cabinets.json"
-	if(!fexists(filename))
-		log_game("Filing Archive: no save file, starting empty")
+	loaded_cabinets = list()
+	if(!SSdbcore.Connect())
+		log_game("Filing Archive: no database connection; starting empty")
 		return
-	var/raw = file2text(filename)
-	if(!rustg_json_is_valid(raw))
-		log_game("Filing Archive: invalid JSON, skipping load")
+	var/datum/db_query/Q = SSdbcore.NewQuery("SELECT cabinet_tag, kind, item_type, item_name, paper_raw, stamped, stamps_text, language, author_ckey FROM erro_filing_archive ORDER BY cabinet_tag, sort_order")
+	if(!Q.Execute())
+		log_game("Filing Archive: load failed: [SSdbcore.ErrorMsg()]")
+		qdel(Q)
 		return
-	var/list/data = json_decode(raw)
-	var/list/cabinets = data["cabinets"] || list()
-	loaded_cabinets = cabinets
-	log_game("Filing Archive: loaded [length(cabinets)] cabinet records")
+	while(Q.NextRow())
+		var/tag = Q.item[1]
+		var/list/entry = list(
+			"kind" = Q.item[2],
+			"type" = Q.item[3],
+			"name" = Q.item[4],
+			"raw" = Q.item[5],
+			"stamps_text" = Q.item[7],
+			"language" = Q.item[8],
+			"author_ckey" = Q.item[9]
+		)
+		var/list/stamps = Q.item[6] ? json_decode(Q.item[6]) : null
+		if(islist(stamps))
+			entry["stamped"] = stamps
+		if(!islist(loaded_cabinets[tag]))
+			loaded_cabinets[tag] = list()
+		loaded_cabinets[tag] += list(entry)
+	qdel(Q)
+	if(!length(loaded_cabinets) && fexists("data/filing_cabinets.json"))
+		var/legacy = file2text("data/filing_cabinets.json")
+		if(rustg_json_is_valid(legacy))
+			var/list/ldata = json_decode(legacy)
+			var/list/cabs = ldata ? (ldata["cabinets"] || list()) : list()
+			if(length(cabs))
+				loaded_cabinets = cabs
+				log_game("Filing Archive: migrated [length(cabs)] cabinet records from legacy JSON")
+	log_game("Filing Archive: loaded [length(loaded_cabinets)] cabinet records")
 
 // Cabinets call this after Initialize to regrow their archived contents.
 /datum/controller/subsystem/filing_archive/proc/restore_into(obj/structure/filingcabinet/cabinet)
