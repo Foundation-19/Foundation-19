@@ -189,6 +189,8 @@ SUBSYSTEM_DEF(intensity_director)
 		var/xp = E.award_xp(25, "calm_period")
 		SSengagement.save_data()
 		to_chat(H, SPAN_NOTICE("You find a quiet moment at Site-53. <b>+[xp] XP</b>"))
+	else if(SSfacility_pa)
+		SSfacility_pa.broadcast_pa_message(SSfacility_pa.get_random_quote(), null, "Facility-Wide", null)
 	else
 		priority_announcement.Announce("Facility systems nominal. Scheduled maintenance proceeding.", "Automated Systems")
 

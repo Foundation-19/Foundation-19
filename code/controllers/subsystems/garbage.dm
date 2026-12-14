@@ -202,7 +202,9 @@ SUBSYSTEM_DEF(garbage)
 				var/last_logged = last_failure_log[type]
 				if(isnull(last_logged) || (world.time - last_logged) >= GC_FAILURE_LOG_COOLDOWN)
 					last_failure_log[type] = world.time
+					#ifdef TESTING
 					log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
+					#endif
 					var/detail = D.dump_harddel_info()
 					if(detail)
 						LAZYADD(I.extra_details, detail)

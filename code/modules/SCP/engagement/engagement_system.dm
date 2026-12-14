@@ -50,9 +50,9 @@ SUBSYSTEM_DEF(engagement)
 	for(var/ckey in player_data)
 		var/datum/engagement_data/E = player_data[ckey]
 		out[ckey] = E.save_to()
-	var/result = rustg_file_write(json_encode(out), ENGAGEMENT_FILE)
-	if(result && result != "ok" && result != "true") // rust_g returns "" on success in the shipped dll build
-		log_game("Engagement: save error [result]")
+	var/f = file(ENGAGEMENT_FILE)
+	fdel(f)
+	f << json_encode(out)
 
 // ---------------------------------------------------------------------------
 

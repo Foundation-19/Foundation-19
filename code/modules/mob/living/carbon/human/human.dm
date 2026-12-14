@@ -69,6 +69,7 @@
 	LAZYCLEARLIST(blink_causers)
 	for(var/organ in organs)
 		qdel(organ)
+	QDEL_NULL(sanity)
 	return ..()
 
 /mob/living/carbon/human/get_ingested_reagents()
