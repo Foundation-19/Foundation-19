@@ -322,6 +322,33 @@
 		break_strength--
 	if(affecting.has_status_effect(/datum/status_effect/confusion))
 		break_strength--
+	if(affecting.is_blind())
+		break_strength--
+	if(affecting.has_status_effect(/datum/status_effect/eye_blur))
+		break_strength--
+	// pain shock; each threshold costs one step on the break table~
+	var/victim_shock = affecting.get_shock()
+	if(victim_shock >= 10)
+		break_strength--
+	if(victim_shock >= 30)
+		break_strength--
+	if(victim_shock >= 50)
+		break_strength--
+
+	// the same conditions on the grabber loosen their hold~
+	if(assailant.has_status_effect(/datum/status_effect/confusion))
+		break_strength++
+	if(assailant.is_blind())
+		break_strength++
+	if(assailant.has_status_effect(/datum/status_effect/eye_blur))
+		break_strength++
+	var/grabber_shock = assailant.get_shock()
+	if(grabber_shock >= 10)
+		break_strength++
+	if(grabber_shock >= 30)
+		break_strength++
+	if(grabber_shock >= 50)
+		break_strength++
 
 	if(break_strength < 1)
 		to_chat(G.affecting, SPAN_WARNING("You try to break free but feel that unless something changes, you'll never escape!"))
