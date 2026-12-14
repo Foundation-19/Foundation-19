@@ -47,12 +47,12 @@
 	overlays -= build_appearance_list(overlays_list)
 
 /atom/proc/add_overlay(list/overlays_list, priority = FALSE)
-	if(!overlays)
+	if(!overlays_list)
 		return
 	overlays += build_appearance_list(overlays_list)
 
 /atom/proc/set_overlays(list/overlays_list, priority = FALSE)	// Sets overlays to a list, equivalent to cut_overlays() + add_overlays().
-	if (!overlays)
+	if (!overlays_list)
 		return
 	overlays = null
 	overlays += build_appearance_list(overlays_list)
