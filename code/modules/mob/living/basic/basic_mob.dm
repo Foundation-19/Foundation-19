@@ -55,3 +55,16 @@
 	natural_weapon = /obj/item/natural_weapon/bite/strong
 	faction = "hostile"
 	ai_controller_type = /datum/ai_controller/basic_guard
+
+/mob/living/simple_animal/basic/controller_demo_retaliate
+	name = "controller test sentry"
+	desc = "A test construct that only fights back when attacked, then returns to idling."
+	icon = 'icons/mob/simple_animal/critter.dmi'
+	icon_state = "otherthing"
+	icon_living = "otherthing"
+	icon_dead = "otherthing-dead"
+	health = 70
+	maxHealth = 70
+	natural_weapon = /obj/item/natural_weapon/bite
+	faction = "hostile"
+	ai_controller_type = /datum/ai_controller/basic_retaliate

@@ -285,3 +285,26 @@ SUBSYSTEM_DEF(ai_controllers)
 	idle.add_child(new /datum/bt_node/action/idle_look)
 	root.add_child(idle)
 	behavior = root
+
+/datum/ai_controller/basic_retaliate
+	var/evasive = FALSE
+
+/datum/ai_controller/basic_retaliate/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/attack_sequence = new
+	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	var/datum/bt_node/action/attack_key/attack = new
+	attack.evasive = evasive
+	attack_sequence.add_child(attack)
+	var/datum/bt_node/decorator/condition/has_target = new
+	has_target.key = AI_BB_TARGET
+	has_target.child = attack_sequence
+	root.add_child(has_target)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/basic_retaliate/evasive
+	evasive = TRUE
