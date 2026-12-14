@@ -6,6 +6,8 @@
 #define AI_BB_TARGET_FORGET "target_forget"
 #define AI_BB_LAST_ATTACK "last_attack"
 #define AI_BB_HOME "home"
+#define AI_BB_LEADER "leader"
+#define AI_BB_OBJECT_TARGET "object_target"
 
 /datum/bt_node
 	var/name = "node"
@@ -114,13 +116,14 @@
 	var/forget_key = AI_BB_TARGET_FORGET
 	var/retention = 4 SECONDS
 	var/require_los = FALSE
+	var/require_dark_target = FALSE
 
 /datum/bt_node/action/acquire_target/tick(datum/ai_controller/controller)
 	var/mob/living/pawn = controller.get_pawn()
 	if(!pawn)
 		return BT_FAILURE
 	var/mob/living/existing = controller.get_blackboard_value(key)
-	if(existing && !QDELETED(existing) && existing.stat != DEAD && get_dist(pawn, existing) <= range)
+	if(existing && !QDELETED(existing) && existing.stat != DEAD && get_dist(pawn, existing) <= range && (!require_dark_target || is_dark(get_turf(existing))) && pawn.is_valid_ai_target(existing))
 		controller.set_blackboard_key(forget_key, world.time + retention)
 		return BT_SUCCESS
 	var/list/friends = list()
@@ -141,6 +144,10 @@
 		if(length(friends) && (potential in friends))
 			continue
 		if(require_los && !pawn.can_see(potential))
+			continue
+		if(require_dark_target && !is_dark(get_turf(potential)))
+			continue
+		if(!pawn.is_valid_ai_target(potential))
 			continue
 		var/distance = get_dist(pawn, potential)
 		if(distance < best_dist)
@@ -264,6 +271,22 @@
 	controller.set_blackboard_key(cooldown_key, world.time)
 	return BT_SUCCESS
 
+/datum/bt_node/action/special_attack
+	var/key = AI_BB_TARGET
+
+/datum/bt_node/action/special_attack/tick(datum/ai_controller/controller)
+	var/atom/target = controller.get_blackboard_value(key)
+	if(!target || QDELETED(target) || !isliving(target))
+		return BT_FAILURE
+	var/mob/living/pawn = controller.get_pawn()
+	if(!pawn || !istype(pawn, /mob/living/simple_animal))
+		return BT_FAILURE
+	var/mob/living/simple_animal/animal = pawn
+	if(!animal.can_special_attack(target) || !animal.should_special_attack(target))
+		return BT_FAILURE
+	animal.special_attack_target(target)
+	return BT_SUCCESS
+
 /datum/bt_node/action/check_hurt
 	var/threshold = 0.35
 
@@ -383,6 +406,88 @@
 		return BT_FAILURE
 	if(get_dist(pawn, target) >= safe_distance)
 		return BT_SUCCESS
+	step_away(pawn, target)
+	return BT_RUNNING
+
+/datum/bt_node/action/follow_leader
+	var/key = AI_BB_LEADER
+	var/follow_distance = 1
+
+/datum/bt_node/action/follow_leader/tick(datum/ai_controller/controller)
+	var/atom/leader = controller.get_blackboard_value(key)
+	if(!leader || QDELETED(leader))
+		return BT_FAILURE
+	var/mob/living/pawn = controller.get_pawn()
+	if(!pawn)
+		return BT_FAILURE
+	if(get_dist(pawn, leader) <= follow_distance)
+		return BT_FAILURE
+	step_towards(pawn, leader)
+	return BT_RUNNING
+
+/datum/bt_node/action/flee_from_scp
+	var/range = 7
+	var/defer_to_leader = FALSE
+
+/datum/bt_node/action/flee_from_scp/tick(datum/ai_controller/controller)
+	var/mob/living/pawn = controller.get_pawn()
+	if(!pawn)
+		return BT_FAILURE
+	if(defer_to_leader)
+		var/atom/leader = controller.get_blackboard_value(AI_BB_LEADER)
+		if(leader && !QDELETED(leader) && pawn.can_see(leader))
+			return BT_FAILURE
+	var/atom/threat
+	for(var/atom/scp_in_view in GLOB.SCP_list)
+		if(scp_in_view == pawn || !scp_in_view.SCP)
+			continue
+		if(scp_in_view.SCP.classification == SCP_SAFE)
+			continue
+		if(get_dist(pawn, scp_in_view) > range)
+			continue
+		if(!pawn.can_see(scp_in_view))
+			continue
+		threat = scp_in_view
+		break
+	if(!threat)
+		return BT_FAILURE
+	step_away(pawn, threat)
+	if(prob(15))
+		pawn.visible_message(SPAN_WARNING("[pawn] babbles rapidly in a panicked tone!"))
+	return BT_RUNNING
+
+/datum/bt_node/action/flee_to_darkness
+	var/range = 14
+
+/datum/bt_node/action/flee_to_darkness/tick(datum/ai_controller/controller)
+	var/mob/living/pawn = controller.get_pawn()
+	if(!pawn)
+		return BT_FAILURE
+	var/turf/our_turf = get_turf(pawn)
+	if(!our_turf || is_dark(our_turf))
+		return BT_FAILURE
+	var/turf/dark_turf = pick_turf_in_range(our_turf, range, list(GLOBAL_PROC_REF(is_dark)))
+	if(!dark_turf)
+		return BT_FAILURE
+	step_towards(pawn, dark_turf)
+	return BT_RUNNING
+
+/datum/bt_node/action/flee_unless_cloaked
+	var/key = AI_BB_TARGET
+
+/datum/bt_node/action/flee_unless_cloaked/tick(datum/ai_controller/controller)
+	var/atom/target = controller.get_blackboard_value(key)
+	if(!target || QDELETED(target))
+		return BT_FAILURE
+	var/mob/living/pawn = controller.get_pawn()
+	if(!pawn)
+		return BT_FAILURE
+	if(pawn.is_cloaked())
+		return BT_FAILURE
+	if(isliving(target))
+		var/mob/living/living_target = target
+		if(living_target.incapacitated(INCAPACITATION_DISABLED))
+			return BT_FAILURE
 	step_away(pawn, target)
 	return BT_RUNNING
 

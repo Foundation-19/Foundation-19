@@ -329,6 +329,11 @@
 /mob/living/proc/set_AI_busy(value)
 	if (ai_holder)
 		ai_holder.set_busy(value)
+	if (ai_controller)
+		if (value)
+			ai_controller.pause()
+		else
+			ai_controller.resume()
 
 ///Set an AI's busy status. Stops the mob from performing any actions while true.
 /mob/living/proc/is_AI_busy()

@@ -27,6 +27,7 @@ var/list/admin_verbs_admin = list(
 	/datum/admins/proc/toggleguests,	//toggles whether guests can join the current game,
 	/datum/admins/proc/announce,		//priority announce something to all clients.,
 	/client/proc/cmd_admin_screen_text,	//show a cinematic typewriter screen text to a player,
+	/client/proc/cmd_admin_induce_hallucination,	//force a specific hallucination on a player,
 	/client/proc/cmd_admin_teach_martial_art,	//teach a martial art to a player,
 	/client/proc/station_traits_panel,	//view/revert the round's station traits,
 	/client/proc/colorooc,				//allows us to set a custom colour for everythign we say in ooc,
