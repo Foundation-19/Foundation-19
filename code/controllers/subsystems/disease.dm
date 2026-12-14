@@ -32,7 +32,6 @@ SUBSYSTEM_DEF(disease)
 
 /datum/controller/subsystem/disease/proc/get_disease_name(id)
 	var/datum/disease/advance/A = archive_diseases[id]
-	if(A.name)
+	if(A && A.name)
 		return A.name
-	else
-		return "Unknown"
+	return "Unknown"

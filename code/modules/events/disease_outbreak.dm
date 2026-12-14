@@ -23,9 +23,9 @@
 				// virus_type = pick()
 				advanced_virus = TRUE
 			if(EVENT_LEVEL_MODERATE)
-				virus_type = pick(/datum/disease/cold, /datum/disease/advance/conspiracy)
+				virus_type = pick(/datum/disease/cold, /datum/disease/advance/conspiracy, /datum/disease/bacterial/cholera, /datum/disease/protozoan/dysentery)
 			if(EVENT_LEVEL_MUNDANE)
-				virus_type = pick(/datum/disease/advance/flu, /datum/disease/advance/cold)
+				virus_type = pick(/datum/disease/advance/flu, /datum/disease/advance/cold, /datum/disease/fungal/aspergillosis, /datum/disease/helminth/ascariasis)
 
 	var/datum/disease/D
 	if(!advanced_virus)

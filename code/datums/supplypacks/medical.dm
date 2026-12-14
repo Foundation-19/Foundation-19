@@ -20,6 +20,7 @@
 					/obj/item/reagent_containers/glass/bottle/antitoxin,
 					/obj/item/reagent_containers/glass/bottle/inaprovaline,
 					/obj/item/reagent_containers/glass/bottle/stoxin,
+					/obj/item/device/pathogen_swab,
 					/obj/item/storage/box/syringes,
 					/obj/item/storage/box/autoinjectors)
 	cost = 70

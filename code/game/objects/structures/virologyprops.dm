@@ -5,6 +5,22 @@
 	icon_state = "isolator_off"
 	anchored = TRUE
 
+/obj/structure/virology/attackby(obj/item/I, mob/user, params)
+	if(!istype(I, /obj/item/reagent_containers))
+		return ..()
+	var/obj/item/reagent_containers/RC = I
+	var/datum/reagent/blood/B = RC.reagents ? (locate() in RC.reagents.reagent_list) : null
+	if(!B)
+		to_chat(user, SPAN_WARNING("\The [src] cannot detect a blood sample in \the [I]."))
+		return TRUE
+	var/list/diseases = B.GetDiseases()
+	if(!length(diseases))
+		to_chat(user, SPAN_NOTICE("\The [src] reports: no pathogens detected in the sample."))
+		return TRUE
+	for(var/datum/disease/D in diseases)
+		to_chat(user, SPAN_NOTICE("\The [src] analyzes \the [I]: [D.name] ([D.pathogen_class]); titer [round(D.viral_load)]/[D.max_viral_load]; recommended therapy: [D.get_treatment_text()]."))
+	return TRUE
+
 /obj/structure/virology/iso
 	name = "Isolator"
 	desc = "An isolator, the screen has a series of data streams that you can't quite understand."

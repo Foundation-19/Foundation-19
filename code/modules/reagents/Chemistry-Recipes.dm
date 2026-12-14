@@ -364,6 +364,18 @@
 	required_reagents = list(/datum/reagent/cryptobiolin = 1, /datum/reagent/medicine/inaprovaline = 1)
 	result_amount = 2
 
+/datum/chemical_reaction/fluconazole
+	name = "Fluconazole"
+	result = /datum/reagent/medicine/antifungal
+	required_reagents = list(/datum/reagent/copper = 1, /datum/reagent/carbon = 1, /datum/reagent/water = 1)
+	result_amount = 2
+
+/datum/chemical_reaction/metronidazole
+	name = "Metronidazole"
+	result = /datum/reagent/medicine/antiprotozoal
+	required_reagents = list(/datum/reagent/medicine/dylovene = 1, /datum/reagent/carbon = 1)
+	result_amount = 2
+
 /datum/chemical_reaction/imidazoline
 	name = "Imidazoline"
 	result = /datum/reagent/medicine/imidazoline

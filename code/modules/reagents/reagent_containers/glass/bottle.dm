@@ -401,3 +401,28 @@
 
 /obj/item/reagent_containers/glass/bottle/rage
 	spawned_disease = /datum/disease/rage
+
+// Non-viral pathogen specimen bottles
+/obj/item/reagent_containers/glass/bottle/prion
+	icon_state = "bottle-3"
+	spawned_disease = /datum/disease/prion/spongiform
+
+/obj/item/reagent_containers/glass/bottle/sepsis
+	icon_state = "bottle-3"
+	spawned_disease = /datum/disease/bacterial/sepsis
+
+/obj/item/reagent_containers/glass/bottle/cholera
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/bacterial/cholera
+
+/obj/item/reagent_containers/glass/bottle/dysentery
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/protozoan/dysentery
+
+/obj/item/reagent_containers/glass/bottle/aspergillosis
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/fungal/aspergillosis
+
+/obj/item/reagent_containers/glass/bottle/ascariasis
+	icon_state = "bottle-2"
+	spawned_disease = /datum/disease/helminth/ascariasis
