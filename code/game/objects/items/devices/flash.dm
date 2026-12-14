@@ -83,7 +83,7 @@
 					M.flash_eyes(FLASH_PROTECTION_MODERATE - safety)
 					M.Stun(flash_strength / 2)
 					M.set_eye_blur_if_lower(flash_strength SECONDS)
-					M.set_confusion_if_lower(flash_strength SECONDS) // TODO: move SECONDS further up
+					M.set_confusion_if_lower((flash_strength * 1.2) SECONDS) // TODO: move SECONDS further up
 					if(flash_strength > 3)
 						M.drop_l_hand()
 						M.drop_r_hand()

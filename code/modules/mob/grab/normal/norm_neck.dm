@@ -10,8 +10,6 @@
 
 
 	stop_move = 1
-	force_stand = 1
-	victim_must_be_conscious = TRUE
 	reverse_facing = 1
 	can_absorb = 1
 	shield_assailant = 1
@@ -24,7 +22,7 @@
 
 	icon_state = "kill"
 
-	break_chance_table = list(3, 5, 7, 9) // percent per resist by break strength~
+	break_chance_table = list(3, 18, 45, 100)
 
 /datum/grab/normal/neck/process_effect(obj/item/grab/G)
 	var/mob/living/carbon/human/affecting = G.affecting
