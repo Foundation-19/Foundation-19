@@ -121,28 +121,25 @@ var/global/datum/mtf_task_force/dispatched_mtf
 
 	return TRUE
 
-/client/verb/JoinResponseTeam()
-
+// only given to ghosts while an MTF is being sent, see trigger_armed_response_team()
+/mob/observer/ghost/proc/join_response_team()
 	set name = "Join MTF Squad"
-	set category = "IC"
+	set category = "OOC"
+	set desc = "If an MTF is being dispatched, join it."
 
-	if(!MayRespawn(1))
-		to_chat(usr, SPAN_WARNING("You cannot join the response team at this time."))
+	if(!MayRespawn(TRUE))
 		return
-
-	if(isghost(usr) || isnewplayer(usr))
-		if(!send_emergency_team)
-			to_chat(usr, "No MTF is currently being sent.")
-			return
-		if(jobban_isbanned(usr, MODE_ERT) || jobban_isbanned(usr, "Security Officer"))
-			to_chat(usr, SPAN_DANGER("You are jobbanned from the MTF!"))
-			return
-		if(GLOB.ert.current_antagonists.len >= GLOB.ert.hard_cap)
-			to_chat(usr, "The MTF is already full!")
-			return
-		GLOB.ert.create_default(usr)
-	else
-		to_chat(usr, "You need to be an observer or new player to use this.")
+	if(!send_emergency_team)
+		to_chat(src, "No MTF is currently being sent.")
+		remove_verb(src, /mob/observer/ghost/proc/join_response_team)
+		return
+	if(jobban_isbanned(src, MODE_ERT) || jobban_isbanned(src, "Security Officer"))
+		to_chat(src, SPAN_DANGER("You are jobbanned from the MTF!"))
+		return
+	if(GLOB.ert.current_antagonists.len >= GLOB.ert.hard_cap)
+		to_chat(src, "The MTF is already full!")
+		return
+	GLOB.ert.create_default(src)
 
 /proc/trigger_armed_response_team(reason = "", datum/mtf_task_force/mtf)
 	if(send_emergency_team)
@@ -157,7 +154,11 @@ var/global/datum/mtf_task_force/dispatched_mtf
 	GLOB.ert.reason = reason //Set it even if it's blank to clear a reason from a previous ERT
 
 	send_emergency_team = 1
+	for(var/mob/observer/ghost/G in GLOB.ghost_mob_list)
+		add_verb(G, /mob/observer/ghost/proc/join_response_team)
 
 	sleep(600 * 5)
 	send_emergency_team = 0 // Can no longer join the ERT.
 	dispatched_mtf = null
+	for(var/mob/observer/ghost/G in GLOB.ghost_mob_list)
+		remove_verb(G, /mob/observer/ghost/proc/join_response_team)

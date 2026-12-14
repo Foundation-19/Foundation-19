@@ -66,6 +66,7 @@
 	return ..()
 
 /mob/living/simple_animal/friendly/scp131/Destroy()
+	QDEL_NULL(SCP)
 	. = ..()
 	remove_friend()
 

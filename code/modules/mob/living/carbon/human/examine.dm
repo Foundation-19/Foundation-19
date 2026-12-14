@@ -276,6 +276,10 @@
 	if(digitalcamo)
 		msg += "[p_they(TRUE)] [p_are()] repulsively uncanny!\n"
 
+	// Other D-class can read the cell-block pecking order; staff can't.
+	if(user != src && istype(user.mind?.assigned_job, /datum/job/classd) && mind && (mind in GLOB.ringleaders.current_antagonists) && !(mind in GLOB.ringleaders.faction_members))
+		msg += "<span class='warning'>[p_they(TRUE)] [p_are()] a gang ringleader; the other D-class give [p_them()] room.</span>\n"
+
 	if(hasHUD(user, HUD_SECURITY))
 		var/perpname = "wot"
 		var/criminal = "None"

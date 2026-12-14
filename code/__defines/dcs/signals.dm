@@ -49,6 +49,8 @@
 #define COMSIG_SECURITY_LEVEL_CHANGED "security_level_change"
 /// fire by minds to do post-initialization behaviour
 #define COMSIG_MIND_POST_INIT "mind_post_init"
+/// sent by a mind after transfer_to() moves it into a new body: (mob/living/old_body)
+#define COMSIG_MIND_TRANSFERRED "mind_transferred"
 /// Called on `/mob/living/proc/rejuvenate` (mob/living)
 #define COMSIG_LIVING_REJUVENATE "living_rejuvenate"
 /// Called on `/mob/living/proc/basic_revival` (mob/living, full_heal)

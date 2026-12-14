@@ -59,7 +59,7 @@
 		"rotting elderly man", //Name (Should not be the scp desg, more like what it can be described as to viewers)
 		SCP_KETER, //Obj Class
 		"106", //Numerical Designation
-		SCP_PLAYABLE|SCP_WHITELISTED
+		SCP_PLAYABLE
 	)
 
 	SCP.min_time = 40 MINUTES

@@ -148,6 +148,8 @@ SUBSYSTEM_DEF(engagement)
 		to_chat(H, SPAN_NOTICE("<b>Career:</b> Rank title unlocked -- [rank]."))
 	E.last_login = now
 	save_data()
+	if(length(E.unlocked_titles))
+		add_verb(H, /mob/proc/select_career_title)
 
 /datum/controller/subsystem/engagement/proc/update_streak(mob/H, datum/engagement_data/E, now)
 	var/today = round(now / (24 HOURS))
@@ -234,7 +236,7 @@ SUBSYSTEM_DEF(engagement)
 	else
 		to_chat(src, SPAN_NOTICE("No titles unlocked yet."))
 
-/mob/verb/select_career_title()
+/mob/proc/select_career_title()
 	set name = "Select Career Title"
 	set category = "IC"
 	set desc = "Choose a title to display from those you have unlocked."
@@ -243,6 +245,7 @@ SUBSYSTEM_DEF(engagement)
 	var/datum/engagement_data/E = SSengagement?.get_player(ckey)
 	if(!E || !length(E.unlocked_titles))
 		to_chat(src, SPAN_WARNING("You have not unlocked any titles yet."))
+		remove_verb(src, /mob/proc/select_career_title)
 		return
 	var/choice = input(src, "Select a title to display:", "Career Title") as null|anything in E.unlocked_titles
 	if(!choice)

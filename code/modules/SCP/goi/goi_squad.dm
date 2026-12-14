@@ -76,31 +76,34 @@ var/global/goi_dispatch_active = FALSE
 	GLOB.goi_squad.group = group
 	priority_announcement.Announce("Security reports an unidentified armed group converging on the facility. All personnel to defensive stations.", "Perimeter Breach", 'sounds/effects/siren.ogg')
 	log_game("GOI squad dispatched: [group][reason ? " ([reason])" : ""].")
+	for(var/mob/observer/ghost/G in GLOB.ghost_mob_list)
+		add_verb(G, /mob/observer/ghost/proc/join_goi_squad)
 	spawn(5 MINUTES)
 		goi_dispatch_active = FALSE
 		if(GLOB.goi_squad)
 			GLOB.goi_squad.group = null
+		for(var/mob/observer/ghost/G in GLOB.ghost_mob_list)
+			remove_verb(G, /mob/observer/ghost/proc/join_goi_squad)
 	return TRUE
 
-/client/verb/join_goi_squad()
+// ghost-join role; it only exists in the panel while goi_dispatch_squad() has a squad inbound~
+/mob/observer/ghost/proc/join_goi_squad()
 	set name = "Join Group of Interest Squad"
-	set category = "IC"
+	set category = "OOC"
+	set desc = "If a Group of Interest squad is inbound, join it."
 
-	if(!MayRespawn(1))
-		to_chat(usr, SPAN_WARNING("You cannot join the GOI squad at this time."))
+	if(!MayRespawn(TRUE))
 		return
 	if(!goi_dispatch_active)
-		to_chat(usr, "No GOI squad is currently inbound.")
-		return
-	if(!isghost(usr) && !isnewplayer(usr))
-		to_chat(usr, "You need to be an observer or new player to use this.")
+		to_chat(src, "No GOI squad is currently inbound.")
+		remove_verb(src, /mob/observer/ghost/proc/join_goi_squad)
 		return
 	if(!GLOB.goi_squad)
 		return
 	if(GLOB.goi_squad.current_antagonists.len >= GLOB.goi_squad.hard_cap)
-		to_chat(usr, "The GOI squad is already full!")
+		to_chat(src, "The GOI squad is already full!")
 		return
-	GLOB.goi_squad.create_default(usr)
+	GLOB.goi_squad.create_default(src)
 
 /client/verb/goi_force_incursion()
 	set name = "GOI: Force Incursion"

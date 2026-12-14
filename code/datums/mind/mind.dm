@@ -92,6 +92,7 @@
 	if(istype(current) && current.quirks?.len)
 		current.transfer_quirk_datums(new_character)
 
+	var/mob/living/old_body = current
 	current = new_character		//link ourself to our new body
 	new_character.mind = src	//and link our new body to ourself
 
@@ -105,6 +106,7 @@
 		new_character.key = key		//now transfer the key to link the client to our new body
 
 	new_character.client?.init_verbs() // re-initialize character specific verbs
+	SEND_SIGNAL(src, COMSIG_MIND_TRANSFERRED, old_body)
 
 /datum/mind/proc/edit_memory()
 	if(GAME_STATE <= RUNLEVEL_SETUP)

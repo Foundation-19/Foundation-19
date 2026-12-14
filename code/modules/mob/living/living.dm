@@ -13,7 +13,10 @@
 	if (say_list_type)
 		say_list = new say_list_type(src)
 
-	if (ai_holder_type)
+	if(ai_controller_type)
+		ai_controller = new ai_controller_type(src)
+		ai_controller.autopilot = ai_controller_autopilot
+	else if (ai_holder_type)
 		ai_holder = new ai_holder_type(src)
 		if (istype(src, /mob/living/carbon/human))
 			var/mob/living/carbon/human/H = src

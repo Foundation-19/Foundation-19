@@ -117,7 +117,7 @@ var/list/admin_verbs_ban = list(
 	/client/proc/ban_panel,
 	/client/proc/BCCM_toggle,
 	/client/proc/BCCM_WhitelistPanel,
-	/client/proc/scp_whitelist_panel,
+	/client/proc/scp_blacklist_panel,
 	/client/proc/cmd_admin_cryo,
 	/client/proc/add_stickyban_verb,
 	/client/proc/view_stickybans_verb,
