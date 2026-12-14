@@ -198,23 +198,18 @@ SUBSYSTEM_DEF(ai_controllers)
 /datum/ai_controller/basic_hostile/evasive
 	evasive = TRUE
 
-/datum/ai_controller/basic_ranged_hostile
-	var/target_range = 7
+/datum/ai_controller/basic_hostile/scp1507
+	target_range = 4
 
-/datum/ai_controller/basic_ranged_hostile/setup_behavior()
-	var/stop = 1
-	if(istype(pawn, /mob/living/simple_animal/hostile))
-		var/mob/living/simple_animal/hostile/animal = pawn
-		if(animal.ranged_range > 1)
-			stop = animal.ranged_range - 1
+/datum/ai_controller/basic_hostile/dark
+/datum/ai_controller/basic_hostile/dark/setup_behavior()
 	var/datum/bt_node/selector/root = new
 	var/datum/bt_node/sequence/attack_sequence = new
 	var/datum/bt_node/action/acquire_target/find_target = new
 	find_target.range = target_range
+	find_target.require_dark_target = TRUE
 	attack_sequence.add_child(find_target)
-	var/datum/bt_node/action/move_to_key/move = new
-	move.stop_distance = stop
-	attack_sequence.add_child(move)
+	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
 	attack_sequence.add_child(new /datum/bt_node/action/attack_key)
 	root.add_child(attack_sequence)
 	var/datum/bt_node/selector/idle = new
@@ -222,6 +217,130 @@ SUBSYSTEM_DEF(ai_controllers)
 	idle.add_child(new /datum/bt_node/action/wander)
 	root.add_child(idle)
 	behavior = root
+
+/datum/ai_controller/basic_hostile/hunter
+/datum/ai_controller/basic_hostile/hunter/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/attack_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	attack_sequence.add_child(find_target)
+	var/datum/bt_node/selector/attack_type = new
+	attack_type.add_child(new /datum/bt_node/action/special_attack)
+	var/datum/bt_node/sequence/melee = new
+	melee.add_child(new /datum/bt_node/action/move_to_key)
+	melee.add_child(new /datum/bt_node/action/attack_key)
+	attack_type.add_child(melee)
+	attack_sequence.add_child(attack_type)
+	root.add_child(attack_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/basic_hostile/lurker
+/datum/ai_controller/basic_hostile/lurker/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	root.add_child(new /datum/bt_node/action/flee_unless_cloaked)
+	var/datum/bt_node/sequence/attack_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	attack_sequence.add_child(find_target)
+	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	attack_sequence.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(attack_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/basic_hostile/guard
+/datum/ai_controller/basic_hostile/guard/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/attack_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	attack_sequence.add_child(find_target)
+	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	attack_sequence.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(attack_sequence)
+	root.add_child(new /datum/bt_node/action/follow_leader)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/basic_hostile/nurse
+/datum/ai_controller/basic_hostile/nurse/setup_behavior()
+	set_blackboard_key(AI_BB_HOME, get_turf(pawn))
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/mob_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	mob_sequence.add_child(find_target)
+	mob_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	mob_sequence.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(mob_sequence)
+	var/datum/bt_node/sequence/object_sequence = new
+	object_sequence.add_child(new /datum/bt_node/action/nurse_acquire_object)
+	var/datum/bt_node/action/move_to_key/move_object = new
+	move_object.key = AI_BB_OBJECT_TARGET
+	object_sequence.add_child(move_object)
+	object_sequence.add_child(new /datum/bt_node/action/nurse_interact)
+	root.add_child(object_sequence)
+	var/datum/bt_node/action/return_home/home = new
+	home.leash = 8
+	root.add_child(home)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/basic_ranged_hostile
+	var/target_range = 7
+	var/datum/bt_node/action/move_to_key/move_node
+
+/datum/ai_controller/basic_ranged_hostile/proc/get_stop_distance()
+	var/stop = 1
+	if(istype(pawn, /mob/living/simple_animal/hostile))
+		var/mob/living/simple_animal/hostile/animal = pawn
+		if(animal.ranged_range > 1)
+			stop = animal.ranged_range - 1
+	return stop
+
+/datum/ai_controller/basic_ranged_hostile/process()
+	if(move_node)
+		move_node.stop_distance = get_stop_distance()
+	return ..()
+
+/datum/ai_controller/basic_ranged_hostile/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/attack_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	attack_sequence.add_child(find_target)
+	move_node = new /datum/bt_node/action/move_to_key
+	move_node.stop_distance = get_stop_distance()
+	attack_sequence.add_child(move_node)
+	attack_sequence.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(attack_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/basic_ranged_hostile/spitter
+/datum/ai_controller/basic_ranged_hostile/spitter/get_stop_distance()
+	if(istype(pawn, /mob/living/simple_animal/hostile))
+		var/mob/living/simple_animal/hostile/animal = pawn
+		if(animal.projectiletype && animal.ranged_range > 1)
+			return animal.ranged_range - 1
+	return 1
 
 /datum/ai_controller/basic_skittish
 	var/threat_range = 5
@@ -286,11 +405,51 @@ SUBSYSTEM_DEF(ai_controllers)
 	root.add_child(idle)
 	behavior = root
 
+/datum/ai_controller/basic_follower/skittish
+/datum/ai_controller/basic_follower/skittish/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/action/flee_from_scp/flee = new
+	flee.range = 7
+	flee.defer_to_leader = TRUE
+	root.add_child(flee)
+	root.add_child(new /datum/bt_node/action/follow_leader)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/scp280
+	var/target_range = 7
+
+/datum/ai_controller/scp280/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	root.add_child(new /datum/bt_node/action/flee_to_darkness)
+	var/datum/bt_node/sequence/attack_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	find_target.require_dark_target = TRUE
+	attack_sequence.add_child(find_target)
+	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	attack_sequence.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(attack_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
 /datum/ai_controller/basic_retaliate
 	var/evasive = FALSE
+	var/can_flee = TRUE
 
 /datum/ai_controller/basic_retaliate/setup_behavior()
 	var/datum/bt_node/selector/root = new
+	if(can_flee)
+		var/datum/bt_node/sequence/flee_sequence = new
+		flee_sequence.add_child(new /datum/bt_node/action/check_hurt)
+		flee_sequence.add_child(new /datum/bt_node/action/move_away_from_key)
+		root.add_child(flee_sequence)
 	var/datum/bt_node/sequence/attack_sequence = new
 	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
 	var/datum/bt_node/action/attack_key/attack = new
@@ -308,3 +467,42 @@ SUBSYSTEM_DEF(ai_controllers)
 
 /datum/ai_controller/basic_retaliate/evasive
 	evasive = TRUE
+
+/datum/ai_controller/basic_sentry
+	var/target_range = 7
+	var/leash = 8
+	var/evasive = FALSE
+
+/datum/ai_controller/basic_sentry/setup_behavior()
+	set_blackboard_key(AI_BB_HOME, get_turf(pawn))
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/action/return_home/home = new
+	home.leash = leash
+	root.add_child(home)
+	var/datum/bt_node/sequence/attack_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	attack_sequence.add_child(find_target)
+	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	var/datum/bt_node/action/attack_key/attack = new
+	attack.evasive = evasive
+	attack_sequence.add_child(attack)
+	root.add_child(attack_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
+
+/datum/ai_controller/basic_sentry/evasive
+	evasive = TRUE
+
+/datum/ai_controller/basic_follower
+/datum/ai_controller/basic_follower/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	root.add_child(new /datum/bt_node/action/follow_leader)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/idle_look)
+	root.add_child(idle)
+	behavior = root
