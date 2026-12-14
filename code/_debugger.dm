@@ -27,9 +27,14 @@
 		else
 			CRASH("Unsupported platform: [world.system_type]")
 
-	var/init_result = call_ext(library, "init")()
+	var/init_result
+	try
+		init_result = call_ext(library, "init")()
+	catch(var/exception/e)
+		world.log << "byond-tracy library unavailable, continuing without profiler: [e]"
+		return
 	if (init_result != "0")
-		CRASH("Error initializing byond-tracy: [init_result]")
+		world.log << "byond-tracy failed to initialize ([init_result]), continuing without profiler."
 
 /proc/auxtools_stack_trace(msg)
 	CRASH(msg)
