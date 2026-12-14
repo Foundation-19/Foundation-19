@@ -427,54 +427,78 @@ var/global/floorIsLava = 0
 
 /datum/admins/proc/Game()
 	if(!check_rights(0))	return
-
-	var/dat = {"
-		<center><B>Game Panel</B></center><hr>\n
-		<A href='byond://?src=\ref[src];c_mode=1'>Change Game Mode</A><br>
-		"}
-	if(SSticker.master_mode == "secret")
-		dat += "<A href='byond://?src=\ref[src];f_secret=1'>(Force Secret Mode)</A><br>"
-
-	dat += {"
-		<BR>
-		<A href='byond://?src=\ref[src];create_object=1'>Create Object</A><br>
-		<A href='byond://?src=\ref[src];create_turf=1'>Create Turf</A><br>
-		<A href='byond://?src=\ref[src];create_mob=1'>Create Mob</A><br>
-		<br><A href='byond://?src=\ref[src];vsc=airflow'>Edit Airflow Settings</A><br>
-		<A href='byond://?src=\ref[src];vsc=phoron'>Edit Phoron Settings</A><br>
-		<A href='byond://?src=\ref[src];vsc=default'>Choose a default ZAS setting</A><br>
-		"}
-
-	show_browser(usr, HTML_SKELETON(dat), "window=admin2;size=210x280")
+	tgui_interact(usr)
 	return
+
+/datum/admins/tgui_state(mob/user)
+	return GLOB.admin_tgui_state
+
+/datum/admins/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "GamePanel", "Game Panel", 340, 520)
+		ui.open()
+
+/datum/admins/tgui_data(mob/user)
+	var/list/data = list()
+	data["master_mode"] = SSticker.master_mode
+	data["round_started"] = SSticker.mode ? TRUE : FALSE
+	data["is_secret"] = (SSticker.master_mode == "secret")
+	data["secret_force_mode"] = SSticker.secret_force_mode
+	var/list/modes = list()
+	for(var/mode in config.modes)
+		modes += list(list("id" = mode, "name" = config.mode_names[mode]))
+	data["modes"] = modes
+	return data
+
+/datum/admins/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	switch(action)
+		if("set_mode")
+			if(!check_rights(R_ADMIN|R_SERVER) || SSticker.mode)
+				return TRUE
+			var/mode = params["mode"]
+			if(!(mode in config.modes) && mode != "secret")
+				return TRUE
+			SSticker.master_mode = mode
+			SSticker.bypass_gamemode_vote = 1
+			log_and_message_staff("set the mode as [SSticker.master_mode].")
+			to_world(SPAN_NOTICE("<b>The mode is now: [SSticker.master_mode]</b>"))
+			world.save_mode(SSticker.master_mode)
+			return TRUE
+		if("set_secret")
+			if(!check_rights(R_ADMIN|R_SERVER) || SSticker.mode || SSticker.master_mode != "secret")
+				return TRUE
+			var/secret_mode = params["mode"]
+			if(!(secret_mode in config.modes) && secret_mode != "secret")
+				return TRUE
+			SSticker.secret_force_mode = secret_mode
+			log_and_message_staff("set the forced secret mode as [SSticker.secret_force_mode].")
+			return TRUE
+		if("create_object")
+			src.create_object(usr)
+			return TRUE
+		if("create_turf")
+			src.create_turf(usr)
+			return TRUE
+		if("create_mob")
+			src.create_mob(usr)
+			return TRUE
+		if("vsc_airflow")
+			vsc.ChangeSettingsDialog(usr, vsc.settings)
+			return TRUE
+		if("vsc_phoron")
+			vsc.ChangeSettingsDialog(usr, vsc.plc.settings)
+			return TRUE
+		if("vsc_default")
+			vsc.SetDefault(usr)
+			return TRUE
+	return FALSE
 
 /datum/admins/proc/Secrets(datum/admin_secret_category/active_category = null)
 	if(!check_rights(0))	return
-
-	// Print the header with category selection buttons.
-	var/dat = "<B>The first rule of adminbuse is: you don't talk about the adminbuse.</B><HR>"
-	for(var/datum/admin_secret_category/category in admin_secrets.categories)
-		if(!category.can_view(usr))
-			continue
-		if(active_category == category)
-			dat += SPAN_CLASS("linkOn","[category.name]")
-		else
-			dat += "<A href='byond://?src=\ref[src];admin_secrets_panel=\ref[category]'>[category.name]</A> "
-	dat += "<HR>"
-
-	// If a category is selected, print its description and then options
-	if(istype(active_category) && active_category.can_view(usr))
-		if(active_category.desc)
-			dat += "<I>[active_category.desc]</I><BR>"
-		for(var/datum/admin_secret_item/item in active_category.items)
-			if(!item.can_view(usr))
-				continue
-			dat += "<A href='byond://?src=\ref[src];admin_secrets=\ref[item]'>[item.name()]</A><BR>"
-		dat += "<BR>"
-
-	var/datum/browser/popup = new(usr, "secrets", "Secrets", 550, 500)
-	popup.set_content(dat)
-	popup.open()
+	new /datum/admin_secrets_menu(usr, active_category)
 	return
 
 /////////////////////////////////////////////////////////////////////////////////////////////////admins2.dm merge

@@ -7,6 +7,7 @@
 	viable_mobtypes = list(/mob/living/carbon/human)
 	desc = "A transmissible misfolded protein that progressively destroys neural tissue."
 	max_stages = 4
+	mutable = FALSE
 	disease_flags = 0
 	spread_flags = DISEASE_SPREAD_BLOOD | DISEASE_SPREAD_SPECIAL
 	incubation_period = 600

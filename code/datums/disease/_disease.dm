@@ -4,6 +4,7 @@
 	var/disease_flags = CURABLE|CAN_CARRY|CAN_RESIST
 	var/spread_flags = DISEASE_SPREAD_AIRBORNE | DISEASE_SPREAD_CONTACT_FLUIDS | DISEASE_SPREAD_CONTACT_SKIN
 	var/pathogen_class = PATHOGEN_VIRAL
+	var/mutable = TRUE
 
 	//Fluff
 	var/form = "Virus"
@@ -132,6 +133,46 @@
 	if(drug == CE_ANTIVIRAL)
 		return AntiViralEffect()
 	return affected_mob.has_chem_effect(drug, 1)
+
+/datum/disease/proc/adjust_severity(step)
+	var/static/list/severity_order = list(DISEASE_SEVERITY_POSITIVE, DISEASE_SEVERITY_NONTHREAT, DISEASE_SEVERITY_MINOR, DISEASE_SEVERITY_MEDIUM, DISEASE_SEVERITY_HARMFUL, DISEASE_SEVERITY_DANGEROUS, DISEASE_SEVERITY_BIOHAZARD)
+	var/index = severity_order.Find(severity)
+	if(!index)
+		index = 2
+	index = clamp(index + step, 1, severity_order.len)
+	severity = severity_order[index]
+
+/datum/disease/proc/CultureEvolve(level_min = 1, level_max = 2)
+	if(!mutable)
+		return
+	var/tier = clamp(level_max, 1, 8)
+	replication_rate = max(replication_rate, get_replication_rate())
+	replication_rate = min(replication_rate * (1 + 0.12 * tier), max_viral_load / 40)
+	shedding_rate = min(get_shedding_rate() * (1 + 0.12 * tier), 150)
+	if(tier >= 4 && airborne_range < 3)
+		airborne_range = min(airborne_range + 1, 3)
+	incubation_period = max(30, incubation_period * 0.92)
+	if(tier >= 5)
+		adjust_severity(1)
+
+/datum/disease/proc/CultureDevolve(level_min = 1, level_max = 2)
+	if(!mutable)
+		return
+	var/tier = clamp(level_max, 1, 8)
+	replication_rate = max(replication_rate, get_replication_rate())
+	replication_rate = max(replication_rate * 0.9, max_viral_load / 1000)
+	shedding_rate = max(get_shedding_rate() * 0.9, 1)
+	incubation_period = min(incubation_period * 1.1, 3600)
+	if(tier >= 3)
+		adjust_severity(-1)
+
+/datum/disease/proc/CultureAttenuate()
+	if(!mutable)
+		return
+	replication_rate = max(replication_rate, get_replication_rate())
+	replication_rate = max(replication_rate * 0.25, max_viral_load / 1000)
+	shedding_rate = max(get_shedding_rate() * 0.25, 0.5)
+	adjust_severity(-2)
 
 /datum/disease/proc/agent_replicates()
 	return TRUE
@@ -527,7 +568,8 @@
 									"viable_mobtypes", "cures", "infectivity", "cure_chance",
 									"bypasses_immunity", "permeability_mod", "severity", "required_organs",
 									"needs_all_cures", "strain_data","process_dead", "viral_load",
-									"replication_rate", "clearance_rate", "shedding_rate", "airborne_range")
+									"replication_rate", "clearance_rate", "shedding_rate", "airborne_range",
+									"incubation_period", "prodromal_period", "illness_duration", "convalescence_period", "drug_resistance")
 
 	var/datum/disease/D = copy_type ? new copy_type() : new type()
 	for(var/V in copy_vars)

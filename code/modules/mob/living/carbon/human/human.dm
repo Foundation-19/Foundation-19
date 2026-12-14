@@ -711,6 +711,10 @@
 	Stun(2)
 	adjust_hydration(-(2 * power))
 	adjust_nutrition(-1 * power)
+	if(w_uniform)
+		w_uniform.blood_DNA = list("SOIL" = "O")
+		w_uniform.blood_color = "#5a3d1e"
+		update_inv_w_uniform()
 	var/turf/T = get_turf(src)
 	visible_message(
 		SPAN_DANGER("\The [src] doubles over as diarrhea runs down their legs!"),

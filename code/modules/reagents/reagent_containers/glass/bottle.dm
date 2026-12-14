@@ -453,3 +453,17 @@
 	if(!chosen_type)
 		chosen_type = /datum/disease/advance/flu
 	return new chosen_type()
+
+/obj/item/reagent_containers/glass/bottle/pathogen_sample
+	name = "pathogen sample"
+	icon_state = "bottle-3"
+
+/obj/item/reagent_containers/glass/bottle/pathogen_sample/proc/set_disease(dtype)
+	if(!dtype)
+		return
+	var/datum/disease/F = new dtype()
+	F.viral_load = F.max_viral_load
+	reagents.add_reagent(/datum/reagent/blood, 20, list("viruses" = list(F)))
+	name = "[F.name] sample"
+	desc = "A sealed blood sample containing [F.name]."
+	update_icon()
