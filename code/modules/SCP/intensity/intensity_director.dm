@@ -136,7 +136,7 @@ SUBSYSTEM_DEF(intensity_director)
 			msg = "Site emergency conditions. All personnel follow emergency protocols."
 		if(INTENSITY_CATASTROPHE)
 			msg = "SITE-WIDE CATASTROPHIC EVENT IN PROGRESS. THIS IS NOT A DRILL."
-	minor_announcement.Announce(msg, "Site Activity Monitor")
+	minor_announcement.Announce("[msg] Current threat level: [get_difficulty_label()].", "Site Activity Monitor")
 
 /datum/controller/subsystem/intensity_director/proc/maybe_schedule_event()
 	if(world.time < next_scheduled_event_time)
@@ -372,3 +372,37 @@ SUBSYSTEM_DEF(intensity_director)
 	SSintensity_director.enabled = TRUE
 	log_and_message_staff("STORYTELLER: [usr.ckey] set the intensity policy to [choice].")
 	to_chat(usr, SPAN_NOTICE("Storyteller policy set to [choice]."))
+
+/datum/controller/subsystem/intensity_director/proc/get_difficulty_label()
+	if(istype(policy, /datum/storyteller_policy/calm))
+		return "Containment"
+	if(istype(policy, /datum/storyteller_policy/chaotic))
+		return "Elevated"
+	if(istype(policy, /datum/storyteller_policy/siege))
+		return "Crisis"
+	if(istype(policy, /datum/storyteller_policy/research))
+		return "Research"
+	return "Standard"
+
+/datum/controller/subsystem/intensity_director/proc/get_tier_label()
+	switch(intensity_tier)
+		if(INTENSITY_CALM)
+			return "Calm"
+		if(INTENSITY_TENSION)
+			return "Tension"
+		if(INTENSITY_ESCALATION)
+			return "Escalation"
+		if(INTENSITY_CRISIS)
+			return "Crisis"
+		if(INTENSITY_CATASTROPHE)
+			return "Catastrophe"
+	return "Unknown"
+
+/mob/verb/site_threat_level()
+	set name = "Site Threat Level"
+	set category = "IC"
+	set desc = "Report the current site threat level and intensity."
+
+	if(!SSintensity_director)
+		return
+	to_chat(src, SPAN_NOTICE("Site threat level: <b>[SSintensity_director.get_difficulty_label()]</b>. Current intensity: <b>[SSintensity_director.get_tier_label()]</b>."))
