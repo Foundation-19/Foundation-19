@@ -75,7 +75,9 @@
 	)
 
 /datum/asset/simple/tgui_panel
-	keep_local_name = TRUE
+	// Content-hashed filenames (asset.<hash>.js/css) so a rebuilt panel
+	// bundle is never masked by a stale BYOND client cache. This has no
+	// version number to bump and busts automatically when the file changes.
 	assets = list(
 		"tgui-panel.bundle.js" = file("tgui/public/tgui-panel.bundle.js"),
 		"tgui-panel.bundle.css" = file("tgui/public/tgui-panel.bundle.css"),

@@ -18,6 +18,7 @@ var/list/admin_verbs_admin = list(
 	/client/proc/goi_adjust_relations,
 	/client/proc/goi_force_interference,
 	/client/proc/goi_force_incursion,
+	/client/proc/spawn_pocket_dimension,
 	/client/proc/invisimin,				//allows our mob to go invisible/visible,
 //	/datum/admins/proc/show_traitor_panel,	//interface which shows a mob's mind, -Removed due to rare practical use. Moved to debug verbs ~Errorage,
 	/datum/admins/proc/show_game_mode,  //Configuration window for the current game mode.,
