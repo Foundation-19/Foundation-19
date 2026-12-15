@@ -244,6 +244,7 @@
 	playsound(L, pick('sounds/scp/106/decay1.ogg', 'sounds/scp/106/decay2.ogg', 'sounds/scp/106/decay3.ogg'), 50, TRUE)
 	if(L.buckled)
 		L.buckled.unbuckle_mob()
+	animate_teleport(L)
 	L.forceMove(T)
 	L.Weaken(2)
 

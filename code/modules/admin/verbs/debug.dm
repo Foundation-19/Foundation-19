@@ -426,6 +426,8 @@
 	return data
 
 /datum/health_scan_viewer/tgui_act(action, params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
 	return TRUE
 
 /client/proc/cmd_analyse_health(mob/living/carbon/human/H)

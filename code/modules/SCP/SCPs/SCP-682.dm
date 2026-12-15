@@ -172,6 +172,7 @@
 				add_movespeed_modifier(/datum/movespeed_modifier/scp682_rage)
 			to_chat(src, SPAN_DANGER("You are in a state of complete rampage!"))
 			playsound(src, 'sounds/effects/explosion1.ogg', 100, FALSE)
+			animate_shockwave(src)
 
 /mob/living/scp/scp682/proc/ProcessResearch()
 	if(world.time >= last_research_update + 120 SECONDS)

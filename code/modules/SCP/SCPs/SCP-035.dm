@@ -85,15 +85,17 @@
 
 /obj/item/clothing/mask/scp035/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	if(host_body)
+		host_body = null
 	QDEL_NULL(SCP)
-	release_host()
 	influence_levels = null
 	previous_hosts = null
 	if(controller)
-		controller.mask_ref = null
-		controller.ghostize()
-		qdel(controller)
+		var/mob/living/observer/scp035_controller/C = controller
 		controller = null
+		C.mask_ref = null
+		INVOKE_ASYNC(C, TYPE_PROC_REF(/mob/living/observer/scp035_controller, destroy_cleanup))
+	INVOKE_ASYNC(SScomms_integrity, TYPE_PROC_REF(/datum/controller/subsystem/comms_integrity, end_035_hazard))
 	return ..()
 
 /obj/item/clothing/mask/scp035/Process()
@@ -524,6 +526,11 @@
 			mask_ref.SCP.possessed = FALSE
 		mask_ref.controller = null
 		mask_ref = null
+
+/mob/living/observer/scp035_controller/proc/destroy_cleanup()
+	release_control()
+	ghostize()
+	qdel(src)
 
 /mob/living/observer/scp035_controller/ghostize(can_reenter_corpse = CORPSE_CAN_REENTER)
 	release_control()
