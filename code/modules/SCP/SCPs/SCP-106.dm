@@ -236,9 +236,10 @@
 	WarpMob(L)
 
 /mob/living/carbon/human/scp106/proc/WarpMob(mob/living/L)
+	get_or_create_pocket_dimension(pocket_dimension_area_type)
 	var/turf/T = pick_area_turf(pocket_dimension_area_type, list(GLOBAL_PROC_REF(not_turf_contains_dense_objects)))
 	if(!istype(T)) // Fail-safe
-		T = get_turf(T)
+		T = get_turf(src)
 	visible_message(SPAN_DANGER("[L] is warped away!"))
 	playsound(L, pick('sounds/scp/106/decay1.ogg', 'sounds/scp/106/decay2.ogg', 'sounds/scp/106/decay3.ogg'), 50, TRUE)
 	if(L.buckled)
@@ -290,6 +291,7 @@
 		pocket_dimension_cooldown = world.time + 50
 		if(!do_after(src, 4 SECONDS, my_turf, bonus_percentage = 25))
 			return FALSE
+	get_or_create_pocket_dimension(pocket_dimension_area_type)
 	var/turf/T = pick_area_turf(pocket_dimension_area_type, list(GLOBAL_PROC_REF(not_turf_contains_dense_objects)))
 	if(!istype(T))
 		return FALSE

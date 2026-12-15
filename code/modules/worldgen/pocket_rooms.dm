@@ -1,8 +1,22 @@
-/area/pocket_dimension
+GLOBAL_LIST_EMPTY(allocated_pocket_regions)
+
+/area/pocketdimension
 	name = "Pocket Dimension"
 	requires_power = FALSE
 	has_gravity = TRUE
 	dynamic_lighting = TRUE
+
+/proc/get_or_create_pocket_dimension(area_type = /area/pocketdimension, region_width = 17, region_height = 17)
+	if(pick_area_turf(area_type, list(GLOBAL_PROC_REF(not_turf_contains_dense_objects))))
+		return TRUE
+	var/datum/allocated_region/region = GLOB.region_allocator.allocate(region_width, region_height, "generated pocket dimension")
+	if(!region)
+		return FALSE
+	if(!region.generate_rooms(/turf/simulated/floor, /turf/simulated/wall, area_type, 5))
+		qdel(region)
+		return FALSE
+	LAZYADD(GLOB.allocated_pocket_regions, region)
+	return TRUE
 
 /client/proc/spawn_pocket_dimension()
 	set name = "Spawn Pocket Dimension"
@@ -28,7 +42,7 @@
 		M.forceMove(center)
 	to_chat(usr, SPAN_NOTICE("Pocket dimension generated[center ? " at [center.x], [center.y], [center.z]" : ""]."))
 
-/datum/allocated_region/proc/generate_rooms(floor_type = /turf/simulated/floor, wall_type = /turf/simulated/wall, area/pocket_area = /area/pocket_dimension, min_room = 5)
+/datum/allocated_region/proc/generate_rooms(floor_type = /turf/simulated/floor, wall_type = /turf/simulated/wall, area/pocket_area = /area/pocketdimension, min_room = 5)
 	if(width < min_room || height < min_room)
 		return FALSE
 	var/datum/bsp_tree/tree = new(1, 1, width, height, min_room, min_room)
