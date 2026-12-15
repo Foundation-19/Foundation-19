@@ -554,14 +554,19 @@ SUBSYSTEM_DEF(jobs)
 	return distinct_department_positions["[dept]"] || list()
 
 /datum/controller/subsystem/jobs/proc/spawn_empty_ai()
+	var/ai_landmarks = 0
+	var/ai_created = 0
 	for(var/obj/effect/landmark/S in landmarks_list)
 		if(S.name != "AI")
 			continue
+		ai_landmarks++
 		if(locate(/mob/living) in S.loc)
 			continue
-		if(locate(/obj/structure/AIcore) in S.loc)
+		if(locate(/obj/structure/AIcore/deactivated) in S.loc)
 			continue
 		empty_playable_ai_cores += new /obj/structure/AIcore/deactivated(get_turf(S))
+		ai_created++
+	log_world("AI cores: [ai_landmarks] AI landmark(s) in landmarks_list, [ai_created] created, [length(empty_playable_ai_cores)] available.")
 	return 1
 
 /proc/show_location_blurb(client/C, duration)
