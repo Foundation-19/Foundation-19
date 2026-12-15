@@ -461,9 +461,14 @@
 /obj/item/reagent_containers/glass/bottle/pathogen_sample/proc/set_disease(dtype)
 	if(!dtype)
 		return
-	var/datum/disease/F = new dtype()
-	F.viral_load = F.max_viral_load
-	reagents.add_reagent(/datum/reagent/blood, 20, list("viruses" = list(F)))
-	name = "[F.name] sample"
-	desc = "A sealed blood sample containing [F.name]."
+	set_disease_instance(new dtype())
+
+/obj/item/reagent_containers/glass/bottle/pathogen_sample/proc/set_disease_instance(datum/disease/D)
+	if(!D)
+		return
+	D.viral_load = D.max_viral_load
+	reagents.add_reagent(/datum/reagent/blood, 20, list("viruses" = list(D)))
+	var/nm = D.get_display_name()
+	name = "[nm] sample"
+	desc = "A sealed blood sample containing [nm]."
 	update_icon()

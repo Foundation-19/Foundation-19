@@ -586,6 +586,9 @@
 /datum/disease/proc/GetDiseaseID()
 	return "[type]"
 
+/datum/disease/proc/get_display_name()
+	return name
+
 /datum/disease/proc/RemoveDisease()
 	LAZYREMOVE(affected_mob.diseases, src)	//remove the datum from the list
 	BITSET(affected_mob.hud_updateflag, LIFE_HUD)

@@ -192,7 +192,9 @@
 	if(!viruses || !length(viruses))
 		to_chat(user, SPAN_NOTICE("\The [src] reports: no pathogens detected in the sample."))
 		return TRUE
-	var/turf/T = get_turf(src)
+	var/turf/T = get_turf(user)
+	if(!T)
+		T = get_turf(src)
 	if(!T)
 		return TRUE
 	var/list/extracted = list()
@@ -204,8 +206,10 @@
 	var/list/data = B.data.Copy()
 	data["viruses"] = extracted
 	V.reagents.add_reagent(/datum/reagent/blood, 10, data)
-	V.name = "[extracted[1].name] isolate"
+	V.name = "[extracted[1].get_display_name()] isolate"
 	V.desc = "A centrifuged pathogen isolate."
+	if(!user.put_in_any_hand_if_possible(V))
+		V.dropInto(T)
 	to_chat(user, SPAN_NOTICE("\The [src] separates the sample, isolating the pathogen into a fresh container."))
 	return TRUE
 
@@ -222,6 +226,53 @@
 		viruses -= D
 		qdel(D)
 	to_chat(user, SPAN_NOTICE("\The [src] isolates and neutralizes the pathogens in \the [I]."))
+	return TRUE
+
+/obj/structure/virology/proc/isolator_sample(obj/item/I, mob/user)
+	var/datum/reagent/blood/B = get_blood_sample(I)
+	var/datum/disease/D = get_first_disease(B)
+	if(!B || !D)
+		to_chat(user, SPAN_NOTICE("\The [src] reports: no pathogens detected in the sample."))
+		return TRUE
+	if(istype(D, /datum/disease/advance))
+		var/datum/disease/advance/A = D
+		if(length(A.symptoms))
+			var/choice = alert(user, "Isolate a symptom into a new sample, or neutralize the sample?", "Isolator", "Isolate Symptom", "Neutralize", "Cancel")
+			if(!choice || choice == "Cancel")
+				return TRUE
+			if(choice == "Isolate Symptom")
+				return isolate_symptom(A, user)
+	return sterilize_sample(I, user)
+
+/obj/structure/virology/proc/isolate_symptom(datum/disease/advance/A, mob/user)
+	var/list/by_name = list()
+	for(var/datum/symptom/S in A.symptoms)
+		by_name["[S.name][S.neutered ? " (neutered)" : ""]"] = S
+	var/chosen = input(user, "Which symptom do you want to isolate?", "Symptom Isolation") as null|anything in by_name
+	if(!chosen)
+		return TRUE
+	var/datum/symptom/S = by_name[chosen]
+	if(!S)
+		return TRUE
+	visible_message(SPAN_NOTICE("\The [src] begins isolating a symptom."))
+	if(!do_after(user, (3 + S.level * 2) SECONDS, src))
+		to_chat(user, SPAN_WARNING("The isolation is interrupted."))
+		return TRUE
+	var/datum/disease/advance/isolated = A.Copy()
+	isolated.symptoms = list(S.Copy())
+	isolated.id = null
+	isolated.Refresh()
+	var/turf/T = get_turf(user)
+	if(!T)
+		T = get_turf(src)
+	if(!T)
+		return TRUE
+	var/obj/item/reagent_containers/glass/bottle/pathogen_sample/NB = new /obj/item/reagent_containers/glass/bottle/pathogen_sample(T)
+	NB.set_disease_instance(isolated)
+	NB.name = "[S.name] isolate"
+	if(!user.put_in_any_hand_if_possible(NB))
+		NB.dropInto(T)
+	to_chat(user, SPAN_NOTICE("\The [src] isolates [S.name] into a new sample."))
 	return TRUE
 
 /obj/structure/virology/analyser/attackby(obj/item/I, mob/user, params)
@@ -257,14 +308,14 @@
 /obj/structure/virology/iso/attackby(obj/item/I, mob/user, params)
 	if(!istype(I, /obj/item/reagent_containers))
 		return ..()
-	return sterilize_sample(I, user)
+	return isolator_sample(I, user)
 
 /obj/structure/virology/iso_on/attackby(obj/item/I, mob/user, params)
 	if(!istype(I, /obj/item/reagent_containers))
 		return ..()
-	return sterilize_sample(I, user)
+	return isolator_sample(I, user)
 
 /obj/structure/virology/iso_sample/attackby(obj/item/I, mob/user, params)
 	if(!istype(I, /obj/item/reagent_containers))
 		return ..()
-	return sterilize_sample(I, user)
+	return isolator_sample(I, user)

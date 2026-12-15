@@ -112,11 +112,12 @@
 				to_chat(usr, SPAN_WARNING("The vaccine bottle cannot be manufactered yet. Try again later."))
 				return TRUE
 			var/id = params["id"]
-			var/datum/disease/D = SSdisease.archive_diseases[id]
-			if(!D)
+			if(!id)
 				return TRUE
+			var/datum/disease/D = SSdisease.archive_diseases[id]
+			var/nm = D ? D.get_display_name() : "Unknown pathogen"
 			var/obj/item/reagent_containers/glass/bottle/B = new(get_turf(src))
-			B.name = "[D.name] vaccine bottle"
+			B.name = "[nm] vaccine bottle"
 			B.reagents.add_reagent(/datum/reagent/vaccine, 15, list(id))
 			vaccine_cooldown = world.time + 30 SECONDS
 			playsound(src, 'sounds/machines/ping.ogg', 30, TRUE)
@@ -199,11 +200,9 @@
 	var/list/resistances = B.data["resistances"]
 	for(var/id in resistances)
 		var/list/this = list()
+		this["id"] = id
 		var/datum/disease/D = SSdisease.archive_diseases[id]
-		if(D)
-			this["id"] = id
-			this["name"] = D.name
-
+		this["name"] = D ? D.get_display_name() : "Unknown pathogen"
 		. += list(this)
 
 /obj/machinery/computer/pandemic/proc/EjectBeaker()
@@ -212,3 +211,4 @@
 			beaker.dropInto(get_turf(src))
 		beaker = null
 		update_icon()
+		SStgui.close_uis(src)

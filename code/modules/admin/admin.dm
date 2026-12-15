@@ -44,36 +44,11 @@ var/global/floorIsLava = 0
 	if (!istype(src,/datum/admins))
 		to_chat(usr, "Error: you are not an admin!")
 		return
-	PlayerNotesPage()
+	new /datum/admin_player_notes(usr, null, "")
+
 
 /datum/admins/proc/PlayerNotesPage(filter_term)
-	var/list/dat = list()
-	dat += "<B>Player notes</B><HR>"
-	var/savefile/S=new("data/player_notes.sav")
-	var/list/note_keys
-	from_save(S, note_keys)
-
-	if(filter_term)
-		for(var/t in note_keys)
-			if(findtext(lowertext(t), lowertext(filter_term)))
-				continue
-			note_keys -= t
-
-	dat += "<center><b>Search term:</b> <a href='byond://?src=\ref[src];notes=set_filter'>[filter_term ? filter_term : "-----"]</a></center><hr>"
-
-	if(!note_keys)
-		dat += "No notes found."
-	else
-		dat += "<table>"
-		note_keys = sortList(note_keys)
-		for(var/t in note_keys)
-			dat += "<tr><td><a href='byond://?src=\ref[src];notes=show;ckey=[t]'>[t]</a></td></tr>"
-		dat += "</table><br>"
-
-	var/datum/browser/popup = new(usr, "player_notes", "Player Notes", 400, 400)
-	popup.set_content(jointext(dat, null))
-	popup.open()
-
+	new /datum/admin_player_notes(usr, null, filter_term)
 
 /datum/admins/proc/player_has_info(key as text)
 	var/savefile/info = new("data/player_saves/[copytext(key, 1, 2)]/[key]/info.sav")
@@ -92,76 +67,7 @@ var/global/floorIsLava = 0
 		to_chat(usr, "Error: you are not an admin!")
 		return
 
-	var/list/dat = list()
-
-	var/p_age
-	var/key_c = ckey(key)
-	for(var/client/C in GLOB.clients)
-		if(C.ckey == key_c)
-			p_age = C.player_age
-			break
-
-	if(p_age == null)
-		p_age = get_player_age(key)
-
-	dat += "<b>Player age: [p_age ? p_age : "unknown"]</b><br><ul id='notes'>"
-
-	var/savefile/info = new("data/player_saves/[copytext(key, 1, 2)]/[key]/info.sav")
-	var/list/infos
-	from_save(info, infos)
-	if(!infos)
-		dat += "No information found on the given key.<br>"
-	else
-		var/update_file = 0
-		var/i = 0
-		for(var/datum/player_info/I in infos)
-			i += 1
-			if(!I.timestamp)
-				I.timestamp = "Pre-4/3/2012"
-				update_file = 1
-			if(!I.rank)
-				I.rank = "N/A"
-				update_file = 1
-			dat += "<li><font color=#7d9177>[I.content]</font> <i>by [I.author] ([I.rank])</i> on <i><font color='#8a94a3'>[I.timestamp]</i></font> "
-			if(I.author == usr.key || I.author == "Adminbot" || ishost(usr))
-				dat += "<A href='byond://?src=\ref[src];remove_player_info=[key];remove_index=[i]'>Remove</A>"
-			dat += "<hr></li>"
-		if(update_file) to_save(info, infos)
-
-	dat += "</ul><br><A href='byond://?src=\ref[src];add_player_info=[key]'>Add Comment</A><br>"
-
-	var/html = {"
-		<html>
-		<head>
-			<title>Info on [key]</title>
-			<script src='player_info.js'></script>
-		</head>
-		<body onload='selectTextField(); updateSearch()'; onkeyup='updateSearch()'>
-			<div align='center'>
-			<table width='100%'><tr>
-				<td width='20%'>
-					<div align='center'>
-						<b>Search:</b>
-					</div>
-				</td>
-				<td width='80%'>
-					<input type='text'
-					       id='filter'
-					       name='filter_text'
-					       value=''
-					       style='width:100%;' />
-				</td>
-			</tr></table>
-			<hr/>
-			[jointext(dat, null)]
-		</body>
-		</html>
-		"}
-
-	send_rsc(usr,'code/js/player_info.js', "player_info.js")
-	var/datum/browser/popup = new(usr, "adminplayerinfo", "Player Info", 480, 480)
-	popup.set_content(html)
-	popup.open()
+	new /datum/admin_player_notes(usr, ckey(key), "")
 
 /datum/admins/proc/access_news_network() //MARKER
 	set category = "Fun"

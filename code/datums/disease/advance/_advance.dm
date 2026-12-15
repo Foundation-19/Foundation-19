@@ -340,6 +340,12 @@
 		id = result
 	return id
 
+/datum/disease/advance/get_display_name()
+	var/nm = SSdisease.get_disease_name(GetDiseaseID())
+	if(nm && nm != "Unknown")
+		return nm
+	return name
+
 
 // Add a symptom, if it is over the limit we take a random symptom away and add the new one.
 /datum/disease/advance/proc/AddSymptom(datum/symptom/S)
