@@ -21,12 +21,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/goc)
-"ae" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "af" = (
 /obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor/plating,
@@ -51,21 +45,18 @@
 	icon_state = "tile_full"
 	},
 /area/centcom)
-"ai" = (
-/obj/structure/closet/secure_closet/guard/riotshotguns,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
+"aj" = (
+/obj/structure/table/woodentable/ebony,
+/obj/machinery/photocopier/faxmachine{
+	department = "Ethics Committee Central Office"
 	},
 /obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
-"aj" = (
-/obj/structure/bed/chair/shuttle/black{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/dark/small,
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/green,
 /area/centcom)
 "al" = (
 /obj/machinery/door/airlock/command{
@@ -124,19 +115,6 @@
 	dir = 8
 	},
 /area/centcom)
-"as" = (
-/obj/structure/table/woodentable/ebony,
-/obj/machinery/photocopier/faxmachine{
-	department = "Ethics Committee Central Office"
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/carpet/green,
-/area/centcom)
 "at" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 4;
@@ -158,10 +136,19 @@
 /turf/simulated/floor/shuttle/white,
 /area/centcom)
 "av" = (
+/obj/structure/grille,
+/obj/structure/window/phoronreinforced{
+	dir = 8
+	},
 /obj/structure/window/phoronreinforced{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/structure/window/phoronreinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Ethics Committee Shutters";
+	id_tag = "ETHICSCMT1"
+	},
+/turf/simulated/floor,
 /area/centcom)
 "aw" = (
 /obj/effect/floor_decal/industrial/outline/yellow,
@@ -210,6 +197,13 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom/goc)
+"aC" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/structure/bed/chair/armchair/green,
+/turf/simulated/floor/wood/ebony,
+/area/centcom)
 "aE" = (
 /obj/machinery/chemical_dispenser/full,
 /turf/simulated/floor/tiled/dark,
@@ -331,16 +325,27 @@
 /obj/effect/shuttle_landmark/goc_heli/start,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/tram/goc2)
+"aX" = (
+/obj/structure/table/woodentable/ebony,
+/obj/structure/window/phoronreinforced{
+	dir = 8
+	},
+/obj/structure/window/phoronreinforced,
+/turf/simulated/floor/carpet/green,
+/area/centcom)
 "aY" = (
 /obj/effect/paint/merc,
 /turf/simulated/wall/r_wall,
 /area/centcom)
 "aZ" = (
-/obj/machinery/door/airlock/command{
-	name = "Ethics Committee Office 1"
+/obj/machinery/light,
+/obj/machinery/vending,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B";
+	dir = 10
 	},
-/turf/simulated/floor/wood/ebony,
-/area/centcom)
+/turf/simulated/floor/wood/walnut,
+/area/site53/tram/maintrain)
 "ba" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#111111";
@@ -387,13 +392,10 @@
 /turf/simulated/floor/reinforced,
 /area/centcom)
 "be" = (
-/obj/machinery/light{
-	dir = 1
+/obj/machinery/door/airlock/command{
+	name = "Ethics Committee"
 	},
-/obj/effect/floor_decal/industrial/warning/corner{
-	dir = 4
-	},
-/turf/simulated/floor/exoplanet/concrete,
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "bf" = (
 /obj/structure/table/standard,
@@ -433,15 +435,6 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
-"bj" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "bk" = (
 /obj/structure/window/phoronreinforced{
 	dir = 1
@@ -460,12 +453,6 @@
 	name = "O4 Lockdown"
 	},
 /turf/unsimulated/floor/plating,
-/area/centcom)
-"bl" = (
-/obj/effect/floor_decal/industrial/warning,
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/turf/simulated/floor/reinforced,
 /area/centcom)
 "bm" = (
 /obj/structure/table/standard,
@@ -552,11 +539,10 @@
 /turf/simulated/floor/tiled/white/vertical,
 /area/centcom/goc)
 "bt" = (
-/obj/effect/floor_decal/corner/white/bordercorner,
-/obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 4
+/obj/effect/floor_decal/corner/white/border{
+	color = "#ADA493"
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "bu" = (
 /obj/item/clothing/under/rank/medical/scrubs/black,
@@ -615,12 +601,6 @@
 	},
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
-"bA" = (
-/obj/effect/floor_decal/industrial/warning,
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/obj/structure/closet/body_bag,
-/turf/simulated/floor/reinforced,
-/area/centcom)
 "bB" = (
 /obj/machinery/light{
 	dir = 8
@@ -662,6 +642,13 @@
 /obj/item/ammo_magazine/scp/stanag_mag,
 /obj/item/ammo_magazine/scp/stanag_mag,
 /turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"bE" = (
+/obj/machinery/light,
+/obj/structure/bed/chair/armchair/green{
+	dir = 1
+	},
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "bF" = (
 /obj/machinery/light{
@@ -738,19 +725,6 @@
 	dir = 4
 	},
 /area/centcom/goc)
-"bP" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/obj/structure/table/reinforced,
-/obj/machinery/photocopier{
-	pixel_y = 3
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "bQ" = (
 /obj/machinery/button/blast_door{
 	name = "Office Lockdown";
@@ -772,24 +746,6 @@
 	dir = 8
 	},
 /area/centcom/goc)
-"bS" = (
-/obj/structure/table/rack,
-/obj/item/storage/firstaid/combat,
-/obj/item/storage/firstaid/combat,
-/obj/item/storage/firstaid/combat,
-/obj/item/storage/firstaid/combat,
-/obj/item/storage/firstaid/adv,
-/obj/item/storage/firstaid/adv,
-/obj/item/storage/firstaid/adv,
-/obj/item/storage/firstaid/adv,
-/obj/item/device/scanner/health,
-/obj/item/device/scanner/health,
-/obj/item/device/scanner/health,
-/obj/item/device/scanner/health,
-/obj/effect/floor_decal/corner/keter/border,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "bT" = (
 /obj/machinery/light,
 /obj/structure/closet/crate/internals,
@@ -831,14 +787,9 @@
 /turf/simulated/floor/shuttle/white,
 /area/centcom)
 "bW" = (
-/obj/machinery/light,
-/obj/machinery/vending,
-/obj/effect/floor_decal/corner/white/border{
-	color = "#272B5B";
-	dir = 10
-	},
-/turf/simulated/floor/wood/walnut,
-/area/site53/tram/maintrain)
+/obj/effect/floor_decal/corner/keter/border,
+/turf/simulated/floor/tiled/monotile,
+/area/centcom)
 "bX" = (
 /obj/structure/table/reinforced,
 /obj/item/deck/cards{
@@ -889,21 +840,16 @@
 	icon_state = "tile_full"
 	},
 /area/centcom)
-"ca" = (
-/obj/effect/floor_decal/corner/white/border{
-	dir = 1
-	},
-/obj/effect/floor_decal/corner/white/border,
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/space)
 "cb" = (
-/obj/machinery/vending/medical{
-	req_access = list()
+/obj/structure/bed/chair/shuttle/black{
+	dir = 4
 	},
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 10
+/obj/machinery/button/blast_door{
+	name = "Trunk";
+	id_tag = "Trunk1";
+	pixel_y = 32
 	},
-/turf/simulated/floor/tiled/dark/corner,
+/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "cc" = (
 /obj/machinery/door/airlock/vault{
@@ -916,6 +862,12 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
+"ce" = (
+/obj/machinery/door/airlock/command{
+	name = "Ethics Committee Office 1"
+	},
+/turf/simulated/floor/wood/ebony,
+/area/centcom)
 "cf" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 10;
@@ -927,10 +879,6 @@
 /obj/effect/paint/merc,
 /turf/simulated/floor/tiled/monotile,
 /area/centcom)
-"cg" = (
-/obj/machinery/door/airlock/hatch,
-/turf/simulated/floor/wood/walnut,
-/area/site53/tram/maintrain)
 "ch" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#561919";
@@ -1059,13 +1007,6 @@
 "cz" = (
 /turf/simulated/floor/tiled/monotile,
 /area/centcom)
-"cA" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#272B5B";
-	dir = 2
-	},
-/turf/simulated/floor/wood/walnut,
-/area/site53/tram/maintrain)
 "cB" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -1146,13 +1087,6 @@
 /obj/effect/floor_decal/corner/lime/mono,
 /turf/simulated/floor/tiled/white/monotile,
 /area/centcom/goc)
-"cK" = (
-/obj/machinery/light,
-/obj/effect/floor_decal/industrial/warning/corner{
-	dir = 8
-	},
-/turf/simulated/floor/exoplanet/concrete,
-/area/centcom)
 "cL" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
@@ -1437,16 +1371,6 @@
 /obj/item/ammo_magazine/box/stunshell,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
-"dl" = (
-/obj/structure/closet/secure_closet/guard/riotgear,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "dm" = (
 /obj/structure/grille{
 	health_max = null;
@@ -1467,16 +1391,10 @@
 /turf/simulated/floor/exoplanet/grass,
 /area/centcom/chaos)
 "dq" = (
-/obj/effect/floor_decal/industrial/custodial{
+/obj/effect/floor_decal/scp/arrow{
 	dir = 1
 	},
-/obj/effect/floor_decal/industrial/custodial{
-	dir = 4
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1
-	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/turf/simulated/floor,
 /area/centcom)
 "dr" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -1663,13 +1581,6 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
-"dK" = (
-/obj/machinery/door/airlock/vault{
-	req_access = list("ACCESS_MTF");
-	name = "Checkpoint Armory"
-	},
-/turf/simulated/floor/tiled,
-/area/centcom)
 "dL" = (
 /obj/structure/bed/chair/office/comfy/blue,
 /turf/simulated/floor/reinforced,
@@ -1707,10 +1618,6 @@
 /obj/item/folder/blue,
 /obj/effect/floor_decal/corner/blue/border,
 /turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
-"dP" = (
-/obj/effect/floor_decal/corner/white/bordercorner,
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "dQ" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -1782,20 +1689,6 @@
 	dir = 4
 	},
 /area/centcom)
-"eb" = (
-/obj/machinery/button/blast_door{
-	name = "Parking lot shutters";
-	id_tag = "ParkingLot";
-	pixel_x = 32
-	},
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 5
-	},
-/obj/structure/table/reinforced,
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 4
-	},
-/area/centcom)
 "ec" = (
 /obj/structure/grille{
 	health_max = null;
@@ -1808,10 +1701,18 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/tram/mtf)
 "ed" = (
-/obj/effect/floor_decal/corner/safe/bordercorner{
+/obj/structure/bed/chair/shuttle{
 	dir = 1
 	},
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 10
+	},
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
+/turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
 "ee" = (
 /obj/machinery/door/airlock/vault{
@@ -2116,15 +2017,6 @@
 "eL" = (
 /turf/unsimulated/mineral,
 /area/centcom/goc)
-"eM" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/structure/table/reinforced,
-/obj/item/paper_bin,
-/obj/item/pen,
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "eN" = (
 /obj/machinery/vending/cigarette{
 	name = "cigarette machine";
@@ -2558,23 +2450,6 @@
 /obj/structure/table/marble,
 /turf/simulated/floor/tiled/kafel_full,
 /area/site53/lhcz/scp1102entrance)
-"fZ" = (
-/obj/structure/bed/chair/shuttle{
-	dir = 1
-	},
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 6
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 1
-	},
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "ga" = (
 /obj/structure/table/marble,
 /obj/machinery/reagentgrinder{
@@ -2804,26 +2679,6 @@
 /obj/machinery/cooker/oven,
 /turf/simulated/floor/tiled/kafel_full,
 /area/site53/lhcz/scp1102entrance)
-"gM" = (
-/obj/structure/bed/chair/shuttle{
-	dir = 4
-	},
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 8
-	},
-/obj/effect/floor_decal/corner/white/bordercorner{
-	color = "#111111";
-	dir = 2
-	},
-/obj/effect/floor_decal/corner/white/bordercorner{
-	color = "#111111";
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "gN" = (
 /obj/effect/decal/cleanable/ash,
 /turf/simulated/floor/tiled/techmaint,
@@ -2864,9 +2719,6 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
-"gP" = (
-/turf/simulated/floor/wood/ebony,
-/area/space)
 "gQ" = (
 /obj/effect/floor_decal/corner/orange{
 	dir = 9
@@ -3048,11 +2900,12 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "ht" = (
-/obj/effect/floor_decal/corner/safe/bordercorner{
-	dir = 8
+/obj/effect/floor_decal/corner/white/border{
+	dir = 1
 	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom)
+/obj/effect/floor_decal/corner/white/border,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/space)
 "hu" = (
 /obj/structure/grille{
 	health_max = null;
@@ -3403,11 +3256,6 @@
 /obj/machinery/light/small,
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
-"in" = (
-/obj/structure/closet/secure_closet/guard/ez/sergeant,
-/obj/item/clothing/head/beret/mtf/omega,
-/turf/simulated/floor/wood/walnut,
-/area/centcom)
 "io" = (
 /obj/structure/curtain/medical,
 /obj/effect/floor_decal/corner/blue/border{
@@ -3504,8 +3352,11 @@
 /turf/simulated/floor/tiled/kafel_full,
 /area/site53/lhcz/scp1102entrance)
 "iE" = (
-/obj/effect/floor_decal/corner/keter/border,
-/turf/simulated/floor/tiled/monotile,
+/obj/machinery/light,
+/obj/effect/floor_decal/industrial/warning/corner{
+	dir = 8
+	},
+/turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "iF" = (
 /obj/effect/floor_decal/corner/safe/border{
@@ -3957,16 +3808,20 @@
 /turf/simulated/floor/reinforced,
 /area/centcom/chaos)
 "jV" = (
-/obj/effect/floor_decal/industrial/custodial{
+/obj/structure/bed/chair/shuttle/black{
 	dir = 4
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/obj/structure/bed/chair/shuttle/black{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "jW" = (
-/obj/machinery/door/blast/regular{
-	name = "Facility Exit"
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
 	},
-/turf/space,
+/obj/machinery/papershredder,
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "jX" = (
 /obj/vehicle/train/cargo/trolley,
@@ -4196,13 +4051,25 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "kC" = (
-/obj/structure/grille,
-/obj/structure/window/phoronreinforced,
-/obj/structure/window/phoronreinforced{
-	dir = 1
+/obj/structure/bed/chair/shuttle,
+/obj/machinery/button/blast_door{
+	id_tag = "MTF1";
+	name = "Unknown Truck Storage Control";
+	pixel_x = -25;
+	dir = 4;
+	req_access = list("ACCESS_MTF")
 	},
-/obj/structure/window/phoronbasic/full,
-/turf/simulated/floor,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 9
+	},
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 8
+	},
 /area/centcom)
 "kD" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
@@ -4328,9 +4195,11 @@
 /turf/simulated/floor/tiled/white/vertical,
 /area/centcom/goc)
 "kU" = (
-/obj/structure/table/woodentable/ebony,
-/obj/structure/table/woodentable/ebony,
-/turf/simulated/floor/wood/ebony,
+/obj/machinery/door/window/brigdoor/westright{
+	name = "Ethics Center Table";
+	pixel_x = -3
+	},
+/turf/simulated/floor/carpet/green,
 /area/centcom)
 "kV" = (
 /obj/effect/floor_decal/corner/blue{
@@ -4471,6 +4340,15 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
+"ls" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/effect/floor_decal/industrial/radiation{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/centcom)
 "lt" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 8
@@ -4527,6 +4405,12 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"lB" = (
+/obj/machinery/door/airlock/vault{
+	name = "Mobile Task Force Dispatch Center"
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "lC" = (
 /obj/machinery/light,
 /obj/effect/floor_decal/corner/paleblue/bordercee{
@@ -4550,15 +4434,6 @@
 	},
 /turf/simulated/floor/tiled/vertical,
 /area/centcom/chaos)
-"lH" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 10
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/dark/corner,
-/area/centcom)
 "lI" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 4
@@ -4819,20 +4694,20 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/tram/goc2)
-"mm" = (
+"mn" = (
 /obj/effect/floor_decal/industrial/warning{
-	dir = 8
+	dir = 4
 	},
-/obj/effect/decal/cleanable/blood/splatter,
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
+/obj/effect/decal/cleanable/blood/splatter/animated,
 /turf/simulated/floor/reinforced,
 /area/centcom)
 "mo" = (
 /turf/simulated/floor/carpet/blue2,
 /area/centcom)
-"mp" = (
-/obj/structure/table/woodentable/ebony,
-/turf/simulated/floor/wood/ebony,
-/area/space)
 "mq" = (
 /obj/structure/table/rack,
 /obj/item/gun/projectile/scp/automatic/m4a1,
@@ -4866,10 +4741,6 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom)
-"mu" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/turf/simulated/floor/wood/walnut,
-/area/site53/tram/maintrain)
 "mv" = (
 /obj/structure/table/standard,
 /obj/item/device/megaphone,
@@ -5032,12 +4903,18 @@
 /obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor/plating,
 /area/site53/tram/ci)
+"mV" = (
+/obj/effect/floor_decal/corner/keter/border,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "mW" = (
-/obj/structure/closet/secure_closet/guard/ez,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 8
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 4
 	},
-/turf/simulated/floor/tiled/dark/vertical,
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 6
+	},
+/turf/simulated/floor/tiled/old_tile,
 /area/centcom)
 "mX" = (
 /obj/effect/floor_decal/corner/lime/border,
@@ -5223,12 +5100,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"np" = (
-/obj/structure/table/woodentable/ebony,
-/obj/item/paper_bin,
-/obj/item/pen/fancy,
-/turf/simulated/floor/carpet/green,
-/area/space)
 "nq" = (
 /obj/effect/floor_decal/spline/fancy/wood,
 /obj/structure/bed/chair/armchair/red{
@@ -5580,6 +5451,12 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom)
+"nT" = (
+/obj/effect/floor_decal/corner/keter/border,
+/obj/structure/table/reinforced,
+/obj/item/gun/energy/stunrevolver/rifle,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "nU" = (
 /obj/effect/floor_decal/corner/purple/border{
 	dir = 4
@@ -5781,11 +5658,6 @@
 /obj/structure/flora/grass/both,
 /turf/simulated/floor/exoplanet/snow,
 /area/centcom/chaos)
-"or" = (
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/turf/simulated/floor/exoplanet/concrete,
-/area/centcom)
 "ot" = (
 /obj/structure/window/phoronreinforced,
 /obj/structure/window/phoronreinforced{
@@ -6065,7 +5937,10 @@
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "oT" = (
-/obj/structure/window/basic/full,
+/obj/machinery/door/blast/shutters{
+	name = "Trunk";
+	id_tag = "Trunk3"
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "oU" = (
@@ -6109,14 +5984,14 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "oY" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 5
+/obj/effect/floor_decal/industrial/warning{
+	dir = 8
 	},
-/obj/effect/floor_decal/spline/fancy/black,
 /obj/machinery/light{
-	dir = 1
+	dir = 4
 	},
-/turf/simulated/floor/holofloor/reinforced,
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/simulated/floor/reinforced,
 /area/centcom)
 "oZ" = (
 /obj/effect/floor_decal/corner/red/border{
@@ -6126,6 +6001,13 @@
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
+/area/centcom)
+"pb" = (
+/obj/machinery/door/airlock/glass/security{
+	name = "Brig and Equipment";
+	req_access = list("ACCESS_MTF")
+	},
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "pc" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -6357,12 +6239,6 @@
 	},
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
-"pn" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 10
-	},
-/turf/simulated/floor/tiled/dark/corner,
-/area/centcom)
 "po" = (
 /obj/structure/closet/secure_closet/guard/breachshotguns,
 /obj/effect/floor_decal/corner/red/border{
@@ -6381,10 +6257,11 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "pq" = (
-/obj/structure/table/woodentable/ebony,
-/obj/machinery/photocopier/faxmachine,
-/turf/simulated/floor/wood/ebony,
-/area/space)
+/obj/effect/floor_decal/corner/white/border{
+	color = "#561919"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "pr" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 10
@@ -6413,6 +6290,13 @@
 	},
 /turf/unsimulated/wall,
 /area/centcom)
+"pv" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/machinery/vending/cigarette,
+/turf/simulated/floor/wood/ebony,
+/area/centcom)
 "px" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/phoronreinforced{
@@ -6425,11 +6309,8 @@
 /turf/simulated/floor/carpet/purple,
 /area/centcom)
 "py" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#ADA493";
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/industrial/warning,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "pz" = (
 /obj/structure/grille,
@@ -6456,12 +6337,13 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/goc)
-"pB" = (
-/obj/structure/table/woodentable/ebony,
-/obj/structure/window/phoronreinforced,
-/obj/structure/window/phoronreinforced{
-	dir = 4;
-	pixel_x = 4
+"pC" = (
+/obj/structure/closet/secure_closet/administration/ethicscommittee,
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/machinery/light{
+	dir = 8
 	},
 /turf/simulated/floor/carpet/green,
 /area/centcom)
@@ -6472,6 +6354,17 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
+"pE" = (
+/obj/effect/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/simulated/floor/reinforced,
+/area/centcom)
+"pF" = (
+/obj/effect/floor_decal/corner/white/bordercorner,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "pG" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#561919";
@@ -6481,13 +6374,6 @@
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
-/area/centcom)
-"pH" = (
-/obj/machinery/door/airlock/glass/security{
-	name = "Cell 1";
-	req_access = list("ACCESS_MTF")
-	},
-/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "pI" = (
 /obj/effect/floor_decal/corner/blue/border{
@@ -6511,6 +6397,15 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"pL" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 4
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/centcom)
 "pM" = (
 /obj/structure/bed/chair,
 /obj/effect/landmark{
@@ -6522,6 +6417,11 @@
 /mob/living/simple_animal/crab/Coffee,
 /turf/unsimulated/beach/sand,
 /area/beach)
+"pO" = (
+/obj/machinery/light,
+/obj/machinery/vending/cigarette,
+/turf/simulated/floor/wood/ebony,
+/area/centcom)
 "pP" = (
 /obj/item/clothing/under/syndicate/combat,
 /obj/item/clothing/glasses/tacgoggles,
@@ -6712,12 +6612,6 @@
 	},
 /turf/simulated/floor/tiled/white/corner,
 /area/centcom/goc)
-"qm" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/brigdoor/westleft,
-/obj/machinery/door/window/brigdoor/eastright,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
 "qn" = (
 /obj/structure/table/standard,
 /obj/item/storage/box/gloves,
@@ -6774,15 +6668,13 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "qv" = (
-/obj/structure/bed/chair/shuttle/black{
-	dir = 4
-	},
 /obj/machinery/button/blast_door{
-	name = "Trunk";
-	pixel_y = 32;
-	id_tag = "Trunk2"
+	id_tag = "omega1";
+	name = "Omega-1 Armory Access Shutters Control";
+	pixel_y = -30;
+	dir = 1
 	},
-/turf/simulated/floor/tiled/dark/small,
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "qw" = (
 /obj/structure/table/woodentable_reinforced/ebony,
@@ -6816,14 +6708,8 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "qz" = (
-/obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/light/small/red{
-	dir = 4
-	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/turf/simulated/wall/r_wall,
+/area/centcom)
 "qA" = (
 /obj/effect/floor_decal/corner/yellow/bordercorner,
 /obj/effect/floor_decal/corner/brown/bordercorner{
@@ -6851,6 +6737,19 @@
 /obj/structure/reagent_dispensers/fueltank,
 /obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"qF" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/structure/table/reinforced,
+/obj/machinery/photocopier{
+	pixel_y = 3
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "qG" = (
 /obj/machinery/light{
@@ -7167,10 +7066,10 @@
 	},
 /area/centcom)
 "rg" = (
-/obj/effect/floor_decal/corner/keter/bordercee{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/machinery/vending/tool,
+/obj/effect/floor_decal/corner/keter/border,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "rh" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -7208,17 +7107,15 @@
 	},
 /area/centcom)
 "rm" = (
-/obj/effect/floor_decal/corner/white/bordercee{
-	color = "#111111"
+/obj/structure/bed/chair/comfy/black{
+	dir = 4
 	},
-/obj/machinery/light{
-	dir = 8;
-	reason_broken = 1
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 10
 	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/obj/machinery/light,
+/turf/simulated/floor/holofloor/reinforced,
+/area/centcom)
 "rn" = (
 /obj/item/device/taperecorder,
 /obj/item/device/tape,
@@ -7465,6 +7362,13 @@
 /obj/item/gun/projectile/scp/automatic/t12,
 /obj/effect/floor_decal/industrial/outline{
 	color = "#C40000"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"rH" = (
+/obj/machinery/door/blast/shutters{
+	id_tag = "MTF1";
+	name = "Unknown Truck Storage Shutters"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
@@ -7734,6 +7638,12 @@
 	dir = 8
 	},
 /area/centcom)
+"sn" = (
+/obj/machinery/light/small/red{
+	dir = 8
+	},
+/turf/simulated/wall/r_wall,
+/area/centcom)
 "so" = (
 /obj/structure/filingcabinet,
 /obj/effect/floor_decal/corner/white/border{
@@ -7999,8 +7909,10 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "sw" = (
-/obj/structure/closet/crate/bin,
-/turf/simulated/floor/wood/ebony,
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 4
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "sx" = (
 /obj/effect/floor_decal/corner/lime/mono,
@@ -8008,11 +7920,14 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/centcom/goc)
 "sy" = (
-/obj/machinery/door/airlock/command{
-	name = "Facility Entrance Checkpoint";
-	req_access = list("ACCESS_MTF")
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 5
 	},
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/effect/floor_decal/spline/fancy/black,
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "sz" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -8099,13 +8014,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
-"sI" = (
-/obj/structure/closet/secure_closet/guard/riotshotguns,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "sJ" = (
 /obj/structure/table/standard,
 /obj/item/folder/blue,
@@ -8149,6 +8057,17 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/site53/tram/ci)
+"sM" = (
+/obj/structure/bed/chair/shuttle,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "sN" = (
 /obj/machinery/door/window/brigdoor/southright{
 	name = "Amenestics Injection Chamber";
@@ -8179,21 +8098,11 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "sR" = (
-/obj/structure/bed/chair/shuttle{
-	dir = 1
+/obj/effect/floor_decal/corner/keter/bordercorner{
+	dir = 4
 	},
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 10
-	},
-/obj/machinery/light{
-	dir = 8;
-	reason_broken = 1
-	},
-/turf/simulated/floor/tiled/dark/corner,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/turf/simulated/floor/tiled/monotile,
+/area/centcom)
 "sS" = (
 /obj/effect/floor_decal/corner/paleblue/bordercorner{
 	dir = 8
@@ -8638,12 +8547,6 @@
 /obj/structure/table/reinforced,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
-"tz" = (
-/obj/effect/floor_decal/scp/first_aid{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
 "tA" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#C40000";
@@ -8785,12 +8688,11 @@
 	dir = 1
 	},
 /area/centcom/goc)
-"tJ" = (
-/obj/structure/closet/secure_closet/administration/ethicscommittee,
-/obj/machinery/light{
+"tI" = (
+/obj/effect/floor_decal/corner/keter/border{
 	dir = 8
 	},
-/turf/simulated/floor/carpet/green,
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "tK" = (
 /obj/structure/table/rack,
@@ -8824,12 +8726,6 @@
 	dir = 8
 	},
 /area/centcom)
-"tM" = (
-/obj/structure/bed/chair/wood/wings/ebony{
-	dir = 4
-	},
-/turf/simulated/floor/wood/ebony,
-/area/space)
 "tN" = (
 /obj/machinery/light{
 	dir = 8
@@ -8840,23 +8736,14 @@
 /obj/machinery/button/blast_door{
 	id_tag = "theadmin";
 	name = "The Administrator's Office Lockdown Control";
-	pixel_y = 23;
-	req_access = list("ACCESS_MTF");
-	step_y = 2
+	pixel_y = 35;
+	req_access = list("ACCESS_MTF")
 	},
 /obj/machinery/button/blast_door{
 	id_tag = "alpha1";
 	name = "Alpha-1 Armory Access Shutters Control";
 	pixel_y = 25;
-	req_access = list("ACCESS_MTF");
-	step_y = 9
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "alpha1";
-	name = "Alpha-1 Armory Access Shutters Control";
-	pixel_y = 25;
-	req_access = list("ACCESS_MTF");
-	step_y = 9
+	req_access = list("ACCESS_MTF")
 	},
 /turf/simulated/floor/carpet/red,
 /area/centcom)
@@ -8883,15 +8770,6 @@
 /obj/item/reagent_containers/glass/beaker/large,
 /obj/item/reagent_containers/glass/beaker/large,
 /obj/effect/floor_decal/corner/green/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom)
-"tS" = (
-/obj/structure/bed/chair/comfy/red{
-	dir = 4
-	},
-/obj/effect/floor_decal/corner/keter/border{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/vertical,
@@ -9093,11 +8971,10 @@
 /turf/simulated/floor/carpet/blue,
 /area/centcom/goc)
 "tZ" = (
-/obj/machinery/door/blast/regular/open{
-	name = "Checkpoint Lower Shutters";
-	id_tag = "TRAINLOWER"
+/obj/machinery/light{
+	dir = 1
 	},
-/turf/simulated/floor/holofloor/reinforced,
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "ua" = (
 /obj/structure/table/reinforced,
@@ -9127,14 +9004,12 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "uf" = (
-/obj/machinery/light,
-/obj/machinery/vending/boozeomat,
-/obj/effect/floor_decal/corner/white/border{
-	color = "#272B5B";
-	dir = 6
+/obj/structure/closet/secure_closet/guard/zone_commander/ez,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 10
 	},
-/turf/simulated/floor/wood/walnut,
-/area/site53/tram/maintrain)
+/turf/simulated/floor/tiled/dark/corner,
+/area/centcom)
 "ug" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#006DC6";
@@ -9283,16 +9158,11 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "ut" = (
+/obj/structure/closet/secure_closet/guard/ez/sergeant,
 /obj/effect/floor_decal/corner/keter/border{
-	dir = 9
-	},
-/obj/structure/table/reinforced,
-/obj/machinery/photocopier/faxmachine{
-	department = "NULL"
-	},
-/turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "uu" = (
 /obj/structure/bed/chair/office/comfy{
@@ -9316,12 +9186,6 @@
 /obj/effect/landmark/corpse/chaos/pilot,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom/goc)
-"uw" = (
-/obj/effect/floor_decal/scp/arrow{
-	dir = 1
-	},
-/turf/simulated/floor,
-/area/centcom)
 "ux" = (
 /obj/structure/bed/chair/office/comfy/teal{
 	dir = 8
@@ -9394,6 +9258,25 @@
 	},
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/tiled/steel_ridged,
+/area/centcom)
+"uE" = (
+/obj/machinery/door/airlock/hatch{
+	name = "Unknown Truck Cockpit";
+	req_access = list("ACCESS_MTF")
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
+"uF" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 4
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "uG" = (
 /obj/structure/bed/chair/shuttle/black{
@@ -9570,6 +9453,16 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
+"uY" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 6
+	},
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 1
+	},
+/obj/machinery/light,
+/turf/simulated/floor/holofloor/reinforced,
+/area/centcom)
 "uZ" = (
 /obj/effect/floor_decal/corner/paleblue/border,
 /obj/structure/table/reinforced,
@@ -9591,8 +9484,13 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
 "vd" = (
-/obj/effect/decal/cleanable/blood/splatter,
-/turf/simulated/floor/exoplanet/concrete,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 10
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
 "ve" = (
 /turf/unsimulated/wall{
@@ -9765,14 +9663,6 @@
 	icon_state = "tile_full"
 	},
 /area/centcom)
-"vx" = (
-/obj/structure/table/woodentable/ebony,
-/obj/structure/window/phoronreinforced{
-	dir = 8
-	},
-/obj/structure/window/phoronreinforced,
-/turf/simulated/floor/carpet/green,
-/area/centcom)
 "vy" = (
 /obj/machinery/vending/hotfood,
 /obj/effect/floor_decal/corner/white/border{
@@ -9909,12 +9799,50 @@
 /obj/machinery/light/small/red,
 /turf/simulated/floor/plating,
 /area/centcom/chaos)
+"vR" = (
+/obj/machinery/door/airlock/vault{
+	req_access = list("ACCESS_MTF");
+	name = "Contraband Storage"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"vS" = (
+/obj/structure/table/rack,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/adv,
+/obj/item/storage/firstaid/adv,
+/obj/item/storage/firstaid/adv,
+/obj/item/storage/firstaid/adv,
+/obj/item/device/scanner/health,
+/obj/item/device/scanner/health,
+/obj/item/device/scanner/health,
+/obj/item/device/scanner/health,
+/obj/effect/floor_decal/corner/keter/border,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "vT" = (
 /obj/structure/bed,
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 5
 	},
 /turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"vU" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 4
+	},
+/obj/structure/table/reinforced,
+/obj/item/paper_bin{
+	pixel_y = 3
+	},
+/obj/item/pen{
+	pixel_y = 3
+	},
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "vV" = (
 /obj/effect/floor_decal/corner/paleblue/mono,
@@ -10016,6 +9944,14 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom)
+"wf" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/item/storage/fancy/cigar,
+/obj/item/storage/fancy/cigar,
+/obj/item/flame/lighter/zippo/black,
+/obj/item/flame/lighter/zippo/black,
+/turf/simulated/floor/wood/walnut,
+/area/site53/tram/maintrain)
 "wg" = (
 /obj/structure/table/rack,
 /obj/item/grenade/frag/high_yield,
@@ -10673,9 +10609,6 @@
 /obj/effect/floor_decal/corner/blue/border,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"xz" = (
-/turf/simulated/floor/wood/walnut,
-/area/site53/tram/maintrain)
 "xA" = (
 /obj/effect/floor_decal/corner/lime/border{
 	dir = 6
@@ -10756,13 +10689,12 @@
 /turf/simulated/floor/reinforced,
 /area/centcom/goc)
 "xK" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 6
+/obj/structure/flora/pottedplant/floorleaf,
+/obj/effect/floor_decal/corner/white/border{
+	dir = 6;
+	color = "#ADA493"
 	},
-/obj/structure/closet/secure_closet/cadet/lcz,
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 1
-	},
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "xL" = (
 /obj/structure/table/steel_reinforced,
@@ -10896,6 +10828,17 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
+"yb" = (
+/obj/structure/bed/chair/shuttle/black{
+	dir = 8
+	},
+/obj/machinery/button/blast_door{
+	name = "Trunk";
+	id_tag = "Trunk3";
+	pixel_y = -32
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom)
 "yc" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 9
@@ -10956,10 +10899,11 @@
 	},
 /area/centcom)
 "yj" = (
-/obj/machinery/light{
-	dir = 1
+/obj/structure/table/woodentable/ebony,
+/obj/machinery/photocopier{
+	pixel_y = 3
 	},
-/turf/simulated/floor/wood/ebony,
+/turf/simulated/floor/carpet/green,
 /area/centcom)
 "yk" = (
 /obj/effect/floor_decal/corner/blue/border{
@@ -10975,6 +10919,17 @@
 	dir = 1
 	},
 /obj/effect/decal/cleanable/blood/xeno,
+/turf/simulated/floor/tiled/dark,
+/area/centcom)
+"ym" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 8
+	},
+/obj/structure/sign/warning/termination{
+	dir = 4;
+	pixel_x = -35
+	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "yn" = (
@@ -11150,10 +11105,11 @@
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
 "yF" = (
-/obj/effect/floor_decal/industrial/custodial{
-	dir = 1
+/obj/structure/closet/secure_closet/administration/ethicscommittee,
+/obj/machinery/light{
+	dir = 8
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/turf/simulated/floor/carpet/green,
 /area/centcom)
 "yG" = (
 /obj/effect/decal/cleanable/ash,
@@ -11161,11 +11117,8 @@
 /turf/simulated/floor/lino,
 /area/centcom)
 "yH" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#ADA493"
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
+/turf/simulated/floor/wood/walnut,
+/area/site53/tram/maintrain)
 "yI" = (
 /obj/structure/bed/chair{
 	dir = 1
@@ -11393,7 +11346,16 @@
 	},
 /area/centcom)
 "yS" = (
-/turf/simulated/floor/tiled/dark/small,
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 1
+	},
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 8
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 1
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "yT" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -11463,8 +11425,20 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/chaos)
 "zb" = (
-/obj/effect/floor_decal/scp/arrow{
+/obj/structure/grille,
+/obj/structure/window/phoronreinforced{
 	dir = 8
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 4
+	},
+/obj/structure/window/phoronreinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Ethics Committee Shutters";
+	id_tag = "ETHICSCMT2"
+	},
+/obj/structure/bed/chair/armchair/green{
+	dir = 1
 	},
 /turf/simulated/floor,
 /area/centcom)
@@ -11478,6 +11452,17 @@
 /obj/item/auto_cpr,
 /turf/simulated/floor/tiled/white/corner,
 /area/centcom/goc)
+"zd" = (
+/obj/effect/floor_decal/corner/white/bordercee{
+	color = "#111111";
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/centcom)
 "ze" = (
 /obj/structure/table/reinforced,
 /obj/effect/floor_decal/corner/blue/border{
@@ -11506,6 +11491,17 @@
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
+/area/centcom)
+"zi" = (
+/obj/structure/bed/chair/shuttle/black{
+	dir = 4
+	},
+/obj/machinery/button/blast_door{
+	name = "Trunk";
+	pixel_y = 32;
+	id_tag = "Trunk2"
+	},
+/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "zj" = (
 /obj/item/modular_computer/console/preset/cardslot/command_sec,
@@ -11587,6 +11583,10 @@
 	dir = 8
 	},
 /area/centcom/goc)
+"zt" = (
+/obj/machinery/papershredder,
+/turf/simulated/floor/carpet/green,
+/area/centcom)
 "zu" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 6
@@ -11709,13 +11709,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
-"zI" = (
-/obj/structure/table/woodentable/ebony,
-/obj/structure/window/phoronreinforced{
-	dir = 4
-	},
-/turf/simulated/floor/wood/ebony,
-/area/centcom)
 "zJ" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#272B5B"
@@ -11737,13 +11730,10 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "zM" = (
-/obj/structure/table/reinforced,
 /obj/effect/floor_decal/corner/keter/border{
-	dir = 6
+	dir = 4
 	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 1
-	},
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "zN" = (
 /obj/effect/floor_decal/corner/brown/mono,
@@ -11796,13 +11786,14 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom/goc)
 "zU" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#ADA493";
-	dir = 8
+/obj/structure/closet/secure_closet/guard/riotshotguns,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
 	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 8
+/obj/machinery/light{
+	dir = 1
 	},
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "zV" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -11819,11 +11810,11 @@
 /turf/simulated/floor/tiled/white/vertical,
 /area/centcom/goc)
 "zW" = (
-/obj/structure/table/woodentable/ebony,
-/obj/item/paper_bin,
-/obj/item/pen/fancy,
-/turf/simulated/floor/wood/ebony,
-/area/space)
+/obj/machinery/door/blast/regular{
+	name = "Facility Exit"
+	},
+/turf/simulated/floor/exoplanet/concrete,
+/area/centcom)
 "zX" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 8
@@ -11913,15 +11904,28 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "Ah" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
+/obj/structure/table/woodentable/ebony,
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronreinforced{
 	dir = 8
 	},
-/obj/structure/sign/warning/termination{
-	dir = 4;
-	pixel_x = -35
+/obj/item/paper_bin,
+/obj/item/pen/fancy,
+/turf/simulated/floor/carpet/green,
+/area/centcom)
+"Ai" = (
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
 	},
-/turf/simulated/floor/tiled/dark,
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronbasic/full,
+/turf/simulated/floor,
 /area/centcom)
 "Aj" = (
 /turf/simulated/mineral,
@@ -11932,11 +11936,6 @@
 	},
 /turf/simulated/floor,
 /area/supply/dock)
-"Al" = (
-/obj/machinery/light,
-/obj/machinery/vending/cigarette,
-/turf/simulated/floor/wood/ebony,
-/area/centcom)
 "Am" = (
 /obj/effect/floor_decal/corner/b_green/bordercorner{
 	dir = 4
@@ -12079,6 +12078,16 @@
 	color = "#00BCBC"
 	},
 /turf/simulated/floor/tiled/dark/vertical,
+/area/centcom)
+"AE" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#ADA493";
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "AF" = (
 /obj/structure/window/phoronreinforced{
@@ -12284,6 +12293,13 @@
 /obj/effect/floor_decal/industrial/outline/red,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"AX" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/white/border,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "AY" = (
 /turf/simulated/floor/wood/ebony,
 /area/centcom/goc)
@@ -12316,20 +12332,10 @@
 /turf/unsimulated/floor/plating,
 /area/centcom/goc)
 "Bc" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#ADA493";
-	dir = 9
+/obj/machinery/light{
+	dir = 4
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
-"Bd" = (
-/obj/effect/floor_decal/industrial/custodial{
-	dir = 1
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1
-	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "Be" = (
 /turf/unsimulated/wall{
@@ -12354,6 +12360,18 @@
 /obj/structure/window/basic/full,
 /turf/unsimulated/floor/plating,
 /area/centcom/goc)
+"Bg" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 9
+	},
+/obj/structure/table/reinforced,
+/obj/machinery/photocopier/faxmachine{
+	department = "NULL"
+	},
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 8
+	},
+/area/centcom)
 "Bh" = (
 /obj/effect/floor_decal/corner/purple/border{
 	dir = 8
@@ -12363,13 +12381,6 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/centcom/goc)
-"Bi" = (
-/obj/machinery/door/window/brigdoor/westright{
-	name = "Ethics Center Table";
-	pixel_x = -3
-	},
-/turf/simulated/floor/carpet/green,
-/area/centcom)
 "Bj" = (
 /obj/structure/bed/chair/office/comfy/teal{
 	dir = 8
@@ -12389,37 +12400,12 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom/goc)
-"Bm" = (
-/obj/structure/table/woodentable/ebony,
-/obj/structure/window/phoronreinforced{
-	dir = 1
-	},
-/obj/structure/window/phoronreinforced{
-	dir = 8
-	},
-/obj/item/paper_bin,
-/obj/item/pen/fancy,
-/turf/simulated/floor/carpet/green,
-/area/centcom)
 "Bo" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
-"Bq" = (
-/obj/effect/floor_decal/corner/white/bordercee{
-	color = "#111111";
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 8;
-	reason_broken = 1
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "Br" = (
 /obj/structure/table/rack,
 /obj/item/storage/firstaid/surgery,
@@ -12542,14 +12528,8 @@
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
 "BE" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 8
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/blood/splatter,
-/turf/simulated/floor/reinforced,
+/obj/effect/wallframe_spawn/reinforced,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "BF" = (
 /obj/structure/undies_wardrobe,
@@ -12675,9 +12655,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"BP" = (
-/turf/simulated/floor/carpet/green,
-/area/space)
 "BQ" = (
 /obj/structure/table/reinforced,
 /obj/machinery/recharger{
@@ -12783,14 +12760,22 @@
 /turf/simulated/wall/r_titanium,
 /area/centcom/chaos)
 "Ce" = (
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/bed/chair/shuttle{
 	dir = 4
 	},
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 10
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 8
 	},
-/obj/machinery/light,
-/turf/simulated/floor/holofloor/reinforced,
+/obj/effect/floor_decal/corner/white/bordercorner{
+	color = "#111111";
+	dir = 2
+	},
+/obj/effect/floor_decal/corner/white/bordercorner{
+	color = "#111111";
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "Cf" = (
 /obj/machinery/light{
@@ -12814,15 +12799,6 @@
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
 	},
-/area/centcom)
-"Ci" = (
-/obj/effect/floor_decal/scp/arrow{
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor,
 /area/centcom)
 "Cj" = (
 /obj/structure/sign/warning/biohazard,
@@ -12850,6 +12826,15 @@
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/vertical,
+/area/centcom)
+"Cm" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 4
+	},
+/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "Cn" = (
 /obj/effect/floor_decal/corner/brown/border{
@@ -12911,6 +12896,12 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
+"Cv" = (
+/obj/effect/floor_decal/corner/white/bordercorner{
+	dir = 8
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "Cw" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#111111";
@@ -12928,6 +12919,24 @@
 	pixel_y = -8
 	},
 /turf/simulated/floor/carpet/purple,
+/area/centcom)
+"Cy" = (
+/obj/structure/table/reinforced,
+/obj/machinery/button/blast_door{
+	name = "Checkpoint Desk Shutters";
+	req_access = list("ACCESS_MTF");
+	id_tag = "TRAINDESKS"
+	},
+/obj/machinery/turretid{
+	id_tag = "TRAINTURRET";
+	req_access = list("ACCESS_MTF");
+	pixel_x = 30;
+	check_weapons = 1
+	},
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "CA" = (
 /obj/structure/window/reinforced/polarized{
@@ -13026,6 +13035,12 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/tram/ci)
+"CJ" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "CK" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#561919";
@@ -13047,11 +13062,19 @@
 /turf/simulated/floor/tiled/white/corner,
 /area/centcom/goc)
 "CO" = (
-/obj/effect/floor_decal/corner/keter/border,
-/obj/effect/floor_decal/spline/fancy/black{
+/obj/structure/bed/chair/shuttle{
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 6
+	},
+/obj/machinery/light{
 	dir = 4
 	},
-/turf/simulated/floor/holofloor/reinforced,
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
+	},
 /area/centcom)
 "CQ" = (
 /obj/machinery/vending/weeb{
@@ -13060,14 +13083,11 @@
 /turf/simulated/floor/tiled/old_tile,
 /area/centcom)
 "CR" = (
-/obj/machinery/door/airlock/hatch{
-	name = "Unknown Truck Cockpit";
-	req_access = list("ACCESS_MTF")
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/obj/effect/floor_decal/industrial/warning,
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/obj/structure/closet/body_bag,
+/turf/simulated/floor/reinforced,
+/area/centcom)
 "CS" = (
 /obj/structure/table/rack/dark,
 /obj/item/storage/firstaid/adv,
@@ -13223,6 +13243,10 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"De" = (
+/obj/effect/floor_decal/corner/keter/bordercorner,
+/turf/simulated/floor/tiled/monotile,
+/area/centcom)
 "Df" = (
 /obj/machinery/door/airlock/glass/command{
 	name = "United Nations Headquarters Morgue"
@@ -13233,17 +13257,6 @@
 /obj/structure/table/standard,
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 9
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
-"Dh" = (
-/obj/machinery/vending/cola{
-	dir = 1;
-	name = "Robust Softdrinks";
-	prices = list()
-	},
-/obj/effect/floor_decal/corner/white/border{
-	color = "#ADA493"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
@@ -13315,15 +13328,10 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Dr" = (
-/obj/effect/floor_decal/corner/white/border{
-	dir = 5;
-	color = "#272B5B"
+/obj/structure/bed/chair/wood/wings/ebony{
+	dir = 8
 	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/blood/xeno,
-/turf/simulated/floor/tiled/monotile,
+/turf/simulated/floor/carpet/green,
 /area/centcom)
 "Ds" = (
 /obj/machinery/organ_printer/robot/mapped,
@@ -13382,18 +13390,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"Dz" = (
-/obj/structure/bed/chair/shuttle{
-	dir = 1
-	},
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111"
-	},
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "DA" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/phoronreinforced{
@@ -13441,23 +13437,11 @@
 /turf/simulated/wall/r_wall,
 /area/site53/tram/goc1)
 "DI" = (
-/obj/structure/table/woodentable/ebony,
-/obj/structure/window/phoronreinforced{
-	dir = 8
+/obj/machinery/door/airlock/glass/security{
+	name = "Cell 1";
+	req_access = list("ACCESS_MTF")
 	},
-/turf/simulated/floor/carpet/green,
-/area/centcom)
-"DJ" = (
 /turf/simulated/floor/tiled/dark/monotile,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
-"DK" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/machinery/papershredder,
-/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "DL" = (
 /obj/effect/floor_decal/borderfloorblack{
@@ -13552,16 +13536,18 @@
 	},
 /area/centcom)
 "DP" = (
-/obj/structure/bed/chair/shuttle{
-	dir = 1
+/obj/effect/floor_decal/corner/white/border,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
+"DQ" = (
+/obj/structure/table/woodentable/ebony,
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced{
+	dir = 4;
+	pixel_x = 4
 	},
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111"
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/turf/simulated/floor/wood/ebony,
+/area/centcom)
 "DR" = (
 /obj/effect/paint_stripe/paleblue,
 /obj/machinery/button/blast_door{
@@ -13640,12 +13626,14 @@
 /turf/simulated/floor/carpet/red,
 /area/centcom)
 "DZ" = (
-/obj/machinery/door/blast/shutters{
-	name = "Trunk";
-	id_tag = "Trunk1"
+/obj/machinery/light,
+/obj/machinery/vending/boozeomat,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B";
+	dir = 6
 	},
-/turf/simulated/floor/tiled/dark/small,
-/area/centcom)
+/turf/simulated/floor/wood/walnut,
+/area/site53/tram/maintrain)
 "Ea" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 10
@@ -13663,10 +13651,11 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "Ed" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 4
+/obj/machinery/door/blast/shutters{
+	name = "Trunk";
+	id_tag = "Trunk1"
 	},
-/turf/simulated/floor/tiled/dark/vertical,
+/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "Ee" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -13709,13 +13698,19 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "Ei" = (
-/obj/structure/table/woodentable/ebony,
-/obj/structure/window/phoronreinforced,
-/obj/structure/window/phoronreinforced{
-	dir = 4;
-	pixel_x = 4
+/obj/structure/grille,
+/obj/structure/window/basic,
+/obj/structure/window/basic{
+	dir = 1
 	},
-/turf/simulated/floor/wood/ebony,
+/obj/structure/window/basic{
+	dir = 8
+	},
+/obj/structure/window/basic{
+	dir = 4
+	},
+/obj/structure/window/basic/full,
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "Ej" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -13736,6 +13731,10 @@
 /obj/item/storage/firstaid/adv,
 /turf/simulated/floor/tiled/white,
 /area/centcom/chaos)
+"El" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/turf/simulated/floor/wood/walnut,
+/area/site53/tram/maintrain)
 "Em" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 10
@@ -13765,6 +13764,13 @@
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
+/area/centcom)
+"Er" = (
+/obj/structure/table/woodentable/ebony,
+/obj/structure/window/phoronreinforced{
+	dir = 4
+	},
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "Es" = (
 /obj/structure/table/rack,
@@ -13934,6 +13940,15 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
+"EK" = (
+/obj/structure/grille,
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronbasic/full,
+/turf/simulated/floor,
+/area/centcom)
 "EL" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#635636";
@@ -13967,6 +13982,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"EO" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#ADA493";
+	dir = 9
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "EP" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 8
@@ -13991,10 +14013,10 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "ER" = (
+/obj/structure/closet/secure_closet/brig,
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 9
 	},
-/obj/structure/closet/secure_closet/cadet/ez,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
@@ -14148,6 +14170,18 @@
 "EV" = (
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"EY" = (
+/obj/machinery/computer/shuttle_control{
+	shuttle_tag = "Global Occult Coalition Truck";
+	name = "Unknown Truck Control Console";
+	dir = 8
+	},
+/obj/effect/floor_decal/corner/white/bordercee{
+	color = "#111111";
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "EZ" = (
 /obj/structure/table/rack,
 /obj/item/gun/projectile/scp/automatic/m4a1,
@@ -14243,6 +14277,12 @@
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
+"Fg" = (
+/obj/effect/floor_decal/corner/safe/bordercorner{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/centcom)
 "Fh" = (
 /obj/effect/floor_decal/corner/purple/border{
 	dir = 1
@@ -14322,12 +14362,6 @@
 /obj/item/storage/fancy/cigarettes/case,
 /obj/item/flame/lighter/zippo/brass,
 /turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
-"Fr" = (
-/obj/effect/floor_decal/corner/keter/border,
-/obj/structure/table/reinforced,
-/obj/item/gun/energy/stunrevolver/rifle,
-/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "Fs" = (
 /obj/structure/window/reinforced/polarized{
@@ -14458,16 +14492,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"FI" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 8
-	},
-/obj/structure/table/reinforced,
-/obj/machinery/photocopier{
-	pixel_y = 3
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom)
 "FK" = (
 /obj/structure/table/standard,
 /obj/machinery/recharger,
@@ -14563,6 +14587,12 @@
 	dir = 1
 	},
 /area/centcom)
+"FV" = (
+/obj/effect/floor_decal/corner/keter/bordercee{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "FW" = (
 /obj/machinery/bodyscanner{
 	dir = 8
@@ -14579,22 +14609,15 @@
 	name = "plating"
 	},
 /area/space)
-"FY" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 8
-	},
-/obj/structure/sign/amnesiac{
-	pixel_x = -32
-	},
-/turf/unsimulated/floor{
-	icon = 'icons/turf/flooring/tiles.dmi';
-	icon_state = "tile_full"
-	},
-/area/centcom)
 "FZ" = (
-/obj/machinery/papershredder,
-/turf/simulated/floor/carpet/green,
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/effect/floor_decal/industrial/warning/corner{
+	dir = 1;
+	icon_state = "warningcorner"
+	},
+/turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "Ga" = (
 /obj/machinery/vending/boozeomat,
@@ -14768,10 +14791,11 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "Gs" = (
-/obj/machinery/door/airlock/command{
-	name = "Ethics Committee Councillors Chamber"
+/obj/effect/floor_decal/corner/white/border{
+	color = "#ADA493";
+	dir = 1
 	},
-/turf/simulated/floor/wood/ebony,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Gt" = (
 /obj/machinery/door/airlock/vault{
@@ -14863,12 +14887,12 @@
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
 "GE" = (
-/obj/machinery/light,
-/obj/structure/bed/chair/armchair/green{
-	dir = 1
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B";
+	dir = 2
 	},
-/turf/simulated/floor/wood/ebony,
-/area/centcom)
+/turf/simulated/floor/wood/walnut,
+/area/site53/tram/maintrain)
 "GF" = (
 /obj/structure/grille{
 	health_max = null;
@@ -14896,27 +14920,31 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/goc)
+"GJ" = (
+/obj/effect/decal/cleanable/blood/splatter,
+/turf/simulated/floor/exoplanet/concrete,
+/area/centcom)
+"GK" = (
+/obj/machinery/door/airlock/vault{
+	req_access = list("ACCESS_MTF");
+	name = "Checkpoint Armory"
+	},
+/turf/simulated/floor/tiled,
+/area/centcom)
 "GL" = (
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/turf/simulated/floor/reinforced,
+/obj/machinery/door/airlock/external{
+	name = "Car Door"
+	},
+/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "GN" = (
 /obj/structure/table/reinforced,
-/obj/machinery/button/blast_door{
-	name = "Checkpoint Desk Shutters";
-	req_access = list("ACCESS_MTF");
-	id_tag = "TRAINDESKS"
-	},
-/obj/machinery/turretid{
-	id_tag = "TRAINTURRET";
-	req_access = list("ACCESS_MTF");
-	pixel_x = 30;
-	check_weapons = 1
-	},
 /obj/effect/floor_decal/corner/keter/border{
-	dir = 4
+	dir = 6
 	},
-/turf/simulated/floor/tiled/dark/vertical,
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
+	},
 /area/centcom)
 "GO" = (
 /obj/machinery/vending/cola{
@@ -14998,13 +15026,6 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
-"GX" = (
-/obj/machinery/door/airlock/glass/security{
-	name = "Brig and Equipment";
-	req_access = list("ACCESS_MTF")
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
 "GY" = (
 /obj/effect/floor_decal/corner/lime/border{
 	dir = 4
@@ -15061,10 +15082,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
-"Hd" = (
-/obj/structure/table/woodentable/ebony,
-/turf/simulated/floor/carpet/green,
-/area/space)
 "He" = (
 /obj/structure/table/woodentable_reinforced/walnut,
 /turf/simulated/floor/wood/walnut,
@@ -15172,15 +15189,14 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
 "Ht" = (
-/obj/structure/bed/chair/shuttle/black{
-	dir = 8
+/obj/structure/bed/chair/shuttle{
+	dir = 1
 	},
-/obj/machinery/button/blast_door{
-	name = "Trunk";
-	id_tag = "Trunk3";
-	pixel_y = -32
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111"
 	},
-/turf/simulated/floor/tiled/dark/small,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "Hu" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -15378,6 +15394,17 @@
 	},
 /turf/simulated/floor/plating,
 /area/centcom/chaos)
+"HL" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/keter/bordercorner{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
+	},
+/area/centcom)
 "HM" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#E5511B";
@@ -15396,6 +15423,16 @@
 	dir = 4
 	},
 /turf/simulated/floor/carpet/red,
+/area/centcom)
+"HP" = (
+/obj/effect/floor_decal/corner/white/bordercee{
+	color = "#111111"
+	},
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "HQ" = (
 /obj/structure/table/reinforced,
@@ -15765,9 +15802,11 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "II" = (
-/obj/structure/bed/chair/wood/wings/ebony,
-/turf/simulated/floor/wood/ebony,
-/area/space)
+/obj/machinery/door/blast/regular{
+	name = "Facility Exit"
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "IJ" = (
 /obj/structure/window/reinforced/polarized{
 	dir = 4
@@ -15844,6 +15883,13 @@
 /obj/item/reagent_containers/food/drinks/bottle/small/alcoholfreebeer,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"IQ" = (
+/obj/structure/closet/secure_closet/guard/ez,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/centcom)
 "IR" = (
 /obj/machinery/vending/security{
 	req_access = null
@@ -15873,15 +15919,6 @@
 /obj/effect/decal/cleanable/cobweb,
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/lino,
-/area/centcom)
-"IU" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 4
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "IV" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -16074,9 +16111,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/tram/maintrain)
 "Ju" = (
-/obj/machinery/light{
-	dir = 4
-	},
+/obj/structure/closet/crate/bin,
 /turf/simulated/floor/wood/ebony,
 /area/centcom)
 "Jv" = (
@@ -16084,6 +16119,12 @@
 	name = "Dorm 06"
 	},
 /turf/simulated/floor/tiled/dark/small,
+/area/centcom)
+"Jw" = (
+/obj/effect/floor_decal/corner/safe/bordercorner{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Jx" = (
 /obj/effect/floor_decal/corner/orange/border{
@@ -16366,19 +16407,10 @@
 /turf/simulated/floor/reinforced,
 /area/centcom)
 "Kg" = (
-/obj/structure/grille{
-	health_max = null;
-	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
-	},
-/obj/structure/window/phoronreinforced,
-/obj/structure/window/phoronreinforced{
-	dir = 1
-	},
-/obj/structure/window/phoronbasic/full,
-/turf/simulated/floor,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/obj/structure/table/woodentable/ebony,
+/obj/structure/table/woodentable/ebony,
+/turf/simulated/floor/wood/ebony,
+/area/centcom)
 "Kh" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#E5511B";
@@ -16572,6 +16604,19 @@
 /obj/structure/bed/chair/armchair/black,
 /turf/simulated/floor/carpet/blue,
 /area/centcom/goc)
+"Kq" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 8
+	},
+/obj/structure/sign/amnesiac{
+	pixel_x = -32
+	},
+/turf/unsimulated/floor{
+	icon = 'icons/turf/flooring/tiles.dmi';
+	icon_state = "tile_full"
+	},
+/area/centcom)
 "Kr" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 8
@@ -16743,13 +16788,6 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom/goc)
-"KE" = (
-/obj/structure/table/woodentable/ebony,
-/obj/machinery/photocopier{
-	pixel_y = 3
-	},
-/turf/simulated/floor/wood/ebony,
-/area/space)
 "KF" = (
 /obj/machinery/vending/medical{
 	dir = 4;
@@ -16790,39 +16828,13 @@
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
-"KK" = (
-/obj/machinery/button/blast_door{
-	id_tag = "MTF1";
-	name = "Unknown Truck Storage Control";
-	pixel_x = 25;
-	dir = 4;
-	req_access = list("ACCESS_MTF")
-	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/centcom)
 "KL" = (
-/obj/structure/bed/chair/shuttle,
-/obj/machinery/button/blast_door{
-	id_tag = "MTF1";
-	name = "Unknown Truck Storage Control";
-	pixel_x = -25;
-	dir = 4;
-	req_access = list("ACCESS_MTF")
+/obj/effect/floor_decal/industrial/hatch{
+	color = "#272B5B"
 	},
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 9
-	},
-/obj/machinery/light{
-	dir = 8;
-	reason_broken = 1
-	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 8
-	},
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/obj/effect/decal/cleanable/blood/xeno,
+/turf/simulated/floor/tiled/steel_ridged,
+/area/centcom)
 "KM" = (
 /obj/structure/table/reinforced,
 /obj/item/device/flashlight/lamp,
@@ -16835,12 +16847,6 @@
 /obj/effect/floor_decal/corner/safe/border,
 /turf/simulated/floor/tiled/monotile,
 /area/centcom/chaos)
-"KO" = (
-/obj/machinery/door/airlock/vault{
-	name = "Mobile Task Force Dispatch Center"
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "KP" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -17031,17 +17037,6 @@
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
-/area/centcom)
-"KW" = (
-/obj/structure/bed/chair/shuttle/black{
-	dir = 4
-	},
-/obj/machinery/button/blast_door{
-	name = "Trunk";
-	id_tag = "Trunk1";
-	pixel_y = 32
-	},
-/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "KX" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -17238,6 +17233,16 @@
 /obj/structure/table/reinforced,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"Lm" = (
+/obj/machinery/button/blast_door{
+	id_tag = "MTF1";
+	name = "Unknown Truck Storage Control";
+	pixel_x = 25;
+	dir = 4;
+	req_access = list("ACCESS_MTF")
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "Ln" = (
 /obj/machinery/light,
 /obj/structure/closet/crate,
@@ -17290,21 +17295,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
-"Ls" = (
-/obj/structure/bed/chair/shuttle,
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 5
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 4
-	},
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "Lt" = (
 /obj/structure/table/rack,
 /obj/item/clothing/head/helmet/mtftactical,
@@ -17355,16 +17345,6 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom)
-"Lz" = (
-/obj/machinery/light{
-	dir = 1
-	},
-/obj/effect/floor_decal/industrial/warning/corner{
-	dir = 1;
-	icon_state = "warningcorner"
-	},
-/turf/simulated/floor/exoplanet/concrete,
-/area/centcom)
 "LA" = (
 /obj/machinery/door/airlock/highsecurity{
 	name = "United Nations Headquarters Command Meeting Room"
@@ -17377,16 +17357,23 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "LC" = (
-/obj/structure/closet/secure_closet/guard/ez/sergeant,
+/obj/structure/closet/secure_closet/guard/riotgear,
 /obj/effect/floor_decal/corner/keter/border{
+	dir = 9
+	},
+/turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "LD" = (
 /obj/structure/window/phoronreinforced,
 /obj/structure/bed/chair,
 /turf/simulated/floor/wood/walnut,
+/area/centcom)
+"LE" = (
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "LF" = (
 /obj/structure/closet{
@@ -17527,11 +17514,13 @@
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom/goc)
 "LT" = (
-/obj/effect/floor_decal/corner/keter/border{
+/obj/effect/floor_decal/scp/arrow{
 	dir = 1
 	},
-/obj/effect/floor_decal/scp/armory,
-/turf/simulated/floor/tiled/dark/horizontal,
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor,
 /area/centcom)
 "LU" = (
 /obj/effect/floor_decal/corner/red/border{
@@ -17651,11 +17640,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
-"Mh" = (
-/obj/effect/floor_decal/industrial/warning,
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/turf/simulated/floor/reinforced,
-/area/centcom)
 "Mi" = (
 /obj/structure/grille{
 	health_max = null;
@@ -17667,17 +17651,6 @@
 /obj/structure/window/basic,
 /obj/structure/window/basic/full,
 /turf/unsimulated/floor/plating,
-/area/centcom)
-"Mj" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/machinery/light{
-	dir = 8;
-	reason_broken = 1
-	},
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/turf/simulated/floor/reinforced,
 /area/centcom)
 "Mk" = (
 /obj/effect/floor_decal/corner/blue/border{
@@ -17719,6 +17692,15 @@
 	pixel_y = 3
 	},
 /turf/simulated/floor/wood/walnut,
+/area/centcom)
+"Mq" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/effect/floor_decal/industrial/warning/corner{
+	dir = 4
+	},
+/turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "Mr" = (
 /obj/machinery/door/airlock/vault{
@@ -17845,13 +17827,6 @@
 	},
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
-"MD" = (
-/obj/machinery/light{
-	dir = 1
-	},
-/obj/structure/bed/chair/armchair/green,
-/turf/simulated/floor/wood/ebony,
-/area/centcom)
 "ME" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#E5511B";
@@ -17862,10 +17837,10 @@
 	},
 /area/centcom)
 "MG" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 8
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 1
 	},
-/turf/simulated/floor/tiled/dark/vertical,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "MH" = (
 /obj/structure/table/reinforced,
@@ -17928,12 +17903,8 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "ML" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#ADA493";
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 1
+/obj/structure/window/phoronreinforced{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
@@ -18070,6 +18041,15 @@
 	color = "#272B5B"
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
+"Ne" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#ADA493";
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 8
+	},
 /area/centcom)
 "Nf" = (
 /obj/structure/table/rack,
@@ -18282,6 +18262,15 @@
 "Nx" = (
 /turf/unsimulated/mineral,
 /area/centcom)
+"Ny" = (
+/obj/structure/table/woodentable/ebony,
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced{
+	dir = 4;
+	pixel_x = 4
+	},
+/turf/simulated/floor/carpet/green,
+/area/centcom)
 "Nz" = (
 /obj/machinery/light,
 /obj/structure/flora/pottedplant/floorleaf,
@@ -18310,12 +18299,6 @@
 	icon_state = "greygrass"
 	},
 /area/centcom)
-"ND" = (
-/obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "NF" = (
 /obj/structure/grille{
 	health_max = null;
@@ -18436,12 +18419,6 @@
 	},
 /turf/simulated/wall/r_wall,
 /area/centcom)
-"NT" = (
-/obj/machinery/door/airlock/command{
-	name = "Ethics Committee"
-	},
-/turf/simulated/floor/wood/ebony,
-/area/centcom)
 "NU" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 9
@@ -18462,18 +18439,6 @@
 	},
 /turf/simulated/floor/wood/ebony,
 /area/centcom/goc)
-"NW" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/structure/window/phoronreinforced{
-	dir = 4
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "NX" = (
 /obj/effect/floor_decal/borderfloor{
 	dir = 1
@@ -18543,26 +18508,14 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/old_tile,
 /area/centcom/chaos)
-"Of" = (
-/obj/structure/grille,
-/obj/structure/window/phoronreinforced{
-	dir = 1
-	},
-/obj/structure/window/phoronreinforced{
-	dir = 4
-	},
-/obj/structure/window/phoronreinforced{
+"Og" = (
+/obj/machinery/light{
 	dir = 8
 	},
-/obj/structure/window/phoronbasic/full,
-/turf/simulated/floor,
-/area/centcom)
-"Og" = (
-/obj/effect/floor_decal/corner/keter/border,
-/obj/effect/floor_decal/spline/fancy/black{
-	dir = 9
+/obj/effect/floor_decal/scp/arrow{
+	dir = 1
 	},
-/turf/simulated/floor/holofloor/reinforced,
+/turf/simulated/floor,
 /area/centcom)
 "Oh" = (
 /obj/effect/decal/cleanable/dirt,
@@ -18628,9 +18581,15 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Ok" = (
-/obj/effect/floor_decal/corner/keter/border,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
+/obj/effect/floor_decal/corner/white/border{
+	dir = 5;
+	color = "#272B5B"
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/blood/xeno,
+/turf/simulated/floor/tiled/monotile,
 /area/centcom)
 "Ol" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
@@ -18772,14 +18731,12 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "Ox" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 8
+/obj/machinery/door/blast/shutters{
+	name = "Trunk";
+	id_tag = "Trunk2"
 	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom)
 "Oy" = (
 /obj/effect/floor_decal/corner/black/border{
 	dir = 4
@@ -18869,6 +18826,16 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"OI" = (
+/obj/structure/closet/secure_closet/guard/riotgear,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "OJ" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#2B0F42";
@@ -18928,10 +18895,21 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "OP" = (
-/obj/structure/bed/chair/shuttle/black{
-	dir = 4
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/brigdoor{
+	dir = 1;
+	name = "Checkpoint Window";
+	req_access = list("ACCESS_MTF")
 	},
-/turf/simulated/floor/tiled/dark/small,
+/obj/machinery/door/window/brigdoor{
+	req_access = list("ACCESS_MTF");
+	name = "Checkpoint Window"
+	},
+/obj/machinery/door/blast/shutters{
+	name = "Checkpoint Shutters";
+	id_tag = "TRAINDESKS"
+	},
+/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "OQ" = (
 /obj/machinery/door/airlock/glass/mining{
@@ -19141,6 +19119,13 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
+"Pn" = (
+/obj/effect/floor_decal/corner/white/bordercorner,
+/obj/effect/floor_decal/corner/white/bordercorner{
+	dir = 4
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "Po" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 8
@@ -19272,13 +19257,10 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "PH" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/effect/floor_decal/industrial/radiation{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/monotile,
+/obj/structure/table/reinforced,
+/obj/machinery/door/window/brigdoor/westleft,
+/obj/machinery/door/window/brigdoor/eastright,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "PI" = (
 /obj/structure/table/standard,
@@ -19467,11 +19449,11 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "Qe" = (
-/obj/machinery/door/airlock/vault{
-	req_access = list("ACCESS_MTF");
-	name = "Contraband Storage"
+/obj/machinery/door/blast/regular/open{
+	name = "Checkpoint Lower Shutters";
+	id_tag = "TRAINLOWER"
 	},
-/turf/simulated/floor/tiled/dark/monotile,
+/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "Qf" = (
 /obj/structure/flora/grass/brown,
@@ -19566,16 +19548,6 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom/goc)
-"Qo" = (
-/obj/structure/closet/secure_closet/administration/ethicscommittee,
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/carpet/green,
-/area/centcom)
 "Qp" = (
 /obj/structure/table/standard,
 /obj/structure/window/phoronreinforced{
@@ -19596,15 +19568,6 @@
 	name = "Firing Range Armory Access Shutters"
 	},
 /turf/simulated/floor/tiled/dark/small,
-/area/centcom)
-"Qs" = (
-/obj/structure/bed/padded,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 9
-	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 8
-	},
 /area/centcom)
 "Qt" = (
 /obj/machinery/light{
@@ -19631,6 +19594,11 @@
 /obj/structure/table/woodentable_reinforced/ebony,
 /turf/simulated/floor/carpet/blue,
 /area/centcom/goc)
+"Qy" = (
+/obj/effect/floor_decal/corner/keter/border,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "Qz" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#111111";
@@ -19697,6 +19665,12 @@
 /obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/wood/walnut,
 /area/centcom/goc)
+"QH" = (
+/obj/structure/bed/chair/comfy/red,
+/obj/effect/floor_decal/corner/keter/border,
+/obj/effect/floor_decal/industrial/radiation,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "QI" = (
 /obj/item/trash/salo,
 /turf/simulated/floor/lino,
@@ -19713,19 +19687,6 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/centcom/chaos)
-"QK" = (
-/obj/structure/bed/chair/shuttle,
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "QL" = (
 /obj/effect/decal/cleanable/blood/tracks{
 	icon_state = "tracks";
@@ -19853,12 +19814,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"QW" = (
-/obj/structure/bed/chair/office/comfy/green{
-	dir = 8
-	},
-/turf/simulated/floor/wood/ebony,
-/area/centcom)
 "QX" = (
 /obj/effect/floor_decal/industrial/hatch{
 	color = "#8bbbd5"
@@ -19899,22 +19854,13 @@
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
 "Rc" = (
-/obj/structure/grille,
-/obj/structure/window/phoronreinforced{
-	dir = 8
-	},
-/obj/structure/window/phoronreinforced{
+/obj/structure/bed/chair/comfy/red{
 	dir = 4
 	},
-/obj/structure/window/phoronreinforced/full,
-/obj/machinery/door/blast/shutters{
-	name = "Ethics Committee Shutters";
-	id_tag = "ETHICSCMT2"
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 4
 	},
-/obj/structure/bed/chair/armchair/green{
-	dir = 1
-	},
-/turf/simulated/floor,
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "Rd" = (
 /obj/effect/floor_decal/corner/red/border{
@@ -19980,6 +19926,14 @@
 /obj/item/device/flashlight/lamp/green,
 /turf/simulated/floor/carpet/green,
 /area/centcom)
+"Ri" = (
+/obj/structure/bed/chair/shuttle,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "Rj" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
@@ -19988,6 +19942,15 @@
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"Rk" = (
+/obj/machinery/vending/medical{
+	req_access = list()
+	},
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 10
+	},
+/turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
 "Rl" = (
 /obj/structure/flora/pottedplant/dead,
@@ -20336,10 +20299,6 @@
 "RH" = (
 /turf/simulated/floor/exoplanet/concrete,
 /area/centcom/chaos)
-"RI" = (
-/obj/effect/floor_decal/corner/keter/bordercorner,
-/turf/simulated/floor/tiled/monotile,
-/area/centcom)
 "RK" = (
 /obj/effect/floor_decal/corner/purple/border,
 /obj/structure/table/reinforced,
@@ -20357,10 +20316,6 @@
 /obj/item/gun/projectile/scp/shotgun/spas12,
 /obj/item/gun/projectile/scp/shotgun/spas12,
 /turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
-"RM" = (
-/obj/machinery/light/small/red,
-/turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "RN" = (
 /obj/effect/floor_decal/corner/white/bordercee{
@@ -20448,12 +20403,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
-"RU" = (
-/obj/structure/bed/chair/wood/wings/ebony{
-	dir = 1
-	},
-/turf/simulated/floor/wood/ebony,
-/area/space)
 "RV" = (
 /obj/machinery/door/airlock{
 	name = "Dorm 04"
@@ -20464,6 +20413,12 @@
 /obj/structure/table/standard,
 /obj/item/device/flashlight/lamp,
 /turf/simulated/floor/carpet/purple,
+/area/centcom)
+"RX" = (
+/obj/effect/floor_decal/scp/first_aid{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "RY" = (
 /obj/structure/closet/crate/bin,
@@ -20593,11 +20548,10 @@
 	},
 /area/centcom)
 "Sl" = (
-/obj/structure/table/woodentable/ebony,
-/obj/machinery/photocopier{
-	pixel_y = 3
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 10
 	},
-/turf/simulated/floor/carpet/green,
+/turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
 "Sm" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -20779,6 +20733,13 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom/goc)
+"SJ" = (
+/obj/effect/wallframe_spawn/reinforced,
+/obj/machinery/light/small/red{
+	dir = 4
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "SK" = (
 /obj/effect/floor_decal/corner/white/mono{
 	color = "#E5511B"
@@ -20889,12 +20850,6 @@
 /obj/random/clipboard,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
-"SR" = (
-/obj/structure/bed/chair/wood/wings/ebony{
-	dir = 8
-	},
-/turf/simulated/floor/carpet/green,
-/area/centcom)
 "SS" = (
 /obj/structure/table/standard,
 /obj/item/device/flashlight/upgraded,
@@ -20971,9 +20926,6 @@
 /obj/structure/table/reinforced,
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /turf/simulated/floor/carpet/purple,
-/area/centcom)
-"Tb" = (
-/turf/simulated/floor/exoplanet/grass,
 /area/centcom)
 "Tc" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
@@ -21073,6 +21025,16 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom)
+"Tj" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 8
+	},
+/obj/structure/table/reinforced,
+/obj/machinery/photocopier{
+	pixel_y = 3
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/centcom)
 "Tk" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#111111";
@@ -21112,10 +21074,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/centcom/goc)
 "To" = (
-/obj/effect/floor_decal/spline/fancy/black{
-	dir = 4
-	},
-/turf/simulated/floor/holofloor/reinforced,
+/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "Tp" = (
 /obj/structure/window/reinforced/polarized,
@@ -21150,19 +21109,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/goc)
-"Tu" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 4
-	},
-/obj/structure/table/reinforced,
-/obj/item/paper_bin{
-	pixel_y = 3
-	},
-/obj/item/pen{
-	pixel_y = 3
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom)
 "Tv" = (
 /obj/structure/window/phoronreinforced,
 /obj/structure/window/phoronreinforced{
@@ -21227,19 +21173,17 @@
 	},
 /area/centcom)
 "TC" = (
-/obj/structure/grille,
-/obj/structure/window/phoronreinforced{
-	dir = 8
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/turf/simulated/floor/reinforced,
+/area/centcom)
+"TD" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 6
 	},
-/obj/structure/window/phoronreinforced{
-	dir = 4
+/obj/structure/closet/secure_closet/cadet/lcz,
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
 	},
-/obj/structure/window/phoronreinforced/full,
-/obj/machinery/door/blast/shutters{
-	name = "Ethics Committee Shutters";
-	id_tag = "ETHICSCMT1"
-	},
-/turf/simulated/floor,
 /area/centcom)
 "TE" = (
 /obj/effect/shuttle_landmark/supply/centcom,
@@ -21360,13 +21304,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "TP" = (
-/obj/structure/bed/chair/comfy/black{
-	dir = 4
-	},
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 8
-	},
-/turf/simulated/floor/holofloor/reinforced,
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "TQ" = (
 /obj/effect/floor_decal/corner/brown/border,
@@ -21482,17 +21421,18 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom/goc)
-"Ug" = (
-/obj/effect/floor_decal/industrial/custodial{
-	dir = 1
+"Uf" = (
+/obj/structure/bed/chair/shuttle,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 5
 	},
-/obj/effect/floor_decal/industrial/custodial{
-	dir = 8
+/obj/machinery/light{
+	dir = 4
 	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 4
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "Uh" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -21685,10 +21625,11 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "UJ" = (
-/obj/effect/floor_decal/corner/keter/bordercorner{
-	dir = 4
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 8
 	},
-/turf/simulated/floor/tiled/monotile,
+/obj/machinery/papershredder,
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "UK" = (
 /obj/structure/bed/chair{
@@ -21771,6 +21712,12 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"US" = (
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 4
+	},
+/turf/simulated/floor/holofloor/reinforced,
+/area/centcom)
 "UT" = (
 /obj/effect/floor_decal/carpet/purple/corners,
 /obj/effect/floor_decal/carpet/purple/corners,
@@ -21790,6 +21737,15 @@
 	dir = 10
 	},
 /turf/simulated/floor/holofloor/reinforced,
+/area/centcom)
+"UV" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "UW" = (
 /obj/structure/table/standard,
@@ -21948,16 +21904,6 @@
 /obj/effect/decal/cleanable/blood/xeno,
 /turf/simulated/floor/shuttle/white,
 /area/centcom)
-"Vk" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 6
-	},
-/obj/effect/floor_decal/spline/fancy/black{
-	dir = 1
-	},
-/obj/machinery/light,
-/turf/simulated/floor/holofloor/reinforced,
-/area/centcom)
 "Vm" = (
 /obj/effect/floor_decal/corner/paleblue/mono,
 /turf/simulated/floor/tiled/white/monotile,
@@ -22021,14 +21967,6 @@
 /obj/structure/flora/ausbushes/brflowers,
 /turf/simulated/floor/grass,
 /area/centcom)
-"Vu" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/storage/fancy/cigar,
-/obj/item/storage/fancy/cigar,
-/obj/item/flame/lighter/zippo/black,
-/obj/item/flame/lighter/zippo/black,
-/turf/simulated/floor/wood/walnut,
-/area/site53/tram/maintrain)
 "Vv" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#C40000";
@@ -22102,13 +22040,13 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "VH" = (
-/obj/machinery/light{
+/obj/structure/bed/chair/comfy/black{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/keter/border{
 	dir = 8
 	},
-/obj/effect/floor_decal/scp/arrow{
-	dir = 1
-	},
-/turf/simulated/floor,
+/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "VI" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -22129,15 +22067,12 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"VL" = (
-/obj/machinery/door/blast/shutters{
-	id_tag = "MTF1";
-	name = "Unknown Truck Storage Shutters"
+"VM" = (
+/obj/structure/bed/chair/shuttle/black{
+	dir = 8
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom)
 "VN" = (
 /obj/structure/window/phoronreinforced{
 	dir = 8
@@ -22250,6 +22185,13 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/centcom/chaos)
+"VZ" = (
+/obj/effect/floor_decal/corner/keter/border,
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 9
+	},
+/turf/simulated/floor/holofloor/reinforced,
+/area/centcom)
 "Wa" = (
 /obj/effect/wallframe_spawn/reinforced,
 /obj/machinery/door/blast/shutters/open{
@@ -22289,18 +22231,20 @@
 /turf/simulated/floor/tiled/corner,
 /area/centcom/chaos)
 "Wg" = (
-/obj/structure/bed/chair/shuttle,
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 1
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
 	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "Wh" = (
-/obj/effect/decal/cleanable/blood/splatter/animated,
-/turf/simulated/floor/exoplanet/concrete,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 9
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "Wi" = (
 /obj/machinery/light{
@@ -22317,15 +22261,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom/goc)
-"Wk" = (
-/obj/effect/floor_decal/spline/fancy/black{
-	dir = 4
-	},
-/obj/effect/floor_decal/spline/fancy/black{
-	dir = 6
-	},
-/turf/simulated/floor/tiled/old_tile,
-/area/centcom)
 "Wl" = (
 /obj/structure/table/reinforced,
 /obj/machinery/recharger{
@@ -22337,13 +22272,16 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Wm" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 9
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 1
 	},
-/obj/machinery/light{
-	dir = 8
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 4
 	},
-/turf/simulated/floor/holofloor/reinforced,
+/obj/effect/floor_decal/industrial/warning{
+	dir = 1
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "Wn" = (
 /obj/structure/table/reinforced,
@@ -22356,16 +22294,12 @@
 	dir = 8
 	},
 /area/centcom)
-"Wo" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 8
-	},
-/obj/machinery/papershredder,
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom)
 "Wp" = (
-/obj/effect/floor_decal/industrial/warning,
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/obj/effect/floor_decal/corner/keter/border,
+/obj/effect/floor_decal/spline/fancy/black{
+	dir = 4
+	},
+/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "Wq" = (
 /obj/machinery/vending/fitness{
@@ -22377,13 +22311,12 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"Ws" = (
-/obj/structure/flora/pottedplant/floorleaf,
-/obj/effect/floor_decal/corner/white/border{
-	dir = 6;
-	color = "#ADA493"
+"Wr" = (
+/obj/structure/table/woodentable/ebony,
+/obj/structure/window/phoronreinforced{
+	dir = 8
 	},
-/turf/simulated/floor/tiled/dark/vertical,
+/turf/simulated/floor/carpet/green,
 /area/centcom)
 "Wt" = (
 /obj/structure/reagent_dispensers/fueltank{
@@ -22499,32 +22432,22 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "WI" = (
-/obj/machinery/light{
+/obj/structure/closet/secure_closet/guard/riotshotguns,
+/obj/effect/floor_decal/corner/keter/border{
 	dir = 1
 	},
-/obj/machinery/vending/cigarette,
-/turf/simulated/floor/wood/ebony,
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "WJ" = (
-/obj/machinery/computer/shuttle_control{
-	shuttle_tag = "Global Occult Coalition Truck";
-	name = "Unknown Truck Control Console";
-	dir = 8
-	},
-/obj/effect/floor_decal/corner/white/bordercee{
-	color = "#111111";
-	dir = 8
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/obj/structure/closet/secure_closet/guard/ez/sergeant,
+/obj/item/clothing/head/beret/mtf/omega,
+/turf/simulated/floor/wood/walnut,
+/area/centcom)
 "WK" = (
-/obj/structure/closet/secure_closet/guard/zone_commander/ez,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 10
+/obj/structure/bed/chair/office/comfy/green{
+	dir = 8
 	},
-/turf/simulated/floor/tiled/dark/corner,
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "WL" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -22541,10 +22464,13 @@
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "WN" = (
-/obj/machinery/light{
-	dir = 4
+/obj/structure/bed/padded,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 9
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 8
+	},
 /area/centcom)
 "WO" = (
 /obj/item/modular_computer/console/preset/cardslot/command_sec{
@@ -22562,32 +22488,36 @@
 	},
 /area/centcom/goc)
 "WR" = (
-/obj/structure/grille,
-/obj/structure/window/basic,
-/obj/structure/window/basic{
-	dir = 1
+/obj/machinery/vending/cola{
+	dir = 1;
+	name = "Robust Softdrinks";
+	prices = list()
 	},
-/obj/structure/window/basic{
-	dir = 8
+/obj/effect/floor_decal/corner/white/border{
+	color = "#ADA493"
 	},
-/obj/structure/window/basic{
-	dir = 4
-	},
-/obj/structure/window/basic/full,
-/turf/simulated/floor/tiled/dark/horizontal,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "WS" = (
-/obj/effect/floor_decal/corner/keter/border,
-/turf/simulated/floor/tiled/dark/horizontal,
+/obj/structure/grille,
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 4
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 8
+	},
+/obj/structure/window/phoronbasic/full,
+/turf/simulated/floor,
 /area/centcom)
 "WT" = (
 /obj/machinery/door/airlock/hatch{
 	name = "Unknown Truck"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/area/centcom)
 "WU" = (
 /obj/structure/bed/chair/office/comfy/brown{
 	dir = 1
@@ -22604,16 +22534,13 @@
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "WW" = (
-/obj/effect/floor_decal/corner/white/border{
-	dir = 9;
-	color = "#272B5B"
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 1
 	},
 /obj/effect/floor_decal/industrial/warning{
-	dir = 8
+	dir = 1
 	},
-/obj/effect/decal/cleanable/blood/splatter,
-/obj/structure/closet/body_bag,
-/turf/simulated/floor/tiled/monotile,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "WX" = (
 /obj/machinery/light,
@@ -22663,14 +22590,17 @@
 /turf/unsimulated/wall,
 /area/centcom)
 "Xd" = (
+/obj/machinery/button/blast_door{
+	name = "Parking lot shutters";
+	id_tag = "ParkingLot";
+	pixel_x = 32
+	},
 /obj/effect/floor_decal/corner/keter/border{
-	dir = 4
+	dir = 5
 	},
-/obj/effect/floor_decal/corner/keter/bordercorner{
-	dir = 8
-	},
+/obj/structure/table/reinforced,
 /turf/simulated/floor/tiled/dark/corner{
-	dir = 1
+	dir = 4
 	},
 /area/centcom)
 "Xe" = (
@@ -22869,10 +22799,10 @@
 /turf/simulated/floor/reinforced,
 /area/centcom)
 "XC" = (
-/obj/effect/floor_decal/industrial/custodial{
-	dir = 8
+/obj/machinery/door/airlock/command{
+	name = "Ethics Committee Councillors Chamber"
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/turf/simulated/floor/wood/ebony,
 /area/centcom)
 "XD" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
@@ -22883,9 +22813,10 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "XE" = (
-/obj/structure/bed/chair/comfy/red,
-/obj/effect/floor_decal/corner/keter/border,
-/obj/effect/floor_decal/industrial/radiation,
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
+	},
+/obj/effect/floor_decal/scp/armory,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "XF" = (
@@ -22969,13 +22900,10 @@
 /turf/simulated/floor/reinforced,
 /area/centcom)
 "XO" = (
-/obj/machinery/button/blast_door{
-	id_tag = "omega1";
-	name = "Omega-1 Armory Access Shutters Control";
-	pixel_y = -30;
-	dir = 1
+/obj/machinery/light{
+	dir = 4
 	},
-/turf/simulated/floor/wood/ebony,
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "XP" = (
 /obj/structure/table/woodentable/ebony,
@@ -22998,11 +22926,13 @@
 	},
 /area/centcom/goc)
 "XR" = (
-/obj/effect/floor_decal/industrial/hatch{
-	color = "#272B5B"
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 1
 	},
-/obj/effect/decal/cleanable/blood/xeno,
-/turf/simulated/floor/tiled/steel_ridged,
+/obj/structure/table/reinforced,
+/obj/item/paper_bin,
+/obj/item/pen,
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "XS" = (
 /obj/effect/paint_stripe/green,
@@ -23165,15 +23095,6 @@
 /obj/structure/table/steel_reinforced,
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
-"Yo" = (
-/obj/structure/bed/chair/shuttle/black{
-	dir = 4
-	},
-/obj/structure/bed/chair/shuttle/black{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/dark/small,
-/area/centcom)
 "Yp" = (
 /obj/machinery/sleeper{
 	dir = 8
@@ -23286,10 +23207,10 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "YB" = (
-/obj/machinery/door/airlock/external{
-	name = "Car Door"
+/obj/effect/floor_decal/scp/arrow{
+	dir = 8
 	},
-/turf/simulated/floor/tiled/dark/small,
+/turf/simulated/floor,
 /area/centcom)
 "YC" = (
 /obj/machinery/door/blast/shutters{
@@ -23305,33 +23226,18 @@
 /obj/structure/table/steel,
 /turf/simulated/floor/plating,
 /area/centcom/chaos)
-"YF" = (
-/obj/effect/floor_decal/corner/keter/border,
-/obj/machinery/door/window/brigdoor/eastleft{
-	name = "Equipment Storage";
-	req_access = list("ACCESS_MTF")
-	},
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
-"YG" = (
-/obj/structure/bed/chair/wood/wings/ebony{
-	dir = 8
-	},
-/turf/simulated/floor/carpet/green,
-/area/space)
 "YH" = (
 /obj/effect/floor_decal/corner/purple/border,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
 "YI" = (
-/obj/structure/closet/secure_closet/guard/riotgear,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 9
+/obj/structure/bed/chair/shuttle{
+	dir = 1
 	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 8
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111"
 	},
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "YJ" = (
 /obj/structure/window/reinforced/polarized{
@@ -23360,11 +23266,13 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/goc)
 "YM" = (
-/obj/machinery/door/blast/shutters{
-	name = "Trunk";
-	id_tag = "Trunk2"
+/obj/effect/floor_decal/corner/keter/border,
+/obj/machinery/door/window/brigdoor/eastleft{
+	name = "Equipment Storage";
+	req_access = list("ACCESS_MTF")
 	},
-/turf/simulated/floor/tiled/dark/small,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "YN" = (
 /obj/effect/floor_decal/corner/brown/border{
@@ -23376,14 +23284,11 @@
 /turf/simulated/floor/tiled/vertical,
 /area/centcom/chaos)
 "YO" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
+/obj/structure/bed/chair/shuttle/black{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom)
 "YP" = (
 /obj/machinery/light{
 	dir = 8
@@ -23400,10 +23305,9 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/tram/ci)
 "YR" = (
-/turf/simulated/wall/r_wall,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
+/obj/structure/window/basic/full,
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom)
 "YS" = (
 /obj/item/storage/box/bloodpacks,
 /obj/structure/table/rack,
@@ -23434,11 +23338,9 @@
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
 "YW" = (
-/obj/machinery/light{
-	dir = 8;
-	reason_broken = 1
-	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/obj/effect/floor_decal/industrial/warning,
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/turf/simulated/floor/reinforced,
 /area/centcom)
 "YX" = (
 /obj/effect/floor_decal/industrial/warning{
@@ -23450,13 +23352,6 @@
 	startswith = list(/obj/item/screwdriver,/obj/item/weldingtool,/obj/item/crowbar,/obj/item/device/scanner/gas,/obj/item/wirecutters)
 	},
 /turf/simulated/floor/reinforced,
-/area/centcom)
-"YY" = (
-/obj/machinery/door/blast/shutters{
-	name = "Trunk";
-	id_tag = "Trunk3"
-	},
-/turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "YZ" = (
 /obj/effect/floor_decal/corner/blue/border{
@@ -23513,10 +23408,11 @@
 /turf/simulated/floor/reinforced,
 /area/centcom)
 "Ze" = (
-/obj/machinery/vending/tool,
-/obj/effect/floor_decal/corner/keter/border,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
+/obj/machinery/door/airlock/command{
+	name = "Facility Entrance Checkpoint";
+	req_access = list("ACCESS_MTF")
+	},
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Zf" = (
 /obj/structure/bed/chair,
@@ -23584,7 +23480,9 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
 "Zn" = (
-/obj/effect/floor_decal/corner/white/border,
+/obj/effect/floor_decal/industrial/custodial{
+	dir = 8
+	},
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "Zo" = (
@@ -23598,6 +23496,18 @@
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"Zq" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 9;
+	color = "#272B5B"
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 8
+	},
+/obj/effect/decal/cleanable/blood/splatter,
+/obj/structure/closet/body_bag,
+/turf/simulated/floor/tiled/monotile,
 /area/centcom)
 "Zr" = (
 /obj/item/organ/internal/lungs,
@@ -23689,12 +23599,10 @@
 /turf/simulated/floor/wood/ebony,
 /area/centcom/goc)
 "Zy" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 10
-	},
-/obj/structure/closet,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/corner,
+/obj/effect/floor_decal/industrial/warning,
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/obj/effect/decal/cleanable/blood/splatter/animated,
+/turf/simulated/floor/reinforced,
 /area/centcom)
 "Zz" = (
 /obj/machinery/vending/cola{
@@ -23703,21 +23611,7 @@
 /turf/simulated/floor/tiled/old_tile,
 /area/centcom)
 "ZA" = (
-/obj/structure/table/reinforced,
-/obj/machinery/door/window/brigdoor{
-	dir = 1;
-	name = "Checkpoint Window";
-	req_access = list("ACCESS_MTF")
-	},
-/obj/machinery/door/window/brigdoor{
-	req_access = list("ACCESS_MTF");
-	name = "Checkpoint Window"
-	},
-/obj/machinery/door/blast/shutters{
-	name = "Checkpoint Shutters";
-	id_tag = "TRAINDESKS"
-	},
-/turf/simulated/floor/holofloor/reinforced,
+/turf/simulated/floor/exoplanet/grass,
 /area/centcom)
 "ZC" = (
 /turf/unsimulated/floor/grass{
@@ -23738,14 +23632,6 @@
 /obj/machinery/light,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
-"ZG" = (
-/obj/machinery/light/small/red{
-	dir = 8
-	},
-/turf/simulated/wall/r_wall,
-/area/site53/tram/goc1{
-	name = "Site-00 Truck"
-	})
 "ZH" = (
 /obj/structure/filingcabinet,
 /obj/machinery/light{
@@ -23758,20 +23644,19 @@
 /obj/machinery/light,
 /turf/simulated/floor/wood/ebony,
 /area/centcom)
+"ZJ" = (
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 10
+	},
+/obj/structure/closet,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/corner,
+/area/centcom)
 "ZK" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#00BCBC"
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
-"ZL" = (
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 1
-	},
-/obj/effect/floor_decal/spline/fancy/black{
-	dir = 4
-	},
-/turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
 "ZM" = (
 /obj/structure/table/standard,
@@ -23818,12 +23703,9 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "ZO" = (
-/obj/effect/floor_decal/corner/white/border{
-	dir = 1
-	},
-/obj/effect/floor_decal/corner/white/border,
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/centcom)
+/obj/machinery/door/airlock/hatch,
+/turf/simulated/floor/wood/walnut,
+/area/site53/tram/maintrain)
 "ZP" = (
 /obj/machinery/button/blast_door{
 	dir = 1;
@@ -23851,10 +23733,13 @@
 /turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "ZR" = (
-/obj/effect/floor_decal/corner/white/bordercorner{
+/obj/effect/floor_decal/corner/keter/border{
+	dir = 9
+	},
+/obj/structure/closet/secure_closet/cadet/ez,
+/turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
 /area/centcom)
 "ZS" = (
 /obj/structure/table/rack,
@@ -23902,15 +23787,6 @@
 	name = "Overseer Lockdown"
 	},
 /turf/simulated/floor/tiled/dark,
-/area/centcom)
-"ZV" = (
-/obj/structure/closet/secure_closet/brig,
-/obj/effect/floor_decal/corner/keter/border{
-	dir = 9
-	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 8
-	},
 /area/centcom)
 "ZW" = (
 /obj/structure/table/reinforced,
@@ -24287,7 +24163,7 @@ MW
 tq
 Ob
 qG
-in
+WJ
 tq
 ab
 ab
@@ -24691,7 +24567,7 @@ tq
 tq
 Ob
 Ob
-in
+WJ
 tq
 ab
 ab
@@ -25726,14 +25602,14 @@ ab
 ab
 ab
 ab
-Nx
-jW
-jW
-jW
-jW
-jW
-jW
-Nx
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -25857,9 +25733,9 @@ Ma
 ZU
 qD
 NJ
-Ah
+ym
 zH
-Ah
+ym
 NJ
 dx
 ZU
@@ -25929,12 +25805,12 @@ ab
 ab
 ab
 Nx
-Rr
-rB
-rB
-rB
-rB
-Rr
+zW
+II
+II
+II
+II
+zW
 Nx
 ab
 ab
@@ -26077,7 +25953,7 @@ Dg
 RT
 sH
 AZ
-rA
+pq
 sH
 WH
 EM
@@ -26114,7 +25990,7 @@ Nx
 Rr
 rB
 rB
-KK
+Lm
 rB
 rB
 rB
@@ -26315,11 +26191,11 @@ ab
 Nx
 Rr
 rB
-ZG
-YR
-VL
-YR
-ZG
+sn
+qz
+rH
+qz
+sn
 rB
 Rr
 Nx
@@ -26466,7 +26342,7 @@ ba
 sp
 ba
 Ha
-FY
+Kq
 sZ
 tq
 tq
@@ -26517,24 +26393,24 @@ ab
 Nx
 Rr
 rB
-Kg
-KL
-Ox
-sR
-Kg
+Ai
+kC
+dJ
+ed
+Ai
 rB
 Rr
 Nx
 Nx
 Nx
-Tb
-Tb
-Tb
-Tb
-Tb
-Tb
-Tb
-Tb
+ZA
+ZA
+ZA
+ZA
+ZA
+ZA
+ZA
+ZA
 Rr
 rB
 rB
@@ -26719,19 +26595,19 @@ ab
 Nx
 Rr
 rB
-Kg
-Wg
-DJ
-DP
-Kg
+Ai
+Ri
+ur
+YI
+Ai
 rB
 Rr
 tq
-Tb
-Tb
-Tb
-Tb
-Tb
+ZA
+ZA
+ZA
+ZA
+ZA
 Rr
 Rr
 Rr
@@ -26921,11 +26797,11 @@ tq
 Nx
 Rr
 rB
-YR
-QK
-DJ
-Dz
-YR
+qz
+sM
+ur
+Ht
+qz
 rB
 Rr
 tq
@@ -26943,11 +26819,11 @@ rB
 rB
 rB
 rB
-Zn
-WN
-oT
-oT
-WN
+DP
+XO
+YR
+YR
+XO
 Rr
 Nx
 ab
@@ -27123,32 +26999,32 @@ tq
 Nx
 Rr
 rB
-YR
-Wg
-DJ
+qz
+Ri
+ur
+YI
+qz
+rB
+Rr
+tq
+Bg
+Tj
+UJ
+ZJ
+tq
+Rr
+rB
+rB
+rB
+rB
+rB
+rB
+rB
+rB
 DP
-YR
-rB
-Rr
-tq
-ut
-FI
-Wo
-Zy
-tq
-Rr
-rB
-rB
-rB
-rB
-rB
-rB
-rB
-rB
-Zn
 lk
-aj
-Ht
+VM
+yb
 lk
 Rr
 Nx
@@ -27325,19 +27201,19 @@ tq
 Nx
 Rr
 rB
-Kg
-Wg
-DJ
-DP
-Kg
+Ai
+Ri
+ur
+YI
+Ai
 rB
 Rr
 tq
-ae
+CJ
 ur
 ur
-WS
-sy
+mV
+Ze
 Rr
 rB
 rB
@@ -27347,10 +27223,10 @@ rB
 rB
 rB
 rB
-Zn
-YB
-yS
-yS
+DP
+GL
+To
+To
 lk
 Rr
 Nx
@@ -27527,19 +27403,19 @@ tq
 Nx
 Rr
 rB
-Kg
-Ls
-YO
-fZ
-Kg
+Ai
+Uf
+oI
+CO
+Ai
 rB
 Rr
-sy
-ae
+Ze
+CJ
 ur
 ur
-WS
-kC
+mV
+EK
 Rr
 rB
 rB
@@ -27549,10 +27425,10 @@ rB
 rB
 rB
 rB
-Zn
+DP
 lk
-aj
-aj
+VM
+VM
 lk
 Rr
 Nx
@@ -27729,19 +27605,19 @@ tq
 Nx
 Rr
 rB
-YR
-YR
-CR
-YR
-YR
+qz
+qz
+uE
+qz
+qz
 rB
 Rr
 tq
-bj
+UV
 ur
 ur
-WS
-kC
+mV
+EK
 Rr
 rB
 rB
@@ -27751,10 +27627,10 @@ rB
 rB
 rB
 rB
-Zn
+DP
 lk
-yS
-yS
+To
+To
 lk
 Rr
 Nx
@@ -27932,18 +27808,18 @@ Nx
 Rr
 rB
 WT
-rm
-gM
-Bq
+HP
+Ce
+zd
 WT
 rB
 Rr
 tq
-eb
-tS
-Tu
-xK
-kC
+Xd
+Rc
+vU
+TD
+EK
 Rr
 rB
 rB
@@ -27953,10 +27829,10 @@ rB
 rB
 rB
 rB
-Zn
+DP
 lk
-YY
-YY
+oT
+oT
 lk
 Rr
 Nx
@@ -28133,17 +28009,17 @@ tq
 Nx
 Rr
 rB
-qz
-ND
-WJ
-ND
-qz
+SJ
+BE
+EY
+BE
+SJ
 rB
 Rr
 tq
 tq
-qm
-Of
+PH
+WS
 tq
 tq
 Cf
@@ -28155,11 +28031,11 @@ rB
 rB
 rB
 rB
-ZR
-YW
+Cv
+Wg
 rB
 rB
-YW
+Wg
 Rr
 Nx
 ab
@@ -28336,14 +28212,14 @@ Nx
 Rr
 rB
 rB
-ND
-ND
-ND
+BE
+BE
+BE
 rB
 rB
 JJ
 tq
-be
+Mq
 Rr
 Rr
 Rr
@@ -28352,16 +28228,16 @@ Rr
 rB
 rB
 rB
-dP
+pF
 rB
 rB
 rB
 rB
-bt
-WN
+Pn
+XO
 rB
 rB
-WN
+XO
 Rr
 Nx
 ab
@@ -28543,26 +28419,26 @@ rB
 rB
 rB
 rB
-Wp
+py
 CL
-Ug
-XC
-XC
-XC
-XC
-yF
-rB
-rB
-rB
+yS
 Zn
+Zn
+Zn
+Zn
+MG
+rB
+rB
+rB
+DP
 lk
-DZ
-DZ
+Ed
+Ed
 lk
-ca
+ht
 lk
-YM
-YM
+Ox
+Ox
 lk
 Rr
 Nx
@@ -28745,26 +28621,26 @@ rB
 rB
 rB
 rB
-Wp
+py
 CL
-Bd
+WW
 rB
 rB
 rB
 rB
-yF
+MG
 rB
 rB
 rB
-Zn
+DP
 lk
-yS
-yS
+To
+To
 lk
-ZO
+AX
 lk
-yS
-yS
+To
+To
 lk
 Rr
 Nx
@@ -28947,26 +28823,26 @@ rB
 rB
 rB
 rB
-Wp
+py
 CL
-Bd
+WW
 rB
 rB
 rB
 rB
-yF
+MG
 rB
 rB
 rB
-Zn
+DP
 lk
-OP
-Yo
+YO
+jV
 lk
-ZO
+AX
 lk
-OP
-OP
+YO
+YO
 lk
 Rr
 Nx
@@ -29149,26 +29025,26 @@ rB
 rB
 rB
 rB
-Wp
+py
 CL
-dq
-jV
-jV
-jV
-jV
-yF
+Wm
+sw
+sw
+sw
+sw
+MG
 rB
 rB
 rB
-Zn
+DP
 lk
-yS
-yS
-YB
-ZO
-YB
-yS
-yS
+To
+To
+GL
+AX
+GL
+To
+To
 lk
 Rr
 Nx
@@ -29351,9 +29227,9 @@ Rr
 Rr
 Rr
 Rr
-cK
+iE
 tq
-Lz
+FZ
 Rr
 Rr
 Rr
@@ -29362,15 +29238,15 @@ Rr
 rB
 rB
 rB
-Zn
+DP
 lk
-KW
-OP
+cb
+YO
 lk
-ZO
+AX
 lk
-qv
-OP
+zi
+YO
 lk
 Rr
 Nx
@@ -29564,16 +29440,16 @@ Rr
 rB
 rB
 rB
-Zn
-YW
-oT
-oT
-YW
-ZO
-YW
-oT
-oT
-YW
+DP
+Wg
+YR
+YR
+Wg
+AX
+Wg
+YR
+YR
+Wg
 Rr
 Nx
 ab
@@ -29885,14 +29761,14 @@ ab
 ab
 ab
 Nx
-RM
+Rr
 lk
 Rr
 Rr
 Rr
 Rr
 Rr
-RM
+Rr
 lk
 Rr
 Rr
@@ -29903,7 +29779,7 @@ wB
 Rr
 Rr
 Rr
-RM
+Rr
 lk
 Rr
 tq
@@ -30096,7 +29972,7 @@ Rr
 Rr
 Rr
 Ml
-vd
+GJ
 Rr
 Rr
 Rr
@@ -30149,8 +30025,8 @@ fU
 tq
 tq
 tq
-Bc
-zU
+EO
+Ne
 IC
 LX
 tq
@@ -30297,9 +30173,9 @@ PA
 PA
 PA
 BX
-mm
-mm
-BE
+pE
+pE
+oY
 PA
 PA
 PA
@@ -30344,14 +30220,14 @@ Xm
 op
 UB
 BY
-zI
+Er
 rv
-kU
+Kg
 op
 Xm
 tq
 tq
-py
+Gs
 LH
 ur
 jL
@@ -30542,7 +30418,7 @@ ur
 ZK
 tq
 Xm
-XO
+qv
 UB
 LN
 dn
@@ -30553,7 +30429,7 @@ UB
 Xm
 Xm
 tq
-py
+Gs
 LH
 ur
 jL
@@ -30701,7 +30577,7 @@ af
 af
 mJ
 rP
-WW
+Zq
 uW
 Pp
 DL
@@ -30755,7 +30631,7 @@ XP
 UB
 ZI
 tq
-ML
+AE
 LH
 ur
 Jf
@@ -30912,7 +30788,7 @@ aY
 aY
 aY
 eg
-Mh
+YW
 Rr
 Rr
 Rr
@@ -30946,18 +30822,18 @@ Cl
 Mz
 tq
 Xm
-Ei
+DQ
 dn
 dn
-Bm
-DI
-vx
+Ah
+Wr
+aX
 dn
 dn
 XP
 Xm
 tq
-py
+Gs
 LH
 ur
 jL
@@ -31105,7 +30981,7 @@ af
 af
 ci
 bV
-Dr
+Ok
 UO
 gn
 dt
@@ -31113,9 +30989,9 @@ aY
 pX
 dT
 NS
-GL
-bA
-or
+TC
+CR
+LE
 Rr
 Rr
 tq
@@ -31152,14 +31028,14 @@ Xm
 dn
 dn
 Pt
-SR
-pB
+Dr
+Ny
 dn
 dn
 Xm
 FF
 tq
-py
+Gs
 LH
 ur
 jL
@@ -31307,17 +31183,17 @@ xC
 af
 af
 Cj
-XR
+KL
 xh
 NB
 Mc
 xC
 xC
 xC
-GL
-GL
-bl
-Wh
+TC
+TC
+Zy
+TP
 Rr
 Rr
 tq
@@ -31350,18 +31226,18 @@ wz
 UL
 tq
 tq
-Ju
+Bc
 Xm
 dn
 dn
-Bi
+kU
 dn
 dn
 Xm
-Ju
+Bc
 tq
 tq
-py
+Gs
 LH
 ur
 jL
@@ -31511,7 +31387,7 @@ TS
 An
 KA
 KA
-Mj
+mn
 TS
 TS
 TS
@@ -31554,7 +31430,7 @@ tq
 tq
 tq
 Xm
-sw
+Ju
 Wi
 dn
 Wi
@@ -31563,7 +31439,7 @@ Xm
 tq
 tq
 tq
-py
+Gs
 LH
 ur
 jL
@@ -31712,9 +31588,9 @@ Rr
 Rr
 Rr
 Zt
-Wh
+TP
 Rr
-Wh
+TP
 Rr
 Rr
 Rr
@@ -31758,14 +31634,14 @@ tq
 tq
 tq
 tq
+XC
+tq
+tq
+tq
+tq
+tq
+tq
 Gs
-tq
-tq
-tq
-tq
-tq
-tq
-py
 LH
 ur
 jL
@@ -31905,14 +31781,7 @@ ab
 ab
 ab
 Nx
-RM
-lk
 Rr
-Rr
-Rr
-Rr
-Rr
-RM
 lk
 Rr
 Rr
@@ -31920,10 +31789,17 @@ Rr
 Rr
 Rr
 Rr
+lk
 Rr
 Rr
 Rr
-RM
+Rr
+Rr
+Rr
+Rr
+Rr
+Rr
+Rr
 lk
 Rr
 tq
@@ -31955,19 +31831,19 @@ Po
 JN
 Jb
 tq
-tJ
-FZ
-Sl
+yF
+zt
+yj
 zF
 tq
 Xm
 tq
-as
-Sl
-FZ
-Qo
+aj
+yj
+zt
+pC
 tq
-ML
+AE
 LH
 ur
 Jf
@@ -32162,14 +32038,14 @@ wC
 dn
 dn
 tq
-yj
+tZ
 tq
 dn
 dn
 wC
 ZY
 tq
-py
+Gs
 LH
 ur
 Su
@@ -32371,7 +32247,7 @@ sY
 Jl
 Rh
 tq
-py
+Gs
 LH
 ur
 FH
@@ -32562,18 +32438,18 @@ Gr
 hX
 tq
 UB
-QW
-sw
+WK
+Ju
 Xm
 tq
 Xm
 tq
 Xm
-sw
-QW
+Ju
+WK
 UB
 tq
-py
+Gs
 LH
 ur
 Ye
@@ -32763,19 +32639,19 @@ KH
 KJ
 qM
 tq
-yj
+tZ
 Xm
 Xm
 We
 tq
-yj
+tZ
 tq
-yj
+tZ
 Xm
 Xm
 We
 tq
-ML
+AE
 LH
 ur
 Jf
@@ -32971,13 +32847,13 @@ Xm
 Xm
 Zh
 Xm
-aZ
+ce
 Xm
 Xm
 Xm
 Xm
 tq
-py
+Gs
 LH
 ur
 jL
@@ -33167,19 +33043,19 @@ yQ
 uu
 zg
 tq
-MD
+aC
 UB
 MP
-Al
+pO
 tq
-yj
+tZ
 tq
-WI
+pv
 Qa
 UB
-GE
+bE
 tq
-py
+Gs
 LH
 ur
 jL
@@ -33381,7 +33257,7 @@ LJ
 hW
 MP
 tq
-py
+Gs
 LH
 ur
 jL
@@ -33572,18 +33448,18 @@ tq
 tq
 tq
 pz
-Rc
+zb
 pz
 pz
 tq
-NT
+be
 tq
-TC
-TC
-TC
-TC
+av
+av
+av
+av
 tq
-ML
+AE
 LH
 ur
 jL
@@ -33773,7 +33649,7 @@ yo
 yo
 yo
 wq
-ht
+Fg
 Li
 Li
 Li
@@ -33783,9 +33659,9 @@ Ld
 cZ
 cZ
 cZ
-ed
-WR
-py
+Jw
+Ei
+Gs
 LH
 ur
 jL
@@ -33925,14 +33801,7 @@ ab
 ab
 ab
 Nx
-RM
-lk
 Rr
-Rr
-Rr
-Rr
-Rr
-RM
 lk
 Rr
 Rr
@@ -33940,10 +33809,17 @@ Rr
 Rr
 Rr
 Rr
+lk
 Rr
 Rr
 Rr
-RM
+Rr
+Rr
+Rr
+Rr
+Rr
+Rr
+Rr
 lk
 Rr
 xM
@@ -33985,9 +33861,9 @@ LH
 ur
 ur
 ur
-yH
-KO
-py
+bt
+lB
+Gs
 LH
 ur
 jL
@@ -34187,9 +34063,9 @@ Yz
 ur
 ur
 ur
-yH
-WR
-py
+bt
+Ei
+Gs
 LH
 ur
 jL
@@ -34389,7 +34265,7 @@ Nk
 ur
 ur
 ur
-Dh
+WR
 tq
 ps
 LH
@@ -34570,16 +34446,16 @@ xo
 yo
 ED
 tq
-YI
-MG
-cb
+LC
+tI
+Rk
+tq
+ZR
+IQ
+ut
+uf
 tq
 ER
-mW
-LC
-WK
-tq
-ZV
 Fo
 Fo
 TV
@@ -34591,7 +34467,7 @@ Xw
 bf
 Tz
 cN
-Ws
+xK
 tq
 Jm
 LH
@@ -34772,18 +34648,18 @@ En
 ur
 Nd
 tq
-dl
-tz
-bS
+OI
+RX
+vS
 tq
-NW
-av
-av
-YF
+uF
+ML
+ML
+YM
 tq
 rr
-Ed
-Ed
+zM
+zM
 bJ
 tq
 bM
@@ -34974,18 +34850,18 @@ SX
 ur
 Ku
 tq
-sI
+WI
 ur
-WS
-dK
-LT
+mV
+GK
+XE
 ur
 ur
-WS
+mV
 tq
 tq
 tq
-Qe
+vR
 tq
 tq
 tq
@@ -35176,25 +35052,25 @@ En
 ur
 Nd
 tq
-ai
+zU
 ur
-Ze
+rg
 tq
 rr
-Ed
-IU
-Xd
-rg
-pH
+zM
+pL
+HL
+FV
+DI
 FA
-MG
-lH
+tI
+vd
 Ua
-Wm
-TP
-TP
-TP
-Ce
+Wh
+VH
+VH
+VH
+rm
 tq
 UH
 vz
@@ -35386,22 +35262,22 @@ Fc
 tt
 tq
 Fc
-GX
+pb
 tq
-DK
+jW
 ur
-Fr
+nT
 Uq
-ZL
-To
-To
-To
-CO
-tZ
+Cm
+US
+US
+US
+Wp
+Qe
 UN
 UN
 UN
-Wk
+mW
 cz
 cz
 VQ
@@ -35584,22 +35460,22 @@ tq
 tq
 tq
 tq
-Qs
-pn
+WN
+Sl
 tq
-Qs
-pn
+WN
+Sl
 tq
-bP
+qF
 ur
-XE
-ZA
-PH
+QH
+OP
+ls
 cz
 cz
 cz
-iE
-tZ
+bW
+Qe
 cz
 cz
 cz
@@ -35787,21 +35663,21 @@ nV
 ED
 tq
 KI
-Ok
+Qy
 tq
 KI
-Ok
+Qy
 tq
-eM
+XR
 ur
-XE
+QH
 yf
-PH
+ls
 cz
 cz
 cz
-iE
-tZ
+bW
+Qe
 cz
 cz
 cz
@@ -35945,14 +35821,7 @@ ab
 ab
 ab
 Nx
-RM
-lk
 Rr
-Rr
-Rr
-Rr
-Rr
-RM
 lk
 Rr
 Rr
@@ -35960,10 +35829,17 @@ Rr
 Rr
 Rr
 Rr
+lk
 Rr
 Rr
 Rr
-RM
+Rr
+Rr
+Rr
+Rr
+Rr
+Rr
+Rr
 lk
 Rr
 wY
@@ -35989,21 +35865,21 @@ ur
 Nd
 tq
 Iz
-zM
+GN
 tq
 Iz
-zM
+GN
 tq
 IM
-GN
+Cy
 yD
 Uq
 UU
 cz
 cz
 cz
-Og
-tZ
+VZ
+Qe
 XU
 XU
 XU
@@ -36200,11 +36076,11 @@ tq
 tq
 tq
 tq
-oY
-UJ
+sy
+sR
 cz
-RI
-Vk
+De
+uY
 tq
 Zz
 ZZ
@@ -36807,20 +36683,20 @@ PZ
 PZ
 PZ
 tN
-zb
-zb
-zb
-Ci
-uw
-uw
-VH
-uw
-uw
-uw
-uw
-uw
-VH
-uw
+YB
+YB
+YB
+LT
+dq
+dq
+Og
+dq
+dq
+dq
+dq
+dq
+Og
+dq
 PZ
 PZ
 PZ
@@ -37413,7 +37289,7 @@ bc
 Xp
 Xp
 Oq
-bW
+aZ
 XS
 Ot
 vt
@@ -37612,11 +37488,11 @@ ve
 PZ
 Wa
 XL
-Vu
-mu
-xz
-cA
-cg
+wf
+El
+yH
+GE
+ZO
 JW
 JW
 Fb
@@ -37817,7 +37693,7 @@ Xu
 MB
 MB
 Cs
-uf
+DZ
 XS
 qp
 TI
@@ -44039,15 +43915,15 @@ ab
 ab
 ab
 ab
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -44240,17 +44116,17 @@ ab
 ab
 ab
 ab
-aa
-aa
-gP
-gP
-gP
-tM
-gP
-gP
-gP
-aa
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -44441,19 +44317,19 @@ ab
 ab
 ab
 ab
-aa
-aa
-gP
-tM
-mp
-zW
-mp
-mp
-mp
-tM
-gP
-aa
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -44643,19 +44519,19 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-mp
-mp
-BP
-BP
-BP
-mp
-mp
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -44845,19 +44721,19 @@ ab
 ab
 ab
 ab
-aa
-II
-KE
-mp
-BP
-BP
-BP
-BP
-BP
-mp
-mp
-RU
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -45047,19 +44923,19 @@ ab
 ab
 ab
 ab
-aa
-gP
-pq
-BP
-BP
-np
-Hd
-Hd
-BP
-BP
-mp
-gP
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -45249,19 +45125,19 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-BP
-BP
-Hd
-YG
-Hd
-BP
-BP
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -45451,19 +45327,19 @@ ab
 ab
 ab
 ab
-aa
-aa
-gP
-gP
-BP
-BP
-BP
-BP
-BP
-gP
-gP
-aa
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -45654,17 +45530,17 @@ ab
 ab
 ab
 ab
-aa
-aa
-gP
-gP
-BP
-BP
-BP
-gP
-gP
-aa
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -45857,15 +45733,15 @@ ab
 ab
 ab
 ab
-aa
-aa
-aa
-gP
-gP
-gP
-aa
-aa
-aa
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -46061,11 +45937,11 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -46263,11 +46139,11 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -46465,11 +46341,11 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -46667,11 +46543,11 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -46869,11 +46745,11 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
@@ -47071,11 +46947,11 @@ ab
 ab
 ab
 ab
-aa
-gP
-gP
-gP
-aa
+ab
+ab
+ab
+ab
+ab
 ab
 ab
 ab
