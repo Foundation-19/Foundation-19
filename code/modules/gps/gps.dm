@@ -41,7 +41,7 @@
 	if(!length(choices))
 		to_chat(src, SPAN_WARNING("No reachable GPS waypoints from here."))
 		return
-	sortList(choices, /proc/cmp_text_asc)
+	sortList(choices, GLOBAL_PROC_REF(cmp_text_asc))
 	var/target = tgui_input_list(src, "Choose a destination!", "GPS Destination", choices)
 	if(!target || !reachable[target])
 		return
