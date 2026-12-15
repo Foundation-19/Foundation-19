@@ -16,7 +16,7 @@
 			call_ext(dll, "auxtools_init")()
 			enable_debugging()
 		catch(var/exception/e)
-			world.log << "auxtools debugger unavailable: [e]"
+			to_world_log("auxtools debugger unavailable: [e]")
 
 /proc/init_byond_tracy()
 	var/library
@@ -33,10 +33,10 @@
 	try
 		init_result = call_ext(library, "init")()
 	catch(var/exception/e)
-		world.log << "byond-tracy library unavailable, continuing without profiler: [e]"
+		to_world_log("byond-tracy library unavailable, continuing without profiler: [e]")
 		return
 	if (init_result != "0")
-		world.log << "byond-tracy failed to initialize ([init_result]), continuing without profiler."
+		to_world_log("byond-tracy failed to initialize ([init_result]), continuing without profiler.")
 
 /proc/auxtools_stack_trace(msg)
 	CRASH(msg)

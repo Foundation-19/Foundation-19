@@ -532,7 +532,7 @@ GLOBAL_LIST_EMPTY(world_topic_status_cache)
 		try
 			call_ext(debug_server, "auxtools_shutdown")()
 		catch(var/exception/e)
-			world.log << "auxtools shutdown error: [e]"
+			to_world_log("auxtools shutdown error: [e]")
 	callHook("shutdown")
 	return ..()
 
