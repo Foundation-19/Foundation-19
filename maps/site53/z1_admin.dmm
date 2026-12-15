@@ -2396,7 +2396,7 @@
 /area/site53/lhcz/scp1102entrance)
 "gb" = (
 /obj/effect/floor_decal/corner/white/border{
-	color = "#561919";
+	color = "#111111";
 	dir = 5
 	},
 /obj/structure/flora/pottedplant/floorleaf,
@@ -5872,12 +5872,8 @@
 	},
 /area/centcom)
 "pc" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 5
-	},
 /obj/structure/flora/pottedplant/floorleaf,
-/turf/simulated/floor/tiled/dark,
+/turf/simulated/floor/carpet/purple,
 /area/centcom)
 "pd" = (
 /obj/machinery/vending/medical{
@@ -6409,6 +6405,14 @@
 	dir = 5
 	},
 /turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"qj" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 1
+	},
+/obj/structure/flora/pottedplant/floorleaf,
+/turf/simulated/floor/tiled/dark,
 /area/centcom)
 "qk" = (
 /obj/structure/grille{
@@ -10230,6 +10234,12 @@
 /obj/machinery/light{
 	dir = 1
 	},
+/obj/machinery/button/blast_door{
+	id_tag = "05blastdoor2";
+	name = "Administrative Sector Access Control";
+	pixel_y = 23;
+	req_access = list("ACCESS_MTF")
+	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
@@ -10633,6 +10643,10 @@
 "yr" = (
 /obj/structure/grille,
 /obj/structure/window/phoronbasic/full,
+/obj/machinery/door/blast/shutters{
+	name = "checkpoint desk Shutters";
+	id_tag = "O5CHECKPOINTDESK"
+	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "ys" = (
@@ -11803,7 +11817,7 @@
 /area/centcom)
 "AT" = (
 /obj/machinery/door/airlock/vault{
-	req_access = list(ACCESS_MTF);
+	req_access = list("ACCESS_MTF");
 	name = "O5-1's Office"
 	},
 /obj/machinery/door/blast/regular{
@@ -12677,6 +12691,16 @@
 	name = "Dorm 05"
 	},
 /turf/simulated/floor/tiled/dark/small,
+/area/centcom)
+"CY" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#561919";
+	dir = 6
+	},
+/obj/structure/flora/pottedplant/floorleaf,
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
+	},
 /area/centcom)
 "CZ" = (
 /obj/structure/bed/chair/office/comfy/blue{
@@ -15385,14 +15409,11 @@
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "Jo" = (
-/obj/machinery/door/airlock/multi_tile/command{
-	name = "Foundation Overseers";
-	req_access = list("ACCESS_MTF")
+/obj/effect/floor_decal/corner/white/border{
+	color = "#561919";
+	dir = 5
 	},
-/obj/machinery/door/blast/regular{
-	id_tag = "O5LOCKDOWN";
-	name = "Overseer Lockdown"
-	},
+/obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "Jp" = (
@@ -15559,6 +15580,10 @@
 /obj/machinery/door/window/brigdoor/westright{
 	name = "O5 office checkpoint";
 	req_access = list("ACCESS_MTF")
+	},
+/obj/machinery/door/blast/shutters{
+	name = "checkpoint desk Shutters";
+	id_tag = "O5CHECKPOINTDESK"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
@@ -17124,16 +17149,6 @@
 /obj/structure/window/reinforced/full,
 /turf/simulated/floor/plating,
 /area/centcom/goc)
-"MJ" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#561919";
-	dir = 6
-	},
-/obj/structure/flora/pottedplant/floorleaf,
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 1
-	},
-/area/centcom)
 "MK" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 1;
@@ -19228,14 +19243,15 @@
 	},
 /area/centcom)
 "Rq" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 4
+/obj/machinery/door/airlock/glass/command{
+	req_access = list("ACCESS_MTF");
+	name = "O4 Commander's Office"
 	},
-/obj/machinery/light{
-	dir = 4
+/obj/machinery/door/blast/regular{
+	id_tag = "O4LOCKDOWN";
+	name = "O4 Lockdown"
 	},
-/turf/unsimulated/floor/reinforced,
+/turf/simulated/floor/tiled/dark,
 /area/centcom)
 "Rr" = (
 /turf/simulated/floor/exoplanet/concrete,
@@ -19601,6 +19617,11 @@
 /obj/item/pen,
 /obj/effect/floor_decal/corner/white/border{
 	color = "#111111"
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "O5CHECKPOINTDESK";
+	name = "Checkpoint Desk Shutters";
+	pixel_y = -30
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
@@ -22053,6 +22074,16 @@
 /obj/item/reagent_containers/ivbag/blood/OMinus,
 /turf/simulated/floor/tiled/white/corner,
 /area/centcom/goc)
+"Yd" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#111111";
+	dir = 4
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/unsimulated/floor/reinforced,
+/area/centcom)
 "Ye" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#635636";
@@ -22848,11 +22879,14 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/centcom/goc)
 "ZU" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#111111";
-	dir = 1
+/obj/machinery/door/airlock/multi_tile/command{
+	name = "Foundation Overseers";
+	req_access = list("ACCESS_MTF")
 	},
-/obj/structure/flora/pottedplant/floorleaf,
+/obj/machinery/door/blast/regular{
+	id_tag = "O5LOCKDOWN";
+	name = "Overseer Lockdown"
+	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
 "ZW" = (
@@ -24177,7 +24211,7 @@ Kj
 TG
 wI
 YT
-pc
+gb
 WV
 tq
 uR
@@ -24789,7 +24823,7 @@ tq
 uR
 HE
 Ma
-Jo
+ZU
 qD
 zH
 NJ
@@ -24797,7 +24831,7 @@ zH
 NJ
 zH
 dx
-Jo
+ZU
 Dv
 ur
 Sf
@@ -25187,7 +25221,7 @@ Kj
 TG
 wI
 YT
-pc
+gb
 WV
 tq
 uR
@@ -25790,7 +25824,7 @@ uK
 ts
 tq
 ts
-uK
+pc
 uK
 ni
 Tk
@@ -26197,7 +26231,7 @@ Kj
 TG
 wI
 Ta
-pc
+gb
 WV
 tq
 Jn
@@ -26385,7 +26419,7 @@ ab
 ab
 ab
 tq
-ZU
+qj
 Ma
 tq
 tq
@@ -26991,7 +27025,7 @@ ab
 ab
 ab
 tq
-ZU
+qj
 HE
 HE
 HE
@@ -27652,7 +27686,7 @@ kn
 kn
 kn
 tq
-LL
+Rq
 tq
 tq
 tq
@@ -27834,7 +27868,7 @@ Sp
 HA
 JM
 Ej
-MJ
+CY
 tq
 tq
 Th
@@ -28018,7 +28052,7 @@ Iy
 Iy
 lR
 Iy
-Rq
+Yd
 lR
 Iy
 Iy
@@ -28210,7 +28244,7 @@ ab
 ab
 ab
 tq
-gb
+Jo
 ku
 uX
 tq
