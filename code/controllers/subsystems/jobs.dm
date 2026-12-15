@@ -101,9 +101,6 @@ SUBSYSTEM_DEF(jobs)
 
 		GLOB.syndicate_code_response_regex = codeword_match
 
-	// Set up AI spawn locations
-	spawn_empty_ai()
-
 	. = ..()
 
 /datum/controller/subsystem/jobs/proc/guest_jobbans(job)
@@ -481,8 +478,11 @@ SUBSYSTEM_DEF(jobs)
 			H.forceMove(S.loc)
 		else
 			var/datum/spawnpoint/spawnpoint = job.get_spawnpoint(H.client)
-			H.forceMove(pick(spawnpoint.turfs))
-			spawnpoint.after_join(H)
+			if(spawnpoint && length(spawnpoint.turfs))
+				H.forceMove(pick(spawnpoint.turfs))
+				spawnpoint.after_join(H)
+			else if(length(GLOB.latejoin))
+				H.forceMove(pick(GLOB.latejoin))
 
 		// Moving wheelchair if they have one
 		if(H.buckled && istype(H.buckled, /obj/structure/bed/chair/wheelchair))
@@ -554,10 +554,12 @@ SUBSYSTEM_DEF(jobs)
 	return distinct_department_positions["[dept]"] || list()
 
 /datum/controller/subsystem/jobs/proc/spawn_empty_ai()
-	for(var/obj/effect/landmark/start/S in landmarks_list)
+	for(var/obj/effect/landmark/S in landmarks_list)
 		if(S.name != "AI")
 			continue
 		if(locate(/mob/living) in S.loc)
+			continue
+		if(locate(/obj/structure/AIcore) in S.loc)
 			continue
 		empty_playable_ai_cores += new /obj/structure/AIcore/deactivated(get_turf(S))
 	return 1
