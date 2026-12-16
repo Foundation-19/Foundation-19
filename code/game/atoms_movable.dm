@@ -30,6 +30,9 @@
 	if(!(atom_flags & ATOM_FLAG_INITIALIZED))
 		crash_with("Was deleted before initalization")
 
+	if(orbiting)
+		stop_orbit()
+
 	if(loc)
 		loc.handle_atom_del(src)
 
@@ -279,6 +282,10 @@
 * Very Fine - Returns something with improved anomalous properties.
 */
 /atom/movable/proc/Conversion914(mode = MODE_ONE_TO_ONE, mob/user = usr)
+	if(isitem(src))
+		var/datum/scp914_recipe/recipe = scp914_find_recipe(src)
+		if(recipe)
+			return recipe.get_output(mode)
 	switch(mode)
 		if(MODE_ROUGH)
 			return null

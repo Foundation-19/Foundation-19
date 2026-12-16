@@ -875,3 +875,38 @@
 	req_tech = list(TECH_ENGINEERING = 2, TECH_MATERIAL)
 	build_path = /obj/item/stock_parts/circuitboard/contraband_detector
 	sort_string = "QAAAA"
+
+/datum/design/circuit/reagent_pipe
+	name = "reagent pipe segment"
+	id = "plumbing_pipe"
+	req_tech = list(TECH_ENGINEERING = 1)
+	build_path = /obj/item/stock_parts/circuitboard/reagent_pipe
+	sort_string = "JCAF1"
+
+/datum/design/circuit/reagent_pump
+	name = "reagent pump"
+	id = "plumbing_pump"
+	req_tech = list(TECH_POWER = 2, TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/reagent_pump
+	sort_string = "JCAF2"
+
+/datum/design/circuit/reagent_drain
+	name = "reagent drain"
+	id = "plumbing_drain"
+	req_tech = list(TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/reagent_drain
+	sort_string = "JCAF3"
+
+/datum/design/circuit/reaction_chamber
+	name = "reaction chamber"
+	id = "plumbing_reactor"
+	req_tech = list(TECH_ENGINEERING = 2, TECH_MATERIAL = 1)
+	build_path = /obj/item/stock_parts/circuitboard/reaction_chamber
+	sort_string = "JCAF4"
+
+/datum/design/circuit/containment_maintenance_console
+	name = "containment maintenance console"
+	id = "containment_maintenance"
+	req_tech = list(TECH_DATA = 2, TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/containment_maintenance_console
+	sort_string = "JCAF5"
