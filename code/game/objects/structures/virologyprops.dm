@@ -197,7 +197,7 @@
 		T = get_turf(src)
 	if(!T)
 		return TRUE
-	var/list/extracted = list()
+	var/list/datum/disease/extracted = list()
 	for(var/datum/disease/D in viruses.Copy())
 		extracted += D.Copy()
 		viruses -= D
