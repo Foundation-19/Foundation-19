@@ -216,8 +216,14 @@ GLOBAL_LIST_EMPTY(simple_cooldowns)
 	if(!istype(A))
 		return
 	var/rest_mult = stand ? A.rest_mult : pick(1, -1)
-	var/matrix/M1 = A.transform.Translate(0, pixel_y_offset).Turn(rest_mult * 90).Translate(0, -pixel_y_offset)
-	var/matrix/M2 = A.transform.Translate(0, pixel_y_offset).Turn(rest_mult * 180).Translate(0, -pixel_y_offset)
+	var/matrix/M1 = A.transform
+	M1.Translate(0, pixel_y_offset)
+	M1.Turn(rest_mult * 90)
+	M1.Translate(0, -pixel_y_offset)
+	var/matrix/M2 = A.transform
+	M2.Translate(0, pixel_y_offset)
+	M2.Turn(rest_mult * 180)
+	M2.Translate(0, -pixel_y_offset)
 	if(stand)
 		animate(A, transform = M1, time = 1.5, easing = LINEAR_EASING, flags = ANIMATION_PARALLEL)
 		animate(transform = M2, time = 1.5, easing = LINEAR_EASING)
