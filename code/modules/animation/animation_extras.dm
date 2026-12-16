@@ -290,51 +290,13 @@ GLOBAL_LIST_EMPTY(simple_cooldowns)
 			P.alpha = 0
 
 /proc/sprint_particle(mob/M, turf/T = null)
-	if(!M)
-		return
-	var/obj/particle/attack/sprint/P = M.get_sprint_particle()
-	P.forceMove(T ? T : M.loc)
-	P.pixel_x = 0
-	P.pixel_y = 0
-	P.alpha = 120
-	spawn(6)
-		if(!P)
-			return
-		P.alpha = 0
-		if(P.loc == (T ? T : M.loc))
-			P.loc = null
+	return
 
 /proc/sprint_particle_small(mob/M, turf/T = null, direct = null)
-	if(!M)
-		return
-	var/obj/particle/attack/sprint/P = M.get_sprint_particle()
-	P.forceMove(T ? T : M.loc)
-	P.dir = direct
-	P.pixel_x = 0
-	P.pixel_y = 0
-	P.alpha = 90
-	spawn(4)
-		if(!P)
-			return
-		P.alpha = 0
-		if(P.loc == (T ? T : M.loc))
-			P.loc = null
+	return
 
 /proc/sprint_particle_tiny(mob/M, turf/T = null, direct = null)
-	if(!M)
-		return
-	var/obj/particle/attack/sprint/P = M.get_sprint_particle()
-	P.forceMove(T ? T : M.loc)
-	P.dir = direct
-	P.pixel_x = 0
-	P.pixel_y = 0
-	P.alpha = 60
-	spawn(3)
-		if(!P)
-			return
-		P.alpha = 0
-		if(P.loc == (T ? T : M.loc))
-			P.loc = null
+	return
 
 /proc/block_begin(mob/M)
 	if(!M)
