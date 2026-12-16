@@ -5,10 +5,14 @@
 	var/mob/living/pawn = controller.get_pawn()
 	if(!pawn)
 		return BT_FAILURE
-	var/mob/living/existing = controller.get_blackboard_value(AI_BB_TARGET)
-	if(existing && !QDELETED(existing) && get_dist(pawn, existing) <= range)
-		return BT_SUCCESS
 	var/datum/ai_controller/humanoid_hunter/zc = controller
+	var/turf/anchor = zc.get_order_anchor()
+	var/anchor_range = 0
+	if(anchor)
+		anchor_range = (zc.order == "follow") ? 8 : zc.order_radius
+	var/mob/living/existing = controller.get_blackboard_value(AI_BB_TARGET)
+	if(existing && !QDELETED(existing) && get_dist(pawn, existing) <= range && (!anchor || get_dist(anchor, existing) <= anchor_range))
+		return BT_SUCCESS
 	var/mob/living/best_living
 	var/best_living_dist = range + 1
 	var/mob/living/best_down
@@ -21,6 +25,8 @@
 		if(zc.ignore_doctor && isscp049(M))
 			continue
 		var/distance = get_dist(pawn, M)
+		if(anchor && get_dist(anchor, M) > anchor_range)
+			continue
 		if(M.stat == DEAD || M.lying)
 			if(distance < best_down_dist)
 				best_down_dist = distance

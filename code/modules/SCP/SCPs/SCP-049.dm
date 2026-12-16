@@ -46,6 +46,18 @@
 	/// Cooldown for patience message
 	var/patience_cooldown_track
 
+	var/cures_attempted = 0
+	var/cures_successful = 0
+	var/containment_breaches = 0
+	var/session_start_time = 0
+	var/breach_cooldown_track = 0
+	var/breach_cooldown = 60 SECONDS
+	var/breach_range = 7
+	var/next_dialogue_time = 0
+	var/dialogue_cooldown = 30 SECONDS
+	var/list/servant_refs = list()
+	var/obj/item/paper/my_journal
+
 /mob/living/carbon/human/scp049/Initialize(mapload, new_species = "SCP-049")
 	. = ..()
 	SCP = new /datum/scp(
@@ -66,6 +78,10 @@
 		/mob/living/carbon/human/scp049/verb/YouAreNotDoctor,
 		/mob/living/carbon/human/scp049/verb/SenseDiseaseInYou,
 		/mob/living/carbon/human/scp049/verb/HereToCureYou,
+		/mob/living/carbon/human/scp049/verb/CommandServants,
+		/mob/living/carbon/human/scp049/verb/ForceBreach,
+		/mob/living/carbon/human/scp049/verb/WriteJournalEntry,
+		/mob/living/carbon/human/scp049/verb/SessionReport,
 	))
 
 	InitSkills()
@@ -76,6 +92,15 @@
 	add_language(LANGUAGE_PLAGUESPEAK_GLOBAL)
 
 	home_area = get_area(src)
+	session_start_time = world.time
+
+	var/obj/item/storage/firstaid/adv/bag = new(src)
+	bag.name = "doctor's bag"
+	my_journal = new /obj/item/paper(bag)
+	my_journal.name = "SCP-049 journal"
+	my_journal.desc = "A worn leather journal filled with neat, patient observations."
+	my_journal.info = "The Pestilence spreads through this place. I will cure them all, one by one."
+	equip_to_slot_or_del(bag, slot_back)
 
 /mob/living/carbon/human/scp049/proc/InitSkills()
 	skillset.skill_list = list()

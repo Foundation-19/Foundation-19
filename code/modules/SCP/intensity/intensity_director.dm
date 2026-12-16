@@ -432,6 +432,9 @@ SUBSYSTEM_DEF(intensity_director)
 	if(!SSvote.initiate_vote(/datum/vote/difficulty, "the site", null, FALSE))
 		return FALSE
 	difficulty_vote_started = TRUE
+	for(var/client/voter in GLOB.clients)
+		if(voter.mob)
+			SSvote.tgui_interact(voter.mob)
 	return TRUE
 
 /datum/controller/subsystem/intensity_director/proc/get_difficulty_label()
