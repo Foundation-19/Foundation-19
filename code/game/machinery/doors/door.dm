@@ -442,7 +442,8 @@
 	operating = 1
 
 	do_animate("opening")
-	icon_state = "door0"
+	if(!istype(src, /obj/machinery/door/airlock))
+		icon_state = "door0"
 	set_opacity(0)
 	if(width > 1)
 		set_fillers_opacity(0)

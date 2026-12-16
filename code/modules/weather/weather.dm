@@ -241,6 +241,19 @@ SUBSYSTEM_DEF(weather)
 /datum/controller/subsystem/weather/proc/get_weather_for_z(z_level)
 	return active["[z_level]"]
 
+/datum/controller/subsystem/weather/proc/get_weather_for_column(z_level)
+	var/datum/weather/best = null
+	var/best_z = 0
+	for(var/z_key in active)
+		var/zn = text2num("[z_key]")
+		var/datum/weather/W = active[z_key]
+		if(!W || !zn)
+			continue
+		if(zn >= z_level && (!best || zn < best_z))
+			best = W
+			best_z = zn
+	return best
+
 /datum/controller/subsystem/weather/fire()
 	for(var/z_key in active.Copy())
 		var/datum/weather/W = active[z_key]
@@ -249,9 +262,10 @@ SUBSYSTEM_DEF(weather)
 		var/list/z_mobs = list()
 		var/list/out_mobs = list()
 		for(var/mob/living/M in GLOB.player_list)
-			if(!M.client || M.z != W.z)
+			if(!M.client || M.z > W.z)
 				continue
-			z_mobs += M
+			if(M.z == W.z)
+				z_mobs += M
 			var/turf/T = get_turf(M)
 			if(T && T.is_outside())
 				out_mobs += M
@@ -268,7 +282,7 @@ SUBSYSTEM_DEF(weather)
 	for(var/mob/living/M in GLOB.player_list)
 		if(!M.client)
 			continue
-		var/datum/weather/W = get_weather_for_z(M.z)
+		var/datum/weather/W = get_weather_for_column(M.z)
 		var/want_type = null
 		if(W && W.particle_type)
 			var/turf/MT = get_turf(M)
