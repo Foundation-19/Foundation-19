@@ -206,6 +206,10 @@
 	process_pestilence_hud(src)
 	anger_timer = max(anger_timer - 1, 0)
 
+	if(world.time >= next_dialogue_time)
+		next_dialogue_time = world.time + dialogue_cooldown
+		passive_pestilence_sense()
+
 	// Breach message
 	if(world.time > patience_cooldown_track && world.time > last_interaction_time + patience_limit && get_area(src) == home_area)
 		patience_cooldown_track = world.time + 5 MINUTES
@@ -460,6 +464,7 @@
 			return
 		target.mind.special_role = ANTAG_SCP049_1
 
+	cures_attempted++
 	var/turf/T = get_turf(target)
 	new /obj/effect/decal/cleanable/blood(T)
 	playsound(T, 'sounds/effects/splat.ogg', 20, 1)
@@ -513,4 +518,90 @@
 	if(!target.ai_controller)
 		target.ai_controller = new /datum/ai_controller/humanoid_hunter/scp049_1(target)
 
+	cures_successful++
+	servant_refs += weakref(target)
+	if(istype(target.ai_controller, /datum/ai_controller/humanoid_hunter/scp049_1))
+		var/datum/ai_controller/humanoid_hunter/scp049_1/servant_ai = target.ai_controller
+		servant_ai.master = src
+		servant_ai.order = "follow"
+		servant_ai.order_point = get_turf(src)
+
 	playsound(get_turf(target), 'sounds/hallucinations/wail.ogg', 25, 1)
+
+/mob/living/carbon/human/scp049/proc/passive_pestilence_sense()
+	if(!client)
+		return
+	for(var/mob/living/carbon/human/H in view(7, src))
+		if(H == src || H.SCP || isspecies(H, SPECIES_SCP049_1))
+			continue
+		if(!H.humanStageHandler || !H.humanStageHandler.getStage("Pestilence"))
+			continue
+		if(prob(50))
+			to_chat(src, SPAN_DANGER("You sense the Pestilence festering within [H]..."))
+		return
+
+/mob/living/carbon/human/scp049/proc/get_servants()
+	var/list/living = list()
+	for(var/mob/living/carbon/human/S in resolveWeakrefList(servant_refs))
+		if(!QDELETED(S) && istype(S.ai_controller, /datum/ai_controller/humanoid_hunter/scp049_1))
+			living += S
+	servant_refs = list()
+	for(var/mob/living/carbon/human/S in living)
+		servant_refs += weakref(S)
+	return living
+
+/mob/living/carbon/human/scp049/verb/CommandServants()
+	set category = "SCP-049"
+	set name = "Command servants"
+	var/choice = tgui_input_list(src, "Issue a command to your servants:", "Command Servants", list("follow", "guard", "attack", "spread"))
+	if(!choice)
+		return
+	var/list/servants = get_servants()
+	if(!length(servants))
+		to_chat(src, SPAN_WARNING("You have no servants to command."))
+		return
+	for(var/mob/living/carbon/human/S in servants)
+		var/datum/ai_controller/humanoid_hunter/scp049_1/servant_ai = S.ai_controller
+		servant_ai.master = src
+		servant_ai.order = choice
+		servant_ai.order_point = get_turf(src)
+	to_chat(src, SPAN_NOTICE("You command your servants to [choice]."))
+	visible_message(SPAN_WARNING(SPAN_ITALIC("[src] issues a command to its servants.")))
+
+/mob/living/carbon/human/scp049/verb/ForceBreach()
+	set category = "SCP-049"
+	set name = "Force breach"
+	if(world.time < breach_cooldown_track)
+		to_chat(src, SPAN_WARNING("You need a moment before forcing the doors again."))
+		return
+	breach_cooldown_track = world.time + breach_cooldown
+	containment_breaches++
+	visible_message(SPAN_DANGER(SPAN_ITALIC("[src] slams a hand against the wall; bolts shear and doors grind open!")))
+	playsound(src, 'sounds/hallucinations/growl2.ogg', 50, TRUE)
+	var/opened = 0
+	for(var/obj/machinery/door/D in range(breach_range, src))
+		if(!D.density)
+			continue
+		D.open(1)
+		opened++
+	if(opened)
+		to_chat(src, SPAN_NOTICE("You force [opened] door(s) open."))
+
+/mob/living/carbon/human/scp049/verb/WriteJournalEntry()
+	set category = "SCP-049"
+	set name = "Write journal entry"
+	if(!my_journal || QDELETED(my_journal))
+		to_chat(src, SPAN_WARNING("You have no journal."))
+		return
+	var/entry = tgui_input_text(src, "Write an entry in your journal:", "SCP-049 Journal", null, 500, TRUE)
+	if(!entry)
+		return
+	my_journal.info = "[my_journal.info]\n\n[entry]"
+	to_chat(src, SPAN_NOTICE("You record your thoughts in your journal."))
+
+/mob/living/carbon/human/scp049/verb/SessionReport()
+	set category = "SCP-049"
+	set name = "Session report"
+	var/minutes = round((world.time - session_start_time) / 600)
+	var/list/servants = get_servants()
+	to_chat(src, SPAN_NOTICE("Session report: [cures_successful] cured ([cures_attempted] attempts), [containment_breaches] breaches, [length(servants)] servants. Active for [minutes] minutes."))

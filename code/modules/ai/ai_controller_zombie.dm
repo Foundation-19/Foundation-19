@@ -143,11 +143,44 @@
 	var/allied_species = SPECIES_ZOMBIE
 	var/consume_corpses = TRUE
 	var/ignore_doctor = FALSE
+	var/mob/master
+	var/order = "attack"
+	var/turf/order_point
+	var/order_radius = 6
 
 /datum/ai_controller/humanoid_hunter/scp049_1
 	allied_species = SPECIES_SCP049_1
 	consume_corpses = FALSE
 	ignore_doctor = TRUE
+
+/datum/ai_controller/humanoid_hunter/proc/get_order_anchor()
+	if(order == "follow" && master && !QDELETED(master))
+		return get_turf(master)
+	if(order == "guard" && order_point)
+		return order_point
+	return null
+
+/datum/bt_node/action/scp049_tether
+/datum/bt_node/action/scp049_tether/tick(datum/ai_controller/controller)
+	var/datum/ai_controller/humanoid_hunter/zc = controller
+	if(!zc || (zc.order != "follow" && zc.order != "guard"))
+		return BT_FAILURE
+	var/mob/living/pawn = controller.get_pawn()
+	if(!pawn)
+		return BT_FAILURE
+	var/turf/anchor = zc.get_order_anchor()
+	if(!anchor)
+		return BT_FAILURE
+	var/leash = zc.order == "follow" ? 2 : 3
+	if(get_dist(pawn, anchor) <= leash)
+		return BT_FAILURE
+	if(controller.follow_path(anchor))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	if(step_towards(pawn, anchor))
+		return BT_RUNNING
+	return BT_FAILURE
 
 /datum/ai_controller/humanoid_hunter/setup_behavior()
 	var/datum/bt_node/selector/root = new
@@ -158,6 +191,7 @@
 	root.add_child(hunt)
 	var/datum/bt_node/selector/idle = new
 	idle.add_child(new /datum/bt_node/action/zombie_speak)
+	idle.add_child(new /datum/bt_node/action/scp049_tether)
 	idle.add_child(new /datum/bt_node/action/wander)
 	root.add_child(idle)
 	behavior = root
