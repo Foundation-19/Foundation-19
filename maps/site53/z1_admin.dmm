@@ -18941,8 +18941,6 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
-"OV" = (
-)
 "OW" = (
 /obj/structure/railing/mapped{
 	dir = 1
@@ -21841,7 +21839,7 @@
 /area/centcom/goc)
 "Ve" = (
 /obj/machinery/door/airlock/vault{
-	req_access = list(ACCESS_MTF);
+	req_access = list("ACCESS_MTF");
 	name = "Overseer offices"
 	},
 /obj/machinery/door/blast/regular{
@@ -22327,6 +22325,8 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/centcom)
+"Ws" = (
+)
 "Wt" = (
 /obj/structure/reagent_dispensers/fueltank{
 	anchored = 1
@@ -26059,7 +26059,7 @@ ab
 ab
 ab
 ab
-OV
+Ws
 "}
 (12,1,1) = {"
 aa
