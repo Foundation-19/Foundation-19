@@ -11809,12 +11809,6 @@
 /obj/item/reagent_containers/ivbag/blood,
 /turf/simulated/floor/tiled/white/vertical,
 /area/centcom/goc)
-"zW" = (
-/obj/machinery/door/blast/regular{
-	name = "Facility Exit"
-	},
-/turf/simulated/floor/exoplanet/concrete,
-/area/centcom)
 "zX" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 8
@@ -12654,6 +12648,12 @@
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
+"BP" = (
+/obj/machinery/door/blast/regular{
+	name = "Facility Exit"
+	},
+/turf/simulated/floor/exoplanet/concrete,
 /area/centcom)
 "BQ" = (
 /obj/structure/table/reinforced,
@@ -15801,12 +15801,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
-"II" = (
-/obj/machinery/door/blast/regular{
-	name = "Facility Exit"
-	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/centcom)
 "IJ" = (
 /obj/structure/window/reinforced/polarized{
 	dir = 4
@@ -18334,7 +18328,7 @@
 /area/centcom/goc)
 "NI" = (
 /obj/machinery/door/airlock/vault{
-	req_access = list(ACCESS_MTF);
+	req_access = list("ACCESS_MTF");
 	name = "Meeting room escape"
 	},
 /obj/machinery/door/blast/regular{
@@ -18947,6 +18941,8 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
+"OV" = (
+)
 "OW" = (
 /obj/structure/railing/mapped{
 	dir = 1
@@ -19104,7 +19100,6 @@
 /area/centcom)
 "Pl" = (
 /obj/machinery/door/blast/regular{
-	req_access = list(ACCESS_MTF);
 	name = "Checkpoint Blastdoors";
 	id_tag = "O5CHECKPOINTU"
 	},
@@ -19423,7 +19418,7 @@
 /area/centcom)
 "Qc" = (
 /obj/machinery/door/airlock/vault{
-	req_access = list(ACCESS_MTF);
+	req_access = list("ACCESS_MTF");
 	name = "O4 Armory"
 	},
 /obj/machinery/door/blast/regular{
@@ -20317,6 +20312,12 @@
 /obj/item/gun/projectile/scp/shotgun/spas12,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"RM" = (
+/obj/machinery/door/blast/regular{
+	name = "Facility Exit"
+	},
+/turf/simulated/floor/exoplanet/concrete/reinforced/road,
+/area/centcom)
 "RN" = (
 /obj/effect/floor_decal/corner/white/bordercee{
 	dir = 1;
@@ -20400,6 +20401,15 @@
 "RT" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 10
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
+"RU" = (
+/obj/effect/floor_decal/corner/paleblue/bordercorner{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/paleblue/bordercorner{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
@@ -21835,7 +21845,6 @@
 	name = "Overseer offices"
 	},
 /obj/machinery/door/blast/regular{
-	req_access = list(ACCESS_MTF);
 	name = "Checkpoint Blastdoors";
 	id_tag = "O5CHECKPOINTL"
 	},
@@ -25805,12 +25814,12 @@ ab
 ab
 ab
 Nx
-zW
-II
-II
-II
-II
-zW
+BP
+RM
+RM
+RM
+RM
+BP
 Nx
 ab
 ab
@@ -25946,7 +25955,6 @@ ur
 tu
 PI
 ur
-ur
 wG
 tq
 Dg
@@ -26051,6 +26059,7 @@ ab
 ab
 ab
 ab
+OV
 "}
 (12,1,1) = {"
 aa
@@ -39512,7 +39521,7 @@ ur
 ur
 ur
 ur
-ur
+RU
 ur
 nL
 ur
