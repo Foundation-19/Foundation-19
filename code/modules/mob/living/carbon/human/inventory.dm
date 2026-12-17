@@ -11,9 +11,10 @@ This saves us from having to call add_fingerprint() any time something is put in
 		var/mob/living/carbon/human/H = src
 		var/obj/item/I = H.get_active_hand()
 		if(!I)
-			// An empty hand draws: from the belt's holster, or the uniform's if the belt has none or it is empty.
-			// with no holstered gun it takes a gun from the belt slot then suit storage then inside the belt~
-			if(!H.incapacitated() && (H.draw_from_holsters(belt_first = TRUE) || H.draw_worn_gun()))
+			// An empty hand draws a gun from suit storage first, so a slung rifle comes before a holstered sidearm.
+			// then from the belt's holster, or the uniform's if the belt has none or it is empty~
+			// with no holstered gun it takes a gun from the belt slot then inside the belt~
+			if(!H.incapacitated() && (H.draw_suit_storage_gun() || H.draw_from_holsters(belt_first = TRUE) || H.draw_worn_gun()))
 				return
 			to_chat(H, SPAN_NOTICE("You are not holding anything to equip."))
 			return
@@ -141,14 +142,20 @@ This saves us from having to call add_fingerprint() any time something is put in
 			return TRUE
 	return FALSE
 
-// draws a gun clipped to the belt slot or in suit storage or carried inside the belt; TRUE if we reached for one~
+// Draws the gun in suit storage. TRUE if there was one to reach for.
+// it goes through attack_hand() so it pays the same time_to_unequip as clicking it~
+/mob/living/carbon/human/proc/draw_suit_storage_gun()
+	if(!istype(s_store, /obj/item/gun))
+		return FALSE
+	s_store.attack_hand(src)
+	return TRUE
+
+// draws a gun clipped to the belt slot or carried inside the belt; TRUE if we reached for one~
 // it goes through attack_hand() so it pays the same time_to_unequip as clicking it~
 /mob/living/carbon/human/proc/draw_worn_gun()
 	var/obj/item/gun/G
 	if(istype(belt, /obj/item/gun))
 		G = belt
-	else if(istype(s_store, /obj/item/gun))
-		G = s_store
 	else if(istype(belt, /obj/item/storage))
 		G = locate(/obj/item/gun) in belt
 	if(!G)
