@@ -206,7 +206,7 @@
 		stress_level = max(0, stress_level - stress_decay_rate)
 	var/area/A = get_area(get_turf(owner))
 	if(A)
-		var/obj/machinery/power/apc/apc = A.apc
+		var/obj/machinery/apc/apc = A.apc
 		if(!apc || !apc.operating)
 			stress_level = min(max_stress, stress_level + 0.05)
 	var/new_tier = get_stress_tier()
