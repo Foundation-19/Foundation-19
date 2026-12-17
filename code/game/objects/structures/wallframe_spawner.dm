@@ -4,7 +4,7 @@
 	icon_state = "wingrille"
 	density = TRUE
 	anchored = TRUE
-	var/win_path = /obj/structure/window/basic/full
+	var/win_path = /obj/structure/window/fulltile
 	var/frame_path = /obj/structure/wall_frame/standard
 	var/grille_path = /obj/structure/grille
 	var/activated = FALSE
@@ -91,6 +91,7 @@
 /obj/effect/wallframe_spawn/proc/handle_grille_spawn(obj/structure/grille/G)
 	return
 
+/*
 /obj/effect/wallframe_spawn/no_grille
 	name = "wall frame window spawner (no grille)"
 	grille_path = null
@@ -98,7 +99,7 @@
 /obj/effect/wallframe_spawn/reinforced
 	name = "reinforced wall frame window spawner"
 	icon_state = "r-wingrille"
-	win_path = /obj/structure/window/reinforced/full
+	win_path = /obj/structure/window/reinforced/fulltile
 
 /obj/effect/wallframe_spawn/reinforced/no_grille
 	name = "reinforced wall frame window spawner (no grille)"
@@ -133,13 +134,13 @@
 /obj/effect/wallframe_spawn/phoron
 	name = "phoron wall frame window spawner"
 	icon_state = "p-wingrille"
-	win_path = /obj/structure/window/phoronbasic/full
+	win_path = /obj/structure/window/phoron/fulltile
 
 
 /obj/effect/wallframe_spawn/reinforced_phoron
 	name = "reinforced phoron wall frame window spawner"
 	icon_state = "pr-wingrille"
-	win_path = /obj/structure/window/phoronreinforced/full
+	win_path = /obj/structure/window/reinforced/phoron/fulltile
 
 /obj/effect/wallframe_spawn/reinforced_phoron/ascent
 	name = "reinforced ascent reinforced phoron wall frame window spawner"
@@ -155,7 +156,7 @@
 /obj/effect/wallframe_spawn/reinforced/polarized
 	name = "polarized reinforced wall frame window spawner"
 	color = "#444444"
-	win_path = /obj/structure/window/reinforced/polarized/full
+	win_path = /obj/structure/window/reinforced/polarized/fulltile
 	var/id
 
 /obj/effect/wallframe_spawn/reinforced/polarized/no_grille
@@ -164,12 +165,13 @@
 
 /obj/effect/wallframe_spawn/reinforced/polarized/full//wtf it's the same as the other one, not gonna touch this cause I don't wanna remap a million things
 	name = "polarized reinforced wall frame window spawner - full tile"
-	win_path = /obj/structure/window/reinforced/polarized/full
+	win_path = /obj/structure/window/reinforced/polarized/fulltile
 
 /obj/effect/wallframe_spawn/reinforced/polarized/no_grille/regular
 	name = "polarized wall frame window spawner (no grille) (non reinforced)"
-	win_path = /obj/structure/window/basic/full/polarized
+	win_path = /obj/structure/window/fulltile/polarized
 
 /obj/effect/wallframe_spawn/reinforced/polarized/handle_window_spawn(obj/structure/window/reinforced/polarized/P)
 	if(id)
 		P.id = id
+*/

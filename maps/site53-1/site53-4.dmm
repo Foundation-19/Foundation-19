@@ -305,7 +305,7 @@
 /obj/machinery/camera/autoname{
 	network = list("Entrance Zone Network")
 	},
-/obj/structure/bed/chair/office/comfy,
+/obj/structure/chair/office/comfy,
 /obj/effect/landmark/start{
 	name = "Head of Personnel"
 	},
@@ -496,7 +496,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/uez/hallway)
 "bP" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -506,7 +506,7 @@
 /area/site53/uez/repoffice/internaltribunal)
 "bR" = (
 /obj/effect/floor_decal/corner/black/full,
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "bS" = (
@@ -589,7 +589,7 @@
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/hallway)
 "ca" = (
-/obj/structure/bed/chair/padded,
+/obj/structure/chair/padded,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/entrancezone/forensics)
 "cb" = (
@@ -646,13 +646,13 @@
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/hallway)
 "cj" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/hallway)
 "ck" = (
-/obj/structure/bed/chair/comfy/captain{
+/obj/structure/chair/comfy/captain{
 	dir = 1;
 	name = "director's chair"
 	},
@@ -684,7 +684,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/hallway)
 "cq" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /obj/effect/landmark/start{
 	name = "Site Director"
 	},
@@ -813,7 +813,7 @@
 /turf/simulated/wall/titanium,
 /area/site53/uez/canteen)
 "cE" = (
-/obj/structure/bed/chair/office/dark{
+/obj/structure/chair/office/dark{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -936,7 +936,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/hallway)
 "cU" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
@@ -1107,7 +1107,7 @@
 /obj/effect/landmark/start{
 	name = "Research Director"
 	},
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/carpet/purple,
@@ -1118,7 +1118,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/hallway)
 "dp" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -1740,7 +1740,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/hallway)
 "eW" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /obj/structure/railing/mapped{
 	dir = 1
 	},
@@ -1772,7 +1772,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uez/commandpanicbunker)
 "fg" = (
-/obj/structure/bed/chair/comfy/blue{
+/obj/structure/chair/comfy/blue{
 	dir = 8;
 	name = "Communications Officer"
 	},
@@ -1828,7 +1828,7 @@
 /turf/simulated/wall/titanium,
 /area/site53/uez/commandpanicbunker)
 "fp" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/uez/hallway)
 "fq" = (
@@ -1916,7 +1916,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/uez/hallway)
 "fH" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/uez/hallway)
 "fL" = (
@@ -2120,7 +2120,7 @@
 /obj/effect/landmark/start{
 	name = "Chief Medical Officer"
 	},
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/green,
@@ -2174,7 +2174,7 @@
 /obj/effect/landmark/start{
 	name = "Chief Engineer"
 	},
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/orange,
@@ -2279,7 +2279,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/hallway)
 "gX" = (
-/obj/structure/bed/chair/comfy/blue,
+/obj/structure/chair/comfy/blue,
 /turf/simulated/floor/tiled,
 /area/site53/uez/hallway)
 "ha" = (
@@ -2712,7 +2712,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logisticsofficer)
 "iE" = (
-/obj/structure/bed/chair/comfy/brown,
+/obj/structure/chair/comfy/brown,
 /obj/effect/floor_decal/corner/brown/half{
 	dir = 8
 	},
@@ -2773,7 +2773,7 @@
 /obj/effect/landmark/start{
 	name = "Logistics Officer"
 	},
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -2810,7 +2810,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logisticsbreak)
 "iX" = (
-/obj/structure/bed/chair/comfy/brown,
+/obj/structure/chair/comfy/brown,
 /obj/effect/landmark/start{
 	name = "Logistics Specialist"
 	},
@@ -2882,7 +2882,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logisticsbreak)
 "ji" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 1
 	},
 /obj/machinery/light,
@@ -2982,7 +2982,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/upper_surface/commstower)
 "jw" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 1
 	},
 /obj/effect/landmark/start{
@@ -3185,7 +3185,7 @@
 /area/site53/upper_surface/commstower)
 "kb" = (
 /obj/effect/floor_decal/corner/orange/border,
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -3216,7 +3216,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/upper_surface/commstower)
 "kj" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -3397,7 +3397,7 @@
 	network = list("Entrance Zone Network")
 	},
 /obj/effect/floor_decal/corner/orange/border,
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -3587,7 +3587,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/armory)
 "lk" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
@@ -3641,7 +3641,7 @@
 /turf/simulated/floor/wood,
 /area/site53/uez/canteen)
 "lN" = (
-/obj/structure/bed/chair/padded/black{
+/obj/structure/chair/padded/black{
 	dir = 8
 	},
 /obj/structure/cable/green{
@@ -3675,7 +3675,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "mf" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -3806,7 +3806,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "mZ" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 8
 	},
 /obj/effect/landmark/start{
@@ -3832,7 +3832,7 @@
 /area/site53/uez/equipmentroom)
 "ni" = (
 /obj/effect/catwalk_plated/dark,
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /turf/simulated/floor/plating,
 /area/site53/uez/commandpanicbunker)
 "nk" = (
@@ -3902,7 +3902,7 @@
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/repoffice/internaltribunal)
 "nI" = (
-/obj/structure/bed/chair/comfy/yellow{
+/obj/structure/chair/comfy/yellow{
 	name = "Containment Engineer"
 	},
 /obj/effect/floor_decal/corner/yellow/half,
@@ -4323,7 +4323,7 @@
 /turf/simulated/floor/tiled,
 /area/site53/uez/hallway)
 "rm" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/uez/commandpanicbunker)
 "rs" = (
@@ -4444,7 +4444,7 @@
 /turf/simulated/floor/exoplanet/barren,
 /area/site53/uez/hallway)
 "rX" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/wood,
 /area/site53/uez/canteen)
 "rZ" = (
@@ -4452,14 +4452,14 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/uez/commandpanicbunker)
 "sa" = (
-/obj/structure/bed/chair/padded{
+/obj/structure/chair/padded{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/entrancezone/forensics)
 "sb" = (
 /obj/effect/floor_decal/industrial/hatch/red,
-/obj/structure/bed/chair/shuttle{
+/obj/structure/chair/shuttle{
 	name = "Reeducation Chair";
 	dir = 4
 	},
@@ -4472,7 +4472,7 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/uez/equipmentroom)
 "sj" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -4482,7 +4482,7 @@
 /turf/simulated/floor/carpet/orange,
 /area/site53/uez/commandpanicbunker)
 "sr" = (
-/obj/structure/bed/chair/comfy/yellow{
+/obj/structure/chair/comfy/yellow{
 	name = "Chief Engineer"
 	},
 /obj/effect/floor_decal/corner/orange/half,
@@ -4535,7 +4535,7 @@
 /area/site53/uez/armory)
 "tc" = (
 /obj/effect/floor_decal/corner/black/mono,
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/chair/comfy/black{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -4571,7 +4571,7 @@
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/repoffice/internaltribunal)
 "tr" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /obj/effect/landmark/start{
@@ -4599,7 +4599,7 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/logistics/logisticsofficer)
 "tE" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor,
@@ -4640,7 +4640,7 @@
 /turf/simulated/floor/tiled/freezer,
 /area/site53/uez/commandpanicbunker)
 "us" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -4699,7 +4699,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /turf/simulated/floor/plating,
 /area/site53/uez/commandpanicbunker)
 "uZ" = (
@@ -5040,7 +5040,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uez/commandpanicbunker)
 "xm" = (
-/obj/structure/bed/chair/padded/black{
+/obj/structure/chair/padded/black{
 	dir = 8
 	},
 /obj/machinery/camera/autoname{
@@ -5055,7 +5055,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "xn" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark,
@@ -5098,7 +5098,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "xK" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/uez/commandpanicbunker)
 "xM" = (
@@ -5166,7 +5166,7 @@
 /obj/effect/floor_decal/corner/green/half{
 	dir = 1
 	},
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -5215,7 +5215,7 @@
 /turf/simulated/floor/tiled/freezer,
 /area/site53/uez/commandpanicbunker)
 "yB" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 8
 	},
 /obj/effect/landmark/start{
@@ -5304,7 +5304,7 @@
 /turf/simulated/floor/plating,
 /area/site53/uez/hallway)
 "zm" = (
-/obj/structure/bed/chair/padded/black{
+/obj/structure/chair/padded/black{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark,
@@ -5454,7 +5454,7 @@
 /turf/simulated/floor/plating,
 /area/site53/uez/maintenance)
 "zW" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 8;
 	name = "Logistics Officer"
 	},
@@ -5509,7 +5509,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/hallway)
 "AF" = (
-/obj/structure/bed/chair/comfy/red{
+/obj/structure/chair/comfy/red{
 	dir = 4;
 	name = "Guard Commander"
 	},
@@ -5543,7 +5543,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/repoffice/internaltribunal)
 "AN" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "AO" = (
@@ -5616,7 +5616,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/uez/commandpanicbunker)
 "Bl" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /obj/machinery/light{
@@ -5803,7 +5803,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/entrancezone/forensics)
 "CL" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /obj/structure/window/reinforced{
 	dir = 1
 	},
@@ -6016,7 +6016,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "EA" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /obj/effect/landmark/start{
@@ -6217,7 +6217,7 @@
 /turf/simulated/floor/lino,
 /area/site53/uez/hallway)
 "GR" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark,
@@ -6286,7 +6286,7 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/uez/commandpanicbunker)
 "Hp" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -6452,7 +6452,7 @@
 /turf/simulated/floor/exoplanet/barren,
 /area/site53/uez/commandpanicbunker)
 "IJ" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/structure/cable/green{
@@ -6902,7 +6902,7 @@
 	},
 /obj/machinery/power/terminal,
 /obj/structure/cable/green,
-/obj/structure/bed/chair/office/dark{
+/obj/structure/chair/office/dark{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -6912,7 +6912,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/senioragentoffice)
 "MG" = (
-/obj/structure/bed/chair/comfy/red{
+/obj/structure/chair/comfy/red{
 	dir = 1;
 	name = "HCZ Commander"
 	},
@@ -6937,7 +6937,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/conference)
 "MK" = (
-/obj/structure/bed/chair/office/dark,
+/obj/structure/chair/office/dark,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/repoffice/internaltribunal)
 "ML" = (
@@ -7052,7 +7052,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "Nr" = (
-/obj/structure/bed/chair/padded/black{
+/obj/structure/chair/padded/black{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -7072,7 +7072,7 @@
 /area/site53/uez/commandpanicbunker)
 "Nv" = (
 /obj/effect/floor_decal/corner/blue/mono,
-/obj/structure/bed/chair/comfy/blue{
+/obj/structure/chair/comfy/blue{
 	name = "Site Director"
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -7105,7 +7105,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/conference)
 "NJ" = (
-/obj/structure/bed/chair/comfy/blue{
+/obj/structure/chair/comfy/blue{
 	dir = 1;
 	name = "Chief Medical Officer"
 	},
@@ -7157,7 +7157,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/entrancezone/forensics)
 "OB" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /obj/effect/landmark/start{
@@ -7193,7 +7193,7 @@
 /turf/simulated/floor/wood,
 /area/site53/uez/canteen)
 "OI" = (
-/obj/structure/bed/chair/comfy/captain{
+/obj/structure/chair/comfy/captain{
 	dir = 1;
 	name = "director's chair"
 	},
@@ -7201,7 +7201,7 @@
 /area/site53/uez/commandpanicbunker)
 "OJ" = (
 /obj/effect/floor_decal/corner/black/full,
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/commandpanicbunker)
 "OL" = (
@@ -7517,7 +7517,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/uez/commandpanicbunker)
 "Rb" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /obj/effect/landmark/start{
@@ -7552,7 +7552,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/commandpanicbunker)
 "Rw" = (
-/obj/structure/bed/chair/comfy/green{
+/obj/structure/chair/comfy/green{
 	dir = 4;
 	name = "EZ Senior Agent"
 	},
@@ -7615,7 +7615,7 @@
 /area/site53/uez/commandpanicbunker)
 "RR" = (
 /obj/effect/floor_decal/corner/red/half,
-/obj/structure/bed/chair/comfy,
+/obj/structure/chair/comfy,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/conference)
 "RS" = (
@@ -7720,7 +7720,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/uez/commandpanicbunker)
 "Sv" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -7852,7 +7852,7 @@
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/uez/hallway)
 "Tp" = (
-/obj/structure/bed/chair/comfy/red{
+/obj/structure/chair/comfy/red{
 	dir = 1;
 	name = "Guard Commander"
 	},
@@ -7934,7 +7934,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "TL" = (
-/obj/structure/bed/chair/padded/black,
+/obj/structure/chair/padded/black,
 /obj/structure/window/reinforced{
 	dir = 4
 	},
@@ -7951,7 +7951,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "TO" = (
-/obj/structure/bed/chair/padded/black{
+/obj/structure/chair/padded/black{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark,
@@ -8005,7 +8005,7 @@
 /turf/simulated/floor,
 /area/site53/uez/commandpanicbunker)
 "Uj" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /obj/effect/landmark/start{
@@ -8141,7 +8141,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
@@ -8154,7 +8154,7 @@
 /turf/simulated/floor/wood,
 /area/site53/uez/canteen)
 "VA" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
@@ -8206,13 +8206,13 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/equipmentroom)
 "VU" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/uez/commandpanicbunker)
 "VX" = (
-/obj/structure/bed/chair/comfy/yellow{
+/obj/structure/chair/comfy/yellow{
 	name = "LCZ Commander"
 	},
 /obj/effect/floor_decal/corner/yellow/half,
@@ -8238,7 +8238,7 @@
 /obj/effect/landmark/start{
 	name = "Communications Officer"
 	},
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/white,
@@ -8328,7 +8328,7 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/commandpanicbunker)
 "WV" = (
-/obj/structure/bed/chair/padded/black{
+/obj/structure/chair/padded/black{
 	dir = 8
 	},
 /obj/machinery/light{

@@ -112,14 +112,14 @@
 
 //Generic ruin
 /datum/random_map/maze/concrete
-	wall_type =  /turf/simulated/wall/concrete
+	wall_type =  /turf/simulated/wall
 	floor_type = /turf/simulated/floor/exoplanet/concrete/reinforced
 	preserve_map = 0
 
 /datum/random_map/maze/concrete/get_appropriate_path(value)
 	if (value == WALL_VALUE)
 		if (prob(80))
-			return /turf/simulated/wall/concrete
+			return /turf/simulated/wall
 		else
 			return /turf/simulated/floor/exoplanet/concrete/reinforced/damaged
 	return ..()
@@ -132,15 +132,8 @@
 	if ((T.broken && prob(80)) || prob(10))
 		new/obj/structure/rubble/house(T)
 
-//Artifact containment lab
-/turf/simulated/wall/containment
-	paint_color = COLOR_GRAY20
-
-/turf/simulated/wall/containment/Initialize(mapload)
-	. = ..(mapload, MATERIAL_CONCRETE, MATERIAL_ALIENALLOY)
-
 /datum/random_map/maze/lab
-	wall_type =  /turf/simulated/wall/containment
+	wall_type =  /turf/simulated/wall/r_wall
 	floor_type = /turf/simulated/floor/fixed/alium/airless
 	preserve_map = 0
 	var/artifacts_to_spawn = 1

@@ -358,7 +358,7 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/maincontrolroom)
 "cY" = (
-/obj/structure/bed/chair/comfy,
+/obj/structure/chair/comfy,
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/server_room)
 "db" = (
@@ -392,7 +392,7 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/surface/surface)
 "dp" = (
-/obj/structure/bed/chair/office/comfy,
+/obj/structure/chair/office/comfy,
 /turf/simulated/floor/tiled/dark,
 /area/site53/upper_surface/maincontrolroom)
 "dr" = (
@@ -724,7 +724,7 @@
 /area/maintenance/auxsolarbridge)
 "fN" = (
 /obj/effect/floor_decal/corner/yellow/diagonal,
-/obj/structure/bed/chair/office/comfy,
+/obj/structure/chair/office/comfy,
 /turf/simulated/floor/tiled,
 /area/site53/surface/surface)
 "fR" = (
@@ -746,7 +746,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/upper_surface/maincontrolroom)
 "ga" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -1047,7 +1047,7 @@
 /turf/simulated/floor/plating,
 /area/engineering/engine_room)
 "iX" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/plating,
@@ -1066,7 +1066,7 @@
 /turf/simulated/floor/carpet/red,
 /area/site53/uez/sdoffice)
 "jt" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1
 	},
 /turf/simulated/floor/tiled,
@@ -1291,7 +1291,7 @@
 /turf/simulated/floor/tiled/white,
 /area/hallway/primary/bridge/aft)
 "kQ" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/white,
@@ -1463,7 +1463,7 @@
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 1
 	},
-/obj/structure/bed/chair/comfy,
+/obj/structure/chair/comfy,
 /turf/simulated/floor/tiled/techmaint,
 /area/engineering/engineering_monitoring)
 "my" = (
@@ -1549,7 +1549,7 @@
 /turf/simulated/wall/r_wall,
 /area/site53/uez/sdoffice)
 "nl" = (
-/obj/structure/bed/chair/comfy,
+/obj/structure/chair/comfy,
 /turf/simulated/floor/grass,
 /area/hallway/primary/bridge/fore)
 "no" = (
@@ -1680,7 +1680,7 @@
 /turf/simulated/floor/tiled/white,
 /area/hallway/primary/bridge/fore)
 "of" = (
-/obj/structure/bed/chair/office/comfy,
+/obj/structure/chair/office/comfy,
 /turf/simulated/floor/carpet/red,
 /area/site53/uez/sdoffice)
 "oh" = (
@@ -2014,7 +2014,7 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/maincontrolroom)
 "qI" = (
-/obj/structure/bed/chair/comfy,
+/obj/structure/chair/comfy,
 /turf/simulated/floor/carpet/orange,
 /area/maintenance/bridge/foreport)
 "qJ" = (
@@ -2157,7 +2157,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/upper_surface/maincontrolroom)
 "si" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 8
 	},
 /turf/simulated/floor/carpet,
@@ -2414,7 +2414,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/surface/surface)
 "ud" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /turf/simulated/floor/tiled,
 /area/vacant)
 "ug" = (
@@ -2705,7 +2705,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/engineering/server_room)
 "wU" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,
@@ -2717,7 +2717,7 @@
 /turf/simulated/floor/tiled/white,
 /area/hallway/primary/bridge/aft)
 "wW" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
@@ -2784,11 +2784,11 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/engineering/server_room)
 "xx" = (
-/obj/structure/bed/chair/office/comfy,
+/obj/structure/chair/office/comfy,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/hopoffice)
 "xA" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techmaint,
@@ -2847,7 +2847,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uez/conference)
 "yd" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/white,
@@ -3034,7 +3034,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/rdoffice)
 "zN" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/orange,
@@ -3106,7 +3106,7 @@
 /turf/simulated/floor/plating,
 /area/hallway/primary/bridge/fore)
 "AH" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 8
 	},
 /obj/structure/cable/green{
@@ -3283,7 +3283,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uez/o5repoffice)
 "Ca" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/plating,
 /area/site53/logistics/logistics)
 "Cb" = (
@@ -3330,7 +3330,7 @@
 /turf/simulated/floor/tiled,
 /area/crew_quarters/heads/office/ce)
 "Cq" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/red,
@@ -3840,13 +3840,13 @@
 /turf/simulated/open,
 /area/maintenance/bridge/foreport)
 "FX" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/white,
 /area/site53/surface/surface)
 "Ga" = (
-/obj/structure/bed/chair/office/comfy,
+/obj/structure/chair/office/comfy,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/o5repoffice)
 "Gc" = (
@@ -4090,7 +4090,7 @@
 /turf/simulated/floor/tiled/steel_grid,
 /area/crew_quarters/heads/office/ce)
 "HJ" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /obj/machinery/atmospherics/unary/vent_pump/on{
@@ -4114,7 +4114,7 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/engineering/server_room)
 "HW" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark,
@@ -4248,7 +4248,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/hallway/primary/bridge/fore)
 "Jz" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -4287,7 +4287,7 @@
 /turf/simulated/floor/grass,
 /area/site53/engineering/server_room)
 "JS" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/old_cargo,
@@ -4591,7 +4591,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/tcommsat/chamber)
 "MA" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark,
@@ -4904,7 +4904,7 @@
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/o5repoffice)
 "OP" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/grass,
@@ -5021,7 +5021,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/surface/surface)
 "PS" = (
-/obj/structure/bed/chair/office/comfy,
+/obj/structure/chair/office/comfy,
 /obj/machinery/atmospherics/unary/vent_pump/on,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/rdoffice)
@@ -5046,7 +5046,7 @@
 /turf/simulated/floor/grass,
 /area/hallway/primary/bridge/fore)
 "Qc" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/red,
@@ -5213,7 +5213,7 @@
 /turf/simulated/floor/tiled,
 /area/site53/uez/hopoffice)
 "Rq" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /obj/structure/cable/green{
@@ -5320,7 +5320,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/crew_quarters/safe_room/bridge)
 "Sl" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/old_cargo,
@@ -5384,7 +5384,7 @@
 /turf/simulated/floor/tiled/white,
 /area/hallway/primary/bridge/aft)
 "SH" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/plating,
@@ -5731,7 +5731,7 @@
 /area/engineering/engineering_monitoring)
 "VA" = (
 /obj/effect/floor_decal/corner/orange/diagonal,
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/tiled,
@@ -5920,11 +5920,11 @@
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 1
 	},
-/obj/structure/bed/chair/comfy,
+/obj/structure/chair/comfy,
 /turf/simulated/floor/tiled/techmaint,
 /area/engineering/engineering_monitoring)
 "Xv" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/white,
@@ -6236,7 +6236,7 @@
 /turf/simulated/floor/carpet/blue2,
 /area/crew_quarters/heads/office/cmo)
 "ZZ" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techmaint,

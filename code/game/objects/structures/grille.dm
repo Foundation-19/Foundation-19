@@ -1,13 +1,12 @@
 /obj/structure/grille
 	name = "grille"
 	desc = "A flimsy lattice of metal rods, with screws to secure it to the floor."
-	icon = 'icons/obj/grille.dmi'
-	icon_state = "grille"
+	icon = 'icons/obj/smooth_structures/grille.dmi'
+	icon_state = "grille-0"
 	color = COLOR_STEEL
 	density = TRUE
 	anchored = TRUE
 	obj_flags = OBJ_FLAG_CONDUCTIBLE
-	layer = BELOW_OBJ_LAYER
 	explosion_resistance = 1
 	rad_resistance_modifier = 0.1
 	health_max = 10
@@ -16,9 +15,7 @@
 	)
 	damage_hitsound = 'sounds/effects/grillehit.ogg'
 	var/init_material = MATERIAL_STEEL
-
-	blend_objects = list(/obj/machinery/door, /turf/simulated/wall) // Objects which to blend with
-	noblend_objects = list(/obj/machinery/door/window)
+	var/tmp/grille_junction = 0
 
 /obj/structure/grille/get_material()
 	return material
@@ -48,32 +45,55 @@
 		G.update_connections()
 		G.queue_icon_update()
 
-/obj/structure/grille/on_update_icon()
-	var/on_frame = is_on_frame()
+/obj/structure/grille/update_connections(propagate = FALSE)
+	var/list/grille_dirs = list()
+	var/new_junction = 0
 
-	cut_overlays()
+	for(var/direction in GLOB.cardinal)
+		var/turf/T = get_step(src, direction)
+		for(var/obj/structure/grille/G in T)
+			if(!G.can_visually_connect())
+				continue
+			grille_dirs += direction
+			new_junction |= direction
+			break
+
+	for(var/direction in GLOB.alldirs)
+		if(direction in GLOB.cardinal)
+			continue
+		var/turf/T = get_step(src, direction)
+		for(var/obj/structure/grille/G in T)
+			if(G.can_visually_connect())
+				grille_dirs += direction
+				break
+
+	if((new_junction & NORTH) && (new_junction & EAST) && (NORTHEAST in grille_dirs))
+		new_junction |= (1<<4)
+	if((new_junction & SOUTH) && (new_junction & EAST) && (SOUTHEAST in grille_dirs))
+		new_junction |= (1<<5)
+	if((new_junction & SOUTH) && (new_junction & WEST) && (SOUTHWEST in grille_dirs))
+		new_junction |= (1<<6)
+	if((new_junction & NORTH) && (new_junction & WEST) && (NORTHWEST in grille_dirs))
+		new_junction |= (1<<7)
+
+	connections = dirs_to_corner_states(grille_dirs)
+	other_connections = connections.Copy()
+	grille_junction = new_junction
+	icon_state = is_broken() ? "brokengrille" : "grille-[grille_junction]"
+
+	if(propagate)
+		for(var/obj/structure/grille/G in orange(1, src))
+			G.update_connections()
+			G.queue_icon_update()
+
+/obj/structure/grille/on_update_icon()
 	if(is_broken())
-		if(on_frame)
-			icon_state = "broken_onframe"
-		else
-			icon_state = "broken"
+		icon_state = "brokengrille"
 	else
-		var/image/I
-		icon_state = ""
-		if(on_frame)
-			for(var/i = 1 to 4)
-				if(other_connections[i] != "0")
-					I = image(icon, "grille_other_onframe[connections[i]]", dir = 1<<(i-1))
-				else
-					I = image(icon, "grille_onframe[connections[i]]", dir = 1<<(i-1))
-				add_overlay(I)
-		else
-			for(var/i = 1 to 4)
-				if(other_connections[i] != "0")
-					I = image(icon, "grille_other[connections[i]]", dir = 1<<(i-1))
-				else
-					I = image(icon, "grille[connections[i]]", dir = 1<<(i-1))
-				add_overlay(I)
+		icon_state = "grille-[grille_junction]"
+
+/obj/structure/grille/proc/is_on_frame()
+	return (locate(/obj/structure/wall_frame) in loc) || (locate(/obj/structure/low_wall) in loc)
 
 /obj/structure/grille/Bumped(atom/user)
 	if(ismob(user)) shock(user, 70)
@@ -251,10 +271,6 @@
 	if(air_group)
 		return 0 //Make sure air doesn't drain
 	..()
-
-/obj/structure/grille/proc/is_on_frame()
-	if(locate(/obj/structure/wall_frame) in loc)
-		return TRUE
 
 /proc/place_grille(mob/user, loc, obj/item/stack/material/rods/ST)
 	if(ST.in_use)

@@ -81,7 +81,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/engineering/server_room)
 "ai" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 4
 	},
 /turf/simulated/floor/wood/walnut,
@@ -91,7 +91,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/engineering/server_room)
 "ak" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 8
 	},
 /turf/simulated/floor/wood/walnut,
@@ -141,7 +141,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/luxuryhall)
 "av" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/machinery/light{
 	dir = 4
 	},
@@ -215,7 +215,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 8
 	},
 /turf/simulated/floor/wood/walnut,
@@ -227,7 +227,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/engineering/server_room)
 "aK" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpointoverlook)
 "aM" = (
@@ -493,7 +493,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/hallways)
 "bw" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -718,7 +718,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/entrance_checkpoint)
 "bS" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -1511,7 +1511,7 @@
 /turf/simulated/floor,
 /area/site53/llcz/dclass/luxuryhall)
 "dz" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -1610,7 +1610,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 4
 	},
 /turf/simulated/floor/wood/walnut,
@@ -1906,7 +1906,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/hallways)
 "ey" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/effect/floor_decal/industrial/warning{
@@ -2133,7 +2133,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkcryo)
 "eX" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpoint)
 "eY" = (
@@ -2251,7 +2251,7 @@
 /turf/simulated/floor,
 /area/site53/llcz/dclass/checkpoint)
 "fi" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpoint)
 "fj" = (
@@ -2318,7 +2318,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/primaryhallway)
 "fq" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 4
 	},
 /turf/simulated/floor/wood,
@@ -3849,7 +3849,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/checkpointoverlook)
 "iW" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/kitchenbotanybubble)
 "iX" = (
@@ -4264,7 +4264,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -4557,7 +4557,7 @@
 	},
 /area/site53/llcz/mine/unexplored)
 "kI" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "kJ" = (
@@ -4826,7 +4826,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/assignmentbubble)
 "lq" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8
 	},
 /obj/effect/landmark{
@@ -4924,23 +4924,23 @@
 	dir = 1;
 	icon_state = "warningcorner"
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/lino,
 /area/site53/llcz/dclass/canteen)
 "lD" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/lino,
 /area/site53/llcz/dclass/canteen)
 "lE" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/lino,
 /area/site53/llcz/dclass/canteen)
 "lF" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/lino,
@@ -4950,7 +4950,7 @@
 /turf/simulated/wall/titanium,
 /area/site53/llcz/dclass/reeducation)
 "lH" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/lino,
@@ -4964,7 +4964,7 @@
 	dir = 8;
 	icon_state = "warningcorner"
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/lino,
@@ -6007,7 +6007,7 @@
 /turf/simulated/floor,
 /area/site53/llcz/dclass/primaryhallway)
 "oc" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 4
 	},
 /obj/effect/floor_decal/corner/beige/mono,
@@ -6261,7 +6261,7 @@
 /obj/machinery/camera/network/lcz{
 	dir = 8
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -6282,7 +6282,7 @@
 	dir = 1;
 	name = "SCP-049 Subject Reception"
 	},
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/chair/comfy/black{
 	dir = 4
 	},
 /turf/simulated/floor/lino,
@@ -6849,7 +6849,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpointoverlook)
 "pZ" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uhcz/scp8containment)
 "qa" = (
@@ -6975,7 +6975,7 @@
 	id_tag = "prisonlobby";
 	pixel_x = 16
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -7253,7 +7253,7 @@
 /turf/simulated/floor,
 /area/site53/uhcz/scp106parts)
 "qR" = (
-/obj/structure/bed/chair/comfy/beige{
+/obj/structure/chair/comfy/beige{
 	dir = 4
 	},
 /obj/machinery/camera/network/lcz{
@@ -7595,7 +7595,7 @@
 /turf/simulated/floor/tiled/old_tile,
 /area/site53/llcz/mining/miningops)
 "rG" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -8135,7 +8135,7 @@
 /turf/simulated/floor/tiled/old_tile,
 /area/site53/lhcz/scp049containment)
 "ta" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/purple,
@@ -8301,7 +8301,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/cells)
 "tz" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 8
 	},
 /obj/machinery/camera/network/scp049{
@@ -8628,7 +8628,7 @@
 /turf/simulated/floor/carpet/purple,
 /area/site53/engineering/server_room)
 "ul" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -8780,7 +8780,7 @@
 /turf/simulated/floor/grass,
 /area/site53/llcz/dclass/botany)
 "uG" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/machinery/camera/network/lcz{
 	dir = 8
 	},
@@ -8953,7 +8953,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/luxurysleep)
 "va" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8
 	},
 /obj/structure/cable/green{
@@ -8964,7 +8964,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpointoverlook)
 "vb" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /obj/effect/landmark/start{
@@ -9446,14 +9446,14 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/briefing)
 "wc" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/effect/floor_decal/industrial/outline/orange,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/briefing)
 "wd" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 1
 	},
 /turf/simulated/floor/carpet/purple,
@@ -9627,7 +9627,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/cells)
 "wt" = (
-/obj/structure/bed/chair/wheelchair{
+/obj/structure/chair/wheelchair{
 	dir = 8
 	},
 /obj/effect/floor_decal/corner/b_green/mono,
@@ -10173,7 +10173,7 @@
 /turf/simulated/floor/tiled/old_tile,
 /area/site53/llcz/mine/unexplored)
 "xD" = (
-/obj/structure/bed/chair/comfy/beige{
+/obj/structure/chair/comfy/beige{
 	dir = 8
 	},
 /turf/simulated/floor/carpet/green,
@@ -10609,7 +10609,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/luxuryhall)
 "yO" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/wood{
 	name = "vinyl wooden floor"
 	},
@@ -10646,7 +10646,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/dclass/reeducation)
 "yV" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/wood{
@@ -11052,7 +11052,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/lhcz/maintenance)
 "Aa" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /obj/effect/landmark{
 	name = "JoinLatelcz"
 	},
@@ -11093,7 +11093,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/scp500)
 "Af" = (
-/obj/structure/bed/chair/office/dark,
+/obj/structure/chair/office/dark,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lhcz/scp1102room)
 "Ah" = (
@@ -11336,7 +11336,7 @@
 /obj/effect/landmark/start{
 	name = "Class D"
 	},
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/cells)
 "AK" = (
@@ -11751,7 +11751,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/assignmentline)
 "BT" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark,
@@ -12328,7 +12328,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -12349,7 +12349,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -12650,7 +12650,7 @@
 /turf/simulated/floor,
 /area/site53/llcz/dclass/isolation)
 "Eg" = (
-/obj/structure/bed/chair/wood,
+/obj/structure/chair/wood,
 /turf/simulated/floor/wood{
 	name = "vinyl wooden floor"
 	},
@@ -12985,7 +12985,7 @@
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/lhcz/scp049containment)
 "Fb" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1
 	},
 /turf/simulated/floor/tiled,
@@ -13293,7 +13293,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/medicalpost/storage)
 "FO" = (
-/obj/structure/bed/chair/wheelchair{
+/obj/structure/chair/wheelchair{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -13327,7 +13327,7 @@
 /obj/machinery/camera/network/lcz{
 	dir = 8
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -13341,7 +13341,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/cellbubble)
 "FV" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -13552,7 +13552,7 @@
 /area/site53/llcz/mine/unexplored)
 "GI" = (
 /obj/effect/floor_decal/industrial/hatch/red,
-/obj/structure/bed/chair/shuttle{
+/obj/structure/chair/shuttle{
 	name = "Reeducation Chair"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -13685,7 +13685,7 @@
 /turf/simulated/floor/tiled,
 /area/site53/llcz/dclass/briefing)
 "Hb" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -13723,13 +13723,13 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "Hf" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/prep)
 "Hg" = (
-/obj/structure/bed/chair/office/dark,
+/obj/structure/chair/office/dark,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/scp500)
 "Hh" = (
@@ -14034,7 +14034,7 @@
 /obj/structure/railing/mapped{
 	dir = 1
 	},
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/assignment)
 "HP" = (
@@ -14045,7 +14045,7 @@
 /obj/structure/railing/mapped{
 	dir = 1
 	},
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/assignment)
 "HQ" = (
@@ -14434,7 +14434,7 @@
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp049containment)
 "IL" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /obj/effect/landmark{
 	name = "JoinLatelcz"
 	},
@@ -15275,7 +15275,7 @@
 	},
 /area/site53/llcz/dclass/luxuryhall)
 "KD" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 8
 	},
 /turf/simulated/floor/wood{
@@ -15299,7 +15299,7 @@
 	},
 /area/site53/llcz/dclass/luxuryhall)
 "KG" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 1
 	},
 /obj/structure/window/reinforced,
@@ -15395,7 +15395,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp8containment)
 "KT" = (
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/chair/comfy/black{
 	dir = 4
 	},
 /turf/simulated/floor/lino,
@@ -15483,7 +15483,7 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/surgery)
 "Le" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/dark,
@@ -15610,7 +15610,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/primaryhallway)
 "Lu" = (
-/obj/structure/bed/chair/office/comfy/blue{
+/obj/structure/chair/office/comfy/blue{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -15702,7 +15702,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/medicalpost/storage)
 "LI" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -15983,7 +15983,7 @@
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp049containment)
 "Mt" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -16048,14 +16048,14 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "MB" = (
-/obj/structure/bed/chair/wood,
+/obj/structure/chair/wood,
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp049containment)
 "MC" = (
 /obj/effect/landmark{
 	name = "scp049"
 	},
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/chair/comfy/black{
 	dir = 8
 	},
 /obj/structure/sign/greencross{
@@ -16157,7 +16157,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/checkpoint)
 "MS" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -16377,7 +16377,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "Ny" = (
-/obj/structure/bed/chair/shuttle{
+/obj/structure/chair/shuttle{
 	name = "Reeducation Chair"
 	},
 /obj/effect/floor_decal/industrial/outline/orange,
@@ -16628,7 +16628,7 @@
 /turf/simulated/floor,
 /area/site53/llcz/dclass/assignmentbubble)
 "Oc" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled,
 /area/site53/lhcz/scp049containment)
 "Od" = (
@@ -17025,7 +17025,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/luxurysleep)
 "Pl" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/machinery/light/spot{
@@ -17387,7 +17387,7 @@
 /turf/simulated/floor/tiled/steel_ridged,
 /area/site53/uhcz/scp8containment)
 "Qe" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp8containment)
 "Qf" = (
@@ -18381,7 +18381,7 @@
 /turf/simulated/floor/plating,
 /area/site53/llcz/scp500)
 "SE" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/assignmentbubble)
 "SF" = (
@@ -18514,7 +18514,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/llcz/dclass/medicalpost/storage)
 "SY" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8
 	},
 /obj/effect/landmark{
@@ -19131,7 +19131,7 @@
 /turf/simulated/floor/tiled/old_tile,
 /area/site53/lhcz/scp049containment)
 "UG" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp8containment)
 "UI" = (
@@ -19165,7 +19165,7 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uhcz/scp8containment)
 "UM" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled,
@@ -19258,7 +19258,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uhcz/scp8containment)
 "UZ" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -19459,7 +19459,7 @@
 /turf/simulated/floor/tiled/dark,
 /area/site53/uhcz/scp8containment)
 "VA" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/machinery/camera/autoname{
 	network = list("SCP-247 CCTV Network")
 	},
@@ -19770,7 +19770,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lhcz/scp1102room)
 "Wq" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -20383,7 +20383,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp8containment)
 "XP" = (
-/obj/structure/bed/chair/wheelchair{
+/obj/structure/chair/wheelchair{
 	dir = 8
 	},
 /obj/effect/floor_decal/corner/b_green/mono,
@@ -20968,7 +20968,7 @@
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp049containment)
 "Zo" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 8
 	},
 /obj/machinery/light,
@@ -21160,7 +21160,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/uhcz/scp8containment)
 "ZO" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,

@@ -88,7 +88,8 @@
 	user.setClickCooldown(CLICK_CD_ATTACK)
 	var/rotting = (locate(/obj/effect/overlay/wallrot) in src)
 	if (MUTATION_HULK in user.mutations)
-		if (rotting || !prob(material.hardness))
+		var/wall_hardness = isnull(hardness) ? material.hardness : hardness
+		if (rotting || !prob(wall_hardness))
 			success_smash(user)
 		else
 			fail_smash(user)
@@ -138,10 +139,10 @@
 	if(rotting)
 		return success_smash(user)
 
-	if(reinf_material)
-		if(damage >= max(material.hardness,reinf_material.hardness))
-			return success_smash(user)
-	else if(wallbreaker == 2 || damage >= material.hardness)
+	var/wall_hardness = isnull(hardness) ? material.hardness : hardness
+	if(isnull(hardness) && reinf_material)
+		wall_hardness = max(wall_hardness, reinf_material.hardness)
+	if(wallbreaker == 2 || damage >= wall_hardness)
 		return success_smash(user)
 	return fail_smash(user)
 
@@ -246,7 +247,10 @@
 					return
 			dismantle_sound = SFX_SPARK
 			dismantle_verb = "slicing"
-			cut_delay *= 0.5
+			if(isnull(slicing_duration))
+				cut_delay *= 0.5
+			else
+				cut_delay = slicing_duration
 		/*
 		else if(istype(W,/obj/item/pickaxe))
 			var/obj/item/pickaxe/P = W

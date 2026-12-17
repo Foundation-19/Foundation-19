@@ -18,6 +18,7 @@
 	buckle_dir = SOUTH
 	buckle_lying = 1
 	var/material/padding_material
+	var/padding_color
 	var/base_icon = "bed"
 	var/material_alteration = MATERIAL_ALTERATION_ALL
 	var/buckling_sound = 'sounds/effects/buckle.ogg'
@@ -36,6 +37,12 @@
 /obj/structure/bed/get_material()
 	return material
 
+/obj/structure/bed/proc/get_padding_color()
+	if(padding_color)
+		return padding_color
+	if(padding_material && (material_alteration & MATERIAL_ALTERATION_COLOR))
+		return padding_material.icon_colour
+
 // Reuse the cache/code from stools, todo maybe unify.
 /obj/structure/bed/on_update_icon()
 	// Prep icon.
@@ -51,11 +58,12 @@
 	add_overlay(stool_cache[cache_key])
 	// Padding overlay.
 	if(padding_material)
-		var/padding_cache_key = "[base_icon]-padding-[padding_material.name]"
+		var/padding_tint = get_padding_color()
+		var/padding_cache_key = "[base_icon]-padding-[padding_material.name]-[padding_tint]"
 		if(isnull(stool_cache[padding_cache_key]))
 			var/image/I =  image(icon, "[base_icon]_padding")
-			if(material_alteration & MATERIAL_ALTERATION_COLOR)
-				I.color = padding_material.icon_colour
+			if(padding_tint)
+				I.color = padding_tint
 			stool_cache[padding_cache_key] = I
 		add_overlay(stool_cache[padding_cache_key])
 

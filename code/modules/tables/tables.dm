@@ -1,8 +1,8 @@
 /obj/structure/table
-	name = "table frame"
-	icon = 'icons/obj/tables.dmi'
-	icon_state = "frame"
-	desc = "It's a table, for putting things on. Or standing on, if you really want to."
+	name = "table"
+	desc = "A table for putting things on. Or standing on, if you really want to."
+	icon = 'icons/obj/smooth_structures/table.dmi'
+	icon_state = "table-0"
 	density = TRUE
 	anchored = TRUE
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_CLIMBABLE
@@ -10,11 +10,19 @@
 	throwpass = 1
 	mob_offset = 12
 	health_max = 10
+	material = DEFAULT_FURNITURE_MATERIAL
 	var/flipped = 0
+	var/frame = /obj/structure/table_frame
+	var/framestack = /obj/item/stack/material/rods
+	var/framestackamount = 2
+	var/buildstack = /obj/item/stack/material/aluminium
+	var/buildstackamount = 1
+	var/deconstruction_ready = TRUE
+	// Carpet type to return; table materials are handled through their material datums.
+	var/carpet_stack
 
-	// For racks.
+	// Controls whether this table can be reinforced.
 	var/can_reinforce = 1
-	var/can_plate = 1
 
 	var/manipulating = 0
 	var/material/reinforced = null
@@ -22,6 +30,13 @@
 	// Gambling tables. I'd prefer reinforced with carpet/felt/cloth/whatever, but AFAIK it's either harder or impossible to get /obj/item/stack/material of those.
 	// Convert if/when you can easily get stacks of these.
 	var/carpeted = 0
+
+	// Bitmask-smoothed table appearance. Set by presets and dynamically
+	// resolved for material-plated tables.
+	var/smooth_icon = null
+	var/smooth_icon_state = null
+	var/smooth_tint = FALSE
+	var/tmp/smooth_junction = 0
 
 	connections = list("nw0", "ne0", "sw0", "se0")
 
@@ -63,7 +78,7 @@
 	// One table per turf.
 	for(var/obj/structure/table/T in loc)
 		if(T != src)
-			// There's another table here that's not us, break to metal.
+			// There's another table here that's not us, so return this one to parts.
 			// break_to_parts calls qdel(src)
 			break_to_parts(full_return = 1)
 			return
@@ -76,6 +91,10 @@
 	update_desc()
 	update_material()
 
+/obj/structure/table/examine(mob/user)
+	. = ..()
+	. += deconstruction_hints(user)
+
 /obj/structure/table/Destroy()
 	material = null
 	reinforced = null
@@ -84,47 +103,60 @@
 		T.update_icon()
 	. = ..()
 
+/obj/structure/table/proc/narsie_act()
+	new /obj/structure/table/wood(loc)
+	qdel(src)
+
 /obj/structure/table/attackby(obj/item/W, mob/user, click_params)
-	if(!reinforced && !carpeted && material && isWrench(W) && user.a_intent == I_HURT) //robots dont have disarm so it's harm
-		remove_material(W, user)
-		if(!material)
-			update_connections(1)
-			update_icon()
-			for(var/obj/structure/table/T in oview(src, 1))
-				T.update_icon()
-			update_desc()
-			update_material()
-		return 1
+	if(flipped)
+		return ..()
 
-	if(!carpeted && !reinforced && !material && isWrench(W) && user.a_intent == I_HURT)
-		dismantle(W, user)
-		return 1
-
-	if(user.a_intent == I_HURT)
-		..()
-		return
-
-	if(reinforced && isScrewdriver(W))
-		remove_reinforced(W, user)
-		if(!reinforced)
-			update_desc()
-			update_icon()
-			update_material()
-		return 1
+	var/list/modifiers = params2list(click_params)
+	if(LAZYACCESS(modifiers, RIGHT_CLICK))
+		if(isWrench(W))
+			if(!deconstruction_ready)
+				to_chat(user, SPAN_NOTICE("The top cover is still welded in place."))
+				return TRUE
+			dismantle(W, user)
+			return TRUE
+		if(isScrewdriver(W))
+			if(!deconstruction_ready)
+				to_chat(user, SPAN_NOTICE("The top cover is still welded in place."))
+				return TRUE
+			to_chat(user, SPAN_NOTICE("You start disassembling [src]..."))
+			if(do_after(user, 2 SECONDS, src))
+				deconstruct(TRUE)
+			return TRUE
+		if(reinforced && isWelder(W))
+			var/obj/item/weldingtool/F = W
+			if(!F.welding)
+				to_chat(user, SPAN_WARNING("The welder needs to be on."))
+				return TRUE
+			to_chat(user, SPAN_NOTICE("You start adjusting the reinforced table's cover..."))
+			if(do_after(user, 5 SECONDS, src) && F.remove_fuel(1, user))
+				deconstruction_ready = !deconstruction_ready
+				to_chat(user, SPAN_NOTICE(deconstruction_ready ? "You loosen the table's cover." : "You weld the table's cover into place."))
+			return TRUE
 
 	if(carpeted && isCrowbar(W))
 		user.visible_message(SPAN_NOTICE("\The [user] removes the carpet from \the [src]."),
 							SPAN_NOTICE("You remove the carpet from \the [src]."))
-		new /obj/item/stack/tile/carpet(loc)
+		if(carpet_stack)
+			new carpet_stack(loc)
+		else
+			new /obj/item/stack/tile/carpet(loc)
+		carpet_stack = null
 		carpeted = 0
 		update_icon()
 		return 1
 
 	if(!carpeted && material && istype(W, /obj/item/stack/tile/carpet))
 		var/obj/item/stack/tile/carpet/C = W
+		var/carpet_type = C.type
 		if(C.use(1))
 			user.visible_message(SPAN_NOTICE("\The [user] adds \the [C] to \the [src]."),
 								SPAN_NOTICE("You add \the [C] to \the [src]."))
+			carpet_stack = carpet_type
 			carpeted = 1
 			update_icon()
 			return 1
@@ -145,55 +177,27 @@
 			return 1
 		return
 
-	if(!material && can_plate && istype(W, /obj/item/stack/material))
-		material = common_material_add(W, user, "plat")
-		if(material)
-			update_connections(1)
-			update_icon()
-			update_desc()
-			update_material()
-		return 1
-
 	if(istype(W, /obj/item/hand)) //playing cards
 		var/obj/item/hand/H = W
 		if(H.cards && H.cards.len == 1)
 			usr.visible_message("\The [user] plays \the [H.cards[1].name].")
 		return
 
-	// Handle dismantling or placing things on the table from here on.
+	if(user.a_intent == I_HURT)
+		return ..()
+
 	if(isrobot(user))
 		return
 
 	if(W.loc != user) // This should stop mounted modules ending up outside the module.
 		return
 
-	if(istype(W, /obj/item/melee/energy/blade) || istype(W,/obj/item/psychic_power/psiblade/master/grand/paramount))
-		var/datum/effect/effect/system/spark_spread/spark_system = new /datum/effect/effect/system/spark_spread()
-		spark_system.set_up(5, 0, src.loc)
-		spark_system.start()
-		playsound(src.loc, 'sounds/weapons/blade1.ogg', 50, 1)
-		playsound(src.loc, SFX_SPARK, 50, 1)
-		show_sound_effect(src.loc, user)
-		user.visible_message(SPAN_DANGER("\The [src] was sliced apart by [user]!"))
-		break_to_parts()
-		return
-
-	if(can_plate && !material)
-		to_chat(user, SPAN_WARNING("There's nothing to put \the [W] on! Try adding plating to \the [src] first."))
-		return
-
-	// Placing stuff on tables
 	if(user.unEquip(W, src.loc))
 		auto_align(W, click_params)
+		AfterPutItemOnTable(W, user)
 		return 1
 
 	return ..()
-
-/obj/structure/table/MouseDrop_T(obj/item/stack/material/what)
-	if(can_reinforce && isliving(usr) && (!usr.stat) && istype(what) && usr.get_active_hand() == what && Adjacent(usr))
-		reinforce_table(what, usr)
-	else
-		return ..()
 
 /obj/structure/table/proc/reinforce_table(obj/item/stack/material/S, mob/user)
 	if(reinforced)
@@ -212,11 +216,27 @@
 		to_chat(user, SPAN_WARNING("Put \the [src] back in place before reinforcing it!"))
 		return
 
-	reinforced = common_material_add(S, user, "reinforc")
-	if(reinforced)
-		update_desc()
-		update_icon()
-		update_material()
+	var/material/reinforcement = S.get_material()
+	if(!istype(reinforcement))
+		to_chat(user, SPAN_WARNING("You cannot reinforce [src] with [S]."))
+		return
+	if(manipulating)
+		return
+	manipulating = TRUE
+	to_chat(user, SPAN_NOTICE("You begin reinforcing [src] with [reinforcement.display_name]."))
+	if(!do_after(user, 2.5 SECONDS, src, bonus_percentage = 25) || !S.use(1))
+		manipulating = FALSE
+		return
+	user.visible_message(
+		SPAN_NOTICE("\The [user] reinforces [src] with [reinforcement.display_name]."),
+		SPAN_NOTICE("You finish reinforcing [src]."),
+	)
+	reinforced = reinforcement
+	deconstruction_ready = FALSE
+	manipulating = FALSE
+	update_desc()
+	update_icon()
+	update_material()
 
 /obj/structure/table/update_desc()
 	desc = initial(desc)
@@ -229,53 +249,10 @@
 		name = "reinforced [name]"
 		desc += " This one seems to be reinforced with [reinforced.display_name]."
 
-// Returns the material to set the table to.
-/obj/structure/table/proc/common_material_add(obj/item/stack/material/S, mob/user, verb) // Verb is actually verb without 'e' or 'ing', which is added. Works for 'plate'/'plating' and 'reinforce'/'reinforcing'.
-	var/material/M = S.get_material()
-	if(!istype(M))
-		to_chat(user, SPAN_WARNING("You cannot [verb]e \the [src] with \the [S]."))
-		return null
-
-	if(manipulating) return M
-	manipulating = 1
-	to_chat(user, SPAN_NOTICE("You begin [verb]ing \the [src] with [M.display_name]."))
-	if(!do_after(user, 2.5 SECONDS, src, bonus_percentage = 25) || !S.use(1))
-		manipulating = 0
-		return null
-	user.visible_message(SPAN_NOTICE("\The [user] [verb]es \the [src] with [M.display_name]."), SPAN_NOTICE("You finish [verb]ing \the [src]."))
-	manipulating = 0
-	return M
-
-// Returns the material to set the table to.
-/obj/structure/table/proc/common_material_remove(mob/user, material/M, delay, what, type_holding, sound)
-	if(!M.stack_type)
-		to_chat(user, SPAN_WARNING("You are unable to remove the [what] from this table!"))
-		return M
-
-	if(manipulating) return M
-	manipulating = 1
-	user.visible_message(SPAN_NOTICE("\The [user] begins removing the [type_holding] holding \the [src]'s [M.display_name] [what] in place."),
-	                              SPAN_NOTICE("You begin removing the [type_holding] holding \the [src]'s [M.display_name] [what] in place."))
-	if(sound)
-		playsound(src.loc, sound, 50, 1)
-	if(!do_after(user, 5 SECONDS, src, bonus_percentage = 25))
-		manipulating = 0
-		return M
-	user.visible_message(SPAN_NOTICE("\The [user] removes the [M.display_name] [what] from \the [src]."),
-	                              SPAN_NOTICE("You remove the [M.display_name] [what] from \the [src]."))
-	M.place_sheet(src.loc)
-	manipulating = 0
-	return null
-
-/obj/structure/table/proc/remove_reinforced(obj/item/screwdriver/S, mob/user)
-	reinforced = common_material_remove(user, reinforced, 40, "reinforcements", "screws", 'sounds/items/Screwdriver.ogg')
-
-/obj/structure/table/proc/remove_material(obj/item/wrench/W, mob/user)
-	material = common_material_remove(user, material, 20, "plating", "bolts", 'sounds/items/Ratchet.ogg')
-
 /obj/structure/table/proc/dismantle(obj/item/wrench/W, mob/user)
 	reset_mobs_offset()
-	if(manipulating) return
+	if(manipulating || !deconstruction_ready)
+		return
 	manipulating = 1
 	user.visible_message(SPAN_NOTICE("\The [user] begins dismantling \the [src]."),
 	                              SPAN_NOTICE("You begin dismantling \the [src]."))
@@ -285,9 +262,42 @@
 		return
 	user.visible_message(SPAN_NOTICE("\The [user] dismantles \the [src]."),
 	                              SPAN_NOTICE("You dismantle \the [src]."))
-	new /obj/item/stack/material/steel(src.loc)
-	qdel(src)
+	deconstruct(TRUE, TRUE)
 	return
+
+/obj/structure/table/proc/return_frame()
+	if(!frame)
+		return
+	var/obj/structure/table_frame/frame_object = new frame(loc)
+	frame_object.framestack = framestack
+	frame_object.framestackamount = framestackamount
+
+/obj/structure/table/proc/deconstruct(disassembled = TRUE, wrench_disassembly = FALSE)
+	var/turf/T = get_turf(src)
+	if(buildstack)
+		if(ispath(buildstack, /obj/item/stack/material))
+			new buildstack(T, buildstackamount, material?.name, reinforced?.name)
+		else
+			new buildstack(T, buildstackamount)
+	else
+		if(material)
+			material.place_sheet(T)
+		if(reinforced)
+			reinforced.place_sheet(T)
+	if(carpeted)
+		var/carpet_type = carpet_stack || /obj/item/stack/tile/carpet
+		new carpet_type(T)
+	if(wrench_disassembly)
+		if(framestack)
+			new framestack(T, framestackamount)
+	else
+		return_frame()
+	qdel(src)
+
+/obj/structure/table/proc/deconstruction_hints(mob/user)
+	if(!deconstruction_ready)
+		return SPAN_NOTICE("The top cover is firmly <b>welded</b> on.")
+	return SPAN_NOTICE("The top cover has been <i>welded</i> loose and the main frame's <b>bolts</b> are exposed.")
 
 // Returns a list of /obj/item/material/shard objects that were created as a result of this table's breakage.
 // Used for !fun! things such as embedding shards in the faces of tableslammed people.
@@ -314,51 +324,112 @@
 			S = material.place_shard(loc)
 			if(S) shards += S
 	if(carpeted && (full_return || prob(50))) // Higher chance to get the carpet back intact, since there's no non-intact option
-		new /obj/item/stack/tile/carpet(src.loc)
-	if(full_return || prob(20))
-		new /obj/item/stack/material/steel(src.loc)
-	else
-		var/material/M = SSmaterials.get_material_by_name(MATERIAL_STEEL)
-		S = M.place_shard(loc)
-		if(S) shards += S
+		if(carpet_stack)
+			new carpet_stack(src.loc)
+		else
+			new /obj/item/stack/tile/carpet(src.loc)
+	return_frame()
 	qdel(src)
 	return shards
+
+/obj/structure/table/proc/get_smooth_icon()
+	if(!material)
+		return null
+	if(carpeted && !smooth_icon)
+		return 'icons/obj/smooth_structures/poker_table.dmi'
+	if(reinforced)
+		if(material.name == MATERIAL_GLASS)
+			if(reinforced.name == MATERIAL_TITANIUM)
+				return 'icons/obj/smooth_structures/titaniumglass_table.dmi'
+			return 'icons/obj/smooth_structures/rglass_table.dmi'
+		if(material.name == MATERIAL_PHORON_GLASS)
+			if(reinforced.name == MATERIAL_TITANIUM)
+				return 'icons/obj/smooth_structures/plastitaniumglass_table.dmi'
+			return 'icons/obj/smooth_structures/rplasmaglass_table.dmi'
+		return 'icons/obj/smooth_structures/reinforced_table.dmi'
+	if(smooth_icon)
+		return smooth_icon
+	if(material.name == MATERIAL_BRONZE)
+		return 'icons/obj/smooth_structures/brass_table.dmi'
+	if(material.name == MATERIAL_GLASS)
+		return 'icons/obj/smooth_structures/glass_table.dmi'
+	if(material.name == MATERIAL_PHORON_GLASS)
+		return 'icons/obj/smooth_structures/plasmaglass_table.dmi'
+	if(findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony"))
+		return 'icons/obj/smooth_structures/wood_table.dmi'
+	return 'icons/obj/smooth_structures/table_greyscale.dmi'
+
+/obj/structure/table/proc/get_smooth_icon_state()
+	if(!material)
+		return null
+	if(carpeted && !smooth_icon_state)
+		return "poker_table"
+	if(reinforced)
+		if(material.name == MATERIAL_GLASS)
+			if(reinforced.name == MATERIAL_TITANIUM)
+				return "titaniumglass_table"
+			return "rglass_table"
+		if(material.name == MATERIAL_PHORON_GLASS)
+			if(reinforced.name == MATERIAL_TITANIUM)
+				return "plastitaniumglass_table"
+			return "rplasmaglass_table"
+		return "reinforced_table"
+	if(smooth_icon_state)
+		return smooth_icon_state
+	if(material.name == MATERIAL_BRONZE)
+		return "brass_table"
+	if(material.name == MATERIAL_GLASS)
+		return "glass_table"
+	if(material.name == MATERIAL_PHORON_GLASS)
+		return "plasmaglass_table"
+	if(findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony"))
+		return "wood_table"
+	return "table_greyscale"
+
+/obj/structure/table/proc/get_smooth_tint()
+	if(smooth_icon)
+		return smooth_tint
+	if(reinforced || carpeted)
+		return FALSE
+	if(material && (material.name == MATERIAL_BRONZE || material.name == MATERIAL_GLASS || material.name == MATERIAL_PHORON_GLASS))
+		return FALSE
+	if(material && (findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony")))
+		return FALSE
+	return TRUE
+
+/obj/structure/table/proc/can_smooth_with(obj/structure/table/T)
+	if(!T || T.flipped != flipped || !T.material || !material)
+		return FALSE
+	if(!T.can_connect())
+		return FALSE
+	return T.material.name == material.name && T.get_smooth_icon() == get_smooth_icon() && T.get_smooth_icon_state() == get_smooth_icon_state()
+
+/obj/structure/table/proc/get_smooth_mask()
+	return smooth_junction
 
 /obj/structure/table/on_update_icon()
 	if(!flipped)
 		mob_offset = initial(mob_offset)
-		icon_state = "blank"
 		cut_overlays()
 
-		var/image/I
-
-		// Base frame shape. Mostly done for glass/diamond tables, where this is visible.
-		for(var/i = 1 to 4)
-			I = image(icon, dir = 1<<(i-1), icon_state = connections[i])
-			add_overlay(I)
-
-		// Standard table image
-		if(material)
-			for(var/i = 1 to 4)
-				I = image(icon, "[material.table_icon_base]_[connections[i]]", dir = 1<<(i-1))
-				if(material.icon_colour) I.color = material.icon_colour
-				I.alpha = 255 * material.opacity
-				add_overlay(I)
-
-		// Reinforcements
-		if(reinforced)
-			for(var/i = 1 to 4)
-				I = image(icon, "[reinforced.table_reinf]_[connections[i]]", dir = 1<<(i-1))
-				I.color = reinforced.icon_colour
-				I.alpha = 255 * reinforced.opacity
-				add_overlay(I)
-
-		if(carpeted)
-			for(var/i = 1 to 4)
-				I = image(icon, "carpet_[connections[i]]", dir = 1<<(i-1))
-				add_overlay(I)
+		var/table_icon = get_smooth_icon()
+		var/table_icon_state = get_smooth_icon_state()
+		if(table_icon && table_icon_state)
+			icon = table_icon
+			icon_state = "[table_icon_state]-[get_smooth_mask()]"
+			if(get_smooth_tint() && material?.icon_colour)
+				color = material.icon_colour
+			else
+				color = "#ffffff"
+			alpha = 255
+		else
+			icon = initial(icon)
+			icon_state = "frame"
+			color = "#ffffff"
+			alpha = 255
 	else
 		mob_offset = 0
+		icon = initial(icon)
 		cut_overlays()
 		var/type = 0
 		var/tabledirs = 0
@@ -401,6 +472,7 @@
 /obj/structure/table/update_connections(propagate=0)
 	if(!material)
 		connections = list("0", "0", "0", "0")
+		smooth_junction = 0
 
 		if(propagate)
 			for(var/obj/structure/table/T in oview(src, 1))
@@ -411,6 +483,7 @@
 	for(var/obj/structure/window/W in get_turf(src))
 		if(W.is_fulltile())
 			connections = list("0", "0", "0", "0")
+			smooth_junction = 0
 			return
 		blocked_dirs |= W.dir
 
@@ -441,24 +514,36 @@
 	var/list/connection_dirs = list()
 
 	for(var/obj/structure/table/T in orange(src, 1))
-		if(!T.can_connect()) continue
+		if(!can_smooth_with(T)) continue
 		var/T_dir = get_dir(src, T)
 		if(T_dir in blocked_dirs) continue
-		if(material && T.material && material.name == T.material.name && flipped == T.flipped)
-			connection_dirs |= T_dir
+		connection_dirs |= T_dir
 		if(propagate)
 			spawn(0)
 				T.update_connections()
 				T.update_icon()
 
+	var/new_junction = 0
+	for(var/direction in list(NORTH, SOUTH, EAST, WEST))
+		if(direction in connection_dirs)
+			new_junction |= direction
+
+	if((new_junction & NORTH) && (new_junction & EAST) && (NORTHEAST in connection_dirs))
+		new_junction |= (1<<4)
+	if((new_junction & SOUTH) && (new_junction & EAST) && (SOUTHEAST in connection_dirs))
+		new_junction |= (1<<5)
+	if((new_junction & SOUTH) && (new_junction & WEST) && (SOUTHWEST in connection_dirs))
+		new_junction |= (1<<6)
+	if((new_junction & NORTH) && (new_junction & WEST) && (NORTHWEST in connection_dirs))
+		new_junction |= (1<<7)
+
+	smooth_junction = new_junction
 	connections = dirs_to_corner_states(connection_dirs)
 
-/*
 /obj/structure/table/CanPathingPass(obj/item/card/id/ID, to_dir, atom/movable/caller, no_id = FALSE)
-	. = !density
+	. = !density || (flipped && (dir != to_dir))
 	if(caller)
-		. = . || (caller.pass_flags & PASSTABLE)
-*/
+		. = . || caller.checkpass(PASS_FLAG_TABLE)
 
 #define CORNER_NONE 			0
 #define CORNER_COUNTERCLOCKWISE (1<<0)
@@ -494,3 +579,286 @@
 #undef CORNER_COUNTERCLOCKWISE
 #undef CORNER_DIAGONAL
 #undef CORNER_CLOCKWISE
+
+/*
+ * Specialized table types
+ */
+
+/obj/structure/table/glass
+	name = "glass table"
+	desc = "What did I say about leaning on the glass tables? Now you need surgery."
+	icon = 'icons/obj/smooth_structures/glass_table.dmi'
+	icon_state = "glass_table-0"
+	material = MATERIAL_GLASS
+	buildstack = /obj/item/stack/material/glass
+	health_max = 70
+
+/obj/structure/table/glass/Initialize()
+	. = ..()
+	if(. == INITIALIZE_HINT_QDEL)
+		return
+	AddElement(/datum/element/connect_loc, list(COMSIG_ENTERED = PROC_REF(on_crossed)))
+
+/obj/structure/table/glass/CanPass(atom/movable/mover, turf/target, height = 0, air_group = 0)
+	. = ..()
+	if(. || !flipped)
+		return
+	if(mover.checkpass(PASS_FLAG_GLASS))
+		return TRUE
+
+/obj/structure/table/glass/CheckExit(atom/movable/mover, turf/target)
+	. = ..()
+	if(. || !flipped)
+		return
+	if(mover.checkpass(PASS_FLAG_GLASS))
+		return TRUE
+
+/obj/structure/table/glass/proc/on_crossed(datum/source, atom/movable/crossed_by, atom/old_loc)
+	SIGNAL_HANDLER
+	if(!isliving(crossed_by))
+		return
+	var/mob/living/M = crossed_by
+	if(M.throwing)
+		addtimer(CALLBACK(src, PROC_REF(throw_check), M), 5)
+	else
+		check_break(M)
+
+/obj/structure/table/glass/proc/throw_check(mob/living/M)
+	if(M && M.loc == get_turf(src))
+		check_break(M)
+
+/obj/structure/table/glass/proc/check_break(mob/living/M)
+	if(M.mob_size > MOB_SMALL)
+		table_shatter(M)
+
+/obj/structure/table/glass/proc/table_shatter(mob/living/victim)
+	visible_message(SPAN_WARNING("[src] breaks!"), SPAN_DANGER("You hear breaking glass."))
+	playsound(loc, SFX_SHATTER, 50, 1)
+	var/list/shards = break_to_parts()
+	var/obj/item/material/shard/shard = pick(shards)
+	if(shard)
+		shard.throw_impact(victim)
+	if(victim)
+		victim.Weaken(10)
+
+/obj/structure/table/glass/plasmaglass
+	name = "plasma glass table"
+	desc = "Someone thought this was a good idea."
+	icon = 'icons/obj/smooth_structures/plasmaglass_table.dmi'
+	icon_state = "plasmaglass_table-0"
+	material = MATERIAL_PHORON_GLASS
+	buildstack = /obj/item/stack/material/glass/phoronglass
+	health_max = 100
+
+/obj/structure/table/glass/plasmaglass/table_shatter(mob/living/victim)
+	visible_message(SPAN_WARNING("[src] breaks!"), SPAN_DANGER("You hear breaking glass."))
+	playsound(loc, SFX_SHATTER, 50, 1)
+	var/list/shards = break_to_parts()
+	var/obj/item/material/shard/phoron = pick(shards)
+	if(phoron)
+		phoron.throw_impact(victim)
+	if(victim)
+		victim.Weaken(10)
+
+/obj/structure/table/rolling
+	name = "rolling table"
+	desc = "A rolling table that can be moved with its contents still on top."
+	icon = 'icons/obj/smooth_structures/rolling_table.dmi'
+	icon_state = "rollingtable"
+	anchored = FALSE
+	var/list/attached_items = list()
+
+/obj/structure/table/rolling/Initialize()
+	attached_items = list()
+	. = ..()
+	if(. == INITIALIZE_HINT_QDEL)
+		return
+	RegisterSignal(src, COMSIG_MOVED, PROC_REF(on_table_moved))
+
+/obj/structure/table/rolling/Destroy()
+	for(var/atom/movable/attached_item as anything in attached_items)
+		if(!QDELETED(attached_item))
+			UnregisterSignal(attached_item, COMSIG_MOVED)
+	return ..()
+
+/obj/structure/table/rolling/AfterPutItemOnTable(obj/item/I, mob/living/user)
+	if(I in attached_items)
+		return
+	attached_items += I
+	RegisterSignal(I, COMSIG_MOVED, PROC_REF(remove_item_from_table))
+
+/obj/structure/table/rolling/proc/remove_item_from_table(atom/movable/source, atom/old_loc, atom/new_loc)
+	SIGNAL_HANDLER
+	if(new_loc == loc)
+		return
+	attached_items -= source
+	UnregisterSignal(source, COMSIG_MOVED)
+
+/obj/structure/table/rolling/proc/on_table_moved(atom/movable/source, atom/old_loc, atom/new_loc)
+	SIGNAL_HANDLER
+	if(!old_loc || !new_loc)
+		return
+	for(var/mob/living/M in old_loc)
+		M.forceMove(new_loc)
+	for(var/atom/movable/attached_item as anything in attached_items)
+		if(QDELETED(attached_item))
+			attached_items -= attached_item
+			continue
+		if(attached_item.loc == old_loc && !attached_item.Move(new_loc))
+			attached_items -= attached_item
+			UnregisterSignal(attached_item, COMSIG_MOVED)
+
+/obj/structure/table/wood
+	name = "wooden table"
+	desc = "Do not apply fire to this. Rumour says it burns easily."
+	icon = 'icons/obj/smooth_structures/wood_table.dmi'
+	icon_state = "wood_table-0"
+	material = MATERIAL_WOOD
+	buildstack = /obj/item/stack/material/wood
+	frame = /obj/structure/table_frame/wood
+	framestack = /obj/item/stack/material/wood
+	health_max = 70
+
+/obj/structure/table/wood/narsie_act(total_override = TRUE)
+	if(!total_override)
+		..()
+
+/obj/structure/table/wood/mahogany
+	color = WOOD_COLOR_RICH
+	material = MATERIAL_MAHOGANY
+
+/obj/structure/table/wood/maple
+	color = WOOD_COLOR_PALE
+	material = MATERIAL_MAPLE
+
+/obj/structure/table/wood/ebony
+	color = WOOD_COLOR_BLACK
+	material = MATERIAL_EBONY
+
+/obj/structure/table/wood/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	material = MATERIAL_WALNUT
+
+/obj/structure/table/wood/poker //No specialties, Just a mapping object.
+	name = "gambling table"
+	desc = "A seedy table for seedy dealings in seedy places."
+	icon = 'icons/obj/smooth_structures/poker_table.dmi'
+	icon_state = "poker_table-0"
+	carpet_stack = /obj/item/stack/tile/carpet
+	frame = /obj/structure/table_frame/wood
+	framestack = /obj/item/stack/material/wood
+
+/obj/structure/table/wood/fancy
+	name = "fancy table"
+	desc = "A standard metal table frame covered with an amazingly fancy, patterned cloth."
+	icon = 'icons/obj/smooth_structures/fancy_table.dmi'
+	icon_state = "fancy_table-0"
+	material = DEFAULT_FURNITURE_MATERIAL
+	frame = /obj/structure/table_frame
+	framestack = /obj/item/stack/material/rods
+	carpeted = TRUE
+	carpet_stack = /obj/item/stack/tile/carpet
+	buildstack = null
+
+/obj/structure/table/wood/fancy/black
+	icon_state = "fancy_table_black-0"
+	carpet_stack = /obj/item/stack/tile/carpetblack
+	icon = 'icons/obj/smooth_structures/fancy_table_black.dmi'
+
+/obj/structure/table/wood/fancy/grey
+	icon_state = "fancy_table_grey-0"
+	carpet_stack = /obj/item/stack/tile/carpet
+	icon = 'icons/obj/smooth_structures/fancy_table_grey.dmi'
+
+/obj/structure/table/wood/fancy/blue
+	icon_state = "fancy_table_blue-0"
+	carpet_stack = /obj/item/stack/tile/carpetblue
+	icon = 'icons/obj/smooth_structures/fancy_table_blue.dmi'
+
+/obj/structure/table/wood/fancy/cyan
+	icon_state = "fancy_table_cyan-0"
+	carpet_stack = /obj/item/stack/tile/carpetblue3
+	icon = 'icons/obj/smooth_structures/fancy_table_cyan.dmi'
+
+/obj/structure/table/wood/fancy/green
+	icon_state = "fancy_table_green-0"
+	carpet_stack = /obj/item/stack/tile/carpetgreen
+	icon = 'icons/obj/smooth_structures/fancy_table_green.dmi'
+
+/obj/structure/table/wood/fancy/orange
+	icon_state = "fancy_table_orange-0"
+	carpet_stack = /obj/item/stack/tile/carpetorange
+	icon = 'icons/obj/smooth_structures/fancy_table_orange.dmi'
+
+/obj/structure/table/wood/fancy/purple
+	icon_state = "fancy_table_purple-0"
+	carpet_stack = /obj/item/stack/tile/carpetpurple
+	icon = 'icons/obj/smooth_structures/fancy_table_purple.dmi'
+
+/obj/structure/table/wood/fancy/red
+	icon_state = "fancy_table_red-0"
+	carpet_stack = /obj/item/stack/tile/carpetred
+	icon = 'icons/obj/smooth_structures/fancy_table_red.dmi'
+
+/obj/structure/table/wood/fancy/royalblack
+	icon_state = "fancy_table_royalblack-0"
+	carpet_stack = /obj/item/stack/tile/carpetblack
+	icon = 'icons/obj/smooth_structures/fancy_table_royalblack.dmi'
+
+/obj/structure/table/wood/fancy/royalblue
+	icon_state = "fancy_table_royalblue-0"
+	carpet_stack = /obj/item/stack/tile/carpetblue
+	icon = 'icons/obj/smooth_structures/fancy_table_royalblue.dmi'
+
+/obj/structure/table/reinforced
+	name = "reinforced table"
+	desc = "A reinforced version of the four legged table."
+	material = DEFAULT_FURNITURE_MATERIAL
+	reinforced = MATERIAL_PLASTEEL
+	icon = 'icons/obj/smooth_structures/reinforced_table.dmi'
+	icon_state = "reinforced_table-0"
+	deconstruction_ready = FALSE
+	health_max = 200
+	flipped = -1
+
+/obj/structure/table/reinforced/rglass
+	name = "reinforced glass table"
+	desc = "A reinforced version of the glass table."
+	icon = 'icons/obj/smooth_structures/rglass_table.dmi'
+	icon_state = "rglass_table-0"
+	material = MATERIAL_GLASS
+	reinforced = MATERIAL_PLASTEEL
+	buildstack = /obj/item/stack/material/glass
+
+/obj/structure/table/reinforced/plasmarglass
+	name = "reinforced plasma glass table"
+	desc = "A reinforced version of the plasma glass table."
+	icon = 'icons/obj/smooth_structures/rplasmaglass_table.dmi'
+	icon_state = "rplasmaglass_table-0"
+	material = MATERIAL_PHORON_GLASS
+	reinforced = MATERIAL_PLASTEEL
+	buildstack = /obj/item/stack/material/glass/phoronglass
+	smooth_icon = 'icons/obj/smooth_structures/rplasmaglass_table.dmi'
+	smooth_icon_state = "rplasmaglass_table"
+
+/obj/structure/table/reinforced/titaniumglass
+	name = "titanium glass table"
+	desc = "A titanium reinforced glass table, with a fresh coat of white paint."
+	icon = 'icons/obj/smooth_structures/titaniumglass_table.dmi'
+	icon_state = "titaniumglass_table-0"
+	material = MATERIAL_GLASS
+	reinforced = MATERIAL_TITANIUM
+	buildstack = /obj/item/stack/material/glass
+	smooth_icon = 'icons/obj/smooth_structures/titaniumglass_table.dmi'
+	smooth_icon_state = "titaniumglass_table"
+
+/obj/structure/table/reinforced/plastitaniumglass
+	name = "plastitanium glass table"
+	desc = "A table made of titanium reinforced silica-plasma composite. About as durable as it sounds."
+	icon = 'icons/obj/smooth_structures/plastitaniumglass_table.dmi'
+	icon_state = "plastitaniumglass_table-0"
+	material = MATERIAL_PHORON_GLASS
+	reinforced = MATERIAL_TITANIUM
+	buildstack = /obj/item/stack/material/glass/phoronglass
+	smooth_icon = 'icons/obj/smooth_structures/plastitaniumglass_table.dmi'
+	smooth_icon_state = "plastitaniumglass_table"

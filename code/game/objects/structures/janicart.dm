@@ -168,7 +168,7 @@
 
 
 //old style retardo-cart
-/obj/structure/bed/chair/janicart
+/obj/structure/chair/janicart
 	name = "janicart"
 	icon = 'icons/obj/vehicles.dmi'
 	icon_state = "pussywagon"
@@ -182,11 +182,11 @@
 	buckle_movable = FALSE
 
 
-/obj/structure/bed/chair/janicart/Initialize()
+/obj/structure/chair/janicart/Initialize()
 	. = ..()
 	create_reagents(100)
 
-/obj/structure/bed/chair/janicart/examine(mob/user, distance)
+/obj/structure/chair/janicart/examine(mob/user, distance)
 	. = ..()
 	if(distance > 1)
 		return
@@ -196,7 +196,7 @@
 		to_chat(user, "\A [mybag] is hanging on the [callme].")
 
 
-/obj/structure/bed/chair/janicart/attackby(obj/item/I, mob/user)
+/obj/structure/chair/janicart/attackby(obj/item/I, mob/user)
 	if(istype(I, /obj/item/mop))
 		if(reagents.total_volume > 1)
 			reagents.trans_to_obj(I, 2)
@@ -213,7 +213,7 @@
 		mybag = I
 
 
-/obj/structure/bed/chair/janicart/attack_hand(mob/user)
+/obj/structure/chair/janicart/attack_hand(mob/user)
 	if(mybag)
 		user.put_in_hands(mybag)
 		mybag = null
@@ -221,7 +221,7 @@
 		..()
 
 
-/obj/structure/bed/chair/janicart/relaymove(mob/user, direction)
+/obj/structure/chair/janicart/relaymove(mob/user, direction)
 	if(user.stat || user.stunned || user.weakened || user.paralysis)
 		unbuckle_mob()
 	if(istype(user.l_hand, /obj/item/key) || istype(user.r_hand, /obj/item/key))
@@ -231,18 +231,18 @@
 		to_chat(user, SPAN_NOTICE("You'll need the keys in one of your hands to drive this [callme]."))
 
 
-/obj/structure/bed/chair/janicart/Move()
+/obj/structure/chair/janicart/Move()
 	..()
 	if(buckled_mob && (buckled_mob.buckled == src))
 		buckled_mob.dropInto(loc)
 
 
-/obj/structure/bed/chair/janicart/post_buckle_mob(mob/living/M)
+/obj/structure/chair/janicart/post_buckle_mob(mob/living/M)
 	update_mob()
 	return ..()
 
 
-/obj/structure/bed/chair/janicart/unbuckle_mob()
+/obj/structure/chair/janicart/unbuckle_mob()
 	var/mob/living/M = ..()
 	if(M)
 		M.pixel_x = 0
@@ -250,7 +250,7 @@
 	return M
 
 
-/obj/structure/bed/chair/janicart/setDir()
+/obj/structure/chair/janicart/setDir()
 	..()
 	if(buckled_mob)
 		if(buckled_mob.loc != loc)
@@ -260,7 +260,7 @@
 	update_mob()
 
 
-/obj/structure/bed/chair/janicart/proc/update_mob()
+/obj/structure/chair/janicart/proc/update_mob()
 	if(buckled_mob)
 		buckled_mob.setDir(dir)
 		switch(dir)
@@ -278,7 +278,7 @@
 				buckled_mob.pixel_y = 7
 
 
-/obj/structure/bed/chair/janicart/bullet_act(obj/item/projectile/Proj)
+/obj/structure/chair/janicart/bullet_act(obj/item/projectile/Proj)
 	if(buckled_mob)
 		if(prob(85))
 			return buckled_mob.bullet_act(Proj)

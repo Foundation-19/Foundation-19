@@ -69,7 +69,7 @@
 /turf/unsimulated/floor/tile,
 /area/centcom)
 "aL" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 1
 	},
 /turf/simulated/floor/shuttle/black,
@@ -86,7 +86,7 @@
 	},
 /area/centcom)
 "aT" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 1
 	},
 /turf/simulated/floor/shuttle/black,
@@ -96,7 +96,7 @@
 /area/centcom)
 "aZ" = (
 /obj/structure/window/reinforced,
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -110,7 +110,7 @@
 /area/centcom)
 "bi" = (
 /obj/structure/window/reinforced,
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -123,7 +123,7 @@
 /area/site53/tram/mtf)
 "bB" = (
 /obj/structure/window/reinforced,
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -137,7 +137,7 @@
 /area/site53/tram/mtf)
 "bF" = (
 /obj/structure/window/reinforced,
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -259,7 +259,7 @@
 	},
 /area/centcom)
 "cF" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -268,7 +268,7 @@
 /turf/simulated/floor/shuttle/black,
 /area/centcom)
 "cG" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -293,7 +293,7 @@
 /turf/simulated/wall/r_wall,
 /area/site53/tram/mtf)
 "cU" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -302,7 +302,7 @@
 /turf/simulated/floor/shuttle/black,
 /area/site53/tram/mtf)
 "cY" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -326,7 +326,7 @@
 /turf/simulated/wall/r_wall,
 /area/site53/tram/mtf)
 "df" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /turf/simulated/floor/shuttle/black,
@@ -357,7 +357,7 @@
 /turf/simulated/floor/wood,
 /area/centcom/goc)
 "dt" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /turf/simulated/floor/shuttle/black,
@@ -371,13 +371,13 @@
 	},
 /area/centcom)
 "dD" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /turf/simulated/floor/shuttle/black,
 /area/site53/tram/mtf)
 "dE" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /turf/simulated/floor/shuttle/black,
@@ -629,7 +629,7 @@
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
 "fo" = (
-/obj/structure/bed/chair/office/dark,
+/obj/structure/chair/office/dark,
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp1102entrance)
 "fp" = (
@@ -714,7 +714,7 @@
 /turf/simulated/floor/tiled/steel_ridged,
 /area/site53/lhcz/scp1102entrance)
 "fD" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 1
 	},
 /turf/simulated/floor/lino,
@@ -967,7 +967,7 @@
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
 "gG" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
 "gH" = (
@@ -1006,7 +1006,7 @@
 /turf/unsimulated/floor/techfloor,
 /area/centcom)
 "gS" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 4
 	},
 /obj/effect/floor_decal/industrial/warning{
@@ -1027,7 +1027,7 @@
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
 "gW" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8;
 	icon_state = "officechair_white_preview"
 	},
@@ -1112,7 +1112,7 @@
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
 "hm" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 8
 	},
 /turf/simulated/floor/wood,
@@ -1206,7 +1206,7 @@
 /turf/simulated/floor/tiled/kafel_full,
 /area/site53/lhcz/scp1102entrance)
 "hA" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /turf/simulated/floor/tiled/kafel_full,
 /area/site53/lhcz/scp1102entrance)
 "hB" = (
@@ -1225,7 +1225,7 @@
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
 "hF" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -1358,7 +1358,7 @@
 	},
 /area/centcom)
 "ia" = (
-/obj/structure/bed/chair/wheelchair{
+/obj/structure/chair/wheelchair{
 	dir = 4
 	},
 /obj/effect/floor_decal/corner/blue/border{
@@ -1449,7 +1449,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/lhcz/scp1102entrance)
 "it" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 4;
 	icon_state = "chair_preview"
 	},
@@ -1622,7 +1622,7 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/lhcz/scp1102entrance)
 "iZ" = (
-/obj/structure/bed/chair/comfy/brown{
+/obj/structure/chair/comfy/brown{
 	dir = 4
 	},
 /turf/simulated/floor/wood,
@@ -1644,7 +1644,7 @@
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
 "jd" = (
-/obj/structure/bed/chair/comfy/lime{
+/obj/structure/chair/comfy/lime{
 	dir = 8
 	},
 /turf/simulated/floor/wood,
@@ -1855,7 +1855,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/tram/car1)
 "jO" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
@@ -1922,7 +1922,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/centcom/chaos)
 "jZ" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /obj/machinery/light{
 	dir = 8;
 	icon_state = "tube1"
@@ -1930,7 +1930,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/tram/car1)
 "ka" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -1976,7 +1976,7 @@
 /turf/simulated/floor/wood,
 /area/centcom/chaos)
 "km" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
@@ -2114,11 +2114,11 @@
 	},
 /area/centcom)
 "kP" = (
-/obj/structure/bed/chair/comfy/black,
+/obj/structure/chair/comfy/black,
 /turf/simulated/floor/lino,
 /area/centcom/chaos)
 "kQ" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /turf/simulated/floor/tiled/steel_grid,
 /area/centcom/chaos)
 "kS" = (
@@ -2147,7 +2147,7 @@
 /turf/simulated/floor/lino,
 /area/centcom/chaos)
 "kZ" = (
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/chair/comfy/black{
 	dir = 8
 	},
 /turf/simulated/floor/lino,
@@ -2188,13 +2188,13 @@
 /turf/simulated/floor/lino,
 /area/centcom/chaos)
 "lv" = (
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/chair/comfy/black{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/centcom/chaos)
 "lw" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8;
 	icon_state = "officechair_white_preview"
 	},
@@ -2386,7 +2386,7 @@
 	dir = 4;
 	icon_state = "tube1"
 	},
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -2409,7 +2409,7 @@
 	},
 /area/centcom)
 "mG" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -2526,7 +2526,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/centcom/chaos)
 "np" = (
-/obj/structure/bed/chair/comfy/black,
+/obj/structure/chair/comfy/black,
 /turf/simulated/floor/tiled/techfloor,
 /area/centcom/chaos)
 "nq" = (
@@ -2697,7 +2697,7 @@
 /turf/unsimulated/beach/sand,
 /area/beach)
 "ob" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -2765,7 +2765,7 @@
 	},
 /area/centcom)
 "ol" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
@@ -2775,7 +2775,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/tram/car1)
 "om" = (
-/obj/structure/bed/chair/comfy/black{
+/obj/structure/chair/comfy/black{
 	dir = 4
 	},
 /turf/simulated/floor/lino,
@@ -3107,7 +3107,7 @@
 	},
 /area/centcom)
 "pM" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/effect/landmark{
 	name = "endgame_exit"
 	},
@@ -3402,7 +3402,7 @@
 	dir = 8;
 	icon_state = "tube1"
 	},
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -5457,7 +5457,7 @@
 	},
 /area/centcom)
 "xD" = (
-/obj/structure/bed/chair/padded/blue,
+/obj/structure/chair/padded/blue,
 /turf/unsimulated/floor{
 	icon = 'icons/turf/flooring/tiles.dmi';
 	icon_state = "monotiledark"
@@ -6239,7 +6239,7 @@
 	},
 /area/centcom)
 "Dd" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/unsimulated/floor{
@@ -6256,7 +6256,7 @@
 	},
 /area/centcom)
 "Dq" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/unsimulated/floor{
@@ -6323,7 +6323,7 @@
 /turf/unsimulated/floor/tile,
 /area/centcom)
 "Eb" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/unsimulated/floor{
@@ -6580,7 +6580,7 @@
 	},
 /area/centcom)
 "GR" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/unsimulated/floor{
@@ -7897,7 +7897,7 @@
 /turf/simulated/floor,
 /area/centcom)
 "PF" = (
-/obj/structure/bed/chair/padded{
+/obj/structure/chair/padded{
 	dir = 4
 	},
 /turf/unsimulated/floor{
@@ -8394,7 +8394,7 @@
 	},
 /area/centcom)
 "RO" = (
-/obj/structure/bed/chair/padded{
+/obj/structure/chair/padded{
 	dir = 8
 	},
 /turf/unsimulated/floor{
@@ -8711,7 +8711,7 @@
 /turf/unsimulated/wall,
 /area/centcom)
 "Us" = (
-/obj/structure/bed/chair/padded{
+/obj/structure/chair/padded{
 	dir = 1
 	},
 /turf/unsimulated/floor{
@@ -8756,7 +8756,7 @@
 	},
 /area/centcom)
 "UH" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/unsimulated/floor/techfloor,
@@ -8797,7 +8797,7 @@
 /turf/unsimulated/floor/tile,
 /area/centcom)
 "UX" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -8918,7 +8918,7 @@
 /turf/unsimulated/floor/techfloor,
 /area/centcom)
 "We" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/unsimulated/floor/techfloor,
@@ -8972,7 +8972,7 @@
 /turf/unsimulated/floor/techfloor,
 /area/centcom)
 "WN" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/unsimulated/floor/techfloor,
 /area/centcom)
 "WR" = (
@@ -9089,7 +9089,7 @@
 /turf/unsimulated/floor/techfloor,
 /area/centcom)
 "YL" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -9120,7 +9120,7 @@
 /turf/unsimulated/floor/techfloor,
 /area/centcom)
 "YQ" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /obj/machinery/light{
 	dir = 4
 	},

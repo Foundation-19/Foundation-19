@@ -1,3 +1,4 @@
+/*
 /turf/simulated/wall/ascent
 	color = COLOR_PURPLE
 
@@ -28,3 +29,4 @@
 	name = "floor"
 	icon_state = "jaggy"
 	color = COLOR_GRAY40
+*/

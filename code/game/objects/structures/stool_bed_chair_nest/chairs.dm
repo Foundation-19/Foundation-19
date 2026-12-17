@@ -1,21 +1,38 @@
-/obj/structure/bed/chair	//YES, chairs are a type of bed, which are a type of stool. This works, believe me.	-Pete
+/obj/structure/chair
+	parent_type = /obj/structure/bed
 	name = "chair"
 	desc = "You sit in this, either by will or force."
-	icon_state = "chair_preview"
-	color = "#666666"
+	icon_state = "chair"
 	base_icon = "chair"
 	buckle_dir = 0
 	buckle_lying = 0 //force people to sit up in chairs when buckled
 	obj_flags = OBJ_FLAG_ROTATABLE
+	health_max = 250
+	var/buildstacktype = /obj/item/stack/material/iron
+	var/buildstackamount = 1
+	var/item_chair = /obj/item/chair
 	var/propelled = 0 // Check for fire-extinguisher-driven chairs
 	buckle_movable = TRUE
 
-/obj/structure/bed/chair/do_simple_ranged_interaction(mob/user)
+/obj/structure/chair/do_simple_ranged_interaction(mob/user)
 	if(!buckled_mob && user)
 		rotate(user)
 	return TRUE
 
-/obj/structure/bed/chair/attackby(obj/item/W as obj, mob/user as mob)
+/obj/structure/chair/examine(mob/user)
+	. = ..()
+	. += SPAN_NOTICE("It's held together by a handful of bolts.")
+
+/obj/structure/chair/dismantle()
+	var/turf/drop_location = get_turf(src)
+	if(buildstacktype)
+		new buildstacktype(drop_location, buildstackamount)
+	else if(material)
+		material.place_sheet(drop_location)
+	if(padding_material)
+		padding_material.place_sheet(drop_location)
+
+/obj/structure/chair/attackby(obj/item/W as obj, mob/user as mob)
 	..()
 	if(!padding_material && istype(W, /obj/item/assembly/shock_kit))
 		var/obj/item/assembly/shock_kit/SK = W
@@ -24,7 +41,7 @@
 			return
 		if(!user.unEquip(SK))
 			return
-		var/obj/structure/bed/chair/e_chair/E = new (src.loc, material.name)
+		var/obj/structure/chair/e_chair/E = new (src.loc, material.name)
 		playsound(src.loc, 'sounds/items/Deconstruct.ogg', 50, 1)
 		E.setDir(dir)
 		E.part = SK
@@ -32,53 +49,63 @@
 		SK.master = E
 		qdel(src)
 
-/obj/structure/bed/chair/post_buckle_mob()
+/obj/structure/chair/post_buckle_mob(mob/living/M)
+	. = ..(M)
 	update_icon()
-	return ..()
+	handle_layer()
 
-/obj/structure/bed/chair/on_update_icon()
-	..()
-
-	var/cache_key = "[base_icon]-[material.name]-over"
+/obj/structure/chair/on_update_icon()
+	icon_state = ""
+	cut_overlays()
+	var/show_above_occupant = buckled_mob && buckled_mob.dir == NORTH
+	var/cache_key = "[base_icon]-[material.name]-chair-[show_above_occupant]"
+	var/padding_tint = get_padding_color()
 	if(isnull(stool_cache[cache_key]))
-		var/image/I = image('icons/obj/furniture.dmi', "[base_icon]_over")
+		var/image/I = image('icons/obj/furniture.dmi', base_icon)
 		if(material_alteration & MATERIAL_ALTERATION_COLOR)
 			I.color = material.icon_colour
-		I.layer = ABOVE_HUMAN_LAYER
+		if(show_above_occupant)
+			I.layer = ABOVE_HUMAN_LAYER
 		stool_cache[cache_key] = I
 	add_overlay(stool_cache[cache_key])
-	// Padding overlay.
+
 	if(padding_material)
-		var/padding_cache_key = "[base_icon]-padding-[padding_material.name]-over"
+		var/padding_cache_key = "[base_icon]-padding-[padding_material.name]-[padding_tint]-chair-[show_above_occupant]"
 		if(isnull(stool_cache[padding_cache_key]))
-			var/image/I =  image(icon, "[base_icon]_padding_over")
-			if(material_alteration & MATERIAL_ALTERATION_COLOR)
-				I.color = padding_material.icon_colour
-			I.layer = ABOVE_HUMAN_LAYER
+			var/image/I = image(icon, "[base_icon]_padding")
+			if(padding_tint)
+				I.color = padding_tint
+			if(show_above_occupant)
+				I.layer = ABOVE_HUMAN_LAYER
 			stool_cache[padding_cache_key] = I
 		add_overlay(stool_cache[padding_cache_key])
 
 	if(buckled_mob)
-		if(padding_material)
-			cache_key = "[base_icon]-armrest-[padding_material.name]"
-		if(isnull(stool_cache[cache_key]))
+		var/armrest_cache_key = "[base_icon]-armrest-[material.name]"
+		if(isnull(stool_cache[armrest_cache_key]))
 			var/image/I = image(icon, "[base_icon]_armrest")
 			I.layer = ABOVE_HUMAN_LAYER
 			if(material_alteration & MATERIAL_ALTERATION_COLOR)
 				I.color = material.icon_colour
-			stool_cache[cache_key] = I
-		add_overlay(stool_cache[cache_key])
+			stool_cache[armrest_cache_key] = I
+		add_overlay(stool_cache[armrest_cache_key])
 		if(padding_material)
-			cache_key = "[base_icon]-padding-armrest-[padding_material.name]"
+			cache_key = "[base_icon]-padding-armrest-[padding_material.name]-[padding_tint]"
 			if(isnull(stool_cache[cache_key]))
 				var/image/I = image(icon, "[base_icon]_padding_armrest")
 				I.layer = ABOVE_HUMAN_LAYER
-				if(material_alteration & MATERIAL_ALTERATION_COLOR)
-					I.color = padding_material.icon_colour
+				if(padding_tint)
+					I.color = padding_tint
 				stool_cache[cache_key] = I
 			add_overlay(stool_cache[cache_key])
 
-/obj/structure/bed/chair/rotate(mob/user)
+	if(material_alteration & MATERIAL_ALTERATION_NAME)
+		SetName(padding_material ? "[padding_material.adjective_name] [initial(name)]" : "[material.adjective_name] [initial(name)]")
+	if(material_alteration & MATERIAL_ALTERATION_DESC)
+		desc = initial(desc)
+		desc += padding_material ? " It's made of [material.use_name] and covered with [padding_material.use_name]." : " It's made of [material.use_name]."
+
+/obj/structure/chair/rotate(mob/user)
 	if(!CanPhysicallyInteract(user))
 		to_chat(user, SPAN_NOTICE("You can't interact with \the [src] right now!"))
 		return
@@ -86,135 +113,110 @@
 	setDir(turn(dir, 90))
 	update_icon()
 
-/obj/structure/bed/chair/setDir()
-	..()
+/obj/structure/chair/setDir(newdir)
+	..(newdir)
+	handle_rotation(newdir)
 
-/obj/structure/bed/chair/padded/red/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_CARPET)
+/obj/structure/chair/proc/handle_rotation(direction)
+	handle_layer()
+	if(buckled_mob)
+		buckled_mob.setDir(direction)
 
-/obj/structure/bed/chair/padded/brown/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_LEATHER_GENERIC)
+/obj/structure/chair/proc/handle_layer()
+	if(buckled_mob && dir == NORTH)
+		layer = ABOVE_HUMAN_LAYER
+	else
+		layer = OBJ_LAYER
 
-/obj/structure/bed/chair/padded/teal/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "teal")
+/obj/structure/chair/MouseDrop(over_object, src_location, over_location)
+	var/mob/user = usr
+	if(over_object != user || !CanMouseDrop(over_object, user) || !item_chair || buckled_mob)
+		return
+	user.visible_message(SPAN_NOTICE("[user] grabs \the [src.name]."), SPAN_NOTICE("You grab \the [src.name]."))
+	var/obj/item/chair/C = new item_chair(loc)
+	C.origin_type = type
+	C.chair_material = material
+	C.buildstacktype = buildstacktype
+	C.buildstackamount = buildstackamount
+	C.padding_material = padding_material
+	C.padding_color = padding_color
+	TransferComponents(C)
+	user.put_in_hands(C)
+	qdel(src)
 
-/obj/structure/bed/chair/padded/black/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "black")
+/obj/structure/chair/padded
+	name = "comfy chair"
+	icon_state = "chair_padded"
+	base_icon = "chair_padded"
+	padding_color = rgb(255,255,255)
 
-/obj/structure/bed/chair/padded/green/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "green")
+/obj/structure/chair/padded/brown
+	padding_color = "#462f1c"
 
-/obj/structure/bed/chair/padded/purple/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "purple")
+/obj/structure/chair/padded/beige
+	padding_color = "#f0eec6"
 
-/obj/structure/bed/chair/padded/blue/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "blue")
+/obj/structure/chair/padded/teal
+	padding_color = "#75d6d6"
 
-/obj/structure/bed/chair/padded/beige/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "beige")
+/obj/structure/chair/padded/black
+	padding_color = "#3d3c38"
 
-/obj/structure/bed/chair/padded/lime/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "lime")
-
-/obj/structure/bed/chair/padded/yellow/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "yellow")
+/obj/structure/chair/padded/lime
+	padding_color = "#c1f868"
 
 // Leaving this in for the sake of compilation.
-/obj/structure/bed/chair/comfy
+/obj/structure/chair/comfy
 	name = "comfy chair"
-	desc = "It's a chair. It looks comfy."
-	icon_state = "comfychair_preview"
+	desc = "It looks comfy."
+	icon_state = "comfychair"
 	base_icon = "comfychair"
+	color = rgb(255,255,255)
+	health_max = 70
+	buildstackamount = 2
+	item_chair = null
 
-/obj/structure/bed/chair/comfy/brown/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_LEATHER_GENERIC)
+/obj/structure/chair/comfy/brown
+	color = "#462f1c"
 
-/obj/structure/bed/chair/comfy/red/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_CARPET)
+/obj/structure/chair/comfy/beige
+	color = "#f0eec6"
 
-/obj/structure/bed/chair/comfy/teal/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "teal")
+/obj/structure/chair/comfy/teal
+	color = "#75d6d6"
 
-/obj/structure/bed/chair/comfy/black/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "black")
+/obj/structure/chair/comfy/black
+	color = "#3d3c38"
 
-/obj/structure/bed/chair/comfy/green/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "green")
+/obj/structure/chair/comfy/lime
+	color = "#c1f868"
 
-/obj/structure/bed/chair/comfy/purple/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "purple")
+/obj/structure/chair/comfy/shuttle
+	name = "shuttle seat"
+	desc = "A comfortable, secure seat. It has a more sturdy looking buckling system, for smoother flights."
+	icon_state = "shuttle_chair"
+	buildstacktype = /obj/item/stack/material/titanium
 
-/obj/structure/bed/chair/comfy/blue/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "blue")
+/obj/structure/chair/comfy/shuttle/tactical
+	name = "tactical chair"
 
-/obj/structure/bed/chair/comfy/beige/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "beige")
+/obj/structure/chair/comfy/carp
+	name = "carpskin chair"
+	desc = "A luxurious chair covered in shimmering purple scales."
+	icon_state = "carp_chair"
+	base_icon = "carp_chair"
+	buildstacktype = null
 
-/obj/structure/bed/chair/comfy/lime/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "lime")
-
-/obj/structure/bed/chair/comfy/yellow/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "yellow")
-
-/obj/structure/bed/chair/comfy/captain
-	name = "captain chair"
-	desc = "It's a chair. Only for the highest ranked asses."
-	icon_state = "capchair_preview"
-	base_icon = "capchair"
-
-/obj/structure/bed/chair/comfy/captain/on_update_icon()
-	..()
-	var/image/I = image(icon, "[base_icon]_special")
-	I.layer = ABOVE_HUMAN_LAYER
-	add_overlay(I)
-
-/obj/structure/bed/chair/comfy/captain/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc,MATERIAL_STEEL,"blue")
-
-/obj/structure/bed/chair/armchair
-	name = "armchair"
-	desc = "It's an armchair. It looks comfy."
-	icon_state = "armchair_preview"
-	base_icon = "armchair"
-	buckle_movable = FALSE
-
-/obj/structure/bed/chair/armchair/brown/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_LEATHER_GENERIC)
-
-/obj/structure/bed/chair/armchair/red/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_CARPET)
-
-/obj/structure/bed/chair/armchair/teal/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "teal")
-
-/obj/structure/bed/chair/armchair/black/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "black")
-
-/obj/structure/bed/chair/armchair/green/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "green")
-
-/obj/structure/bed/chair/armchair/purple/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "purple")
-
-/obj/structure/bed/chair/armchair/blue/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "blue")
-
-/obj/structure/bed/chair/armchair/beige/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "beige")
-
-/obj/structure/bed/chair/armchair/lime/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "lime")
-
-/obj/structure/bed/chair/armchair/yellow/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "yellow")
-
-/obj/structure/bed/chair/office
-	name = "office chair"
-	icon_state = "officechair_preview"
-	base_icon = "officechair"
+/obj/structure/chair/office
+	name = "swivel chair"
+	desc = "The most joyful type of chair, always best paired with a fire extinguisher when your boss isn't looking! Wheee!"
+	icon_state = "officechair_dark"
+	base_icon = "officechair_dark"
 	anchored = FALSE
+	buildstackamount = 5
+	item_chair = null
 
-/obj/structure/bed/chair/office/Move()
+/obj/structure/chair/office/Move()
 	. = ..()
 	if(buckled_mob)
 		var/mob/living/occupant = buckled_mob
@@ -226,7 +228,7 @@
 			else
 				unbuckle_mob()
 
-/obj/structure/bed/chair/office/Bump(atom/A)
+/obj/structure/chair/office/Bump(atom/A)
 	..()
 	if(!buckled_mob)	return
 
@@ -251,156 +253,231 @@
 			victim.apply_damage(10, BRUTE, def_zone)
 		occupant.visible_message(SPAN_DANGER("[occupant] crashed into \the [A]!"))
 
-/obj/structure/bed/chair/office/light/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_CLOTH)
+/obj/structure/chair/office/tactical
+	name = "tactical swivel chair"
 
-/obj/structure/bed/chair/office/dark/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "black")
+/obj/structure/chair/office/light
+	icon_state = "officechair_white"
+	base_icon = "officechair_white"
 
-/obj/structure/bed/chair/office/comfy
-	name = "comfy office chair"
-	desc = "It's an office chair. It looks comfy."
-	icon_state = "comfyofficechair_preview"
-	base_icon = "comfyofficechair"
+/obj/structure/chair/office/stationary
+	desc = "The most joyful type of chair, nerfed down to only the spinning, as it's bolted down to the floor.."
+	anchored = TRUE
+	icon_state = "stationary_officechair_dark"
+	base_icon = "stationary_officechair_dark"
 
-/obj/structure/bed/chair/office/comfy/brown/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_LEATHER_GENERIC)
+/obj/structure/chair/office/stationary/light
+	icon_state = "stationary_officechair_white"
+	base_icon = "stationary_officechair_white"
 
-/obj/structure/bed/chair/office/comfy/red/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, MATERIAL_CARPET)
+/obj/structure/chair/office/comfy
+	name = "comfy swivel chair"
+	desc = "The most joyful type of chair, always best paired with a fire extinguisher when your boss isn't looking! Wheee! This one is extra comfy!"
+	icon_state = "comfy_officechair_dark"
+	base_icon = "comfy_officechair_dark"
+	buildstackamount = 6
 
-/obj/structure/bed/chair/office/comfy/teal/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "teal")
+/obj/structure/chair/office/comfy/stationary
+	desc = "The most joyful type of chair, nerfed down to only the spinning, as it's bolted down to the floor.."
+	anchored = TRUE
+	icon_state = "comfy_stationary_officechair_dark"
+	base_icon = "comfy_stationary_officechair_dark"
 
-/obj/structure/bed/chair/office/comfy/black/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "black")
+/obj/structure/chair/office/comfy/light
+	icon_state = "comfy_officechair_white"
+	base_icon = "comfy_officechair_white"
 
-/obj/structure/bed/chair/office/comfy/green/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "green")
+/obj/structure/chair/office/comfy/light/stationary
+	desc = "The most joyful type of chair, nerfed down to only the spinning, as it's bolted down to the floor.."
+	anchored = TRUE
+	icon_state = "comfy_stationary_officechair_white"
+	base_icon = "comfy_stationary_officechair_white"
 
-/obj/structure/bed/chair/office/comfy/purple/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "purple")
+/obj/structure/chair/stool
+	name = "stool"
+	desc = "Apply butt."
+	icon_state = "stool"
+	base_icon = "stool"
+	can_buckle = FALSE
+	buildstackamount = 1
+	item_chair = /obj/item/chair/stool
 
-/obj/structure/bed/chair/office/comfy/blue/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "blue")
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool, 0)
 
-/obj/structure/bed/chair/office/comfy/beige/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "beige")
+/obj/structure/chair/stool/bar
+	name = "bar stool"
+	desc = "It has some unsavory stains on it..."
+	icon_state = "bar"
+	base_icon = "bar"
+	item_chair = /obj/item/chair/stool/bar
 
-/obj/structure/bed/chair/office/comfy/lime/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "lime")
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 
-/obj/structure/bed/chair/office/comfy/yellow/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc, newmaterial, "yellow")
-
-/obj/structure/bed/chair/shuttle
-	name = "shuttle seat"
-	desc = "A comfortable, secure seat. It has a sturdy-looking buckling system for smoother flights."
-	base_icon = "shuttle_chair"
-	icon_state = "shuttle_chair_preview"
-	buckling_sound = 'sounds/effects/metal_close.ogg'
-	buckle_movable = FALSE
-
-/obj/structure/bed/chair/shuttle/post_buckle_mob()
-	if(buckled_mob)
-		base_icon = "shuttle_chair-b"
-	else
-		base_icon = "shuttle_chair"
-	..()
-
-/obj/structure/bed/chair/shuttle/on_update_icon()
-	..()
-	if(!buckled_mob)
-		var/image/I = image(icon, "[base_icon]_special")
-		I.layer = ABOVE_HUMAN_LAYER
-		if(material_alteration & MATERIAL_ALTERATION_COLOR)
-			I.color = material.icon_colour
-		add_overlay(I)
-
-/obj/structure/bed/chair/shuttle/blue/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc,MATERIAL_STEEL,"blue")
-
-/obj/structure/bed/chair/shuttle/black/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc,MATERIAL_STEEL,"black")
-
-/obj/structure/bed/chair/shuttle/white/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
-	..(newloc,MATERIAL_STEEL,MATERIAL_CLOTH)
-
-/obj/structure/bed/chair/wood
-	name = "classic chair"
+/obj/structure/chair/wood
+	name = "wooden chair"
 	desc = "Old is never too old to not be in fashion."
+	icon_state = "wooden_chair"
 	base_icon = "wooden_chair"
-	icon_state = "wooden_chair_preview"
 	color = WOOD_COLOR_GENERIC
-	var/chair_material = MATERIAL_WOOD
+	buildstacktype = /obj/item/stack/material/wood
+	buildstackamount = 3
+	item_chair = /obj/item/chair/wood
 	buckle_movable = FALSE
 
-/obj/structure/bed/chair/wood/attackby(obj/item/W as obj, mob/user as mob)
-	if(istype(W,/obj/item/stack) || istype(W, /obj/item/wirecutters))
-		return
+/obj/structure/chair/wood/mahogany
+	color = WOOD_COLOR_RICH
+	buildstacktype = /obj/item/stack/material/wood/mahogany
+
+/obj/structure/chair/wood/maple
+	color = WOOD_COLOR_PALE
+	buildstacktype = /obj/item/stack/material/wood/maple
+
+/obj/structure/chair/wood/ebony
+	color = WOOD_COLOR_BLACK
+	buildstacktype = /obj/item/stack/material/wood/ebony
+
+/obj/structure/chair/wood/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	buildstacktype = /obj/item/stack/material/wood/walnut
+
+/obj/structure/chair/wood/wings
+	icon_state = "wooden_chair_wings"
+	base_icon = "wooden_chair_wings"
+	item_chair = /obj/item/chair/wood/wings
+
+/obj/structure/chair/wood/wings/mahogany
+	color = WOOD_COLOR_RICH
+	buildstacktype = /obj/item/stack/material/wood/mahogany
+
+/obj/structure/chair/wood/wings/maple
+	color = WOOD_COLOR_PALE
+	buildstacktype = /obj/item/stack/material/wood/maple
+
+/obj/structure/chair/wood/wings/ebony
+	color = WOOD_COLOR_BLACK
+	buildstacktype = /obj/item/stack/material/wood/ebony
+
+/obj/structure/chair/wood/wings/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	buildstacktype = /obj/item/stack/material/wood/walnut
+
+/obj/structure/chair/plastic
+	name = "folding plastic chair"
+	desc = "No matter how much you squirm, it'll still be uncomfortable."
+	icon_state = "plastic_chair"
+	base_icon = "plastic_chair"
+	health_max = 50
+	buildstacktype = /obj/item/stack/material/plastic
+	buildstackamount = 2
+	item_chair = /obj/item/chair/plastic
+
+/obj/structure/chair/plastic/post_buckle_mob(mob/living/M)
+	if(M == buckled_mob)
+		M.pixel_y += 2
+	else
+		M.pixel_y -= 2
 	..()
 
-/obj/structure/bed/chair/wood/New(newloc)
-	..(newloc, chair_material)
+/obj/structure/chair/musical
+	name = "musical chair"
+	desc = "You listen to this. Either by will or by force."
+	icon_state = "chair"
+	base_icon = "chair"
+	item_chair = /obj/item/chair/musical
 
-/obj/structure/bed/chair/wood/mahogany
-	color = WOOD_COLOR_RICH
-	chair_material = MATERIAL_MAHOGANY
+/obj/item/chair
+	name = "chair"
+	desc = "A portable chair used to defend yourself in a bar fight."
+	icon = 'icons/obj/furniture.dmi'
+	icon_state = "chair_toppled"
+	w_class = ITEM_SIZE_HUGE
+	force = 8
+	throwforce = 10
+	throw_range = 3
+	var/break_chance = 5
+	var/origin_type = /obj/structure/chair
+	var/buildstacktype = /obj/item/stack/material/iron
+	var/buildstackamount = 1
+	var/material/chair_material
+	var/material/padding_material
+	var/padding_color
 
-/obj/structure/bed/chair/wood/maple
-	color = WOOD_COLOR_PALE
-	chair_material = MATERIAL_MAPLE
+/obj/item/chair/attack_self(mob/user)
+	plant(user)
 
-/obj/structure/bed/chair/wood/ebony
-	color = WOOD_COLOR_BLACK
-	chair_material = MATERIAL_EBONY
+/obj/item/chair/proc/plant(mob/user)
+	var/turf/placement = get_turf(loc)
+	if(!placement)
+		return
+	for(var/obj/A in placement)
+		if(istype(A, /obj/structure/chair) || A.density)
+			to_chat(user, SPAN_WARNING("There is already something in the way."))
+			return
+	user.visible_message(SPAN_NOTICE("[user] unfolds \the [src]."), SPAN_NOTICE("You unfold \the [src]."))
+	var/obj/structure/chair/C = new origin_type(placement)
+	if(chair_material)
+		C.material = chair_material
+	C.buildstacktype = buildstacktype
+	C.buildstackamount = buildstackamount
+	C.padding_material = padding_material
+	C.padding_color = padding_color
+	C.update_icon()
+	C.setDir(user.dir)
+	TransferComponents(C)
+	qdel(src)
 
-/obj/structure/bed/chair/wood/walnut
-	color = WOOD_COLOR_CHOCOLATE
-	chair_material = MATERIAL_WALNUT
+/obj/item/chair/afterattack(atom/target, mob/living/user, proximity)
+	. = ..()
+	if(!proximity || !prob(break_chance))
+		return
+	user.visible_message(SPAN_DANGER("[user] smashes \the [src] to pieces against \the [target]!"))
+	smash(user)
 
-/obj/structure/bed/chair/wood/wings
-	name = "winged chair"
-	base_icon = "wooden_chair_wings"
-	icon_state = "wooden_chair_wings_preview"
+/obj/item/chair/proc/smash(mob/living/user)
+	var/turf/drop_location = get_turf(loc)
+	var/remaining_mats = buildstackamount - 1
+	if(buildstacktype && remaining_mats > 0)
+		for(var/i = 1 to remaining_mats)
+			new buildstacktype(drop_location)
+	else if(chair_material)
+		chair_material.place_sheet(drop_location)
+	qdel(src)
 
-/obj/structure/bed/chair/wood/wings/mahogany
-	color = WOOD_COLOR_RICH
-	chair_material = MATERIAL_MAHOGANY
+/obj/item/chair/stool
+	name = "stool"
+	icon_state = "stool_toppled"
+	origin_type = /obj/structure/chair/stool
+	break_chance = 0
 
-/obj/structure/bed/chair/wood/wings/maple
-	color = WOOD_COLOR_PALE
-	chair_material = MATERIAL_MAPLE
+/obj/item/chair/stool/bar
+	name = "bar stool"
+	icon_state = "bar_stool_toppled"
+	origin_type = /obj/structure/chair/stool/bar
 
-/obj/structure/bed/chair/wood/wings/ebony
-	color = WOOD_COLOR_BLACK
-	chair_material = MATERIAL_EBONY
+/obj/item/chair/wood
+	name = "wooden chair"
+	icon_state = "wooden_chair_toppled"
+	origin_type = /obj/structure/chair/wood
+	buildstacktype = /obj/item/stack/material/wood
+	buildstackamount = 3
+	break_chance = 50
 
-/obj/structure/bed/chair/wood/wings/walnut
-	color = WOOD_COLOR_CHOCOLATE
-	chair_material = MATERIAL_WALNUT
+/obj/item/chair/wood/wings
+	icon_state = "wooden_chair_wings_toppled"
+	origin_type = /obj/structure/chair/wood/wings
 
-/obj/structure/bed/chair/pew
-	name = "pew"
-	desc = "A long, simple bench with a backboard, commonly found in places of worship, courtrooms and so on. Not known for being particularly comfortable."
-	icon_state = "pew"
-	base_icon = "pew"
-	color = WOOD_COLOR_GENERIC
-	var/material/pew_material = MATERIAL_WOOD
-	obj_flags = 0
-	buckle_movable = FALSE
+/obj/item/chair/plastic
+	name = "folding plastic chair"
+	icon_state = "folded_chair"
+	origin_type = /obj/structure/chair/plastic
+	buildstacktype = /obj/item/stack/material/plastic
+	buildstackamount = 2
+	break_chance = 25
 
-/obj/structure/bed/chair/pew/left
-	icon_state = "pew_left"
-	base_icon = "pew_left"
-
-/obj/structure/bed/chair/pew/New(newloc)
-	..(newloc, pew_material)
-
-/obj/structure/bed/chair/pew/mahogany
-	color = WOOD_COLOR_RICH
-	pew_material = MATERIAL_MAHOGANY
-
-/obj/structure/bed/chair/pew/left/mahogany
-	color = WOOD_COLOR_RICH
-	pew_material = MATERIAL_MAHOGANY
+/obj/item/chair/musical
+	name = "musical chair"
+	desc = "A musical chair you can pick up and place wherever you like."
+	origin_type = /obj/structure/chair/musical
+	icon_state = "musical_chair"
+	origin_type = /obj/structure/chair/plastic
+	buildstacktype = /obj/item/stack/material/plastic

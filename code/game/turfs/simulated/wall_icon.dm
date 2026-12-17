@@ -11,10 +11,18 @@
 		construction_stage = null
 	if(!material)
 		material = SSmaterials.get_material_by_name(DEFAULT_WALL_MATERIAL)
+	material_color = material.wall_color || material.icon_colour
 	if(material)
 		explosion_resistance = material.explosion_resistance
 	if(reinf_material && reinf_material.explosion_resistance > explosion_resistance)
 		explosion_resistance = reinf_material.explosion_resistance
+
+	if(reinf_material)
+		icon = material.reinforced_wall_icon
+		stripe_icon = material.reinforced_wall_stripe_icon
+	else
+		icon = material.wall_icon
+		stripe_icon = material.wall_stripe_icon
 
 	if(reinf_material)
 		SetName("reinforced [material.display_name] [material.wall_name]")
@@ -37,84 +45,59 @@
 	update_material()
 
 /turf/simulated/wall/on_update_icon()
-
-	..()
-
 	if(!material)
-		return
+		return ..()
+
+	if(density)
+		icon_state = "[base_icon_state]-[wall_icon_junction]"
+	else if("fwall_open" in icon_states(icon))
+		icon_state = "fwall_open"
 
 	if(!damage_overlays[1]) //list hasn't been populated; note that it is always of fixed length, so we must check for membership.
 		generate_overlays()
 
-	var/base_color = paint_color ? paint_color : material.icon_colour
-	var/reinf_color = reinf_material ? (paint_color ? paint_color : reinf_material.icon_colour) : null
+	var/plating_color = paint_color || material_color || material.icon_colour
+	var/stripe_tint = stripe_color || paint_color || material_color || material.icon_colour
 	var/dmg_index = 0
 	if(get_damage_value() != 0)
 		dmg_index = round((get_damage_percentage() / 100) * damage_overlays.len) + 1
 		if(dmg_index > damage_overlays.len)
 			dmg_index = damage_overlays.len
 
-	// Everything below only changes when one of these inputs changes. If they
-	// are identical to last time, the overlays are already correct -- bail out
-	// instead of cut_overlays() + adding a dozen images again.
-	var/wc = wall_connections ? wall_connections.Join() : ""
-	var/oc = other_connections ? other_connections.Join() : ""
-	var/signature = "[material?.type]|[material?.icon_base]|[base_color]|[reinf_material?.type]|[reinf_material?.icon_reinf]|[reinf_color]|[construction_stage]|[stripe_color]|[density]|[dmg_index]|[wc]|[oc]"
+	color = plating_color
+	var/signature = "[icon]|[icon_state]|[plating_color]|[stripe_icon]|[stripe_tint]|[neighbor_stripe]|[construction_stage]|[density]|[dmg_index]"
 	if(signature == wall_icon_signature)
-		return
+		return ..()
 	wall_icon_signature = signature
 
-	cut_overlays()
+	var/list/cached_overlays = wall_overlays_cache[signature]
+	if(!cached_overlays)
+		cached_overlays = list()
 
-	var/image/I
-	if(!density)
-		I = image('icons/turf/wall_masks.dmi', "[material.icon_base]fwall_open")
-		I.color = base_color
-		add_overlay(I)
-		return
+		var/image/I
+		if(stripe_icon)
+			I = image(stripe_icon, "[base_icon_state]-[wall_icon_junction]")
+			I.appearance_flags = RESET_COLOR
+			I.color = stripe_tint
+			cached_overlays += I
 
-	var/conn_iter = 0
-	for(var/connection in wall_connections)
-		conn_iter++
-		I = image('icons/turf/wall_masks.dmi', "[material.icon_base][connection]", dir = 1<<(conn_iter-1))
-		I.color = base_color
-		add_overlay(I)
-		if(other_connections[conn_iter] != "0")
-			I = image('icons/turf/wall_masks.dmi', "[material.icon_base]_other[connection]", dir = 1<<(conn_iter-1))
-			I.color = base_color
-			add_overlay(I)
+		if(neighbor_stripe)
+			I = image('icons/turf/walls/neighbor_stripe.dmi', "stripe-[neighbor_stripe]")
+			I.appearance_flags = RESET_COLOR
+			I.color = stripe_tint
+			cached_overlays += I
 
-	if(reinf_material)
-		if(construction_stage != null && construction_stage < 6)
-			I = image('icons/turf/wall_masks.dmi', "reinf_construct-[construction_stage]")
-			I.color = reinf_color
-			add_overlay(I)
-		else
-			if("[reinf_material.icon_reinf]0" in icon_states('icons/turf/wall_masks.dmi'))
-				// Directional icon
-				for(var/i = 1 to 4)
-					I = image('icons/turf/wall_masks.dmi', "[reinf_material.icon_reinf][wall_connections[i]]", dir = 1<<(i-1))
-					I.color = reinf_color
-					add_overlay(I)
-			else
-				I = image('icons/turf/wall_masks.dmi', reinf_material.icon_reinf)
-				I.color = reinf_color
-				add_overlay(I)
-	var/image/texture = material.get_wall_texture()
-	if(texture)
-		add_overlay(texture)
-	if(stripe_color)
-		for(var/i = 1 to 4)
-			if(other_connections[i] != "0")
-				I = image('icons/turf/wall_masks.dmi', "stripe_other[wall_connections[i]]", dir = 1<<(i-1))
-			else
-				I = image('icons/turf/wall_masks.dmi', "stripe[wall_connections[i]]", dir = 1<<(i-1))
-			I.color = stripe_color
-			add_overlay(I)
+		if(reinf_material && construction_stage > 0 && construction_stage < 6)
+			I = image('icons/turf/walls/decon_states.dmi', "[construction_stage]")
+			I.appearance_flags = RESET_COLOR
+			cached_overlays += I
 
-	if(dmg_index)
-		add_overlay(damage_overlays[dmg_index])
-	return
+		if(dmg_index)
+			cached_overlays += damage_overlays[dmg_index]
+		wall_overlays_cache[signature] = cached_overlays
+
+	set_overlays(cached_overlays)
+	return ..()
 
 /turf/simulated/wall/proc/generate_overlays()
 	var/alpha_inc = 256 / damage_overlays.len
@@ -130,7 +113,9 @@
 	if(!material)
 		return
 	var/list/wall_dirs = list()
+	var/list/wall_icon_dirs = list()
 	var/list/other_dirs = list()
+	var/list/stripe_dirs = list()
 
 	for(var/turf/T as anything in RANGE_TURFS(src, 1))
 		if(istype(T, /turf/simulated/wall))
@@ -140,8 +125,10 @@
 					continue
 				if(1)
 					wall_dirs += get_dir(src, W)
+					wall_icon_dirs += get_dir(src, W)
 				if(2)
 					wall_dirs += get_dir(src, W)
+					wall_icon_dirs += get_dir(src, W)
 					other_dirs += get_dir(src, W)
 			if(propagate)
 				W.update_connections()
@@ -162,9 +149,33 @@
 			wall_dirs += get_dir(src, T)
 			if(get_dir(src, T) in GLOB.cardinal)
 				other_dirs += get_dir(src, T)
+				stripe_dirs += get_dir(src, T)
+			for(var/obj/structure/O in T)
+				if(istype(O, /obj/structure/low_wall) || istype(O, /obj/structure/wall_frame))
+					wall_icon_dirs += get_dir(src, T)
 
 	wall_connections = dirs_to_corner_states(wall_dirs)
 	other_connections = dirs_to_corner_states(other_dirs)
+
+	var/new_junction = 0
+	for(var/direction in list(NORTH, SOUTH, EAST, WEST))
+		if(direction in wall_icon_dirs)
+			new_junction |= direction
+
+	if((new_junction & NORTH) && (new_junction & EAST) && (NORTHEAST in wall_icon_dirs))
+		new_junction |= (1<<4)
+	if((new_junction & SOUTH) && (new_junction & EAST) && (SOUTHEAST in wall_icon_dirs))
+		new_junction |= (1<<5)
+	if((new_junction & SOUTH) && (new_junction & WEST) && (SOUTHWEST in wall_icon_dirs))
+		new_junction |= (1<<6)
+	if((new_junction & NORTH) && (new_junction & WEST) && (NORTHWEST in wall_icon_dirs))
+		new_junction |= (1<<7)
+
+	wall_icon_junction = new_junction
+	neighbor_stripe = 0
+	for(var/direction in stripe_dirs)
+		neighbor_stripe |= direction
+	icon_state = "[base_icon_state]-[wall_icon_junction]"
 
 /turf/simulated/wall/proc/can_join_with(turf/simulated/wall/W)
 	if(material && W.material && material.icon_base == W.material.icon_base)

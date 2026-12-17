@@ -65,7 +65,13 @@
 
 	// Icons
 	var/icon_colour                                      // Colour applied to products of this material.
+	var/wall_color                                      // Optional wall-specific color override.
 	var/icon_base = "metal"                              // Wall and table base icon tag. See header.
+	var/wall_icon = 'icons/turf/walls/bimmer_walls.dmi'
+	var/reinforced_wall_icon = 'icons/turf/walls/metal_wall.dmi'
+	var/wall_stripe_icon = 'icons/turf/walls/bimmer_stripes.dmi'
+	var/reinforced_wall_stripe_icon = 'icons/turf/walls/bimmer_stripes_low.dmi'
+	var/low_wall_stripe_icon = 'icons/turf/walls/bimmer_stripes_low.dmi'
 	var/door_icon_base = "metal"                         // Door base icon tag. See header.
 	var/icon_reinf = "reinf_metal"                       // Overlay used
 	var/table_icon_base = "metal"

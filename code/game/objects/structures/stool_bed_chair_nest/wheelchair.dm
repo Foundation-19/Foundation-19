@@ -1,4 +1,4 @@
-/obj/structure/bed/chair/wheelchair
+/obj/structure/chair/wheelchair
 	name = "wheelchair"
 	desc = "Now we're getting somewhere."
 	icon_state = "wheelchair"
@@ -9,33 +9,33 @@
 	var/mob/living/pulling = null
 	var/bloodiness
 
-/obj/structure/bed/chair/wheelchair/Destroy()
+/obj/structure/chair/wheelchair/Destroy()
 	release_grip()
 	return ..()
 
-/obj/structure/bed/chair/wheelchair/on_update_icon()
+/obj/structure/chair/wheelchair/on_update_icon()
 	return
 
-/obj/structure/bed/chair/wheelchair/setDir()
+/obj/structure/chair/wheelchair/setDir()
 	..()
 	cut_overlays()
 	var/image/O = image(icon = 'icons/obj/furniture.dmi', icon_state = "w_overlay", dir = src.dir)
 	O.layer = ABOVE_HUMAN_LAYER
 	add_overlay(O)
 
-/obj/structure/bed/chair/wheelchair/examine(mob/user, distance)
+/obj/structure/chair/wheelchair/examine(mob/user, distance)
 	. = ..()
 	if(buckled_mob)
 		to_chat(user, "\The [buckled_mob] is buckled to it.")
 	if(pulling)
 		to_chat(user, "\The [pulling] is holding its handles.")
 
-/obj/structure/bed/chair/wheelchair/attackby(obj/item/W as obj, mob/user as mob)
+/obj/structure/chair/wheelchair/attackby(obj/item/W as obj, mob/user as mob)
 	if(isWrench(W) || istype(W,/obj/item/stack) || isWirecutter(W))
 		return
 	..()
 
-/obj/structure/bed/chair/wheelchair/relaymove(mob/user, direction)
+/obj/structure/chair/wheelchair/relaymove(mob/user, direction)
 	if(user.stat || user.stunned || user.weakened || user.paralysis || user.lying || user.restrained())
 		if(user == pulling)
 			release_grip()
@@ -85,7 +85,7 @@
 
 /// paces the next move by whoever is moving us, the pusher's own speed when pushed
 /// or the occupant's walk speed when they wheel themselves (human movement_delay uses arms for this)
-/obj/structure/bed/chair/wheelchair/proc/set_move_delay(direction)
+/obj/structure/chair/wheelchair/proc/set_move_delay(direction)
 	var/move_delay
 	if(pulling)
 		move_delay = pulling.movement_delay()
@@ -104,7 +104,7 @@
 	if(pulling)
 		pulling.glide_size = glide_size
 
-/obj/structure/bed/chair/wheelchair/Move()
+/obj/structure/chair/wheelchair/Move()
 	. = ..()
 	if(driving)
 		if(buckled_mob && (src.loc != buckled_mob.loc))
@@ -119,13 +119,13 @@
 			unbuckle_mob()
 	check_grip() // chair got pulled or shoved away from the pusher
 
-/obj/structure/bed/chair/wheelchair/attack_hand(mob/living/user as mob)
+/obj/structure/chair/wheelchair/attack_hand(mob/living/user as mob)
 	if(pulling && user != pulling)
 		to_chat(user, SPAN_WARNING("\The [pulling] is holding \the [src]'s handles."))
 		return
 	user_unbuckle_mob(user)
 
-/obj/structure/bed/chair/wheelchair/CtrlClick(mob/user)
+/obj/structure/chair/wheelchair/CtrlClick(mob/user)
 	if(in_range(src, user))
 		if(!ishuman(user))	return
 		if(user == buckled_mob)
@@ -141,7 +141,7 @@
 	return FALSE
 
 /// takes the handles so the user's moves push us
-/obj/structure/bed/chair/wheelchair/proc/take_grip(mob/living/user)
+/obj/structure/chair/wheelchair/proc/take_grip(mob/living/user)
 	if(user.stat || user.stunned || user.weakened || user.paralysis || user.lying || user.restrained() || user.buckled || !isturf(user.loc))
 		return
 	if(user.pulledby)
@@ -156,7 +156,7 @@
 	to_chat(user, SPAN_NOTICE("You grip \the [src]'s handles."))
 
 /// lets go of the handles, tells the pusher they lost their grip unless it was voluntary
-/obj/structure/bed/chair/wheelchair/proc/release_grip(voluntary = FALSE, quiet = FALSE)
+/obj/structure/chair/wheelchair/proc/release_grip(voluntary = FALSE, quiet = FALSE)
 	if(!pulling)
 		return
 	var/mob/living/pusher = pulling
@@ -176,7 +176,7 @@
 		to_chat(pusher, SPAN_WARNING("You lose your grip on \the [src]!"))
 
 /// drops the grip if the pusher cant hold on anymore, returns TRUE if they still have it
-/obj/structure/bed/chair/wheelchair/proc/check_grip()
+/obj/structure/chair/wheelchair/proc/check_grip()
 	if(!pulling)
 		return FALSE
 	if(QDELETED(pulling) || pulling.pulledby != src || !isturf(pulling.loc) || get_dist(src, pulling) > 1 \
@@ -186,16 +186,16 @@
 	return TRUE
 
 /// catches the pusher being moved some other way, like getting thrown, teleported or stuffed in a locker
-/obj/structure/bed/chair/wheelchair/proc/on_pusher_moved(mob/living/pusher, atom/old_loc, atom/new_loc)
+/obj/structure/chair/wheelchair/proc/on_pusher_moved(mob/living/pusher, atom/old_loc, atom/new_loc)
 	SIGNAL_HANDLER
 	if(!driving)
 		check_grip()
 
 /// the pusher's pulledby is us, so anything calling pulledby.stop_pulling() on them (like throw_at) ends up here
-/obj/structure/bed/chair/wheelchair/proc/stop_pulling()
+/obj/structure/chair/wheelchair/proc/stop_pulling()
 	release_grip()
 
-/obj/structure/bed/chair/wheelchair/Bump(atom/A)
+/obj/structure/chair/wheelchair/Bump(atom/A)
 	..()
 	if(!buckled_mob)	return
 
@@ -228,7 +228,7 @@
 		else
 			occupant.visible_message(SPAN_DANGER("[occupant] crashed into \the [A]!"))
 
-/obj/structure/bed/chair/wheelchair/proc/create_track()
+/obj/structure/chair/wheelchair/proc/create_track()
 	var/obj/effect/decal/cleanable/blood/tracks/B = new(loc)
 	var/newdir = get_dir(get_step(loc, dir), loc)
 	if(newdir == dir)
@@ -242,12 +242,12 @@
 		B.setDir(newdir)
 	bloodiness--
 
-/obj/structure/bed/chair/wheelchair/buckle_mob(mob/M as mob, mob/user as mob)
+/obj/structure/chair/wheelchair/buckle_mob(mob/M as mob, mob/user as mob)
 	if(M == pulling) // pusher sits down in it
 		release_grip(quiet = TRUE)
 	return ..()
 
 /proc/equip_wheelchair(mob/living/carbon/human/H) //Proc for spawning in a wheelchair if a new character has no legs. Used in new_player.dm
-	var/obj/structure/bed/chair/wheelchair/W = new(get_turf(H))
+	var/obj/structure/chair/wheelchair/W = new(get_turf(H))
 	if(isturf(H.loc))
 		W.buckle_mob(H)

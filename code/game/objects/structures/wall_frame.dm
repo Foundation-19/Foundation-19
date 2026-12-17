@@ -18,7 +18,7 @@
 	var/stripe_color
 	rad_resistance_modifier = 0.5
 
-	blend_objects = list(/obj/machinery/door, /turf/simulated/wall) // Objects which to blend with
+	blend_objects = list(/obj/machinery/door, /obj/structure/low_wall, /turf/simulated/wall) // Objects which to blend with
 	noblend_objects = list(/obj/machinery/door/window)
 	material = DEFAULT_WALL_MATERIAL
 
@@ -32,6 +32,9 @@
 
 	update_connections(1)
 	update_icon()
+	for(var/turf/simulated/wall/W in RANGE_TURFS(src, 1))
+		W.update_connections()
+		W.queue_icon_update()
 
 /obj/structure/wall_frame/Destroy()
 	var/turf/location = loc
@@ -39,6 +42,15 @@
 	for(var/obj/structure/wall_frame/W in orange(1, location))
 		W.update_connections()
 		W.queue_icon_update()
+	for(var/obj/structure/low_wall/W in orange(1, location))
+		W.update_connections()
+		W.queue_icon_update()
+	for(var/turf/simulated/wall/W in RANGE_TURFS(location, 1))
+		W.update_connections()
+		W.queue_icon_update()
+
+/obj/structure/wall_frame/can_visually_connect_to(obj/structure/S)
+	return istype(S, src) || istype(S, /obj/structure/low_wall)
 
 
 /obj/structure/wall_frame/examine(mob/user)

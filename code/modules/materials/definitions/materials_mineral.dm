@@ -217,6 +217,7 @@
 /material/phoron
 	name = MATERIAL_PHORON
 	stack_type = /obj/item/stack/material/phoron
+	wall_icon = 'icons/turf/walls/stone_wall.dmi'
 	ignition_point = PHORON_MINIMUM_BURN_TEMPERATURE
 	icon_base = "stone"
 	table_icon_base = "stone"

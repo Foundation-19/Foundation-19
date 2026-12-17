@@ -8,7 +8,7 @@
 
 /datum/stack_recipe/furniture/chair
 	title = "chair"
-	result_type = /obj/structure/bed/chair
+	result_type = /obj/structure/chair
 	time = 10
 	var/list/modifiers
 
@@ -19,7 +19,7 @@
 	req_amount = 2
 
 #define PADDED_CHAIR(color) /datum/stack_recipe/furniture/chair/padded/##color{\
-	result_type = /obj/structure/bed/chair/padded/##color;\
+	result_type = /obj/structure/chair/padded/##color;\
 	modifiers = list("padded", #color)\
 	}
 PADDED_CHAIR(beige)
@@ -27,10 +27,6 @@ PADDED_CHAIR(black)
 PADDED_CHAIR(brown)
 PADDED_CHAIR(lime)
 PADDED_CHAIR(teal)
-PADDED_CHAIR(red)
-PADDED_CHAIR(purple)
-PADDED_CHAIR(green)
-PADDED_CHAIR(yellow)
 #undef PADDED_CHAIR
 
 /datum/stack_recipe/furniture/chair/office
@@ -41,37 +37,34 @@ PADDED_CHAIR(yellow)
 	return modifiers ? jointext(modifiers + title, " ") : title // Bypass material
 
 /datum/stack_recipe/furniture/chair/office/light
-	result_type = /obj/structure/bed/chair/office/light
+	result_type = /obj/structure/chair/office/light
 	modifiers = list("light")
 
 /datum/stack_recipe/furniture/chair/office/dark
-	result_type = /obj/structure/bed/chair/office/dark
+	result_type = /obj/structure/chair/office
 	modifiers = list("dark")
 
 /datum/stack_recipe/furniture/chair/office/comfy
-	req_amount = 7
+	title = "comfy office chair"
+	req_amount = 6
 
-#define COMFY_OFFICE_CHAIR(color) /datum/stack_recipe/furniture/chair/office/comfy/##color{\
-	result_type = /obj/structure/bed/chair/office/comfy/##color;\
-	modifiers = list(#color, "comfy")\
-	}
-COMFY_OFFICE_CHAIR(beige)
-COMFY_OFFICE_CHAIR(black)
-COMFY_OFFICE_CHAIR(brown)
-COMFY_OFFICE_CHAIR(lime)
-COMFY_OFFICE_CHAIR(teal)
-COMFY_OFFICE_CHAIR(red)
-COMFY_OFFICE_CHAIR(purple)
-COMFY_OFFICE_CHAIR(green)
-COMFY_OFFICE_CHAIR(yellow)
-#undef COMFY_OFFICE_CHAIR
+/datum/stack_recipe/furniture/chair/office/comfy/display_name()
+	return modifiers ? jointext(modifiers + title, " ") : title // Bypass material
+
+/datum/stack_recipe/furniture/chair/office/comfy/light
+	result_type = /obj/structure/chair/office/comfy/light
+	modifiers = list("light")
+
+/datum/stack_recipe/furniture/chair/office/comfy/dark
+	result_type = /obj/structure/chair/office/comfy
+	modifiers = list("dark")
 
 /datum/stack_recipe/furniture/chair/comfy
 	title = "comfy chair"
 	req_amount = 3
 
 #define COMFY_CHAIR(color) /datum/stack_recipe/furniture/chair/comfy/##color{\
-	result_type = /obj/structure/bed/chair/comfy/##color;\
+	result_type = /obj/structure/chair/comfy/##color;\
 	modifiers = list(#color)\
 	}
 COMFY_CHAIR(beige)
@@ -79,39 +72,16 @@ COMFY_CHAIR(black)
 COMFY_CHAIR(brown)
 COMFY_CHAIR(lime)
 COMFY_CHAIR(teal)
-COMFY_CHAIR(red)
-COMFY_CHAIR(purple)
-COMFY_CHAIR(green)
-COMFY_CHAIR(yellow)
 #undef COMFY_CHAIR
-
-/datum/stack_recipe/furniture/chair/arm
-	title = "armchair"
-	req_amount = 4
-
-#define ARMCHAIR(color) /datum/stack_recipe/furniture/chair/arm/##color{\
-	result_type = /obj/structure/bed/chair/armchair/##color;\
-	modifiers = list(#color)\
-	}
-ARMCHAIR(beige)
-ARMCHAIR(black)
-ARMCHAIR(brown)
-ARMCHAIR(lime)
-ARMCHAIR(teal)
-ARMCHAIR(red)
-ARMCHAIR(purple)
-ARMCHAIR(green)
-ARMCHAIR(yellow)
-#undef ARMCHAIR
 
 /datum/stack_recipe/furniture/chair/wood
 	req_amount = 3
 
 /datum/stack_recipe/furniture/chair/wood/normal
-	result_type = /obj/structure/bed/chair/wood
+	result_type = /obj/structure/chair/wood
 
 /datum/stack_recipe/furniture/chair/wood/fancy
-	result_type = /obj/structure/bed/chair/wood/wings
+	result_type = /obj/structure/chair/wood/wings
 	modifiers = list("fancy")
 
 /datum/stack_recipe/furniture/door
@@ -141,26 +111,32 @@ ARMCHAIR(yellow)
 
 /datum/stack_recipe/furniture/pew
 	title = "pew, right"
-	result_type = /obj/structure/bed/chair/pew
+	result_type = /obj/structure/chair/pew
 	req_amount = 4
 
 /datum/stack_recipe/furniture/pew_left
 	title = "pew, left"
-	result_type = /obj/structure/bed/chair/pew/left
+	result_type = /obj/structure/chair/pew/left
 	req_amount = 4
 
 /datum/stack_recipe/furniture/table_frame
 	title = "table frame"
-	result_type = /obj/structure/table
+	result_type = /obj/structure/table_frame
 	time = 10
+	send_material_data = 0
+
+/datum/stack_recipe/furniture/table_frame/New(material/material, reinforce_material)
+	..()
+	if(istype(material, /material/wood))
+		result_type = /obj/structure/table_frame/wood
 
 /datum/stack_recipe/furniture/rack
 	title = "rack"
-	result_type = /obj/structure/table/rack
+	result_type = /obj/structure/rack
 
 /datum/stack_recipe/furniture/rack/shelf
 	title = "shelf"
-	result_type = /obj/structure/table/rack/shelf
+	result_type = /obj/structure/rack/shelf
 
 /datum/stack_recipe/furniture/closet
 	title = "closet"

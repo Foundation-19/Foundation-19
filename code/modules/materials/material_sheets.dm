@@ -13,6 +13,7 @@
 	var/material/material
 	var/default_reinf_type
 	var/material/reinf_material
+	var/tableVariant
 	var/perunit = SHEET_MATERIAL_AMOUNT
 	var/material_flags = USE_MATERIAL_COLOR|USE_MATERIAL_SINGULAR_NAME|USE_MATERIAL_PLURAL_NAME
 	var/matter_multiplier = 1
@@ -28,6 +29,7 @@
 		return INITIALIZE_HINT_QDEL
 	if(default_reinf_type)
 		reinf_material = SSmaterials.get_material_by_name(default_reinf_type)
+	tableVariant = get_table_variant()
 	base_state = icon_state
 
 	if(!stacktype)
@@ -58,6 +60,27 @@
 
 /obj/item/stack/material/get_material()
 	return material
+
+/obj/item/stack/material/proc/get_table_variant()
+	if(!material)
+		return null
+	if(istype(material, /material/wood))
+		return /obj/structure/table/wood
+	if(material.name == MATERIAL_GLASS)
+		if(reinf_material)
+			if(reinf_material.name == MATERIAL_TITANIUM)
+				return /obj/structure/table/reinforced/titaniumglass
+			return /obj/structure/table/reinforced/rglass
+		return /obj/structure/table/glass
+	if(material.name == MATERIAL_PHORON_GLASS)
+		if(reinf_material)
+			if(reinf_material.name == MATERIAL_PLASTEEL)
+				return /obj/structure/table/reinforced/plastitaniumglass
+			return /obj/structure/table/reinforced/plasmarglass
+		return /obj/structure/table/glass/plasmaglass
+	if(reinf_material)
+		return /obj/structure/table/reinforced
+	return /obj/structure/table
 
 /obj/item/stack/material/proc/update_strings()
 	// Update from material datum.
@@ -131,6 +154,7 @@
 			..()
 		else if(!reinf_material)
 			material.reinforce(user, W, src)
+			tableVariant = get_table_variant()
 		return
 	else if(reinf_material && reinf_material.stack_type && isWelder(W))
 		var/obj/item/weldingtool/WT = W

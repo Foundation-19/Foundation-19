@@ -485,7 +485,7 @@ SUBSYSTEM_DEF(jobs)
 				H.forceMove(pick(GLOB.latejoin))
 
 		// Moving wheelchair if they have one
-		if(H.buckled && istype(H.buckled, /obj/structure/bed/chair/wheelchair))
+		if(H.buckled && istype(H.buckled, /obj/structure/chair/wheelchair))
 			H.buckled.forceMove(H.loc)
 			H.buckled.setDir(H.dir)
 
@@ -516,7 +516,7 @@ SUBSYSTEM_DEF(jobs)
 		var/obj/item/organ/external/l_foot = H.get_organ(BP_L_FOOT)
 		var/obj/item/organ/external/r_foot = H.get_organ(BP_R_FOOT)
 		if(!l_foot || !r_foot)
-			var/obj/structure/bed/chair/wheelchair/W = new /obj/structure/bed/chair/wheelchair(H.loc)
+			var/obj/structure/chair/wheelchair/W = new /obj/structure/chair/wheelchair(H.loc)
 			H.buckled = W
 			H.UpdateLyingBuckledAndVerbStatus()
 			W.setDir(H.dir)

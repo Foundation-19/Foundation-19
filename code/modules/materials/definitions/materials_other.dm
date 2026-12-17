@@ -10,6 +10,7 @@
 /material/cult
 	name = MATERIAL_CULT
 	display_name = "disturbing stone"
+	wall_icon = 'icons/turf/walls/cult_wall.dmi'
 	icon_base = "cult"
 	icon_colour = "#402821"
 	icon_reinf = "reinf_cult"

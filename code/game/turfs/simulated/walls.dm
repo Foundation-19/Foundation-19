@@ -1,12 +1,13 @@
-GLOBAL_LIST_INIT(default_wall_blend_turfs, list(/turf/simulated/wall/cult, /turf/simulated/wall/wood, /turf/simulated/wall/walnut, /turf/simulated/wall/maple, /turf/simulated/wall/mahogany, /turf/simulated/wall/ebony))
-GLOBAL_LIST_INIT(default_wall_blend_objects, list(/obj/machinery/door, /obj/structure/wall_frame, /obj/structure/grille, /obj/structure/window/reinforced/full, /obj/structure/window/reinforced/polarized/full, /obj/structure/window/shuttle, ,/obj/structure/window/phoronbasic/full, /obj/structure/window/phoronreinforced/full))
+GLOBAL_LIST_INIT(default_wall_blend_turfs, list(/turf/simulated/wall/cult, /turf/simulated/wall/mineral/wood))
+GLOBAL_LIST_INIT(default_wall_blend_objects, list(/obj/machinery/door, /obj/structure/wall_frame, /obj/structure/low_wall, /obj/structure/grille, /obj/structure/window/fulltile, /obj/structure/window/reinforced/fulltile, ,/obj/structure/window/phoron/fulltile, /obj/structure/window/reinforced/phoron/fulltile))
 GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 
 /turf/simulated/wall
 	name = "wall"
 	desc = "A huge chunk of metal used to separate rooms."
-	icon = 'icons/turf/wall_masks.dmi'
-	icon_state = "generic"
+	icon = 'icons/turf/walls/bimmer_walls.dmi'
+	icon_state = "wall-0"
+	var/base_icon_state = "wall"
 	opacity = 1
 	density = TRUE
 	blocks_air = 1
@@ -14,6 +15,7 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	heat_capacity = 312500 //a little over 5 cm thick , 312500 for 1 m by 2.5 m by 0.25 m plasteel wall
 	atom_flags = ATOM_FLAG_CAN_BE_PAINTED
 	explosion_block = 1
+	color = "#57575c"
 
 	var/damage_overlay = 0
 	var/static/damage_overlays[16]
@@ -23,13 +25,20 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	var/material/reinf_material
 	var/last_state
 	var/construction_stage
+	var/slicing_duration
+	var/hardness
+	var/rcd_deconstructible = TRUE
 	var/hitsound = 'sounds/weapons/Genhit.ogg'
 	var/list/wall_connections = list("0", "0", "0", "0")
 	var/list/other_connections = list("0", "0", "0", "0")
+	var/tmp/wall_icon_junction
+	var/tmp/neighbor_stripe
 	var/floor_type = /turf/simulated/floor/plating //turf it leaves after destruction
+	var/material_color
 	var/paint_color
 	var/stripe_color
-	var/static/list/wall_stripe_cache = list()
+	var/stripe_icon
+	var/static/list/wall_overlays_cache = list()
 	var/list/blend_turfs // Turfs which to blend with
 	var/list/blend_objects // Objects which to blend with
 	var/list/noblend_objects //Objects to avoid blending with (such as children of listed blend objects.)
@@ -43,7 +52,6 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	if(!noblend_objects)
 		noblend_objects = GLOB.default_wall_noblend_objects
 
-	icon_state = "blank"
 	if(!materialtype)
 		materialtype = DEFAULT_WALL_MATERIAL
 	material = SSmaterials.get_material_by_name(materialtype)

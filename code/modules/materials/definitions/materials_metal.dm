@@ -3,6 +3,7 @@
 	codex_desc = "Uranium ingots are used as fuel in some forms of portable generator."
 	wall_name = "bulkhead"
 	stack_type = /obj/item/stack/material/uranium
+	wall_icon = 'icons/turf/walls/stone_wall.dmi'
 	radioactivity = 12
 	icon_base = "stone"
 	door_icon_base = "stone"
@@ -166,6 +167,7 @@
 	name = MATERIAL_PLASTEEL
 	wall_name = "bulkhead"
 	stack_type = /obj/item/stack/material/plasteel
+	reinforced_wall_icon = 'icons/turf/walls/solid_wall_reinforced.dmi'
 	integrity = 8000
 	melting_point = 12000
 	icon_base = "solid"
@@ -195,6 +197,8 @@
 	stack_type = /obj/item/stack/material/titanium
 	icon_base = "metal"
 	door_icon_base = "metal"
+	wall_icon = 'icons/turf/walls/metal_wall.dmi'
+	reinforced_wall_icon = 'icons/turf/walls/metal_wall.dmi'
 	icon_colour = "#d1e6e3"
 	icon_reinf = "reinf_metal"
 	construction_difficulty = MATERIAL_VERY_HARD_DIY
@@ -209,6 +213,7 @@
 	melting_point = 12000
 	icon_base = "solid"
 	icon_reinf = "reinf_over"
+	reinforced_wall_icon = 'icons/turf/walls/solid_wall_reinforced.dmi'
 	icon_colour = "#9bc6f2"
 	brute_armor = 65
 	burn_armor = 20
@@ -302,6 +307,7 @@
 	wall_name = "bulkhead"
 	stack_type = /obj/item/stack/material/iron
 	icon_colour = "#5c5454"
+	wall_color = "#57575c"
 	weight = 22
 	sheet_singular_name = "ingot"
 	sheet_plural_name = "ingots"

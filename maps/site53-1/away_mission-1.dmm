@@ -124,7 +124,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage2)
 "aM" = (
-/obj/structure/bed/chair/comfy/brown,
+/obj/structure/chair/comfy/brown,
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/house1)
 "aP" = (
@@ -241,7 +241,7 @@
 /turf/simulated/floor/plating,
 /area/site53/surface/surface/away/house2)
 "bA" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 4
 	},
 /turf/simulated/floor/wood,
@@ -588,7 +588,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface/away)
 "df" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8;
 	icon_state = "officechair_white_preview"
 	},
@@ -741,7 +741,7 @@
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/house1)
 "dT" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8;
 	icon_state = "officechair_white_preview"
 	},
@@ -860,7 +860,7 @@
 /turf/simulated/floor/wood,
 /area/site53/surface/surface/away/house2)
 "ev" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
@@ -920,7 +920,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eJ" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /obj/machinery/light{
 	dir = 4;
 	icon_state = "tube1";
@@ -991,7 +991,7 @@
 /obj/effect/decal/cleanable/liquid_fuel,
 /area/site53/surface/surface/away)
 "eX" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
@@ -1007,7 +1007,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eZ" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
@@ -1520,7 +1520,7 @@
 /turf/simulated/floor/wood,
 /area/site53/surface/surface/away/bar)
 "hm" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 1
 	},
 /turf/simulated/floor/wood,
@@ -1635,7 +1635,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/check)
 "hR" = (
-/obj/structure/bed/chair/office/light{
+/obj/structure/chair/office/light{
 	dir = 8;
 	icon_state = "officechair_white_preview"
 	},
@@ -1681,7 +1681,7 @@
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/check)
 "ib" = (
-/obj/structure/bed/chair/office/light,
+/obj/structure/chair/office/light,
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/check)
 "ic" = (
@@ -2064,7 +2064,7 @@
 /turf/simulated/floor/wood,
 /area/site53/surface/surface/away/hotel)
 "jo" = (
-/obj/structure/bed/chair/office{
+/obj/structure/chair/office{
 	dir = 1;
 	icon_state = "chair_preview"
 	},
@@ -2073,7 +2073,7 @@
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "jp" = (
-/obj/structure/bed/chair/office,
+/obj/structure/chair/office,
 /obj/machinery/light{
 	dir = 8;
 	icon_state = "tube1"

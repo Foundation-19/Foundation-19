@@ -27,7 +27,7 @@
 /turf/simulated/floor/shuttle/black,
 /area/site53/surface/surface/east)
 "e" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 1
 	},
 /obj/item/material/shard,
@@ -187,7 +187,7 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/surface/surface/east)
 "A" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /obj/effect/floor_decal/borderfloorblack{
@@ -230,7 +230,7 @@
 /turf/simulated/floor/asteroid,
 /area/site53/surface/surface/east)
 "G" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 8
 	},
 /obj/effect/floor_decal/borderfloorblack{
@@ -260,7 +260,7 @@
 /turf/simulated/floor/beach/sand,
 /area/site53/surface/surface/east)
 "K" = (
-/obj/structure/bed/chair/shuttle/black{
+/obj/structure/chair/shuttle/black{
 	dir = 4
 	},
 /obj/effect/floor_decal/borderfloorblack{

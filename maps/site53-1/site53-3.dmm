@@ -364,7 +364,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/maintenance/surfaceeast)
 "aZ" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /obj/machinery/light,
@@ -510,7 +510,7 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/upper_surface/commstower)
 "bo" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -1191,7 +1191,7 @@
 /turf/simulated/floor/plating,
 /area/site53/maintenance/surfaceeast)
 "cJ" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/wood/walnut,
@@ -1208,7 +1208,7 @@
 /obj/effect/floor_decal/corner/paleblue/half{
 	dir = 4
 	},
-/obj/structure/bed/chair/wheelchair,
+/obj/structure/chair/wheelchair,
 /obj/machinery/camera/network/medbay{
 	c_tag = "Medical Storage";
 	dir = 4
@@ -1587,7 +1587,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/medical/mentalhealth/office)
 "dO" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/monotile,
@@ -1610,7 +1610,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/equipstorage)
 "dS" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/equipstorage)
 "dT" = (
@@ -1739,7 +1739,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/surgery/op1)
 "em" = (
-/obj/structure/bed/chair/comfy{
+/obj/structure/chair/comfy{
 	dir = 4
 	},
 /turf/simulated/floor/wood/walnut,
@@ -1851,7 +1851,7 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/medical/equipstorage)
 "eC" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -1910,7 +1910,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/medical/mentalhealth/office)
 "eM" = (
-/obj/structure/bed/chair/office/comfy/black{
+/obj/structure/chair/office/comfy/black{
 	dir = 4
 	},
 /obj/effect/floor_decal/carpet/orange,
@@ -1985,7 +1985,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/medical/mentalhealth/isolation)
 "eX" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -2281,7 +2281,7 @@
 /obj/machinery/light{
 	dir = 1
 	},
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/infirmary)
 "fO" = (
@@ -2766,7 +2766,7 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/white,
@@ -2846,7 +2846,7 @@
 /obj/effect/floor_decal/corner/green{
 	dir = 6
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/white,
@@ -2944,7 +2944,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/surgery/hall)
 "hR" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/medical/equipstorage)
 "hS" = (
@@ -2973,7 +2973,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/exam_room)
 "hV" = (
-/obj/structure/bed/chair/office/comfy/black{
+/obj/structure/chair/office/comfy/black{
 	dir = 8
 	},
 /obj/effect/landmark/start{
@@ -3007,7 +3007,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/exam_room)
 "hZ" = (
-/obj/structure/bed/chair/office/dark{
+/obj/structure/chair/office/dark{
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/red/diagonal,
@@ -3883,7 +3883,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/quartermaster/hangar)
 "ki" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/machinery/light{
@@ -3945,7 +3945,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/surgery/op1)
 "kp" = (
-/obj/structure/bed/chair/office/comfy/black{
+/obj/structure/chair/office/comfy/black{
 	dir = 1
 	},
 /obj/effect/landmark/start{
@@ -3966,7 +3966,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/medical/mentalhealth/office)
 "kr" = (
-/obj/structure/bed/chair/office/comfy/black,
+/obj/structure/chair/office/comfy/black,
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/infirmreception)
 "ks" = (
@@ -4036,7 +4036,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/surgery/hall)
 "kE" = (
-/obj/structure/bed/chair/office/comfy/black{
+/obj/structure/chair/office/comfy/black{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/white,
@@ -4078,7 +4078,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/chemistry)
 "kL" = (
-/obj/structure/bed/chair/office/comfy/black,
+/obj/structure/chair/office/comfy/black,
 /obj/effect/landmark/start{
 	name = "Chemist"
 	},
@@ -4215,7 +4215,7 @@
 /turf/simulated/floor/plating,
 /area/site53/medical/morgue)
 "le" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/infirmary)
 "lf" = (
@@ -4369,7 +4369,7 @@
 /obj/effect/floor_decal/corner/orange{
 	dir = 9
 	},
-/obj/structure/bed/chair/wheelchair,
+/obj/structure/chair/wheelchair,
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/mentalhealth/isolation)
 "ls" = (
@@ -4543,7 +4543,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/upper_surface/entrancehallway)
 "mi" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/upper_surface/entrancehallway)
 "mj" = (
@@ -4561,7 +4561,7 @@
 /turf/simulated/wall/titanium,
 /area/site53/uez/goirepoffice)
 "ml" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -4761,7 +4761,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface)
 "nm" = (
-/obj/structure/bed/chair/wood,
+/obj/structure/chair/wood,
 /turf/simulated/floor/exoplanet/concrete,
 /area/site53/surface/surface)
 "nq" = (
@@ -4878,7 +4878,7 @@
 /turf/simulated/floor/plating,
 /area/site53/entrancezone/substation)
 "oi" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 1
 	},
 /turf/simulated/floor/exoplanet/concrete,
@@ -5303,7 +5303,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/infirmary)
 "qa" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/structure/cable{
 	d1 = 4;
 	d2 = 8;
@@ -5396,7 +5396,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
 "qJ" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
 "qK" = (
@@ -5419,7 +5419,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
 "qP" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor,
@@ -5453,7 +5453,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/surface/cryogenicsprimary)
 "qU" = (
-/obj/structure/bed/chair/office/dark{
+/obj/structure/chair/office/dark{
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/brown/half{
@@ -5510,7 +5510,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/repoffice/ethics)
 "rk" = (
-/obj/structure/bed/chair/wood/ebony{
+/obj/structure/chair/wood/ebony{
 	dir = 8
 	},
 /turf/simulated/floor/wood/walnut,
@@ -5544,7 +5544,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/lowertrams/restaurantkitchenarea)
 "rr" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -5586,7 +5586,7 @@
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/surface/surface)
 "rz" = (
-/obj/structure/bed/chair/office/dark{
+/obj/structure/chair/office/dark{
 	dir = 1
 	},
 /obj/effect/landmark/start{
@@ -5685,7 +5685,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
 "rS" = (
-/obj/structure/bed/chair/office/dark{
+/obj/structure/chair/office/dark{
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/brown/half{
@@ -5953,7 +5953,7 @@
 /turf/simulated/floor/plating,
 /area/site53/uez/janitor)
 "sK" = (
-/obj/structure/bed/chair/wood/ebony{
+/obj/structure/chair/wood/ebony{
 	dir = 1
 	},
 /turf/simulated/floor/wood/walnut,
@@ -6060,7 +6060,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
 "uv" = (
-/obj/structure/bed/chair/office/dark{
+/obj/structure/chair/office/dark{
 	dir = 1
 	},
 /turf/simulated/wall/r_wall/prepainted,
@@ -6340,7 +6340,7 @@
 /turf/simulated/floor/tiled,
 /area/site53/surface/cryogenicsprimary)
 "vq" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
@@ -6475,7 +6475,7 @@
 /obj/machinery/light{
 	dir = 8
 	},
-/obj/structure/bed/chair/wheelchair,
+/obj/structure/chair/wheelchair,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/equipstorage)
 "wt" = (
@@ -6704,7 +6704,7 @@
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/surface/surface)
 "yC" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/effect/floor_decal/corner/brown/half{
 	dir = 4
 	},
@@ -6823,7 +6823,7 @@
 /turf/simulated/floor/carpet/orange,
 /area/site53/medical/mentalhealth/office)
 "zl" = (
-/obj/structure/bed/chair/wheelchair,
+/obj/structure/chair/wheelchair,
 /obj/effect/floor_decal/corner/green/mono,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/surgery/hall)
@@ -6849,7 +6849,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/medical/exam_room)
 "zt" = (
-/obj/structure/bed/chair/wood,
+/obj/structure/chair/wood,
 /turf/simulated/floor/wood/maple,
 /area/site53/surface/surface)
 "zu" = (
@@ -6895,7 +6895,7 @@
 /area/site53/medical/equipstorage)
 "zJ" = (
 /obj/effect/floor_decal/corner/paleblue/half,
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -6904,7 +6904,7 @@
 /turf/simulated/floor/tiled,
 /area/site53/surface/surface)
 "zR" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/effect/floor_decal/industrial/warning/corner{
@@ -7279,7 +7279,7 @@
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/lowertrams/restaurantkitchenarea)
 "DG" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/wood/walnut,
 /area/site53/medical/exam_room)
 "DL" = (
@@ -7541,7 +7541,7 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/equipstorage)
 "Fx" = (
-/obj/structure/bed/chair/wood/ebony{
+/obj/structure/chair/wood/ebony{
 	dir = 4
 	},
 /turf/simulated/floor/wood/walnut,
@@ -7691,7 +7691,7 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/chemistry)
 "Ha" = (
-/obj/structure/bed/chair/wood{
+/obj/structure/chair/wood{
 	dir = 1
 	},
 /turf/simulated/floor/wood/maple,
@@ -7720,7 +7720,7 @@
 /area/site53/medical/infirmary)
 "Hm" = (
 /obj/effect/floor_decal/corner/green/mono,
-/obj/structure/bed/chair/wheelchair,
+/obj/structure/chair/wheelchair,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/medical/surgery/hall)
 "Hs" = (
@@ -8000,7 +8000,7 @@
 /obj/effect/floor_decal/corner/orange{
 	dir = 6
 	},
-/obj/structure/bed/chair/wheelchair,
+/obj/structure/chair/wheelchair,
 /turf/simulated/floor/tiled/white,
 /area/site53/medical/mentalhealth/isolation)
 "Ks" = (
@@ -8163,7 +8163,7 @@
 /turf/unsimulated/mineral,
 /area/site53/medical/infirmary)
 "LL" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile,
@@ -8371,7 +8371,7 @@
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/maintenance/surfacewest)
 "Ok" = (
-/obj/structure/bed/chair/armchair/brown,
+/obj/structure/chair/armchair/brown,
 /obj/machinery/light{
 	dir = 1
 	},
@@ -8510,7 +8510,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface)
 "Qk" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /turf/simulated/floor/wood/walnut,
 /area/site53/lowertrams/restaurantkitchenarea)
 "Qm" = (
@@ -8600,7 +8600,7 @@
 /turf/simulated/floor/plating,
 /area/site53/maintenance/surfaceeast)
 "QT" = (
-/obj/structure/bed/chair/comfy/red{
+/obj/structure/chair/comfy/red{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/monotile/white,
@@ -8677,7 +8677,7 @@
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface)
 "RK" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /obj/machinery/camera/network/medbay{
@@ -9006,7 +9006,7 @@
 /obj/effect/floor_decal/corner/green/bordercorner{
 	dir = 1
 	},
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/white,
@@ -9064,7 +9064,7 @@
 /turf/simulated/wall/prepainted,
 /area/site53/medical/surgery/op1)
 "Vn" = (
-/obj/structure/bed/chair/office/comfy{
+/obj/structure/chair/office/comfy{
 	dir = 4
 	},
 /obj/effect/landmark/start{
@@ -9232,7 +9232,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/entrancezone/hallway)
 "WY" = (
-/obj/structure/bed/chair/wood/ebony,
+/obj/structure/chair/wood/ebony,
 /turf/simulated/floor/wood/walnut,
 /area/site53/surface/surface)
 "Xb" = (
@@ -9314,7 +9314,7 @@
 /turf/simulated/floor/wood/walnut,
 /area/site53/lowertrams/restaurantkitchenarea)
 "XN" = (
-/obj/structure/bed/chair,
+/obj/structure/chair,
 /obj/effect/floor_decal/corner/brown/half{
 	dir = 8
 	},

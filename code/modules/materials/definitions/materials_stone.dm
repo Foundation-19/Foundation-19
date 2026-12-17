@@ -36,6 +36,7 @@
 /material/stone
 	name = MATERIAL_SANDSTONE
 	stack_type = /obj/item/stack/material/sandstone
+	wall_icon = 'icons/turf/walls/stone_wall.dmi'
 	icon_base = "stone"
 	table_icon_base = "stone"
 	icon_reinf = "reinf_stone"

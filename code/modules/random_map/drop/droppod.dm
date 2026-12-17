@@ -17,7 +17,7 @@
 	limit_y = 3
 	preserve_map = 0
 
-	wall_type = /turf/simulated/wall/titanium
+	wall_type = /turf/simulated/wall/mineral/titanium
 	floor_type = /turf/simulated/floor/reinforced
 	var/list/supplied_drop_types = list()
 	var/door_type = /obj/structure/droppod_door
@@ -130,7 +130,7 @@
 		get_spawned_drop(T)
 
 /datum/random_map/droppod/proc/get_spawned_drop(turf/T)
-	var/obj/structure/bed/chair/C = new(T)
+	var/obj/structure/chair/C = new(T)
 	C.set_light(0.5, 0.1, 3, 2, l_color = "#cc0000")
 	var/mob/living/drop
 	// This proc expects a list of mobs to be passed to the spawner.

@@ -110,10 +110,10 @@
 	if(mob.pulledby || mob.buckled) // Wheelchair driving!
 		if(isspaceturf(mob.loc))
 			return // No wheelchair driving in space
-		if(istype(mob.pulledby, /obj/structure/bed/chair/wheelchair))
+		if(istype(mob.pulledby, /obj/structure/chair/wheelchair))
 			. = MOVEMENT_HANDLED
 			mob.pulledby.DoMove(direction, mob)
-		else if(istype(mob.buckled, /obj/structure/bed/chair/wheelchair))
+		else if(istype(mob.buckled, /obj/structure/chair/wheelchair))
 			. = MOVEMENT_HANDLED
 			if(ishuman(mob))
 				var/mob/living/carbon/human/driver = mob

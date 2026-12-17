@@ -53,7 +53,7 @@ GLOBAL_LIST_EMPTY(scp3008_entrances)
 	region = GLOB.region_allocator.allocate(23, 23, "SCP-3008 IKEA interior")
 	if(!region)
 		return FALSE
-	if(!region.generate_rooms(/turf/simulated/floor/wood, /turf/simulated/wall/wood, /area/scp3008_ikea, 5))
+	if(!region.generate_rooms(/turf/simulated/floor/wood, /turf/simulated/wall/mineral/wood, /area/scp3008_ikea, 5))
 		qdel(region)
 		region = null
 		return FALSE

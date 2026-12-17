@@ -154,11 +154,15 @@ var/list/flooring_cache = list()
 	else if (T.is_floor())
 		var/turf/simulated/floor/t = T // im conceding but this can be unsimulated aswell
 
-		//Check for window frames.
+		//Check for window frames and low walls.
 		if(wall_smooth == SMOOTH_ALL)
 			for(var/obj/structure/wall_frame/WF in T.contents)
 				is_linked = TRUE
 				break
+			if(!is_linked)
+				for(var/obj/structure/low_wall/LW in T.contents)
+					is_linked = TRUE
+					break
 
 		//If the floor is the same as us,then we're linked,
 		if (istype(src, t.flooring))

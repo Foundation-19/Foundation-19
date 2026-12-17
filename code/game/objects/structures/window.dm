@@ -10,6 +10,7 @@
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_CAN_BE_PAINTED | ATOM_FLAG_CHECKS_BORDER
 	obj_flags = OBJ_FLAG_ROTATABLE
 	alpha = 180
+	health_max = 75
 	var/material/reinf_material
 	var/damaged_reinf = FALSE
 	var/init_material = MATERIAL_GLASS
@@ -28,6 +29,10 @@
 	/// Direction the last bullet was travelling, so a shot-out pane falls away from the shooter
 	var/last_shot_dir
 	var/real_explosion_block // ignore this, just use explosion_block
+	var/smooth_icon = 'icons/obj/smooth_structures/window.dmi'
+	var/smooth_reinforced_icon = 'icons/obj/smooth_structures/window_reinforced.dmi'
+	var/window_smooth_junction = 0
+	var/use_smooth_icon = TRUE
 	rad_resistance_modifier = 0.5
 	blend_objects = list(/obj/machinery/door, /turf/simulated/wall) // Objects which to blend with
 	noblend_objects = list(/obj/machinery/door/window)
@@ -570,6 +575,50 @@
 	update_connections(1)
 	update_nearby_icons()
 
+// Full-tile windows use the 8-direction bitmask sprites in
+// icons/obj/smooth_structures.  Side panes keep the legacy directional icons.
+/obj/structure/window/update_connections(propagate = 0)
+	. = ..(propagate)
+	window_smooth_junction = 0
+	if(!use_smooth_icon || !is_fulltile() || !can_visually_connect())
+		return
+
+	for(var/direction in GLOB.cardinal)
+		var/turf/T = get_step(src, direction)
+		for(var/obj/structure/window/W in T)
+			if(W.use_smooth_icon && W.is_fulltile() && W.can_visually_connect())
+				window_smooth_junction |= direction
+				if(propagate)
+					W.update_connections()
+					W.update_icon()
+				break
+
+	for(var/direction in list(NORTHEAST, SOUTHEAST, SOUTHWEST, NORTHWEST))
+		var/turf/T = get_step(src, direction)
+		for(var/obj/structure/window/W in T)
+			if(W.use_smooth_icon && W.is_fulltile() && W.can_visually_connect())
+				if(direction == NORTHEAST && (!(window_smooth_junction & NORTH) || !(window_smooth_junction & EAST)))
+					break
+				if(direction == SOUTHEAST && (!(window_smooth_junction & SOUTH) || !(window_smooth_junction & EAST)))
+					break
+				if(direction == SOUTHWEST && (!(window_smooth_junction & SOUTH) || !(window_smooth_junction & WEST)))
+					break
+				if(direction == NORTHWEST && (!(window_smooth_junction & NORTH) || !(window_smooth_junction & WEST)))
+					break
+				switch(direction)
+					if(NORTHEAST)
+						window_smooth_junction |= 16
+					if(SOUTHEAST)
+						window_smooth_junction |= 32
+					if(SOUTHWEST)
+						window_smooth_junction |= 64
+					if(NORTHWEST)
+						window_smooth_junction |= 128
+				break
+
+/obj/structure/window/proc/get_smooth_icon()
+	return reinf_material ? smooth_reinforced_icon : smooth_icon
+
 //This proc is used to update the icons of nearby windows. It should not be confused with update_nearby_tiles(), which is an atmos proc!
 /obj/structure/window/proc/update_nearby_icons()
 	update_icon()
@@ -601,7 +650,16 @@
 		color = GLASS_COLOR
 	if(!is_fulltile())
 		layer = SIDE_WINDOW_LAYER
+		if(use_smooth_icon)
+			icon = 'icons/obj/window.dmi'
 		icon_state = basestate
+		if(LAZYLEN(bullet_holes))
+			add_overlay(bullet_holes)
+		return
+
+	if(use_smooth_icon)
+		icon = get_smooth_icon()
+		icon_state = "window-[window_smooth_junction]"
 		if(LAZYLEN(bullet_holes))
 			add_overlay(bullet_holes)
 		return
@@ -663,77 +721,110 @@
 
 	return TRUE
 
-/obj/structure/window/basic
-	icon_state = "window"
-	color = GLASS_COLOR
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/spawner, 0)
 
-/obj/structure/window/basic/full
-	dir = 5
-	icon_state = "window_full"
-
-/obj/structure/window/basic/full/polarized
-	polarized = 1
-
-/obj/structure/window/phoronbasic
-	name = "phoron window"
-	color = GLASS_COLOR_PHORON
-	init_material = MATERIAL_PHORON_GLASS
-	explosion_block = 1
-
-/obj/structure/window/phoronbasic/full
-	dir = 5
-	icon_state = "window_full"
-
-/obj/structure/window/phoronreinforced
-	name = "reinforced borosilicate window"
-	icon_state = "rwindow"
-	color = GLASS_COLOR_PHORON
-	init_material = MATERIAL_PHORON_GLASS
-	init_reinf_material = MATERIAL_STEEL
-	explosion_block = 2
-
-/obj/structure/window/phoronreinforced/full
-	dir = 5
-	icon_state = "window_full"
+/obj/structure/window/unanchored
+	anchored = FALSE
 
 /obj/structure/window/reinforced
 	name = "reinforced window"
+	desc = "A window that is reinforced with metal rods."
 	icon_state = "rwindow"
 	init_material = MATERIAL_GLASS
 	init_reinf_material = MATERIAL_STEEL
+	health_max = 75
 	explosion_block = 1
 
-/obj/structure/window/reinforced/full
-	dir = 5
-	icon_state = "rwindow_full"
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/spawner, 0)
+
+/obj/structure/window/reinforced/unanchored
+	anchored = FALSE
+
+/obj/structure/window/phoron
+	name = "phoron window"
+	desc = "A window made out of a phoron-silicate alloy. It looks insanely tough to break and burn through."
+	icon_state = "phoronwindow"
+	init_material = MATERIAL_PHORON_GLASS
+	health_max = 200
+	explosion_block = 1
+
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/phoron/spawner, 0)
+
+/obj/structure/window/phoron/unanchored
+	anchored = FALSE
+
+/obj/structure/window/reinforced/phoron
+	name = "reinforced phoron window"
+	desc = "A window made out of a phoron-silicate alloy and a rod matrix. It looks hopelessly tough to break and is most likely nigh fireproof."
+	icon_state = "phoronrwindow"
+	init_material = MATERIAL_PHORON_GLASS
+	init_reinf_material = MATERIAL_STEEL
+	health_max = 500
+	explosion_block = 2
+
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/phoron/spawner, 0)
+
+/obj/structure/window/reinforced/phoron/unanchored
+	anchored = FALSE
 
 /obj/structure/window/reinforced/tinted
 	name = "tinted window"
-	opacity = 1
-	color = GLASS_COLOR_TINTED
+	icon_state = "twindow"
+	opacity = TRUE
 
 /obj/structure/window/reinforced/tinted/frosted
 	name = "frosted window"
-	color = GLASS_COLOR_FROSTED
+	icon_state = "fwindow"
 
-/obj/structure/window/shuttle
-	name = "shuttle window"
-	desc = "It looks rather strong. Might take a few good hits to shatter it."
-	icon = 'icons/obj/podwindows.dmi'
-	basestate = "w"
-	reinf_basestate = "w"
+/obj/structure/window/fulltile
 	dir = 5
-	explosion_block = 3
+	icon = 'icons/obj/window.dmi'
+	icon_state = "window_full"
+	paint_color = "#AFD3E6"
+	alpha = 180
 
-/obj/structure/window/reinforced/polarized
-	name = "electrochromic window"
-	desc = "Adjusts its tint with voltage. Might take a few good hits to shatter it."
-	basestate = "rwindow"
-	polarized = 1
+/obj/structure/window/fulltile/unanchored
+	anchored = FALSE
+	construction_state = 0
 
-/obj/structure/window/reinforced/polarized/full
+/obj/structure/window/phoron/fulltile
+	dir = 5
+	icon_state = "window_full"
+	paint_color = "#c162ec"
+	alpha = 180
+
+/obj/structure/window/phoron/fulltile/unanchored
+	anchored = FALSE
+	construction_state = 0
+
+/obj/structure/window/reinforced/phoron/fulltile
+	dir = 5
+	icon_state = "window_full"
+	paint_color = "#c162ec"
+	alpha = 180
+
+/obj/structure/window/reinforced/phoron/fulltile/unanchored
+	anchored = FALSE
+	construction_state = 0
+
+/obj/structure/window/reinforced/fulltile
 	dir = 5
 	icon_state = "rwindow_full"
+	paint_color = "#829eb5"
+	alpha = 180
+
+/obj/structure/window/reinforced/fulltile/unanchored
+	anchored = FALSE
+	construction_state = 0
+
+/obj/structure/window/reinforced/tinted/fulltile
+	dir = 5
+	icon_state = "rwindow_full"
+	paint_color = "#3b5461"
+	alpha = 180
+
+/obj/structure/window/reinforced/fulltile/ice
+	damage_per_fire_tick = 15
 
 /obj/structure/window/proc/toggle()
 	if(!polarized)

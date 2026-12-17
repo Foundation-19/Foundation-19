@@ -1294,7 +1294,7 @@
 	},
 /area/map_template/ninja_dojo/start)
 "cL" = (
-/obj/structure/bed/chair{
+/obj/structure/chair{
 	dir = 4
 	},
 /obj/machinery/light{
@@ -1488,7 +1488,7 @@
 	},
 /area/map_template/ninja_dojo/start)
 "da" = (
-/obj/structure/bed/chair/shuttle,
+/obj/structure/chair/shuttle,
 /turf/unsimulated/floor{
 	dir = 2;
 	icon_state = "dark"

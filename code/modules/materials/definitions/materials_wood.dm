@@ -2,7 +2,10 @@
 	name = MATERIAL_WOOD
 	adjective_name = "wooden"
 	stack_type = /obj/item/stack/material/wood
+	wall_icon = 'icons/turf/walls/wood_wall.dmi'
+	wall_stripe_icon = 'icons/turf/walls/wood_wall_stripe.dmi'
 	icon_colour = WOOD_COLOR_GENERIC
+	wall_color = "#5D341F"
 	integrity = 75
 	icon_base = "wood"
 	table_icon_base = "wood"

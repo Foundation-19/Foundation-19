@@ -142,12 +142,12 @@ MANTIDIFY(/obj/machinery/door/airlock/external/bolted, "mantid airlock", "door")
 	pixel_x = -24
 	pixel_y = 0
 	dir = WEST
-
+/*
 /obj/machinery/light/ascent
 	name = "mantid light"
 	light_type = /obj/item/light/tube/ascent
 	desc = "Some kind of strange alien lighting technology."
-
+*/
 /obj/machinery/computer/ship/helm/ascent
 	icon_state = "ascent"
 	icon_keyboard = "ascent_key"

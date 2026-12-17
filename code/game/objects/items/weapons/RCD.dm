@@ -311,7 +311,7 @@
 	work_type = /turf/simulated/floor
 
 /decl/hierarchy/rcd_mode/deconstruction/wall/can_handle_work(obj/item/rcd/rcd, turf/simulated/wall/target)
-	return ..() && (rcd.canRwall || !target.reinf_material)
+	return ..() && target.rcd_deconstructible && (rcd.canRwall || !target.reinf_material)
 
 /decl/hierarchy/rcd_mode/deconstruction/wall_frame
 	cost = 4

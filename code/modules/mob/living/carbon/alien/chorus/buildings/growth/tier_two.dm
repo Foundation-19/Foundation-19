@@ -61,7 +61,7 @@
 
 /datum/chorus_building/muscular_coat
 	desc = "Every beast needs an outside."
-	building_type_to_build = /turf/simulated/wall/growth
+	building_type_to_build = /turf/simulated/wall
 	build_time = 100
 	build_level = 2
 	resource_cost = list(

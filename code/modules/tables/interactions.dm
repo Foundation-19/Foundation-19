@@ -2,6 +2,8 @@
 	if(air_group || (height==0)) return 1
 	if(istype(mover,/obj/item/projectile))
 		return (check_cover(mover,target))
+	if(mover.throwing)
+		return TRUE
 	if (flipped == 1)
 		if (get_dir(loc, target) == dir)
 			return !density
@@ -9,6 +11,8 @@
 			return 1
 	if(istype(mover) && mover.checkpass(PASS_FLAG_TABLE))
 		return 1
+	if(locate(/obj/structure/low_wall) in get_turf(mover))
+		return TRUE
 	var/obj/structure/table/T = (locate() in get_turf(mover))
 	return (T && !T.flipped) 	//If we are moving from a table, check if it is flipped.
 								//If the table we are standing on is not flipped, then we can move freely to another table.
@@ -44,14 +48,138 @@
 	return 1
 
 
-/obj/structure/table/MouseDrop_T(mob/target, mob/user)
-	if (isrobot(user))
+/obj/structure/table/MouseDrop(atom/over, src_location, over_location, src_control, over_control, params)
+	. = ..()
+	if(.)
 		return
-	if (!ismob(target))
+	var/mob/living/user = usr
+	if(!istype(user) || !over || user.a_intent != I_HURT || !can_touch(user) || !over.Adjacent(src))
 		return
-	if (target.loc != loc)
+	if(flipped)
+		if(get_turf(over) == loc)
+			unflip()
+		return
+	flip(get_cardinal_dir(src, over))
+
+/obj/structure/table/MouseDrop_T(atom/movable/target, mob/user, params = null)
+	if(can_reinforce && isliving(user) && !user.stat && istype(target, /obj/item/stack/material) && user.get_active_hand() == target && Adjacent(user))
+		var/obj/item/stack/material/S = target
+		reinforce_table(S, user)
+		return TRUE
+	if(istype(target, /obj/item))
+		var/obj/item/I = target
+		if(!isliving(user) || user.a_intent == I_HURT || I.loc != user || !Adjacent(user))
+			return
+		if(user.unEquip(I, loc))
+			auto_align(I, params)
+			AfterPutItemOnTable(I, user)
+			return TRUE
+		return
+	if(isrobot(user) || !ismob(target))
+		return
+	if(target == user)
+		if(!ishuman(user))
+			return
+		var/mob/living/carbon/human/H = user
+		if(H.incapacitated() || H.lying || H.a_intent != I_HURT || !H.Adjacent(src))
+			return
+		if(!H.Enter(get_turf(src), TRUE))
+			return
+		H.apply_damage(5, BRUTE, BP_HEAD)
+		H.Weaken(1)
+		H.visible_message(
+			SPAN_WARNING("[H] bangs [H.p_their()] head on [src]."),
+			SPAN_WARNING("You bang your head on [src]."),
+		)
+		return TRUE
+	if(ishuman(target))
+		if(isliving(user))
+			try_place_pulled_onto_table(user, target)
+		return TRUE
+	if(target.loc != loc)
 		step(target, get_dir(target, loc))
-	..()
+	return ..()
+
+/obj/structure/table/proc/attack_grab(mob/living/user, atom/movable/victim, obj/item/grab/grab, list/params)
+	if(!grab)
+		return
+	try_place_pulled_onto_table(user, victim, grab)
+	return TRUE
+
+/obj/structure/table/proc/try_place_pulled_onto_table(mob/living/user, atom/movable/target, obj/item/grab/grab)
+	if(!Adjacent(user))
+		return
+	if(!isliving(target) || !Adjacent(target))
+		return
+	var/mob/living/pushed_mob = target
+	if(pushed_mob.buckled)
+		to_chat(user, SPAN_WARNING("[pushed_mob] is buckled to [pushed_mob.buckled]!"))
+		return
+
+	if(user.a_intent == I_HURT && grab)
+		if(!grab.current_grab)
+			return
+		if(grab.current_grab.damage_stage >= 2)
+			tablepush(user, pushed_mob)
+		else if(grab.target_zone == BP_HEAD)
+			tablelimbsmash(user, pushed_mob)
+		else
+			to_chat(user, SPAN_WARNING("You need a stronger grip to do that!"))
+		return
+
+	user.visible_message(
+		SPAN_NOTICE("[user] begins to place [pushed_mob] onto [src]..."),
+		SPAN_WARNING("[user] begins to place you onto [src]..."),
+	)
+	if(do_after(user, 3.5 SECONDS, pushed_mob))
+		tableplace(user, pushed_mob)
+
+/obj/structure/table/proc/tableplace(mob/living/user, mob/living/target)
+	target.forceMove(loc)
+	target.Weaken(5)
+	target.visible_message(
+		SPAN_NOTICE("[user] places [target] onto [src]."),
+		SPAN_NOTICE("You are placed onto [src]."),
+	)
+	admin_attack_log(user, target, "Placed their victim onto [src].", "Was placed onto [src].", "placed onto [src]")
+
+/obj/structure/table/proc/tablepush(mob/living/user, mob/living/target)
+	if(HAS_TRAIT(user, TRAIT_PACIFISM))
+		to_chat(user, SPAN_DANGER("Throwing [target] onto the table might hurt them!"))
+		return
+	var/added_passtable = !(target.pass_flags & PASS_FLAG_TABLE)
+	target.pass_flags |= PASS_FLAG_TABLE
+	target.Move(loc)
+	if(added_passtable)
+		target.pass_flags &= ~PASS_FLAG_TABLE
+	if(target.loc != loc)
+		return
+	target.Weaken(3)
+	target.apply_damage(10, BRUTE)
+	target.visible_message(
+		SPAN_DANGER("[user] slams [target] onto [src]!"),
+		SPAN_USERDANGER("[user] slams you onto [src]!"),
+	)
+	admin_attack_log(user, target, "Slammed their victim onto [src].", "Was slammed onto [src].", "slammed onto [src]")
+
+/obj/structure/table/proc/tablelimbsmash(mob/living/user, mob/living/target)
+	if(!ishuman(target))
+		return
+	var/mob/living/carbon/human/H = target
+	if(!H.get_organ(BP_HEAD))
+		return
+	target.apply_damage(30, BRUTE, BP_HEAD)
+	if(prob(30))
+		target.Weaken(10)
+	damage_health(50, BRUTE)
+	target.visible_message(
+		SPAN_DANGER("[user] smashes [target]'s head against [src]!"),
+		SPAN_USERDANGER("[user] smashes your head against [src]!"),
+	)
+	admin_attack_log(user, target, "Slammed their victim's head against [src].", "Had their head slammed against [src].", "slammed their head against [src]")
+
+/obj/structure/table/proc/AfterPutItemOnTable(obj/item/I, mob/living/user)
+	return
 
 /*
 Automatic alignment of items to an invisible grid, defined by CELLS and CELLSIZE, defined in code/__defines/misc.dm.
@@ -91,16 +219,3 @@ Note: This proc can be overwritten to allow for different types of auto-alignmen
 	W.pixel_x = (CELLSIZE * (cell_x + 0.5)) - center["x"]
 	W.pixel_y = (CELLSIZE * (cell_y + 0.5)) - center["y"]
 	W.pixel_z = 0
-
-/obj/structure/table/rack/auto_align(obj/item/W, click_params)
-	if(W && !W.center_of_mass)
-		..(W)
-
-	var/i = -1
-	for (var/obj/item/I in get_turf(src))
-		if (I.anchored || !I.center_of_mass)
-			continue
-		i++
-		I.pixel_x = 1  // There's a sprite layering bug for 0/0 pixelshift, so we avoid it.
-		I.pixel_y = max(3-i*3, -3) + 1
-		I.pixel_z = 0

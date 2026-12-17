@@ -488,7 +488,7 @@
 	if(istype(target, /obj/machinery))
 		return FALSE
 	// Borosilicate (phoron) glass is rated for extreme temperatures.
-	if(istype(target, /obj/structure/window/phoronreinforced) || istype(target, /obj/structure/window/phoronbasic))
+	if(istype(target, /obj/structure/window/reinforced/phoron) || istype(target, /obj/structure/window/phoron))
 		return FALSE
 	// SCPs don't burn each other.
 	if(target.SCP)

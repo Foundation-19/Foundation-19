@@ -81,8 +81,8 @@
 /obj/item/extinguisher/proc/propel_object(obj/O, mob/user, movementdirection)
 	if(O.anchored) return
 
-	var/obj/structure/bed/chair/C
-	if(istype(O, /obj/structure/bed/chair))
+	var/obj/structure/chair/C
+	if(istype(O, /obj/structure/chair))
 		C = O
 
 	var/list/move_speed = list(1, 1, 1, 2, 2, 3)
