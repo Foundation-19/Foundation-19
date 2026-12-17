@@ -17397,6 +17397,8 @@
 "LH" = (
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"LI" = (
+)
 "LJ" = (
 /obj/structure/bed/chair/armchair/green,
 /obj/item/paper_bin,
@@ -22325,8 +22327,6 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/centcom)
-"Ws" = (
-)
 "Wt" = (
 /obj/structure/reagent_dispensers/fueltank{
 	anchored = 1
@@ -26059,7 +26059,7 @@ ab
 ab
 ab
 ab
-Ws
+LI
 "}
 (12,1,1) = {"
 aa
