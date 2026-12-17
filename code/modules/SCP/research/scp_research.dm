@@ -94,6 +94,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	containment_status = SCP_UNKNOWN
 
 /datum/scp_research/Destroy()
+	var/datum/scp_research_tracker/tracker = GLOB.scp_research_tracker
+	if(tracker && tracker.research_datums["[designation]"] == src)
+		tracker.research_datums -= "[designation]"
 	parent = null
 	return ..()
 
@@ -200,7 +203,10 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 			point_multiplier *= 2
 		if("extreme")
 			point_multiplier *= 3
-	var/points = round(25 * point_multiplier)
+	var/progression_mult = SSresearcher_progression ? SSresearcher_progression.get_test_multiplier(tester?.ckey, test_type) : 1
+	var/points = round(25 * point_multiplier * progression_mult)
+	if(SSresearcher_progression)
+		SSresearcher_progression.register_test(tester, designation, test_type, points)
 	if(SSethics && SSethics.manager)
 		var/datum/ethics_manager/ethics = SSethics.manager
 		var/project_name = "SCP-[designation] [test_type] test ([risk_level] risk)"
@@ -243,6 +249,8 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 /datum/scp_research/proc/set_containment_status(new_status)
 	var/old_status = containment_status
 	if(old_status == new_status)
+		return
+	if(new_status == SCP_BREACHED && parent && parent.classification == SCP_SAFE)
 		return
 	containment_status = new_status
 	containment_history += list(list(
