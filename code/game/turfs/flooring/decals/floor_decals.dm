@@ -9,63 +9,6 @@
 	atom_flags |= ATOM_FLAG_INITIALIZED
 	return INITIALIZE_HINT_QDEL
 
-/obj/effect/floor_decal/carpet
-	name = "brown carpet"
-	icon = 'icons/turf/flooring/carpet.dmi'
-	icon_state = "brown_edges"
-
-/obj/effect/floor_decal/carpet/blue
-	name = "blue carpet"
-	icon_state = "blue1_edges"
-
-/obj/effect/floor_decal/carpet/blue2
-	name = "pale blue carpet"
-	icon_state = "blue2_edges"
-
-/obj/effect/floor_decal/carpet/purple
-	name = "purple carpet"
-	icon_state = "purple_edges"
-
-/obj/effect/floor_decal/carpet/orange
-	name = "orange carpet"
-	icon_state = "orange_edges"
-
-/obj/effect/floor_decal/carpet/green
-	name = "green carpet"
-	icon_state = "green_edges"
-
-/obj/effect/floor_decal/carpet/red
-	name = "red carpet"
-	icon_state = "red_edges"
-
-/obj/effect/floor_decal/carpet/corners
-	name = "brown carpet"
-	icon_state = "brown_corners"
-
-/obj/effect/floor_decal/carpet/blue/corners
-	name = "blue carpet"
-	icon_state = "blue1_corners"
-
-/obj/effect/floor_decal/carpet/blue2/corners
-	name = "pale blue carpet"
-	icon_state = "blue2_corners"
-
-/obj/effect/floor_decal/carpet/purple/corners
-	name = "purple carpet"
-	icon_state = "purple_corners"
-
-/obj/effect/floor_decal/carpet/orange/corners
-	name = "orange carpet"
-	icon_state = "orange_corners"
-
-/obj/effect/floor_decal/carpet/green/corners
-	name = "green carpet"
-	icon_state = "green_corners"
-
-/obj/effect/floor_decal/carpet/red/corners
-	name = "red carpet"
-	icon_state = "red_corners"
-
 /obj/effect/floor_decal/corner
 	icon_state = "corner_white"
 	alpha = 229
@@ -1126,28 +1069,8 @@
 /obj/effect/floor_decal/siding/wideplating/terracotta/end
 	icon_state = "siding_wideplating_end"
 
-/obj/effect/floor_decal/spline/fancy
-	name = "spline - fancy"
-	icon_state = "spline_fancy"
-
-/obj/effect/floor_decal/spline/fancy/black
-	color = COLOR_GRAY
-
-/obj/effect/floor_decal/spline/fancy/black/corner
-	icon_state = "spline_fancy_corner"
-
-/obj/effect/floor_decal/spline/fancy/wood
-	name = "spline - wood"
-	color = "#cb9e04"
-
-/obj/effect/floor_decal/spline/fancy/wood/corner
-	icon_state = "spline_fancy_corner"
-
-/obj/effect/floor_decal/spline/fancy/wood/cee
-	icon_state = "spline_fancy_cee"
-
-/obj/effect/floor_decal/spline/fancy/wood/three_quarters
-	icon_state = "spline_fancy_full"
+/obj/effect/floor_decal/stripes
+	icon_state = "warningline"
 
 /obj/effect/floor_decal/stripes/line
 	icon_state = "warningline"

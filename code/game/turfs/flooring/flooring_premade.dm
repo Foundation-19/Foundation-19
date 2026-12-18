@@ -335,7 +335,7 @@
 	initial_flooring = /decl/flooring/tiling/half
 
 /turf/simulated/floor/tiled/corner
-	icon_state = "floor_half"
+	icon_state = "floor_corner"
 	initial_flooring = /decl/flooring/tiling/corner
 
 /turf/simulated/floor/tiled/large
