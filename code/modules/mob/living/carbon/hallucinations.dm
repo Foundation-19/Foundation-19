@@ -8,22 +8,32 @@
 
 /mob/living/carbon/var/hallucination_power = 0
 /mob/living/carbon/var/hallucination_duration = 0
+/mob/living/carbon/var/tmp/last_hallucination_tick = 0
 /mob/living/carbon/var/next_hallucination
 /mob/living/carbon/var/list/hallucinations = list()
 
 /mob/living/carbon/proc/hallucination(duration, power)
 	hallucination_duration = max(hallucination_duration, duration)
 	hallucination_power = max(hallucination_power, power)
+	if(hallucination_power > 0)
+		last_hallucination_tick = 0
 
 /mob/living/carbon/proc/adjust_hallucination(duration, power)
+	var/was_inactive = !hallucination_power
 	hallucination_duration = max(0, hallucination_duration + duration)
 	hallucination_power = max(0, hallucination_power + power)
+	if(was_inactive && hallucination_power > 0)
+		last_hallucination_tick = 0
 
 /mob/living/carbon/proc/handle_hallucinations()
-	//Tick down the duration
-	hallucination_duration = max(0, hallucination_duration - 1)
+	//Tick down the duration by elapsed deciseconds
+	var/tick_delta = SSmobs.wait
+	if(last_hallucination_tick && world.time > last_hallucination_tick)
+		tick_delta = min(world.time - last_hallucination_tick, 10 SECONDS)
+	last_hallucination_tick = world.time
+	hallucination_duration = max(0, hallucination_duration - tick_delta)
 	if(chem_effects[CE_HALLUCINATION] > 0)
-		hallucination_duration = max(0, hallucination_duration - 1)
+		hallucination_duration = max(0, hallucination_duration - tick_delta)
 
 	//Adjust power if we have some chems that affect it
 	if(chem_effects[CE_HALLUCINATION] < 0)
@@ -36,9 +46,11 @@
 	//See if hallucination is gone
 	if(!hallucination_power)
 		hallucination_duration = 0
+		last_hallucination_tick = 0
 		return
 	if(!hallucination_duration)
 		hallucination_power = 0
+		last_hallucination_tick = 0
 		return
 
 	if(!client || stat || world.time < next_hallucination)
