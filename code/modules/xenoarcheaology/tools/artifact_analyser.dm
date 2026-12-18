@@ -124,6 +124,11 @@
 			scan_in_progress = 0
 			src.visible_message("<b>[name]</b> states, \"Scanning halted.\"")
 			return TRUE
+		if("print_form")
+			if(src.loc)
+				new /obj/item/paper/artifact_form(src.loc)
+				src.visible_message("<b>[name]</b> prints an artifact analysis form.")
+			return TRUE
 	return FALSE
 
 //hardcoded responses, oh well
