@@ -69,6 +69,93 @@
 	color = WOOD_COLOR_YELLOW
 	initial_flooring = /decl/flooring/wood/yew
 
+/turf/simulated/floor/wood/parquet
+	icon_state = "wood_parquet"
+	color = WOOD_COLOR_GENERIC
+	initial_flooring = /decl/flooring/wood/parquet
+
+/turf/simulated/floor/wood/parquet/mahogany
+	color = WOOD_COLOR_RICH
+	initial_flooring = /decl/flooring/wood/parquet/mahogany
+
+/turf/simulated/floor/wood/parquet/maple
+	color = WOOD_COLOR_PALE
+	initial_flooring = /decl/flooring/wood/parquet/maple
+
+/turf/simulated/floor/wood/parquet/ebony
+	color = WOOD_COLOR_BLACK
+	initial_flooring = /decl/flooring/wood/parquet/ebony
+
+/turf/simulated/floor/wood/parquet/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	initial_flooring = /decl/flooring/wood/parquet/walnut
+
+/turf/simulated/floor/wood/parquet/bamboo
+	color = WOOD_COLOR_PALE2
+	initial_flooring = /decl/flooring/wood/parquet/bamboo
+
+/turf/simulated/floor/wood/parquet/yew
+	color = WOOD_COLOR_YELLOW
+	initial_flooring = /decl/flooring/wood/parquet/yew
+
+/turf/simulated/floor/wood/tile
+	icon_state = "wood_tile"
+	color = WOOD_COLOR_GENERIC
+	initial_flooring = /decl/flooring/wood/tile
+
+/turf/simulated/floor/wood/tile/mahogany
+	color = WOOD_COLOR_RICH
+	initial_flooring = /decl/flooring/wood/tile/mahogany
+
+/turf/simulated/floor/wood/tile/maple
+	color = WOOD_COLOR_PALE
+	initial_flooring = /decl/flooring/wood/tile/maple
+
+/turf/simulated/floor/wood/tile/ebony
+	color = WOOD_COLOR_BLACK
+	initial_flooring = /decl/flooring/wood/tile/ebony
+
+/turf/simulated/floor/wood/tile/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	initial_flooring = /decl/flooring/wood/tile/walnut
+
+/turf/simulated/floor/wood/tile/bamboo
+	color = WOOD_COLOR_PALE2
+	initial_flooring = /decl/flooring/wood/tile/bamboo
+
+/turf/simulated/floor/wood/tile/yew
+	color = WOOD_COLOR_YELLOW
+	initial_flooring = /decl/flooring/wood/tile/yew
+
+/turf/simulated/floor/wood/large
+	icon_state = "wood_large"
+	color = WOOD_COLOR_GENERIC
+	initial_flooring = /decl/flooring/wood/large
+
+/turf/simulated/floor/wood/large/mahogany
+	color = WOOD_COLOR_RICH
+	initial_flooring = /decl/flooring/wood/large/mahogany
+
+/turf/simulated/floor/wood/large/maple
+	color = WOOD_COLOR_PALE
+	initial_flooring = /decl/flooring/wood/large/maple
+
+/turf/simulated/floor/wood/large/ebony
+	color = WOOD_COLOR_BLACK
+	initial_flooring = /decl/flooring/wood/large/ebony
+
+/turf/simulated/floor/wood/large/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	initial_flooring = /decl/flooring/wood/large/walnut
+
+/turf/simulated/floor/wood/large/bamboo
+	color = WOOD_COLOR_PALE2
+	initial_flooring = /decl/flooring/wood/large/bamboo
+
+/turf/simulated/floor/wood/large/yew
+	color = WOOD_COLOR_YELLOW
+	initial_flooring = /decl/flooring/wood/large/yew
+
 /turf/simulated/floor/grass
 	name = "grass patch"
 	icon = 'icons/turf/flooring/grass.dmi'
@@ -78,54 +165,110 @@
 /turf/simulated/floor/carpet
 	name = "carpet"
 	icon = 'icons/turf/flooring/carpet.dmi'
-	icon_state = "carpet"
+	icon_state = "carpet-255"
 	initial_flooring = /decl/flooring/carpet
 
 /turf/simulated/floor/carpet/brown
 	name = "brown carpet"
-	icon = 'icons/turf/flooring/carpet.dmi'
-	icon_state = "brown"
+	icon = 'icons/turf/flooring/carpet_brown.dmi'
+	icon_state = "carpet_brown-255"
 	initial_flooring = /decl/flooring/carpet/brown
 
 /turf/simulated/floor/carpet/blue
 	name = "blue carpet"
-	icon_state = "blue1"
+	icon = 'icons/turf/flooring/carpet_blue.dmi'
+	icon_state = "carpet_blue-255"
 	initial_flooring = /decl/flooring/carpet/blue
-
-/turf/simulated/floor/carpet/blue2
-	name = "pale blue carpet"
-	icon_state = "blue2"
-	initial_flooring = /decl/flooring/carpet/blue2
-
-/turf/simulated/floor/carpet/blue3
-	name = "sea blue carpet"
-	icon_state = "blue3"
-	initial_flooring = /decl/flooring/carpet/blue3
 
 /turf/simulated/floor/carpet/magenta
 	name = "magenta carpet"
-	icon_state = "magenta"
+	icon = 'icons/turf/flooring/carpet_magenta.dmi'
+	icon_state = "carpet_magenta-255"
 	initial_flooring = /decl/flooring/carpet/magenta
 
 /turf/simulated/floor/carpet/purple
 	name = "purple carpet"
-	icon_state = "purple"
+	icon = 'icons/turf/flooring/carpet_purple.dmi'
+	icon_state = "carpet_purple-255"
 	initial_flooring = /decl/flooring/carpet/purple
 
 /turf/simulated/floor/carpet/orange
 	name = "orange carpet"
-	icon_state = "orange"
+	icon = 'icons/turf/flooring/carpet_orange.dmi'
+	icon_state = "carpet_orange-255"
 	initial_flooring = /decl/flooring/carpet/orange
 
 /turf/simulated/floor/carpet/green
 	name = "green carpet"
-	icon_state = "green"
+	icon = 'icons/turf/flooring/carpet_green.dmi'
+	icon_state = "carpet_green-255"
 	initial_flooring = /decl/flooring/carpet/green
 
 /turf/simulated/floor/carpet/red
 	name = "red carpet"
-	icon_state = "red"
+	icon = 'icons/turf/flooring/carpet_red.dmi'
+	icon_state = "carpet_red-255"
 	initial_flooring = /decl/flooring/carpet/red
+
+/turf/simulated/floor/carpet/cyan
+	name = "cyan carpet"
+	icon = 'icons/turf/flooring/carpet_cyan.dmi'
+	icon_state = "carpet_cyan-255"
+	initial_flooring = /decl/flooring/carpet/cyan
+
+/turf/simulated/floor/carpet/royalblack
+	name = "royal black carpet"
+	icon = 'icons/turf/flooring/carpet_royalblack.dmi'
+	icon_state = "carpet_royalblack-255"
+	initial_flooring = /decl/flooring/carpet/royalblack
+
+/turf/simulated/floor/carpet/royalblue
+	name = "royal blue carpet"
+	icon = 'icons/turf/flooring/carpet_royalblue.dmi'
+	icon_state = "carpet_royalblue-255"
+	initial_flooring = /decl/flooring/carpet/royalblue
+
+/turf/simulated/floor/carpet/grey
+	name = "grey carpet"
+	icon = 'icons/turf/flooring/carpet_grey.dmi'
+	icon_state = "carpet_grey-255"
+	initial_flooring = /decl/flooring/carpet/grey
+
+/turf/simulated/floor/carpet/stellar
+	name = "stellar carpet"
+	icon = 'icons/turf/flooring/carpet_stellar.dmi'
+	icon_state = "stellar_carpet-255"
+	initial_flooring = /decl/flooring/carpet/stellar
+
+/turf/simulated/floor/carpet/executive
+	name = "executive carpet"
+	icon = 'icons/turf/flooring/carpet_executive.dmi'
+	icon_state = "executive_carpet-255"
+	initial_flooring = /decl/flooring/carpet/executive
+
+/turf/simulated/floor/carpet/bear
+	name = "bear fur carpet"
+	icon = 'icons/turf/flooring/carpet_bear.dmi'
+	icon_state = "carpet_bear-255"
+	initial_flooring = /decl/flooring/carpet/bear
+
+/turf/simulated/floor/carpet/polarbear
+	name = "polar bear fur carpet"
+	icon = 'icons/turf/flooring/carpet_bearpolar.dmi'
+	icon_state = "carpet_bearpolar-255"
+	initial_flooring = /decl/flooring/carpet/polarbear
+
+/turf/simulated/floor/carpet/carp
+	name = "carp scales carpet"
+	icon = 'icons/turf/flooring/carpet_carp.dmi'
+	icon_state = "carpet_carp-255"
+	initial_flooring = /decl/flooring/carpet/carp
+
+/turf/simulated/floor/carpet/lizard
+	name = "lizard scales carpet"
+	icon = 'icons/turf/flooring/carpet_lizard.dmi'
+	icon_state = "carpet_lizard-255"
+	initial_flooring = /decl/flooring/carpet/lizard
 
 /turf/simulated/floor/reinforced
 	name = "reinforced floor"
@@ -182,146 +325,265 @@
 // STEEL FLOOR
 
 /turf/simulated/floor/tiled
-	name = "steel floor"
+	name = "floor"
 	icon = 'icons/turf/flooring/tiles.dmi'
-	icon_state = "steel"
+	icon_state = "floor"
 	initial_flooring = /decl/flooring/tiling
 
+/turf/simulated/floor/tiled/half
+	icon_state = "floor_half"
+	initial_flooring = /decl/flooring/tiling/half
+
+/turf/simulated/floor/tiled/corner
+	icon_state = "floor_half"
+	initial_flooring = /decl/flooring/tiling/corner
+
+/turf/simulated/floor/tiled/large
+	icon_state = "floor_large"
+	initial_flooring = /decl/flooring/tiling/large
+
+/turf/simulated/floor/tiled/textured
+	icon_state = "textured"
+	initial_flooring = /decl/flooring/tiling/textured
+
+/turf/simulated/floor/tiled/textured_edge
+	icon_state = "textured_edge"
+	initial_flooring = /decl/flooring/tiling/textured_edge
+
+/turf/simulated/floor/tiled/textured_half
+	icon_state = "textured_half"
+	initial_flooring = /decl/flooring/tiling/textured_half
+
+/turf/simulated/floor/tiled/textured_corner
+	icon_state = "textured_corner"
+	initial_flooring = /decl/flooring/tiling/textured_corner
+
+/turf/simulated/floor/tiled/textured_large
+	icon_state = "textured_large"
+	initial_flooring = /decl/flooring/tiling/textured_large
+
+/turf/simulated/floor/tiled/small
+	icon_state = "small"
+	initial_flooring = /decl/flooring/tiling/small
+
+/turf/simulated/floor/tiled/diagonal
+	icon_state = "diagonal"
+	initial_flooring = /decl/flooring/tiling/diagonal
+
+/turf/simulated/floor/tiled/herringbone
+	icon_state = "herringbone"
+	initial_flooring = /decl/flooring/tiling/herringbone
+
 /turf/simulated/floor/tiled/dark
-	name = "dark floor"
-	icon_state = "dark"
+	icon_state = "darkfull"
 	initial_flooring = /decl/flooring/tiling/dark
 
+/turf/simulated/floor/tiled/dark/smooth_edge
+	icon_state = "dark_edge"
+	initial_flooring = /decl/flooring/tiling/dark/smooth_edge
+
+/turf/simulated/floor/tiled/dark/smooth_half
+	icon_state = "dark_half"
+	initial_flooring = /decl/flooring/tiling/dark/smooth_half
+
+/turf/simulated/floor/tiled/dark/smooth_corner
+	icon_state = "dark_corner"
+	initial_flooring = /decl/flooring/tiling/dark/smooth_corner
+
+/turf/simulated/floor/tiled/dark/smooth_large
+	icon_state = "dark_large"
+	initial_flooring = /decl/flooring/tiling/dark/smooth_large
+
+/turf/simulated/floor/tiled/dark/side
+	icon_state = "dark"
+	initial_flooring = /decl/flooring/tiling/dark/side
+
+/turf/simulated/floor/tiled/dark/corner
+	icon_state = "darkcorner"
+	initial_flooring = /decl/flooring/tiling/dark/corner
+
+/turf/simulated/floor/tiled/checker
+	icon_state = "checker"
+	initial_flooring = /decl/flooring/tiling/checker
+
+/turf/simulated/floor/tiled/dark/textured
+	icon_state = "textured_dark"
+	initial_flooring = /decl/flooring/tiling/dark/textured
+
+/turf/simulated/floor/tiled/dark/textured_edge
+	icon_state = "textured_dark_edge"
+	initial_flooring = /decl/flooring/tiling/dark/textured_edge
+
+/turf/simulated/floor/tiled/dark/textured_half
+	icon_state = "textured_dark_half"
+	initial_flooring = /decl/flooring/tiling/dark/textured_half
+
+/turf/simulated/floor/tiled/dark/textured_corner
+	icon_state = "textured_dark_corner"
+	initial_flooring = /decl/flooring/tiling/dark/textured_corner
+
+/turf/simulated/floor/tiled/dark/textured_large
+	icon_state = "textured_dark_large"
+	initial_flooring = /decl/flooring/tiling/dark/textured_large
+
+/turf/simulated/floor/tiled/dark/small
+	icon_state = "dark_small"
+	initial_flooring = /decl/flooring/tiling/dark/small
+
+/turf/simulated/floor/tiled/dark/diagonal
+	icon_state = "dark_diagonal"
+	initial_flooring = /decl/flooring/tiling/dark/diagonal
+
+/turf/simulated/floor/tiled/dark/herringbone
+	icon_state = "dark_herringbone"
+	initial_flooring = /decl/flooring/tiling/dark/herringbone
+
 /turf/simulated/floor/tiled/white
-	name = "white floor"
 	icon_state = "white"
 	initial_flooring = /decl/flooring/tiling/white
 
-/turf/simulated/floor/tiled/dark/airless
-	initial_gas = null
+/turf/simulated/floor/tiled/white/smooth_edge
+	icon_state = "white_edge"
+	initial_flooring = /decl/flooring/tiling/white/smooth_edge
 
-/turf/simulated/floor/tiled/white/airless
-	name = "airless floor"
-	initial_gas = null
-	temperature = TCMB
+/turf/simulated/floor/tiled/white/smooth_half
+	icon_state = "white_half"
+	initial_flooring = /decl/flooring/tiling/white/smooth_half
+
+/turf/simulated/floor/tiled/white/smooth_corner
+	icon_state = "white_corner"
+	initial_flooring = /decl/flooring/tiling/white/smooth_corner
+
+/turf/simulated/floor/tiled/white/smooth_large
+	icon_state = "white_large"
+	initial_flooring = /decl/flooring/tiling/white/smooth_large
+
+/turf/simulated/floor/tiled/white/side
+	icon_state = "whitehall"
+	initial_flooring = /decl/flooring/tiling/white/side
+
+/turf/simulated/floor/tiled/white/corner
+	icon_state = "whitecorner"
+	initial_flooring = /decl/flooring/tiling/white/corner
+
+/turf/simulated/floor/tiled/cafeteria
+	icon_state = "cafeteria"
+	initial_flooring = /decl/flooring/tiling/cafeteria
+
+/turf/simulated/floor/tiled/white/textured
+	icon_state = "textured_white"
+	initial_flooring = /decl/flooring/tiling/white/textured
+
+/turf/simulated/floor/tiled/white/textured_edge
+	icon_state = "textured_white_edge"
+	initial_flooring = /decl/flooring/tiling/white/textured_edge
+
+/turf/simulated/floor/tiled/white/textured_half
+	icon_state = "textured_white_half"
+	initial_flooring = /decl/flooring/tiling/white/textured_half
+
+/turf/simulated/floor/tiled/white/textured_corner
+	icon_state = "textured_white_corner"
+	initial_flooring = /decl/flooring/tiling/white/textured_corner
+
+/turf/simulated/floor/tiled/white/textured_large
+	icon_state = "textured_white_large"
+	initial_flooring = /decl/flooring/tiling/white/textured_large
+
+/turf/simulated/floor/tiled/white/small
+	icon_state = "white_small"
+	initial_flooring = /decl/flooring/tiling/white/small
+
+/turf/simulated/floor/tiled/white/diagonal
+	icon_state = "white_diagonal"
+	initial_flooring = /decl/flooring/tiling/white/diagonal
+
+/turf/simulated/floor/tiled/white/herringbone
+	icon_state = "white_herringbone"
+	initial_flooring = /decl/flooring/tiling/white/herringbone
+
+/turf/simulated/floor/tiled/smooth
+	icon_state = "smooth"
+	initial_flooring = /decl/flooring/tiling/smooth
+
+/turf/simulated/floor/tiled/smooth_edge
+	icon_state = "smooth_edge"
+	initial_flooring = /decl/flooring/tiling/smooth_edge
+
+/turf/simulated/floor/tiled/smooth_half
+	icon_state = "smooth_half"
+	initial_flooring = /decl/flooring/tiling/smooth_half
+
+/turf/simulated/floor/tiled/smooth_corner
+	icon_state = "smooth_corner"
+	initial_flooring = /decl/flooring/tiling/smooth_corner
+
+/turf/simulated/floor/tiled/smooth_large
+	icon_state = "smooth_large"
+	initial_flooring = /decl/flooring/tiling/smooth_large
+
+/turf/simulated/floor/tiled/terracotta
+	icon_state = "terracotta"
+	initial_flooring = /decl/flooring/tiling/terracotta
+
+/turf/simulated/floor/tiled/terracotta/small
+	icon_state = "terracotta_small"
+	initial_flooring = /decl/flooring/tiling/terracotta/small
+
+/turf/simulated/floor/tiled/terracotta/diagonal
+	icon_state = "terracotta_diagonal"
+	initial_flooring = /decl/flooring/tiling/terracotta/diagonal
+
+/turf/simulated/floor/tiled/terracotta/herringbone
+	icon_state = "terracotta_herringbone"
+	initial_flooring = /decl/flooring/tiling/terracotta/herringbone
+
+/turf/simulated/floor/tiled/kitchen
+	icon_state = "kitchen"
+	initial_flooring = /decl/flooring/tiling/kitchen
+
+/turf/simulated/floor/tiled/kitchen/small
+	icon_state = "kitchen_small"
+	initial_flooring = /decl/flooring/tiling/kitchen/small
+
+/turf/simulated/floor/tiled/kitchen/diagonal
+	icon_state = "kitchen_diagonal"
+	initial_flooring = /decl/flooring/tiling/kitchen/diagonal
+
+/turf/simulated/floor/tiled/kitchen/herringbone
+	icon_state = "kitchen_herringbone"
+	initial_flooring = /decl/flooring/tiling/kitchen/herringbone
+
+/turf/simulated/floor/tiled/showroomfloor
+	icon_state = "showroomfloor"
+	initial_flooring = /decl/flooring/tiling/showroomfloor
 
 /turf/simulated/floor/tiled/freezer
-	name = "tiles"
 	icon_state = "freezer"
 	initial_flooring = /decl/flooring/tiling/freezer
 
-/turf/simulated/floor/tiled/techmaint
-	name = "floor"
-	icon = 'icons/turf/flooring/tiles.dmi'
-	icon_state = "techmaint"
-	initial_flooring = /decl/flooring/tiling/new_tile/techmaint
+/turf/simulated/floor/tiled/freezer/edge
+	icon_state = "freezer_edge"
+	initial_flooring = /decl/flooring/tiling/freezer/edge
 
-/turf/simulated/floor/tiled/techfloor
-	name = "floor"
-	icon = 'icons/turf/flooring/techfloor.dmi'
-	icon_state = "techfloor_gray"
-	initial_flooring = /decl/flooring/tiling/tech
+/turf/simulated/floor/tiled/freezer/half
+	icon_state = "freezer_half"
+	initial_flooring = /decl/flooring/tiling/freezer/half
 
-// SIDED
+/turf/simulated/floor/tiled/freezer/corner
+	icon_state = "freezer_corner"
+	initial_flooring = /decl/flooring/tiling/freezer/corner
 
-/turf/simulated/floor/tiled/corner
-	name = "floor"
-	icon_state = "steel_corner"
-	initial_flooring = /decl/flooring/tiling/corner
+/turf/simulated/floor/tiled/freezer/large
+	icon_state = "freezer_large"
+	initial_flooring = /decl/flooring/tiling/freezer/large
 
-/turf/simulated/floor/tiled/white/corner
-	name = "floor"
-	icon_state = "white_corner"
-	initial_flooring = /decl/flooring/tiling/corner/white
-
-/turf/simulated/floor/tiled/dark/corner
-	name = "floor"
-	icon_state = "dark_corner"
-	initial_flooring = /decl/flooring/tiling/corner/dark
-
-/turf/simulated/floor/tiled/horizontal
-	name = "floor"
-	icon_state = "steel_horizontal"
-	initial_flooring = /decl/flooring/tiling/horizontal
-
-/turf/simulated/floor/tiled/vertical
-	name = "floor"
-	icon_state = "steel_vertical"
-	initial_flooring = /decl/flooring/tiling/vertical
-
-/turf/simulated/floor/tiled/white/horizontal
-	name = "floor"
-	icon_state = "white_horizontal"
-	initial_flooring = /decl/flooring/tiling/horizontal/white
-
-/turf/simulated/floor/tiled/white/vertical
-	name = "floor"
-	icon_state = "white_vertical"
-	initial_flooring = /decl/flooring/tiling/vertical/white
-
-/turf/simulated/floor/tiled/dark/horizontal
-	name = "floor"
-	icon_state = "dark_horizontal"
-	initial_flooring = /decl/flooring/tiling/horizontal/dark
-
-/turf/simulated/floor/tiled/dark/vertical
-	name = "floor"
-	icon_state = "dark_vertical"
-	initial_flooring = /decl/flooring/tiling/vertical/dark
-
-/turf/simulated/floor/tiled/small
-	name = "floor"
-	icon_state = "steel_small"
-	initial_flooring = /decl/flooring/tiling/small
-
-/turf/simulated/floor/tiled/white/small
-	name = "floor"
-	icon_state = "white_small"
-	initial_flooring = /decl/flooring/tiling/small/white
-
-/turf/simulated/floor/tiled/dark/small
-	name = "floor"
-	icon_state = "dark_small"
-	initial_flooring = /decl/flooring/tiling/small/dark
-
-// MONOTILES
-
-/turf/simulated/floor/tiled/monotile
-	name = "floor"
-	icon_state = "monotile"
-	initial_flooring = /decl/flooring/tiling/mono
-
-/turf/simulated/floor/tiled/dark/monotile
-	name = "floor"
-	icon_state = "monotiledark"
-	initial_flooring = /decl/flooring/tiling/mono/dark
-
-/turf/simulated/floor/tiled/white/monotile
-	name = "floor"
-	icon_state = "monotilewhite"
-	initial_flooring = /decl/flooring/tiling/mono/white
-
-/turf/simulated/floor/tiled/monofloor
-	name = "floor"
-	icon_state = "monotile"
-	initial_flooring = /decl/flooring/tiling/mono
-
-/turf/simulated/floor/tiled/monofloor2
-	name = "floor"
-	icon_state = "monotile"
-	initial_flooring = /decl/flooring/tiling/new_tile/monofloor
+/turf/simulated/floor/tiled/linoleum
+	icon = 'icons/turf/flooring/linoleum.dmi'
+	icon_state = "lino"
+	initial_flooring = /decl/flooring/tiling/linoleum
 
 // DESIGNED
-
-/turf/simulated/floor/tiled/steel_grid
-	name = "floor"
-	icon_state = "steel_grid"
-	initial_flooring = /decl/flooring/tiling/new_tile/steel_grid
-
-/turf/simulated/floor/tiled/steel_ridged
-	name = "floor"
-	icon_state = "steel_ridged"
-	initial_flooring = /decl/flooring/tiling/new_tile/steel_ridged
 
 /turf/simulated/floor/tiled/old_tile
 	name = "floor"
@@ -339,14 +601,9 @@
 	initial_flooring = /decl/flooring/tiling/new_tile/kafel
 
 /turf/simulated/floor/tiled/stone
-	name = "stone slab floor"
-	icon_state = "stone_full"
+	name = "stone floor"
+	icon_state = "stone_floor"
 	initial_flooring = /decl/flooring/tiling/stone
-
-/turf/simulated/floor/tiled/techfloor/grid
-	name = "floor"
-	icon_state = "techfloor_grid"
-	initial_flooring = /decl/flooring/tiling/tech/grid
 
 /turf/simulated/floor/tiled/skrell
 	icon = 'icons/turf/skrellturf.dmi'

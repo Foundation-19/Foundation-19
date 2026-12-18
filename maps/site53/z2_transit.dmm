@@ -107,15 +107,12 @@
 "n" = (
 /obj/effect/step_trigger/death/train/lost,
 /obj/effect/step_trigger/death/train/lost,
+/obj/effect/floor_decal/stripes/line{
+	dir = 8
+	},
 /turf/unsimulated/floor/reinforced_animated,
 /area/site53/tram/maintrain/Tunnel)
 "o" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 8
-	},
 /obj/structure/railing/mapped{
 	dir = 8;
 	pixel_x = 7
@@ -163,6 +160,13 @@
 "u" = (
 /obj/machinery/door/blast/regular,
 /turf/simulated/floor/reinforced,
+/area/site53/tram/maintrain/Tunnel)
+"v" = (
+/obj/effect/step_trigger/thrower/train/north,
+/obj/effect/floor_decal/stripes/line{
+	dir = 4
+	},
+/turf/unsimulated/floor/reinforced_animated,
 /area/site53/tram/maintrain/Tunnel)
 "w" = (
 /obj/effect/shuttle_landmark/transit/ci_helitransit,
@@ -227,13 +231,21 @@
 "J" = (
 /turf/space/transit/north,
 /area/space)
-"M" = (
-/obj/effect/floor_decal/industrial/warning{
+"K" = (
+/obj/effect/step_trigger/death/train/lost,
+/obj/effect/floor_decal/stripes/line{
 	dir = 4
 	},
-/obj/effect/floor_decal/industrial/warning{
+/turf/unsimulated/floor/reinforced_animated,
+/area/site53/tram/maintrain/Tunnel)
+"L" = (
+/obj/effect/step_trigger/thrower/train/north,
+/obj/effect/floor_decal/stripes/line{
 	dir = 8
 	},
+/turf/unsimulated/floor/reinforced_animated,
+/area/site53/tram/maintrain/Tunnel)
+"M" = (
 /obj/structure/railing/mapped{
 	dir = 8;
 	pixel_x = 7
@@ -246,12 +258,6 @@
 /turf/simulated/floor/reinforced,
 /area/site53/tram/maintrain/Tunnel)
 "N" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 8
-	},
 /obj/structure/railing/mapped{
 	dir = 8;
 	pixel_x = 7
@@ -263,7 +269,19 @@
 /obj/effect/step_trigger/death/train/crushed,
 /turf/simulated/floor/reinforced,
 /area/site53/tram/maintrain/Tunnel)
+"O" = (
+/obj/effect/floor_decal/stripes/line{
+	dir = 4
+	},
+/turf/unsimulated/floor/reinforced_animated,
+/area/site53/tram/maintrain/Tunnel)
 "P" = (
+/turf/unsimulated/floor/reinforced_animated,
+/area/site53/tram/maintrain/Tunnel)
+"Q" = (
+/obj/effect/floor_decal/stripes/line{
+	dir = 8
+	},
 /turf/unsimulated/floor/reinforced_animated,
 /area/site53/tram/maintrain/Tunnel)
 "R" = (
@@ -280,12 +298,6 @@
 /turf/space,
 /area/space)
 "W" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4
-	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 8
-	},
 /obj/structure/railing/mapped{
 	dir = 8;
 	pixel_x = 7
@@ -299,6 +311,13 @@
 "X" = (
 /obj/effect/step_trigger/thrower/train/north,
 /turf/unsimulated/floor/plating_animated,
+/area/site53/tram/maintrain/Tunnel)
+"Y" = (
+/obj/effect/step_trigger/death/train/lost,
+/obj/effect/floor_decal/stripes/line{
+	dir = 8
+	},
+/turf/unsimulated/floor/reinforced_animated,
 /area/site53/tram/maintrain/Tunnel)
 "Z" = (
 /obj/effect/step_trigger/thrower/train/north,
@@ -7042,67 +7061,67 @@ V
 V
 V
 u
-P
-P
-P
-P
-P
-R
-R
-R
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
+Q
+Q
+Q
+Q
+Q
+Y
+Y
+Y
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
+L
 n
 n
 n
-P
-P
-P
-P
+Q
+Q
+Q
+Q
 q
 V
 V
@@ -8254,67 +8273,67 @@ V
 V
 V
 u
-P
-P
-P
-P
-P
-R
-R
-R
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-r
-R
-R
-R
-P
-P
-P
-P
+O
+O
+O
+O
+O
+K
+K
+K
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+v
+K
+K
+K
+O
+O
+O
+O
 q
 V
 V

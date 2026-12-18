@@ -112,7 +112,6 @@
 		return
 	. += new/datum/stack_recipe/bag(src)
 	. += new/datum/stack_recipe/ivbag(src)
-	. += create_recipe_list(/datum/stack_recipe/tile/light)
 	. += new/datum/stack_recipe/hazard_cone(src)
 	. += new/datum/stack_recipe/furniture/flaps(src)
 

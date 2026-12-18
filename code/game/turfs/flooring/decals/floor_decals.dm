@@ -840,6 +840,292 @@
 /obj/effect/floor_decal/spline/plain/grey
 	color = "#8d8c8c"
 
+/obj/effect/floor_decal/siding
+	icon_state = "siding_plain"
+
+/obj/effect/floor_decal/siding/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/white
+	color = "#BCBCBC"
+
+/obj/effect/floor_decal/siding/white/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/white/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/white/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/red
+	color = "#DE3A3A"
+
+/obj/effect/floor_decal/siding/red/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/red/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/red/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/dark_red
+	color = "#B11111"
+
+/obj/effect/floor_decal/siding/dark_red/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/dark_red/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/dark_red/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/green
+	color = "#9FED58"
+
+/obj/effect/floor_decal/siding/green/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/green/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/green/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/dark_green
+	color = "#439C1E"
+
+/obj/effect/floor_decal/siding/dark_green/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/dark_green/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/dark_green/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/blue
+	color = "#52B4E9"
+
+/obj/effect/floor_decal/siding/blue/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/blue/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/blue/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/dark_blue
+	color = "#486091"
+
+/obj/effect/floor_decal/siding/dark_blue/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/dark_blue/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/dark_blue/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/yellow
+	color = "#EFB341"
+
+/obj/effect/floor_decal/siding/yellow/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/yellow/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/yellow/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/purple
+	color = "#D381C9"
+
+/obj/effect/floor_decal/siding/purple/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/purple/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/purple/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/brown
+	color = "#A46106"
+
+/obj/effect/floor_decal/siding/brown/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/brown/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/brown/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/dark
+	color = "#474747"
+
+/obj/effect/floor_decal/siding/dark/corner
+	icon_state = "siding_plain_corner"
+
+/obj/effect/floor_decal/siding/dark/inner_corner
+	icon_state = "siding_plain_corner_inner"
+
+/obj/effect/floor_decal/siding/dark/end
+	icon_state = "siding_plain_end"
+
+/obj/effect/floor_decal/siding/wood
+	icon_state = "siding_wood"
+	color = WOOD_COLOR_GENERIC
+
+/obj/effect/floor_decal/siding/wood/corner
+	icon_state = "siding_wood_corner"
+
+/obj/effect/floor_decal/siding/wood/end
+	icon_state = "siding_wood_end"
+
+/obj/effect/floor_decal/siding/wood/mahogany
+	color = WOOD_COLOR_RICH
+
+/obj/effect/floor_decal/siding/wood/mahogany/corner
+	icon_state = "siding_wood_corner"
+
+/obj/effect/floor_decal/siding/wood/mahogany/end
+	icon_state = "siding_wood_end"
+
+/obj/effect/floor_decal/siding/wood/maple
+	color = WOOD_COLOR_PALE
+
+/obj/effect/floor_decal/siding/wood/maple/corner
+	icon_state = "siding_wood_corner"
+
+/obj/effect/floor_decal/siding/wood/maple/end
+	icon_state = "siding_wood_end"
+
+/obj/effect/floor_decal/siding/wood/ebony
+	color = WOOD_COLOR_BLACK
+
+/obj/effect/floor_decal/siding/wood/ebony/corner
+	icon_state = "siding_wood_corner"
+
+/obj/effect/floor_decal/siding/wood/ebony/end
+	icon_state = "siding_wood_end"
+
+/obj/effect/floor_decal/siding/wood/walnut
+	color = WOOD_COLOR_CHOCOLATE
+
+/obj/effect/floor_decal/siding/wood/walnut/corner
+	icon_state = "siding_wood_corner"
+
+/obj/effect/floor_decal/siding/wood/walnut/end
+	icon_state = "siding_wood_end"
+
+/obj/effect/floor_decal/siding/wood/bamboo
+	color = WOOD_COLOR_PALE2
+
+/obj/effect/floor_decal/siding/wood/bamboo/corner
+	icon_state = "siding_wood_corner"
+
+/obj/effect/floor_decal/siding/wood/bamboo/end
+	icon_state = "siding_wood_end"
+
+/obj/effect/floor_decal/siding/wood/yew
+	color = WOOD_COLOR_YELLOW
+
+/obj/effect/floor_decal/siding/wood/yew/corner
+	icon_state = "siding_wood_corner"
+
+/obj/effect/floor_decal/siding/wood/yew/end
+	icon_state = "siding_wood_end"
+
+/obj/effect/floor_decal/siding/thinplating
+	icon_state = "siding_thinplating"
+	color = "#757476"
+
+/obj/effect/floor_decal/siding/thinplating/corner
+	icon_state = "siding_thinplating_corner"
+
+/obj/effect/floor_decal/siding/thinplating/end
+	icon_state = "siding_thinplating_end"
+
+/obj/effect/floor_decal/siding/thinplating/light
+	color = COLOR_WHITE
+
+/obj/effect/floor_decal/siding/thinplating/light/corner
+	icon_state = "siding_thinplating_corner"
+
+/obj/effect/floor_decal/siding/thinplating/light/end
+	icon_state = "siding_thinplating_end"
+
+/obj/effect/floor_decal/siding/thinplating/dark
+	icon_state = "siding_thinplating"
+	color = "#3d3e44"
+
+/obj/effect/floor_decal/siding/thinplating/dark/corner
+	icon_state = "siding_thinplating_corner"
+
+/obj/effect/floor_decal/siding/thinplating/dark/end
+	icon_state = "siding_thinplating_end"
+
+/obj/effect/floor_decal/siding/thinplating/terracotta
+	icon_state = "siding_thinplating"
+	color = "#b84221"
+
+/obj/effect/floor_decal/siding/thinplating/terracotta/corner
+	icon_state = "siding_thinplating_corner"
+
+/obj/effect/floor_decal/siding/thinplating/terracotta/end
+	icon_state = "siding_thinplating_end"
+
+/obj/effect/floor_decal/siding/wideplating
+	icon_state = "siding_wideplating"
+	color = "#757476"
+
+/obj/effect/floor_decal/siding/wideplating/corner
+	icon_state = "siding_wideplating_corner"
+
+/obj/effect/floor_decal/siding/wideplating/end
+	icon_state = "siding_wideplating_end"
+
+/obj/effect/floor_decal/siding/wideplating/light
+	color = COLOR_WHITE
+
+/obj/effect/floor_decal/siding/wideplating/light/corner
+	icon_state = "siding_wideplating_corner"
+
+/obj/effect/floor_decal/siding/wideplating/light/end
+	icon_state = "siding_wideplating_end"
+
+/obj/effect/floor_decal/siding/wideplating/dark
+	icon_state = "siding_wideplating"
+	color = "#3d3e44"
+
+/obj/effect/floor_decal/siding/wideplating/dark/corner
+	icon_state = "siding_wideplating_corner"
+
+/obj/effect/floor_decal/siding/wideplating/dark/end
+	icon_state = "siding_wideplating_end"
+
+/obj/effect/floor_decal/siding/wideplating/terracotta
+	icon_state = "siding_wideplating"
+	color = "#b84221"
+
+/obj/effect/floor_decal/siding/wideplating/terracotta/corner
+	icon_state = "siding_wideplating_corner"
+
+/obj/effect/floor_decal/siding/wideplating/terracotta/end
+	icon_state = "siding_wideplating_end"
+
 /obj/effect/floor_decal/spline/fancy
 	name = "spline - fancy"
 	icon_state = "spline_fancy"
@@ -863,204 +1149,140 @@
 /obj/effect/floor_decal/spline/fancy/wood/three_quarters
 	icon_state = "spline_fancy_full"
 
-/obj/effect/floor_decal/industrial/warning
-	name = "hazard stripes"
-	color = "#d2d53d"
-	icon_state = "stripe"
+/obj/effect/floor_decal/stripes/line
+	icon_state = "warningline"
 
-/obj/effect/floor_decal/industrial/warning/corner
-	icon_state = "stripecorner"
+/obj/effect/floor_decal/stripes/end
+	icon_state = "warn_end"
 
-/obj/effect/floor_decal/industrial/warning/full
-	icon_state = "stripefull"
+/obj/effect/floor_decal/stripes/corner
+	icon_state = "warninglinecorner"
 
+/obj/effect/floor_decal/stripes/box
+	icon_state = "warn_box"
 
-/obj/effect/floor_decal/industrial/warning/cee
-	icon_state = "stripecee"
+/obj/effect/floor_decal/stripes/full
+	icon_state = "warn_full"
 
-/obj/effect/floor_decal/industrial/warning/fulltile
-	icon_state = "stripefulltile"
+/obj/effect/floor_decal/stripes/white/line
+	icon_state = "warningline_white"
 
-/obj/effect/floor_decal/industrial/custodial
-	name = "custodial stripes"
-	icon_state = "stripe"
+/obj/effect/floor_decal/stripes/white/end
+	icon_state = "warn_end_white"
 
-/obj/effect/floor_decal/industrial/custodial/corner
-	icon_state = "stripecorner"
+/obj/effect/floor_decal/stripes/white/corner
+	icon_state = "warninglinecorner_white"
 
-/obj/effect/floor_decal/industrial/custodial/full
-	icon_state = "stripefull"
+/obj/effect/floor_decal/stripes/white/box
+	icon_state = "warn_box_white"
 
-/obj/effect/floor_decal/industrial/custodial/cee
-	icon_state = "stripecee"
+/obj/effect/floor_decal/stripes/white/full
+	icon_state = "warn_full_white"
 
-/obj/effect/floor_decal/industrial/custodial/fulltile
-	icon_state = "stripefulltile"
+/obj/effect/floor_decal/stripes/red/line
+	icon_state = "warningline_red"
 
-/obj/effect/floor_decal/industrial/fire
-	name = "fire safety stripes"
-	icon_state = "stripe"
-	detail_overlay = "overstripe"
-	detail_color = "#c90000"
+/obj/effect/floor_decal/stripes/red/end
+	icon_state = "warn_end_red"
 
-/obj/effect/floor_decal/industrial/fire/corner
-	icon_state = "stripecorner"
-	detail_overlay = "overstripecorner"
+/obj/effect/floor_decal/stripes/red/corner
+	icon_state = "warninglinecorner_red"
 
-/obj/effect/floor_decal/industrial/fire/full
-	icon_state = "stripefull"
-	detail_overlay = "overstripefull"
+/obj/effect/floor_decal/stripes/red/box
+	icon_state = "warn_box_red"
 
-/obj/effect/floor_decal/industrial/fire/cee
-	icon_state = "stripecee"
-	detail_overlay = "overstripecee"
+/obj/effect/floor_decal/stripes/red/full
+	icon_state = "warn_full_red"
 
-/obj/effect/floor_decal/industrial/fire/fulltile
-	icon_state = "stripefulltile"
-
-/obj/effect/floor_decal/industrial/radiation
-	name = "radiation hazard stripes"
-	icon_state = "stripe"
-	color = "#d2d53d"
-	detail_overlay = "overstripe"
-	detail_color =  "#c900fb"
-
-/obj/effect/floor_decal/industrial/radiation/corner
-	icon_state = "stripecorner"
-	detail_overlay = "overstripecorner"
-
-/obj/effect/floor_decal/industrial/radiation/full
-	icon_state = "stripefull"
-	detail_overlay = "overstripefull"
-
-/obj/effect/floor_decal/industrial/radiation/cee
-	icon_state = "stripecee"
-	detail_overlay = "overstripecee"
-
-/obj/effect/floor_decal/industrial/radiation/fulltile
-	icon_state = "stripefulltile"
-
-/obj/effect/floor_decal/industrial/firstaid
-	name = "first aid stripes"
-	icon_state = "stripe"
-	detail_overlay = "overstripe"
-	detail_color =  "#00cd00"
-
-/obj/effect/floor_decal/industrial/firstaid/corner
-	icon_state = "stripecorner"
-	detail_overlay = "overstripecorner"
-
-/obj/effect/floor_decal/industrial/firstaid/full
-	icon_state = "stripefull"
-	detail_overlay = "overstripefull"
-
-/obj/effect/floor_decal/industrial/firstaid/cee
-	icon_state = "stripecee"
-	detail_overlay = "overstripecee"
-
-/obj/effect/floor_decal/industrial/firstaid/fulltile
-	icon_state = "stripefulltile"
-
-/obj/effect/floor_decal/industrial/defective
-	name = "defective machinery stripes"
-	icon_state = "stripe"
-	detail_overlay = "overstripe"
-	detail_color = "#0000fb"
-
-/obj/effect/floor_decal/industrial/defective/corner
-	icon_state = "stripecorner"
-	detail_overlay = "overstripecorner"
-
-/obj/effect/floor_decal/industrial/defective/full
-	icon_state = "stripefull"
-	detail_overlay = "overstripefull"
-
-/obj/effect/floor_decal/industrial/defective/cee
-	icon_state = "stripecee"
-	detail_overlay = "overstripecee"
-
-/obj/effect/floor_decal/industrial/defective/fulltile
-	icon_state = "stripefulltile"
-
-/obj/effect/floor_decal/industrial/traffic
-	name = "traffic hazard stripes"
-	icon_state = "stripe"
-	detail_overlay = "overstripe"
-	detail_color = "#fb9700"
-
-/obj/effect/floor_decal/industrial/traffic/corner
-	icon_state = "stripecorner"
-	detail_overlay = "overstripecorner"
-
-/obj/effect/floor_decal/industrial/traffic/full
-	icon_state = "stripefull"
-	detail_overlay = "overstripefull"
-
-/obj/effect/floor_decal/industrial/traffic/cee
-	icon_state = "stripecee"
-	detail_overlay = "overstripecee"
-
-/obj/effect/floor_decal/industrial/traffic/fulltile
-	icon_state = "stripefulltile"
-
-/obj/effect/floor_decal/industrial/warning/dust
-	name = "hazard stripes"
-	icon_state = "warning_dust"
-
-/obj/effect/floor_decal/industrial/warning/dust/corner
-	name = "hazard stripes"
-	icon_state = "warningcorner_dust"
-
-/obj/effect/floor_decal/industrial/hatch
-	name = "hatched marking"
+/obj/effect/floor_decal/delivery
 	icon_state = "delivery"
-	alpha = 229
 
-/obj/effect/floor_decal/industrial/hatch/yellow
-	color = "#cfcf55"
+/obj/effect/floor_decal/delivery/white
+	icon_state = "delivery_white"
 
-/obj/effect/floor_decal/industrial/hatch/red
-	color = COLOR_RED_GRAY
+/obj/effect/floor_decal/delivery/red
+	icon_state = "delivery_red"
 
-/obj/effect/floor_decal/industrial/hatch/orange
-	color = COLOR_DARK_ORANGE
+/obj/effect/floor_decal/bot
+	icon_state = "bot"
 
-/obj/effect/floor_decal/industrial/hatch/blue
-	color = COLOR_BLUE_GRAY
+/obj/effect/floor_decal/bot/right
+	icon_state = "bot_right"
 
-/obj/effect/floor_decal/industrial/shutoff
-	name = "shutoff valve marker"
-	icon_state = "shutoff"
+/obj/effect/floor_decal/bot/left
+	icon_state = "bot_left"
 
-/obj/effect/floor_decal/industrial/outline
-	name = "white outline"
-	icon_state = "outline"
-	alpha = 229
+/obj/effect/floor_decal/bot_white
+	icon_state = "bot_white"
 
-/obj/effect/floor_decal/industrial/outline/blue
-	name = "blue outline"
-	color = "#00b8b2"
+/obj/effect/floor_decal/bot_white/right
+	icon_state = "bot_right_white"
 
-/obj/effect/floor_decal/industrial/outline/yellow
-	name = "yellow outline"
-	color = "#cfcf55"
+/obj/effect/floor_decal/bot_white/left
+	icon_state = "bot_left_white"
 
-/obj/effect/floor_decal/industrial/outline/grey
-	name = "grey outline"
-	color = "#808080"
+/obj/effect/floor_decal/bot_red
+	icon_state = "bot_red"
 
-/obj/effect/floor_decal/industrial/outline/red
-	name = "red outline"
-	color = COLOR_RED_GRAY
+/obj/effect/floor_decal/bot_red/right
+	icon_state = "bot_right_red"
 
-/obj/effect/floor_decal/industrial/outline/orange
-	name = "orange outline"
-	color = COLOR_DARK_ORANGE
+/obj/effect/floor_decal/bot_red/left
+	icon_state = "bot_left_red"
 
-/obj/effect/floor_decal/industrial/loading
-	name = "loading area"
+/obj/effect/floor_decal/loading_area
 	icon_state = "loadingarea"
-	alpha = 229
+
+/obj/effect/floor_decal/loading_area/white
+	icon_state = "loadingarea_white"
+
+/obj/effect/floor_decal/loading_area/red
+	icon_state = "loadingarea_red"
+
+/obj/effect/floor_decal/caution
+	icon_state = "caution"
+
+/obj/effect/floor_decal/caution/white
+	icon_state = "caution_white"
+
+/obj/effect/floor_decal/caution/red
+	icon_state = "caution_red"
+
+/obj/effect/floor_decal/caution/stand_clear
+	icon_state = "stand_clear"
+
+/obj/effect/floor_decal/caution/stand_clear/white
+	icon_state = "stand_clear_white"
+
+/obj/effect/floor_decal/caution/stand_clear/red
+	icon_state = "stand_clear_red"
+
+/obj/effect/floor_decal/arrows
+	icon_state = "arrows"
+
+/obj/effect/floor_decal/arrows/white
+	icon_state = "arrows_white"
+
+/obj/effect/floor_decal/arrows/red
+	icon_state = "arrows_red"
+
+/obj/effect/floor_decal/box
+	icon_state = "box"
+
+/obj/effect/floor_decal/box/corners
+	icon_state = "box_corners"
+
+/obj/effect/floor_decal/box/white
+	icon_state = "box_white"
+
+/obj/effect/floor_decal/box/white/corners
+	icon_state = "box_corners_white"
+
+/obj/effect/floor_decal/box/red
+	icon_state = "box_red"
+
+/obj/effect/floor_decal/box/red/corners
+	icon_state = "box_corners_red"
 
 /obj/effect/floor_decal/plaque
 	name = "plaque"

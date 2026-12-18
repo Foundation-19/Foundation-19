@@ -49,8 +49,38 @@
 
 	var/height = 0
 
+	/// TG-style smoothing.
+	var/smooth_bitmask = FALSE
+
 /decl/flooring/proc/on_remove()
 	return
+
+/decl/flooring/proc/bitmask_linked(turf/T)
+	if(!T)
+		return FALSE
+	if(T.is_wall())
+		return wall_smooth == SMOOTH_ALL
+	if(T.is_open())
+		return space_smooth == SMOOTH_ALL
+	if(istype(T, /turf/simulated/floor))
+		var/turf/simulated/floor/F = T
+		return F.flooring && F.flooring.type == type
+	return FALSE
+
+/decl/flooring/proc/get_smooth_bitmask(turf/origin)
+	var/mask = 0
+	for(var/step_dir in GLOB.cardinal)
+		if(bitmask_linked(get_step(origin, step_dir)))
+			mask |= step_dir
+	if((mask & (NORTH|EAST)) == (NORTH|EAST) && bitmask_linked(get_step(origin, NORTHEAST)))
+		mask |= SMOOTH_BITMASK_NE
+	if((mask & (SOUTH|EAST)) == (SOUTH|EAST) && bitmask_linked(get_step(origin, SOUTHEAST)))
+		mask |= SMOOTH_BITMASK_SE
+	if((mask & (SOUTH|WEST)) == (SOUTH|WEST) && bitmask_linked(get_step(origin, SOUTHWEST)))
+		mask |= SMOOTH_BITMASK_SW
+	if((mask & (NORTH|WEST)) == (NORTH|WEST) && bitmask_linked(get_step(origin, NORTHWEST)))
+		mask |= SMOOTH_BITMASK_NW
+	return mask
 
 /decl/flooring/grass
 	name = "grass"
@@ -92,7 +122,8 @@
 	icon_base = "carpet"
 	build_type = /obj/item/stack/tile/carpet
 	damage_temperature = T0C+200
-	flags = TURF_HAS_CORNERS | TURF_HAS_INNER_CORNERS | TURF_REMOVE_CROWBAR | TURF_CAN_BURN
+	flags = TURF_REMOVE_CROWBAR | TURF_CAN_BURN
+	smooth_bitmask = TRUE
 	can_engrave = FALSE
 	footstep_type = /decl/footsteps/carpet
 	floor_smooth = SMOOTH_NONE
@@ -102,52 +133,96 @@
 /decl/flooring/carpet/brown
 	name = "brown carpet"
 	icon_base = "brown"
-	build_type = /obj/item/stack/tile/carpetbrown
+	build_type = /obj/item/stack/tile/carpet/brown
 
 /decl/flooring/carpet/blue
 	name = "blue carpet"
 	icon_base = "blue1"
-	build_type = /obj/item/stack/tile/carpetblue
-
-/decl/flooring/carpet/blue2
-	name = "pale blue carpet"
-	icon_base = "blue2"
-	build_type = /obj/item/stack/tile/carpetblue2
-
-/decl/flooring/carpet/blue3
-	name = "sea blue carpet"
-	icon_base = "blue3"
-	build_type = /obj/item/stack/tile/carpetblue3
+	build_type = /obj/item/stack/tile/carpet/blue
 
 /decl/flooring/carpet/magenta
 	name = "magenta carpet"
 	icon_base = "purple"
-	build_type = /obj/item/stack/tile/carpetmagenta
+	build_type = /obj/item/stack/tile/carpet/magenta
 
 /decl/flooring/carpet/purple
 	name = "purple carpet"
 	icon_base = "purple"
-	build_type = /obj/item/stack/tile/carpetpurple
+	build_type = /obj/item/stack/tile/carpet/purple
 
 /decl/flooring/carpet/orange
 	name = "orange carpet"
 	icon_base = "orange"
-	build_type = /obj/item/stack/tile/carpetorange
+	build_type = /obj/item/stack/tile/carpet/orange
 
 /decl/flooring/carpet/green
 	name = "green carpet"
 	icon_base = "green"
-	build_type = /obj/item/stack/tile/carpetgreen
+	build_type = /obj/item/stack/tile/carpet/green
 
 /decl/flooring/carpet/red
 	name = "red carpet"
 	icon_base = "red"
-	build_type = /obj/item/stack/tile/carpetred
+	build_type = /obj/item/stack/tile/carpet/red
 
 /decl/flooring/carpet/black
 	name = "black carpet"
 	icon_base = "black"
-	build_type = /obj/item/stack/tile/carpetblack
+	build_type = /obj/item/stack/tile/carpet/black
+
+/decl/flooring/carpet/cyan
+	name = "cyan carpet"
+	icon_base = "cyan"
+	build_type = /obj/item/stack/tile/carpet/cyan
+
+/decl/flooring/carpet/royalblack
+	name = "royal black carpet"
+	icon_base = "royalblack"
+	build_type = /obj/item/stack/tile/carpet/royalblack
+
+/decl/flooring/carpet/royalblue
+	name = "royal blue carpet"
+	icon_base = "royalblue"
+	build_type = /obj/item/stack/tile/carpet/royalblue
+
+/decl/flooring/carpet/grey
+	name = "grey carpet"
+	icon_base = "grey"
+	build_type = /obj/item/stack/tile/carpet/grey
+
+/decl/flooring/carpet/stellar
+	name = "stellar carpet"
+	icon_base = "stellar"
+	build_type = /obj/item/stack/tile/carpet/stellar
+
+/decl/flooring/carpet/executive
+	name = "executive carpet"
+	icon_base = "executive"
+	build_type = /obj/item/stack/tile/carpet/executive
+
+/decl/flooring/carpet/bear
+	name = "bear fur carpet"
+	desc = "Bear fur stretched out into a carpet for you to walk on."
+	icon_base = "bear"
+	build_type = /obj/item/stack/tile/carpet/bear
+
+/decl/flooring/carpet/polarbear
+	name = "polar bear fur carpet"
+	desc = "Polar bear fur stretched out into a carpet for you to walk on."
+	icon_base = "polarbear"
+	build_type = /obj/item/stack/tile/carpet/polarbear
+
+/decl/flooring/carpet/carp
+	name = "carp scales carpet"
+	desc = "Carpet made with carp scales. A carp carpet. Carp carp carp."
+	icon_base = "carp"
+	build_type = /obj/item/stack/tile/carpet/carp
+
+/decl/flooring/carpet/lizard
+	name = "lizard scales carpet"
+	desc = "Carpet made with lizard scales. Lizards were most likely harmed making this."
+	icon_base = "lizard"
+	build_type = /obj/item/stack/tile/carpet/lizard
 
 /decl/flooring/linoleum
 	name = "linoleum"
@@ -155,7 +230,7 @@
 	icon = 'icons/turf/flooring/linoleum.dmi'
 	icon_base = "lino"
 	can_paint = 1
-	build_type = /obj/item/stack/tile/linoleum
+	build_type = /obj/item/stack/tile/floor/linoleum
 	flags = TURF_REMOVE_SCREWDRIVER
 	footstep_type = /decl/footsteps/tiles
 
@@ -163,7 +238,7 @@
 	name = "floor"
 	desc = "A solid, heavy set of flooring plates."
 	icon = 'icons/turf/flooring/tiles.dmi'
-	icon_base = "tiled"
+	icon_base = "floor"
 	has_damage_range = 4
 	damage_temperature = T0C+1400
 	flags = TURF_REMOVE_CROWBAR | TURF_CAN_BREAK | TURF_CAN_BURN
@@ -171,97 +246,261 @@
 	can_paint = 1
 	footstep_type = /decl/footsteps/tiles
 
+/decl/flooring/tiling/edge
+	icon_base = "floor_edge"
+	build_type = /obj/item/stack/tile/floor/edge
+
+/decl/flooring/tiling/half
+	icon_base = "floor_half"
+	build_type = /obj/item/stack/tile/floor/half
+
 /decl/flooring/tiling/corner
-	icon_base = "steel_corner"
-	build_type = /obj/item/stack/tile/corner
+	icon_base = "floor_corner"
+	build_type = /obj/item/stack/tile/floor/corner
 
-/decl/flooring/tiling/corner/white
-	icon_base = "white_corner"
-	build_type = /obj/item/stack/tile/corner/white
+/decl/flooring/tiling/large
+	icon_base = "floor_large"
+	build_type = /obj/item/stack/tile/floor/large
 
-/decl/flooring/tiling/corner/dark
-	icon_base = "dark_corner"
-	build_type = /obj/item/stack/tile/corner/dark
+/decl/flooring/tiling/textured
+	icon_base = "textured"
+	build_type = /obj/item/stack/tile/floor/textured
 
-/decl/flooring/tiling/vertical
-	icon_base = "steel_vertical"
-	build_type = /obj/item/stack/tile/vertical
+/decl/flooring/tiling/textured_edge
+	icon_base = "textured_edge"
+	build_type = /obj/item/stack/tile/floor/textured_edge
 
-/decl/flooring/tiling/horizontal
-	icon_base = "steel_horizontal"
-	build_type = /obj/item/stack/tile/horizontal
+/decl/flooring/tiling/textured_half
+	icon_base = "textured_half"
+	build_type = /obj/item/stack/tile/floor/textured_half
 
-/decl/flooring/tiling/vertical/white
-	icon_base = "white_vertical"
-	build_type = /obj/item/stack/tile/vertical/white
+/decl/flooring/tiling/textured_corner
+	icon_base = "textured_corner"
+	build_type = /obj/item/stack/tile/floor/textured_corner
 
-/decl/flooring/tiling/horizontal/white
-	icon_base = "white_horizontal"
-	build_type = /obj/item/stack/tile/horizontal/white
-
-/decl/flooring/tiling/vertical/dark
-	icon_base = "dark_vertical"
-	build_type = /obj/item/stack/tile/vertical/dark
-
-/decl/flooring/tiling/horizontal/dark
-	icon_base = "dark_horizontal"
-	build_type = /obj/item/stack/tile/horizontal/dark
+/decl/flooring/tiling/textured_large
+	icon_base = "textured_large"
+	build_type = /obj/item/stack/tile/floor/textured_large
 
 /decl/flooring/tiling/small
-	icon_base = "steel_small"
-	build_type = /obj/item/stack/tile/small
+	icon_base = "small"
+	build_type = /obj/item/stack/tile/floor/small
 
-/decl/flooring/tiling/small/white
-	icon_base = "white_small"
-	build_type = /obj/item/stack/tile/small/white
+/decl/flooring/tiling/diagonal
+	icon_base = "diagonal"
+	build_type = /obj/item/stack/tile/floor/diagonal
 
-/decl/flooring/tiling/small/dark
-	icon_base = "dark_small"
-	build_type = /obj/item/stack/tile/small/dark
-
-/decl/flooring/tiling/mono
-	icon_base = "monotile"
-	build_type = /obj/item/stack/tile/mono
-
-/decl/flooring/tiling/mono/dark
-	icon_base = "monotiledark"
-	build_type = /obj/item/stack/tile/mono/dark
-
-/decl/flooring/tiling/mono/white
-	icon_base = "monotilewhite"
-	build_type = /obj/item/stack/tile/mono/white
-
-/decl/flooring/tiling/white
-	icon_base = "tiled_white"
-	desc = "How sterile."
-	build_type = /obj/item/stack/tile/floor_white
+/decl/flooring/tiling/herringbone
+	icon_base = "herringbone"
+	build_type = /obj/item/stack/tile/floor/herringbone
 
 /decl/flooring/tiling/dark
-	icon_base = "tiled_dark"
-	desc = "How ominous."
-	build_type = /obj/item/stack/tile/floor_dark
+	icon_base = "darkfull"
+	build_type = /obj/item/stack/tile/floor/dark
 
-/decl/flooring/tiling/dark/mono
-	icon_base = "monotiledark"
-	build_type = null
+/decl/flooring/tiling/dark/smooth_edge
+	icon_base = "dark_edge"
+	build_type = /obj/item/stack/tile/floor/dark/smooth_edge
+
+/decl/flooring/tiling/dark/smooth_half
+	icon_base = "dark_half"
+	build_type = /obj/item/stack/tile/floor/dark/smooth_half
+
+/decl/flooring/tiling/dark/smooth_corner
+	icon_base = "dark_corner"
+	build_type = /obj/item/stack/tile/floor/dark/smooth_corner
+
+/decl/flooring/tiling/dark/smooth_large
+	icon_base = "dark_large"
+	build_type = /obj/item/stack/tile/floor/dark/smooth_large
+
+/decl/flooring/tiling/dark/side
+	icon_base = "dark"
+	build_type = /obj/item/stack/tile/floor/dark_side
+
+/decl/flooring/tiling/dark/corner
+	icon_base = "darkcorner"
+	build_type = /obj/item/stack/tile/floor/dark_corner
+
+/decl/flooring/tiling/checker
+	icon_base = "checker"
+	build_type = /obj/item/stack/tile/floor/checker
+
+/decl/flooring/tiling/dark/textured
+	icon_base = "textured_dark"
+	build_type = /obj/item/stack/tile/floor/dark/textured
+
+/decl/flooring/tiling/dark/textured_edge
+	icon_base = "textured_dark_edge"
+	build_type = /obj/item/stack/tile/floor/dark/textured_edge
+
+/decl/flooring/tiling/dark/textured_half
+	icon_base = "textured_dark_half"
+	build_type = /obj/item/stack/tile/floor/dark/textured_half
+
+/decl/flooring/tiling/dark/textured_corner
+	icon_base = "textured_dark_corner"
+	build_type = /obj/item/stack/tile/floor/dark/textured_corner
+
+/decl/flooring/tiling/dark/textured_large
+	icon_base = "textured_dark_large"
+	build_type = /obj/item/stack/tile/floor/dark/textured_large
+
+/decl/flooring/tiling/dark/small
+	icon_base = "dark_small"
+	build_type = /obj/item/stack/tile/floor/dark/small
+
+/decl/flooring/tiling/dark/diagonal
+	icon_base = "dark_diagonal"
+	build_type = /obj/item/stack/tile/floor/dark/diagonal
+
+/decl/flooring/tiling/dark/herringbone
+	icon_base = "dark_herringbone"
+	build_type = /obj/item/stack/tile/floor/dark/herringbone
+
+/decl/flooring/tiling/white
+	icon_base = "white"
+	build_type = /obj/item/stack/tile/floor/white
+
+/decl/flooring/tiling/white/smooth_edge
+	icon_base = "white_edge"
+	build_type = /obj/item/stack/tile/floor/white/smooth_edge
+
+/decl/flooring/tiling/white/smooth_half
+	icon_base = "white_half"
+	build_type = /obj/item/stack/tile/floor/white/smooth_half
+
+/decl/flooring/tiling/white/smooth_corner
+	icon_base = "white_corner"
+	build_type = /obj/item/stack/tile/floor/white/smooth_corner
+
+/decl/flooring/tiling/white/smooth_large
+	icon_base = "white_large"
+	build_type = /obj/item/stack/tile/floor/white/smooth_large
+
+/decl/flooring/tiling/white/side
+	icon_base = "whitehall"
+	build_type = /obj/item/stack/tile/floor/white_side
+
+/decl/flooring/tiling/white/corner
+	icon_base = "whitecorner"
+	build_type = /obj/item/stack/tile/floor/white_corner
+
+/decl/flooring/tiling/cafeteria
+	icon_base = "cafeteria"
+	build_type = /obj/item/stack/tile/floor/cafeteria
+
+/decl/flooring/tiling/white/textured
+	icon_base = "textured_white"
+	build_type = /obj/item/stack/tile/floor/white/textured
+
+/decl/flooring/tiling/white/textured_edge
+	icon_base = "textured_white_edge"
+	build_type = /obj/item/stack/tile/floor/white/textured_edge
+
+/decl/flooring/tiling/white/textured_half
+	icon_base = "textured_white_half"
+	build_type = /obj/item/stack/tile/floor/white/textured_half
+
+/decl/flooring/tiling/white/textured_corner
+	icon_base = "textured_white_corner"
+	build_type = /obj/item/stack/tile/floor/white/textured_corner
+
+/decl/flooring/tiling/white/textured_large
+	icon_base = "textured_white_large"
+	build_type = /obj/item/stack/tile/floor/white/textured_large
+
+/decl/flooring/tiling/white/small
+	icon_base = "white_small"
+	build_type = /obj/item/stack/tile/floor/white/small
+
+/decl/flooring/tiling/white/diagonal
+	icon_base = "white_diagonal"
+	build_type = /obj/item/stack/tile/floor/white/diagonal
+
+/decl/flooring/tiling/white/herringbone
+	icon_base = "white_herringbone"
+	build_type = /obj/item/stack/tile/floor/white/herringbone
+
+/decl/flooring/tiling/smooth
+	icon_base = "smooth"
+	build_type = /obj/item/stack/tile/floor/smooth
+
+/decl/flooring/tiling/smooth_edge
+	icon_base = "smooth_edge"
+	build_type = /obj/item/stack/tile/floor/smooth_edge
+
+/decl/flooring/tiling/smooth_half
+	icon_base = "smooth_half"
+	build_type = /obj/item/stack/tile/floor/smooth_half
+
+/decl/flooring/tiling/smooth_corner
+	icon_base = "smooth_corner"
+	build_type = /obj/item/stack/tile/floor/smooth_corner
+
+/decl/flooring/tiling/smooth_large
+	icon_base = "smooth_large"
+	build_type = /obj/item/stack/tile/floor/smooth_large
+
+/decl/flooring/tiling/terracotta
+	icon_base = "terracotta"
+	build_type = /obj/item/stack/tile/floor/terracotta
+
+/decl/flooring/tiling/terracotta/small
+	icon_base = "terracotta_small"
+	build_type = /obj/item/stack/tile/floor/terracotta/small
+
+/decl/flooring/tiling/terracotta/diagonal
+	icon_base = "terracotta_diagonal"
+	build_type = /obj/item/stack/tile/floor/terracotta/diagonal
+
+/decl/flooring/tiling/terracotta/herringbone
+	icon_base = "terracotta_herringbone"
+	build_type = /obj/item/stack/tile/floor/terracotta/herringbone
+
+/decl/flooring/tiling/kitchen
+	icon_base = "kitchen"
+	build_type = /obj/item/stack/tile/floor/kitchen
+
+/decl/flooring/tiling/kitchen/small
+	icon_base = "kitchen_small"
+	build_type = /obj/item/stack/tile/floor/kitchen/small
+
+/decl/flooring/tiling/kitchen/diagonal
+	icon_base = "kitchen_diagonal"
+	build_type = /obj/item/stack/tile/floor/kitchen/diagonal
+
+/decl/flooring/tiling/kitchen/herringbone
+	icon_base = "kitchen_herringbone"
+	build_type = /obj/item/stack/tile/floor/kitchen/herringbone
+
+/decl/flooring/tiling/showroomfloor
+	icon_base = "showroomfloor"
+	build_type = /obj/item/stack/tile/floor/showroomfloor
 
 /decl/flooring/tiling/freezer
-	desc = "Don't slip."
 	icon_base = "freezer"
-	color = null
-	has_damage_range = null
-	flags = TURF_REMOVE_CROWBAR
-	build_type = /obj/item/stack/tile/floor_freezer
+	build_type = /obj/item/stack/tile/floor/freezer
 
-/decl/flooring/tiling/tech
-	icon = 'icons/turf/flooring/techfloor.dmi'
-	icon_base = "techfloor_gray"
-	build_type = /obj/item/stack/tile/techgrey
-	color = null
+/decl/flooring/tiling/freezer/edge
+	icon_base = "freezer_edge"
+	build_type = /obj/item/stack/tile/floor/freezer/edge
 
-/decl/flooring/tiling/tech/grid
-	icon_base = "techfloor_grid"
-	build_type = /obj/item/stack/tile/techgrid
+/decl/flooring/tiling/freezer/half
+	icon_base = "freezer_half"
+	build_type = /obj/item/stack/tile/floor/freezer/half
+
+/decl/flooring/tiling/freezer/corner
+	icon_base = "freezer_corner"
+	build_type = /obj/item/stack/tile/floor/freezer/corner
+
+/decl/flooring/tiling/freezer/large
+	icon_base = "freezer_large"
+	build_type = /obj/item/stack/tile/floor/freezer/large
+
+/decl/flooring/tiling/linoleum
+	icon_base = "lino"
+	build_type = /obj/item/stack/tile/floor/linoleum
 
 /decl/flooring/tiling/new_tile
 	icon_base = "tile_full"
@@ -277,23 +516,8 @@
 	build_type = null
 
 /decl/flooring/tiling/stone
-	icon_base = "stone"
+	icon_base = "stone_floor"
 	build_type = /obj/item/stack/tile/stone
-
-/decl/flooring/tiling/new_tile/techmaint
-	icon_base = "techmaint"
-	build_type = /obj/item/stack/tile/techmaint
-
-/decl/flooring/tiling/new_tile/monofloor
-	icon_base = "monotile"
-
-/decl/flooring/tiling/new_tile/steel_grid
-	icon_base = "steel_grid"
-	build_type = /obj/item/stack/tile/grid
-
-/decl/flooring/tiling/new_tile/steel_ridged
-	icon_base = "steel_ridged"
-	build_type = /obj/item/stack/tile/ridge
 
 /decl/flooring/wood
 	name = "wooden floor"
@@ -310,27 +534,111 @@
 
 /decl/flooring/wood/mahogany
 	color = WOOD_COLOR_RICH
-	build_type = /obj/item/stack/tile/mahogany
+	build_type = /obj/item/stack/tile/wood/mahogany
 
 /decl/flooring/wood/maple
 	color = WOOD_COLOR_PALE
-	build_type = /obj/item/stack/tile/maple
+	build_type = /obj/item/stack/tile/wood/maple
 
 /decl/flooring/wood/ebony
 	color = WOOD_COLOR_BLACK
-	build_type = /obj/item/stack/tile/ebony
+	build_type = /obj/item/stack/tile/wood/ebony
 
 /decl/flooring/wood/walnut
 	color = WOOD_COLOR_CHOCOLATE
-	build_type = /obj/item/stack/tile/walnut
+	build_type = /obj/item/stack/tile/wood/walnut
 
 /decl/flooring/wood/bamboo
 	color = WOOD_COLOR_PALE2
-	build_type = /obj/item/stack/tile/bamboo
+	build_type = /obj/item/stack/tile/wood/bamboo
 
 /decl/flooring/wood/yew
 	color = WOOD_COLOR_YELLOW
-	build_type = /obj/item/stack/tile/yew
+	build_type = /obj/item/stack/tile/wood/yew
+
+/decl/flooring/wood/parquet
+	icon_base = "wood_parquet"
+	build_type = /obj/item/stack/tile/wood/parquet
+
+/decl/flooring/wood/parquet/mahogany
+	color = WOOD_COLOR_RICH
+	build_type = /obj/item/stack/tile/wood/parquet/mahogany
+
+/decl/flooring/wood/parquet/maple
+	color = WOOD_COLOR_PALE
+	build_type = /obj/item/stack/tile/wood/parquet/maple
+
+/decl/flooring/wood/parquet/ebony
+	color = WOOD_COLOR_BLACK
+	build_type = /obj/item/stack/tile/wood/parquet/ebony
+
+/decl/flooring/wood/parquet/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	build_type = /obj/item/stack/tile/wood/parquet/walnut
+
+/decl/flooring/wood/parquet/bamboo
+	color = WOOD_COLOR_PALE2
+	build_type = /obj/item/stack/tile/wood/parquet/bamboo
+
+/decl/flooring/wood/parquet/yew
+	color = WOOD_COLOR_YELLOW
+	build_type = /obj/item/stack/tile/wood/parquet/yew
+
+/decl/flooring/wood/tile
+	icon_base = "wood_tile"
+	build_type = /obj/item/stack/tile/wood/tile
+
+/decl/flooring/wood/tile/mahogany
+	color = WOOD_COLOR_RICH
+	build_type = /obj/item/stack/tile/wood/tile/mahogany
+
+/decl/flooring/wood/tile/maple
+	color = WOOD_COLOR_PALE
+	build_type = /obj/item/stack/tile/wood/tile/maple
+
+/decl/flooring/wood/tile/ebony
+	color = WOOD_COLOR_BLACK
+	build_type = /obj/item/stack/tile/wood/tile/ebony
+
+/decl/flooring/wood/tile/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	build_type = /obj/item/stack/tile/wood/tile/walnut
+
+/decl/flooring/wood/tile/bamboo
+	color = WOOD_COLOR_PALE2
+	build_type = /obj/item/stack/tile/wood/tile/bamboo
+
+/decl/flooring/wood/tile/yew
+	color = WOOD_COLOR_YELLOW
+	build_type = /obj/item/stack/tile/wood/tile/yew
+
+/decl/flooring/wood/large
+	icon_base = "wood_large"
+	build_type = /obj/item/stack/tile/wood/large
+
+/decl/flooring/wood/large/mahogany
+	color = WOOD_COLOR_RICH
+	build_type = /obj/item/stack/tile/wood/large/mahogany
+
+/decl/flooring/wood/large/maple
+	color = WOOD_COLOR_PALE
+	build_type = /obj/item/stack/tile/wood/large/maple
+
+/decl/flooring/wood/large/ebony
+	color = WOOD_COLOR_BLACK
+	build_type = /obj/item/stack/tile/wood/large/ebony
+
+/decl/flooring/wood/large/walnut
+	color = WOOD_COLOR_CHOCOLATE
+	build_type = /obj/item/stack/tile/wood/large/walnut
+
+/decl/flooring/wood/large/bamboo
+	color = WOOD_COLOR_PALE2
+	build_type = /obj/item/stack/tile/wood/large/bamboo
+
+/decl/flooring/wood/large/yew
+	color = WOOD_COLOR_YELLOW
+	build_type = /obj/item/stack/tile/wood/large/yew
 
 /decl/flooring/reinforced
 	name = "reinforced floor"

@@ -107,14 +107,12 @@
 /area/site53/surface/surface/away/house1)
 "aK" = (
 /obj/structure/closet,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage2)
 "aM" = (
 /obj/structure/chair/comfy/brown,
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/house1)
 "aP" = (
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage)
 "aR" = (
 /turf/simulated/floor/wood,
@@ -161,16 +159,11 @@
 /area/site53/surface/surface/away/house1)
 "bh" = (
 /area/site53/surface/surface/away/house2)
-"bj" = (
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/surface/surface/away/house2)
 "bk" = (
 /obj/structure/coatrack,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/house2)
 "bl" = (
 /obj/machinery/power/port_gen/pacman,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/house2)
 "bo" = (
 /turf/simulated/floor/wood,
@@ -191,7 +184,6 @@
 /area/site53/surface/surface/away/house1)
 "bt" = (
 /obj/item/stack/material/wood/fifty,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage2)
 "bu" = (
 /turf/simulated/floor/plating,
@@ -297,11 +289,9 @@
 /area/site53/surface/surface/away/house2)
 "bX" = (
 /obj/random/trash,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage2)
 "bY" = (
 /obj/structure/closet,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/storage)
 "ca" = (
 /obj/structure/railing/mapped{
@@ -372,7 +362,6 @@
 "ck" = (
 /obj/random/trash,
 /obj/random/trash,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage2)
 "cl" = (
 /obj/structure/bed,
@@ -499,16 +488,10 @@
 /area/site53/surface/surface/away/hotel)
 "cS" = (
 /obj/item/ammo_magazine/box/a762,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage2)
-"cT" = (
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/surface/surface/away/hall)
 "cU" = (
-/obj/effect/floor_decal/industrial/warning/corner,
 /obj/structure/janitorialcart,
 /obj/effect/decal/cleanable/blood/gibs/limb,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "cV" = (
 /obj/random/trash,
@@ -585,14 +568,6 @@
 /area/site53/surface/surface/away/hotel)
 "dm" = (
 /obj/structure/skele_stand,
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/surface/surface/away/hall)
-"dn" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4;
-	icon_state = "warning"
-	},
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "do" = (
 /obj/structure/curtain/open/bed,
@@ -600,15 +575,6 @@
 /area/site53/surface/surface/away/hall)
 "ds" = (
 /obj/random/trash,
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/surface/surface/away/hall)
-"dt" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 4;
-	icon_state = "warning"
-	},
-/obj/random/trash,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "dv" = (
 /obj/structure/railing/mapped{
@@ -636,7 +602,6 @@
 "dC" = (
 /obj/effect/decal/cleanable/blood,
 /obj/effect/decal/cleanable/blood/gibs/down,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "dD" = (
 /obj/effect/decal/cleanable/blood,
@@ -665,7 +630,6 @@
 /area/site53/surface/surface/away/hotel)
 "dM" = (
 /obj/machinery/vending/props,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "dN" = (
 /obj/random/drinkbottle,
@@ -717,18 +681,12 @@
 /area/site53/surface/surface/away/hall)
 "dZ" = (
 /obj/structure/coatrack,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "ea" = (
-/obj/effect/floor_decal/industrial/warning/corner{
-	dir = 4;
-	icon_state = "warningcorner"
-	},
 /obj/structure/table/reinforced,
 /obj/random/snack,
 /obj/random/snack,
 /obj/random/snack,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "eb" = (
 /obj/random/trash,
@@ -741,26 +699,20 @@
 /turf/simulated/floor/wood,
 /area/site53/surface/surface/away/hall)
 "ee" = (
-/obj/effect/floor_decal/industrial/outline/orange,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface/away/hotel)
 "ef" = (
 /obj/structure/table/reinforced,
 /turf/simulated/floor/tiled/dark,
 /area/site53/surface/surface/away/hotel)
 "eg" = (
-/obj/effect/floor_decal/industrial/outline/orange,
 /obj/effect/decal/cleanable/cobweb2,
-/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface/away/hotel)
 "eh" = (
 /turf/simulated/floor/exoplanet/water/shallow,
 /area/site53/surface/surface/away)
 "ej" = (
-/obj/effect/floor_decal/industrial/outline/orange,
-/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface/away/hotel)
 "ek" = (
 /obj/random/trash,
@@ -779,10 +731,6 @@
 "en" = (
 /turf/simulated/wall/r_wall,
 /area/site53/surface/surface/away)
-"eo" = (
-/obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/plating,
-/area/site53/surface/surface/away)
 "ep" = (
 /obj/structure/monolith{
 	active = 1;
@@ -793,7 +741,6 @@
 /obj/machinery/light/small{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "es" = (
 /obj/structure/monolith{
@@ -816,17 +763,12 @@
 	icon_state = "chair_preview"
 	},
 /obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "ew" = (
 /obj/effect/decal/cleanable/blood,
 /turf/simulated/floor/plating,
 /area/site53/surface/surface/away)
-"ex" = (
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/surface/surface/away)
 "ey" = (
-/obj/effect/wallframe_spawn/reinforced,
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/plating,
 /area/site53/surface/surface/away)
@@ -865,7 +807,6 @@
 /area/site53/surface/surface/away/house1)
 "eI" = (
 /obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eJ" = (
 /obj/structure/chair/office,
@@ -875,7 +816,6 @@
 	pixel_x = 0
 	},
 /obj/effect/decal/cleanable/liquid_fuel,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eK" = (
 /obj/structure/monolith{
@@ -890,12 +830,10 @@
 	icon_state = "closed"
 	},
 /obj/effect/decal/cleanable/blood,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eM" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/space,
 /area/site53/surface/surface/away)
 "eN" = (
 /turf/simulated/floor/plating,
@@ -905,7 +843,6 @@
 	dir = 8;
 	icon_state = "closed"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eP" = (
 /obj/effect/decal/cleanable/liquid_fuel,
@@ -914,11 +851,10 @@
 "eR" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/liquid_fuel,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eS" = (
-/obj/effect/decal/cleanable/liquid_fuel,
-/turf/simulated/floor/tiled/techfloor/grid,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
 /area/site53/surface/surface/away)
 "eT" = (
 /obj/effect/decal/cleanable/liquid_fuel,
@@ -947,12 +883,6 @@
 	dir = 8;
 	icon_state = "tube1"
 	},
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/surface/surface/away)
-"eY" = (
-/obj/effect/decal/cleanable/liquid_fuel,
-/obj/effect/decal/cleanable/liquid_fuel,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "eZ" = (
 /obj/structure/chair/office{
@@ -966,7 +896,6 @@
 	},
 /obj/effect/decal/cleanable/liquid_fuel,
 /obj/effect/decal/cleanable/blood,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "fa" = (
 /obj/effect/paint_stripe/red,
@@ -980,7 +909,6 @@
 /area/site53/surface/surface/away)
 "fc" = (
 /obj/machinery/door/blast/shutters,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "fd" = (
 /obj/structure/fuel_port,
@@ -994,12 +922,10 @@
 "fh" = (
 /obj/structure/closet/crate,
 /obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "fi" = (
 /obj/machinery/light/small,
 /obj/structure/closet/crate/critter,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "fj" = (
 /obj/effect/decal/cleanable/liquid_fuel,
@@ -1477,22 +1403,15 @@
 /obj/structure/closet/crate/critter,
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface/away/check)
-"hw" = (
-/obj/effect/floor_decal/industrial/warning/dust,
-/turf/simulated/floor/lino,
-/area/site53/surface/surface/away/bar)
 "hx" = (
-/obj/effect/floor_decal/industrial/warning/dust,
 /obj/structure/reagent_dispensers/beerkeg,
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/bar)
 "hy" = (
-/obj/effect/floor_decal/industrial/warning/dust,
 /obj/machinery/chemical_dispenser/bar_coffee/full,
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/bar)
 "hz" = (
-/obj/effect/floor_decal/industrial/warning/dust,
 /obj/random/snack,
 /obj/random/snack,
 /turf/simulated/floor/lino,
@@ -1511,7 +1430,6 @@
 /obj/random/firstaid,
 /obj/random/firstaid,
 /obj/random/medical/lite,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/check)
 "hC" = (
 /obj/structure/closet/crate/large,
@@ -1541,14 +1459,9 @@
 /area/site53/surface/surface/away/bar)
 "hM" = (
 /obj/structure/iv_drip,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/check)
 "hN" = (
 /obj/structure/largecrate/animal/mulebot,
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/surface/surface/away/check)
-"hO" = (
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/check)
 "hR" = (
 /obj/structure/chair/office/light{
@@ -1582,7 +1495,6 @@
 /obj/random/material,
 /obj/random/material,
 /obj/random/material,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/check)
 "hZ" = (
 /obj/random/trash,
@@ -1846,18 +1758,8 @@
 	dir = 1;
 	icon_state = "railing0"
 	},
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1;
-	icon_state = "warning"
-	},
-/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface/away/check)
 "iQ" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 1;
-	icon_state = "warning"
-	},
-/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface/away/check)
 "iR" = (
 /obj/machinery/floodlight,
@@ -1865,17 +1767,10 @@
 /area/site53/surface/surface/away)
 "iS" = (
 /obj/machinery/vending/cigarette,
-/obj/effect/floor_decal/industrial/outline/orange,
-/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface/away/check)
 "iT" = (
 /obj/machinery/vending/snack,
-/obj/effect/floor_decal/industrial/outline/orange,
-/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/surface/surface/away/check)
-"iU" = (
-/turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/surface/surface/away/storage)
 "iW" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
@@ -1911,24 +1806,20 @@
 "jg" = (
 /obj/item/stack/material/plastic/fifty,
 /obj/item/stack/material/plastic/fifty,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/storage)
 "jh" = (
 /obj/structure/closet,
 /obj/item/ammo_magazine/scp/p90_mag/ap,
 /obj/item/ammo_magazine/scp/p90_mag/ap,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/storage)
 "ji" = (
 /obj/structure/closet,
 /obj/item/stack/material/wood/ten,
 /obj/item/stack/material/wood/ten,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/storage)
 "jj" = (
 /obj/structure/closet,
 /obj/item/stack/material/steel/ten,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/storage)
 "jk" = (
 /obj/structure/closet/cabinet,
@@ -1943,7 +1834,6 @@
 /obj/structure/table/reinforced,
 /obj/random/medical/lite,
 /obj/random/firstaid,
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/hall)
 "jm" = (
 /obj/structure/bed,
@@ -1965,7 +1855,6 @@
 	},
 /obj/item/ammo_magazine/a762,
 /obj/item/ammo_magazine/a762,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "jp" = (
 /obj/structure/chair/office,
@@ -1975,7 +1864,6 @@
 	},
 /obj/effect/decal/cleanable/dirt,
 /obj/item/ammo_magazine/a762/empty,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "jq" = (
 /obj/item/ammo_magazine/a762,
@@ -1983,7 +1871,6 @@
 /area/site53/surface/surface/away)
 "js" = (
 /obj/item/ammo_magazine/a762,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away)
 "jt" = (
 /obj/item/ammo_magazine/a762/empty,
@@ -1994,7 +1881,6 @@
 /obj/item/roller,
 /obj/item/roller,
 /obj/item/ammo_magazine/box/a762,
-/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/check)
 "jx" = (
 /obj/item/stack/material/uranium/ten,
@@ -2010,7 +1896,6 @@
 /turf/simulated/floor/exoplanet/concrete,
 /area/site53/surface/surface/away/check)
 "Uh" = (
-/turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/surface/away/storage2)
 "Wy" = (
 /turf/space,
@@ -5951,7 +5836,7 @@ gY
 gz
 hh
 hk
-hw
+hk
 gP
 gM
 gM
@@ -6255,7 +6140,7 @@ gZ
 gz
 hj
 hk
-hw
+hk
 gM
 gM
 gM
@@ -9977,11 +9862,11 @@ ac
 cA
 cz
 jl
-cT
-cT
-cT
+cz
+cz
+cz
 dM
-cT
+cz
 dZ
 cz
 cA
@@ -10127,15 +10012,15 @@ ac
 ad
 ac
 ac
-cT
-cT
-cT
+cz
+cz
+cz
 ds
-cT
-cT
-cT
-cT
-cT
+cz
+cz
+cz
+cz
+cz
 ac
 ac
 ac
@@ -10279,15 +10164,15 @@ ac
 ad
 ad
 ac
-cT
-cT
+cz
+cz
 dm
-cT
+cz
 dC
-cT
-cT
-cT
-cT
+cz
+cz
+cz
+cz
 ek
 ac
 ac
@@ -10433,11 +10318,11 @@ ac
 cB
 cz
 cU
-dn
-dt
-dn
-dn
-dn
+cz
+ds
+cz
+cz
+cz
 ea
 cz
 cB
@@ -11185,9 +11070,9 @@ am
 am
 aC
 aP
-iU
-iU
-iU
+aP
+aP
+aP
 aP
 aC
 ad
@@ -11217,7 +11102,7 @@ en
 eG
 eL
 eG
-eo
+eN
 eG
 en
 et
@@ -11338,8 +11223,8 @@ ac
 aC
 aP
 jh
-iU
-iU
+aP
+aP
 aP
 aC
 ad
@@ -11363,11 +11248,11 @@ ac
 ac
 en
 en
-eo
-eo
+eN
+eN
 en
 jp
-eM
+eS
 ev
 eN
 eX
@@ -11513,7 +11398,7 @@ ac
 ac
 ad
 am
-eo
+eN
 eq
 jo
 ew
@@ -11524,7 +11409,7 @@ eI
 eN
 js
 fc
-eM
+eS
 fh
 en
 ac
@@ -11641,9 +11526,9 @@ ac
 am
 aC
 aP
-iU
+aP
 ji
-iU
+aP
 aP
 aC
 am
@@ -11665,18 +11550,18 @@ ac
 ac
 am
 am
-eo
-ex
+eN
+am
 ev
-ex
+am
 eI
-ex
-ex
+am
+am
 eR
 eI
-eY
+eE
 fc
-ex
+am
 fi
 en
 am
@@ -11819,13 +11704,13 @@ ad
 ad
 en
 en
-eo
+eN
 ey
 en
 eJ
 eN
-eS
-ex
+eW
+am
 eZ
 en
 en
@@ -13911,7 +13796,7 @@ YL
 ad
 bh
 bh
-bj
+bh
 bh
 bh
 bJ
@@ -14062,8 +13947,8 @@ ck
 YL
 ad
 bh
-bj
-bj
+bh
+bh
 bh
 bo
 bo
@@ -14215,7 +14100,7 @@ YL
 ac
 bh
 bk
-bj
+bh
 bh
 bo
 bo
@@ -14367,8 +14252,8 @@ YL
 ac
 bh
 bl
-bj
-bj
+bh
+bh
 bo
 bo
 bo
@@ -21455,7 +21340,7 @@ ac
 ac
 ac
 iO
-hO
+iQ
 hM
 hX
 iO
@@ -21607,9 +21492,9 @@ ac
 ac
 ac
 iO
-hO
+iQ
 hN
-hO
+iQ
 iO
 ac
 ac
@@ -21760,7 +21645,7 @@ ac
 ac
 iO
 hB
-hO
+iQ
 jw
 iO
 ac
@@ -21912,7 +21797,7 @@ ac
 ac
 iO
 iO
-hO
+iQ
 iO
 iO
 ai

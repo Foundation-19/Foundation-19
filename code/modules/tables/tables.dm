@@ -713,6 +713,7 @@
 	desc = "Do not apply fire to this. Rumour says it burns easily."
 	icon = 'icons/obj/smooth_structures/wood_table.dmi'
 	icon_state = "wood_table-0"
+	color = WOOD_COLOR_GENERIC
 	material = MATERIAL_WOOD
 	buildstack = /obj/item/stack/material/wood
 	frame = /obj/structure/table_frame/wood
@@ -744,6 +745,7 @@
 	desc = "A seedy table for seedy dealings in seedy places."
 	icon = 'icons/obj/smooth_structures/poker_table.dmi'
 	icon_state = "poker_table-0"
+	color = null
 	carpet_stack = /obj/item/stack/tile/carpet
 	frame = /obj/structure/table_frame/wood
 	framestack = /obj/item/stack/material/wood
@@ -753,6 +755,7 @@
 	desc = "A standard metal table frame covered with an amazingly fancy, patterned cloth."
 	icon = 'icons/obj/smooth_structures/fancy_table.dmi'
 	icon_state = "fancy_table-0"
+	color = null
 	material = DEFAULT_FURNITURE_MATERIAL
 	frame = /obj/structure/table_frame
 	framestack = /obj/item/stack/material/rods
@@ -762,53 +765,63 @@
 
 /obj/structure/table/wood/fancy/black
 	icon_state = "fancy_table_black-0"
-	carpet_stack = /obj/item/stack/tile/carpetblack
+	carpet_stack = /obj/item/stack/tile/carpet/black
 	icon = 'icons/obj/smooth_structures/fancy_table_black.dmi'
 
 /obj/structure/table/wood/fancy/grey
 	icon_state = "fancy_table_grey-0"
-	carpet_stack = /obj/item/stack/tile/carpet
+	carpet_stack = /obj/item/stack/tile/carpet/grey
 	icon = 'icons/obj/smooth_structures/fancy_table_grey.dmi'
 
 /obj/structure/table/wood/fancy/blue
 	icon_state = "fancy_table_blue-0"
-	carpet_stack = /obj/item/stack/tile/carpetblue
+	carpet_stack = /obj/item/stack/tile/carpet/blue
 	icon = 'icons/obj/smooth_structures/fancy_table_blue.dmi'
 
 /obj/structure/table/wood/fancy/cyan
 	icon_state = "fancy_table_cyan-0"
-	carpet_stack = /obj/item/stack/tile/carpetblue3
+	carpet_stack = /obj/item/stack/tile/carpet/cyan
 	icon = 'icons/obj/smooth_structures/fancy_table_cyan.dmi'
 
 /obj/structure/table/wood/fancy/green
 	icon_state = "fancy_table_green-0"
-	carpet_stack = /obj/item/stack/tile/carpetgreen
+	carpet_stack = /obj/item/stack/tile/carpet/green
 	icon = 'icons/obj/smooth_structures/fancy_table_green.dmi'
 
 /obj/structure/table/wood/fancy/orange
 	icon_state = "fancy_table_orange-0"
-	carpet_stack = /obj/item/stack/tile/carpetorange
+	carpet_stack = /obj/item/stack/tile/carpet/orange
 	icon = 'icons/obj/smooth_structures/fancy_table_orange.dmi'
 
 /obj/structure/table/wood/fancy/purple
 	icon_state = "fancy_table_purple-0"
-	carpet_stack = /obj/item/stack/tile/carpetpurple
+	carpet_stack = /obj/item/stack/tile/carpet/purple
 	icon = 'icons/obj/smooth_structures/fancy_table_purple.dmi'
 
 /obj/structure/table/wood/fancy/red
 	icon_state = "fancy_table_red-0"
-	carpet_stack = /obj/item/stack/tile/carpetred
+	carpet_stack = /obj/item/stack/tile/carpet/red
 	icon = 'icons/obj/smooth_structures/fancy_table_red.dmi'
 
 /obj/structure/table/wood/fancy/royalblack
 	icon_state = "fancy_table_royalblack-0"
-	carpet_stack = /obj/item/stack/tile/carpetblack
+	carpet_stack = /obj/item/stack/tile/carpet/black
 	icon = 'icons/obj/smooth_structures/fancy_table_royalblack.dmi'
 
 /obj/structure/table/wood/fancy/royalblue
 	icon_state = "fancy_table_royalblue-0"
-	carpet_stack = /obj/item/stack/tile/carpetblue
+	carpet_stack = /obj/item/stack/tile/carpet/royalblue
 	icon = 'icons/obj/smooth_structures/fancy_table_royalblue.dmi'
+
+/obj/structure/table/wood/fancy/magenta
+	icon_state = "fancy_table_magenta-0"
+	carpet_stack = /obj/item/stack/tile/carpet/magenta
+	icon = 'icons/obj/smooth_structures/fancy_table_magenta.dmi'
+
+/obj/structure/table/wood/fancy/brown
+	icon_state = "fancy_table_brown-0"
+	carpet_stack = /obj/item/stack/tile/carpet/brown
+	icon = 'icons/obj/smooth_structures/fancy_table_brown.dmi'
 
 /obj/structure/table/reinforced
 	name = "reinforced table"

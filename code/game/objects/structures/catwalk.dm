@@ -10,7 +10,7 @@
 	footstep_type = /decl/footsteps/catwalk
 	obj_flags = OBJ_FLAG_NOFALL
 	var/hatch_open = FALSE
-	var/obj/item/stack/tile/mono/plated_tile
+	var/obj/item/stack/tile/floor/plated_tile
 
 /obj/structure/catwalk/Initialize()
 	. = ..()
@@ -99,7 +99,7 @@
 			to_chat(user, SPAN_NOTICE("You shut \the [src]'s maintenance hatch."))
 		update_icon()
 		return
-	if(istype(C, /obj/item/stack/tile/mono) && !plated_tile)
+	if(istype(C, /obj/item/stack/tile/floor) && !plated_tile)
 		var/obj/item/stack/tile/floor/ST = C
 		if(!ST.in_use)
 			to_chat(user, SPAN_NOTICE("Placing tile..."))
@@ -133,7 +133,7 @@
 	anchored = TRUE
 	var/activated = FALSE
 	layer = CATWALK_LAYER
-	var/plating_type = /decl/flooring/tiling/mono
+	var/plating_type = /decl/flooring/tiling
 
 /obj/effect/catwalk_plated/Initialize(mapload)
 	. = ..()
@@ -171,8 +171,8 @@
 
 /obj/effect/catwalk_plated/dark
 	icon_state = "catwalk_plateddark"
-	plating_type = /decl/flooring/tiling/mono/dark
+	plating_type = /decl/flooring/tiling/dark
 
 /obj/effect/catwalk_plated/white
 	icon_state = "catwalk_platedwhite"
-	plating_type = /decl/flooring/tiling/mono/white
+	plating_type = /decl/flooring/tiling/white

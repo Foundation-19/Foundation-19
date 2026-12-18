@@ -340,6 +340,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	color = WOOD_COLOR_CHOCOLATE
 	buildstacktype = /obj/item/stack/material/wood/walnut
 
+/obj/structure/chair/wood/bamboo
+	color = WOOD_COLOR_PALE2
+	buildstacktype = /obj/item/stack/material/wood/bamboo
+
+/obj/structure/chair/wood/yew
+	color = WOOD_COLOR_YELLOW
+	buildstacktype = /obj/item/stack/material/wood/yew
+
 /obj/structure/chair/wood/wings
 	icon_state = "wooden_chair_wings"
 	base_icon = "wooden_chair_wings"
@@ -360,6 +368,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 /obj/structure/chair/wood/wings/walnut
 	color = WOOD_COLOR_CHOCOLATE
 	buildstacktype = /obj/item/stack/material/wood/walnut
+
+/obj/structure/chair/wood/wings/bamboo
+	color = WOOD_COLOR_PALE2
+	buildstacktype = /obj/item/stack/material/wood/bamboo
+
+/obj/structure/chair/wood/wings/yew
+	color = WOOD_COLOR_YELLOW
+	buildstacktype = /obj/item/stack/material/wood/yew
 
 /obj/structure/chair/plastic
 	name = "folding plastic chair"

@@ -35,69 +35,25 @@
 	title = "regular floor tile"
 	result_type = /obj/item/stack/tile/floor
 
-/datum/stack_recipe/tile/metal/mono
-	title = "mono floor tile"
-	result_type = /obj/item/stack/tile/mono
-
-/datum/stack_recipe/tile/metal/mono_dark
-	title = "dark mono floor tile"
-	result_type = /obj/item/stack/tile/mono/dark
-
-/datum/stack_recipe/tile/metal/grid
-	title = "grid floor tile"
-	result_type = /obj/item/stack/tile/grid
-
-/datum/stack_recipe/tile/metal/ridged
-	title = "ridged floor tile"
-	result_type = /obj/item/stack/tile/ridge
-
-/datum/stack_recipe/tile/metal/tech_grey
-	title = "grey techfloor tile"
-	result_type = /obj/item/stack/tile/techgrey
-
-/datum/stack_recipe/tile/metal/tech_grid
-	title = "grid techfloor tile"
-	result_type = /obj/item/stack/tile/techgrid
-
-/datum/stack_recipe/tile/metal/tech_maint
-	title = "dark techfloor tile"
-	result_type = /obj/item/stack/tile/techmaint
-
-/datum/stack_recipe/tile/metal/dark
-	title = "dark floor tile"
-	result_type = /obj/item/stack/tile/floor_dark
-
-/datum/stack_recipe/tile/light/floor
-	title = "white floor tile"
-	result_type = /obj/item/stack/tile/floor_white
-
-/datum/stack_recipe/tile/light/mono
-	title = "white mono floor tile"
-	result_type = /obj/item/stack/tile/mono/white
-
-/datum/stack_recipe/tile/light/freezer
-	title = "freezer floor tile"
-	result_type = /obj/item/stack/tile/floor_freezer
-
 /datum/stack_recipe/tile/wood
 	title = "wood floor tile"
 	result_type = /obj/item/stack/tile/wood
 
 /datum/stack_recipe/tile/mahogany
 	title = "mahogany floor tile"
-	result_type = /obj/item/stack/tile/mahogany
+	result_type = /obj/item/stack/tile/wood/mahogany
 
 /datum/stack_recipe/tile/maple
 	title = "maple floor tile"
-	result_type = /obj/item/stack/tile/maple
+	result_type = /obj/item/stack/tile/wood/maple
 
 /datum/stack_recipe/tile/ebony
 	title = "ebony floor tile"
-	result_type = /obj/item/stack/tile/ebony
+	result_type = /obj/item/stack/tile/wood/ebony
 
 /datum/stack_recipe/tile/walnut
 	title = "walnut floor tile"
-	result_type = /obj/item/stack/tile/walnut
+	result_type = /obj/item/stack/tile/wood/walnut
 
 /datum/stack_recipe/tile/metal/pool
 	title = "pool floot tile"

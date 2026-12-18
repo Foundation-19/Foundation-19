@@ -19,6 +19,12 @@
 #define SMOOTH_WHITELIST 2	//Smooth with a whitelist of subtypes
 #define SMOOTH_BLACKLIST 3 //Smooth with all but a blacklist of subtypes
 
+//Bitmask smoothing (TG style). Cardinal bits are NORTH/SOUTH/EAST/WEST (1/2/4/8), icon states are "[icon_base]-[mask]".
+#define SMOOTH_BITMASK_NE (1<<4)
+#define SMOOTH_BITMASK_SE (1<<5)
+#define SMOOTH_BITMASK_SW (1<<6)
+#define SMOOTH_BITMASK_NW (1<<7)
+
 //supposedly the fastest way to do this according to https://gist.github.com/Giacom/be635398926bb463b42a
 ///Returns a list of turf in a square
 #define RANGE_TURFS(CENTER, RADIUS) \

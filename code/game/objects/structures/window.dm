@@ -2,6 +2,7 @@
 	name = "window"
 	desc = "A window."
 	icon = 'icons/obj/window.dmi'
+	icon_state = "window"
 	density = TRUE
 	w_class = ITEM_SIZE_NORMAL
 	damage_hitsound = 'sounds/effects/Glasshit.ogg'

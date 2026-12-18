@@ -33,38 +33,44 @@ var/list/flooring_cache = list()
 				icon_state = "[icon_state][rand(0,flooring.has_base_range)]"
 				flooring_override = icon_state
 
-		// Work out edges, corners and inner corners, collecting what we WOULD add.
-		var/has_border = 0
-		//Check the cardinal turfs
-		for(var/step_dir in GLOB.cardinal)
-			var/turf/simulated/floor/T = get_step(src, step_dir)
-			var/is_linked = flooring.symmetric_test_link(src, T)
+		if(flooring.smooth_bitmask)
+			// TG-style smoothing: one pre-drawn state per neighbour mask, no edge/corner overlays.
+			var/smooth_mask = flooring.get_smooth_bitmask(src)
+			icon_state = "[flooring.icon_base]-[smooth_mask]"
+			sig += "bm[smooth_mask]"
+		else
+			// Work out edges, corners and inner corners, collecting what we WOULD add.
+			var/has_border = 0
+			//Check the cardinal turfs
+			for(var/step_dir in GLOB.cardinal)
+				var/turf/simulated/floor/T = get_step(src, step_dir)
+				var/is_linked = flooring.symmetric_test_link(src, T)
 
-			//Alright we've figured out whether or not we smooth with this turf
-			if (!is_linked)
-				has_border |= step_dir
+				//Alright we've figured out whether or not we smooth with this turf
+				if (!is_linked)
+					has_border |= step_dir
 
-				//Now, if we don't, then lets add a border
-				pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[step_dir]", "[flooring.icon_base]_edges", step_dir, (flooring.flags & TURF_HAS_EDGES))
+					//Now, if we don't, then lets add a border
+					pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[step_dir]", "[flooring.icon_base]_edges", step_dir, (flooring.flags & TURF_HAS_EDGES))
 
-		has_smooth = ~(has_border & (NORTH | SOUTH | EAST | WEST))
-		sig += "b[has_border]"
+			has_smooth = ~(has_border & (NORTH | SOUTH | EAST | WEST))
+			sig += "b[has_border]"
 
-		//We can only have inner corners if we're smoothed with something
-		if (has_smooth && flooring.flags & TURF_HAS_INNER_CORNERS)
-			for(var/direction in GLOB.cornerdirs)
-				if((has_smooth & direction) == direction)
-					if(!flooring.symmetric_test_link(src, get_step(src, direction)))
-						pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-corner-[direction]", "[flooring.icon_base]_corners", direction)
-						sig += "ic[direction]"
+			//We can only have inner corners if we're smoothed with something
+			if (has_smooth && flooring.flags & TURF_HAS_INNER_CORNERS)
+				for(var/direction in GLOB.cornerdirs)
+					if((has_smooth & direction) == direction)
+						if(!flooring.symmetric_test_link(src, get_step(src, direction)))
+							pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-corner-[direction]", "[flooring.icon_base]_corners", direction)
+							sig += "ic[direction]"
 
-		//Next up, outer corners
-		if (has_border && flooring.flags & TURF_HAS_CORNERS)
-			for(var/direction in GLOB.cornerdirs)
-				if((has_border & direction) == direction)
-					if(!flooring.symmetric_test_link(src, get_step(src, direction)))
-						pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[direction]", "[flooring.icon_base]_edges", direction,(flooring.flags & TURF_HAS_EDGES))
-						sig += "oc[direction]"
+			//Next up, outer corners
+			if (has_border && flooring.flags & TURF_HAS_CORNERS)
+				for(var/direction in GLOB.cornerdirs)
+					if((has_border & direction) == direction)
+						if(!flooring.symmetric_test_link(src, get_step(src, direction)))
+							pending += get_flooring_overlay("[flooring.icon]_[flooring.icon_base]-edge-[direction]", "[flooring.icon_base]_edges", direction,(flooring.flags & TURF_HAS_EDGES))
+							sig += "oc[direction]"
 
 		if(flooring.can_paint && length(decals))
 			pending += decals
@@ -154,15 +160,11 @@ var/list/flooring_cache = list()
 	else if (T.is_floor())
 		var/turf/simulated/floor/t = T // im conceding but this can be unsimulated aswell
 
-		//Check for window frames and low walls.
+		//Check for window frames.
 		if(wall_smooth == SMOOTH_ALL)
 			for(var/obj/structure/wall_frame/WF in T.contents)
 				is_linked = TRUE
 				break
-			if(!is_linked)
-				for(var/obj/structure/low_wall/LW in T.contents)
-					is_linked = TRUE
-					break
 
 		//If the floor is the same as us,then we're linked,
 		if (istype(src, t.flooring))
