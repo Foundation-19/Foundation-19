@@ -293,6 +293,17 @@
 		. = locate("start*Global Occult Coalition Representative")
 	return .
 
+/datum/job/goirep/equip(mob/living/carbon/human/H, alt_title)
+	. = ..()
+	if(H)
+		H.verbs |= /mob/living/carbon/human/verb/goi_operations
+	return .
+
+/datum/job/goirep/post_equip_rank(mob/person, alt_title)
+	. = ..()
+	if(ishuman(person) && SSgoi_operations)
+		SSgoi_operations.on_rep_equipped(person)
+
 /datum/job/goirep/uiu
 	title = "Unusual Incidents Unit Liaison"
 	alt_titles = list(

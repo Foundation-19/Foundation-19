@@ -317,6 +317,7 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 
 /proc/hook_scp_cross_interaction(scp_id_1, scp_id_2, interaction_id, interaction_name)
 	log_game("SCP Cross-Interaction: '[interaction_name]' ([interaction_id]) fired between SCP-[scp_id_1] and SCP-[scp_id_2].")
+	goi_notify("scp_cross_interaction", list("scp_id_1" = scp_id_1, "scp_id_2" = scp_id_2, "interaction_id" = interaction_id))
 	// Persistence: record an interaction entry on both instances.
 	if(SSscp_persistence && SSscp_persistence.manager)
 		for(var/side in list(scp_id_1, scp_id_2))

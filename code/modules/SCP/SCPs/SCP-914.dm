@@ -252,6 +252,7 @@
 	upgrade_items = null
 
 	refinements_performed++
+	goi_notify("scp914_refinement", list("user" = user))
 	total_items_processed += current_count
 	refinement_efficiency = min(max_efficiency, refinement_efficiency + 0.01)
 

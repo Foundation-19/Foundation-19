@@ -129,6 +129,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	if(research_points >= threshold)
 		research_level = next_tier
 		SEND_SIGNAL(parent, COMSIG_SCP_RESEARCH_UPDATE, src)
+		goi_notify("scp_research_tier_up", list("designation" = designation, "research_level" = research_level))
 		if(parent && parent.parent)
 			log_and_message_staff("SCP-[designation] research has advanced to [SCP_RESEARCH_TIER_NAME(research_level)] tier!")
 			for(var/mob/living/carbon/human/H in GLOB.human_mob_list)

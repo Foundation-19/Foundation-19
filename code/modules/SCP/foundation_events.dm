@@ -78,6 +78,7 @@ SUBSYSTEM_DEF(foundation_events)
 	event.start_time = world.time
 	active_events += event
 	event.on_start()
+	goi_notify("foundation_event_started", list("event_type" = event.type, "name" = event.name))
 	log_game("Foundation Event: [event.name] started.")
 
 /datum/controller/subsystem/foundation_events/proc/cleanup_expired_events()
@@ -88,6 +89,7 @@ SUBSYSTEM_DEF(foundation_events)
 			event.active = FALSE
 			to_remove += event
 			completed_events += event
+			goi_notify("foundation_event_completed", list("event_type" = event.type, "name" = event.name))
 			log_game("Foundation Event: [event.name] ended.")
 	for(var/datum/foundation_event/event in to_remove)
 		active_events -= event

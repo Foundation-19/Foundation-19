@@ -5,6 +5,7 @@ GLOBAL_LIST_EMPTY(scp3008_entrances)
 	requires_power = FALSE
 	has_gravity = TRUE
 	dynamic_lighting = TRUE
+	area_flags = AREA_FLAG_NO_MODIFY
 
 /obj/structure/scp3008
 	name = "SCP-3008 (The Infinite IKEA)"

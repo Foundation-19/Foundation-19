@@ -1736,6 +1736,15 @@
 	var/blood_result = get_blood_circulation()
 	return "[Floor((120+rand(-5,5))*(blood_result/100))]/[Floor((80+rand(-5,5))*(blood_result/100))]"
 
+/mob/living/carbon/human/proc/get_blood_pressure_status()
+	if(status_flags & FAKEDEATH)
+		return "NORMAL"
+	if(get_blood_circulation() < 83)
+		return "HYPOTENSIVE"
+	if(get_blood_volume() > 117)
+		return "HYPERTENSIVE"
+	return "NORMAL"
+
 //Point at which you dun breathe no more. Separate from asystole crit, which is heart-related.
 /mob/living/carbon/human/nervous_system_failure()
 	return getBrainLoss() >= maxHealth * 0.75
