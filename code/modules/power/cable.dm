@@ -426,6 +426,11 @@ By design, d1 is the smallest direction and d2 is the highest
 
 		if(PN.is_empty()) //can happen with machines made nodeless when smoothing cables
 			qdel(PN)
+	else
+		// No knot is left on this turf, so any machine here has lost its connection and must leave the grid.
+		for(var/obj/machinery/power/P in T1)
+			if(!P.connect_to_network())
+				P.disconnect_from_network()
 
 // cut the cable's powernet at this cable and updates the powergrid
 /obj/structure/cable/proc/cut_cable_from_powernet()
