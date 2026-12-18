@@ -228,6 +228,7 @@ var/list/gamemode_cache = list()
 	var/act_interval = 0.1 SECONDS //Interval for spam prevention.
 
 	var/max_explosion_range = 14
+	var/multi_z_explosion_scalar = 0.5
 	var/hub_visible = FALSE
 
 	var/motd = ""
@@ -817,6 +818,9 @@ var/list/gamemode_cache = list()
 
 				if ("max_explosion_range")
 					config.max_explosion_range = text2num_or_default(value, config.max_explosion_range)
+
+				if ("multi_z_explosion_scalar")
+					config.multi_z_explosion_scalar = text2num_or_default(value, config.multi_z_explosion_scalar)
 
 				if ("game_version")
 					config.game_version = value

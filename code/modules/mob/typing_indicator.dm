@@ -39,10 +39,12 @@ I IS TYPIN'!'
 		if(!typing_indicator)
 			typing_indicator = new(src)
 		typing_indicator.set_invisibility(0)
+		typing_indicator.update_above()
 
 /mob/proc/remove_typing_indicator() // A bit excessive, but goes with the creation of the indicator I suppose
 	if(typing_indicator)
 		typing_indicator.set_invisibility(INVISIBILITY_MAXIMUM)
+		typing_indicator.update_above()
 
 /mob/set_stat(new_stat)
 	. = ..()
