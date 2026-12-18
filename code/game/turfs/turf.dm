@@ -227,7 +227,8 @@
 	if(!(mover.movable_flags & MOVABLE_FLAG_PROXMOVE))
 		return
 	// No mob type overrides HasProximity(), so a moving mob only needs a spawn
-	// for neighbours that carry the flag and can react to it.
+	// for neighbours that carry the flag and can react to it. If a mob type ever
+	// overrides HasProximity(), remove this skip or that override will never run.
 	var/mover_is_mob = ismob(mover)
 	var/objects = 0
 	for(var/atom/movable/thing in range(1))

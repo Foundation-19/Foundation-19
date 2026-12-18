@@ -570,11 +570,8 @@ This function completely restores a damaged organ to perfect condition.
 	// Same answer get_pain() gave here before, minus the parts the two checks above already cover.
 	// The pain check matters most: leftover pain only wears off in Process().
 	if(can_feel_pain())
-		if(pain || is_dislocated() || get_genetic_damage())
+		if(pain || is_dislocated() || get_genetic_damage() || get_internal_tox_damage())
 			return 1
-		for(var/obj/item/organ/internal/I in internal_organs)
-			if(I.getToxLoss())
-				return 1
 	if(last_dam != brute_dam + burn_dam) // Process when we are fully healed up.
 		last_dam = brute_dam + burn_dam
 		return 1

@@ -253,10 +253,13 @@
 		lasting_pain += 10
 	else if(is_dislocated())
 		lasting_pain += 5
-	var/tox_dam = 0
+	return pain + lasting_pain + 0.7 * brute_dam + 0.8 * burn_dam + 0.3 * get_internal_tox_damage() + 0.5 * get_genetic_damage()
+
+// Total getToxLoss() of the organs inside this limb. Never negative, since organ damage is clamped at 0.
+/obj/item/organ/external/proc/get_internal_tox_damage()
+	. = 0
 	for(var/obj/item/organ/internal/I in internal_organs)
-		tox_dam += I.getToxLoss()
-	return pain + lasting_pain + 0.7 * brute_dam + 0.8 * burn_dam + 0.3 * tox_dam + 0.5 * get_genetic_damage()
+		. += I.getToxLoss()
 
 /obj/item/organ/external/proc/remove_pain(amount)
 	if(!can_feel_pain())
