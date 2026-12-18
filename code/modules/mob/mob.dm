@@ -234,6 +234,7 @@
 			exclude_objs -= O
 			continue
 		O.show_message(message, AUDIBLE_MESSAGE, deaf_message, VISIBLE_MESSAGE)
+	broadcast_multiz_audible(src, message, deaf_message, hearing_distance, checkghosts, exclude_objs, exclude_mobs)
 
 /mob/proc/add_ghost_track(message, mob/observer/ghost/M)
 	ASSERT(istype(M))

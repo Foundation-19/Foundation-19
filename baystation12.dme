@@ -2867,6 +2867,7 @@
 #include "code\modules\multiz\movement.dm"
 #include "code\modules\multiz\pipes.dm"
 #include "code\modules\multiz\structures.dm"
+#include "code\modules\multiz\multiz_helpers.dm"
 #include "code\modules\multiz\turf.dm"
 #include "code\modules\multiz\zmimic\mimic_common.dm"
 #include "code\modules\multiz\zmimic\mimic_movable.dm"
