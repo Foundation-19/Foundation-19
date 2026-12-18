@@ -4,6 +4,7 @@
 #define INTENSITY_ESCALATION 3
 #define INTENSITY_CRISIS 4
 #define INTENSITY_CATASTROPHE 5
+#define INTENSITY_GRACE_MINUTES 30
 
 SUBSYSTEM_DEF(intensity_director)
 	name = "Intensity Director"
@@ -25,7 +26,7 @@ SUBSYSTEM_DEF(intensity_director)
 
 	var/last_event_time = 0
 	var/next_scheduled_event_time = 0
-	var/event_cooldown = 2 MINUTES
+	var/event_cooldown = 4 MINUTES
 	var/last_catastrophe_time = 0
 	var/catastrophe_cooldown = 15 MINUTES
 
@@ -89,21 +90,25 @@ SUBSYSTEM_DEF(intensity_director)
 	security_contribution = clamp(current_index * 3, 0, 10)
 
 	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
-	time_contribution = clamp((round_minutes - 2) * 1.4, 0, 80)
+	var/time_pressure_multiplier = policy ? policy.time_pressure_multiplier : 1
+	time_contribution = clamp((round_minutes - INTENSITY_GRACE_MINUTES) * 0.8 * time_pressure_multiplier, 0, 80)
 
 	intensity_score = clamp(breach_contribution + casualty_contribution + security_contribution + time_contribution, 0, 100)
 
 /datum/controller/subsystem/intensity_director/proc/apply_anti_frustration()
-	// New-round mercy: early rounds stay calm regardless of score spikes.
-	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
-	if(round_minutes < 5 && intensity_tier > INTENSITY_TENSION)
-		intensity_score = min(intensity_score, 20)
 	// Casualty massacre damping: if over a third dead, don't pile more events.
 	if(get_active_breach_count() >= 3)
 		next_scheduled_event_time = max(next_scheduled_event_time, world.time + 5 MINUTES)
 
 /datum/controller/subsystem/intensity_director/proc/check_tier_transitions()
 	if(tier_forced)
+		return
+	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
+	if(round_minutes < INTENSITY_GRACE_MINUTES)
+		if(intensity_tier != INTENSITY_CALM)
+			last_intensity_tier = intensity_tier
+			intensity_tier = INTENSITY_CALM
+			announce_tier()
 		return
 	var/new_tier = INTENSITY_CALM
 	switch(intensity_score)

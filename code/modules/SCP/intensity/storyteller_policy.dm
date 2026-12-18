@@ -5,6 +5,7 @@
 	var/intensity_bias = 0
 	var/breach_chance_multiplier = 1
 	var/containment_drain_multiplier = 1
+	var/time_pressure_multiplier = 1
 
 /datum/storyteller_policy/proc/modify_intensity(score)
 	return clamp(score + intensity_bias, 0, 100)
@@ -30,6 +31,7 @@
 	intensity_bias = -6
 	breach_chance_multiplier = 0.5
 	containment_drain_multiplier = 0.7
+	time_pressure_multiplier = 0.75
 
 /datum/storyteller_policy/calm/get_event_options(tier)
 	switch(tier)
@@ -52,6 +54,7 @@
 	intensity_bias = 5
 	breach_chance_multiplier = 1.6
 	containment_drain_multiplier = 1.4
+	time_pressure_multiplier = 1.1
 
 /datum/storyteller_policy/chaotic/get_event_options(tier)
 	switch(tier)
@@ -74,6 +77,7 @@
 	intensity_bias = 6
 	breach_chance_multiplier = 2.2
 	containment_drain_multiplier = 1.8
+	time_pressure_multiplier = 1.2
 
 /datum/storyteller_policy/siege/get_event_options(tier)
 	switch(tier)
@@ -96,6 +100,7 @@
 	intensity_bias = -3
 	breach_chance_multiplier = 0.8
 	containment_drain_multiplier = 0.9
+	time_pressure_multiplier = 0.9
 
 /datum/storyteller_policy/research/get_event_options(tier)
 	switch(tier)
