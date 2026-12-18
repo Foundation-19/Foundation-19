@@ -212,6 +212,7 @@
 		return
 	var/last_gene_dam = genetic_degradation
 	genetic_degradation = min(100,max(0,genetic_degradation - amount))
+	owner?.pain_cache = null
 	if(genetic_degradation <= 30)
 		if(status & ORGAN_MUTATED)
 			unmutate()
@@ -225,6 +226,7 @@
 		return
 	var/last_gene_dam = genetic_degradation
 	genetic_degradation = min(100,max(0,genetic_degradation + amount))
+	owner?.pain_cache = null
 	if(genetic_degradation > 30)
 		if(!(status & ORGAN_MUTATED) && prob(genetic_degradation))
 			mutate()
@@ -244,7 +246,7 @@
 
 // Pain/halloss
 /obj/item/organ/external/proc/get_pain()
-	if(!can_feel_pain() || BP_IS_ROBOTIC(src))
+	if(!can_feel_pain()) // already false for robotic limbs~
 		return 0
 	var/lasting_pain = 0
 	if(is_broken())
@@ -262,6 +264,7 @@
 		return
 	var/last_pain = pain
 	pain = max(0,min(max_damage,pain-amount))
+	owner?.pain_cache = null
 	return -(pain-last_pain)
 
 /obj/item/organ/external/proc/add_pain(amount)
@@ -274,6 +277,11 @@
 		if(amount <= 0)
 			return
 	pain = max(0,min(max_damage,pain+amount))
+	if(owner)
+		owner.pain_cache = null // tasers and punches slow the target from the very next step~
+		// direct callers (stun_act, maneuvers, landing hard) skip adjustHalLoss(), which is what used to queue
+		// the limb; without this an undamaged limb kept that pain until something else damaged the body
+		owner.bad_external_organs |= src
 	if(owner && ((amount > 15 && prob(20)) || (amount > 30 && prob(60))))
 		owner.emote("scream")
 	return pain-last_pain
