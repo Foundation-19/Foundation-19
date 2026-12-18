@@ -454,6 +454,8 @@
 #include "code\datums\disease\advance\symptoms\vomit.dm"
 #include "code\datums\disease\advance\symptoms\weight_loss.dm"
 #include "code\datums\disease\advance\symptoms\extra_symptoms.dm"
+#include "code\datums\disease\advance\symptoms\Immuno.dm"
+#include "code\datums\disease\advance\symptoms\Incubator.dm"
 #include "code\datums\disease\diseases\cold9.dm"
 #include "code\datums\disease\diseases\rage.dm"
 #include "code\datums\disease\diseases\transformation_mob.dm"
