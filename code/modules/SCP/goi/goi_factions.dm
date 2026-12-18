@@ -6,6 +6,8 @@ GLOBAL_DATUM_INIT(goi_manager, /datum/goi_manager, new)
 		FACTION_CHAOS_INSURGENCY = -60,
 		FACTION_SERPENT_HAND = -50,
 		FACTION_UIU = -45,
+		FACTION_MC_D = -20,
+		FACTION_GOLDBACKER_REINZ = -15,
 	)
 
 /datum/goi_manager/proc/get_relation(group)

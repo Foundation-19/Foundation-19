@@ -122,6 +122,7 @@ SUBSYSTEM_DEF(station_goals)
 	SS.announce("SITE OBJECTIVE COMPLETE", "[name] has been achieved by the crew. [reward_text]")
 	SS.add_research_log_line("OBJECTIVE", "Site objective complete: [name].")
 	log_game("Station Goals: '[name]' ([id]) completed.")
+	goi_notify("station_goal_completed", list("id" = id, "name" = name))
 	on_complete(SS)
 
 /datum/station_goal/proc/on_complete(datum/controller/subsystem/station_goals/SS)

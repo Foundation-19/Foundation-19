@@ -68,6 +68,8 @@
 		P.info += "\icon[scanned_object] [results]"
 		P.stamped = list(/obj/item/stamp)
 		P.queue_icon_update()
+		if(scanned_object && (istype(scanned_object, /obj/machinery/artifact) || istype(scanned_object, /obj/machinery/anomalous_artifact)))
+			goi_notify("artifact_analysed", list("artifact_name" = scanned_object.name))
 
 		if(scanned_object && istype(scanned_object, /obj/machinery/artifact))
 			var/obj/machinery/artifact/A = scanned_object
