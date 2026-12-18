@@ -311,9 +311,9 @@ SUBSYSTEM_DEF(intensity_director)
 
 /datum/controller/subsystem/intensity_director/proc/flick_lights_random_zone()
 	// Simple ambient: find a random powered APC area and flick its lights.
-	var/obj/machinery/power/apc/target_apc
+	var/obj/machinery/apc/target_apc
 	var/list/apcs = list()
-	for(var/obj/machinery/power/apc/A in SSmachines.machinery)
+	for(var/obj/machinery/apc/A in SSmachines.machinery)
 		if(A.operating)
 			apcs += A
 	if(length(apcs))

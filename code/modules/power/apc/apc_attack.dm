@@ -1,5 +1,5 @@
 //attack with an item - open/close cover, insert cell, or (un)lock interface
-/obj/machinery/power/apc/attackby(obj/item/W, mob/user)
+/obj/machinery/apc/attackby(obj/item/W, mob/user)
 	if (istype(user, /mob/living/silicon) && get_dist(src,user)>1)
 		return attack_robot(user)
 	if(istype(W, /obj/item/inducer))
@@ -212,7 +212,7 @@
 	show_sound_effect(get_turf(src))
 
 // attack with hand - remove cell (if cover open) or interact with the APC
-/obj/machinery/power/apc/physical_attack_hand(mob/user)
+/obj/machinery/apc/physical_attack_hand(mob/user)
 	//Human mob special interaction goes here.
 	if(istype(user,/mob/living/carbon/human))
 		var/mob/living/carbon/human/H = user
@@ -237,7 +237,7 @@
 			return TRUE
 
 // emag act
-/obj/machinery/power/apc/emag_act(remaining_charges, mob/user)
+/obj/machinery/apc/emag_act(remaining_charges, mob/user)
 	if (!(emagged || (hacker && !hacker.hacked_apcs_hidden)))		// trying to unlock with an emag card
 		if(opened)	// equivalent to opened != APC_COVER_CLOSED
 			balloon_alert(user, "close cover first!!")
@@ -256,7 +256,7 @@
 				return 1
 
 // damage and destruction acts
-/obj/machinery/power/apc/emp_act(severity)
+/obj/machinery/apc/emp_act(severity)
 	if(malf_upgraded)
 		return
 	var/obj/item/cell/cell = get_cell()
@@ -277,7 +277,7 @@
 	update_icon()
 	..()
 
-/obj/machinery/power/apc/ex_act(severity)
+/obj/machinery/apc/ex_act(severity)
 	var/obj/item/cell/C = get_cell()
 	switch(severity)
 		if(1.0)
@@ -296,7 +296,7 @@
 				if (C && prob(25))
 					C.ex_act(3.0)
 
-/obj/machinery/power/apc/set_broken(new_state)
+/obj/machinery/apc/set_broken(new_state)
 	if(!new_state || (stat & BROKEN))
 		return ..()
 	balloon_alert_to_viewers("screen BSODing...")
@@ -309,7 +309,7 @@
 	return TRUE
 
 // overload the lights in this APC area
-/obj/machinery/power/apc/proc/overload_lighting(chance = 100)
+/obj/machinery/apc/proc/overload_lighting(chance = 100)
 	if(/* !get_connection() || */ !operating || shorted)
 		return
 	var/amount = use_power_oneoff(20, LOCAL)
