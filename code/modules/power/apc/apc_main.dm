@@ -5,7 +5,7 @@
 // Generates a terminal based on the direction of the APC on spawn
 
 // Main APC code
-/obj/machinery/apc
+/obj/machinery/power/apc
 	name = "area power controller"
 	desc = "A control terminal for the area electrical systems."
 
@@ -68,7 +68,7 @@
 	var/global/list/status_overlays_environ
 	var/auto_name = TRUE
 
-/obj/machinery/apc/Initialize(mapload, ndir, populate_parts = TRUE, building=0)
+/obj/machinery/power/apc/Initialize(mapload, ndir, populate_parts = TRUE, building=0)
 	// offset 22 pixels in direction of dir
 	// this allows the APC to be embedded in a wall, yet still inside an area
 	if (building)
@@ -101,7 +101,7 @@
 		force_update_channels()
 	power_change()
 
-/obj/machinery/apc/Destroy()
+/obj/machinery/power/apc/Destroy()
 	src.update()
 	area.apc = null
 	area.power_light = 0
@@ -115,12 +115,12 @@
 
 	return ..()
 
-/obj/machinery/apc/get_req_access()
+/obj/machinery/power/apc/get_req_access()
 	if(!locked)
 		return list()
 	return ..()
 
-/obj/machinery/apc/proc/init_round_start()
+/obj/machinery/power/apc/proc/init_round_start()
 	has_electronics = APC_PCU_SCREWED
 
 	var/obj/item/stock_parts/power/battery/bat = get_component_of_type(/obj/item/stock_parts/power/battery)
@@ -130,7 +130,7 @@
 
 	queue_icon_update()
 
-/obj/machinery/apc/examine(mob/user, distance)
+/obj/machinery/power/apc/examine(mob/user, distance)
 	. = ..()
 	if(distance <= 1)
 		var/terminal = terminal()
@@ -154,15 +154,15 @@
 			else
 				to_chat(user, "The cover is closed.")
 
-/obj/machinery/apc/components_are_accessible(path)
+/obj/machinery/power/apc/components_are_accessible(path)
 	. = opened
 	if(ispath(path, /obj/item/stock_parts/power/terminal))
 		. = min(., (has_electronics != APC_PCU_SCREWED))
 
-/obj/machinery/apc/proc/isWireCut(wire)
+/obj/machinery/power/apc/proc/isWireCut(wire)
 	return wires.is_cut(wire)
 
-/obj/machinery/apc/proc/reset_wire(wire)
+/obj/machinery/power/apc/proc/reset_wire(wire)
 	switch(wire)
 		if(WIRE_IDSCAN)
 			locked = TRUE
@@ -173,7 +173,7 @@
 			if(!wires.is_cut(WIRE_AI_CONTROL))
 				aidisabled = FALSE
 
-/obj/machinery/apc/Process()
+/obj/machinery/power/apc/Process()
 	if(!area.requires_power)
 		return PROCESS_KILL
 
@@ -237,7 +237,7 @@
 	else if (last_ch != charging)
 		queue_icon_update()
 
-/obj/machinery/apc/proc/update_name(updates)
+/obj/machinery/power/apc/proc/update_name(updates)
 	if(auto_name)
 		SetName("\improper [get_area_name(area, TRUE)] APC")
 

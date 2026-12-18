@@ -104,7 +104,7 @@
 
 	if(nodes && nodes.len) // Added to fix a bad list bug -- TLE
 		for(var/obj/machinery/power/terminal/term in nodes)
-			if( istype( term.master_machine(), /obj/machinery/apc ) )
+			if( istype( term.master_machine(), /obj/machinery/power/apc ) )
 				numapc++
 
 	netexcess = avail - load
@@ -177,7 +177,7 @@
 // Description: Damages output powernet by power surge. Destroys few APCs and lights, depending on parameters.
 /datum/powernet/proc/apcs_overload(failure_chance, overload_chance, reboot_chance)
 	for(var/obj/machinery/power/terminal/T in nodes)
-		var/obj/machinery/apc/A = T.master_machine()
+		var/obj/machinery/power/apc/A = T.master_machine()
 		if(istype(A))
 			if (prob(failure_chance))
 				A.set_broken(TRUE)
