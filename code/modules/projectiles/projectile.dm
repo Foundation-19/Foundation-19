@@ -439,6 +439,10 @@
 		return FALSE
 	return TRUE
 
+/obj/item/projectile/handle_fall(turf/landing)
+	forceMove(landing)
+	handle_fall_effect(landing)
+
 /obj/item/projectile/handle_fall_effect(turf/landing)
 	if(!isturf(landing))
 		return

@@ -302,7 +302,7 @@ var/list/channel_to_radio_key = new
 			for(var/mob/M in above_mobs)
 				if(M == src)
 					continue
-				if(get_dist(T, get_turf(M)) > message_range)
+				if(get_dist(ST, get_turf(M)) > message_range)
 					continue
 				multiz_above[M] = AM
 			listening_obj += above_objs

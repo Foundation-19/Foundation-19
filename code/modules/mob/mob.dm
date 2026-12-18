@@ -327,11 +327,17 @@
 	if((sdisabilities & DEAFENED) || ear_deaf || incapacitated(INCAPACITATION_KNOCKOUT) || HAS_TRAIT(src, TRAIT_DEAF))
 		return FALSE
 	if(origin)
+		var/turf/T = get_turf(src)
+		var/turf/O = get_turf(origin)
+		if(!T || !O)
+			return FALSE
+		if(T.z != O.z)
+			return can_hear_through_openspace(src, origin, 7)
 		if(isturf(origin.loc))
-			if(!(origin in hear(7, get_turf(src))))
+			if(!(origin in hear(7, T)))
 				return FALSE
 		else
-			if(!(get_turf(origin) in hear(7,get_turf(src))))
+			if(!(O in hear(7, T)))
 				return FALSE
 	return TRUE
 

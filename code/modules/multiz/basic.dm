@@ -41,6 +41,8 @@ var/list/z_levels = list()// Each bit re... haha just kidding this is a list of 
 	return HasBelow(turf.z) ? get_step(turf, DOWN) : null
 
 /proc/GetConnectedZlevels(z)
+	if(GLOB.using_map && (z in GLOB.using_map.map_levels))
+		return GLOB.using_map.get_map_levels(z, FALSE)
 	. = list(z)
 	for(var/level = z, HasBelow(level), level--)
 		. |= level-1

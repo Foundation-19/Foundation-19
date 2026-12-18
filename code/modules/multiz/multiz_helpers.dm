@@ -1,3 +1,41 @@
+/proc/get_multiz_overlay_turfs(atom/source)
+	var/list/result = list()
+	if(!source)
+		return result
+	var/turf/source_turf = get_turf(source)
+	if(!source_turf)
+		return result
+	if(istype(source, /atom/movable))
+		var/atom/movable/movable_source = source
+		for(var/atom/movable/OO in movable_source.get_above_oo())
+			var/turf/OT = get_turf(OO)
+			if(OT)
+				result |= OT
+		return result
+	var/turf/current = source_turf
+	while(TRUE)
+		var/turf/above = GetAbove(current)
+		if(!TURF_IS_MIMICING(above))
+			break
+		result |= above
+		current = above
+	return result
+
+/proc/can_hear_through_openspace(atom/listener, atom/origin, range = world.view)
+	var/turf/listener_turf = get_turf(listener)
+	var/turf/origin_turf = get_turf(origin)
+	if(!listener_turf || !origin_turf || listener_turf.z == origin_turf.z || range <= 0)
+		return FALSE
+	if(origin_turf.z < listener_turf.z)
+		for(var/turf/OT in get_multiz_overlay_turfs(origin))
+			if(OT.z == listener_turf.z && get_dist(OT, listener_turf) <= range)
+				return TRUE
+	else
+		for(var/turf/LT in get_multiz_overlay_turfs(listener))
+			if(LT.z == origin_turf.z && get_dist(LT, origin_turf) <= range)
+				return TRUE
+	return FALSE
+
 /proc/get_multiz_mobs_below(atom/source, range = world.view)
 	var/turf/source_turf = get_turf(source)
 	if(!source_turf)
@@ -34,7 +72,7 @@
 					continue
 				if(exclude_mobs?.len && (M in exclude_mobs))
 					continue
-				if(get_dist(source, M) > range)
+				if(get_dist(ST, get_turf(M)) > range)
 					continue
 				seen += M
 				M.show_message(message, AUDIBLE_MESSAGE, deaf_message, VISIBLE_MESSAGE)
