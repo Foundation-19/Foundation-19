@@ -906,7 +906,7 @@ SUBSYSTEM_DEF(foundation_events)
 /datum/foundation_event/equipment_malfunction/on_start()
 	SSfoundation_events.announce("ENGINEERING ALERT: APC faults detected across the facility. Systems may fail intermittently.", "ENGINEERING")
 	var/count = 0
-	for(var/obj/machinery/power/apc/APC in SSmachines.machinery)
+	for(var/obj/machinery/apc/APC in SSmachines.machinery)
 		if(QDELETED(APC) || !scp_zone_of(get_area(APC)))
 			continue
 		APC.energy_fail(rand(30, 90))
