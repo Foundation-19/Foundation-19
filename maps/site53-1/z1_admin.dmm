@@ -592,7 +592,7 @@
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp1102entrance)
 "fk" = (
-/obj/machinery/power/apc{
+/obj/machinery/apc{
 	dir = 4;
 	name = "east bump";
 	pixel_x = 24
