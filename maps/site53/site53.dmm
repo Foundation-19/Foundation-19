@@ -17861,9 +17861,14 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/robotics)
 "dsy" = (
-/obj/effect/wallframe_spawn/reinforced/titanium,
-/turf/simulated/wall/r_titanium,
-/area/site53/medical/mentalhealth/office)
+/obj/effect/floor_decal/corner/green/border{
+	dir = 8
+	},
+/obj/machinery/computer/cryopod{
+	pixel_x = 32
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/uez/reppanicbunker)
 "dsA" = (
 /obj/structure/bed/chair/office/comfy/blue,
 /obj/effect/landmark/start{
@@ -38253,6 +38258,10 @@
 /obj/effect/floor_decal/corner/green/border{
 	dir = 9
 	},
+/obj/machinery/disposal,
+/obj/structure/disposalpipe/trunk{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/white/corner{
 	dir = 8
 	},
@@ -49163,7 +49172,7 @@
 	dir = 4
 	},
 /obj/machinery/computer/cryopod{
-	pixel_x = -32
+	pixel_x = 32
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/uez/commandpanicbunker)
@@ -61927,22 +61936,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
-"lHL" = (
-/obj/effect/floor_decal/corner/orange/border{
-	dir = 4
-	},
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
-	},
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/entrancezone/hallway)
 "lHM" = (
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
@@ -67044,12 +67037,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
-"mGz" = (
-/obj/machinery/door/blast/regular{
-	name = "Panic Shelter Lockdown"
-	},
-/turf/simulated/wall/r_wall/prepainted,
-/area/site53/lowertrams/escape)
 "mGB" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
 /obj/structure/cable{
@@ -85603,6 +85590,7 @@
 /obj/effect/floor_decal/corner/lime/border{
 	dir = 8
 	},
+/obj/structure/disposalpipe/segment,
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/mentalhealth/isolation)
 "qhU" = (
@@ -95257,6 +95245,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/atmospherics/pipe/simple/hidden/yellow,
 /obj/effect/floor_decal/corner/lime/bordercee,
+/obj/structure/disposalpipe/segment,
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/mentalhealth/isolation)
 "rUc" = (
@@ -104113,6 +104102,10 @@
 	},
 /obj/effect/floor_decal/corner/green/bordercorner{
 	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 8;
+	icon_state = "pipe-c"
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/mentalhealth/isolation)
@@ -117160,7 +117153,7 @@
 /area/site53/uhcz/scp106containment)
 "wby" = (
 /obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/wall/prepainted,
+/turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
 "wbB" = (
 /obj/effect/wallframe_spawn/reinforced,
@@ -124697,8 +124690,14 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp914)
 "xxH" = (
-/turf/simulated/wall/r_wall/prepainted,
-/area/quartermaster/hangar)
+/obj/effect/floor_decal/corner/green/border{
+	dir = 1
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/mentalhealth/isolation)
 "xxQ" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -228638,7 +228637,7 @@ qeY
 qeY
 xIb
 xIb
-xxH
+xIb
 vuQ
 aSb
 aSb
@@ -229149,7 +229148,7 @@ lvg
 lvg
 lvg
 lvg
-mGz
+cpF
 hIw
 hIw
 hIw
@@ -230949,7 +230948,7 @@ qeY
 qeY
 qeY
 qeY
-tfj
+mdi
 mdi
 mdi
 mdi
@@ -271507,7 +271506,7 @@ viV
 bLm
 oiu
 bLm
-oiu
+dsy
 usy
 qwy
 otN
@@ -283297,7 +283296,7 @@ weA
 jwo
 lAK
 biy
-iVy
+xxH
 mSM
 mSM
 mSM
@@ -285589,7 +285588,7 @@ mpg
 mpg
 cet
 hNZ
-dsy
+hej
 xEh
 xBg
 tZK
@@ -286360,7 +286359,7 @@ mpg
 mpg
 cet
 kVU
-dsy
+hej
 vaD
 fxj
 eZf
@@ -292047,7 +292046,7 @@ cWf
 aPm
 aPm
 cWf
-sjC
+aPm
 aPm
 aPm
 cWf
@@ -292304,7 +292303,7 @@ ajP
 uZO
 pwv
 wfO
-lHL
+hwO
 hwO
 hwO
 hwO
