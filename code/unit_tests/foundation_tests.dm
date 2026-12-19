@@ -61,7 +61,11 @@
 	TEST_ASSERT(calm_major["start"] > standard_major["start"], "Calm major lane should start later than Standard.")
 	TEST_ASSERT(chaotic_major["start"] < standard_major["start"], "Chaotic major lane should start earlier than Standard.")
 	TEST_ASSERT(calm.get_lane_timing(FOUNDATION_EVENT_LANE_START)["start"] == 0, "Start lane should not have an automatic timer.")
-	pass("Storyteller policy lane timings differ as expected.")
+	TEST_ASSERT_EQUAL(calm.breach_chance_multiplier, 0, "Calm policy should disable automatic breach rolls.")
+	TEST_ASSERT_EQUAL(calm.containment_drain_multiplier, 0, "Calm policy should disable passive containment drain.")
+	TEST_ASSERT(!calm.allow_automatic_containment_threats, "Calm policy should block containment-threat events.")
+	TEST_ASSERT(standard.allow_automatic_containment_threats, "Standard policy should allow containment-threat events.")
+	pass("Storyteller policy lane timings and containment rules differ as expected.")
 	return 1
 
 /datum/unit_test/foundation/event_controller_queue
@@ -116,6 +120,12 @@
 	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_START]) > 0, "Start lane should contain an event.")
 	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_SPECIAL]) > 0, "Special lane should contain an event.")
 	TEST_ASSERT(SSintensity_director && length(SSintensity_director.get_tier_event_options()) > 0, "Intensity director should expose tier event options.")
+	var/datum/storyteller_policy/calm = new /datum/storyteller_policy/calm
+	var/datum/storyteller_policy/standard = new /datum/storyteller_policy
+	var/datum/foundation_event/degradation = FE.find_event_by_id("containment_degradation")
+	TEST_ASSERT(degradation && degradation.containment_threat, "Containment degradation should be flagged as a containment threat.")
+	TEST_ASSERT(!FE.is_event_allowed_for_policy(degradation, calm), "Calm policy should block automatic containment degradation.")
+	TEST_ASSERT(FE.is_event_allowed_for_policy(degradation, standard), "Standard policy should allow containment degradation.")
 	var/datum/foundation_event/research_boost/boost = FE.find_event_by_id("research_boost")
 	TEST_ASSERT(boost && boost.customizable, "Research boost should be customizable.")
 	var/old_value = boost.boost_multiplier

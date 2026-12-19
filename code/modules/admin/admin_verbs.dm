@@ -353,8 +353,6 @@ var/list/admin_verbs_mod = list(
 )
 var/list/admin_verbs_mentors = list(
 	/client/proc/cmd_mentor_say,
-	/client/proc/mentorpm_mob,
-	/client/proc/mentorpm_panel,
 	/client/proc/mentor_memo,
 	/client/proc/mentor_panel,
 	/client/proc/deadmin_self

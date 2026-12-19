@@ -82,6 +82,8 @@
 	var/live_id = live_request.id
 	TEST_ASSERT(SSmentor.close_request(live_id, "unit"), "Closing a request should succeed.")
 	TEST_ASSERT(isnull(SSmentor.get_request_by_id(live_id)), "Closed request should leave the active queue.")
+	TEST_ASSERT_EQUAL(length(SSmentor.get_requests_for_owner("asker2")), 1, "Asker should retain the closed request in their history.")
+	SSmentor.closed_requests.Cut()
 	SSmentor.mentor_audit.Cut()
 	SSmentor.dirty = FALSE
 	fdel(file("data/mentor_audit.json"))

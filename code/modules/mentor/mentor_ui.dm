@@ -228,3 +228,90 @@ GLOBAL_DATUM_INIT(mentor_tgui_state, /datum/tgui_state/mentor_state, new)
 		to_chat(src, SPAN_WARNING("Mentor subsystem is unavailable."))
 		return
 	SSmentor.tgui_interact(mob)
+
+GLOBAL_DATUM_INIT(mentor_help_tgui_state, /datum/tgui_state/mentor_help_state, new)
+
+/datum/tgui_state/mentor_help_state/can_use_tgui_topic(src_object, mob/user)
+	if(user.client)
+		return UI_INTERACTIVE
+	return UI_CLOSE
+
+/client/var/datum/mentor_help_panel/mentor_help_panel
+
+/datum/mentor_help_panel/tgui_state(mob/user)
+	return GLOB.mentor_help_tgui_state
+
+/datum/mentor_help_panel/tgui_interact(mob/user, datum/tgui/ui)
+	if(!user || !user.client)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "MentorHelp", "Mentor Help")
+		ui.open()
+
+/datum/mentor_help_panel/tgui_data(mob/user)
+	var/list/data = list()
+	var/client/C = user ? user.client : null
+	if(!C)
+		return data
+	data["muted"] = (C.prefs && (C.prefs.muted & MUTE_MENTOR)) ? TRUE : FALSE
+	var/list/requests = list()
+	if(SSmentor)
+		for(var/datum/mentor_request/R in SSmentor.get_requests_for_owner(C.ckey))
+			if(R)
+				requests += list(R.get_ui_data())
+	data["requests"] = requests
+	return data
+
+/datum/mentor_help_panel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/client/C = usr ? usr.client : null
+	if(!C)
+		return TRUE
+	switch(action)
+		if("refresh")
+			SStgui.update_uis(src)
+			return TRUE
+		if("send_message")
+			if(C.prefs && (C.prefs.muted & MUTE_MENTOR))
+				to_chat(usr, SPAN_WARNING("You are unable to mentorhelp (muted)."))
+				return TRUE
+			var/text = tgui_input_text(usr, "Message to mentors:", "Mentor Help", "", MAX_MESSAGE_LEN)
+			if(!text)
+				return TRUE
+			C.mentorhelp(text)
+			SStgui.update_uis(src)
+			return TRUE
+		if("reply_request")
+			if(C.prefs && (C.prefs.muted & MUTE_MENTOR))
+				to_chat(usr, SPAN_WARNING("You are unable to mentorhelp (muted)."))
+				return TRUE
+			var/request_id = text2num("[params["id"]]")
+			if(isnull(request_id))
+				return TRUE
+			var/datum/mentor_request/R = null
+			if(SSmentor)
+				for(var/datum/mentor_request/candidate in SSmentor.active_requests)
+					if(candidate && candidate.id == request_id && candidate.owner_ckey == mentor_normalize_ckey(C.ckey))
+						R = candidate
+						break
+			if(!R || R.status == "closed")
+				return TRUE
+			var/text = tgui_input_text(usr, "Reply to mentors on request #[R.id]:", "Mentor Help", "", MAX_MESSAGE_LEN)
+			if(!text)
+				return TRUE
+			C.mentorhelp(text)
+			SStgui.update_uis(src)
+			return TRUE
+	return FALSE
+
+/client/verb/mentor_help_inbox()
+	set name = "Mentor Help Inbox"
+	set category = "Staff Help"
+	set desc = "View your mentor help requests and responses."
+	if(!mob)
+		return
+	if(!mentor_help_panel || QDELETED(mentor_help_panel))
+		mentor_help_panel = new()
+	mentor_help_panel.tgui_interact(mob)

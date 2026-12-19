@@ -438,11 +438,11 @@ SUBSYSTEM_DEF(foundation_events)
 	if(lane == FOUNDATION_EVENT_LANE_SPAWN)
 		if(get_dead_player_ratio() <= dead_players_threshold)
 			return
-		else if(lane == FOUNDATION_EVENT_LANE_RESPAWN)
-			if(!SSticker.mode || !SSticker.mode.round_autoantag)
-				return
-			if(get_alive_antag_ratio() >= alive_antags_threshold)
-				return
+	else if(lane == FOUNDATION_EVENT_LANE_RESPAWN)
+		if(!SSticker.mode || !SSticker.mode.round_autoantag)
+			return
+		if(get_alive_antag_ratio() >= alive_antags_threshold)
+			return
 	if(length(active_events) >= max_concurrent_events)
 		message_admins(SPAN_WARNING("Event Controller: skipped a [lane] event; active event limit reached ([length(active_events)]/[max_concurrent_events])."))
 		return
@@ -451,10 +451,22 @@ SUBSYSTEM_DEF(foundation_events)
 		return
 	start_event(event)
 
+/datum/controller/subsystem/foundation_events/proc/is_event_allowed_for_policy(datum/foundation_event/event, datum/storyteller_policy/policy)
+	if(!event)
+		return FALSE
+	if(!policy)
+		return TRUE
+	if(event.containment_threat && !policy.allow_automatic_containment_threats)
+		return FALSE
+	return TRUE
+
 /datum/controller/subsystem/foundation_events/proc/select_lane_event(lane)
 	var/list/candidates = list()
+	var/datum/storyteller_policy/policy = get_current_policy()
 	for(var/datum/foundation_event/event in lane_events[lane])
 		if(!event || !event.is_eligible() || event.weight <= 0)
+			continue
+		if(!is_event_allowed_for_policy(event, policy))
 			continue
 		candidates[event] = event.weight
 	if(!length(candidates))
@@ -611,6 +623,7 @@ SUBSYSTEM_DEF(foundation_events)
 	var/last_started = 0
 	var/start_count = 0
 	var/customizable = FALSE
+	var/containment_threat = FALSE
 
 /datum/foundation_event/proc/can_start()
 	return TRUE
@@ -741,6 +754,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 5 MINUTES
 	lane = FOUNDATION_EVENT_LANE_MINOR
 	weight = 10
+	containment_threat = TRUE
 
 /datum/foundation_event/power_fluctuation/on_start()
 	SSfoundation_events.announce("POWER ALERT: Grid fluctuations detected. Containment systems at risk. Engineering respond.", "ENGINEERING")
@@ -754,6 +768,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 10 MINUTES
 	lane = FOUNDATION_EVENT_LANE_MAJOR
 	weight = 10
+	containment_threat = TRUE
 	customizable = TRUE
 	var/damage_amount = 20
 
@@ -779,6 +794,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 10 MINUTES
 	lane = FOUNDATION_EVENT_LANE_MAJOR
 	weight = 8
+	containment_threat = TRUE
 
 /datum/foundation_event/power_cascade/on_start()
 	SSfoundation_events.announce("POWER ALERT: Cascade power failure detected. Engineering respond immediately.", "ENGINEERING")
@@ -943,6 +959,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 8 MINUTES
 	lane = FOUNDATION_EVENT_LANE_MAJOR
 	weight = 6
+	containment_threat = TRUE
 
 /datum/foundation_event/goi_sabotage/can_start()
 	return GLOB.goi_manager && length(GLOB.goi_manager.get_hostile_groups())
@@ -965,6 +982,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 5 MINUTES
 	lane = FOUNDATION_EVENT_LANE_MAJOR
 	weight = 4
+	containment_threat = TRUE
 
 /datum/foundation_event/goi_incursion/can_start()
 	return GLOB.goi_manager && length(GLOB.goi_manager.get_hostile_groups())
@@ -983,6 +1001,7 @@ SUBSYSTEM_DEF(foundation_events)
 	duration = 8 MINUTES
 	lane = FOUNDATION_EVENT_LANE_MAJOR
 	weight = 8
+	containment_threat = TRUE
 	customizable = TRUE
 	var/incursion_count = 2
 

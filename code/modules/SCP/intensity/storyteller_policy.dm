@@ -5,6 +5,7 @@
 	var/intensity_bias = 0
 	var/breach_chance_multiplier = 1
 	var/containment_drain_multiplier = 1
+	var/allow_automatic_containment_threats = TRUE
 	var/time_pressure_multiplier = 1
 	var/feedback_pacing_multiplier = 1
 	var/minimum_population = 5
@@ -63,11 +64,12 @@
 
 /datum/storyteller_policy/calm
 	name = "Calm"
-	description = "Extended quiet periods; anomalies and breaches are rare."
+	description = "Containment RP shift; automatic breaches and containment degradation are disabled."
 	event_cooldown_multiplier = 1.6
 	intensity_bias = -6
-	breach_chance_multiplier = 0.5
-	containment_drain_multiplier = 0.7
+	breach_chance_multiplier = 0
+	containment_drain_multiplier = 0
+	allow_automatic_containment_threats = FALSE
 	time_pressure_multiplier = 0.75
 	feedback_pacing_multiplier = 0.5
 	latejoin_antag_chance_base = 2
@@ -91,13 +93,13 @@
 		if(INTENSITY_CALM)
 			return list("calm")
 		if(INTENSITY_TENSION)
-			return list("false_alarm", "agitation")
+			return list("false_alarm")
 		if(INTENSITY_ESCALATION)
-			return list("flicker", "stress_escalation")
+			return list("flicker", "false_alarm")
 		if(INTENSITY_CRISIS)
-			return list("multi_warning", "stress_escalation", "anomaly")
+			return list("flicker", "false_alarm")
 		if(INTENSITY_CATASTROPHE)
-			return list("catastrophe")
+			return list("false_alarm")
 	return list("calm")
 
 /datum/storyteller_policy/chaotic

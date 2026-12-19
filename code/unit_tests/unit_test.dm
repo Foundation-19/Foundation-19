@@ -123,8 +123,6 @@ var/ascii_reset = "[ascii_esc]\[0m"
 		var/datum/unit_test/d = test
 		if(test == initial(d.template))
 			continue
-		if(!findtext("[d]", "/mentor"))
-			continue
 		. += d
 
 /proc/do_unit_test(datum/unit_test/test, end_time, skip_disabled_tests = TRUE)
