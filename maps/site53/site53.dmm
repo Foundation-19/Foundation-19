@@ -12720,6 +12720,15 @@
 /obj/effect/floor_decal/corner/euclid/border,
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp1507observation)
+"cuk" = (
+/obj/effect/floor_decal/corner/green/border{
+	dir = 8
+	},
+/obj/machinery/computer/cryopod{
+	pixel_x = 32
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/uez/reppanicbunker)
 "cun" = (
 /obj/machinery/vending/hydroseeds/priced,
 /obj/effect/floor_decal/corner/green/mono,
@@ -17861,8 +17870,7 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/robotics)
 "dsy" = (
-/obj/structure/flora/ausbushes/fullgrass,
-/turf/simulated/floor/exoplanet/snow,
+/turf/simulated/floor/exoplanet/grass,
 /area/site53/entrancezone/hallway)
 "dsA" = (
 /obj/structure/bed/chair/office/comfy/blue,
@@ -19914,6 +19922,15 @@
 "dLb" = (
 /turf/simulated/floor,
 /area/site53/engineering/atmosext)
+"dLe" = (
+/obj/effect/floor_decal/corner/green/border{
+	dir = 1
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/mentalhealth/isolation)
 "dLg" = (
 /obj/machinery/chemical_dispenser/full,
 /obj/effect/floor_decal/corner/research/mono,
@@ -23005,15 +23022,6 @@
 /obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/xenobiology)
-"epV" = (
-/obj/effect/floor_decal/corner/green/border{
-	dir = 8
-	},
-/obj/machinery/computer/cryopod{
-	pixel_x = 32
-	},
-/turf/simulated/floor/tiled/white/vertical,
-/area/site53/uez/reppanicbunker)
 "epW" = (
 /obj/effect/catwalk_plated/dark,
 /obj/machinery/light/small{
@@ -61941,14 +61949,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "lHL" = (
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/obj/structure/flora/ausbushes/lavendergrass,
+/turf/simulated/floor/exoplanet/grass,
 /area/site53/entrancezone/hallway)
 "lHM" = (
 /turf/simulated/floor/tiled/dark/corner{
@@ -67052,8 +67054,14 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
 "mGz" = (
-/obj/effect/paint_stripe/yellow,
-/turf/simulated/wall/prepainted,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/entrancezone/hallway)
 "mGB" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
@@ -79893,9 +79901,6 @@
 /obj/effect/floor_decal/corner/euclid/border,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp513)
-"pgf" = (
-/turf/simulated/floor/exoplanet/snow,
-/area/site53/entrancezone/hallway)
 "pgh" = (
 /turf/simulated/floor,
 /area/site53/uhcz/scp106maintup)
@@ -87612,10 +87617,6 @@
 /obj/machinery/atmospherics/omni/filter,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Anomaly)
-"qBO" = (
-/obj/structure/flora/ausbushes/lavendergrass,
-/turf/simulated/floor/exoplanet/grass,
-/area/site53/entrancezone/hallway)
 "qBS" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 1
@@ -103121,6 +103122,9 @@
 	},
 /turf/simulated/wall/r_titanium,
 /area/site53/uez/equipmentroom)
+"trO" = (
+/turf/simulated/floor/exoplanet/snow,
+/area/site53/entrancezone/hallway)
 "trX" = (
 /obj/effect/floor_decal/corner/orange/mono,
 /obj/structure/table/reinforced,
@@ -104480,15 +104484,6 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/site53/surface/cryogenicsprimary)
-"tEK" = (
-/obj/effect/floor_decal/corner/green/border{
-	dir = 1
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white/horizontal,
-/area/site53/medical/mentalhealth/isolation)
 "tEN" = (
 /obj/structure/window/reinforced,
 /obj/structure/window/reinforced{
@@ -117450,6 +117445,10 @@
 "wej" = (
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/llcz/mine/unexplored)
+"wek" = (
+/obj/structure/flora/ausbushes/fullgrass,
+/turf/simulated/floor/exoplanet/snow,
+/area/site53/entrancezone/hallway)
 "wem" = (
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/uez/reppanicbunker)
@@ -124724,7 +124723,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp914)
 "xxH" = (
-/turf/simulated/floor/exoplanet/grass,
+/obj/effect/paint_stripe/yellow,
+/turf/simulated/wall/prepainted,
 /area/site53/entrancezone/hallway)
 "xxQ" = (
 /obj/structure/cable/green{
@@ -271534,7 +271534,7 @@ viV
 bLm
 oiu
 bLm
-epV
+cuk
 usy
 qwy
 otN
@@ -283324,7 +283324,7 @@ weA
 jwo
 lAK
 biy
-tEK
+dLe
 mSM
 mSM
 mSM
@@ -288219,8 +288219,8 @@ tDF
 dHl
 tsu
 voO
-mGz
-mGz
+xxH
+xxH
 apP
 riB
 rHt
@@ -288476,7 +288476,7 @@ xSc
 dHl
 tsu
 voO
-mGz
+xxH
 hyu
 nKo
 vjj
@@ -288733,7 +288733,7 @@ rdX
 ufX
 tsu
 voO
-mGz
+xxH
 lRf
 cBi
 riB
@@ -288990,7 +288990,7 @@ xSc
 dHl
 tsu
 voO
-mGz
+xxH
 lRf
 apP
 fEt
@@ -289246,8 +289246,8 @@ fDX
 akq
 eWR
 tsu
-mGz
-mGz
+xxH
+xxH
 lRf
 apP
 fEt
@@ -289503,7 +289503,7 @@ fDX
 pVa
 sxe
 fmq
-lHL
+mGz
 gGH
 cqh
 apP
@@ -289760,9 +289760,9 @@ fDX
 xmC
 pcR
 tsu
-mGz
-mGz
-mGz
+xxH
+xxH
+xxH
 apP
 fEt
 rHt
@@ -292844,13 +292844,13 @@ qSK
 nBt
 sKt
 wcZ
-qBO
-dsy
-pgf
+lHL
+wek
+trO
 tPt
 huW
-xxH
-xxH
+dsy
+dsy
 lgj
 dYI
 qLT
