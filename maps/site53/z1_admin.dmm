@@ -2179,11 +2179,6 @@
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp1102entrance)
 "fk" = (
-/obj/machinery/apc{
-	dir = 4;
-	name = "east bump";
-	pixel_x = 24
-	},
 /obj/structure/cable/green{
 	d2 = 8;
 	icon_state = "0-8"
@@ -10235,7 +10230,7 @@
 /obj/structure/table/standard,
 /obj/item/folder/blue,
 /obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "wI" = (
 /obj/item/paper_bin{
@@ -22328,7 +22323,16 @@
 /turf/simulated/floor/carpet/green,
 /area/centcom)
 "Ws" = (
-)
+/obj/machinery/door/airlock/glass/security{
+	name = "Holding Cell";
+	req_access = list("ACCESS_MTF")
+	},
+/obj/machinery/door/blast/shutters/open{
+	id_tag = "isdlock";
+	name = "Internal Security Lockdown Shutters"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "Wt" = (
 /obj/structure/reagent_dispensers/fueltank{
 	anchored = 1
@@ -25957,11 +25961,12 @@ ur
 tu
 PI
 ur
+ur
 wG
 tq
 Dg
 RT
-sH
+Ws
 AZ
 pq
 sH
@@ -26060,8 +26065,7 @@ ab
 ab
 ab
 ab
-ab
-Ws
+LI
 "}
 (12,1,1) = {"
 aa
