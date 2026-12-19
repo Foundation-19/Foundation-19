@@ -19,6 +19,7 @@ var/list/admin_verbs_admin = list(
 	/client/proc/set_storyteller_policy,
 	/client/proc/force_storyteller_event,
 	/client/proc/force_foundation_event,
+	/client/proc/event_controller,
 	/client/proc/spawn_artifact,
 	/client/proc/artifact_controller,
 	/client/proc/goi_adjust_relations,
@@ -75,6 +76,7 @@ var/list/admin_verbs_admin = list(
 	/client/proc/check_antagonists,
 	/client/proc/admin_memo,			//admin memo system. show/delete/write. +SERVER needed to delete admin memos of others,
 	/client/proc/mentor_memo,			//Ditto but for mentors,
+	/client/proc/mentor_panel,			//mentor roster and help panel,
 	/client/proc/dsay,					//talk in deadchat using our ckey
 //	/client/proc/toggle_hear_deadcast,	//toggles whether we hear deadchat,
 	/client/proc/investigate_show,		//various admintools for investigation. Such as a singulo grief-log,
@@ -354,6 +356,7 @@ var/list/admin_verbs_mentors = list(
 	/client/proc/mentorpm_mob,
 	/client/proc/mentorpm_panel,
 	/client/proc/mentor_memo,
+	/client/proc/mentor_panel,
 	/client/proc/deadmin_self
 )
 

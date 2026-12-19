@@ -168,6 +168,47 @@ SUBSYSTEM_DEF(intensity_director)
 			return TRUE
 	return FALSE
 
+/datum/controller/subsystem/intensity_director/proc/get_tier_event_options()
+	var/list/options = policy ? policy.get_event_options(intensity_tier) : null
+	if(!length(options))
+		options = default_event_options(intensity_tier)
+	return options
+
+/datum/controller/subsystem/intensity_director/proc/force_tier_event(choice = null)
+	var/fired
+	if(choice)
+		fired = execute_event(choice)
+	else
+		fired = trigger_tier_event()
+	if(fired)
+		last_event_time = world.time
+	return fired
+
+/datum/controller/subsystem/intensity_director/proc/set_tier_by_label(choice)
+	if(!choice)
+		return FALSE
+	if(choice == "Auto")
+		enabled = TRUE
+		tier_forced = FALSE
+		return TRUE
+	enabled = TRUE
+	tier_forced = TRUE
+	switch(choice)
+		if("Calm")
+			intensity_tier = INTENSITY_CALM
+		if("Tension")
+			intensity_tier = INTENSITY_TENSION
+		if("Escalation")
+			intensity_tier = INTENSITY_ESCALATION
+		if("Crisis")
+			intensity_tier = INTENSITY_CRISIS
+		if("Catastrophe")
+			intensity_tier = INTENSITY_CATASTROPHE
+	last_event_time = 0
+	next_scheduled_event_time = 0
+	announce_tier()
+	return TRUE
+
 /datum/controller/subsystem/intensity_director/proc/default_event_options(tier)
 	switch(tier)
 		if(INTENSITY_TENSION)
@@ -542,6 +583,8 @@ SUBSYSTEM_DEF(intensity_director)
 		return
 	SSintensity_director.policy = new policy_type()
 	SSintensity_director.enabled = TRUE
+	if(SSfoundation_events)
+		SSfoundation_events.apply_policy(SSintensity_director.policy)
 	log_and_message_staff("STORYTELLER: [usr.ckey] set the intensity policy to [choice].")
 	to_chat(usr, SPAN_NOTICE("Storyteller policy set to [choice]."))
 

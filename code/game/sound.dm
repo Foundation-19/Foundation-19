@@ -16,16 +16,14 @@
 			listeners = listeners & get_hearers_in_view(maxdistance, turf_source)
 		else
 			listeners = listeners & hearers(maxdistance, turf_source)
+		listeners |= get_multiz_hearers(turf_source, maxdistance)
 
 	for(var/P in listeners)
 		var/mob/M = P
 		if(!M || !M.client || !M.can_hear())
 			continue
-		if(get_dist(M, turf_source) <= maxdistance)
-			var/turf/T = get_turf(M)
-
-			if(T?.z == turf_source.z && (!is_ambiance || M.get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_YES))
-				M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange, ignore_pressure, source)
+		if(!is_ambiance || M.get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_YES)
+			M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange, ignore_pressure, source)
 
 var/const/FALLOFF_SOUNDS = 0.5
 
@@ -53,8 +51,21 @@ var/const/FALLOFF_SOUNDS = 0.5
 	var/turf/T = get_turf(src)
 	// 3D sounds, the technology is here!
 	if(isturf(turf_source))
+		var/turf/effective_listener = T
+		var/turf/effective_source = turf_source
+		if(T && T.z != turf_source.z)
+			if(turf_source.z < T.z)
+				for(var/turf/OT in get_multiz_overlay_turfs(turf_source))
+					if(OT.z == T.z)
+						effective_source = OT
+						break
+			else
+				for(var/turf/LT in get_multiz_overlay_turfs(src))
+					if(LT.z == turf_source.z)
+						effective_listener = LT
+						break
 		//sound volume falloff with distance
-		var/distance = get_dist(T, turf_source)
+		var/distance = get_dist(effective_listener, effective_source)
 
 		S.volume -= max(distance - (world.view + extrarange), 0) * 2 //multiplicative falloff to add on top of natural audio falloff.
 
@@ -77,9 +88,9 @@ var/const/FALLOFF_SOUNDS = 0.5
 		if (S.volume <= 0)
 			return	//no volume means no sound
 
-		var/dx = turf_source.x - T.x // Hearing from the right/left
+		var/dx = effective_source.x - effective_listener.x // Hearing from the right/left
 		S.x = dx
-		var/dz = turf_source.y - T.y // Hearing from infront/behind
+		var/dz = effective_source.y - effective_listener.y // Hearing from infront/behind
 		S.z = dz
 		// The y value is for above your head, but there is no ceiling in 2d spessmens.
 		S.y = 1

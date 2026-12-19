@@ -41,6 +41,14 @@
 ///Is the scp memetic effect synced? If this flag is enabled the memetic comp's active_memetic_effect() must be called to enact the memetic effect.
 #define MSYNCED				(1<<6)
 
+// Storyteller event lane defines
+#define FOUNDATION_EVENT_LANE_MAJOR		"major"
+#define FOUNDATION_EVENT_LANE_MINOR		"minor"
+#define FOUNDATION_EVENT_LANE_SPECIAL	"special"
+#define FOUNDATION_EVENT_LANE_START		"start"
+#define FOUNDATION_EVENT_LANE_SPAWN		"spawn"
+#define FOUNDATION_EVENT_LANE_RESPAWN	"respawn"
+
 // Containment status defines
 #define SCP_CONTAINED		"Contained"
 #define SCP_BREACHED		"Breached"

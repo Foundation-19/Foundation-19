@@ -54,6 +54,21 @@
 				break
 	return result
 
+/proc/get_multiz_hearers(atom/source, range = world.view)
+	var/turf/source_turf = get_turf(source)
+	if(!source_turf)
+		return list()
+	var/list/result = list()
+	for(var/mob/M in GLOB.player_list)
+		if(!M || M == source || !M.client)
+			continue
+		var/turf/MT = get_turf(M)
+		if(!MT || MT.z == source_turf.z)
+			continue
+		if(M.can_hear(source_turf))
+			result += M
+	return result
+
 /proc/broadcast_multiz_audible(atom/source, message, deaf_message, range = world.view, checkghosts = null, list/exclude_objs = null, list/exclude_mobs = null)
 	if(!source)
 		return
