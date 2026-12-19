@@ -6753,10 +6753,10 @@
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
 "qH" = (
-/obj/structure/closet/crate/bin,
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 8
 	},
+/obj/structure/closet/crate/bin,
 /turf/simulated/floor/reinforced,
 /area/centcom)
 "qI" = (
@@ -26998,12 +26998,12 @@ qI
 tq
 BR
 du
-lt
+qH
 qR
 On
 WG
 lt
-qH
+lt
 du
 mH
 tq
