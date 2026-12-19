@@ -813,6 +813,7 @@
 				E.status &= ~ORGAN_BLEEDING
 			if(E.status & ORGAN_BROKEN)
 				E.status &= ~ORGAN_BROKEN
+				E.owner?.pain_cache = null
 			if(E.status & ORGAN_DEAD)
 				E.revive()
 
