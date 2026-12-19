@@ -4,6 +4,7 @@
 		if(!choice || !CanUseTopic(user, state))
 			return TOPIC_HANDLED
 		show_category = choice
+		recipes_changed()
 		. = TOPIC_REFRESH
 	else if(href_list["make"])
 		try_queue_build(locate(href_list["make"]), text2num(href_list["multiplier"]))
@@ -22,10 +23,28 @@
 		return TRUE
 	switch(action)
 		if("build")
-			try_queue_build(locate(params["reference"]), text2num(params["multiplier"]))
+			var/datum/fabricator_recipe/recipe = locate(params["reference"])
+			if(!istype(recipe))
+				return TRUE
+			var/amount = sanitize_integer(text2num(params["amount"]), 1, 25, 1)
+			if(ispath(recipe.path, /obj/item/stack))
+				// Stacks come out as one pile of [amount], up to a full stack.
+				var/obj/item/stack/stack_path = recipe.path
+				try_queue_build(recipe, min(amount, initial(stack_path.max_amount)))
+			else
+				for(var/i in 1 to amount)
+					if(!try_queue_build(recipe, 1))
+						break
+			return TRUE
+		if("pause")
+			toggle_pause()
 			return TRUE
 		if("cancel")
 			try_cancel_build(locate(params["reference"]))
+			return TRUE
+		if("clear_queue")
+			for(var/datum/fabricator_build_order/order in queued_orders.Copy())
+				try_cancel_build(order)
 			return TRUE
 		if("eject")
 			try_dump_material(params["eject_key"])

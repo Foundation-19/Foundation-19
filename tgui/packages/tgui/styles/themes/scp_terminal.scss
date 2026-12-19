@@ -96,6 +96,93 @@ $scp-mono: ('Consolas', 'Courier New', monospace);
     &--color-good { color: $scp-bright-green; }
   }
 
+  // Lathe navigation (back / sub-menu buttons): amber, so they stand out
+  // from the recipe buttons around them.
+  .Button.LatheNav {
+    color: $scp-amber;
+    border-color: rgba($scp-amber, 0.6);
+    &:hover { color: $scp-highlight; border-color: $scp-amber; background-color: rgba($scp-amber, 0.2); }
+  }
+
+
+  // Status badge for the item a lathe is working on: flat amber text on a
+  // faint amber tint, sized like the Remove buttons but plainly not a button.
+  .LatheStatus {
+    display: inline-block;
+    width: 6.5em;
+    box-sizing: border-box;
+    text-align: center;
+    background-color: rgba($scp-amber, 0.12);
+    color: $scp-amber;
+    font-size: 0.85em;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.667em;
+  }
+
+  // [ BUILD | 5X | 10X | 25X ]: one flush group with shared borders. Build is
+  // the primary action; the bulk amounts are quieter until hovered.
+  .LatheSeg {
+    display: inline-flex;
+    white-space: nowrap;
+    .Button { margin: 0; position: relative; }
+    .Button + .Button { margin-left: -1px; }
+    // The hovered button sits on top so its outline isn't hidden by a neighbour.
+    .Button:hover { z-index: 1; }
+  }
+  .LatheSeg .Button.LatheSeg__primary {
+    color: $scp-highlight;
+    background-color: $scp-elevated-bg;
+    padding: 0 0.75em;
+  }
+  .LatheSeg .Button.LatheSeg__more {
+    color: $scp-dim-text;
+    background-color: transparent;
+    &:hover { color: $scp-highlight; }
+  }
+  // Unaffordable: the group keeps its normal styling and recedes as one, at a
+  // flat 30% opacity, with no hover reaction.
+  .LatheSeg--disabled { opacity: 0.3; }
+  .LatheSeg--disabled .Button,
+  .LatheSeg--disabled .Button:hover {
+    opacity: 1;
+    border-color: $scp-border;
+    cursor: default;
+  }
+  .LatheSeg--disabled .Button.LatheSeg__primary { color: $scp-highlight !important; background-color: $scp-elevated-bg !important; }
+  .LatheSeg--disabled .Button.LatheSeg__more { color: $scp-dim-text !important; background-color: transparent !important; }
+
+  // Destructive settings actions share the crimson Deconstruct styling.
+  .Button.LatheDanger {
+    background-color: $scp-dark-red;
+    border-color: $scp-red;
+    color: $scp-highlight;
+  }
+
+  // List rows (queues, recipes): one flat background split by hairlines;
+  // shading only on hover, so it never competes with the affordability dimming.
+  .LatheRow {
+    background-color: #0a0c0b;
+    border-bottom: 1px solid #1a1e1c;
+    &:hover { background-color: #151817; }
+  }
+  // Each recipe reads as one unit: roomy rows, cost tucked 2px under the name.
+  .LatheRecipe { padding-top: 12px !important; padding-bottom: 12px !important; }
+  .LatheRecipe__name { color: $scp-highlight; font-weight: bold; line-height: 1.2; }
+  .LatheRecipe__cost { color: #8e9690; font-size: 0.9em; line-height: 1.2; margin-top: 2px; }
+  .LatheCost--missing { color: #d33; font-weight: bold; }
+
+  // Thin progress line under the item a lathe is building.
+  .LatheProgress {
+    height: 2px;
+    margin: 0 0.4em 0.3em;
+    background-color: rgba($scp-text, 0.08);
+  }
+  .LatheProgress__fill {
+    height: 100%;
+    background-color: color.mix($scp-amber, $scp-dark-bg, 70%);
+  }
+
   .Section {
     color: var(--tgui-font-color, #c8c8c8);
     border: 1px solid $scp-border;

@@ -1,6 +1,7 @@
 import { useBackend, useLocalState } from '../backend';
-import { Box, Button, Flex, LabeledList, NoticeBox, ProgressBar, Section, Tabs } from '../components';
+import { Box, Button, Flex, LabeledList, ProgressBar, Section, Tabs } from '../components';
 import { Window } from '../layouts';
+import { LatheQueue, matchesSearch, RecipeRow, RecipeSearch } from './common/LatheHelpers';
 
 export const RoboticsFabricator = (props, context) => {
   const { act, data } = useBackend(context);
@@ -16,9 +17,28 @@ export const RoboticsFabricator = (props, context) => {
     maxres,
     sync,
     builtperc,
+    busy,
+    paused,
+    max_queue,
   } = data;
 
   const [selectedCategory, setSelectedCategory] = useLocalState(context, 'selectedCategory', category);
+  const [search, setSearch] = useLocalState(context, 'exofab_search', '');
+  // A search looks through every category, so you don't have to know where a part lives.
+  // Designs come once in static data; what's missing is worked out here from the
+  // live material counts (same test as the server's can_build: stored <= cost).
+  const stored = {};
+  for (const mat of materials || []) {
+    stored[mat.mat] = mat.amt;
+  }
+  const shown = (buildable || [])
+    .filter(d => (search
+      ? matchesSearch(d.name, search)
+      : d.category === selectedCategory))
+    .map(d => ({
+      ...d,
+      cost_list: (d.cost_list || []).map(item => ({ ...item, missing: (stored[item.name] || 0) <= item.amount })),
+    }));
 
   return (
     <Window width={800} height={600} resizable>
@@ -49,25 +69,17 @@ export const RoboticsFabricator = (props, context) => {
                 <Box mt={1} color="label">{sync}</Box>
               )}
             </Section>
-            <Section title="Build Queue">
-              {queue && queue.length > 0 && queue.map((name, i) => (
-                <Box key={i} mb={1}>
-                  <Flex align="center" justify="space-between">
-                    <Flex.Item>{name}</Flex.Item>
-                    <Flex.Item>
-                      <Button
-                        icon="trash"
-                        color="bad"
-                        content="Remove"
-                        onClick={() => act('remove', { remove: i + 2 })} />
-                    </Flex.Item>
-                  </Flex>
-                </Box>
-              ))}
-              {(!queue || queue.length === 0) && (
-                <Box color="label">Queue is empty.</Box>
-              )}
-            </Section>
+            <LatheQueue
+              stateKey="exofab"
+              current={current}
+              currentLabel={!busy ? 'Waiting' : null}
+              progress={busy && builtperc !== undefined ? `${builtperc}%` : null}
+              onRemoveCurrent={current && !busy ? () => act('remove', { remove: 1 }) : null}
+              items={(queue || []).map((name, i) => ({ name, onRemove: () => act('remove', { remove: i + 2 }) }))}
+              paused={paused}
+              max={max_queue}
+              onTogglePause={() => act('pause')}
+              onClear={() => act('clear_queue')} />
           </Flex.Item>
           <Flex.Item basis="35%" grow={1} m={0.5}>
             <Section title="Materials">
@@ -117,35 +129,31 @@ export const RoboticsFabricator = (props, context) => {
             {categories && categories.map((cat, i) => (
               <Tabs.Tab
                 key={i}
-                selected={selectedCategory === cat}
+                selected={!search && selectedCategory === cat}
                 onClick={() => {
                   setSelectedCategory(cat);
+                  setSearch('');
                   act('category', { category: cat });
                 }}>
                 {cat}
               </Tabs.Tab>
             ))}
           </Tabs>
-          {buildable && buildable
-            .filter(d => d.category === selectedCategory)
-            .map((design, i) => (
-              <Box key={i} mb={1}>
-                <Flex align="center" justify="space-between">
-                  <Flex.Item grow={1}>
-                    <Box bold>{design.name}</Box>
-                    <Box fontSize="11px" color="label">
-                      {design.resourses} | {design.time}
-                    </Box>
-                  </Flex.Item>
-                  <Flex.Item>
-                    <Button
-                      icon="plus"
-                      content="Add"
-                      onClick={() => act('build', { build: design.id })} />
-                  </Flex.Item>
-                </Flex>
-              </Box>
-            ))}
+          <RecipeSearch value={search} onChange={setSearch} />
+          {shown.length === 0 && (
+            <Box color="label">{search ? 'No designs match.' : 'No designs in this category.'}</Box>
+          )}
+          {shown.map(design => (
+            <RecipeRow
+              key={design.id}
+              name={design.name}
+              note={search ? `(${design.category})` : null}
+              canBuild={!(design.cost_list || []).some(item => item.missing)}
+              costItems={design.cost_list}
+              costText={design.resourses}
+              extra={<Box inline ml={0.5}>| {design.time}</Box>}
+              onBuild={amount => act('build', { build: design.id, amount })} />
+          ))}
         </Section>
       </Window.Content>
     </Window>
