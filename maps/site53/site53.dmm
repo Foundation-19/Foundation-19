@@ -22211,11 +22211,6 @@
 /obj/effect/floor_decal/corner/paleblue/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/site53/ulcz/hallways)
-"ehf" = (
-/obj/structure/flora/pottedplant/deskferntrim,
-/obj/machinery/light,
-/turf/simulated/floor/wood/walnut,
-/area/site53/entrancezone/hallway)
 "ehg" = (
 /obj/machinery/light{
 	dir = 1
@@ -24882,6 +24877,12 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/hallways)
+"eJB" = (
+/obj/machinery/door/airlock/glass/research{
+	name = "Conference Room"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/uez/bridge)
 "eJL" = (
 /obj/effect/paint_stripe/gunmetal,
 /turf/simulated/wall/r_titanium,
@@ -76745,11 +76746,11 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/engine_smes)
 "oCv" = (
-/obj/machinery/door/airlock/glass/research{
-	name = "Conference Room"
+/obj/machinery/light{
+	dir = 4
 	},
-/turf/simulated/floor/tiled/dark/small,
-/area/site53/uez/bridge)
+/turf/simulated/floor/wood/walnut,
+/area/site53/entrancezone/hallway)
 "oCQ" = (
 /turf/simulated/floor/snow,
 /area/site53/uhcz/scp1507containment)
@@ -81273,9 +81274,8 @@
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/equipstorage)
 "ptP" = (
-/obj/machinery/light{
-	dir = 4
-	},
+/obj/structure/flora/pottedplant/deskferntrim,
+/obj/machinery/light,
 /turf/simulated/floor/wood/walnut,
 /area/site53/entrancezone/hallway)
 "ptQ" = (
@@ -88675,8 +88675,9 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/machinery/door/airlock/engineering{
-	name = "Representative Bunker Maintenance Closet"
+/obj/machinery/door/airlock/security{
+	name = "Representative Bunker Security Office";
+	req_access = list("ACCESS_ADMIN_LEVEL1")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
@@ -111809,18 +111810,6 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/hallways)
-"uXP" = (
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/machinery/door/airlock/security{
-	name = "Representative Bunker Security Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
-	},
-/turf/simulated/floor/tiled/dark/small,
-/area/site53/uez/reppanicbunker)
 "uXR" = (
 /obj/structure/closet/l3closet/janitor{
 	name = "level-3 biohazard suit locker"
@@ -116196,6 +116185,17 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/uez/maintenance)
+"vQr" = (
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/machinery/door/airlock/engineering{
+	name = "Representative Bunker Maintenance Closet"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/uez/reppanicbunker)
 "vQs" = (
 /obj/effect/decal/cleanable/blood/oil,
 /obj/structure/lattice,
@@ -273832,10 +273832,10 @@ owt
 gGA
 mvB
 oMQ
-uXP
+qNt
 jnC
 izI
-qNt
+vQr
 gWb
 tse
 qwy
@@ -293345,7 +293345,7 @@ vhp
 pMR
 vhp
 vhp
-ehf
+ptP
 lgj
 hIH
 fpU
@@ -294368,10 +294368,10 @@ vRt
 exs
 wcZ
 gGa
-ptP
+oCv
 vhp
 vhp
-ptP
+oCv
 vhp
 pzK
 wcZ
@@ -352206,7 +352206,7 @@ npa
 npa
 npa
 npa
-oCv
+eJB
 npa
 npa
 npa
