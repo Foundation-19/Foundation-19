@@ -172,6 +172,8 @@
 	name = "janicart"
 	icon = 'icons/obj/vehicles.dmi'
 	icon_state = "pussywagon"
+	base_icon = "pussywagon"
+	material_alteration = MATERIAL_ALTERATION_NONE
 	anchored = TRUE
 	density = TRUE
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_OPEN_CONTAINER

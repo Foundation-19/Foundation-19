@@ -132,96 +132,114 @@
 
 /decl/flooring/carpet/brown
 	name = "brown carpet"
-	icon_base = "brown"
+	icon = 'icons/turf/flooring/carpet_brown.dmi'
+	icon_base = "carpet_brown"
 	build_type = /obj/item/stack/tile/carpet/brown
 
 /decl/flooring/carpet/blue
 	name = "blue carpet"
-	icon_base = "blue1"
+	icon = 'icons/turf/flooring/carpet_blue.dmi'
+	icon_base = "carpet_blue"
 	build_type = /obj/item/stack/tile/carpet/blue
 
 /decl/flooring/carpet/magenta
 	name = "magenta carpet"
-	icon_base = "purple"
+	icon = 'icons/turf/flooring/carpet_magenta.dmi'
+	icon_base = "carpet_magenta"
 	build_type = /obj/item/stack/tile/carpet/magenta
 
 /decl/flooring/carpet/purple
 	name = "purple carpet"
-	icon_base = "purple"
+	icon = 'icons/turf/flooring/carpet_purple.dmi'
+	icon_base = "carpet_purple"
 	build_type = /obj/item/stack/tile/carpet/purple
 
 /decl/flooring/carpet/orange
 	name = "orange carpet"
-	icon_base = "orange"
+	icon = 'icons/turf/flooring/carpet_purple.dmi'
+	icon_base = "carpet_purple"
 	build_type = /obj/item/stack/tile/carpet/orange
 
 /decl/flooring/carpet/green
 	name = "green carpet"
-	icon_base = "green"
+	icon = 'icons/turf/flooring/carpet_green.dmi'
+	icon_base = "carpet_green"
 	build_type = /obj/item/stack/tile/carpet/green
 
 /decl/flooring/carpet/red
 	name = "red carpet"
-	icon_base = "red"
+	icon = 'icons/turf/flooring/carpet_red.dmi'
+	icon_base = "carpet_red"
 	build_type = /obj/item/stack/tile/carpet/red
 
 /decl/flooring/carpet/black
 	name = "black carpet"
-	icon_base = "black"
+	icon = 'icons/turf/flooring/carpet_black.dmi'
+	icon_base = "carpet_black"
 	build_type = /obj/item/stack/tile/carpet/black
 
 /decl/flooring/carpet/cyan
 	name = "cyan carpet"
-	icon_base = "cyan"
+	icon = 'icons/turf/flooring/carpet_cyan.dmi'
+	icon_base = "carpet_cyan"
 	build_type = /obj/item/stack/tile/carpet/cyan
 
 /decl/flooring/carpet/royalblack
 	name = "royal black carpet"
-	icon_base = "royalblack"
+	icon = 'icons/turf/flooring/carpet_royalblack.dmi'
+	icon_base = "carpet_royalblack"
 	build_type = /obj/item/stack/tile/carpet/royalblack
 
 /decl/flooring/carpet/royalblue
 	name = "royal blue carpet"
-	icon_base = "royalblue"
+	icon = 'icons/turf/flooring/carpet_royalblue.dmi'
+	icon_base = "carpet_royalblue"
 	build_type = /obj/item/stack/tile/carpet/royalblue
 
 /decl/flooring/carpet/grey
 	name = "grey carpet"
-	icon_base = "grey"
+	icon = 'icons/turf/flooring/carpet_grey.dmi'
+	icon_base = "carpet_grey"
 	build_type = /obj/item/stack/tile/carpet/grey
 
 /decl/flooring/carpet/stellar
 	name = "stellar carpet"
-	icon_base = "stellar"
+	icon = 'icons/turf/flooring/carpet_stellar.dmi'
+	icon_base = "stellar_carpet"
 	build_type = /obj/item/stack/tile/carpet/stellar
 
 /decl/flooring/carpet/executive
 	name = "executive carpet"
-	icon_base = "executive"
+	icon = 'icons/turf/flooring/carpet_executive.dmi'
+	icon_base = "executive_carpet"
 	build_type = /obj/item/stack/tile/carpet/executive
 
 /decl/flooring/carpet/bear
 	name = "bear fur carpet"
 	desc = "Bear fur stretched out into a carpet for you to walk on."
-	icon_base = "bear"
+	icon = 'icons/turf/flooring/carpet_bear.dmi'
+	icon_base = "carpet_bear"
 	build_type = /obj/item/stack/tile/carpet/bear
 
 /decl/flooring/carpet/polarbear
 	name = "polar bear fur carpet"
 	desc = "Polar bear fur stretched out into a carpet for you to walk on."
-	icon_base = "polarbear"
+	icon = 'icons/turf/flooring/carpet_bearpolar.dmi'
+	icon_base = "carpet_bearpolar"
 	build_type = /obj/item/stack/tile/carpet/polarbear
 
 /decl/flooring/carpet/carp
 	name = "carp scales carpet"
 	desc = "Carpet made with carp scales. A carp carpet. Carp carp carp."
-	icon_base = "carp"
+	icon = 'icons/turf/flooring/carpet_carp.dmi'
+	icon_base = "carpet_carp"
 	build_type = /obj/item/stack/tile/carpet/carp
 
 /decl/flooring/carpet/lizard
 	name = "lizard scales carpet"
 	desc = "Carpet made with lizard scales. Lizards were most likely harmed making this."
-	icon_base = "lizard"
+	icon = 'icons/turf/flooring/carpet_lizard.dmi'
+	icon_base = "carpet_lizard"
 	build_type = /obj/item/stack/tile/carpet/lizard
 
 /decl/flooring/linoleum

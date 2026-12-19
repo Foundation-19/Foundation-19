@@ -12,6 +12,7 @@
 	var/buildstackamount = 1
 	var/item_chair = /obj/item/chair
 	var/propelled = 0 // Check for fire-extinguisher-driven chairs
+	var/frame_icon_state
 	buckle_movable = TRUE
 
 /obj/structure/chair/do_simple_ranged_interaction(mob/user)
@@ -62,6 +63,7 @@
 	var/padding_tint = get_padding_color()
 	if(isnull(stool_cache[cache_key]))
 		var/image/I = image('icons/obj/furniture.dmi', base_icon)
+		var/image/I = image(icon, frame_icon_state || base_icon)
 		if(material_alteration & MATERIAL_ALTERATION_COLOR)
 			I.color = material.icon_colour
 		if(show_above_occupant)
@@ -71,6 +73,8 @@
 
 	if(padding_material)
 		var/padding_cache_key = "[base_icon]-padding-[padding_material.name]-[padding_tint]-chair-[show_above_occupant]"
+	if(padding_material || padding_color)
+		var/padding_cache_key = "[base_icon]-padding-[padding_material?.name]-[padding_tint]-chair-[show_above_occupant]"
 		if(isnull(stool_cache[padding_cache_key]))
 			var/image/I = image(icon, "[base_icon]_padding")
 			if(padding_tint)
@@ -323,29 +327,40 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	buildstackamount = 3
 	item_chair = /obj/item/chair/wood
 	buckle_movable = FALSE
+	material_alteration = MATERIAL_ALTERATION_COLOR
+	var/wood_material = MATERIAL_WOOD
+
+/obj/structure/chair/wood/New(newloc)
+	..(newloc, wood_material)
 
 /obj/structure/chair/wood/mahogany
 	color = WOOD_COLOR_RICH
+	wood_material = MATERIAL_MAHOGANY
 	buildstacktype = /obj/item/stack/material/wood/mahogany
 
 /obj/structure/chair/wood/maple
 	color = WOOD_COLOR_PALE
+	wood_material = MATERIAL_MAPLE
 	buildstacktype = /obj/item/stack/material/wood/maple
 
 /obj/structure/chair/wood/ebony
 	color = WOOD_COLOR_BLACK
+	wood_material = MATERIAL_EBONY
 	buildstacktype = /obj/item/stack/material/wood/ebony
 
 /obj/structure/chair/wood/walnut
 	color = WOOD_COLOR_CHOCOLATE
+	wood_material = MATERIAL_WALNUT
 	buildstacktype = /obj/item/stack/material/wood/walnut
 
 /obj/structure/chair/wood/bamboo
 	color = WOOD_COLOR_PALE2
+	wood_material = MATERIAL_BAMBOO
 	buildstacktype = /obj/item/stack/material/wood/bamboo
 
 /obj/structure/chair/wood/yew
 	color = WOOD_COLOR_YELLOW
+	wood_material = MATERIAL_YEW
 	buildstacktype = /obj/item/stack/material/wood/yew
 
 /obj/structure/chair/wood/wings
@@ -355,26 +370,32 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 
 /obj/structure/chair/wood/wings/mahogany
 	color = WOOD_COLOR_RICH
+	wood_material = MATERIAL_MAHOGANY
 	buildstacktype = /obj/item/stack/material/wood/mahogany
 
 /obj/structure/chair/wood/wings/maple
 	color = WOOD_COLOR_PALE
+	wood_material = MATERIAL_MAPLE
 	buildstacktype = /obj/item/stack/material/wood/maple
 
 /obj/structure/chair/wood/wings/ebony
 	color = WOOD_COLOR_BLACK
+	wood_material = MATERIAL_EBONY
 	buildstacktype = /obj/item/stack/material/wood/ebony
 
 /obj/structure/chair/wood/wings/walnut
 	color = WOOD_COLOR_CHOCOLATE
+	wood_material = MATERIAL_WALNUT
 	buildstacktype = /obj/item/stack/material/wood/walnut
 
 /obj/structure/chair/wood/wings/bamboo
 	color = WOOD_COLOR_PALE2
+	wood_material = MATERIAL_BAMBOO
 	buildstacktype = /obj/item/stack/material/wood/bamboo
 
 /obj/structure/chair/wood/wings/yew
 	color = WOOD_COLOR_YELLOW
+	wood_material = MATERIAL_YEW
 	buildstacktype = /obj/item/stack/material/wood/yew
 
 /obj/structure/chair/plastic
