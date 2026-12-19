@@ -37,6 +37,43 @@
 
 /turf/simulated/wall/r_wall/syndicate/overspace
 
+/turf/simulated/wall/r_wall/indestructible
+	name = "reinforced wall"
+	desc = "An extremely durable wall that cannot be damaged or dismantled."
+
+/turf/simulated/wall/indestructible/Initialize(mapload, materialtype, rmaterialtype)
+	. = ..(mapload, MATERIAL_STEEL)
+	set_max_health(INFINITY)
+
+/turf/simulated/wall/indestructible/can_damage_health(damage, damage_type)
+	return FALSE
+
+/turf/simulated/wall/indestructible/burn(temperature)
+	return
+
+/turf/simulated/wall/indestructible/can_melt()
+	return FALSE
+
+/turf/simulated/wall/indestructible/melt()
+	return
+
+/turf/simulated/wall/indestructible/thermitemelt(mob/user)
+	return
+
+/turf/simulated/wall/indestructible/handle_death_change(new_death_state)
+	return
+
+/turf/simulated/wall/indestructible/dismantle_wall(devastated, explode, no_product)
+	return
+
+/turf/simulated/wall/indestructible/ChangeTurf(newtype)
+	if(newtype != type)
+		return
+	return ..()
+
+/turf/simulated/wall/r_wall/indestructible/central
+	stripe_color = "#272B5B"
+
 #if defined(SIMPLE_MAPHELPERS)
 /turf/simulated/wall/r_wall
 	icon = 'icons/effects/simplified_wall_helpers.dmi'

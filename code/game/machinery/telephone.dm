@@ -16,13 +16,17 @@ var/const/TELEPHONE_FREQUENCY = 1327
 var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 
 /obj/machinery/telephone
-	name = "telephone"
-	desc = "A telephone connected to the station's internal telephone network."
+	name = "phone - UNINITIALIZED"
+	desc = "It's a phone. You pick it up, and call phones that are within the same facility, and scream at the other person. The voice quality isn't all that great."
 	icon = 'icons/obj/phones.dmi'
 	icon_state = "phone"
 	anchored = TRUE
 	density = TRUE
 
+	var/name_prefix = "telephone"
+	var/pickup_sound = 'sounds/machines/telephone/pick_up.ogg'
+	var/putdown_sound = 'sounds/machines/telephone/hang_up.ogg'
+	var/icon_prefix = "phone"
 	var/phone_id
 	var/friendly_name
 	var/placard_name
@@ -33,12 +37,26 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 	var/handset_state = TELEPHONE_HANDSET_ONHOOK
 	var/obj/item/p2p_phone_handset/handset
 	var/datum/radio_frequency/radio_connection
+	var/datum/looping_sound/telephone/ring/ring_loop
+	var/datum/looping_sound/telephone/busy/busy_loop
+	var/datum/looping_sound/telephone/busy/hangup/hup_loop
+	var/datum/looping_sound/telephone/ring/outgoing/outring_loop
 	COOLDOWN_DECLARE(scan_cooldown)
+
+/obj/machinery/telephone/proc/stop_all_tones()
+	ring_loop?.stop()
+	busy_loop?.stop()
+	hup_loop?.stop()
+	outring_loop?.stop()
 
 /obj/machinery/telephone/Initialize(mapload)
 	handset = new(src)
 	handset.callstation = src
 	. = ..()
+	ring_loop = new(handset)
+	busy_loop = new(handset)
+	hup_loop = new(handset)
+	outring_loop = new(handset)
 	phone_id = REF(src)
 	radio_connection = radio_controller.add_object(src, TELEPHONE_FREQUENCY, TELEPHONE_RADIO_FILTER)
 	return INITIALIZE_HINT_LATELOAD
@@ -51,6 +69,11 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 	recalculate_name()
 
 /obj/machinery/telephone/Destroy()
+	stop_all_tones()
+	QDEL_NULL(ring_loop)
+	QDEL_NULL(busy_loop)
+	QDEL_NULL(hup_loop)
+	QDEL_NULL(outring_loop)
 	if(radio_controller)
 		radio_controller.remove_object(src, TELEPHONE_FREQUENCY)
 	if(handset && !QDELETED(handset))
@@ -62,17 +85,17 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 	return ..()
 
 /obj/machinery/telephone/on_update_icon()
-	switch(state)
-		if(TELEPHONE_STATE_ORIGINATE, TELEPHONE_STATE_ANSWER)
-			icon_state = "phone_ringing"
-		if(TELEPHONE_STATE_CONNECTED)
-			icon_state = "phone_answered"
+	if(handset_state == TELEPHONE_HANDSET_ONHOOK)
+		if(state == TELEPHONE_STATE_ANSWER)
+			icon_state = "[icon_prefix]_ringing"
 		else
-			icon_state = "phone"
+			icon_state = icon_prefix
+	else
+		icon_state = "[icon_prefix]_answered"
 	return ..()
 
 /obj/machinery/telephone/proc/recalculate_name()
-	name = "[friendly_name][placard_name ? " - [placard_name]" : ""]"
+	name = "[name_prefix] - [friendly_name][placard_name ? " - [placard_name]" : ""]"
 	update_icon()
 
 /obj/machinery/telephone/proc/send_telephone_signal(command, target_id, list/extra_data)
@@ -122,6 +145,7 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 			active_caller = list(source_id, data["caller_name"] || "Unknown")
 			state = TELEPHONE_STATE_ANSWER
 			update_icon()
+			ring_loop.start()
 			updateUsrDialog()
 
 		if("tel_ready")
@@ -135,7 +159,11 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 		if("tel_hangup")
 			if(target_id != phone_id || !active_caller || active_caller[TELEPHONE_CALLER_ID] != source_id)
 				return
-			call_dropped()
+			switch(state)
+				if(TELEPHONE_STATE_ANSWER)
+					drop_call() // Never connected, just reset.
+				if(TELEPHONE_STATE_CONNECTED)
+					call_dropped()
 
 		if("tel_voicedata")
 			if(target_id != phone_id || state != TELEPHONE_STATE_CONNECTED || !active_caller || active_caller[TELEPHONE_CALLER_ID] != source_id)
@@ -156,44 +184,94 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 	active_caller = list(target_id, discovered_phones[target_id])
 	state = TELEPHONE_STATE_ORIGINATE
 	send_telephone_signal("tel_ring", target_id, list("caller_name" = friendly_name))
+	outring_loop.start()
 	update_icon()
 	updateUsrDialog()
 	return TRUE
 
 /obj/machinery/telephone/proc/call_connected()
+	if(state != TELEPHONE_STATE_ORIGINATE)
+		return
+	outring_loop.stop()
 	state = TELEPHONE_STATE_CONNECTED
+	handset?.audible_message(SPAN_NOTICE("\The [handset] stops ringing. The other side picked up."), hearing_distance = 1)
 	update_icon()
 	updateUsrDialog()
 
 /obj/machinery/telephone/proc/call_busy()
+	if(state != TELEPHONE_STATE_ORIGINATE)
+		return
 	active_caller = null
 	state = TELEPHONE_STATE_FAR_BUSY
+	busy_loop.start()
+	outring_loop.stop()
+	handset?.audible_message(SPAN_WARNING("\The [handset] beeps in annoyance. The other side is busy."), hearing_distance = 1)
 	update_icon()
 	updateUsrDialog()
 
 /obj/machinery/telephone/proc/call_dropped()
+	if(state != TELEPHONE_STATE_CONNECTED)
+		return
 	active_caller = null
-	state = TELEPHONE_STATE_HANGUP
+	if(handset_state == TELEPHONE_HANDSET_OFFHOOK)
+		state = TELEPHONE_STATE_HANGUP
+		hup_loop.start()
+		handset?.audible_message(SPAN_WARNING("\The [handset] beeps in annoyance. The other side hung up."), hearing_distance = 1)
+	else
+		state = TELEPHONE_STATE_WAITING
 	update_icon()
 	updateUsrDialog()
 
 /obj/machinery/telephone/proc/accept_call()
 	if(state != TELEPHONE_STATE_ANSWER || !active_caller)
 		return
+	ring_loop.stop()
 	send_telephone_signal("tel_ready", active_caller[TELEPHONE_CALLER_ID])
-	call_connected()
+	state = TELEPHONE_STATE_CONNECTED
+	update_icon()
+	updateUsrDialog()
 
 /obj/machinery/telephone/proc/drop_call()
-	if(active_caller && (state == TELEPHONE_STATE_CONNECTED || state == TELEPHONE_STATE_ORIGINATE))
-		send_telephone_signal("tel_hangup", active_caller[TELEPHONE_CALLER_ID])
-	active_caller = null
-	if(state == TELEPHONE_STATE_WAITING)
+	if(state != TELEPHONE_STATE_CONNECTED && state != TELEPHONE_STATE_ORIGINATE && state != TELEPHONE_STATE_ANSWER)
 		return
-	if(state == TELEPHONE_STATE_ANSWER)
-		state = TELEPHONE_STATE_HANGUP
-	else
-		state = TELEPHONE_STATE_WAITING
+	if(active_caller && state != TELEPHONE_STATE_ANSWER)
+		send_telephone_signal("tel_hangup", active_caller[TELEPHONE_CALLER_ID])
+	stop_all_tones()
+	active_caller = null
+	state = TELEPHONE_STATE_WAITING
 	update_icon()
+	updateUsrDialog()
+
+/obj/machinery/telephone/proc/cleanup_residual_call()
+	if(state != TELEPHONE_STATE_FAR_BUSY && state != TELEPHONE_STATE_HANGUP)
+		return
+	busy_loop.stop()
+	hup_loop.stop()
+	active_caller = null
+	state = TELEPHONE_STATE_WAITING
+	update_icon()
+	updateUsrDialog()
+
+/obj/machinery/telephone/proc/handset_statechange(new_state)
+	if(handset_state == new_state || handset_state == TELEPHONE_HANDSET_MISSING)
+		return
+	switch(new_state)
+		if(TELEPHONE_HANDSET_OFFHOOK)
+			playsound(src, pickup_sound, 50, 1)
+			handset_state = new_state
+			if(state == TELEPHONE_STATE_ANSWER)
+				accept_call()
+			update_icon()
+		if(TELEPHONE_HANDSET_ONHOOK)
+			playsound(src, putdown_sound, 50, 1)
+			handset_state = new_state
+			update_icon()
+			if(state == TELEPHONE_STATE_WAITING)
+				return
+			if(active_caller)
+				drop_call()
+				return
+			cleanup_residual_call() // We were sitting in busy/hung-up.
 	updateUsrDialog()
 
 /obj/machinery/telephone/proc/transmit_voice(mob/living/speaker, message, verb, datum/language/language)
@@ -209,24 +287,6 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 			"language" = language,
 		),
 	)
-
-/obj/machinery/telephone/proc/handset_statechange(new_state)
-	if(handset_state == new_state || handset_state == TELEPHONE_HANDSET_MISSING)
-		return
-	handset_state = new_state
-	if(new_state == TELEPHONE_HANDSET_OFFHOOK)
-		if(state == TELEPHONE_STATE_ANSWER)
-			accept_call()
-	else if(new_state == TELEPHONE_HANDSET_ONHOOK)
-		if(state == TELEPHONE_STATE_ANSWER)
-			return
-		if(active_caller)
-			drop_call()
-		else if(state != TELEPHONE_STATE_WAITING)
-			state = TELEPHONE_STATE_WAITING
-			update_icon()
-			updateUsrDialog()
-	update_icon()
 
 /obj/machinery/telephone/proc/toggle_handset(mob/user)
 	if(handset_state == TELEPHONE_HANDSET_MISSING || !handset)
@@ -249,6 +309,8 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 	. = ..()
 	if(.)
 		return
+	if(handset_state == TELEPHONE_HANDSET_ONHOOK)
+		toggle_handset(user)
 	ui_interact(user)
 
 /obj/machinery/telephone/attackby(obj/item/weapon, mob/user, params)
@@ -391,11 +453,23 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 /obj/item/p2p_phone_handset/hear_talk(mob/living/speaker, message, verb, datum/language/speaking)
 	if(mic_muted || !callstation || callstation.state != TELEPHONE_STATE_CONNECTED)
 		return
+	if(get_dist(get_turf(src), get_turf(speaker)) > 1)
+		return
 	callstation.transmit_voice(speaker, message, verb, speaking)
 
 /obj/item/p2p_phone_handset/attack_self(mob/user)
 	mic_muted = !mic_muted
-	to_chat(user, SPAN_NOTICE("You [mic_muted ? "mute" : "unmute"] the telephone microphone."))
+	if(mic_muted)
+		to_chat(user, SPAN_NOTICE("You press the mute button, a small red light glows from under it."))
+	else
+		to_chat(user, SPAN_NOTICE("You press the mute button, the light turns off."))
+
+/obj/item/p2p_phone_handset/examine(mob/user)
+	. = ..()
+	if(mic_muted)
+		. += SPAN_WARNING("The mute button is glowing red.")
+	else
+		. += SPAN_NOTICE("The mute button is dark.")
 
 /obj/item/p2p_phone_handset/proc/handle_voicedata(list/data)
 	var/message = data["message"]
@@ -409,6 +483,37 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 			listener.hear_say(message, verb, language, " (over the phone)", TRUE, speaker)
 		else
 			listener.on_hear_say(SPAN_CLASS("game say", "<span class='name'>Telephone</span> (over the phone) [verb], <span class='message'><span class='body'>\"[message]\"</span></span>"))
+
+/obj/machinery/telephone/wallphone
+	name = "utility wallphone - UNINITIALIZED"
+	desc = "A variant of telephone which has been mounted to a wall."
+	icon_state = "wallphone"
+	icon_prefix = "wallphone"
+	density = FALSE
+	var/weathered = FALSE // Set to TRUE in the map for outdoor phones to get the rust overlay.
+
+/obj/machinery/telephone/wallphone/on_update_icon()
+	. = ..()
+	overlays.Cut()
+	if(weathered)
+		overlays += image(icon, "wallphone_rust")
+	overlays += image(icon, "wallphone_dial")
+
+/obj/machinery/telephone/wallphone/north
+	dir = NORTH
+	pixel_y = 28
+
+/obj/machinery/telephone/wallphone/south
+	dir = SOUTH
+	pixel_y = -28
+
+/obj/machinery/telephone/wallphone/east
+	dir = EAST
+	pixel_x = 28
+
+/obj/machinery/telephone/wallphone/west
+	dir = WEST
+	pixel_x = -28
 
 #undef TELEPHONE_STATE_WAITING
 #undef TELEPHONE_STATE_ORIGINATE

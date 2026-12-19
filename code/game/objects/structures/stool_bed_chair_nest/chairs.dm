@@ -1,113 +1,79 @@
 /obj/structure/chair
-	parent_type = /obj/structure/bed
 	name = "chair"
 	desc = "You sit in this, either by will or force."
+	icon = 'icons/obj/furniture.dmi'
 	icon_state = "chair"
-	base_icon = "chair"
 	buckle_dir = 0
-	buckle_lying = 0 //force people to sit up in chairs when buckled
+	buckle_lying = 0
+	can_buckle = TRUE
+	buckle_movable = TRUE
 	obj_flags = OBJ_FLAG_ROTATABLE
 	health_max = 250
 	var/buildstacktype = /obj/item/stack/material/iron
 	var/buildstackamount = 1
-	var/item_chair = /obj/item/chair
-	var/propelled = 0 // Check for fire-extinguisher-driven chairs
 	var/frame_icon_state
-	buckle_movable = TRUE
+	var/item_chair = /obj/item/chair
+	var/propelled = FALSE
+	var/base_icon = "chair"
+	var/material_alteration = MATERIAL_ALTERATION_NONE
+	var/padding_color
+	var/buckling_sound = 'sounds/effects/buckle.ogg'
+	var/use_atom_color = FALSE
 
-/obj/structure/chair/do_simple_ranged_interaction(mob/user)
-	if(!buckled_mob && user)
-		rotate(user)
-	return TRUE
+/obj/structure/chair/New(newloc, new_material = DEFAULT_FURNITURE_MATERIAL)
+	..(newloc)
+	material = SSmaterials.get_material_by_name(new_material)
+	if(!istype(material))
+		qdel(src)
+		return
+	update_icon()
+
+/obj/structure/chair/get_material()
+	return material
 
 /obj/structure/chair/examine(mob/user)
 	. = ..()
 	. += SPAN_NOTICE("It's held together by a handful of bolts.")
 
-/obj/structure/chair/dismantle()
+/obj/structure/chair/CanPass(atom/movable/mover, turf/target, height = 0, air_group = 0)
+	if(istype(mover) && mover.checkpass(PASS_FLAG_TABLE))
+		return TRUE
+	return ..()
+
+/obj/structure/chair/proc/dismantle()
 	var/turf/drop_location = get_turf(src)
 	if(buildstacktype)
 		new buildstacktype(drop_location, buildstackamount)
 	else if(material)
 		material.place_sheet(drop_location)
-	if(padding_material)
-		padding_material.place_sheet(drop_location)
 
-/obj/structure/chair/attackby(obj/item/W as obj, mob/user as mob)
-	..()
-	if(!padding_material && istype(W, /obj/item/assembly/shock_kit))
-		var/obj/item/assembly/shock_kit/SK = W
-		if(!SK.status)
-			to_chat(user, SPAN_NOTICE("\The [SK] is not ready to be attached!"))
-			return
-		if(!user.unEquip(SK))
-			return
-		var/obj/structure/chair/e_chair/E = new (src.loc, material.name)
-		playsound(src.loc, 'sounds/items/Deconstruct.ogg', 50, 1)
-		E.setDir(dir)
-		E.part = SK
-		SK.forceMove(E)
-		SK.master = E
+/obj/structure/chair/attackby(obj/item/W, mob/user)
+	if(isWrench(W))
+		playsound(loc, 'sounds/items/Ratchet.ogg', 50, TRUE)
+		dismantle()
 		qdel(src)
+		return
 
-/obj/structure/chair/post_buckle_mob(mob/living/M)
-	. = ..(M)
-	update_icon()
-	handle_layer()
+	if(istype(W, /obj/item/grab))
+		var/obj/item/grab/G = W
+		var/mob/living/affecting = G.affecting
+		user.visible_message(SPAN_NOTICE("[user] attempts to buckle [affecting] into \the [src]!"))
+		if(do_after(user, 3 SECONDS, src, bonus_percentage = 25))
+			if(user_buckle_mob(affecting, user))
+				qdel(G)
+		return
 
-/obj/structure/chair/on_update_icon()
-	icon_state = ""
-	cut_overlays()
-	var/show_above_occupant = buckled_mob && buckled_mob.dir == NORTH
-	var/cache_key = "[base_icon]-[material.name]-chair-[show_above_occupant]"
-	var/padding_tint = get_padding_color()
-	if(isnull(stool_cache[cache_key]))
-		var/image/I = image('icons/obj/furniture.dmi', base_icon)
-		var/image/I = image(icon, frame_icon_state || base_icon)
-		if(material_alteration & MATERIAL_ALTERATION_COLOR)
-			I.color = material.icon_colour
-		if(show_above_occupant)
-			I.layer = ABOVE_HUMAN_LAYER
-		stool_cache[cache_key] = I
-	add_overlay(stool_cache[cache_key])
+	if(istype(W, /obj/item/assembly/shock_kit))
+		var/obj/item/assembly/shock_kit/SK = W
+		attackby_shock_kit(SK, user)
+		return
 
-	if(padding_material)
-		var/padding_cache_key = "[base_icon]-padding-[padding_material.name]-[padding_tint]-chair-[show_above_occupant]"
-	if(padding_material || padding_color)
-		var/padding_cache_key = "[base_icon]-padding-[padding_material?.name]-[padding_tint]-chair-[show_above_occupant]"
-		if(isnull(stool_cache[padding_cache_key]))
-			var/image/I = image(icon, "[base_icon]_padding")
-			if(padding_tint)
-				I.color = padding_tint
-			if(show_above_occupant)
-				I.layer = ABOVE_HUMAN_LAYER
-			stool_cache[padding_cache_key] = I
-		add_overlay(stool_cache[padding_cache_key])
+	..()
 
-	if(buckled_mob)
-		var/armrest_cache_key = "[base_icon]-armrest-[material.name]"
-		if(isnull(stool_cache[armrest_cache_key]))
-			var/image/I = image(icon, "[base_icon]_armrest")
-			I.layer = ABOVE_HUMAN_LAYER
-			if(material_alteration & MATERIAL_ALTERATION_COLOR)
-				I.color = material.icon_colour
-			stool_cache[armrest_cache_key] = I
-		add_overlay(stool_cache[armrest_cache_key])
-		if(padding_material)
-			cache_key = "[base_icon]-padding-armrest-[padding_material.name]-[padding_tint]"
-			if(isnull(stool_cache[cache_key]))
-				var/image/I = image(icon, "[base_icon]_padding_armrest")
-				I.layer = ABOVE_HUMAN_LAYER
-				if(padding_tint)
-					I.color = padding_tint
-				stool_cache[cache_key] = I
-			add_overlay(stool_cache[cache_key])
-
-	if(material_alteration & MATERIAL_ALTERATION_NAME)
-		SetName(padding_material ? "[padding_material.adjective_name] [initial(name)]" : "[material.adjective_name] [initial(name)]")
-	if(material_alteration & MATERIAL_ALTERATION_DESC)
-		desc = initial(desc)
-		desc += padding_material ? " It's made of [material.use_name] and covered with [padding_material.use_name]." : " It's made of [material.use_name]."
+/obj/structure/chair/do_simple_ranged_interaction(mob/user)
+	if(!buckled_mob && user)
+		rotate(user)
+	return TRUE
 
 /obj/structure/chair/rotate(mob/user)
 	if(!CanPhysicallyInteract(user))
@@ -116,6 +82,98 @@
 
 	setDir(turn(dir, 90))
 	update_icon()
+
+/obj/structure/chair/buckle_mob(mob/living/M)
+	. = ..()
+	if(. && buckling_sound)
+		playsound(src, buckling_sound, 20)
+
+/obj/structure/chair/post_buckle_mob(mob/living/M)
+	. = ..()
+	update_icon()
+	handle_layer()
+
+/obj/structure/chair/Move()
+	. = ..()
+	if(. && buckled_mob)
+		buckled_mob.glide_size = glide_size
+		buckled_mob.forceMove(loc)
+
+/obj/structure/chair/forceMove()
+	. = ..()
+	if(buckled_mob)
+		if(isturf(loc))
+			buckled_mob.forceMove(loc)
+		else
+			unbuckle_mob()
+
+/obj/structure/chair/on_update_icon()
+	icon_state = ""
+	cut_overlays()
+
+	var/show_above_occupant = buckled_mob && buckled_mob.dir == NORTH
+	var/frame_state = frame_icon_state ? frame_icon_state : base_icon
+
+	var/frame_tint
+	if(!use_atom_color)
+		frame_tint = color
+
+	if(!frame_tint && (material_alteration & MATERIAL_ALTERATION_COLOR))
+		frame_tint = material.icon_colour
+
+	if(!use_atom_color)
+		color = null
+
+	var/frame_cache_key = "[frame_state]-[material.name]-[frame_tint]-chair-[show_above_occupant]"
+
+	// Main frame sprite.
+	if(isnull(stool_cache[frame_cache_key]))
+		var/image/frame_image = image(icon, frame_state)
+		if(frame_tint)
+			frame_image.color = frame_tint
+		if(show_above_occupant)
+			frame_image.layer = ABOVE_HUMAN_LAYER
+		stool_cache[frame_cache_key] = frame_image
+
+	add_overlay(stool_cache[frame_cache_key])
+
+	// Independently colored padding.
+	if(padding_color)
+		var/padding_cache_key = "[base_icon]-padding-[padding_color]-chair-[show_above_occupant]"
+		if(isnull(stool_cache[padding_cache_key]))
+			var/image/padding_image = image(icon, "[base_icon]_padding")
+			padding_image.color = padding_color
+			if(show_above_occupant)
+				padding_image.layer = ABOVE_HUMAN_LAYER
+			stool_cache[padding_cache_key] = padding_image
+		add_overlay(stool_cache[padding_cache_key])
+
+	// Armrests.
+	if(buckled_mob)
+		var/armrest_cache_key = "[base_icon]-armrest-[material.name]-[frame_tint]"
+		if(isnull(stool_cache[armrest_cache_key]))
+			var/image/armrest_image = image(icon, "[base_icon]_armrest")
+			armrest_image.layer = ABOVE_HUMAN_LAYER
+			if(frame_tint)
+				armrest_image.color = frame_tint
+			stool_cache[armrest_cache_key] = armrest_image
+		add_overlay(stool_cache[armrest_cache_key])
+
+		if(padding_color)
+			var/padding_armrest_key = "[base_icon]-padding-armrest-[padding_color]"
+			if(isnull(stool_cache[padding_armrest_key]))
+				var/image/padding_armrest_image = image(icon, "[base_icon]_padding_armrest")
+				padding_armrest_image.layer = ABOVE_HUMAN_LAYER
+				padding_armrest_image.color = padding_color
+				stool_cache[padding_armrest_key] = padding_armrest_image
+			add_overlay(stool_cache[padding_armrest_key])
+
+	if(material_alteration & MATERIAL_ALTERATION_NAME)
+		SetName("[material.adjective_name] [initial(name)]")
+
+	if(material_alteration & MATERIAL_ALTERATION_DESC)
+		desc = initial(desc)
+		desc += " It's made of [material.use_name]."
 
 /obj/structure/chair/setDir(newdir)
 	..(newdir)
@@ -136,16 +194,33 @@
 	var/mob/user = usr
 	if(over_object != user || !CanMouseDrop(over_object, user) || !item_chair || buckled_mob)
 		return
+
 	user.visible_message(SPAN_NOTICE("[user] grabs \the [src.name]."), SPAN_NOTICE("You grab \the [src.name]."))
+
 	var/obj/item/chair/C = new item_chair(loc)
 	C.origin_type = type
 	C.chair_material = material
 	C.buildstacktype = buildstacktype
 	C.buildstackamount = buildstackamount
-	C.padding_material = padding_material
 	C.padding_color = padding_color
 	TransferComponents(C)
 	user.put_in_hands(C)
+	qdel(src)
+
+/obj/structure/chair/proc/attackby_shock_kit(obj/item/assembly/shock_kit/SK, mob/user)
+	if(!SK.status)
+		to_chat(user, SPAN_NOTICE("\The [SK] is not ready to be attached!"))
+		return
+
+	if(!user.unEquip(SK))
+		return
+
+	var/obj/structure/chair/e_chair/E = new(loc, material.name)
+	playsound(loc, 'sounds/items/Deconstruct.ogg', 50, TRUE)
+	E.setDir(dir)
+	E.part = SK
+	SK.forceMove(E)
+	SK.master = E
 	qdel(src)
 
 /obj/structure/chair/padded
@@ -169,7 +244,6 @@
 /obj/structure/chair/padded/lime
 	padding_color = "#c1f868"
 
-// Leaving this in for the sake of compilation.
 /obj/structure/chair/comfy
 	name = "comfy chair"
 	desc = "It looks comfy."
@@ -179,6 +253,7 @@
 	health_max = 70
 	buildstackamount = 2
 	item_chair = null
+	use_atom_color = TRUE
 
 /obj/structure/chair/comfy/brown
 	color = "#462f1c"
@@ -222,31 +297,32 @@
 
 /obj/structure/chair/office/Move()
 	. = ..()
-	if(buckled_mob)
+	if(buckled_mob && buckled_mob.loc != loc)
 		var/mob/living/occupant = buckled_mob
-		if (occupant && (src.loc != occupant.loc))
-			if (propelled)
-				for (var/mob/O in src.loc)
-					if (O != occupant)
-						Bump(O)
-			else
-				unbuckle_mob()
+		if(propelled)
+			for(var/mob/O in loc)
+				if(O != occupant)
+					Bump(O)
+		else
+			unbuckle_mob()
 
 /obj/structure/chair/office/Bump(atom/A)
 	..()
-	if(!buckled_mob)	return
+	if(!buckled_mob)
+		return
 
 	if(propelled)
 		var/mob/living/occupant = unbuckle_mob()
-
 		var/def_zone = ran_zone()
 		var/blocked = 100 * occupant.get_blocked_ratio(def_zone, BRUTE, damage = 10)
+
 		occupant.throw_at(A, 3, propelled)
 		occupant.apply_effect(6, STUN, blocked)
 		occupant.apply_effect(6, WEAKEN, blocked)
 		occupant.adjust_stutter(6 SECONDS * ((100 - blocked) / 100))
 		occupant.apply_damage(10, BRUTE, def_zone)
-		playsound(src.loc, 'sounds/weapons/punch1.ogg', 50, 1, -1)
+		playsound(loc, 'sounds/weapons/punch1.ogg', 50, TRUE, -1)
+
 		if(istype(A, /mob/living))
 			var/mob/living/victim = A
 			def_zone = ran_zone()
@@ -255,6 +331,7 @@
 			victim.apply_effect(6, WEAKEN, blocked)
 			victim.adjust_stutter(6 SECONDS * ((100 - blocked) / 100))
 			victim.apply_damage(10, BRUTE, def_zone)
+
 		occupant.visible_message(SPAN_DANGER("[occupant] crashed into \the [A]!"))
 
 /obj/structure/chair/office/tactical
@@ -318,8 +395,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool, 0)
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 
 /obj/structure/chair/wood
-	name = "wooden chair"
-	desc = "Old is never too old to not be in fashion."
+	name = "oak wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a bland oak wood."
 	icon_state = "wooden_chair"
 	base_icon = "wooden_chair"
 	color = WOOD_COLOR_GENERIC
@@ -334,31 +411,43 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	..(newloc, wood_material)
 
 /obj/structure/chair/wood/mahogany
+	name = "mahogany wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a tastefully rich mahogany wood."
 	color = WOOD_COLOR_RICH
 	wood_material = MATERIAL_MAHOGANY
 	buildstacktype = /obj/item/stack/material/wood/mahogany
 
 /obj/structure/chair/wood/maple
+	name = "maple wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a tasteless pale maple wood."
 	color = WOOD_COLOR_PALE
 	wood_material = MATERIAL_MAPLE
 	buildstacktype = /obj/item/stack/material/wood/maple
 
 /obj/structure/chair/wood/ebony
+	name = "ebony wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a rich dark ebony wood."
 	color = WOOD_COLOR_BLACK
 	wood_material = MATERIAL_EBONY
 	buildstacktype = /obj/item/stack/material/wood/ebony
 
 /obj/structure/chair/wood/walnut
+	name = "walnut wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a dark walnut wood."
 	color = WOOD_COLOR_CHOCOLATE
 	wood_material = MATERIAL_WALNUT
 	buildstacktype = /obj/item/stack/material/wood/walnut
 
 /obj/structure/chair/wood/bamboo
+	name = "bamboo wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a bright bamboo wood."
 	color = WOOD_COLOR_PALE2
 	wood_material = MATERIAL_BAMBOO
 	buildstacktype = /obj/item/stack/material/wood/bamboo
 
 /obj/structure/chair/wood/yew
+	name = "yew wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a saturated yew wood."
 	color = WOOD_COLOR_YELLOW
 	wood_material = MATERIAL_YEW
 	buildstacktype = /obj/item/stack/material/wood/yew
@@ -369,31 +458,43 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	item_chair = /obj/item/chair/wood/wings
 
 /obj/structure/chair/wood/wings/mahogany
+	name = "mahogany wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a tastefully rich mahogany wood."
 	color = WOOD_COLOR_RICH
 	wood_material = MATERIAL_MAHOGANY
 	buildstacktype = /obj/item/stack/material/wood/mahogany
 
 /obj/structure/chair/wood/wings/maple
+	name = "maple wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a tasteless pale maple wood."
 	color = WOOD_COLOR_PALE
 	wood_material = MATERIAL_MAPLE
 	buildstacktype = /obj/item/stack/material/wood/maple
 
 /obj/structure/chair/wood/wings/ebony
+	name = "ebony wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a rich dark ebony wood."
 	color = WOOD_COLOR_BLACK
 	wood_material = MATERIAL_EBONY
 	buildstacktype = /obj/item/stack/material/wood/ebony
 
 /obj/structure/chair/wood/wings/walnut
+	name = "walnut wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a dark walnut wood."
 	color = WOOD_COLOR_CHOCOLATE
 	wood_material = MATERIAL_WALNUT
 	buildstacktype = /obj/item/stack/material/wood/walnut
 
 /obj/structure/chair/wood/wings/bamboo
+	name = "bamboo wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a bright bamboo wood."
 	color = WOOD_COLOR_PALE2
 	wood_material = MATERIAL_BAMBOO
 	buildstacktype = /obj/item/stack/material/wood/bamboo
 
 /obj/structure/chair/wood/wings/yew
+	name = "yew wood chair"
+	desc = "Old is never too old to not be in fashion, this one is made of a saturated yew wood."
 	color = WOOD_COLOR_YELLOW
 	wood_material = MATERIAL_YEW
 	buildstacktype = /obj/item/stack/material/wood/yew
@@ -436,7 +537,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	var/buildstacktype = /obj/item/stack/material/iron
 	var/buildstackamount = 1
 	var/material/chair_material
-	var/material/padding_material
 	var/padding_color
 
 /obj/item/chair/attack_self(mob/user)
@@ -456,7 +556,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 		C.material = chair_material
 	C.buildstacktype = buildstacktype
 	C.buildstackamount = buildstackamount
-	C.padding_material = padding_material
 	C.padding_color = padding_color
 	C.update_icon()
 	C.setDir(user.dir)

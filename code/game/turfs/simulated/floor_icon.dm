@@ -75,6 +75,10 @@ var/list/flooring_cache = list()
 		if(flooring.can_paint && length(decals))
 			pending += decals
 			sig += "de[decals.Join()]"
+	if(LAZYLEN(decals))
+		for(var/image/I in decals)
+			pending += I
+			sig += "d[REF(I)]"
 
 		/*
 		//Now lets handle those fancy floors which have many centre icons

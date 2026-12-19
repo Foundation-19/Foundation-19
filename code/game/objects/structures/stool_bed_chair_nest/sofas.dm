@@ -1,11 +1,13 @@
 /obj/structure/chair/sofa
-	name = "old ratty sofa"
+	name = "sofa"
+	desc = "A comfortable-looking sofa made of soft linen, you could sleep on this, but you'd get a sore neck."
 	icon = 'icons/obj/sofa.dmi'
 	icon_state = "sofamiddle"
 	base_icon = "sofamiddle"
 	material_alteration = MATERIAL_ALTERATION_COLOR
 	buildstackamount = 1
 	item_chair = null
+	use_atom_color = TRUE
 
 /obj/structure/chair/sofa/left
 	icon_state = "sofaend_left"
@@ -19,13 +21,13 @@
 	icon_state = "sofacorner"
 	base_icon = "sofacorner"
 
-// Original icon ported from Eris(?) and updated to work here.
+// Corporate sofas
+
 /obj/structure/chair/sofa/corp
 	name = "sofa"
-	desc = "Soft and cushy."
+	desc = "A sleek, soft looking sofa made of expensive linen, you could sleep on this, but you'd probably get a sore neck."
 	icon_state = "corp_sofamiddle"
 	base_icon = "corp_sofamiddle"
-	material_alteration = MATERIAL_ALTERATION_NONE
 
 /obj/structure/chair/sofa/corp/left
 	icon_state = "corp_sofaend_left"
@@ -39,44 +41,33 @@
 	icon_state = "corp_sofacorner"
 	base_icon = "corp_sofacorner"
 
+// Benches
+
 /obj/structure/chair/sofa/bench
 	name = "bench"
 	desc = "Perfectly designed to be comfortable to sit on, and hellish to sleep on."
 	icon_state = "bench_middle"
 	base_icon = "bench_middle"
 	frame_icon_state = "bench_middle_base"
-	material_alteration = MATERIAL_ALTERATION_NONE
-	padding_color = rgb(255,255,255)
-
-/obj/structure/chair/sofa/bench/orange
 	padding_color = "#af7d28"
+	use_atom_color = FALSE
 
 /obj/structure/chair/sofa/bench/left
 	icon_state = "bench_left"
-	padding_color = rgb(255,255,255)
 	base_icon = "bench_left"
 	frame_icon_state = "bench_left_base"
 
-/obj/structure/chair/sofa/bench/left/orange
-	padding_color = "#af7d28"
-
 /obj/structure/chair/sofa/bench/right
 	icon_state = "bench_right"
-	padding_color = rgb(255,255,255)
 	base_icon = "bench_right"
 	frame_icon_state = "bench_right_base"
 
-/obj/structure/chair/sofa/bench/right/orange
-	padding_color = "#af7d28"
-
 /obj/structure/chair/sofa/bench/corner
 	icon_state = "bench_corner"
-	padding_color = rgb(255,255,255)
 	base_icon = "bench_corner"
 	frame_icon_state = "bench_corner_base"
 
-/obj/structure/chair/sofa/bench/corner/orange
-	padding_color = "#af7d28"
+// Wooden pews
 
 /obj/structure/chair/pew
 	name = "wooden pew"

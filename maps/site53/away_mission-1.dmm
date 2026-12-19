@@ -1549,49 +1549,7 @@
 /obj/machinery/vending/coffee,
 /turf/simulated/floor/lino,
 /area/site53/surface/surface/away/check)
-"il" = (
-/obj/effect/floor_decal/carpet/red{
-	dir = 8;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red{
-	dir = 1;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red{
-	dir = 9;
-	icon_state = "red_edges"
-	},
-/turf/simulated/floor/carpet/red,
-/area/site53/surface/surface/away/bar)
-"im" = (
-/obj/effect/floor_decal/carpet/red{
-	dir = 4;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red{
-	dir = 1;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red{
-	dir = 5;
-	icon_state = "red_edges"
-	},
-/turf/simulated/floor/carpet/red,
-/area/site53/surface/surface/away/bar)
 "io" = (
-/obj/effect/floor_decal/carpet/red{
-	dir = 4;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red{
-	dir = 1;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red{
-	dir = 5;
-	icon_state = "red_edges"
-	},
 /obj/random/smokes,
 /turf/simulated/floor/carpet/red,
 /area/site53/surface/surface/away/bar)
@@ -1633,28 +1591,7 @@
 /obj/structure/barricade,
 /turf/simulated/floor/plating,
 /area/site53/surface/surface/away/check)
-"iu" = (
-/obj/effect/floor_decal/carpet/red{
-	dir = 8;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red,
-/obj/effect/floor_decal/carpet/red{
-	dir = 10;
-	icon_state = "red_edges"
-	},
-/turf/simulated/floor/carpet/red,
-/area/site53/surface/surface/away/bar)
 "iv" = (
-/obj/effect/floor_decal/carpet/red{
-	dir = 4;
-	icon_state = "red_edges"
-	},
-/obj/effect/floor_decal/carpet/red,
-/obj/effect/floor_decal/carpet/red{
-	dir = 6;
-	icon_state = "red_edges"
-	},
 /turf/simulated/floor/carpet/red,
 /area/site53/surface/surface/away/bar)
 "ix" = (
@@ -5080,8 +5017,8 @@ gQ
 gM
 gM
 gP
-il
-iu
+iv
+iv
 iA
 am
 am
@@ -5232,7 +5169,7 @@ gz
 gM
 gM
 hW
-im
+iv
 iv
 iB
 am
@@ -5688,8 +5625,8 @@ gz
 gz
 gP
 gM
-il
-iu
+iv
+iv
 iA
 ac
 ad

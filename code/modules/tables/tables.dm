@@ -11,6 +11,7 @@
 	mob_offset = 12
 	health_max = 10
 	material = DEFAULT_FURNITURE_MATERIAL
+	var/material_alteration = MATERIAL_ALTERATION_NONE
 	var/flipped = 0
 	var/frame = /obj/structure/table_frame
 	var/framestack = /obj/item/stack/material/rods
@@ -172,7 +173,7 @@
 			if(!do_after(user, 2.5 SECONDS, src, bonus_percentage = 25) || !F.remove_fuel(1, user))
 				return
 			user.visible_message(SPAN_NOTICE("\The [user] repairs some damage to \the [src]."),
-			                              SPAN_NOTICE("You repair some damage to \the [src]."))
+										  SPAN_NOTICE("You repair some damage to \the [src]."))
 			restore_health(get_max_health() / 5) // 20% repair per application
 			return 1
 		return
@@ -243,11 +244,16 @@
 	name = initial(name)
 	. = ..()
 	if(material)
-		name = "[material.display_name] table"
+		if(material_alteration & MATERIAL_ALTERATION_NAME)
+			name = "[material.display_name] table"
+		if(material_alteration & MATERIAL_ALTERATION_DESC)
+			desc += " It's made of [material.use_name]."
 
 	if(reinforced)
-		name = "reinforced [name]"
-		desc += " This one seems to be reinforced with [reinforced.display_name]."
+		if(material_alteration & MATERIAL_ALTERATION_NAME)
+			name = "reinforced [name]"
+		if(material_alteration & MATERIAL_ALTERATION_DESC)
+			desc += " This one seems to be reinforced with [reinforced.display_name]."
 
 /obj/structure/table/proc/dismantle(obj/item/wrench/W, mob/user)
 	reset_mobs_offset()
@@ -255,13 +261,13 @@
 		return
 	manipulating = 1
 	user.visible_message(SPAN_NOTICE("\The [user] begins dismantling \the [src]."),
-	                              SPAN_NOTICE("You begin dismantling \the [src]."))
+								  SPAN_NOTICE("You begin dismantling \the [src]."))
 	playsound(src.loc, 'sounds/items/Ratchet.ogg', 50, 1)
 	if(!do_after(user, 2.5 SECONDS, src, bonus_percentage = 25))
 		manipulating = 0
 		return
 	user.visible_message(SPAN_NOTICE("\The [user] dismantles \the [src]."),
-	                              SPAN_NOTICE("You dismantle \the [src]."))
+								  SPAN_NOTICE("You dismantle \the [src]."))
 	deconstruct(TRUE, TRUE)
 	return
 
@@ -303,8 +309,8 @@
 // Used for !fun! things such as embedding shards in the faces of tableslammed people.
 
 // The repeated
-//     S = [x].place_shard(loc)
-//     if(S) shards += S
+//	 S = [x].place_shard(loc)
+//	 if(S) shards += S
 // is to avoid filling the list with nulls, as place_shard won't place shards of certain materials (holo-wood, holo-steel)
 
 /obj/structure/table/proc/break_to_parts(full_return = 0)
@@ -335,65 +341,88 @@
 /obj/structure/table/proc/get_smooth_icon()
 	if(!material)
 		return null
-	if(carpeted && !smooth_icon)
+
+	// Explicit icon overrides take priority.
+	if(smooth_icon)
+		return smooth_icon
+
+	// Carpeted tables use their own appearance when one isn't specified.
+	if(carpeted)
 		return 'icons/obj/smooth_structures/poker_table.dmi'
+
 	if(reinforced)
 		if(material.name == MATERIAL_GLASS)
 			if(reinforced.name == MATERIAL_TITANIUM)
 				return 'icons/obj/smooth_structures/titaniumglass_table.dmi'
 			return 'icons/obj/smooth_structures/rglass_table.dmi'
+
 		if(material.name == MATERIAL_PHORON_GLASS)
 			if(reinforced.name == MATERIAL_TITANIUM)
 				return 'icons/obj/smooth_structures/plastitaniumglass_table.dmi'
 			return 'icons/obj/smooth_structures/rplasmaglass_table.dmi'
+
 		return 'icons/obj/smooth_structures/reinforced_table.dmi'
-	if(smooth_icon)
-		return smooth_icon
+
 	if(material.name == MATERIAL_BRONZE)
 		return 'icons/obj/smooth_structures/brass_table.dmi'
+
 	if(material.name == MATERIAL_GLASS)
 		return 'icons/obj/smooth_structures/glass_table.dmi'
+
 	if(material.name == MATERIAL_PHORON_GLASS)
 		return 'icons/obj/smooth_structures/plasmaglass_table.dmi'
+
 	if(findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony"))
 		return 'icons/obj/smooth_structures/wood_table.dmi'
+
 	return 'icons/obj/smooth_structures/table_greyscale.dmi'
+
 
 /obj/structure/table/proc/get_smooth_icon_state()
 	if(!material)
 		return null
-	if(carpeted && !smooth_icon_state)
+
+	if(smooth_icon_state)
+		return smooth_icon_state
+
+	if(carpeted)
 		return "poker_table"
+
 	if(reinforced)
 		if(material.name == MATERIAL_GLASS)
 			if(reinforced.name == MATERIAL_TITANIUM)
 				return "titaniumglass_table"
 			return "rglass_table"
+
 		if(material.name == MATERIAL_PHORON_GLASS)
 			if(reinforced.name == MATERIAL_TITANIUM)
 				return "plastitaniumglass_table"
 			return "rplasmaglass_table"
+
 		return "reinforced_table"
-	if(smooth_icon_state)
-		return smooth_icon_state
+
 	if(material.name == MATERIAL_BRONZE)
 		return "brass_table"
+
 	if(material.name == MATERIAL_GLASS)
 		return "glass_table"
+
 	if(material.name == MATERIAL_PHORON_GLASS)
 		return "plasmaglass_table"
+
 	if(findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony"))
 		return "wood_table"
+
 	return "table_greyscale"
 
 /obj/structure/table/proc/get_smooth_tint()
+	if(!(material_alteration & MATERIAL_ALTERATION_COLOR))
+		return FALSE
 	if(smooth_icon)
 		return smooth_tint
 	if(reinforced || carpeted)
 		return FALSE
 	if(material && (material.name == MATERIAL_BRONZE || material.name == MATERIAL_GLASS || material.name == MATERIAL_PHORON_GLASS))
-		return FALSE
-	if(material && (findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony")))
 		return FALSE
 	return TRUE
 
@@ -408,7 +437,7 @@
 	return smooth_junction
 
 /obj/structure/table/on_update_icon()
-	if(!flipped)
+	if(flipped != TRUE)
 		mob_offset = initial(mob_offset)
 		cut_overlays()
 
@@ -433,17 +462,17 @@
 		cut_overlays()
 		var/type = 0
 		var/tabledirs = 0
-		for(var/direction in list(turn(dir,90), turn(dir,-90)) )
-			var/obj/structure/table/T = locate(/obj/structure/table ,get_step(src,direction))
-			if (T?.flipped == 1 && T.dir == src.dir && material && T.material && T.material.name == material.name)
+		for(var/direction in list(turn(dir, 90), turn(dir, -90)))
+			var/obj/structure/table/T = locate(/obj/structure/table, get_step(src, direction))
+			if(T?.flipped == TRUE && T.dir == src.dir && material && T.material && T.material.name == material.name)
 				type++
 				tabledirs |= direction
 
 		type = "[type]"
-		if (type=="1")
-			if (tabledirs & turn(dir,90))
+		if(type == "1")
+			if(tabledirs & turn(dir, 90))
 				type += "-"
-			if (tabledirs & turn(dir,-90))
+			if(tabledirs & turn(dir, -90))
 				type += "+"
 
 		icon_state = "flip[type]"
@@ -452,9 +481,6 @@
 			I.color = material.icon_colour
 			I.alpha = 255 * material.opacity
 			add_overlay(I)
-			name = "[material.display_name] table"
-		else
-			name = "table frame"
 
 		if(reinforced)
 			var/image/I = image(icon, "[reinforced.table_reinf]_flip[type]")
@@ -641,8 +667,8 @@
 	if(victim)
 		victim.Weaken(10)
 
-/obj/structure/table/glass/plasmaglass
-	name = "plasma glass table"
+/obj/structure/table/glass/phoronglass
+	name = "phoron glass table"
 	desc = "Someone thought this was a good idea."
 	icon = 'icons/obj/smooth_structures/plasmaglass_table.dmi'
 	icon_state = "plasmaglass_table-0"
@@ -650,7 +676,7 @@
 	buildstack = /obj/item/stack/material/glass/phoronglass
 	health_max = 100
 
-/obj/structure/table/glass/plasmaglass/table_shatter(mob/living/victim)
+/obj/structure/table/glass/phoronglass/table_shatter(mob/living/victim)
 	visible_message(SPAN_WARNING("[src] breaks!"), SPAN_DANGER("You hear breaking glass."))
 	playsound(loc, SFX_SHATTER, 50, 1)
 	var/list/shards = break_to_parts()
@@ -709,8 +735,8 @@
 			UnregisterSignal(attached_item, COMSIG_MOVED)
 
 /obj/structure/table/wood
-	name = "wooden table"
-	desc = "Do not apply fire to this. Rumour says it burns easily."
+	name = "oak wood table"
+	desc = "Do not apply fire to this. Rumour says it burns easily, this one is made of a bland oak wood."
 	icon = 'icons/obj/smooth_structures/wood_table.dmi'
 	icon_state = "wood_table-0"
 	color = WOOD_COLOR_GENERIC
@@ -719,32 +745,68 @@
 	frame = /obj/structure/table_frame/wood
 	framestack = /obj/item/stack/material/wood
 	health_max = 70
+	material_alteration = MATERIAL_ALTERATION_COLOR
+	var/wood_material = MATERIAL_WOOD
 
 /obj/structure/table/wood/narsie_act(total_override = TRUE)
 	if(!total_override)
 		..()
 
+/obj/structure/table/wood/New(newloc)
+	..(newloc, wood_material)
+
 /obj/structure/table/wood/mahogany
+	name = "mahogany wood table"
+	desc = "Do not apply fire to this. Rumour says it burns easily, this one is made of a tastefully rich mahogany wood."
 	color = WOOD_COLOR_RICH
 	material = MATERIAL_MAHOGANY
+	wood_material = MATERIAL_MAHOGANY
+	buildstack = /obj/item/stack/material/wood/mahogany
 
 /obj/structure/table/wood/maple
+	name = "maple wood table"
+	desc = "Do not apply fire to this. Rumour says it burns easily, this one is made of a tasteless pale maple wood."
 	color = WOOD_COLOR_PALE
 	material = MATERIAL_MAPLE
+	wood_material = MATERIAL_MAPLE
+	buildstack = /obj/item/stack/material/wood/maple
 
 /obj/structure/table/wood/ebony
+	name = "ebony wood table"
+	desc = "Do not apply fire to this. Rumour says it burns easily, this one is made of a rich dark ebony wood."
 	color = WOOD_COLOR_BLACK
 	material = MATERIAL_EBONY
+	wood_material = MATERIAL_EBONY
+	buildstack = /obj/item/stack/material/wood/ebony
 
 /obj/structure/table/wood/walnut
+	name = "walnut wood table"
+	desc = "Do not apply fire to this. Rumour says it burns easily, this one is made of a dark walnut wood."
 	color = WOOD_COLOR_CHOCOLATE
 	material = MATERIAL_WALNUT
+	wood_material = MATERIAL_WALNUT
+	buildstack = /obj/item/stack/material/wood/walnut
+
+/obj/structure/table/wood/bamboo
+	name = "bamboo wood table"
+	desc = "Do not apply fire to this. Rumour says it burns easily, this one is made of a bright bamboo wood."
+	color = WOOD_COLOR_PALE2
+	wood_material = MATERIAL_BAMBOO
+	buildstack = /obj/item/stack/material/wood/bamboo
+
+/obj/structure/table/wood/yew
+	name = "yew wood table"
+	desc = "Do not apply fire to this. Rumour says it burns easily, this one is made of a saturated yew wood."
+	color = WOOD_COLOR_YELLOW
+	wood_material = MATERIAL_YEW
+	buildstack = /obj/item/stack/material/wood/yew
 
 /obj/structure/table/wood/poker //No specialties, Just a mapping object.
 	name = "gambling table"
 	desc = "A seedy table for seedy dealings in seedy places."
 	icon = 'icons/obj/smooth_structures/poker_table.dmi'
 	icon_state = "poker_table-0"
+	material_alteration = MATERIAL_ALTERATION_NONE
 	color = null
 	carpet_stack = /obj/item/stack/tile/carpet
 	frame = /obj/structure/table_frame/wood
@@ -755,8 +817,11 @@
 	desc = "A standard metal table frame covered with an amazingly fancy, patterned cloth."
 	icon = 'icons/obj/smooth_structures/fancy_table.dmi'
 	icon_state = "fancy_table-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table.dmi'
+	smooth_icon_state = "fancy_table"
 	color = null
 	material = DEFAULT_FURNITURE_MATERIAL
+	material_alteration = MATERIAL_ALTERATION_NONE
 	frame = /obj/structure/table_frame
 	framestack = /obj/item/stack/material/rods
 	carpeted = TRUE
@@ -764,64 +829,88 @@
 	buildstack = null
 
 /obj/structure/table/wood/fancy/black
-	icon_state = "fancy_table_black-0"
-	carpet_stack = /obj/item/stack/tile/carpet/black
 	icon = 'icons/obj/smooth_structures/fancy_table_black.dmi'
+	icon_state = "fancy_table_black-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_black.dmi'
+	smooth_icon_state = "fancy_table_black"
+	carpet_stack = /obj/item/stack/tile/carpet/black
 
 /obj/structure/table/wood/fancy/grey
-	icon_state = "fancy_table_grey-0"
-	carpet_stack = /obj/item/stack/tile/carpet/grey
 	icon = 'icons/obj/smooth_structures/fancy_table_grey.dmi'
+	icon_state = "fancy_table_grey-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_grey.dmi'
+	smooth_icon_state = "fancy_table_grey"
+	carpet_stack = /obj/item/stack/tile/carpet/grey
 
 /obj/structure/table/wood/fancy/blue
-	icon_state = "fancy_table_blue-0"
-	carpet_stack = /obj/item/stack/tile/carpet/blue
 	icon = 'icons/obj/smooth_structures/fancy_table_blue.dmi'
+	icon_state = "fancy_table_blue-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_blue.dmi'
+	smooth_icon_state = "fancy_table_blue"
+	carpet_stack = /obj/item/stack/tile/carpet/blue
 
 /obj/structure/table/wood/fancy/cyan
-	icon_state = "fancy_table_cyan-0"
-	carpet_stack = /obj/item/stack/tile/carpet/cyan
 	icon = 'icons/obj/smooth_structures/fancy_table_cyan.dmi'
+	icon_state = "fancy_table_cyan-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_cyan.dmi'
+	smooth_icon_state = "fancy_table_cyan"
+	carpet_stack = /obj/item/stack/tile/carpet/cyan
 
 /obj/structure/table/wood/fancy/green
-	icon_state = "fancy_table_green-0"
-	carpet_stack = /obj/item/stack/tile/carpet/green
 	icon = 'icons/obj/smooth_structures/fancy_table_green.dmi'
+	icon_state = "fancy_table_green-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_green.dmi'
+	smooth_icon_state = "fancy_table_green"
+	carpet_stack = /obj/item/stack/tile/carpet/green
 
 /obj/structure/table/wood/fancy/orange
-	icon_state = "fancy_table_orange-0"
-	carpet_stack = /obj/item/stack/tile/carpet/orange
 	icon = 'icons/obj/smooth_structures/fancy_table_orange.dmi'
+	icon_state = "fancy_table_orange-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_orange.dmi'
+	smooth_icon_state = "fancy_table_orange"
+	carpet_stack = /obj/item/stack/tile/carpet/orange
 
 /obj/structure/table/wood/fancy/purple
-	icon_state = "fancy_table_purple-0"
-	carpet_stack = /obj/item/stack/tile/carpet/purple
 	icon = 'icons/obj/smooth_structures/fancy_table_purple.dmi'
+	icon_state = "fancy_table_purple-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_purple.dmi'
+	smooth_icon_state = "fancy_table_purple"
+	carpet_stack = /obj/item/stack/tile/carpet/purple
 
 /obj/structure/table/wood/fancy/red
-	icon_state = "fancy_table_red-0"
-	carpet_stack = /obj/item/stack/tile/carpet/red
 	icon = 'icons/obj/smooth_structures/fancy_table_red.dmi'
+	icon_state = "fancy_table_red-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_red.dmi'
+	smooth_icon_state = "fancy_table_red"
+	carpet_stack = /obj/item/stack/tile/carpet/red
 
 /obj/structure/table/wood/fancy/royalblack
-	icon_state = "fancy_table_royalblack-0"
-	carpet_stack = /obj/item/stack/tile/carpet/black
 	icon = 'icons/obj/smooth_structures/fancy_table_royalblack.dmi'
+	icon_state = "fancy_table_royalblack-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_royalblack.dmi'
+	smooth_icon_state = "fancy_table_royalblack"
+	carpet_stack = /obj/item/stack/tile/carpet/royalblack
 
 /obj/structure/table/wood/fancy/royalblue
-	icon_state = "fancy_table_royalblue-0"
-	carpet_stack = /obj/item/stack/tile/carpet/royalblue
 	icon = 'icons/obj/smooth_structures/fancy_table_royalblue.dmi'
+	icon_state = "fancy_table_royalblue-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_royalblue.dmi'
+	smooth_icon_state = "fancy_table_royalblue"
+	carpet_stack = /obj/item/stack/tile/carpet/royalblue
 
 /obj/structure/table/wood/fancy/magenta
-	icon_state = "fancy_table_magenta-0"
-	carpet_stack = /obj/item/stack/tile/carpet/magenta
 	icon = 'icons/obj/smooth_structures/fancy_table_magenta.dmi'
+	icon_state = "fancy_table_magenta-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_magenta.dmi'
+	smooth_icon_state = "fancy_table_magenta"
+	carpet_stack = /obj/item/stack/tile/carpet/magenta
 
 /obj/structure/table/wood/fancy/brown
-	icon_state = "fancy_table_brown-0"
-	carpet_stack = /obj/item/stack/tile/carpet/brown
 	icon = 'icons/obj/smooth_structures/fancy_table_brown.dmi'
+	icon_state = "fancy_table_brown-0"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_brown.dmi'
+	smooth_icon_state = "fancy_table_brown"
+	carpet_stack = /obj/item/stack/tile/carpet/brown
 
 /obj/structure/table/reinforced
 	name = "reinforced table"
@@ -843,9 +932,9 @@
 	reinforced = MATERIAL_PLASTEEL
 	buildstack = /obj/item/stack/material/glass
 
-/obj/structure/table/reinforced/plasmarglass
-	name = "reinforced plasma glass table"
-	desc = "A reinforced version of the plasma glass table."
+/obj/structure/table/reinforced/phoronrglass
+	name = "reinforced borosilicate glass table"
+	desc = "A reinforced version of the phoron glass table."
 	icon = 'icons/obj/smooth_structures/rplasmaglass_table.dmi'
 	icon_state = "rplasmaglass_table-0"
 	material = MATERIAL_PHORON_GLASS
@@ -866,8 +955,8 @@
 	smooth_icon_state = "titaniumglass_table"
 
 /obj/structure/table/reinforced/plastitaniumglass
-	name = "plastitanium glass table"
-	desc = "A table made of titanium reinforced silica-plasma composite. About as durable as it sounds."
+	name = "titanium borosilicate glass table"
+	desc = "A table made of titanium reinforced silica-phoron composite. About as durable as it sounds."
 	icon = 'icons/obj/smooth_structures/plastitaniumglass_table.dmi'
 	icon_state = "plastitaniumglass_table-0"
 	material = MATERIAL_PHORON_GLASS

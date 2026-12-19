@@ -4,6 +4,7 @@
 	icon = 'icons/obj/smooth_structures/grille.dmi'
 	icon_state = "grille-0"
 	color = COLOR_STEEL
+	layer = 2.9
 	density = TRUE
 	anchored = TRUE
 	obj_flags = OBJ_FLAG_CONDUCTIBLE

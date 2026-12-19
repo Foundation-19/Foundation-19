@@ -20,7 +20,7 @@ var/list/floor_decals = list()
 	var/turf/T = get_turf(src)
 	if(istype(T, /turf/simulated/floor) || istype(T, /turf/unsimulated/floor))
 		layer = T.is_plating() ? DECAL_PLATING_LAYER : DECAL_LAYER
-		var/cache_key = "[alpha][color][dir][icon_state][layer][detail_overlay][detail_color][appearance_flags]"
+		var/cache_key = "[alpha]|[color]|[dir]|[icon_state]|[layer]|[detail_overlay]|[detail_color]|[appearance_flags]"
 		var/image/I = floor_decals[cache_key]
 		if(!I)
 			I = image(icon = src.icon, icon_state = src.icon_state, dir = src.dir)

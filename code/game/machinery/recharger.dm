@@ -130,3 +130,19 @@
 	portable = 0
 	construct_state = null // Unable to be built normally.
 	uncreated_component_parts = list(/obj/item/stock_parts/power/apc)
+
+/obj/machinery/recharger/wallcharger/directional/north
+	dir = 1
+	pixel_y = -18
+
+/obj/machinery/recharger/wallcharger/directional/south
+	dir = 2
+	pixel_y = 18
+
+/obj/machinery/recharger/wallcharger/directional/east
+	dir = 4
+	pixel_x = -18
+
+/obj/machinery/recharger/wallcharger/directional/west
+	dir = 8
+	pixel_x = 18

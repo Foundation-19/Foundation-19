@@ -99,39 +99,9 @@
 	access_list += ACCESS_ADMIN_LVL5
 	return access_list
 
-/obj/effect/mapping_helpers/airlock/access/any/admin/general/get_access()
+/obj/effect/mapping_helpers/airlock/access/any/admin/mtf/get_access()
 	var/list/access_list = ..()
-	access_list += ACCESS_CENT_GENERAL
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/any/admin/thunderdome/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_THUNDER
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/any/admin/medical/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_MEDICAL
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/any/admin/living/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_LIVING
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/any/admin/storage/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_STORAGE
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/any/admin/teleporter/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_TELEPORTER
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_CAPTAIN
+	access_list += ACCESS_MTF
 	return access_list
 
 /obj/effect/mapping_helpers/airlock/access/any/science
@@ -290,39 +260,9 @@
 	access_list += ACCESS_ADMIN_LVL5
 	return access_list
 
-/obj/effect/mapping_helpers/airlock/access/all/admin/general/get_access()
+/obj/effect/mapping_helpers/airlock/access/all/admin/mtf/get_access()
 	var/list/access_list = ..()
-	access_list += ACCESS_CENT_GENERAL
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/all/admin/thunderdome/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_THUNDER
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/all/admin/medical/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_MEDICAL
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/all/admin/living/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_LIVING
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/all/admin/storage/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_STORAGE
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/all/admin/teleporter/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_TELEPORTER
-	return access_list
-
-/obj/effect/mapping_helpers/airlock/access/all/admin/captain/get_access()
-	var/list/access_list = ..()
-	access_list += ACCESS_CENT_CAPTAIN
+	access_list += ACCESS_MTF
 	return access_list
 
 /obj/effect/mapping_helpers/airlock/access/all/science

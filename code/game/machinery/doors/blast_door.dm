@@ -269,6 +269,10 @@
 	icon_state_open_broken = "blast_open_broken"
 	icon_state_closed_broken = "blast_closed_broken"
 
+	layer = 2.65
+	closed_layer = 2.65
+	open_layer = 2.65
+
 	min_force = 30
 	maxhealth = 1000
 	block_air_zones = 1
@@ -303,6 +307,9 @@
 	close_sound = 'sounds/machines/shutters_close.ogg'
 	open_plane = OBJ_PLANE
 	plane = OBJ_PLANE
+	layer = 3.3
+	closed_layer = 3.3
+	open_layer = 3.3
 	min_force = 15
 	maxhealth = 500
 	explosion_resistance = 10

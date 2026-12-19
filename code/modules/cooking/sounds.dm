@@ -135,3 +135,28 @@
 	end_sound = 'sounds/machines/microwave/microwave-end.ogg'
 	volume = 30
 	extrarange = SHORT_RANGE_SOUND_EXTRARANGE
+
+/datum/looping_sound/telephone/ring
+	mid_sounds = 'sounds/machines/telephone/ring_incoming.ogg'
+	mid_length = 6.2 SECONDS
+
+/datum/looping_sound/telephone/busy
+	start_sound = 'sounds/machines/telephone/callstation_unavailable.ogg'
+	start_length = 5.7 SECONDS
+	mid_sounds = 'sounds/machines/telephone/phone_busy.ogg'
+	mid_length = 5 SECONDS
+	volume = 30
+	extrarange = -12
+
+/datum/looping_sound/telephone/busy/hangup
+	//Same as above, but remote hangup sound.
+	start_sound = 'sounds/machines/telephone/remote_hangup.ogg'
+	start_length = 0.6 SECONDS
+
+/datum/looping_sound/telephone/ring/outgoing
+	start_sound = 'sounds/machines/telephone/dial.ogg'
+	start_length = 3.2 SECONDS
+	mid_sounds = 'sounds/machines/telephone/ring_outgoing.ogg'
+	mid_length = 2.1 SECONDS
+	end_sound = 'sounds/machines/telephone/remote_pickup.ogg'
+	volume = 10

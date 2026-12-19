@@ -6,7 +6,7 @@
 	density = TRUE
 	w_class = ITEM_SIZE_NORMAL
 	damage_hitsound = 'sounds/effects/Glasshit.ogg'
-	layer = SIDE_WINDOW_LAYER
+	layer = 3.2
 	anchored = TRUE
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_CAN_BE_PAINTED | ATOM_FLAG_CHECKS_BORDER
 	obj_flags = OBJ_FLAG_ROTATABLE

@@ -785,6 +785,7 @@
 
 /obj/effect/floor_decal/siding
 	icon_state = "siding_plain"
+	layer = 2.04
 
 /obj/effect/floor_decal/siding/corner
 	icon_state = "siding_plain_corner"

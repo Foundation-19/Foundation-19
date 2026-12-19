@@ -23,6 +23,9 @@ var/list/airlock_overlays = list()
 	power_channel = ENVIRON
 	interact_offline = FALSE
 	animation_time = 5
+	layer = 2.7
+	closed_layer = 2.7
+	open_layer = 2.7
 
 	explosion_resistance = 10
 	var/aiControlDisabled = 0 //If 1, AI control is disabled until the AI hacks back in and disables the lock. If 2, the AI has bypassed the lock. If -1, the control is enabled but the AI had bypassed it earlier, so if it is disabled again the AI would have no trouble getting back in.
@@ -163,6 +166,13 @@ var/list/airlock_overlays = list()
 	name = "Maintenance Access"
 	stripe_color = COLOR_AMBER
 
+/obj/machinery/door/airlock/central
+	door_color = "#272B5B"
+	stripe_color = COLOR_WHITE
+	explosion_resistance = 20
+	secured_wires = 1
+	paintable = 0
+
 //Glass airlock presets
 
 /obj/machinery/door/airlock/glass
@@ -223,6 +233,13 @@ var/list/airlock_overlays = list()
 
 /obj/machinery/door/airlock/glass/civilian
 	stripe_color = COLOR_CIVIE_GREEN
+
+/obj/machinery/door/airlock/glass/central
+	door_color = "#272B5B"
+	stripe_color = COLOR_WHITE
+	explosion_resistance = 20
+	secured_wires = 1
+	paintable = 0
 
 /obj/machinery/door/airlock/external
 	airlock_type = "External"

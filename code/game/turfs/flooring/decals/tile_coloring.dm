@@ -33,6 +33,13 @@
 	icon_state = "diagonal_edge";\
 }
 
+/// White tiles
+/obj/effect/floor_decal/tile/white
+	name = "white tile decal"
+	color = COLOR_WHITE
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/white)
+
 /// Blue tiles
 /obj/effect/floor_decal/tile/blue
 	name = "blue tile decal"
@@ -140,6 +147,36 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/neutral)
 	color = "#0e0f0f"
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/dark)
+
+/// Orange trimlines
+/obj/effect/floor_decal/tile/orange
+	name = "orange tile decal"
+	color = "#E5511B"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/orange)
+
+/// Dirty Orange trimlines
+/obj/effect/floor_decal/tile/dirty_orange
+	name = "dirty orange tile decal"
+	color = "#973700"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/dirty_orange)
+
+/// Cyan tiles
+
+/obj/effect/floor_decal/tile/cyan
+	name = "cyan tile decal"
+	color = "#00BCBC"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/cyan)
+
+/// MTF tiles
+
+/obj/effect/floor_decal/tile/mtf
+	name = "mtf blue tile decal"
+	color = "#272B5B"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/mtf)
 
 #undef TILE_DECAL_SUBTYPE_HELPER
 
@@ -278,5 +315,29 @@ TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/brown)
 	alpha = 50
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/neutral)
+
+/// Orange trimlines
+/obj/effect/floor_decal/trimline/orange
+	color = "#E5511B"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/orange)
+
+/// Dirty Orange trimlines
+/obj/effect/floor_decal/trimline/dirty_orange
+	color = "#973700"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/dirty_orange)
+
+/// Cyan trimlines
+/obj/effect/floor_decal/trimline/cyan
+	color = "#00BCBC"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/cyan)
+
+/// MTF trimlines
+/obj/effect/floor_decal/trimline/mtf
+	color = "#272B5B"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/mtf)
 
 #undef TRIMLINE_SUBTYPE_HELPER
