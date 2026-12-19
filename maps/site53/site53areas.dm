@@ -647,11 +647,10 @@
 	icon_state = "head_quarters"
 
 /area/site53/uez/repoffice/ethics
-	name = "\improper Ethics sentative's Office"
+	name = "\improper Ethics representative's Office"
 	sound_env = MEDIUM_SOFTFLOOR
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
-
 
 /area/site53/uez/gocrepoffice
 	name = "\improper GOC Representative's Office"
@@ -677,17 +676,18 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
 
-/area/site53/uez/reppanicbunker
-	name = "\improper Representative Panic Bunker"
-	sound_env = MEDIUM_SOFTFLOOR
-	area_flags = AREA_FLAG_RAD_SHIELDED
-	icon_state = "head_quarters"
-
 /area/site53/uez/commandpanicbunker
 	name = "\improper Administration Panic Bunker"
 	sound_env = MEDIUM_SOFTFLOOR
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	icon_state = "head_quarters"
+
+	/area/site53/uez/reppanicbunker
+	name = "\improper Representative Panic Bunker"
+	sound_env = MEDIUM_SOFTFLOOR
+	area_flags = AREA_FLAG_RAD_SHIELDED
+	icon_state = "head_quarters"
+
 
 /area/site53/uez/sitemanager
 	name = "\improper Site Manager's Office"
