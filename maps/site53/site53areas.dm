@@ -1467,9 +1467,6 @@
 /area/site53/uez/repoffice
 	holomap_color = HOLOMAP_AREACOLOR_COMMAND
 
-/area/site53/uez/goirepoffice
-	holomap_color = HOLOMAP_AREACOLOR_COMMAND
-
 /area/site53/uez/armory
 	holomap_color = HOLOMAP_AREACOLOR_SECURITY
 
