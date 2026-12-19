@@ -139,6 +139,8 @@
 	if(SScontainment_upgrades && scp_designation)
 		chance -= SScontainment_upgrades.get_breach_reduction(scp_designation)
 	chance *= scp_alert_breach_chance_mult()
+	if(chance <= 0)
+		return 0
 	return clamp(chance, 1, 90)
 
 /mob/living/scp/proc/attempt_containment_breach()

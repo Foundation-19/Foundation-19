@@ -26,7 +26,7 @@
 
 	if(SSmentor)
 		SSmentor.update_mentor_ui()
-	to_chat(src, SPAN_MENTOR(SPAN_BOLD("PM to mentors: ") + msg))
+	to_chat(src, SPAN_MENTOR(SPAN_BOLD("PM to mentors: ") + msg + " " + SPAN_NOTICE("(Use 'Mentor Help Inbox' under Staff Help to reread replies.)")))
 
 /proc/key_name_mentor(asker)
 	var/mob/M

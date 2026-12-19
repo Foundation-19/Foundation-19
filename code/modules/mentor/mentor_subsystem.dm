@@ -9,6 +9,7 @@ SUBSYSTEM_DEF(mentor)
 
 	var/list/datum/mentor_record/mentor_records = list()
 	var/list/datum/mentor_request/active_requests = list()
+	var/list/datum/mentor_request/closed_requests = list()
 	var/list/mentor_audit = list()
 	var/next_request_id = 1
 	var/last_autosave = 0
@@ -30,6 +31,7 @@ SUBSYSTEM_DEF(mentor)
 
 /datum/controller/subsystem/mentor/proc/on_roundstart()
 	active_requests.Cut()
+	closed_requests.Cut()
 	next_request_id = 1
 	for(var/record_key in mentor_records)
 		var/datum/mentor_record/R = mentor_records[record_key]
@@ -219,8 +221,6 @@ SUBSYSTEM_DEF(mentor)
 	var/should_have = is_mentor(C)
 	var/list/base_verbs = list(
 		/client/proc/cmd_mentor_say,
-		/client/proc/mentorpm_mob,
-		/client/proc/mentorpm_panel,
 		/client/proc/mentor_memo,
 		/client/proc/mentor_panel,
 	)
@@ -410,6 +410,21 @@ SUBSYSTEM_DEF(mentor)
 	active_requests += R
 	return R
 
+/datum/controller/subsystem/mentor/proc/get_requests_for_owner(owner_ckey)
+	var/normalized = mentor_normalize_ckey(owner_ckey)
+	var/list/out = list()
+	if(!normalized)
+		return out
+	for(var/i = length(active_requests), i >= 1, i--)
+		var/datum/mentor_request/R = active_requests[i]
+		if(R && R.owner_ckey == normalized)
+			out += R
+	for(var/i = length(closed_requests), i >= 1, i--)
+		var/datum/mentor_request/R = closed_requests[i]
+		if(R && R.owner_ckey == normalized)
+			out += R
+	return out
+
 /datum/controller/subsystem/mentor/proc/claim_request(id, mentor_ckey)
 	var/datum/mentor_request/R = get_request_by_id(id)
 	if(!R || R.status == "closed")
@@ -429,6 +444,9 @@ SUBSYSTEM_DEF(mentor)
 	R.status = "closed"
 	R.last_activity = world.realtime
 	active_requests -= R
+	closed_requests += R
+	if(length(closed_requests) > 100)
+		closed_requests.Cut(1, length(closed_requests) - 99)
 	audit(closer_ckey, "closed mentor request", R.owner_ckey, "#[R.id]")
 	update_mentor_ui()
 	return TRUE
