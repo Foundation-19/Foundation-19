@@ -278,18 +278,8 @@
 	if(user.client?.get_preference_value(/datum/client_preference/facedir_after_shoot) == GLOB.PREF_YES)	// could be signallified but w/e
 		user.set_face_dir(get_cardinal_dir(user, target))
 
-	if((!waterproof && submerged()) || !special_check(user))
+	if(!can_pull_trigger(user))
 		return
-
-	if (HAS_TRAIT(user, TRAIT_PACIFISM))
-		return
-
-	if(safety())
-		if(user.a_intent == I_HURT && !user.skill_fail_prob(SKILL_WEAPONS, 100, SKILL_EXPERIENCED, 0.5)) //reflex un-safeying
-			toggle_safety(user)
-		else
-			handle_click_safety(user)
-			return
 
 	if(world.time < next_fire_time)
 		balloon_alert(user, "can't fire yet!")
@@ -337,6 +327,22 @@
 	user.setClickCooldown(min(delay, CLICK_CD_QUICK))
 	user.SetMoveCooldown(move_delay)
 	next_fire_time = world.time + delay
+
+/// Checks that run every time the trigger is pulled: water, special checks, pacifism and the safety.
+/obj/item/gun/proc/can_pull_trigger(mob/living/user)
+	if((!waterproof && submerged()) || !special_check(user))
+		return FALSE
+
+	if (HAS_TRAIT(user, TRAIT_PACIFISM))
+		return FALSE
+
+	if(safety())
+		if(user.a_intent == I_HURT && !user.skill_fail_prob(SKILL_WEAPONS, 100, SKILL_EXPERIENCED, 0.5)) //reflex un-safeying
+			toggle_safety(user)
+		else
+			handle_click_safety(user)
+			return FALSE
+	return TRUE
 
 //obtains the next projectile to fire
 /obj/item/gun/proc/consume_next_projectile()
