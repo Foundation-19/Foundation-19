@@ -22327,6 +22327,8 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/centcom)
+"Ws" = (
+)
 "Wt" = (
 /obj/structure/reagent_dispensers/fueltank{
 	anchored = 1
@@ -26059,7 +26061,7 @@ ab
 ab
 ab
 ab
-LI
+Ws
 "}
 (12,1,1) = {"
 aa
