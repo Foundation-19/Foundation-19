@@ -8,6 +8,7 @@
 
 	var/turf/turf_source = get_turf(source)
 	var/maxdistance = (world.view + extrarange) * 2
+	var/allow_cross_z = isnull(extrarange) || extrarange >= 0
 
  	// Looping through the player list has the added bonus of working for mobs inside containers
 	var/list/listeners = GLOB.player_list
@@ -23,6 +24,15 @@
 		if(!M || !M.client || !M.can_hear())
 			continue
 		if(!is_ambiance || M.get_preference_value(/datum/client_preference/play_ambiance) == GLOB.PREF_YES)
+			if(turf_source)
+				var/turf/T = get_turf(M)
+				if(!T)
+					continue
+				if(T.z == turf_source.z)
+					if(get_dist(M, turf_source) > maxdistance)
+						continue
+				else if(!allow_cross_z || !can_hear_through_openspace(M, turf_source))
+					continue
 			M.playsound_local(turf_source, soundin, vol, vary, frequency, falloff, is_global, extrarange, ignore_pressure, source)
 
 var/const/FALLOFF_SOUNDS = 0.5
