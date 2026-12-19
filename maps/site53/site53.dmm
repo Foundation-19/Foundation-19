@@ -9929,6 +9929,9 @@
 /obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor,
 /area/site53/ulcz/office)
+"bTf" = (
+/turf/simulated/floor/exoplanet/snow,
+/area/site53/entrancezone/hallway)
 "bTj" = (
 /obj/machinery/hologram/holopad,
 /obj/effect/floor_decal/industrial/outline{
@@ -13277,6 +13280,15 @@
 	dir = 1
 	},
 /area/site53/lhcz/hallway)
+"cAu" = (
+/obj/effect/floor_decal/corner/green/border{
+	dir = 1
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/mentalhealth/isolation)
 "cAF" = (
 /obj/effect/floor_decal/corner/yellow{
 	dir = 5
@@ -13358,9 +13370,14 @@
 /turf/simulated/floor/plating,
 /area/site53/engineering/primaryhallway)
 "cBi" = (
-/obj/structure/flora/ausbushes/lavendergrass,
-/turf/simulated/floor/exoplanet/grass,
-/area/site53/entrancezone/hallway)
+/obj/effect/floor_decal/corner/green/border{
+	dir = 8
+	},
+/obj/machinery/computer/cryopod{
+	pixel_x = 32
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/uez/reppanicbunker)
 "cBq" = (
 /obj/structure/fitness/weightlifter,
 /turf/simulated/floor/tiled/techmaint,
@@ -17861,14 +17878,9 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/robotics)
 "dsy" = (
-/obj/effect/floor_decal/corner/green/border{
-	dir = 8
-	},
-/obj/machinery/computer/cryopod{
-	pixel_x = 32
-	},
-/turf/simulated/floor/tiled/white/vertical,
-/area/site53/uez/reppanicbunker)
+/obj/structure/flora/ausbushes/lavendergrass,
+/turf/simulated/floor/exoplanet/grass,
+/area/site53/entrancezone/hallway)
 "dsA" = (
 /obj/structure/bed/chair/office/comfy/blue,
 /obj/effect/landmark/start{
@@ -33546,9 +33558,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lhcz/scp049containment)
-"gpj" = (
-/turf/simulated/floor/exoplanet/snow,
-/area/site53/entrancezone/hallway)
 "gpB" = (
 /obj/machinery/atmospherics/pipe/manifold/visible/cyan{
 	dir = 1
@@ -61940,8 +61949,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "lHL" = (
-/obj/effect/paint_stripe/yellow,
-/turf/simulated/wall/prepainted,
+/obj/structure/flora/ausbushes/fullgrass,
+/turf/simulated/floor/exoplanet/snow,
 /area/site53/entrancezone/hallway)
 "lHM" = (
 /turf/simulated/floor/tiled/dark/corner{
@@ -67045,14 +67054,8 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
 "mGz" = (
-/obj/effect/floor_decal/corner/green/border{
-	dir = 1
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white/horizontal,
-/area/site53/medical/mentalhealth/isolation)
+/turf/simulated/floor/exoplanet/grass,
+/area/site53/entrancezone/hallway)
 "mGB" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
 /obj/structure/cable{
@@ -68589,10 +68592,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/bridge)
-"mUV" = (
-/obj/structure/flora/ausbushes/fullgrass,
-/turf/simulated/floor/exoplanet/snow,
-/area/site53/entrancezone/hallway)
 "mUX" = (
 /obj/machinery/camera/network/lcz{
 	dir = 1;
@@ -81103,6 +81102,16 @@
 /obj/effect/catwalk_plated/dark,
 /turf/simulated/floor,
 /area/site53/lowertrams/hczmaint/east)
+"prC" = (
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/tiled/techfloor/grid,
+/area/site53/entrancezone/hallway)
 "prF" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
 /obj/machinery/photocopier{
@@ -124710,14 +124719,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp914)
 "xxH" = (
-/obj/structure/disposalpipe/segment,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/techfloor/grid,
+/obj/effect/paint_stripe/yellow,
+/turf/simulated/wall/prepainted,
 /area/site53/entrancezone/hallway)
 "xxQ" = (
 /obj/structure/cable/green{
@@ -127741,9 +127744,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/maintenance)
-"yda" = (
-/turf/simulated/floor/exoplanet/grass,
-/area/site53/entrancezone/hallway)
 "ydc" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -271530,7 +271530,7 @@ viV
 bLm
 oiu
 bLm
-dsy
+cBi
 usy
 qwy
 otN
@@ -283320,7 +283320,7 @@ weA
 jwo
 lAK
 biy
-mGz
+cAu
 mSM
 mSM
 mSM
@@ -288215,8 +288215,8 @@ tDF
 dHl
 tsu
 voO
-lHL
-lHL
+xxH
+xxH
 apP
 riB
 rHt
@@ -288472,7 +288472,7 @@ xSc
 dHl
 tsu
 voO
-lHL
+xxH
 hyu
 nKo
 vjj
@@ -288729,7 +288729,7 @@ rdX
 ufX
 tsu
 voO
-lHL
+xxH
 lRf
 apP
 riB
@@ -288986,7 +288986,7 @@ xSc
 dHl
 tsu
 voO
-lHL
+xxH
 lRf
 apP
 fEt
@@ -289242,8 +289242,8 @@ fDX
 akq
 eWR
 tsu
-lHL
-lHL
+xxH
+xxH
 lRf
 apP
 fEt
@@ -289499,7 +289499,7 @@ fDX
 pVa
 sxe
 fmq
-xxH
+prC
 gGH
 cqh
 apP
@@ -289756,9 +289756,9 @@ fDX
 xmC
 pcR
 tsu
-lHL
-lHL
-lHL
+xxH
+xxH
+xxH
 apP
 fEt
 rHt
@@ -292840,13 +292840,13 @@ qSK
 nBt
 sKt
 wcZ
-cBi
-mUV
-gpj
+dsy
+lHL
+bTf
 tPt
 huW
-yda
-yda
+mGz
+mGz
 lgj
 dYI
 qLT
