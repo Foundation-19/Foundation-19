@@ -12287,7 +12287,7 @@
 	icon_state = "1-8"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/engineering/maintenance/maintenancetunnel)
+/area/site53/entrancezone/hallway)
 "cqp" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -17861,14 +17861,9 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/robotics)
 "dsy" = (
-/obj/effect/floor_decal/corner/green/border{
-	dir = 8
-	},
-/obj/machinery/computer/cryopod{
-	pixel_x = 32
-	},
-/turf/simulated/floor/tiled/white/vertical,
-/area/site53/uez/reppanicbunker)
+/obj/structure/flora/ausbushes/fullgrass,
+/turf/simulated/floor/exoplanet/snow,
+/area/site53/entrancezone/hallway)
 "dsA" = (
 /obj/structure/bed/chair/office/comfy/blue,
 /obj/effect/landmark/start{
@@ -23010,6 +23005,15 @@
 /obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/xenobiology)
+"epV" = (
+/obj/effect/floor_decal/corner/green/border{
+	dir = 8
+	},
+/obj/machinery/computer/cryopod{
+	pixel_x = 32
+	},
+/turf/simulated/floor/tiled/white/vertical,
+/area/site53/uez/reppanicbunker)
 "epW" = (
 /obj/effect/catwalk_plated/dark,
 /obj/machinery/light/small{
@@ -35259,7 +35263,7 @@
 	icon_state = "1-2"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/engineering/maintenance/maintenancetunnel)
+/area/site53/entrancezone/hallway)
 "gGI" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -39725,7 +39729,7 @@
 "huW" = (
 /obj/structure/flora/ausbushes/fullgrass,
 /turf/simulated/floor/exoplanet/grass,
-/area/site53/surface/surface/east)
+/area/site53/entrancezone/hallway)
 "huY" = (
 /obj/machinery/door/airlock/engineering{
 	name = "Communications Maintenance";
@@ -40003,7 +40007,7 @@
 	icon_state = "2-4"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/engineering/maintenance/maintenancetunnel)
+/area/site53/entrancezone/hallway)
 "hyw" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/cyan{
 	dir = 4
@@ -61936,6 +61940,16 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
+"lHL" = (
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable{
+	d1 = 1;
+	d2 = 2;
+	icon_state = "1-2"
+	},
+/obj/effect/decal/cleanable/dirt,
+/turf/simulated/floor/tiled/techfloor/grid,
+/area/site53/entrancezone/hallway)
 "lHM" = (
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
@@ -62907,7 +62921,7 @@
 	icon_state = "4-8"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
-/area/site53/engineering/maintenance/maintenancetunnel)
+/area/site53/entrancezone/hallway)
 "lRh" = (
 /obj/structure/closet/l3closet/virology,
 /obj/effect/floor_decal/industrial/warning{
@@ -67037,6 +67051,10 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
+"mGz" = (
+/obj/effect/paint_stripe/yellow,
+/turf/simulated/wall/prepainted,
+/area/site53/entrancezone/hallway)
 "mGB" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
 /obj/structure/cable{
@@ -72671,7 +72689,7 @@
 	name = "Maintenance"
 	},
 /turf/simulated/floor/tiled/dark/small,
-/area/site53/engineering/maintenance/maintenancetunnel)
+/area/site53/entrancezone/hallway)
 "nKu" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/fuel,
 /obj/structure/table/standard,
@@ -79875,6 +79893,9 @@
 /obj/effect/floor_decal/corner/euclid/border,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp513)
+"pgf" = (
+/turf/simulated/floor/exoplanet/snow,
+/area/site53/entrancezone/hallway)
 "pgh" = (
 /turf/simulated/floor,
 /area/site53/uhcz/scp106maintup)
@@ -84646,7 +84667,7 @@
 /turf/simulated/mineral{
 	initial_gas = list("oxygen"=21.8366,"nitrogen"=82.1472)
 	},
-/area/site53/engineering/maintenance/maintenancetunnel)
+/area/space)
 "pZF" = (
 /obj/machinery/door/airlock/glass/medical{
 	name = "Medical Break Room";
@@ -87591,6 +87612,10 @@
 /obj/machinery/atmospherics/omni/filter,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Anomaly)
+"qBO" = (
+/obj/structure/flora/ausbushes/lavendergrass,
+/turf/simulated/floor/exoplanet/grass,
+/area/site53/entrancezone/hallway)
 "qBS" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 1
@@ -104455,6 +104480,15 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/site53/surface/cryogenicsprimary)
+"tEK" = (
+/obj/effect/floor_decal/corner/green/border{
+	dir = 1
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/horizontal,
+/area/site53/medical/mentalhealth/isolation)
 "tEN" = (
 /obj/structure/window/reinforced,
 /obj/structure/window/reinforced{
@@ -105464,7 +105498,7 @@
 "tPt" = (
 /obj/structure/flora/ausbushes/fernybush,
 /turf/simulated/floor/exoplanet/snow,
-/area/site53/surface/surface/east)
+/area/site53/entrancezone/hallway)
 "tPu" = (
 /obj/structure/flora/pottedplant/floorleaf,
 /obj/effect/floor_decal/corner/red/border{
@@ -124690,14 +124724,8 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp914)
 "xxH" = (
-/obj/effect/floor_decal/corner/green/border{
-	dir = 1
-	},
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white/horizontal,
-/area/site53/medical/mentalhealth/isolation)
+/turf/simulated/floor/exoplanet/grass,
+/area/site53/entrancezone/hallway)
 "xxQ" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -271506,7 +271534,7 @@ viV
 bLm
 oiu
 bLm
-dsy
+epV
 usy
 qwy
 otN
@@ -283296,7 +283324,7 @@ weA
 jwo
 lAK
 biy
-xxH
+tEK
 mSM
 mSM
 mSM
@@ -286902,12 +286930,12 @@ wrw
 wrw
 wrw
 wrw
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
+voO
+voO
+voO
+voO
+voO
+voO
 apP
 rxu
 rHt
@@ -287153,18 +287181,18 @@ uYJ
 iCK
 dvd
 pZE
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
+voO
+voO
+voO
+voO
+voO
+voO
+voO
+voO
+voO
+voO
+voO
+voO
 apP
 fEt
 rHt
@@ -287413,15 +287441,15 @@ tsu
 tsu
 tsu
 tsu
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
-uOI
+voO
+voO
+voO
+voO
+voO
+voO
+voO
+voO
+voO
 apP
 fEt
 rHt
@@ -287676,9 +287704,9 @@ tsu
 tsu
 tsu
 tsu
-uOI
-uOI
-uOI
+voO
+voO
+voO
 apP
 fEt
 rHt
@@ -287933,9 +287961,9 @@ dYC
 cQE
 nqr
 tsu
-uOI
-uOI
-uOI
+voO
+voO
+voO
 apP
 hvp
 rHt
@@ -288190,10 +288218,10 @@ dWO
 tDF
 dHl
 tsu
-uOI
-iLA
-iLA
-cBi
+voO
+mGz
+mGz
+apP
 riB
 rHt
 rFk
@@ -288447,8 +288475,8 @@ fDX
 xSc
 dHl
 tsu
-uOI
-iLA
+voO
+mGz
 hyu
 nKo
 vjj
@@ -288704,8 +288732,8 @@ fDX
 rdX
 ufX
 tsu
-uOI
-iLA
+voO
+mGz
 lRf
 cBi
 riB
@@ -288961,8 +288989,8 @@ fDX
 xSc
 dHl
 tsu
-uOI
-iLA
+voO
+mGz
 lRf
 apP
 fEt
@@ -289218,8 +289246,8 @@ fDX
 akq
 eWR
 tsu
-iLA
-iLA
+mGz
+mGz
 lRf
 apP
 fEt
@@ -289475,7 +289503,7 @@ fDX
 pVa
 sxe
 fmq
-iVk
+lHL
 gGH
 cqh
 apP
@@ -289732,9 +289760,9 @@ fDX
 xmC
 pcR
 tsu
-iLA
-iLA
-iLA
+mGz
+mGz
+mGz
 apP
 fEt
 rHt
@@ -292816,13 +292844,13 @@ qSK
 nBt
 sKt
 wcZ
-cOU
-mTT
-ftr
+qBO
+dsy
+pgf
 tPt
 huW
-vZY
-vZY
+xxH
+xxH
 lgj
 dYI
 qLT
