@@ -145,7 +145,7 @@
 	// Gazing upon an anomaly is stressful. Keter SCPs are worse.
 	if(H.sanity)
 		var/exposure_sev = (classification == SCP_KETER) ? 8 : 4
-		H.sanity.on_scp_exposure(designation, exposure_sev)
+		H.sanity.on_scp_observed(designation, exposure_sev)
 	// Codex: record the first observation.
 	codex_on_first_examine(H, designation)
 	var/datum/job/job = SSjobs.get_by_title(H.job)

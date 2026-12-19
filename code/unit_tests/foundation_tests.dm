@@ -28,3 +28,114 @@
 	. = . && start.x == T.x
 	. = . && start.y + 1 == T.y
 	. = . && start.z == T.z
+
+/datum/unit_test/foundation/event_controller_lanes
+	name = "FOUNDATION: event controller lanes are populated and unique"
+
+/datum/unit_test/foundation/event_controller_lanes/start_test()
+	var/datum/controller/subsystem/foundation_events/FE = SSfoundation_events
+	TEST_ASSERT(FE, "Foundation events subsystem is missing.")
+	TEST_ASSERT(length(FE.available_events) >= 18, "Expected at least 18 foundation events.")
+	var/list/seen_ids = list()
+	for(var/datum/foundation_event/E in FE.available_events)
+		TEST_ASSERT(E.id, "Foundation event [E.type] has no id.")
+		TEST_ASSERT(!(E.id in seen_ids), "Duplicate foundation event id [E.id].")
+		seen_ids += E.id
+		TEST_ASSERT(E.lane in FE.lane_timings, "Event [E.id] has invalid lane [E.lane].")
+		TEST_ASSERT(E in FE.lane_events[E.lane], "Event [E.id] is missing from its lane list.")
+	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_MAJOR]) > 0, "Major lane is empty.")
+	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_MINOR]) > 0, "Minor lane is empty.")
+	pass("Foundation event lanes are populated and unique.")
+	return 1
+
+/datum/unit_test/foundation/event_controller_policy_timings
+	name = "FOUNDATION: storyteller policies adjust event lane timings"
+
+/datum/unit_test/foundation/event_controller_policy_timings/start_test()
+	var/datum/storyteller_policy/standard = new /datum/storyteller_policy
+	var/datum/storyteller_policy/calm = new /datum/storyteller_policy/calm
+	var/datum/storyteller_policy/chaotic = new /datum/storyteller_policy/chaotic
+	var/list/standard_major = standard.get_lane_timing(FOUNDATION_EVENT_LANE_MAJOR)
+	var/list/calm_major = calm.get_lane_timing(FOUNDATION_EVENT_LANE_MAJOR)
+	var/list/chaotic_major = chaotic.get_lane_timing(FOUNDATION_EVENT_LANE_MAJOR)
+	TEST_ASSERT(calm_major["start"] > standard_major["start"], "Calm major lane should start later than Standard.")
+	TEST_ASSERT(chaotic_major["start"] < standard_major["start"], "Chaotic major lane should start earlier than Standard.")
+	TEST_ASSERT(calm.get_lane_timing(FOUNDATION_EVENT_LANE_START)["start"] == 0, "Start lane should not have an automatic timer.")
+	TEST_ASSERT_EQUAL(calm.breach_chance_multiplier, 0, "Calm policy should disable automatic breach rolls.")
+	TEST_ASSERT_EQUAL(calm.containment_drain_multiplier, 0, "Calm policy should disable passive containment drain.")
+	TEST_ASSERT(!calm.allow_automatic_containment_threats, "Calm policy should block containment-threat events.")
+	TEST_ASSERT(standard.allow_automatic_containment_threats, "Standard policy should allow containment-threat events.")
+	pass("Storyteller policy lane timings and containment rules differ as expected.")
+	return 1
+
+/datum/unit_test/foundation/event_controller_queue
+	name = "FOUNDATION: event controller queue add and remove"
+
+/datum/unit_test/foundation/event_controller_queue/start_test()
+	var/datum/controller/subsystem/foundation_events/FE = SSfoundation_events
+	var/datum/foundation_event/event = FE.find_event_by_id("interdepartmental_meeting")
+	TEST_ASSERT(event, "Expected interdepartmental_meeting event to exist.")
+	var/old_len = length(FE.queued_events)
+	var/queue_id = FE.queue_event(event, world.time + 10 MINUTES)
+	TEST_ASSERT(queue_id, "queue_event should return a queue id (got [queue_id], next=[FE.next_queue_id], len=[length(FE.queued_events)]).")
+	TEST_ASSERT(length(FE.queued_events) == old_len + 1, "queue_event should add an entry.")
+	TEST_ASSERT(FE.unschedule_event(queue_id), "unschedule_event should remove the queued event.")
+	TEST_ASSERT(length(FE.queued_events) == old_len, "unschedule_event should restore queue length.")
+	pass("Foundation event queue add/remove works.")
+	return 1
+
+/datum/unit_test/foundation/event_controller_fairness_and_legacy
+	name = "FOUNDATION: storyteller fairness metrics and legacy event queue"
+
+/datum/unit_test/foundation/event_controller_fairness_and_legacy/start_test()
+	var/datum/controller/subsystem/foundation_events/FE = SSfoundation_events
+	var/chance = FE.get_latejoin_antag_chance()
+	TEST_ASSERT(isnum(chance) && chance >= 0 && chance <= 100, "Latejoin antag chance should be a percentage.")
+	TEST_ASSERT(FE.get_autoantag_next_spawn(FALSE) > world.time, "Autoantag next spawn should be in the future.")
+	var/list/metrics = FE.get_player_metrics()
+	TEST_ASSERT(!isnull(metrics["security"]), "Player metrics should include security count.")
+	var/datum/storyteller_policy/calm = new /datum/storyteller_policy/calm
+	var/datum/storyteller_policy/chaotic = new /datum/storyteller_policy/chaotic
+	TEST_ASSERT(calm.latejoin_antag_chance_base < chaotic.latejoin_antag_chance_base, "Chaotic policy should roll latejoin antags more often.")
+	TEST_ASSERT(SSevent && SSevent.event_containers, "Legacy event subsystem is unavailable.")
+	var/datum/event_container/EC = SSevent.event_containers[EVENT_LEVEL_MUNDANE]
+	TEST_ASSERT(EC && length(EC.available_events), "Legacy mundane container has no events.")
+	var/datum/event_meta/EM = EC.available_events[1]
+	var/old_len = length(FE.queued_events)
+	var/queue_id = FE.queue_legacy_event(EM, world.time + 10 MINUTES)
+	TEST_ASSERT(queue_id, "queue_legacy_event should return a queue id.")
+	TEST_ASSERT(length(FE.queued_events) == old_len + 1, "queue_legacy_event should add an entry.")
+	TEST_ASSERT(FE.unschedule_event(queue_id), "unschedule_event should remove the legacy queue entry.")
+	TEST_ASSERT(length(FE.queued_events) == old_len, "Legacy queue removal should restore queue length.")
+	pass("Fairness metrics and legacy queue scheduling work.")
+	return 1
+
+/datum/unit_test/foundation/event_controller_spawn_lanes_and_customization
+	name = "FOUNDATION: spawn/respawn lane content and event customization"
+
+/datum/unit_test/foundation/event_controller_spawn_lanes_and_customization/start_test()
+	var/datum/controller/subsystem/foundation_events/FE = SSfoundation_events
+	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_SPAWN]) > 0, "Spawn lane should contain an event.")
+	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_RESPAWN]) > 0, "Respawn lane should contain an event.")
+	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_START]) > 0, "Start lane should contain an event.")
+	TEST_ASSERT(length(FE.lane_events[FOUNDATION_EVENT_LANE_SPECIAL]) > 0, "Special lane should contain an event.")
+	TEST_ASSERT(SSintensity_director && length(SSintensity_director.get_tier_event_options()) > 0, "Intensity director should expose tier event options.")
+	var/datum/storyteller_policy/calm = new /datum/storyteller_policy/calm
+	var/datum/storyteller_policy/standard = new /datum/storyteller_policy
+	var/datum/foundation_event/degradation = FE.find_event_by_id("containment_degradation")
+	TEST_ASSERT(degradation && degradation.containment_threat, "Containment degradation should be flagged as a containment threat.")
+	TEST_ASSERT(!FE.is_event_allowed_for_policy(degradation, calm), "Calm policy should block automatic containment degradation.")
+	TEST_ASSERT(FE.is_event_allowed_for_policy(degradation, standard), "Standard policy should allow containment degradation.")
+	var/datum/foundation_event/research_boost/boost = FE.find_event_by_id("research_boost")
+	TEST_ASSERT(boost && boost.customizable, "Research boost should be customizable.")
+	var/old_value = boost.boost_multiplier
+	TEST_ASSERT(boost.set_custom_value("boost_multiplier", 4), "Customization should accept multiplier changes.")
+	TEST_ASSERT(boost.boost_multiplier == 4, "Customization should update the event value.")
+	boost.set_custom_value("boost_multiplier", old_value)
+	var/datum/foundation_event/emergency_medical_resupply/medical = FE.find_event_by_id("emergency_medical_resupply")
+	TEST_ASSERT(medical && medical.customizable, "Emergency medical resupply should be customizable.")
+	TEST_ASSERT(medical.set_custom_value("cache_count", 5), "Customization should accept cache count changes.")
+	TEST_ASSERT(medical.cache_count == 5, "Medical resupply cache count should update.")
+	medical.set_custom_value("cache_count", 3)
+	pass("Spawn/respawn lanes and event customization work.")
+	return 1

@@ -6,11 +6,48 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 	"precursor" = /datum/artifact_core_origin/precursor
 ))
 
+GLOBAL_LIST_EMPTY(anomalous_artifacts)
+
 /proc/get_artifact_core_origin(origin_name)
 	var/origin_path = GLOB.artifact_core_origins[origin_name]
 	if(!ispath(origin_path, /datum/artifact_core_origin))
 		return null
 	return new origin_path()
+
+/proc/get_artifact_core_origin_names()
+	var/list/names = list()
+	for(var/origin_type in subtypesof(/datum/artifact_core_origin))
+		names += initial(origin_type:type_name)
+	return names
+
+/proc/get_artifact_core_type_names()
+	var/list/names = list()
+	for(var/core_type in subtypesof(/datum/artifact_core))
+		names += initial(core_type:type_name)
+	return names
+
+/proc/get_artifact_core_trigger_names()
+	var/list/names = list()
+	for(var/trigger_type in subtypesof(/datum/artifact_core_trigger))
+		names += initial(trigger_type:type_name)
+	return names
+
+/proc/get_artifact_core_fault_names()
+	var/list/names = list()
+	for(var/fault_type in subtypesof(/datum/artifact_core_fault))
+		names += initial(fault_type:type_name)
+	return names
+
+/proc/get_artifact_core_spawnpool()
+	var/static/list/pool = null
+	if(pool)
+		return pool
+	pool = list()
+	for(var/core_type in subtypesof(/datum/artifact_core))
+		var/weight = initial(core_type:rarity_weight)
+		if(weight > 0)
+			pool[core_type] = weight
+	return pool
 
 /datum/artifact_core_origin
 	var/name = "unknown"
@@ -749,12 +786,19 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 	var/associated_datum = /datum/artifact_core/art
 	var/datum/artifact_core/artifact_core
 	var/being_used = FALSE
+	var/weakref/attached_form
 
 /obj/machinery/anomalous_artifact/Initialize()
 	. = ..()
+	GLOB.anomalous_artifacts += src
 	setup_artifact()
 
 /obj/machinery/anomalous_artifact/Destroy()
+	GLOB.anomalous_artifacts -= src
+	var/obj/item/paper/artifact_form/F = resolve_form()
+	if(F)
+		F.detach_from_artifact()
+	attached_form = null
 	artifact_deactivate()
 	if(artifact_core)
 		cut_overlay(artifact_core.fx_image)
@@ -762,10 +806,22 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 		artifact_core = null
 	return ..()
 
+/obj/machinery/anomalous_artifact/proc/resolve_form()
+	if(!attached_form)
+		return null
+	var/obj/item/paper/artifact_form/F = attached_form.resolve()
+	if(!istype(F))
+		attached_form = null
+		return null
+	return F
+
 /obj/machinery/anomalous_artifact/examine(mob/user)
 	. = ..()
 	if(artifact_core && artifact_core.examine_hint && isobserver(user))
 		. += SPAN_NOTICE(artifact_core.examine_hint)
+	var/obj/item/paper/artifact_form/F = resolve_form()
+	if(F)
+		. += SPAN_NOTICE("An artifact analysis form is attached to it.")
 
 /obj/machinery/anomalous_artifact/proc/setup_artifact(force_origin = null, force_type = null)
 	if(artifact_core)
@@ -840,6 +896,10 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 /obj/machinery/anomalous_artifact/attackby(obj/item/W, mob/user)
 	if(!user || !W)
 		return ..()
+	if(istype(W, /obj/item/paper/artifact_form))
+		var/obj/item/paper/artifact_form/F = W
+		F.attach_to_artifact(src, user)
+		return TRUE
 	if(isMultitool(W))
 		user.visible_message(SPAN_NOTICE("\The [user] passes \the [W] over \the [src]."))
 		artifact_stimulus("elec", 1000)
@@ -854,8 +914,17 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 
 /obj/machinery/anomalous_artifact/bullet_act(obj/item/projectile/P)
 	if(P)
-		artifact_stimulus("force", P.damage ? P.damage : 10)
+		var/impact = P.damage ? P.damage : 10
+		artifact_stimulus("force", impact)
+		sense_impact_pads(impact)
 	return 0
+
+/obj/machinery/anomalous_artifact/proc/sense_impact_pads(damage)
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	for(var/obj/machinery/artifact_test_apparatus/impact_pad/P in T)
+		P.sense_impact(src, damage)
 
 /obj/machinery/anomalous_artifact/emp_act()
 	artifact_stimulus("elec", 800)
@@ -1038,12 +1107,9 @@ GLOBAL_LIST_INIT(artifact_core_origins, list(
 		return
 	var/datum/artifact_core/picked = force_type
 	if(!ispath(picked, /datum/artifact_core))
-		picked = pickweight(list(
-			/datum/artifact_core/art = 500,
-			/datum/artifact_core/healer_bio = 350,
-			/datum/artifact_core/forcefield_gen = 450,
-			/datum/artifact_core/teleporter = 300
-		))
+		picked = pickweight(get_artifact_core_spawnpool())
+	if(!ispath(picked, /datum/artifact_core))
+		picked = /datum/artifact_core/art
 	var/obj_type = initial(picked.associated_object)
 	var/obj/machinery/anomalous_artifact/A = new obj_type(location)
 	A.setup_artifact(force_origin, picked)

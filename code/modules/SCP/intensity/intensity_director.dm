@@ -4,6 +4,7 @@
 #define INTENSITY_ESCALATION 3
 #define INTENSITY_CRISIS 4
 #define INTENSITY_CATASTROPHE 5
+#define INTENSITY_GRACE_MINUTES 30
 
 SUBSYSTEM_DEF(intensity_director)
 	name = "Intensity Director"
@@ -25,7 +26,7 @@ SUBSYSTEM_DEF(intensity_director)
 
 	var/last_event_time = 0
 	var/next_scheduled_event_time = 0
-	var/event_cooldown = 2 MINUTES
+	var/event_cooldown = 4 MINUTES
 	var/last_catastrophe_time = 0
 	var/catastrophe_cooldown = 15 MINUTES
 
@@ -89,21 +90,25 @@ SUBSYSTEM_DEF(intensity_director)
 	security_contribution = clamp(current_index * 3, 0, 10)
 
 	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
-	time_contribution = clamp((round_minutes - 2) * 1.4, 0, 80)
+	var/time_pressure_multiplier = policy ? policy.time_pressure_multiplier : 1
+	time_contribution = clamp((round_minutes - INTENSITY_GRACE_MINUTES) * 0.8 * time_pressure_multiplier, 0, 80)
 
 	intensity_score = clamp(breach_contribution + casualty_contribution + security_contribution + time_contribution, 0, 100)
 
 /datum/controller/subsystem/intensity_director/proc/apply_anti_frustration()
-	// New-round mercy: early rounds stay calm regardless of score spikes.
-	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
-	if(round_minutes < 5 && intensity_tier > INTENSITY_TENSION)
-		intensity_score = min(intensity_score, 20)
 	// Casualty massacre damping: if over a third dead, don't pile more events.
 	if(get_active_breach_count() >= 3)
 		next_scheduled_event_time = max(next_scheduled_event_time, world.time + 5 MINUTES)
 
 /datum/controller/subsystem/intensity_director/proc/check_tier_transitions()
 	if(tier_forced)
+		return
+	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
+	if(round_minutes < INTENSITY_GRACE_MINUTES)
+		if(intensity_tier != INTENSITY_CALM)
+			last_intensity_tier = intensity_tier
+			intensity_tier = INTENSITY_CALM
+			announce_tier()
 		return
 	var/new_tier = INTENSITY_CALM
 	switch(intensity_score)
@@ -162,6 +167,47 @@ SUBSYSTEM_DEF(intensity_director)
 			log_game("Intensity Director: triggered event '[choice]' at tier [get_tier_label()] (score [intensity_score]).")
 			return TRUE
 	return FALSE
+
+/datum/controller/subsystem/intensity_director/proc/get_tier_event_options()
+	var/list/options = policy ? policy.get_event_options(intensity_tier) : null
+	if(!length(options))
+		options = default_event_options(intensity_tier)
+	return options
+
+/datum/controller/subsystem/intensity_director/proc/force_tier_event(choice = null)
+	var/fired
+	if(choice)
+		fired = execute_event(choice)
+	else
+		fired = trigger_tier_event()
+	if(fired)
+		last_event_time = world.time
+	return fired
+
+/datum/controller/subsystem/intensity_director/proc/set_tier_by_label(choice)
+	if(!choice)
+		return FALSE
+	if(choice == "Auto")
+		enabled = TRUE
+		tier_forced = FALSE
+		return TRUE
+	enabled = TRUE
+	tier_forced = TRUE
+	switch(choice)
+		if("Calm")
+			intensity_tier = INTENSITY_CALM
+		if("Tension")
+			intensity_tier = INTENSITY_TENSION
+		if("Escalation")
+			intensity_tier = INTENSITY_ESCALATION
+		if("Crisis")
+			intensity_tier = INTENSITY_CRISIS
+		if("Catastrophe")
+			intensity_tier = INTENSITY_CATASTROPHE
+	last_event_time = 0
+	next_scheduled_event_time = 0
+	announce_tier()
+	return TRUE
 
 /datum/controller/subsystem/intensity_director/proc/default_event_options(tier)
 	switch(tier)
@@ -537,6 +583,8 @@ SUBSYSTEM_DEF(intensity_director)
 		return
 	SSintensity_director.policy = new policy_type()
 	SSintensity_director.enabled = TRUE
+	if(SSfoundation_events)
+		SSfoundation_events.apply_policy(SSintensity_director.policy)
 	log_and_message_staff("STORYTELLER: [usr.ckey] set the intensity policy to [choice].")
 	to_chat(usr, SPAN_NOTICE("Storyteller policy set to [choice]."))
 

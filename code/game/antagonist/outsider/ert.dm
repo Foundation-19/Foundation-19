@@ -58,7 +58,7 @@ GLOBAL_DATUM_INIT(ert, /datum/antagonist/ert, new)
 	if(outfit)
 		dressup_human(player, outfit, TRUE)
 	else
-		dressup_human(player, outfits_decls_by_type_[/decl/hierarchy/outfit/mtf/epsilon_11/agent], TRUE)
+		dressup_human(player, outfit_by_type(/decl/hierarchy/outfit/mtf/epsilon_11/agent), TRUE)
 	// Match antag role text and ID assignment to the dispatched task force.
 	var/role = mtf.get_role(is_leader)
 	player.mind.assigned_role = role

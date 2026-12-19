@@ -155,6 +155,8 @@
 							losebreath = 0
 						to_chat(src, SPAN_NOTICE("You feel a breath of fresh air enter your lungs. It feels good."))
 
+			else if(M != src && src.is_bleeding())
+				M.staunch_bleeding(src)
 			else if(!(M == src && apply_pressure(M, M.zone_sel.selecting)))
 				help_shake_act(M)
 			return 1

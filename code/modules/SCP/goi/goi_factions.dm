@@ -6,6 +6,8 @@ GLOBAL_DATUM_INIT(goi_manager, /datum/goi_manager, new)
 		FACTION_CHAOS_INSURGENCY = -60,
 		FACTION_SERPENT_HAND = -50,
 		FACTION_UIU = -45,
+		FACTION_MC_D = -20,
+		FACTION_GOLDBACKER_REINZ = -15,
 	)
 
 /datum/goi_manager/proc/get_relation(group)
@@ -67,5 +69,8 @@ GLOBAL_DATUM_INIT(goi_manager, /datum/goi_manager, new)
 	if(!event)
 		to_chat(usr, SPAN_WARNING("GOI interference event unavailable."))
 		return
-	SSfoundation_events.start_event(event)
+	var/confirm = tgui_alert(usr, "Trigger GOI interference? This will damage a random SCP's containment integrity.", "GOI Interference", list("Trigger", "Cancel"))
+	if(confirm != "Trigger")
+		return
+	SSfoundation_events.start_event(event, TRUE)
 	to_chat(usr, SPAN_NOTICE("Triggered GOI interference event."))

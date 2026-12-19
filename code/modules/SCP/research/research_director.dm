@@ -127,6 +127,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	if(!spend_points(node.research_cost))
 		return FALSE
 	tech_tree.unlock_node(node_id, user ? user.ckey : "system")
+	goi_notify("tech_unlocked", list("node_id" = node_id, "name" = node.name, "user" = user))
 	log_and_message_staff("RESEARCH: [key_name(user)] unlocked tech node [node.name] ([node.research_cost] pts).")
 	add_research_log("TECH", "[node.name] unlocked by [user ? key_name(user) : "system"].")
 	apply_node_bonuses(node)

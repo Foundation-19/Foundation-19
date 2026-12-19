@@ -102,3 +102,71 @@
 	back = /obj/item/storage/backpack/rucksack
 	id_type = /obj/item/card/id/serpents_hand/lead
 	backpack_contents = list(/obj/item/storage/box/ifak = 1)
+
+/obj/item/card/id/mcd
+	name = "MC&D recovery ID"
+	desc = "A discreet corporate identification card issued to Marshall, Carter and Dark field personnel."
+	access = list(ACCESS_ENGINEERING_LVL1)
+
+/obj/item/card/id/mcd/lead
+	name = "MC&D recovery lead ID"
+	desc = "A discreet corporate identification card issued to a Marshall, Carter and Dark recovery lead."
+	access = list(ACCESS_ENGINEERING_LVL1, ACCESS_ADMIN_LVL1)
+
+/decl/hierarchy/outfit/goi/mcd
+	uniform = /obj/item/clothing/under/suit_jacket/really_black
+	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor
+	glasses = /obj/item/clothing/glasses/sunglasses
+	gloves = /obj/item/clothing/gloves/tactical
+	shoes = /obj/item/clothing/shoes/laceup
+	l_ear = /obj/item/device/radio/headset/heads/mcd
+	id_type = /obj/item/card/id/mcd
+	hierarchy_type = /decl/hierarchy/outfit/goi/mcd
+	flags = OUTFIT_RESET_EQUIPMENT
+
+/decl/hierarchy/outfit/goi/mcd/agent
+	name = "MC&D Recovery Agent"
+	suit_store = /obj/item/gun/projectile/scp/pistol/silenced
+	back = /obj/item/storage/backpack/rucksack
+	backpack_contents = list(/obj/item/storage/box/ifak = 1, /obj/item/ammo_magazine/c45m = 2, /obj/item/grenade/smokebomb = 1)
+
+/decl/hierarchy/outfit/goi/mcd/leader
+	name = "MC&D Recovery Lead"
+	suit_store = /obj/item/gun/projectile/scp/pistol/silenced
+	back = /obj/item/storage/backpack/rucksack
+	id_type = /obj/item/card/id/mcd/lead
+	backpack_contents = list(/obj/item/storage/box/ifak = 1, /obj/item/ammo_magazine/c45m = 3, /obj/item/grenade/smokebomb = 1)
+
+/obj/item/card/id/gr
+	name = "Goldbaker-Reinz security ID"
+	desc = "A corporate identification card issued to Goldbaker-Reinz loss prevention personnel."
+	access = list(ACCESS_ENGINEERING_LVL1)
+
+/obj/item/card/id/gr/lead
+	name = "Goldbaker-Reinz security lead ID"
+	desc = "A corporate identification card issued to a Goldbaker-Reinz loss prevention lead."
+	access = list(ACCESS_ENGINEERING_LVL1, ACCESS_ADMIN_LVL1)
+
+/decl/hierarchy/outfit/goi/gr
+	uniform = /obj/item/clothing/under/scp/suittie
+	suit = /obj/item/clothing/suit/armor/vest/scp/medarmor
+	glasses = /obj/item/clothing/glasses/sunglasses
+	gloves = /obj/item/clothing/gloves/tactical
+	shoes = /obj/item/clothing/shoes/laceup
+	l_ear = /obj/item/device/radio/headset/heads/grcl
+	id_type = /obj/item/card/id/gr
+	hierarchy_type = /decl/hierarchy/outfit/goi/gr
+	flags = OUTFIT_RESET_EQUIPMENT
+
+/decl/hierarchy/outfit/goi/gr/agent
+	name = "Goldbaker-Reinz Loss Prevention Agent"
+	suit_store = /obj/item/gun/projectile/scp/pistol/m1911
+	back = /obj/item/storage/backpack/rucksack
+	backpack_contents = list(/obj/item/storage/box/ifak = 1, /obj/item/ammo_magazine/scp/m1911 = 2, /obj/item/grenade/flashbang = 1)
+
+/decl/hierarchy/outfit/goi/gr/leader
+	name = "Goldbaker-Reinz Loss Prevention Lead"
+	suit_store = /obj/item/gun/projectile/scp/pistol/m1911
+	back = /obj/item/storage/backpack/rucksack
+	id_type = /obj/item/card/id/gr/lead
+	backpack_contents = list(/obj/item/storage/box/ifak = 1, /obj/item/ammo_magazine/scp/m1911 = 3, /obj/item/grenade/flashbang = 1)

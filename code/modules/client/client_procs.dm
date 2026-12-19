@@ -232,6 +232,8 @@
 	if(holder)
 		add_admin_verbs()
 		admin_memo_show()
+	if(SSmentor)
+		SSmentor.on_client_login(src)
 
 	// Forcibly enable hardware-accelerated graphics, as we need them for the lighting overlays.
 	// (but turn them off first, since sometimes BYOND doesn't turn them on properly otherwise)
@@ -295,6 +297,8 @@
 //DISCONNECT//
 //////////////
 /client/Del()
+	if(SSmentor)
+		SSmentor.on_client_logout(src)
 	ticket_panels -= src
 	if(src && watched_variables_window)
 		STOP_PROCESSING(SSprocessing, watched_variables_window)
@@ -339,8 +343,8 @@
 	stoplag(2 SECONDS)
 	if(!src)
 		return
-	var/datum/asset/simple/tgui_v25 = get_asset_datum(/datum/asset/simple/tgui_v25)
-	tgui_v25.send(src)
+	var/datum/asset/simple/tgui_v34 = get_asset_datum(/datum/asset/simple/tgui_v34)
+	tgui_v34.send(src)
 	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
 	tgui_panel.send(src)
 

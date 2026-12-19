@@ -271,6 +271,17 @@ GLOBAL_DATUM_INIT(foundation_chronicle_panel, /datum/foundation_chronicle_panel,
 			goi_lines += "[group]: [_goi_relation_label(relation)] ([relation])"
 		sections += list(list("title" = "Groups of Interest", "lines" = goi_lines))
 
+	if(SSgoi_operations && length(SSgoi_operations.faction_states))
+		var/list/operations_lines = list()
+		for(var/group in GLOB.goi_playable_groups)
+			var/datum/goi_faction_state/state = SSgoi_operations.faction_states[group]
+			if(!state)
+				continue
+			var/directive_text = length(state.completed_objectives) ? state.completed_objectives.Join(", ") : "none"
+			operations_lines += "[group]: [state.completed_count] directive(s) ([directive_text]); favour [state.favour]"
+		if(length(operations_lines))
+			sections += list(list("title" = "GOI Operations", "lines" = operations_lines))
+
 	if(event_count)
 		var/list/event_lines = list()
 		var/list/seen_names = list()

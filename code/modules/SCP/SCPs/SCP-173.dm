@@ -618,6 +618,8 @@
 	var/damage_state_max = 5
 
 /obj/structure/scp173_cage/MouseDrop_T(atom/movable/dropping, mob/user) // When someone drags 173 onto the cage
+	if(!isliving(user) || user.stat != CONSCIOUS || user.incapacitated() || !user.Adjacent(src) || !user.Adjacent(dropping))
+		return FALSE
 	if(locate(/mob/living) in contents)
 		to_chat(user, SPAN_WARNING("\The [src] is already full!"))
 		return FALSE

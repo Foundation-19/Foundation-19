@@ -49,7 +49,7 @@ var/global/goi_dispatch_active = FALSE
 		else
 			outfit_path = is_leader ? /decl/hierarchy/outfit/chaos/leader : /decl/hierarchy/outfit/chaos/soldier
 			role = is_leader ? "Chaos Insurgency Cell Leader" : "Chaos Insurgency Operative"
-	var/decl/hierarchy/outfit/outfit = outfits_decls_by_type_[outfit_path]
+	var/decl/hierarchy/outfit/outfit = outfit_by_type(outfit_path)
 	if(outfit)
 		dressup_human(player, outfit, TRUE)
 	if(group == FACTION_CHAOS_INSURGENCY)
