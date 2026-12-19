@@ -72,5 +72,5 @@ GLOBAL_DATUM_INIT(goi_manager, /datum/goi_manager, new)
 	var/confirm = tgui_alert(usr, "Trigger GOI interference? This will damage a random SCP's containment integrity.", "GOI Interference", list("Trigger", "Cancel"))
 	if(confirm != "Trigger")
 		return
-	SSfoundation_events.start_event(event)
+	SSfoundation_events.start_event(event, TRUE)
 	to_chat(usr, SPAN_NOTICE("Triggered GOI interference event."))
