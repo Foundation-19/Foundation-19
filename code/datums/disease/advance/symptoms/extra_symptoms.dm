@@ -147,3 +147,62 @@
 	if(prob(base_message_chance))
 		to_chat(H, SPAN_USERDANGER("Your body feels like it's burning from within!"))
 	H.adjustFireLoss(2 * A.stage)
+
+/datum/symptom/paralysis
+	name = "Paralysis"
+	desc = "The virus severs the host's tendons."
+	stealth = -1
+	resistance = 4
+	stage_speed = -3
+	transmittable = 0
+	level = 8
+	severity = 6
+	symptom_delay_min = 120
+	symptom_delay_max = 150
+
+/datum/symptom/paralysis/Activate(datum/disease/advance/A)
+	if(!..())
+		return
+	if(A.stage <= 1)
+		return
+	var/mob/living/carbon/human/H = A.affected_mob
+	if(!istype(H))
+		return
+
+	var/list/available_limbs = list()
+	for(var/obj/item/organ/external/limb in H.organs)
+		if(limb.organ_tag == BP_HEAD || !(limb.limb_flags & ORGAN_FLAG_HAS_TENDON) || BP_IS_ROBOTIC(limb) || (limb.status & ORGAN_TENDON_CUT))
+			continue
+		available_limbs += limb
+	if(!available_limbs.len)
+		return
+
+	var/sever_chance = 5 * (2 ** (A.stage - 2))
+	if(!prob(sever_chance))
+		return
+
+	var/obj/item/organ/external/limb = pick(available_limbs)
+	if(limb.sever_tendon())
+		to_chat(H, SPAN_WARNING("You've lost feeling in your [limb.name]!"))
+
+/datum/symptom/admin_symptom
+	name = "Admin Symptom"
+	desc = "The host occasionally feels special."
+	resistance = 10
+	stage_speed = 10
+	transmittable = 10
+	level = 10
+	severity = 0
+	base_message_chance = 10
+	symptom_delay_min = 10
+	symptom_delay_max = 20
+	naturally_occuring = FALSE
+
+/datum/symptom/admin_symptom/Activate(datum/disease/advance/A)
+	if(!..())
+		return
+	var/mob/living/M = A.affected_mob
+	if(!M)
+		return
+	if(prob(base_message_chance))
+		to_chat(M, SPAN_NOTICE("You feel special."))

@@ -128,7 +128,7 @@
 	return FALSE
 
 // Will generate new unique symptoms, use this if there are none. Returns a list of symptoms that were generated.
-/datum/disease/advance/proc/GenerateSymptoms(level_min, level_max, amount_get = 0)
+/datum/disease/advance/proc/GenerateSymptoms(level_min, level_max, amount_get = 0, include_non_natural = FALSE)
 
 	. = list() // Symptoms we generated.
 
@@ -136,7 +136,7 @@
 	var/list/possible_symptoms = list()
 	for(var/symp in SSdisease.list_symptoms)
 		var/datum/symptom/S = new symp
-		if(S.naturally_occuring && S.level >= level_min && S.level <= level_max)
+		if((S.naturally_occuring || include_non_natural) && S.level >= level_min && S.level <= level_max)
 			if(!HasSymptom(S))
 				possible_symptoms += S
 
@@ -280,10 +280,10 @@
 		cure_text = initial(D.name)
 
 // Randomly generate a symptom, has a chance to lose or gain a symptom.
-/datum/disease/advance/proc/Evolve(min_level, max_level, ignore_mutable = FALSE)
+/datum/disease/advance/proc/Evolve(min_level, max_level, ignore_mutable = FALSE, include_non_natural = FALSE)
 	if(!mutable && !ignore_mutable)
 		return
-	var/list/generated_symptoms = GenerateSymptoms(min_level, max_level, 1)
+	var/list/generated_symptoms = GenerateSymptoms(min_level, max_level, 1, include_non_natural)
 	if(length(generated_symptoms))
 		var/datum/symptom/S = pick(generated_symptoms)
 		AddSymptom(S)

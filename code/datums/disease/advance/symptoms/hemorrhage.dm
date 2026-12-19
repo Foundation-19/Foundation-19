@@ -19,7 +19,7 @@ BONUS
 	name = "Hemorrhage"
 	desc = "The virus damages blood vessels, causing external or, in severe cases, internal bleeding."
 	stealth = -2
-	resistance = -3
+	resistance = 0
 	stage_speed = 2
 	transmittable = 2
 	level = 4
