@@ -157,7 +157,7 @@ GLOBAL_DATUM_INIT(ticket_tgui_state, /datum/tgui_state/ticket_state, new)
 					status = "Closed by timeout"
 				else
 					status = "Closed by [ticket.closed_by ? ticket.closed_by.key : "Unknown"]"
-		ticket_list += list(
+		ticket_list += list(list(
 			"id" = id,
 			"ref" = "\ref[ticket]",
 			"owner" = ticket.owner ? ticket.owner.key_name(0) : "Unknown",
@@ -169,7 +169,7 @@ GLOBAL_DATUM_INIT(ticket_tgui_state, /datum/tgui_state/ticket_state, new)
 			"can_take" = is_admin && ticket.status != TICKET_CLOSED,
 			"take_label" = (ticket.status == TICKET_OPEN) ? "TAKE" : "JOIN",
 			"can_close" = (ticket.status != TICKET_CLOSED && (is_admin || ticket.status == TICKET_OPEN))
-		)
+		))
 	data["tickets"] = ticket_list
 	if(open_ticket)
 		var/list/msgs = list()
@@ -177,12 +177,12 @@ GLOBAL_DATUM_INIT(ticket_tgui_state, /datum/tgui_state/ticket_state, new)
 			if(!msg)
 				continue
 			var/msg_text = msg.msg || ""
-			msgs += list(
+			msgs += list(list(
 				"from" = msg.msg_from,
 				"to" = msg.msg_to ? msg.msg_to : "Adminhelp",
 				"time" = msg.time_stamp,
 				"msg" = C.holder ? generate_ahelp_key_words(user, msg_text) : msg_text
-			)
+			))
 		data["open"] = list("id" = open_ticket.id, "messages" = msgs)
 	else
 		data["open"] = null
