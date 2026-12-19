@@ -734,7 +734,7 @@
 // Laich - Reagent needed for creating of larva cube.
 /datum/reagent/laich
 	name = "Laich"
-	description = "An important ingridient in creation of life. Causes mild suffocation. When consumed/injected alongside with Grauel - the later's healing properties were increased."
+	description = "An important ingredient in creation of life. Causes mild suffocation. When consumed/injected alongside with Grauel - the later's healing properties were increased."
 	taste_description = "disgusting mess"
 	color = COLOR_ORANGE
 
