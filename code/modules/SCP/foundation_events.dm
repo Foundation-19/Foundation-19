@@ -1138,6 +1138,8 @@ SUBSYSTEM_DEF(foundation_events)
 /datum/foundation_event/site_objective_briefing/on_start()
 	if(!SSstation_goals)
 		return
+	if(SSdirectives && SSdirectives.current)
+		return
 	var/datum/station_goal/goal = SSstation_goals.ensure_goal()
 	if(!goal)
 		return
