@@ -537,6 +537,9 @@
 	if(!ishuman(user))
 		return
 	var/mob/living/carbon/human/M = user
+	if(safety())
+		handle_click_safety(user)
+		return
 
 	mouthshoot = 1
 	admin_attacker_log(user, "is attempting to suicide with \a [src]")
@@ -556,6 +559,8 @@
 			playsound(user, shot_sound, 50, 1)
 		if(istype(in_chamber, /obj/item/projectile/beam/lastertag))
 			user.show_message("<span class = 'warning'>You feel rather silly, trying to commit suicide with a toy.</span>")
+			qdel(in_chamber)
+			handle_post_fire(user, M)
 			mouthshoot = 0
 			return
 
@@ -570,6 +575,7 @@
 			user.apply_damage(in_chamber.damage*2.5, in_chamber.damage_type, BP_HEAD, in_chamber.damage_flags(), used_weapon = "Point blank shot in the mouth with \a [in_chamber]")
 			user.death()
 		qdel(in_chamber)
+		handle_post_fire(user, M)
 		mouthshoot = 0
 		return
 	else
