@@ -6,9 +6,11 @@
 	soundin = get_sfx(soundin) // same sound for everyone
 	frequency = vary && isnull(frequency) ? get_rand_frequency() : frequency // Same frequency for everybody
 
+	if(isnull(extrarange))
+		extrarange = -5
 	var/turf/turf_source = get_turf(source)
 	var/maxdistance = (world.view + extrarange) * 2
-	var/allow_cross_z = isnull(extrarange) || extrarange >= 0
+	var/allow_cross_z = extrarange >= 0
 
  	// Looping through the player list has the added bonus of working for mobs inside containers
 	var/list/listeners = GLOB.player_list

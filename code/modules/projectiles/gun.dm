@@ -89,6 +89,7 @@
 
 	var/sel_mode = 1 //index of the currently selected mode
 	var/list/firemodes = list()
+	var/obj/item/dnalockingchip/attached_lock
 	var/selector_sound = 'sounds/weapons/guns/selector.ogg'
 
 	//aiming system stuff
@@ -271,6 +272,13 @@
 	if(!user || !target)
 		return
 	if(target.z != user.z)
+		return
+	if(attached_lock && !authorized_user(user))
+		if(attached_lock.safety_level)
+			to_chat(user, SPAN_DANGER("\The [src] rejects your DNA and begins to self-destruct!"))
+			addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/item/gun, dnalock_detonate)), 10 SECONDS)
+		else
+			to_chat(user, SPAN_WARNING("\The [src] buzzes and rejects your DNA."))
 		return
 
 	add_fingerprint(user)
@@ -704,3 +712,108 @@
 			var/picked = pick(targets)
 			afterattack(picked, user)
 			return 1
+
+/obj/item/dnalockingchip
+	name = "DNA Chip Lock"
+	desc = "A state of the art technological chip that can be installed in a firearm. It allows the user to store their DNA and lock the gun's use from unwanted users."
+	icon = 'icons/obj/ammo.dmi'
+	icon_state = "dnalockchip"
+	w_class = ITEM_SIZE_TINY
+	origin_tech = list(TECH_COMBAT = 4, TECH_DATA = 4, TECH_BIO = 4)
+	var/list/stored_dna = list()
+	var/safety_level = 0
+	var/controller_dna = null
+	var/controller_lock = 0
+	var/exploding = 0
+
+/obj/item/gun/proc/dnalock_detonate()
+	if(attached_lock && attached_lock.safety_level && !QDELETED(src))
+		explosion(get_turf(src), 1, 2, 4)
+		qdel(src)
+
+/obj/item/gun/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/dnalockingchip))
+		if(attached_lock)
+			to_chat(user, SPAN_WARNING("\The [src] already has a DNA lock installed."))
+			return TRUE
+		if(user.unEquip(I))
+			I.forceMove(src)
+			attached_lock = I
+			to_chat(user, SPAN_NOTICE("You install \the [I] into \the [src]."))
+		return TRUE
+	return ..()
+
+/obj/item/gun/proc/authorized_user(mob/user)
+	if(!attached_lock || !attached_lock.stored_dna || !attached_lock.stored_dna.len)
+		return TRUE
+	if(!(user?.dna in attached_lock.stored_dna))
+		return FALSE
+	return TRUE
+
+/obj/item/gun/proc/get_dna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M))
+		return FALSE
+	if(attached_lock.controller_lock)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a locked symbol. It is not allowing DNA samples at this time."))
+		return FALSE
+	if(M.dna in attached_lock.stored_dna)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a symbol showing the gun already contains your DNA."))
+		return FALSE
+	attached_lock.stored_dna += M.dna
+	to_chat(M, SPAN_NOTICE("\The [src] pings and a needle flicks out from the grip, taking a DNA sample from you."))
+	if(!attached_lock.controller_dna)
+		attached_lock.controller_dna = M.dna
+		to_chat(M, SPAN_NOTICE("\The [src] processes the dna sample and pings, acknowledging you as the primary controller."))
+	return TRUE
+
+/obj/item/gun/proc/clear_dna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M))
+		return FALSE
+	if(attached_lock.controller_lock)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a locked symbol. It is not allowing DNA modification at this time."))
+		return FALSE
+	if(!authorized_user(M))
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays an invalid user symbol."))
+		return FALSE
+	attached_lock.stored_dna -= M.dna
+	to_chat(M, SPAN_NOTICE("\The [src] beeps and clears the DNA it has stored."))
+	if(M.dna == attached_lock.controller_dna)
+		attached_lock.controller_dna = null
+		attached_lock.controller_lock = 0
+		to_chat(M, SPAN_NOTICE("\The [src] beeps and removes you as the primary controller."))
+	return TRUE
+
+/obj/item/gun/proc/toggledna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M) || !authorized_user(M) || M.dna != attached_lock.controller_dna)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays an invalid user symbol."))
+		return FALSE
+	attached_lock.controller_lock = !attached_lock.controller_lock
+	to_chat(M, SPAN_NOTICE("\The [src] beeps and displays a [attached_lock.controller_lock ? "locked" : "unlocked"] symbol."))
+	return TRUE
+
+/obj/item/gun/verb/give_dna()
+	set name = "Give DNA"
+	set category = "Object"
+	set src in usr
+	get_dna(usr)
+
+/obj/item/gun/verb/remove_dna()
+	set name = "Remove DNA"
+	set category = "Object"
+	set src in usr
+	clear_dna(usr)
+
+/obj/item/gun/verb/allow_dna()
+	set name = "Toggle DNA Samples Allowance"
+	set category = "Object"
+	set src in usr
+	toggledna(usr)

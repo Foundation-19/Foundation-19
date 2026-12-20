@@ -72,7 +72,7 @@ SUBSYSTEM_DEF(containment_integrity)
 				continue
 			S.restore_containment_integrity(base_regen_rate)
 			if(drain > 0)
-				S.reduce_containment_integrity(drain)
+				S.reduce_containment_integrity(get_upgrade_reduced_damage(designation, drain))
 			if(S.containment_integrity <= 0)
 				S.breach_containment()
 			else if(S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
@@ -103,7 +103,7 @@ SUBSYSTEM_DEF(containment_integrity)
 				continue
 			ST["generic_integrity"] = min(CONTAINMENT_INTEGRITY_OPTIMAL, ST["generic_integrity"] + base_regen_rate)
 			if(drain > 0)
-				ST["generic_integrity"] = max(0, ST["generic_integrity"] - drain)
+				ST["generic_integrity"] = max(0, ST["generic_integrity"] - get_upgrade_reduced_damage(designation, drain))
 			var/generic_integrity = ST["generic_integrity"]
 			if(generic_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
 				if(!ST["critical"])
@@ -194,7 +194,15 @@ SUBSYSTEM_DEF(containment_integrity)
 			return A
 	return null
 
+/datum/controller/subsystem/containment_integrity/proc/get_upgrade_reduced_damage(designation, amount)
+	if(SScontainment_upgrades && designation)
+		var/bonus = SScontainment_upgrades.get_integrity_bonus(designation)
+		if(bonus > 0)
+			amount = max(0, round(amount * max(0, 1 - bonus / 100)))
+	return amount
+
 /datum/controller/subsystem/containment_integrity/proc/damage_scp(designation, amount)
+	amount = get_upgrade_reduced_damage(designation, amount)
 	var/mob/living/scp/S = get_scp_mob(designation)
 	if(S)
 		S.containment_integrity = clamp(S.containment_integrity - amount, 0, CONTAINMENT_INTEGRITY_OPTIMAL)

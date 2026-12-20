@@ -396,3 +396,15 @@
 	cost = 100
 	containertype = /obj/structure/largecrate
 	containername = "SCP-3008 containment crate"
+
+/decl/hierarchy/supply_pack/nonessent/dna_lock_chips
+	name = "Security - DNA Lock Chips"
+	contains = list(/obj/item/dnalockingchip = 2)
+	cost = 40
+	containername = "DNA lock chip crate"
+
+/decl/hierarchy/supply_pack/nonessent/onboarding_manual
+	name = "Reference - Foundation Orientation Manual"
+	contains = list(/obj/item/book/manual/foundation_onboarding = 2)
+	cost = 10
+	containername = "orientation manual crate"
