@@ -289,6 +289,7 @@
 /obj/structure/table/reinforced,
 /obj/item/paper_bin,
 /obj/item/pen/multi,
+/obj/item/stamp/chameleon,
 /turf/simulated/floor/carpet/purple,
 /area/centcom)
 "aR" = (
@@ -4689,6 +4690,16 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/tram/goc2)
+"mm" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B"
+	},
+/obj/machinery/door/blast/shutters{
+	name = "MTF Dormitory Gate";
+	id_tag = "MTFDORM2"
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "mn" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 4
@@ -6300,7 +6311,8 @@
 /obj/item/device/radio/intercom{
 	pixel_y = 23
 	},
-/obj/item/stamp/chameleon,
+/obj/item/gavelblock,
+/obj/item/gavelhammer,
 /turf/simulated/floor/carpet/purple,
 /area/centcom)
 "py" = (
@@ -6607,6 +6619,15 @@
 	},
 /turf/simulated/floor/tiled/white/corner,
 /area/centcom/goc)
+"qm" = (
+/obj/effect/floor_decal/corner/white/mono{
+	color = "#E5511B"
+	},
+/obj/structure/closet/secure_closet/guard/epsilon11leader,
+/obj/item/clothing/head/beret/mtf,
+/obj/item/clothing/under/mtf/epsilon11,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "qn" = (
 /obj/structure/table/standard,
 /obj/item/storage/box/gloves,
@@ -9478,16 +9499,6 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
-"vc" = (
-/obj/effect/floor_decal/corner/white/border{
-	color = "#272B5B"
-	},
-/obj/machinery/door/blast/shutters{
-	name = "MTF Dormitory Gate";
-	id_tag = "MTFDORM2"
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "vd" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 10
@@ -18005,6 +18016,13 @@
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
+"MY" = (
+/obj/machinery/door/blast/shutters{
+	name = "MTF Dormitory Gate";
+	id_tag = "MTFDORM2"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "MZ" = (
 /obj/structure/filingcabinet,
 /obj/machinery/light{
@@ -18946,17 +18964,6 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
-"OV" = (
-/obj/effect/floor_decal/corner/white/border{
-	dir = 1;
-	color = "#272B5B"
-	},
-/obj/machinery/door/blast/shutters{
-	name = "MTF Dormitory Gate";
-	id_tag = "MTFDORM2"
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom)
 "OW" = (
 /obj/structure/railing/mapped{
 	dir = 1
@@ -19178,13 +19185,6 @@
 	pixel_x = 4
 	},
 /turf/simulated/floor/carpet/green,
-/area/centcom)
-"Pu" = (
-/obj/machinery/door/blast/shutters{
-	name = "MTF Dormitory Gate";
-	id_tag = "MTFDORM2"
-	},
-/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Pv" = (
 /obj/structure/bed/chair/comfy/black,
@@ -23047,15 +23047,6 @@
 /obj/item/reagent_containers/ivbag/blood/OMinus,
 /turf/simulated/floor/tiled/white/corner,
 /area/centcom/goc)
-"Yd" = (
-/obj/effect/floor_decal/corner/white/mono{
-	color = "#E5511B"
-	},
-/obj/structure/closet/secure_closet/guard/epsilon11leader,
-/obj/item/clothing/head/beret/mtf,
-/obj/item/clothing/under/mtf/epsilon11,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom)
 "Ye" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#635636";
@@ -23701,6 +23692,17 @@
 "ZK" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#00BCBC"
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
+"ZL" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 1;
+	color = "#272B5B"
+	},
+/obj/machinery/door/blast/shutters{
+	name = "MTF Dormitory Gate";
+	id_tag = "MTFDORM2"
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
@@ -35498,9 +35500,9 @@ tq
 tq
 tq
 tq
-OV
-Pu
-vc
+ZL
+MY
+mm
 tq
 tq
 tq
@@ -38106,7 +38108,7 @@ ab
 ab
 ab
 tq
-Yd
+qm
 HX
 zb
 tq
