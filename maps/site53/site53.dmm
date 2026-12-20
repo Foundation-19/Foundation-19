@@ -58604,11 +58604,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/upper_surface/serverfarmcontrol)
-"kWr" = (
-/obj/structure/table/woodentable_reinforced,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/turf/simulated/floor/carpet/blue2,
-/area/site53/medical/equipstorage)
 "kWs" = (
 /obj/machinery/button/crematorium{
 	id_tag = "medicalcrema";
@@ -284698,7 +284693,7 @@ aQM
 tCZ
 jtk
 iUB
-kWr
+aQM
 vCO
 vAU
 xYh
