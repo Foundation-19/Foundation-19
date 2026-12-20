@@ -817,3 +817,89 @@
 	set category = "Object"
 	set src in usr
 	toggledna(usr)
+
+
+/obj/item/broken_gun
+	name = "broken gun"
+	desc = "The remains of an unfortunate firearm."
+	icon = 'icons/obj/guns/energy.dmi'
+	icon_state = "energy"
+	w_class = ITEM_SIZE_NORMAL
+	var/obj/item/gun/my_guntype = null
+	var/list/material_needs = list()
+
+/obj/item/broken_gun/Initialize(ml, path)
+	. = ..()
+	if(path && setup_gun(path))
+		setup_repair_needs()
+
+/obj/item/broken_gun/proc/setup_gun(path)
+	if(!ispath(path, /obj/item/gun))
+		return FALSE
+	var/obj/item/gun/G = path
+	name = "[pick("busted", "broken", "shattered", "scrapped")] [initial(G.name)]"
+	icon = G.icon
+	icon_state = G.icon_state
+	my_guntype = path
+	w_class = G.w_class
+	return TRUE
+
+/obj/item/broken_gun/proc/setup_repair_needs()
+	material_needs = list()
+	if(prob(40))
+		material_needs[pick(/obj/item/stack/material/plastic, /obj/item/stack/material/plasteel, /obj/item/stack/material/glass)] = rand(1, 3)
+	if(prob(30))
+		material_needs[pick(/obj/item/stock_parts/manipulator, /obj/item/stock_parts/scanning_module, /obj/item/stock_parts/capacitor)] = rand(1, 3)
+	material_needs[/obj/item/stack/material/steel] = rand(1, 5)
+
+/obj/item/broken_gun/examine(mob/user, distance, infix, suffix)
+	. = ..()
+	for(var/resource in material_needs)
+		if(material_needs[resource] > 0)
+			. += SPAN_NOTICE("- x [material_needs[resource]] [resource]")
+
+/obj/item/broken_gun/attackby(obj/item/W, mob/user, params)
+	if(can_repair_with(W, user))
+		if(do_after(user, 5 SECONDS, target = src))
+			repair_with(W, user)
+		return TRUE
+	return ..()
+
+/obj/item/broken_gun/proc/can_repair_with(obj/item/I, mob/user)
+	for(var/path in material_needs)
+		if(!ispath(path) || !istype(I, path) || material_needs[path] <= 0)
+			continue
+		if(istype(I, /obj/item/stack))
+			var/obj/item/stack/S = I
+			if(S.can_use(material_needs[path]))
+				return TRUE
+			to_chat(user, SPAN_NOTICE("You do not have enough [path] to continue repairs."))
+		else
+			return TRUE
+	return FALSE
+
+/obj/item/broken_gun/proc/repair_with(obj/item/I, mob/user)
+	for(var/path in material_needs)
+		if(!ispath(path) || !istype(I, path) || material_needs[path] <= 0)
+			continue
+		if(istype(I, /obj/item/stack))
+			var/obj/item/stack/S = I
+			if(S.can_use(material_needs[path]))
+				S.use(material_needs[path])
+				material_needs[path] = 0
+		else
+			material_needs[path] = max(0, material_needs[path] - 1)
+			user.drop_from_inventory(I)
+			qdel(I)
+		to_chat(user, SPAN_NOTICE("You repair part of \the [src]."))
+	check_complete_repair(user)
+
+/obj/item/broken_gun/proc/check_complete_repair(mob/user)
+	for(var/resource in material_needs)
+		if(material_needs[resource] > 0)
+			return
+	if(my_guntype)
+		var/obj/item/gun/fixed = new my_guntype(get_turf(src))
+		fixed.name = "[pick("salvaged", "repaired", "old")] [initial(my_guntype.name)]"
+		to_chat(user, SPAN_NOTICE("You finish your repairs on \the [fixed]."))
+	qdel(src)

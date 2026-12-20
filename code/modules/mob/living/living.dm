@@ -1087,3 +1087,33 @@ default behaviour is:
 		play_sound = TRUE
 	if(play_sound)
 		playsound(get_turf(src), 'sounds/magic/blind.ogg', 50, TRUE)
+
+/mob/living
+	var/list/status_indicators
+	var/status_indicator_sig
+
+/mob/living/proc/update_status_indicators()
+	var/list/desired = list()
+	if(sleeping > 0)
+		desired += "asleep"
+	if(paralysis > 0 || stunned > 0 || weakened > 0)
+		desired += "weaken"
+	var/sig = jointext(desired, ",")
+	if(sig == status_indicator_sig)
+		return
+	status_indicator_sig = sig
+	if(status_indicators)
+		for(var/image/old_icon in status_indicators)
+			cut_overlay(old_icon)
+	status_indicators = list()
+	var/count = length(desired)
+	var/index = 0
+	for(var/state in desired)
+		var/image/new_icon = image('icons/hud/screen_alert.dmi', state)
+		new_icon.plane = HUD_PLANE
+		new_icon.layer = HUD_ABOVE_ITEM_LAYER
+		new_icon.pixel_x = (index - (count - 1) / 2) * world.icon_size
+		new_icon.pixel_y = world.icon_size
+		status_indicators += new_icon
+		add_overlay(new_icon)
+		index++
