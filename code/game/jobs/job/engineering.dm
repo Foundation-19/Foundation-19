@@ -57,6 +57,12 @@
 	duties = "Manage the Engineering department. Delegate construction and repair work. Facilitate larger projects."
 	codex_guides = list("<l>Hacking Wires</l>")
 
+/datum/job/chief_engineer/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention All Staff Members: [person.real_name] is the [alt_title || title] on duty!", new_sound = announce_sound)
+	..()
+
+
 /datum/job/achief_engineer
 	title = "Assistant Engineering Director"
 	department = "Engineering"

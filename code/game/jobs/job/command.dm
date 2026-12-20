@@ -38,6 +38,14 @@
 
 	software_on_spawn = list(/datum/computer_file/program/directives, /datum/computer_file/program/site_command)
 
+/datum/job/captain/post_equip_rank(mob/person, alt_title)
+	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
+	captain_announcement.Announce("Attention All Staff Members: [person.real_name] is the [alt_title || title] on duty!", new_sound = announce_sound)
+	..()
+
+var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
+
+
 /datum/job/captain/get_access()
 	return get_all_site_access()
 
