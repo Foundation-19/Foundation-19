@@ -13,6 +13,8 @@ type ObjectiveData = {
   reward_favour: number;
   reward_relation: number;
   procurement: boolean;
+  reroll_ready: boolean;
+  reroll_seconds: number;
 };
 
 type AssetData = {
@@ -28,6 +30,8 @@ type AssetData = {
   security_required: string;
   available: boolean;
   reason: string | null;
+  can_request_override: boolean;
+  override_seconds_left: number;
 };
 
 type DeploymentData = {
@@ -151,6 +155,20 @@ export const GoiOperations = (props, context) => {
                 <Box style={dimStyle} mb={1}>
                   Reward: {objective.reward_favour} favour, {objective.reward_relation} relation
                 </Box>
+                {objective.reroll_ready ? (
+                  <Box mb={1}>
+                    <Button
+                      icon="rotate"
+                      content="Reroll Directive"
+                      onClick={() => act('reroll_directive')}
+                    />
+                  </Box>
+                ) : (
+                  <Box style={dimStyle} mb={1}>
+                    Directive reroll unlocks in {Math.floor(objective.reroll_seconds / 60)}:
+                    {('0' + (objective.reroll_seconds % 60)).slice(-2)}
+                  </Box>
+                )}
                 {objective.procurement ? (
                   <Box>
                     <Button
@@ -212,6 +230,20 @@ export const GoiOperations = (props, context) => {
                     ) : null}
                     {!a.available && a.reason ? (
                       <Box style={{ color: '#c0392b' }}>{a.reason}</Box>
+                    ) : null}
+                    {a.can_request_override ? (
+                      <Box mt={0.5}>
+                        <Button
+                          icon="unlock"
+                          content="Request Code Override"
+                          onClick={() => act('request_override', { asset_id: a.id })}
+                        />
+                      </Box>
+                    ) : null}
+                    {a.override_seconds_left > 0 ? (
+                      <Box style={dimStyle}>
+                        Security override active: {a.override_seconds_left}s
+                      </Box>
                     ) : null}
                   </Box>
                 </Box>

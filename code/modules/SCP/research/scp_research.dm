@@ -101,10 +101,9 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	return ..()
 
 /datum/scp_research/proc/add_research_points(amount, source)
-	if(research_level >= SCP_RESEARCH_FULL)
-		return
-	research_points += amount
-	check_tier_upgrade()
+	if(research_level < SCP_RESEARCH_FULL)
+		research_points += amount
+		check_tier_upgrade()
 	// Site research overhaul: all point earnings also feed the site pool
 	// and any active research projects targeting this SCP.
 	if(GLOB.scp_research_director)
@@ -122,11 +121,11 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 	var/scanner_observation_count = 0
 
 /datum/scp_research/proc/check_tier_upgrade()
-	var/next_tier = research_level + 1
-	if(next_tier > SCP_RESEARCH_FULL)
-		return
-	var/threshold = SCP_RESEARCH_THRESHOLDS[next_tier]
-	if(research_points >= threshold)
+	while(research_level < SCP_RESEARCH_FULL)
+		var/next_tier = research_level + 1
+		var/threshold = SCP_RESEARCH_THRESHOLDS[next_tier]
+		if(research_points < threshold)
+			break
 		research_level = next_tier
 		SEND_SIGNAL(parent, COMSIG_SCP_RESEARCH_UPDATE, src)
 		goi_notify("scp_research_tier_up", list("designation" = designation, "research_level" = research_level))
@@ -135,7 +134,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 			for(var/mob/living/carbon/human/H in GLOB.human_mob_list)
 				var/datum/job/job = SSjobs.get_by_title(H.job)
 				if(job && (job.department_flag & SCI))
-					to_chat(H, SPAN_NOTICE("<b>Research Alert:</b> SCP-[designation] research has advanced to [SCP_RESEARCH_TIER_NAME(research_level)] tier."))
+					to_chat(H, SPAN_NOTICE("<b>Research Alert:</b> SCP-[designation] research has advanced to [SCP_RESEARCH_TIER_NAME(research_level)] tier!"))
 
 /datum/scp_research/proc/can_test()
 	return world.time >= (last_test_time + test_cooldown)

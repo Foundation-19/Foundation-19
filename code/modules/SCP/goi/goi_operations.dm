@@ -823,13 +823,30 @@ GLOBAL_LIST_EMPTY(goi_objective_pool_cache)
 /datum/goi_objective/breach_aftermath_aid
 	id = "breach_aftermath_aid"
 	name = "Breach Aftermath Aid"
-	description = "Assist with recovery after a breach: perform structural repair or decontamination work on an active breach aftermath."
+	description = "Assist with recovery after a breach: perform structural repair or decontamination work on an active breach aftermath, or be present in the same area while repairs are underway."
 	target = 1
 	reward_favour = 5
 	reward_relation = 1
 	event_keys = list("aftermath_repair", "aftermath_decon")
-	require_actor_group = TRUE
 	faction_weights = list(FACTION_GOC = 1, FACTION_UIU = 2, FACTION_MC_D = 1, FACTION_GOLDBACKER_REINZ = 2)
+
+/datum/goi_objective/breach_aftermath_aid/on_goi_event(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state, event_key, list/data)
+	if(completed || !(event_key in event_keys))
+		return
+	if(!islist(data))
+		data = list()
+	var/mob/actor = data["actor"]
+	if(actor && ss.get_mob_group(actor, TRUE) == state.group)
+		add_progress(ss, state, 1)
+		return
+	var/area/target_area = data["area"]
+	if(!target_area && istype(actor))
+		target_area = get_area(actor)
+	if(!target_area)
+		return
+	var/mob/living/carbon/human/rep = ss.get_rep_mob(state.group)
+	if(rep && !QDELETED(rep) && rep.stat != DEAD && get_area(rep) == target_area)
+		add_progress(ss, state, 1)
 
 /datum/goi_objective/combat_support
 	id = "combat_support"
@@ -872,6 +889,33 @@ GLOBAL_LIST_EMPTY(goi_objective_pool_cache)
 	reward_relation = 2
 	event_keys = list("scp_research_tier_up")
 	faction_weights = list(FACTION_GOC = 1, FACTION_UIU = 2, FACTION_MC_D = 3, FACTION_GOLDBACKER_REINZ = 2)
+	var/list/starting_levels = list()
+
+/datum/goi_objective/research_tier_up/on_start(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state)
+	snapshot_levels()
+
+/datum/goi_objective/research_tier_up/on_rep_absent(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state)
+	snapshot_levels()
+
+/datum/goi_objective/research_tier_up/proc/snapshot_levels()
+	starting_levels = list()
+	if(!GLOB.scp_research_tracker)
+		return
+	for(var/key in GLOB.scp_research_tracker.research_datums)
+		var/datum/scp_research/R = GLOB.scp_research_tracker.research_datums[key]
+		if(R)
+			starting_levels[key] = R.research_level
+
+/datum/goi_objective/research_tier_up/poll(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state)
+	if(completed || !GLOB.scp_research_tracker)
+		return
+	for(var/key in GLOB.scp_research_tracker.research_datums)
+		var/datum/scp_research/R = GLOB.scp_research_tracker.research_datums[key]
+		if(!R)
+			continue
+		if(R.research_level > (starting_levels[key] || 0))
+			add_progress(ss, state, 1)
+			return
 
 /datum/goi_objective/tech_advancement
 	id = "tech_advancement"
@@ -882,6 +926,19 @@ GLOBAL_LIST_EMPTY(goi_objective_pool_cache)
 	reward_relation = 2
 	event_keys = list("tech_unlocked")
 	faction_weights = list(FACTION_GOC = 1, FACTION_UIU = 1, FACTION_MC_D = 3, FACTION_GOLDBACKER_REINZ = 3)
+	var/starting_unlocked = 0
+
+/datum/goi_objective/tech_advancement/on_start(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state)
+	starting_unlocked = (GLOB.scp_research_director && GLOB.scp_research_director.tech_tree) ? length(GLOB.scp_research_director.tech_tree.unlocked_nodes) : 0
+
+/datum/goi_objective/tech_advancement/on_rep_absent(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state)
+	starting_unlocked = (GLOB.scp_research_director && GLOB.scp_research_director.tech_tree) ? length(GLOB.scp_research_director.tech_tree.unlocked_nodes) : 0
+
+/datum/goi_objective/tech_advancement/poll(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state)
+	if(completed || !GLOB.scp_research_director || !GLOB.scp_research_director.tech_tree)
+		return
+	if(length(GLOB.scp_research_director.tech_tree.unlocked_nodes) > starting_unlocked)
+		add_progress(ss, state, 1)
 
 /datum/goi_objective/anomaly_cleanup
 	id = "anomaly_cleanup"
@@ -1218,16 +1275,22 @@ GLOBAL_LIST_EMPTY(goi_objective_pool_cache)
 /datum/goi_asset/proc/get_items_for_group(group)
 	return item_types
 
+/datum/goi_asset/proc/is_security_locked(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state, group)
+	if(!min_security_path)
+		return FALSE
+	if(state && istype(src, /datum/goi_asset/deployment) && state.sec_override_until > world.time)
+		return FALSE
+	var/decl/security_state/security_state = scp_get_security_state()
+	var/decl/security_level/min_level = decls_repository.get_decl(min_security_path)
+	return (security_state && min_level && !security_state.current_security_level_is_same_or_higher_than(min_level))
+
 /datum/goi_asset/proc/get_block_reason(datum/controller/subsystem/goi_operations/ss, datum/goi_faction_state/state, group, mob/living/carbon/human/user)
 	if(!(group in groups))
 		return "This asset is not available to your group."
 	if(block_delta && scp_security_is(SEC_LEVEL_DELTA))
 		return "Asset requests are unavailable under Code Delta."
-	if(min_security_path)
-		var/decl/security_state/security_state = scp_get_security_state()
-		var/decl/security_level/min_level = decls_repository.get_decl(min_security_path)
-		if(security_state && min_level && !security_state.current_security_level_is_same_or_higher_than(min_level))
-			return "Requires [get_security_name()] or higher (current: [capitalize(scp_current_security_tag())])."
+	if(is_security_locked(ss, state, group))
+		return "Requires [get_security_name()] or higher (current: [capitalize(scp_current_security_tag())])."
 	if(state.favour < cost)
 		return "Not enough favour ([state.favour]/[cost])."
 	var/used = state.asset_purchases[id] || 0
@@ -1276,7 +1339,9 @@ GLOBAL_LIST_EMPTY(goi_objective_pool_cache)
 		"cooldown_left" = cooldown_left,
 		"security_required" = get_security_name(),
 		"available" = isnull(reason),
-		"reason" = reason
+		"reason" = reason,
+		"can_request_override" = (istype(src, /datum/goi_asset/deployment) && is_security_locked(ss, state, group)),
+		"override_seconds_left" = max(0, round((state.sec_override_until - world.time) / (1 SECONDS)))
 	)
 
 /datum/goi_asset/luxury_cigar_pack
@@ -1736,6 +1801,9 @@ GLOBAL_LIST_INIT(goi_playable_groups, list(FACTION_GOC, FACTION_UIU, FACTION_MC_
 	var/favour = 2
 	var/max_favour = 40
 	var/datum/goi_objective/active_objective = null
+	var/directive_started_at = 0
+	var/sec_override_until = 0
+	var/override_request_at = 0
 	var/list/completed_objectives = list()
 	var/completed_count = 0
 	var/max_completed = 4
@@ -1757,6 +1825,7 @@ SUBSYSTEM_DEF(goi_operations)
 	var/list/asset_catalog_by_id = list()
 	var/round_active = FALSE
 	var/max_active_deployments = 4
+	var/directive_reroll_time = 20 MINUTES
 
 /datum/controller/subsystem/goi_operations/Initialize()
 	. = ..()
@@ -1874,6 +1943,7 @@ SUBSYSTEM_DEF(goi_operations)
 	var/datum/goi_objective/O = new chosen_type()
 	O.on_start(src, S)
 	S.active_objective = O
+	S.directive_started_at = world.time
 	record_event(S, "Directive assigned: [O.name].")
 	log_game("GOI Operations: assigned directive '[O.id]' ([O.name]) to [group].")
 	var/mob/living/carbon/human/rep = notify_mob ? notify_mob : get_rep_mob(group)
@@ -2227,6 +2297,8 @@ SUBSYSTEM_DEF(goi_operations)
 	if(S.active_objective)
 		var/datum/goi_objective/O = S.active_objective
 		var/percent = O.target > 0 ? clamp(round(O.progress / O.target * 100), 0, 100) : 0
+		var/reroll_ready = S.directive_started_at > 0 && (world.time - S.directive_started_at) >= directive_reroll_time
+		var/reroll_seconds = S.directive_started_at > 0 ? max(0, round((S.directive_started_at + directive_reroll_time - world.time) / (1 SECONDS))) : 0
 		data["objective"] = list(
 			"id" = O.id,
 			"name" = O.name,
@@ -2238,6 +2310,8 @@ SUBSYSTEM_DEF(goi_operations)
 			"reward_favour" = O.reward_favour,
 			"reward_relation" = O.reward_relation,
 			"procurement" = O.is_procurement(),
+			"reroll_ready" = reroll_ready,
+			"reroll_seconds" = reroll_seconds,
 		)
 	var/list/assets = list()
 	for(var/datum/goi_asset/A in get_catalog_assets_for_group(group))
@@ -2273,6 +2347,66 @@ SUBSYSTEM_DEF(goi_operations)
 		to_chat(H, SPAN_WARNING("You are not a Group of Interest representative."))
 		return TRUE
 	switch(action)
+		if("request_override")
+			var/datum/goi_faction_state/S = get_state(group)
+			var/datum/goi_asset/A = asset_catalog_by_id[params["asset_id"]]
+			if(!S || !A || !istype(A, /datum/goi_asset/deployment) || !(group in A.groups))
+				to_chat(H, SPAN_WARNING("That deployment cannot be overridden."))
+				return TRUE
+			if(S.sec_override_until > world.time)
+				to_chat(H, SPAN_NOTICE("A security override is already active for [round((S.sec_override_until - world.time) / (1 SECONDS))]s."))
+				return TRUE
+			if(world.time < S.override_request_at + 1 MINUTES)
+				to_chat(H, SPAN_WARNING("You must wait before requesting another override."))
+				return TRUE
+			if(!A.is_security_locked(src, S, group))
+				to_chat(H, SPAN_NOTICE("The security lock on [A.name] is not currently active."))
+				return TRUE
+			var/client/admin_client = null
+			for(var/client/C in GLOB.admins)
+				if(!C || !C.mob || !C.holder || !(C.holder.rights & R_ADMIN))
+					continue
+				if(C.is_afk())
+					continue
+				admin_client = C
+				break
+			if(!admin_client)
+				to_chat(H, SPAN_WARNING("No active administrators are available to review the override request."))
+				return TRUE
+			S.override_request_at = world.time
+			record_event(S, "[H.real_name] requested a security override for [A.name].")
+			log_and_message_staff("GOI: [key_name(H)] requested a security override for [A.name] ([group]).")
+			var/choice = tgui_alert(admin_client.mob, "[key_name(H)] ([group]) requests a security-lock override to deploy [A.name] at [capitalize(scp_current_security_tag())]. Allow?", "GOI Security Override Request", list("Allow", "Deny"))
+			if(choice == "Allow")
+				S.sec_override_until = world.time + 5 MINUTES
+				record_event(S, "Security override authorized for [A.name] (5 minutes).")
+				log_and_message_staff("GOI: [admin_client.ckey] authorized a security override for [H.real_name] ([group]) to deploy [A.name].")
+				log_game("GOI Operations: [group] security override authorized by [admin_client.ckey] for [A.id] until [time2text(world.time + 5 MINUTES, "hh:mm:ss")].")
+				to_chat(H, SPAN_NOTICE("An administrator authorized the security override for [A.name] (5 minutes)."))
+			else
+				record_event(S, "Security override request for [A.name] denied.")
+				log_and_message_staff("GOI: [admin_client.ckey] denied a security override for [H.real_name] ([group]) to deploy [A.name].")
+				to_chat(H, SPAN_WARNING("An administrator denied the security override for [A.name]."))
+			update_ui()
+			return TRUE
+		if("reroll_directive")
+			var/datum/goi_faction_state/S = get_state(group)
+			if(!S || !S.active_objective)
+				to_chat(H, SPAN_WARNING("You have no active directive to reroll."))
+				return TRUE
+			if(S.directive_started_at <= 0 || (world.time - S.directive_started_at) < directive_reroll_time)
+				to_chat(H, SPAN_WARNING("The directive reroll timer has not elapsed yet."))
+				return TRUE
+			var/datum/goi_objective/old_objective = S.active_objective
+			S.last_objective_id = old_objective.id
+			S.active_objective = null
+			S.directive_started_at = 0
+			record_event(S, "Directive rerolled: [old_objective.name].")
+			log_game("GOI Operations: [group] rerolled directive '[old_objective.id]' ([old_objective.name]).")
+			var/datum/goi_objective/new_objective = assign_objective(group, null, H)
+			if(!new_objective)
+				to_chat(H, SPAN_WARNING("No replacement directive could be assigned."))
+			return TRUE
 		if("requisition")
 			var/asset_id = params["asset_id"]
 			if(asset_id)
