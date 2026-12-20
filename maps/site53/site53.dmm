@@ -48170,7 +48170,16 @@
 	id_tag = "lock096";
 	name = "SCP-096 Lockdown Control";
 	pixel_y = 2;
-	req_access = list("ACCESS_SECURITY_LEVEL4")
+	req_access = list("ACCESS_SECURITY_LEVEL4");
+	pixel_x = 5
+	},
+/obj/machinery/button/blast_door{
+	dir = 8;
+	id_tag = "096observe";
+	name = "SCP-096 Observation Shutters";
+	pixel_y = 2;
+	req_access = list("ACCESS_SECURITY_LEVEL4");
+	pixel_x = -4
 	},
 /turf/simulated/floor/tiled/vertical,
 /area/site53/uhcz/scp096)
