@@ -5896,7 +5896,7 @@
 	},
 /obj/machinery/door/blast/shutters{
 	name = "MTF Dormitory Gate";
-	id_tag = "MTFDORM"
+	id_tag = "MTFDORM2"
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
@@ -9416,7 +9416,7 @@
 /obj/structure/window/phoronreinforced/full,
 /obj/machinery/door/blast/shutters{
 	name = "MTF Dormitory Gate";
-	id_tag = "MTFDORM"
+	id_tag = "MTFDORM2"
 	},
 /turf/unsimulated/floor/plating,
 /area/centcom)
@@ -9478,6 +9478,16 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
+"vc" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B"
+	},
+/obj/machinery/door/blast/shutters{
+	name = "MTF Dormitory Gate";
+	id_tag = "MTFDORM2"
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "vd" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 10
@@ -11420,22 +11430,13 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/chaos)
 "zb" = (
-/obj/structure/grille,
-/obj/structure/window/phoronreinforced{
-	dir = 8
+/obj/effect/floor_decal/corner/white/mono{
+	color = "#E5511B"
 	},
-/obj/structure/window/phoronreinforced{
-	dir = 4
-	},
-/obj/structure/window/phoronreinforced/full,
-/obj/machinery/door/blast/shutters{
-	name = "Ethics Committee Shutters";
-	id_tag = "ETHICSCMT2"
-	},
-/obj/structure/bed/chair/armchair/green{
-	dir = 1
-	},
-/turf/simulated/floor,
+/obj/structure/table/rack,
+/obj/item/storage/firstaid/combat,
+/obj/item/storage/firstaid/adv,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "zc" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -14640,7 +14641,7 @@
 /obj/structure/window/phoronreinforced/full,
 /obj/machinery/door/blast/shutters{
 	name = "MTF Dormitory Gate";
-	id_tag = "MTFDORM"
+	id_tag = "MTFDORM2"
 	},
 /turf/unsimulated/floor/plating,
 /area/centcom)
@@ -17976,7 +17977,14 @@
 /obj/machinery/button/blast_door{
 	id_tag = "MTFDORM";
 	name = "MTF Dorms Relase";
-	req_access = list("ACCESS_MTF")
+	req_access = list("ACCESS_MTF");
+	pixel_y = -2
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "MTFDORM2";
+	name = "MTF Hallway Relase";
+	req_access = list("ACCESS_MTF");
+	pixel_y = 6
 	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
@@ -18938,6 +18946,17 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
+"OV" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 1;
+	color = "#272B5B"
+	},
+/obj/machinery/door/blast/shutters{
+	name = "MTF Dormitory Gate";
+	id_tag = "MTFDORM2"
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom)
 "OW" = (
 /obj/structure/railing/mapped{
 	dir = 1
@@ -19159,6 +19178,13 @@
 	pixel_x = 4
 	},
 /turf/simulated/floor/carpet/green,
+/area/centcom)
+"Pu" = (
+/obj/machinery/door/blast/shutters{
+	name = "MTF Dormitory Gate";
+	id_tag = "MTFDORM2"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
 "Pv" = (
 /obj/structure/bed/chair/comfy/black,
@@ -19877,7 +19903,6 @@
 /obj/item/storage/firstaid/toxin,
 /obj/item/storage/firstaid/toxin,
 /obj/item/storage/firstaid/toxin,
-/obj/item/storage/firstaid/adv,
 /obj/item/storage/firstaid/adv,
 /obj/item/storage/firstaid/adv,
 /obj/item/storage/firstaid/adv,
@@ -22028,12 +22053,9 @@
 /obj/effect/floor_decal/corner/white/border{
 	color = "#E5511B"
 	},
-/obj/structure/closet/secure_closet/guard/epsilon11leader,
 /obj/machinery/status_display{
 	pixel_y = -32
 	},
-/obj/item/clothing/under/mtf/epsilon11,
-/obj/item/clothing/head/beret/mtf,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "VG" = (
@@ -23025,6 +23047,15 @@
 /obj/item/reagent_containers/ivbag/blood/OMinus,
 /turf/simulated/floor/tiled/white/corner,
 /area/centcom/goc)
+"Yd" = (
+/obj/effect/floor_decal/corner/white/mono{
+	color = "#E5511B"
+	},
+/obj/structure/closet/secure_closet/guard/epsilon11leader,
+/obj/item/clothing/head/beret/mtf,
+/obj/item/clothing/under/mtf/epsilon11,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom)
 "Ye" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#635636";
@@ -33463,7 +33494,7 @@ tq
 tq
 tq
 pz
-zb
+pz
 pz
 pz
 tq
@@ -35467,9 +35498,9 @@ tq
 tq
 tq
 tq
-Ft
-Ke
-Io
+OV
+Pu
+vc
 tq
 tq
 tq
@@ -37874,7 +37905,7 @@ ab
 ab
 tq
 bD
-HX
+Kh
 vF
 tq
 Re
@@ -38075,9 +38106,9 @@ ab
 ab
 ab
 tq
-tq
-tq
-tq
+Yd
+HX
+zb
 tq
 tq
 tq
@@ -38276,11 +38307,11 @@ ab
 ab
 ab
 ab
-ab
-ab
-ab
-ab
-ab
+aa
+aa
+aa
+aa
+aa
 ab
 ab
 ab
