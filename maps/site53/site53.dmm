@@ -1440,6 +1440,10 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
+"aow" = (
+/obj/structure/coatrack,
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "aoC" = (
 /obj/structure/disposalpipe/segment{
 	dir = 1;
@@ -2116,6 +2120,15 @@
 /obj/structure/cryofeed,
 /turf/simulated/floor/tiled/white,
 /area/site53/surface/bunker)
+"auR" = (
+/obj/machinery/requests_console{
+	department = "Assistant Research Director";
+	departmentType = 5;
+	name = "Assistant Medical Director's Requests Console";
+	pixel_x = 30
+	},
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "auU" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 5
@@ -2550,6 +2563,15 @@
 	},
 /turf/simulated/floor/carpet/blue3,
 /area/site53/uez/commandpanicbunker)
+"ayc" = (
+/obj/machinery/requests_console{
+	department = "Assistant Engineering Director";
+	departmentType = 7;
+	name = "Assistant Medical Director's Requests Console";
+	pixel_y = -32
+	},
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "aye" = (
 /obj/effect/landmark/start{
 	name = "Chef"
@@ -2897,6 +2919,13 @@
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
+"aCu" = (
+/obj/structure/flora/pottedplant/fern,
+/obj/effect/floor_decal/corner/research/border{
+	dir = 9
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "aCw" = (
 /obj/machinery/light{
 	dir = 1
@@ -4840,10 +4869,6 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/lowertrams/restaurantkitchenarea)
-"aVU" = (
-/obj/effect/floor_decal/corner/research/border,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "aVX" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -9939,6 +9964,13 @@
 /obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor,
 /area/site53/ulcz/office)
+"bTf" = (
+/obj/machinery/door/airlock/glass/research{
+	name = "Researcher Equipment Room";
+	req_access = list("ACCESS_SCIENCE_LEVEL1")
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/reswing/researchwing)
 "bTj" = (
 /obj/machinery/hologram/holopad,
 /obj/effect/floor_decal/industrial/outline{
@@ -10925,6 +10957,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/mining/miningops)
+"cdl" = (
+/obj/machinery/door/airlock/command{
+	name = "Assistant Research Director";
+	req_access = list("ACCESS_SCIENCE_LEVEL3")
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/reswing/researchwing)
 "cdo" = (
 /obj/machinery/cooker/grill,
 /obj/effect/floor_decal/corner/black/diagonal,
@@ -12423,6 +12462,10 @@
 	},
 /turf/simulated/floor/tiled,
 /area/site53/llcz/dclass/primaryhallway)
+"cru" = (
+/obj/effect/floor_decal/corner/research/border,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "crv" = (
 /obj/structure/flora/ausbushes/brflowers,
 /obj/structure/railing/mapped{
@@ -12818,14 +12861,6 @@
 	},
 /turf/simulated/floor/tiled/white/corner,
 /area/site53/ulcz/scp912)
-"cvu" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/machinery/photocopier/faxmachine{
-	department = "Assistant Research Director's Office";
-	send_access = list("ACCESS_SCIENCE_LEVEL4")
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/reswing/researchwing)
 "cvC" = (
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 4
@@ -12849,15 +12884,6 @@
 	dir = 1
 	},
 /area/site53/medical/exam_room)
-"cvM" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/folder/blue,
-/obj/item/stamp/ce{
-	pixel_y = 2;
-	pixel_x = 8
-	},
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "cvT" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -13478,6 +13504,9 @@
 /obj/item/clothing/gloves/thick/botany,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/lowertrams/restaurantkitchenarea)
+"cCi" = (
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "cCr" = (
 /obj/structure/table/standard,
 /obj/random/coin,
@@ -13500,14 +13529,6 @@
 /obj/item/reagent_containers/food/snacks/meatsteak,
 /turf/simulated/floor/carpet,
 /area/site53/ulcz/scp082/dining)
-"cCL" = (
-/obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/door/blast/shutters{
-	id_tag = "AED Office";
-	name = "Office Privacy Shutters"
-	},
-/turf/simulated/floor/plating,
-/area/site53/engineering/storage)
 "cCM" = (
 /obj/structure/railing/mapped{
 	dir = 8
@@ -14258,6 +14279,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lhcz/scp049containment)
+"cKp" = (
+/obj/machinery/alarm{
+	pixel_y = 23;
+	req_access = list("ACCESS_SECURITY_LEVEL1")
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "cKD" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -14349,10 +14377,10 @@
 /turf/simulated/floor/reinforced,
 /area/site53/tram/scpcar)
 "cLh" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
+/obj/structure/table/rack/gunrack,
+/obj/item/gun/projectile/scp/automatic/m4a1,
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "cLk" = (
 /obj/effect/wallframe_spawn/reinforced,
 /obj/machinery/door/blast/shutters/open{
@@ -15529,25 +15557,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/medical/infirmary)
-"cUP" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/machinery/button/blast_door{
-	id_tag = "GC Office";
-	name = "Privacy Shutters Control";
-	dir = 4;
-	pixel_y = 2;
-	pixel_x = -5
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "EZSec Lockdown";
-	name = "EZ Security Center Lockdown Control";
-	req_access = list("ACCESS_SECURITY_LEVEL2");
-	pixel_y = 2;
-	dir = 4;
-	pixel_x = 5
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "cVc" = (
 /obj/machinery/door/blast/regular{
 	id_tag = "SCP082Outer";
@@ -17174,6 +17183,15 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/hallways)
+"dkA" = (
+/obj/machinery/button/blast_door{
+	dir = 1;
+	id_tag = "AED Office";
+	name = "Privacy Shutters Control";
+	pixel_y = -25
+	},
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "dkB" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 1
@@ -17567,6 +17585,13 @@
 	},
 /turf/simulated/floor,
 /area/site53/ulcz/hallways)
+"dpi" = (
+/obj/effect/floor_decal/corner/yellow/mono,
+/obj/structure/closet/secure_closet/engineering_welding{
+	req_access = list("ACCESS_ENGINEERING_LEVEL1")
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "dpk" = (
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/securitypost)
@@ -18287,24 +18312,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
-"dvl" = (
-/obj/structure/closet/secure_closet/guard/guard_commander,
-/obj/item/clothing/accessory/solgov/rank/fleet/officer/o6,
-/obj/item/clothing/suit/armor/hos,
-/obj/item/clothing/suit/armor/hos/jensen,
-/obj/item/clothing/suit/armor/hos/coat,
-/obj/item/clothing/suit/armor/hos/vest,
-/obj/item/folder,
-/obj/item/folder/red,
-/obj/item/folder/white,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/box/a556,
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "dvu" = (
 /obj/effect/landmark{
 	name = "scp343"
@@ -18406,6 +18413,15 @@
 	},
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/commandpanicbunker)
+"dwp" = (
+/obj/effect/wallframe_spawn/reinforced,
+/obj/machinery/door/blast/shutters{
+	id_tag = "ARD Office";
+	name = "Office Privacy Shutters";
+	dir = 8
+	},
+/turf/simulated/floor/plating,
+/area/site53/reswing/researchwing)
 "dwq" = (
 /obj/machinery/power/breakerbox/activated{
 	RCon_tag = "Hub Bypass"
@@ -20284,10 +20300,6 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/site53/surface/explorers/surrounding)
-"dOa" = (
-/obj/machinery/light,
-/turf/simulated/floor/wood/ebony,
-/area/site53/reswing/researchwing)
 "dOe" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -21692,6 +21704,17 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp912)
+"eaX" = (
+/obj/effect/floor_decal/industrial/outline/yellow,
+/obj/machinery/portable_atmospherics/powered/pump/filled,
+/obj/machinery/atmospherics/portables_connector{
+	dir = 4
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "ebh" = (
 /obj/machinery/light{
 	dir = 1
@@ -24486,6 +24509,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
+"eEH" = (
+/obj/structure/extinguisher_cabinet{
+	dir = 8;
+	pixel_x = 30
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "eER" = (
 /obj/effect/paint_stripe/red,
 /obj/effect/paint_stripe/red,
@@ -25314,6 +25344,16 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
+"eMX" = (
+/obj/structure/bed/chair,
+/obj/effect/floor_decal/corner/research/border{
+	dir = 5
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "eNc" = (
 /obj/effect/floor_decal/corner/beige/border{
 	dir = 1
@@ -25526,6 +25566,13 @@
 /obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor,
 /area/site53/llcz/mining/miningops)
+"eOV" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/machinery/photocopier{
+	pixel_y = 4
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "ePb" = (
 /obj/structure/bed/chair/office/comfy/black{
 	dir = 8
@@ -26679,8 +26726,12 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/hallway)
 "eZY" = (
-/turf/simulated/floor/wood/ebony,
-/area/site53/reswing/researchwing)
+/obj/effect/floor_decal/corner/yellow/half{
+	dir = 4
+	},
+/obj/structure/reagent_dispensers/fueltank,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "eZZ" = (
 /obj/effect/floor_decal/corner/keter/border,
 /obj/structure/cable/green{
@@ -27028,6 +27079,13 @@
 /obj/item/shield/riot/metal,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
+"fcS" = (
+/obj/structure/bed/chair,
+/obj/effect/floor_decal/corner/research/border{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "fcX" = (
 /obj/effect/floor_decal/corner/orange/half{
 	dir = 1
@@ -29965,6 +30023,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
+"fGM" = (
+/obj/machinery/door/airlock/command{
+	name = "Senior Engineer Equipment Storage";
+	req_access = list("ACCESS_ENGINEERING_LEVEL3")
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/engineering/storage)
 "fHf" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -31225,14 +31290,6 @@
 	},
 /turf/simulated/floor,
 /area/site53/llcz/dclass/primaryhallway)
-"fRY" = (
-/obj/machinery/photocopier/faxmachine{
-	department = "Assistant Engineering Director's Office";
-	send_access = list("ACCESS_ENGINEERING_LEVEL4")
-	},
-/obj/structure/table/woodentable_reinforced/walnut,
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
 "fSa" = (
 /obj/machinery/fire_retardant_sprinkler,
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -31790,15 +31847,6 @@
 	},
 /turf/simulated/floor,
 /area/site53/uhcz/scp096)
-"fWZ" = (
-/obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/door/blast/shutters{
-	id_tag = "ARD Office";
-	name = "Office Privacy Shutters";
-	dir = 8
-	},
-/turf/simulated/floor/plating,
-/area/site53/reswing/researchwing)
 "fXd" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -31845,6 +31893,11 @@
 	dir = 4
 	},
 /area/site53/uhcz/hallways)
+"fXz" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "fXH" = (
 /obj/effect/paint_stripe/orange,
 /obj/machinery/status_display,
@@ -32297,15 +32350,6 @@
 /obj/structure/flora/grass/brown,
 /turf/simulated/floor/exoplanet/snow,
 /area/site53/surface/surface/east)
-"gbS" = (
-/obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/door/blast/regular/open{
-	name = "Panic Shelter Lockdown";
-	id_tag = "PanicL";
-	dir = 4
-	},
-/turf/simulated/floor/plating,
-/area/site53/entrancezone/hallway)
 "gbW" = (
 /obj/machinery/light{
 	dir = 4
@@ -35284,14 +35328,6 @@
 /obj/effect/floor_decal/corner/yellow/bordercorner,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/hallway)
-"gGy" = (
-/obj/machinery/camera/network/entrance{
-	c_tag = "Engineering Assistant Engineering Director's Office";
-	dir = 8;
-	name = "engineering"
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
 "gGz" = (
 /obj/effect/floor_decal/industrial/outline/yellow,
 /obj/structure/closet/crate/secure/biohazard,
@@ -36247,6 +36283,10 @@
 /obj/machinery/floodlight,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
+"gPP" = (
+/obj/structure/bed/chair,
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "gPQ" = (
 /obj/structure/cable{
 	d1 = 2;
@@ -37581,6 +37621,16 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/chapel)
+"haz" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 14
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "haA" = (
 /obj/structure/cable/cyan{
 	icon_state = "1-2";
@@ -39633,6 +39683,23 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/logistics/logistics)
+"hsS" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/machinery/camera/network/entrance{
+	dir = 8;
+	c_tag = "EZ Security Center Guard Commander's Office"
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "GCIO";
+	name = "Guard Commander Inner Office";
+	dir = 4;
+	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
+	pixel_x = 25
+	},
+/turf/simulated/floor/carpet/blue,
+/area/site53/uez/guardcommander)
 "hsU" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -39685,6 +39752,9 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/office)
+"hts" = (
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "htA" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -40417,6 +40487,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/scp012)
+"hBx" = (
+/obj/effect/floor_decal/corner/research/border{
+	dir = 10
+	},
+/obj/structure/flora/pottedplant/fern,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "hBz" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 4
@@ -41895,6 +41972,16 @@
 	},
 /turf/simulated/floor,
 /area/site53/reswing/lowres/researchoffices)
+"hOS" = (
+/obj/structure/filingcabinet,
+/obj/structure/filingcabinet{
+	pixel_x = 10
+	},
+/obj/structure/filingcabinet{
+	pixel_x = -10
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "hOW" = (
 /obj/effect/floor_decal/corner/orange/bordercorner{
 	dir = 4
@@ -44277,13 +44364,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/commandpanicbunker)
-"iqU" = (
-/obj/effect/floor_decal/corner/yellow/half{
-	dir = 4
-	},
-/obj/structure/reagent_dispensers/fueltank,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "iqV" = (
 /obj/machinery/door/airlock/hatch/maintenance{
 	name = "Research Wing Maintenance";
@@ -45047,6 +45127,16 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
+"iyp" = (
+/obj/structure/table/standard,
+/obj/machinery/door/window/brigdoor/northleft{
+	req_access = list("ACCESS_SECURITY_LEVEL2")
+	},
+/obj/machinery/door/window/brigdoor/southright{
+	req_access = list("ACCESS_SECURITY_LEVEL2")
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/entrancezone/hallway)
 "iyt" = (
 /obj/machinery/light/small{
 	dir = 8
@@ -47803,6 +47893,13 @@
 /obj/machinery/light,
 /turf/simulated/floor/tiled/white/small,
 /area/site53/llcz/dclass/medicalpost/morgue)
+"iYY" = (
+/obj/effect/floor_decal/corner/research/border{
+	dir = 8
+	},
+/obj/structure/closet/secure_closet/scientist,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "iZj" = (
 /obj/effect/floor_decal/corner/red/border,
 /turf/simulated/floor/tiled/white/monotile,
@@ -48392,14 +48489,6 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/scp082/bedroom)
-"jfd" = (
-/obj/machinery/door/blast/regular/open{
-	dir = 4;
-	id_tag = "RLW";
-	name = "Representitive Checkpoint Lockdown"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/entrancezone/hallway)
 "jfg" = (
 /obj/structure/railing/mapped{
 	dir = 1
@@ -50135,9 +50224,6 @@
 /obj/structure/window/phoronreinforced,
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/sitedirector)
-"jvW" = (
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "jvY" = (
 /obj/effect/landmark/start{
 	name = "Robot"
@@ -51205,27 +51291,6 @@
 	},
 /turf/simulated/wall/r_wall/prepainted,
 /area/site53/science/aiccore)
-"jFS" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/paper_bin{
-	pixel_y = 4;
-	pixel_x = -4
-	},
-/obj/item/pen{
-	pixel_y = 4;
-	pixel_x = -4
-	},
-/obj/item/stamp/captain{
-	pixel_x = 8;
-	pixel_y = 2;
-	name = "Guard Commander's rubber stamp"
-	},
-/obj/item/stamp/denied{
-	pixel_y = 8;
-	pixel_x = 8
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "jFZ" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -53667,6 +53732,14 @@
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/maintenance)
+"kcg" = (
+/obj/machinery/camera/network/entrance{
+	c_tag = "Engineering Assistant Engineering Director's Office";
+	dir = 8;
+	name = "engineering"
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "kch" = (
 /obj/structure/filingcabinet,
 /obj/effect/floor_decal/corner/grey/border{
@@ -54132,12 +54205,6 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp1507observation)
-"khD" = (
-/obj/effect/floor_decal/corner/research/border{
-	dir = 6
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "khK" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/auxstorage)
@@ -54167,11 +54234,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/dclass/luxuryhall)
-"kii" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "kik" = (
 /obj/structure/table/standard,
 /obj/machinery/button/blast_door{
@@ -54691,6 +54753,17 @@
 "kmC" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082)
+"kmE" = (
+/obj/effect/floor_decal/corner/research/border{
+	dir = 8
+	},
+/obj/structure/closet/secure_closet/scientist,
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "kmH" = (
 /obj/effect/floor_decal/corner/yellow/border,
 /obj/effect/floor_decal/corner/yellow/border{
@@ -54859,12 +54932,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/upper_surface/breachshelter)
-"kok" = (
-/obj/structure/bed/chair/office/comfy/yellow{
-	dir = 1
-	},
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "kon" = (
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/engineering/controlroom)
@@ -54957,15 +55024,6 @@
 /obj/effect/floor_decal/corner/red/diagonal,
 /turf/simulated/floor/tiled/dark,
 /area/site53/logistics/logistics)
-"koY" = (
-/obj/machinery/button/blast_door{
-	dir = 1;
-	id_tag = "AED Office";
-	name = "Privacy Shutters Control";
-	pixel_y = -25
-	},
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "kpb" = (
 /obj/structure/coatrack,
 /turf/simulated/floor/wood/mahogany,
@@ -55045,6 +55103,14 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/entrance_checkpoint)
+"kpL" = (
+/obj/effect/floor_decal/corner/yellow/mono,
+/obj/structure/closet/secure_closet/engineering_personal{
+	req_access = list("ACCESS_ENGINEERING_LEVEL3");
+	name = "Senior Engineer's Locker"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "kqd" = (
 /obj/effect/floor_decal/corner/lightgrey/bordercorner{
 	dir = 4
@@ -55195,7 +55261,7 @@
 /obj/machinery/door/blast/regular/open{
 	name = "Panic Shelter Lockdown";
 	id_tag = "PanicL";
-	dir = 8
+	dir = 4
 	},
 /turf/simulated/floor/plating,
 /area/site53/entrancezone/hallway)
@@ -55244,6 +55310,14 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/site53/medical/mentalhealth/office)
+"krZ" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "ksi" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/cable{
@@ -55822,13 +55896,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/logistics/logistics)
-"kxl" = (
-/obj/machinery/door/airlock/command{
-	name = "Senior Engineer Equipment Storage";
-	req_access = list("ACCESS_ENGINEERING_LEVEL3")
-	},
-/turf/simulated/floor/tiled/dark,
-/area/site53/engineering/storage)
 "kxm" = (
 /obj/structure/hygiene/sink{
 	pixel_y = -13
@@ -56673,6 +56740,15 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/uhcz/securitypost)
+"kEK" = (
+/obj/effect/floor_decal/corner/research/border{
+	dir = 4
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "kEP" = (
 /obj/machinery/light,
 /obj/structure/flora/pottedplant/large,
@@ -56784,6 +56860,15 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/mentalhealth/isolation)
+"kFy" = (
+/obj/effect/floor_decal/corner/yellow/half{
+	dir = 8
+	},
+/obj/effect/landmark/start{
+	name = "Senior Engineer"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "kFI" = (
 /obj/structure/table/standard,
 /obj/item/storage/box/syringegun,
@@ -57242,13 +57327,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/restaurantkitchenarea)
-"kKN" = (
-/obj/machinery/door/airlock/command{
-	name = "Assistant Research Director";
-	req_access = list("ACCESS_SCIENCE_LEVEL3")
-	},
-/turf/simulated/floor/tiled/dark/small,
-/area/site53/reswing/researchwing)
 "kKS" = (
 /obj/machinery/door/airlock/glass/command{
 	name = "Marshall Carter and Dark liaison's office"
@@ -57480,6 +57558,16 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lhcz/scp1102room)
+"kNt" = (
+/obj/structure/filingcabinet,
+/obj/structure/filingcabinet{
+	pixel_x = 10
+	},
+/obj/structure/filingcabinet{
+	pixel_x = -10
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "kNw" = (
 /obj/structure/cable{
 	d1 = 16;
@@ -58199,6 +58287,15 @@
 /obj/effect/floor_decal/corner/red/mono,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/lowertrams/hub)
+"kUy" = (
+/obj/structure/bed/chair/office/comfy/yellow{
+	dir = 1
+	},
+/obj/effect/landmark/start{
+	name = "Assistant Research Director"
+	},
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "kUz" = (
 /obj/machinery/seed_extractor,
 /obj/structure/window/reinforced{
@@ -58495,22 +58592,14 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/medical/morgue)
 "kWu" = (
-/obj/machinery/light{
-	dir = 4
+/obj/effect/wallframe_spawn/reinforced,
+/obj/machinery/door/blast/regular/open{
+	name = "Panic Shelter Lockdown";
+	id_tag = "PanicL";
+	dir = 8
 	},
-/obj/machinery/camera/network/entrance{
-	dir = 8;
-	c_tag = "EZ Security Center Guard Commander's Office"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "GCIO";
-	name = "Guard Commander Inner Office";
-	dir = 4;
-	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
-	pixel_x = 25
-	},
-/turf/simulated/floor/carpet/blue,
-/area/site53/uez/guardcommander)
+/turf/simulated/floor/plating,
+/area/site53/entrancezone/hallway)
 "kWF" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 4
@@ -58644,6 +58733,9 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/upper_surface/breachshelter)
+"kXY" = (
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "kYa" = (
 /obj/structure/flora/pottedplant/floorleaf,
 /obj/machinery/light{
@@ -59977,14 +60069,6 @@
 /obj/effect/floor_decal/spline/fancy/wood,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
-"lkx" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/machinery/photocopier/faxmachine{
-	department = "Guard Commander's Office";
-	send_access = list("ACCESS_SECURITY_LEVEL4")
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "lkF" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -60610,11 +60694,13 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/lowertrams/janitoroffice)
-"lre" = (
+"lrk" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 14
+	},
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "lrm" = (
 /obj/machinery/camera/network/engineering,
 /obj/machinery/firealarm{
@@ -60726,6 +60812,10 @@
 	dir = 4
 	},
 /area/site53/uhcz/hallways)
+"lsu" = (
+/obj/machinery/light,
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "lsv" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 6
@@ -61264,15 +61354,6 @@
 /obj/machinery/camera/network/entrance,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/commandpanicbunker)
-"lyc" = (
-/obj/machinery/requests_console{
-	department = "Assistant Research Director";
-	departmentType = 5;
-	name = "Assistant Medical Director's Requests Console";
-	pixel_x = 30
-	},
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "lyg" = (
 /obj/structure/table/steel_reinforced,
 /obj/machinery/light{
@@ -61644,6 +61725,14 @@
 	},
 /turf/simulated/wall/r_titanium,
 /area/site53/entrancezone/hallway)
+"lCI" = (
+/obj/machinery/alarm{
+	dir = 8;
+	pixel_x = 25;
+	req_access = list("ACCESS_SECURITY_LEVEL1")
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "lCO" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -61668,13 +61757,6 @@
 /obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/blackgrid,
 /area/site53/engineering/selfdestruct)
-"lDk" = (
-/obj/structure/bed/chair,
-/obj/effect/floor_decal/corner/research/border{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "lDl" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 4
@@ -61689,6 +61771,11 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/science/seniorresearcherb)
+"lDw" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "lDx" = (
 /obj/machinery/light{
 	dir = 4
@@ -62811,13 +62898,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/hallways)
-"lNt" = (
-/obj/machinery/alarm{
-	pixel_y = 23;
-	req_access = list("ACCESS_SECURITY_LEVEL1")
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/reswing/researchwing)
 "lNB" = (
 /obj/structure/filingcabinet,
 /obj/machinery/light{
@@ -63053,16 +63133,6 @@
 	},
 /turf/simulated/wall/r_titanium,
 /area/site53/llcz/dclass/isolation)
-"lPJ" = (
-/obj/structure/filingcabinet/golden{
-	pixel_x = 10
-	},
-/obj/structure/filingcabinet/golden,
-/obj/structure/filingcabinet/golden{
-	pixel_x = -10
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "lPK" = (
 /obj/machinery/button/blast_door{
 	dir = 4;
@@ -63141,6 +63211,11 @@
 /obj/effect/paint_stripe/yellow,
 /turf/simulated/wall/prepainted,
 /area/site53/reswing/lowres/Lowerresearchwing)
+"lQQ" = (
+/obj/effect/floor_decal/corner/green/half,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/bridge)
 "lQU" = (
 /obj/effect/floor_decal/corner/paleblue/bordercorner{
 	dir = 8
@@ -63782,16 +63857,6 @@
 /obj/structure/railing/mapped,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/scp012)
-"lXh" = (
-/obj/machinery/button/blast_door{
-	id_tag = "GCIO";
-	name = "Guard Commander Inner Office";
-	dir = 4;
-	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
-	pixel_x = -25
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "lXj" = (
 /obj/effect/floor_decal/corner/red/mono,
 /obj/structure/cable{
@@ -63961,11 +64026,6 @@
 	},
 /turf/simulated/floor/bluegrid/airless,
 /area/site53/upper_surface/serverfarminterior)
-"lYY" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "lZr" = (
 /obj/effect/catwalk_plated/dark,
 /obj/machinery/door/airlock/highsecurity{
@@ -64734,6 +64794,15 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/site53/reswing/robotics)
+"mgM" = (
+/obj/structure/bed/chair/office/comfy/purple{
+	dir = 8
+	},
+/obj/effect/landmark/start{
+	name = "Assistant Research Director"
+	},
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "mgT" = (
 /obj/structure/disposalpipe/trunk{
 	dir = 8
@@ -65329,15 +65398,6 @@
 	dir = 1
 	},
 /area/site53/uhcz/scp457containment)
-"mnj" = (
-/obj/effect/floor_decal/corner/yellow/half{
-	dir = 4
-	},
-/obj/effect/landmark/start{
-	name = "Senior Engineer"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "mnk" = (
 /obj/machinery/door/blast/regular{
 	dir = 4;
@@ -66466,10 +66526,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
-"myi" = (
-/obj/structure/coatrack,
-/turf/simulated/floor/wood/ebony,
-/area/site53/reswing/researchwing)
 "myj" = (
 /obj/effect/wallframe_spawn/reinforced/titanium,
 /obj/structure/cable/green{
@@ -69245,6 +69301,18 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/lowertrams/brownline)
+"mYn" = (
+/obj/machinery/door/airlock/command{
+	name = "Guard Commander's Office";
+	req_access = list("ACCESS_SECURITY_LEVEL5")
+	},
+/obj/machinery/door/blast/regular{
+	dir = 4;
+	id_tag = "GCIO";
+	name = "Gaurd Commander Lockdown Blastdoor"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/uez/guardcommander)
 "mYp" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 1
@@ -69477,6 +69545,9 @@
 /obj/machinery/light,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/surface/bunker)
+"nbe" = (
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "nbg" = (
 /obj/item/clothing/ears/earmuffs,
 /obj/item/clothing/ears/earmuffs,
@@ -69708,16 +69779,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/maintenance/surfacewest)
-"ncz" = (
-/obj/structure/table/standard,
-/obj/machinery/door/window/brigdoor/northleft{
-	req_access = list("ACCESS_SECURITY_LEVEL2")
-	},
-/obj/machinery/door/window/brigdoor/southright{
-	req_access = list("ACCESS_SECURITY_LEVEL2")
-	},
-/turf/simulated/floor/tiled/dark/small,
-/area/site53/entrancezone/hallway)
 "ncA" = (
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 8
@@ -70664,10 +70725,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/hallways)
-"nnB" = (
-/obj/structure/bed/chair,
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
 "nnE" = (
 /obj/machinery/apc{
 	dir = 4;
@@ -73056,14 +73113,6 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/upper_surface/commstower)
-"nLu" = (
-/obj/machinery/alarm{
-	dir = 8;
-	pixel_x = 25;
-	req_access = list("ACCESS_SECURITY_LEVEL1")
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
 "nLw" = (
 /obj/effect/paint_stripe/blue,
 /obj/machinery/door_timer{
@@ -73267,6 +73316,25 @@
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/checkequip)
+"nNq" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/machinery/button/blast_door{
+	id_tag = "GC Office";
+	name = "Privacy Shutters Control";
+	dir = 4;
+	pixel_y = 2;
+	pixel_x = -5
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "EZSec Lockdown";
+	name = "EZ Security Center Lockdown Control";
+	req_access = list("ACCESS_SECURITY_LEVEL2");
+	pixel_y = 2;
+	dir = 4;
+	pixel_x = 5
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "nNx" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -73602,15 +73670,6 @@
 	dir = 1
 	},
 /area/site53/upper_surface/commstower)
-"nRp" = (
-/obj/effect/floor_decal/corner/research/border{
-	dir = 4
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "nRv" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -74182,6 +74241,15 @@
 	},
 /turf/simulated/wall/r_titanium,
 /area/site53/llcz/dclass/primaryhallway)
+"nXt" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/item/folder/blue,
+/obj/item/stamp/rd{
+	pixel_x = 8;
+	pixel_y = 2
+	},
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "nXu" = (
 /obj/structure/cable/green{
 	d1 = 2;
@@ -75198,16 +75266,6 @@
 /obj/effect/floor_decal/corner/brown/mono,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
-"ohW" = (
-/obj/effect/floor_decal/corner/yellow{
-	dir = 6
-	},
-/obj/machinery/vending/engivend{
-	dir = 1;
-	req_access = list()
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "ohX" = (
 /obj/structure/bed/chair/office/light{
 	dir = 1
@@ -75548,16 +75606,6 @@
 	dir = 4
 	},
 /area/site53/lhcz/hczguardgear)
-"old" = (
-/obj/structure/filingcabinet,
-/obj/structure/filingcabinet{
-	pixel_x = 10
-	},
-/obj/structure/filingcabinet{
-	pixel_x = -10
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/reswing/researchwing)
 "olk" = (
 /obj/machinery/light{
 	dir = 4
@@ -77523,12 +77571,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
-"oHM" = (
-/obj/structure/bed/chair/office/comfy/purple{
-	dir = 8
-	},
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "oHN" = (
 /obj/machinery/light{
 	dir = 4
@@ -78614,6 +78656,19 @@
 	},
 /turf/simulated/floor/tiled/vertical,
 /area/site53/uhcz/scp106containment)
+"oRg" = (
+/obj/structure/cable/green{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/machinery/door/blast/regular/open{
+	dir = 4;
+	id_tag = "RLW";
+	name = "Representitive Checkpoint Lockdown"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/entrancezone/hallway)
 "oRk" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 10
@@ -80403,12 +80458,6 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/reswing/psionic)
-"phc" = (
-/obj/structure/bed/chair{
-	dir = 4
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/reswing/researchwing)
 "phg" = (
 /obj/machinery/door/airlock/highsecurity/bolted{
 	req_access = list("ACCESS_SCIENCE_LEVEL5","ACCESS_ADMIN_LEVEL4")
@@ -81488,6 +81537,15 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/uhcz/scp8containment)
+"prR" = (
+/obj/machinery/button/blast_door{
+	dir = 8;
+	id_tag = "AED Office";
+	name = "Privacy Shutters Control";
+	pixel_x = 26
+	},
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "prS" = (
 /obj/machinery/camera/network/engineering{
 	dir = 1
@@ -81812,6 +81870,27 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/science/seniorresearchera)
+"pvV" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/item/paper_bin{
+	pixel_y = 4;
+	pixel_x = -4
+	},
+/obj/item/pen{
+	pixel_y = 4;
+	pixel_x = -4
+	},
+/obj/item/stamp/captain{
+	pixel_x = 8;
+	pixel_y = 2;
+	name = "Guard Commander's rubber stamp"
+	},
+/obj/item/stamp/denied{
+	pixel_y = 8;
+	pixel_x = 8
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "pvX" = (
 /obj/structure/table/standard,
 /obj/machinery/light{
@@ -82900,6 +82979,15 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Anomaly)
+"pFW" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/item/folder/blue,
+/obj/item/stamp/ce{
+	pixel_y = 2;
+	pixel_x = 8
+	},
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "pFX" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
@@ -84992,13 +85080,6 @@
 	},
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/uhcz/scp096)
-"pZA" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/structure/flora/pottedplant/deskfern{
-	pixel_y = 14
-	},
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "pZE" = (
 /obj/structure/disposalpipe/segment{
 	dir = 8;
@@ -85316,13 +85397,6 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/logistics/logistics)
-"qbY" = (
-/obj/machinery/door/airlock/command{
-	name = "Assistant Director of Medical's Office";
-	req_access = list("ACCESS_ENGINEERING_LEVEL4")
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "qca" = (
 /obj/effect/floor_decal/corner/green/border{
 	dir = 9
@@ -86059,6 +86133,16 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/humanoidcontainment)
+"qji" = (
+/obj/structure/closet/secure_closet/scpscience/directorofscience{
+	req_access = list("ACCESS_SCIENCE_LEVEL4");
+	name = "Assistant Research Director's Locker"
+	},
+/obj/machinery/status_display{
+	pixel_x = 32
+	},
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "qjD" = (
 /obj/structure/cable/cyan{
 	icon_state = "1-8";
@@ -86784,6 +86868,11 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lhcz/divisions)
+"qqE" = (
+/obj/effect/floor_decal/corner/yellow/half,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "qqI" = (
 /obj/machinery/door/airlock/highsecurity{
 	name = "SCP-096 Containment Chamber"
@@ -86974,12 +87063,6 @@
 /obj/effect/wallframe_spawn/reinforced/titanium,
 /turf/simulated/floor,
 /area/site53/llcz/dclass/luxurylibrary)
-"qse" = (
-/obj/effect/landmark/start{
-	name = "Researcher"
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "qsf" = (
 /obj/machinery/message_server,
 /obj/structure/railing/mapped{
@@ -87309,14 +87392,6 @@
 "quH" = (
 /turf/simulated/wall/r_titanium,
 /area/site53/medical/morgue)
-"quK" = (
-/obj/effect/floor_decal/corner/yellow/mono,
-/obj/structure/closet/secure_closet/engineering_personal{
-	req_access = list("ACCESS_ENGINEERING_LEVEL3");
-	name = "Senior Engineer's Locker"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "quL" = (
 /obj/machinery/light{
 	dir = 1
@@ -87544,16 +87619,6 @@
 	},
 /turf/simulated/floor/carpet/red,
 /area/site53/ulcz/scp082/throne)
-"qxn" = (
-/obj/structure/closet/secure_closet/scpscience/directorofscience{
-	req_access = list("ACCESS_SCIENCE_LEVEL4");
-	name = "Assistant Research Director's Locker"
-	},
-/obj/machinery/status_display{
-	pixel_x = 32
-	},
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "qxq" = (
 /obj/machinery/light{
 	dir = 4
@@ -87605,13 +87670,6 @@
 	},
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/repoffice/internaltribunal)
-"qxW" = (
-/obj/machinery/keycard_auth{
-	req_access = list("ACCESS_KEYCARD_AUTH");
-	pixel_x = 25
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "qxX" = (
 /obj/effect/floor_decal/industrial/warning/corner{
 	dir = 4
@@ -87646,6 +87704,11 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/llcz/dclass/checkpointoverlook)
+"qyg" = (
+/obj/effect/floor_decal/corner/yellow/mono,
+/obj/structure/closet/secure_closet/engineering_electrical,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "qyh" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/titanium,
@@ -88464,15 +88527,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/dclass/primaryhallway)
-"qHf" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/folder/blue,
-/obj/item/stamp/rd{
-	pixel_x = 8;
-	pixel_y = 2
-	},
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "qHi" = (
 /obj/effect/floor_decal/industrial/warning/corner,
 /turf/simulated/floor/tiled/white/monotile,
@@ -89227,9 +89281,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
-"qOv" = (
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "qOF" = (
 /obj/effect/floor_decal/industrial/outline/yellow,
 /turf/simulated/floor/tiled/white/monotile,
@@ -89401,6 +89452,12 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/logistics/logistics)
+"qPO" = (
+/obj/effect/floor_decal/corner/research/border{
+	dir = 6
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "qPV" = (
 /obj/structure/closet/bombcloset,
 /obj/machinery/light,
@@ -91806,8 +91863,15 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
 "rkI" = (
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/entrancezone/hallway)
+/obj/effect/floor_decal/corner/yellow{
+	dir = 6
+	},
+/obj/machinery/vending/engivend{
+	dir = 1;
+	req_access = list()
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "rkL" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 6
@@ -92431,13 +92495,6 @@
 	dir = 1
 	},
 /area/site53/uez/hallway)
-"rqp" = (
-/obj/effect/floor_decal/corner/research/border{
-	dir = 10
-	},
-/obj/structure/flora/pottedplant/fern,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "rqq" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 5
@@ -92459,6 +92516,16 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/medical/surgery/hall)
+"rqA" = (
+/obj/machinery/button/blast_door{
+	id_tag = "GCIO";
+	name = "Guard Commander Inner Office";
+	dir = 4;
+	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
+	pixel_x = -25
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "rqC" = (
 /obj/effect/floor_decal/spline/fancy/wood,
 /obj/machinery/light{
@@ -93679,6 +93746,15 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/entrancezone/hallway)
+"rCa" = (
+/obj/structure/closet/secure_closet/engineering_chief{
+	name = "Assistent Engineering Director's Locker"
+	},
+/obj/machinery/status_display{
+	pixel_y = -32
+	},
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "rCi" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -94433,6 +94509,14 @@
 	},
 /turf/simulated/floor,
 /area/site53/engineering/maintenance/lowerselfdestruct)
+"rIR" = (
+/obj/machinery/photocopier/faxmachine{
+	department = "Assistant Engineering Director's Office";
+	send_access = list("ACCESS_ENGINEERING_LEVEL4")
+	},
+/obj/structure/table/woodentable_reinforced/walnut,
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "rIT" = (
 /obj/structure/table/standard,
 /obj/effect/floor_decal/corner/yellow/half{
@@ -96249,14 +96333,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
-"rYT" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "rYU" = (
 /obj/structure/table/reinforced,
 /obj/machinery/photocopier{
@@ -97070,6 +97146,12 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
+"shY" = (
+/obj/structure/bed/chair{
+	dir = 4
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "sia" = (
 /obj/structure/bed/chair/office/comfy/teal{
 	dir = 1
@@ -97111,6 +97193,14 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp151)
+"sip" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "Assistant Research Director's Office";
+	send_access = list("ACCESS_SCIENCE_LEVEL4")
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "siq" = (
 /obj/structure/bed/chair/office/comfy/red{
 	dir = 4
@@ -97234,6 +97324,13 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/entrancezone/hallway)
+"sjD" = (
+/obj/machinery/keycard_auth{
+	req_access = list("ACCESS_KEYCARD_AUTH");
+	pixel_x = 25
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "sjG" = (
 /obj/effect/floor_decal/corner/orange/border,
 /turf/simulated/floor/tiled/white/monotile,
@@ -98095,6 +98192,14 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/medical/mentalhealth/isolation)
+"sry" = (
+/obj/machinery/door/blast/regular/open{
+	dir = 4;
+	id_tag = "RLW";
+	name = "Representitive Checkpoint Lockdown"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/entrancezone/hallway)
 "srC" = (
 /obj/structure/table/reinforced,
 /obj/machinery/door/window/brigdoor/westleft{
@@ -98185,26 +98290,10 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
-"ssi" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 8
-	},
-/obj/structure/closet/secure_closet/engineering_chief,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/medical/exam_room)
 "ssk" = (
 /obj/structure/filingcabinet/filingcabinet,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/logistics/logistics)
-"ssm" = (
-/obj/structure/bed/chair/armchair/black,
-/obj/effect/landmark/start{
-	name = "Guard Commander";
-	icon = 'icons/effects/landmarks.dmi';
-	icon_state = "guardcommspawn"
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "ssn" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 8
@@ -98954,12 +99043,23 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "sye" = (
-/obj/machinery/door/airlock/glass/research{
-	name = "Researcher Equipment Room";
-	req_access = list("ACCESS_SCIENCE_LEVEL1")
-	},
-/turf/simulated/floor/tiled/dark/small,
-/area/site53/reswing/researchwing)
+/obj/structure/closet/secure_closet/guard/guard_commander,
+/obj/item/clothing/accessory/solgov/rank/fleet/officer/o6,
+/obj/item/clothing/suit/armor/hos,
+/obj/item/clothing/suit/armor/hos/jensen,
+/obj/item/clothing/suit/armor/hos/coat,
+/obj/item/clothing/suit/armor/hos/vest,
+/obj/item/folder,
+/obj/item/folder/red,
+/obj/item/folder/white,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/box/a556,
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "syi" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 4
@@ -99457,6 +99557,9 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/vacant/prototype/control)
+"sEc" = (
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "sEe" = (
 /obj/structure/cable{
 	d1 = 4;
@@ -100642,13 +100745,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/equipmentroom)
-"sQp" = (
-/obj/effect/floor_decal/corner/research/border{
-	dir = 8
-	},
-/obj/structure/closet/secure_closet/scientist,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "sQt" = (
 /obj/structure/closet/jcloset,
 /obj/item/mop,
@@ -102060,16 +102156,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost)
-"tdM" = (
-/obj/structure/filingcabinet,
-/obj/structure/filingcabinet{
-	pixel_x = 10
-	},
-/obj/structure/filingcabinet{
-	pixel_x = -10
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
 "tdQ" = (
 /obj/effect/floor_decal/corner/research/border{
 	dir = 1
@@ -102508,6 +102594,13 @@
 /obj/structure/bed/roller,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lhcz/hczguardgear)
+"tgY" = (
+/obj/machinery/door/airlock/command{
+	name = "Assistant Director of Medical's Office";
+	req_access = list("ACCESS_ENGINEERING_LEVEL4")
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "tgZ" = (
 /obj/structure/sign/scp/euclid_scp{
 	pixel_y = 32
@@ -104505,13 +104598,6 @@
 /obj/machinery/contraband_detector,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/dclass/assignment)
-"tAg" = (
-/obj/structure/flora/pottedplant/fern,
-/obj/effect/floor_decal/corner/research/border{
-	dir = 9
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "tAi" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 4
@@ -104762,18 +104848,6 @@
 	},
 /turf/space,
 /area/site53/ulcz/humanoidcontainment)
-"tCW" = (
-/obj/machinery/door/airlock/command{
-	name = "Guard Commander's Office";
-	req_access = list("ACCESS_SECURITY_LEVEL5")
-	},
-/obj/machinery/door/blast/regular{
-	dir = 4;
-	id_tag = "GCIO";
-	name = "Gaurd Commander Lockdown Blastdoor"
-	},
-/turf/simulated/floor/tiled/dark/small,
-/area/site53/uez/guardcommander)
 "tCZ" = (
 /obj/structure/chair/sofa/corp/right{
 	dir = 1
@@ -107012,14 +107086,12 @@
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitedirector)
 "tYb" = (
-/obj/effect/floor_decal/corner/yellow/half{
+/obj/effect/floor_decal/industrial/warning{
 	dir = 8
 	},
-/obj/effect/landmark/start{
-	name = "Senior Engineer"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
+/obj/structure/closet/secure_closet/engineering_chief,
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/medical/exam_room)
 "tYg" = (
 /obj/machinery/door/airlock/multi_tile/glass/security{
 	dir = 8;
@@ -107821,19 +107893,6 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/humanoidcontainment)
-"ufH" = (
-/obj/structure/cable/green{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/machinery/door/blast/regular/open{
-	dir = 4;
-	id_tag = "RLW";
-	name = "Representitive Checkpoint Lockdown"
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/entrancezone/hallway)
 "ufR" = (
 /obj/structure/cable/green{
 	d1 = 2;
@@ -108165,14 +108224,6 @@
 	},
 /turf/simulated/floor,
 /area/site53/engineering/atmos)
-"ujv" = (
-/obj/effect/floor_decal/corner/yellow/half{
-	dir = 8
-	},
-/obj/structure/table/standard,
-/obj/item/modular_computer/laptop,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "ujz" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -108550,15 +108601,6 @@
 	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/medical/equipstorage)
-"umz" = (
-/obj/structure/closet/secure_closet/engineering_chief{
-	name = "Assistent Engineering Director's Locker"
-	},
-/obj/machinery/status_display{
-	pixel_y = -32
-	},
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "umB" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
@@ -109293,6 +109335,14 @@
 /obj/effect/paint_stripe/green,
 /turf/simulated/wall/r_wall,
 /area/site53/surface/surface/caves)
+"utT" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/machinery/photocopier/faxmachine{
+	department = "Guard Commander's Office";
+	send_access = list("ACCESS_SECURITY_LEVEL4")
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "uuy" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 8;
@@ -109468,17 +109518,6 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/chapel)
-"uwa" = (
-/obj/effect/floor_decal/industrial/outline/yellow,
-/obj/machinery/portable_atmospherics/powered/pump/filled,
-/obj/machinery/atmospherics/portables_connector{
-	dir = 4
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "uwb" = (
 /obj/structure/table/reinforced,
 /obj/effect/floor_decal/corner/red/diagonal,
@@ -110960,15 +110999,6 @@
 /obj/item/storage/toolbox/electrical,
 /turf/simulated/floor/reinforced,
 /area/site53/reswing/robotics)
-"uLp" = (
-/obj/machinery/button/blast_door{
-	dir = 8;
-	id_tag = "AED Office";
-	name = "Privacy Shutters Control";
-	pixel_x = 26
-	},
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "uLv" = (
 /obj/machinery/conveyor_switch{
 	id = "medbay";
@@ -111452,11 +111482,6 @@
 /obj/effect/floor_decal/industrial/hatch/orange,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/dclass/primaryhallway)
-"uPK" = (
-/obj/effect/floor_decal/corner/yellow/mono,
-/obj/structure/closet/secure_closet/engineering_electrical,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "uPM" = (
 /obj/machinery/hologram/holopad,
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
@@ -113321,15 +113346,6 @@
 	},
 /turf/simulated/floor/carpet/orange,
 /area/site53/ulcz/scp999)
-"vhf" = (
-/obj/machinery/requests_console{
-	department = "Assistant Engineering Director";
-	departmentType = 7;
-	name = "Assistant Medical Director's Requests Console";
-	pixel_y = -32
-	},
-/turf/simulated/floor/carpet/orange,
-/area/site53/engineering/storage)
 "vhk" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -113401,6 +113417,15 @@
 /obj/effect/paint_stripe/gray,
 /turf/simulated/wall/prepainted,
 /area/site53/llcz/scp513)
+"vie" = (
+/obj/effect/floor_decal/corner/yellow/half{
+	dir = 4
+	},
+/obj/effect/landmark/start{
+	name = "Senior Engineer"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "vig" = (
 /obj/structure/bed/chair/comfy/green{
 	dir = 1
@@ -115860,17 +115885,6 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/site53/reswing/xenobiology)
-"vIG" = (
-/obj/effect/floor_decal/corner/research/border{
-	dir = 8
-	},
-/obj/structure/closet/secure_closet/scientist,
-/obj/machinery/light{
-	dir = 8;
-	reason_broken = 1
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "vII" = (
 /obj/effect/floor_decal/corner/euclid/bordercorner{
 	dir = 1
@@ -116078,11 +116092,6 @@
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
-"vKf" = (
-/obj/effect/floor_decal/corner/green/half,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/uez/bridge)
 "vKi" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/scrubbers{
 	dir = 8
@@ -117385,12 +117394,10 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/scp457containment)
 "vXB" = (
-/obj/effect/floor_decal/corner/red/diagonal,
-/obj/structure/bed/chair/office/dark{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark,
-/area/site53/entrancezone/hallway)
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/turf/simulated/floor/carpet/orange,
+/area/site53/engineering/storage)
 "vXC" = (
 /obj/effect/wallframe_spawn/reinforced/titanium,
 /turf/simulated/floor/plating,
@@ -117442,13 +117449,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/medicalpost/surgery)
-"vYh" = (
-/obj/structure/extinguisher_cabinet{
-	dir = 8;
-	pixel_x = 30
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
 "vYi" = (
 /obj/effect/floor_decal/corner/brown/border{
 	dir = 9
@@ -117473,6 +117473,16 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/logistics/logistics)
+"vYx" = (
+/obj/structure/filingcabinet/golden{
+	pixel_x = 10
+	},
+/obj/structure/filingcabinet/golden,
+/obj/structure/filingcabinet/golden{
+	pixel_x = -10
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "vYC" = (
 /obj/machinery/door/blast/regular/open{
 	icon_state = "pdoor0";
@@ -117540,6 +117550,13 @@
 /obj/machinery/atmospherics/pipe/simple/visible/universal,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
+"vZj" = (
+/obj/effect/floor_decal/corner/red/diagonal,
+/obj/structure/bed/chair/office/dark{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/entrancezone/hallway)
 "vZt" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 9
@@ -118398,6 +118415,11 @@
 "win" = (
 /turf/simulated/floor/plating,
 /area/site53/uez/substation)
+"wiq" = (
+/obj/structure/table/woodentable_reinforced/walnut,
+/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/turf/simulated/floor/carpet/purple,
+/area/site53/reswing/researchwing)
 "wiz" = (
 /obj/machinery/door/blast/regular{
 	id_tag = "selfdestruct"
@@ -119289,13 +119311,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/logistics/logistics)
-"wrb" = (
-/obj/structure/coatrack,
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
 "wre" = (
 /obj/effect/paint_stripe/red,
 /turf/simulated/wall/r_titanium,
@@ -121975,8 +121990,11 @@
 /turf/simulated/floor/plating,
 /area/site53/llcz/mine/unexplored)
 "wSa" = (
-/turf/simulated/floor/wood/ebony,
-/area/site53/engineering/storage)
+/obj/effect/landmark/start{
+	name = "Researcher"
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/reswing/researchwing)
 "wSe" = (
 /obj/machinery/atmospherics/unary/tank/nitrous_oxide{
 	dir = 1
@@ -122014,6 +122032,14 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/hallways)
+"wSE" = (
+/obj/effect/floor_decal/corner/yellow/half{
+	dir = 8
+	},
+/obj/structure/table/standard,
+/obj/item/modular_computer/laptop,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "wSF" = (
 /obj/structure/bed/chair/office/comfy/black,
 /obj/effect/landmark/start{
@@ -122438,13 +122464,6 @@
 	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/equipstorage)
-"wWF" = (
-/obj/effect/floor_decal/corner/yellow/mono,
-/obj/structure/closet/secure_closet/engineering_welding{
-	req_access = list("ACCESS_ENGINEERING_LEVEL1")
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
 "wWG" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -123260,6 +123279,13 @@
 /obj/structure/bed/chair/office/comfy/red,
 /turf/simulated/floor/tiled/white,
 /area/site53/entrancezone/forensics)
+"xeP" = (
+/obj/structure/coatrack,
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/engineering/storage)
 "xeR" = (
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier{
@@ -123694,9 +123720,12 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/upper_surface/commstower)
 "xiI" = (
-/obj/effect/floor_decal/corner/yellow/half,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/wallframe_spawn/reinforced,
+/obj/machinery/door/blast/shutters{
+	id_tag = "AED Office";
+	name = "Office Privacy Shutters"
+	},
+/turf/simulated/floor/plating,
 /area/site53/engineering/storage)
 "xiQ" = (
 /obj/effect/floor_decal/spline/fancy/wood{
@@ -124155,16 +124184,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/medical/morgue)
-"xlY" = (
-/obj/structure/bed/chair,
-/obj/effect/floor_decal/corner/research/border{
-	dir = 5
-	},
-/obj/machinery/light{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/reswing/researchwing)
 "xme" = (
 /obj/machinery/door/unpowered/simple/wood{
 	name = "derelict building"
@@ -125526,16 +125545,6 @@
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uez/equipmentroom)
-"xAj" = (
-/obj/structure/table/woodentable_reinforced/walnut,
-/obj/structure/flora/pottedplant/deskfern{
-	pixel_y = 14
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/carpet/purple,
-/area/site53/reswing/researchwing)
 "xAo" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 8
@@ -126317,13 +126326,6 @@
 	dir = 8
 	},
 /area/site53/lhcz/scp049containment)
-"xIO" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/machinery/photocopier{
-	pixel_y = 4
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "xIY" = (
 /obj/machinery/atmospherics/unary/vent_scrubber/on,
 /obj/machinery/light{
@@ -126767,11 +126769,6 @@
 /obj/item/pen,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/scp1507observation)
-"xOK" = (
-/obj/structure/table/rack/gunrack,
-/obj/item/gun/projectile/scp/automatic/m4a1,
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
 "xOM" = (
 /obj/structure/closet/secure_closet/freezer/fridge,
 /obj/item/storage/mre/random,
@@ -127504,6 +127501,15 @@
 /obj/effect/floor_decal/corner/paleblue/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/site53/ulcz/hallways)
+"xVn" = (
+/obj/structure/bed/chair/armchair/black,
+/obj/effect/landmark/start{
+	name = "Guard Commander";
+	icon = 'icons/effects/landmarks.dmi';
+	icon_state = "guardcommspawn"
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "xVt" = (
 /turf/simulated/floor/exoplanet/desert,
 /area/site53/llcz/mine/explored)
@@ -214767,14 +214773,14 @@ bNy
 lDz
 xYL
 guO
-uwa
+eaX
 oTj
-cCL
-fRY
-wSa
-pZA
-rYT
-umz
+xiI
+rIR
+hts
+lrk
+krZ
+rCa
 ijw
 mpg
 mpg
@@ -215026,12 +215032,12 @@ cXq
 cXq
 cXq
 iNY
-cCL
-wSa
-nnB
-cLh
-kok
-koY
+xiI
+hts
+gPP
+vXB
+kUy
+dkA
 ijw
 mpg
 mpg
@@ -215283,12 +215289,12 @@ yle
 ncU
 riq
 iNY
-kxl
-wSa
-wSa
-cvM
-qOv
-vhf
+fGM
+hts
+hts
+pFW
+nbe
+ayc
 ijw
 mpg
 mpg
@@ -215540,12 +215546,12 @@ oyJ
 mja
 uOz
 iNY
-cCL
-wrb
-nLu
-vYh
-gGy
-tdM
+xiI
+xeP
+lCI
+eEH
+kcg
+hOS
 ijw
 mpg
 mpg
@@ -216055,10 +216061,10 @@ eDM
 eDM
 adj
 ijw
-uPK
-ujv
-tYb
-quK
+qyg
+wSE
+kFy
+kpL
 ijw
 mpg
 mpg
@@ -216311,11 +216317,11 @@ kPf
 eDM
 eDM
 iNY
-qbY
+tgY
 eDM
 eDM
 eDM
-xiI
+qqE
 ijw
 mpg
 mpg
@@ -216569,10 +216575,10 @@ eDM
 eDM
 iNY
 ijw
-wWF
-iqU
-mnj
-quK
+dpi
+eZY
+vie
+kpL
 ijw
 mpg
 mpg
@@ -218879,7 +218885,7 @@ iyk
 iyk
 cwL
 qux
-ohW
+rkI
 szG
 ijw
 mpg
@@ -232220,13 +232226,13 @@ mpg
 mpg
 mpg
 enE
-tAg
-sQp
-sQp
-vIG
-sQp
-sQp
-rqp
+aCu
+iYY
+iYY
+kmE
+iYY
+iYY
+hBx
 enE
 mZd
 mZd
@@ -232477,14 +232483,14 @@ mpg
 mpg
 mpg
 enE
-lDk
-qse
-qse
-qse
-qse
-qse
-aVU
-sye
+fcS
+wSa
+wSa
+wSa
+wSa
+wSa
+cru
+bTf
 aLA
 fBD
 ogQ
@@ -232734,14 +232740,14 @@ mpg
 mpg
 mpg
 enE
-xlY
+eMX
 gXK
 gXK
 gXK
 gXK
-nRp
-khD
-sye
+kEK
+qPO
+bTf
 spo
 dlM
 xYb
@@ -232992,10 +232998,10 @@ mpg
 mpg
 enE
 enE
-fWZ
-fWZ
-kKN
-fWZ
+dwp
+dwp
+cdl
+dwp
 enE
 enE
 enE
@@ -233249,10 +233255,10 @@ mpg
 mpg
 mpg
 enE
-cvu
-eZY
-eZY
-myi
+sip
+cCi
+cCi
+aow
 enE
 mpg
 mpg
@@ -233506,10 +233512,10 @@ mpg
 mpg
 mpg
 enE
-lNt
-phc
-eZY
-eZY
+cKp
+shY
+cCi
+cCi
 enE
 mpg
 mpg
@@ -233763,10 +233769,10 @@ mpg
 mpg
 mpg
 enE
-xAj
-lYY
-qHf
-dOa
+haz
+lDw
+nXt
+lsu
 enE
 mpg
 mpg
@@ -234020,10 +234026,10 @@ mpg
 mpg
 mpg
 enE
-lre
-oHM
-jvW
-eZY
+wiq
+mgM
+kXY
+cCi
 enE
 cMQ
 cMQ
@@ -234277,10 +234283,10 @@ mpg
 mpg
 mpg
 enE
-qxn
-uLp
-lyc
-old
+qji
+prR
+auR
+kNt
 enE
 cMQ
 hmA
@@ -290305,7 +290311,7 @@ ajc
 ajc
 ajc
 ajc
-ssi
+tYb
 jDl
 mNc
 npQ
@@ -291106,8 +291112,8 @@ mak
 mak
 wVW
 wVW
-jfd
-ufH
+sry
+oRg
 wVW
 wVW
 wVW
@@ -291622,9 +291628,9 @@ wVW
 fEt
 rHt
 rFk
-rkI
-ncz
-vXB
+sEc
+iyp
+vZj
 vMS
 vMS
 rgt
@@ -291879,7 +291885,7 @@ wVW
 fEt
 rHt
 rFk
-rkI
+sEc
 vMp
 aKT
 vMS
@@ -293167,8 +293173,8 @@ wcZ
 lgj
 wVW
 wVW
+kWu
 krC
-gbS
 wVW
 wVW
 qoG
@@ -293683,7 +293689,7 @@ tOm
 fpU
 fpU
 fpU
-vKf
+lQQ
 lgj
 vuH
 poK
@@ -365595,7 +365601,7 @@ mpg
 mpg
 vmG
 xCT
-kWu
+hsS
 aXu
 rEm
 mNw
@@ -365853,7 +365859,7 @@ mpg
 vmG
 vmG
 vmG
-tCW
+mYn
 vmG
 vmG
 vmG
@@ -366108,11 +366114,11 @@ mpg
 mpg
 mpg
 vmG
-xOK
-lXh
+cLh
+rqA
 tny
-xIO
-cUP
+eOV
+nNq
 xXt
 xkw
 mnC
@@ -366365,11 +366371,11 @@ mpg
 mpg
 mpg
 vmG
-dvl
+sye
 tny
 tny
-ssm
-kii
+xVn
+fXz
 xXt
 csj
 lvl
@@ -366622,11 +366628,11 @@ mpg
 mpg
 mpg
 vmG
-lPJ
+vYx
 tny
-qxW
-lkx
-jFS
+sjD
+utT
+pvV
 xXt
 xXt
 xXt
