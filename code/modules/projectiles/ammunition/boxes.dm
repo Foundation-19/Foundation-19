@@ -347,3 +347,41 @@
 	ammo_type = /obj/item/ammo_casing/rifle/t12
 	max_ammo = 50
 	multiple_sprites = 1
+
+/obj/item/ammo_magazine/pistol/fsp17
+	name = "FSP-17 pistol magazine (9x19mm)"
+	desc = "A compact, old magazine for the FSP-17, holds 12 9x19mm bullets."
+	icon_state = "fsp17_mag"
+	origin_tech = list(TECH_COMBAT = 1)
+	mag_type = MAGAZINE
+	caliber = CALIBER_9MM
+	matter = list(MATERIAL_STEEL = 800)
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm
+	max_ammo = 12
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/pistol/fsp17/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/pistol/fsp17/rubber
+	name = "FSP-17 pistol magazine (9x19mm Rubber)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/rubber
+
+/obj/item/ammo_magazine/pistol/fsp52
+	name = "FSP-52 pistol magazine (9x25mm)"
+	desc = "A modern magazine for the FSP-52, holds 15 9x25mm bullets."
+	icon_state = "fsp52_mag"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = CALIBER_9MM_NEW
+	matter = list(MATERIAL_STEEL = 800)
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm
+	max_ammo = 12
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/pistol/fsp52/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/pistol/fsp52/rubber
+	name = "FSP-17 pistol magazine (9x25mm Rubber)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/rubber

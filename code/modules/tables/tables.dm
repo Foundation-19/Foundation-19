@@ -925,7 +925,6 @@
 	icon_state = "reinforced_table-0"
 	deconstruction_ready = FALSE
 	health_max = 200
-	flipped = -1
 	can_flip = FALSE
 
 /obj/structure/table/reinforced/rglass

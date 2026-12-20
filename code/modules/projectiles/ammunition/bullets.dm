@@ -469,3 +469,31 @@
 	expend()
 	pixel_x = rand(-10, 10)
 	pixel_y = rand(-10, 10)
+
+/obj/item/ammo_casing/pistol/c9x19mm
+	name = "9x19mm bullet"
+	desc = "A 9x19mm bullet casing."
+	caliber = CALIBER_9MM
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x19mm
+	icon_state = "pistol-brass"
+	spent_icon = "pistol-brass-empty"
+
+/obj/item/ammo_casing/pistol/c9x19mm/rubber
+	name = "9x19mm rubber bullet"
+	desc = "A 9x19mm bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x19mm/rubber
+	icon_state = "pistol-brass-rubber"
+
+/obj/item/ammo_casing/pistol/c9x25mm
+	name = "9x25mm bullet casing"
+	desc = "A modern 9x25mm bullet casing."
+	caliber = CALIBER_9MM_NEW
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x25mm
+	icon_state = "pistol-brass"
+	spent_icon = "pistol-brass-empty"
+
+/obj/item/ammo_casing/pistol/c9x25mm/rubber
+	name = "9x25mm rubber bullet"
+	desc = "A modern 9x25mm bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x25mm/rubber
+	icon_state = "pistol-brass-rubber"

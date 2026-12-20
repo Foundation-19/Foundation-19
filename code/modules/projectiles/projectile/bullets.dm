@@ -452,6 +452,34 @@
 	damage = DAM_BULLET_127X50 //Revolvers get snowflake bullets, to keep them relevant
 	armor_penetration = 8
 
+/obj/item/projectile/bullet/pistol/c9x19mm
+	name = "9x19mm bullet"
+	damage = 25
+
+/obj/item/projectile/bullet/pistol/c9x19mm/rubber
+	name = "9x19mm rubber bullet"
+	damage = 10
+	agony = 30
+	embed = FALSE
+	sharp = FALSE
+	armor_penetration = 0
+	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
+
+/obj/item/projectile/bullet/pistol/c9x25mm
+	name = "9x25mm bullet"
+	damage = 30
+	penetration_modifier = 0.4
+	armor_penetration = 2
+
+/obj/item/projectile/bullet/pistol/c9x25mm/rubber
+	name = "9x25mm rubber bullet"
+	damage = 15
+	agony = 30
+	embed = FALSE
+	sharp = FALSE
+	armor_penetration = 0
+	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
+
 // P90 SMG
 /obj/item/projectile/bullet/a57
 	fire_sound = 'sounds/weapons/guns/p90/shoot.ogg'

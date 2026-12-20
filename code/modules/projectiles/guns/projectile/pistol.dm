@@ -202,3 +202,56 @@
 	icon = 'icons/obj/guns/holdout_pistol.dmi'
 	icon_state = "silencer"
 	w_class = ITEM_SIZE_SMALL
+
+/obj/item/gun/projectile/pistol/fsp17
+	name = "FSP-17"
+	desc = "An older-generation Foundation service pistol formerly issued to security personnel across Foundation facilities. Known for its simple construction \
+		and dependable operation, the FSP-17 remained in service for many years before being phased out in favor of more modern weaponry. Although no longer in \
+		active production, substantial quantities remain in Foundation storage as surplus and reserve equipment. Chambered in 9x19mm."
+	icon = 'icons/obj/gun.dmi'
+	icon_state = "fsp17"
+	item_state = "fsp"
+	caliber = CALIBER_9MM
+	magazine_type = /obj/item/ammo_magazine/pistol/fsp17
+	allowed_magazines = list(/obj/item/ammo_magazine/pistol/fsp17, /obj/item/ammo_magazine/pistol/fsp17/rubber)
+	accuracy = -0.4
+	fire_sound = 'sounds/weapons/gunshot/FSP.ogg'
+	fire_delay = 4
+	origin_tech = list(TECH_COMBAT = 1, TECH_MATERIAL = 2)
+
+/obj/item/gun/projectile/pistol/fsp17/on_update_icon()
+	..()
+	if(ammo_magazine)
+		icon_state = "[initial(icon_state)][length(ammo_magazine.stored_ammo) ? "" : "-0"]"
+	else
+		icon_state = "[initial(icon_state)]-empty"
+
+/obj/item/gun/projectile/pistol/fsp17/rubber
+	magazine_type = /obj/item/ammo_magazine/pistol/fsp17/rubber
+
+/obj/item/gun/projectile/pistol/fsp52
+	name = "FSP-52"
+	desc = "The modern successor to the aging FSP-17, the FSP-52 is a redesigned service pistol intended to meet the demands of contemporary Foundation \
+		security operations. Featuring improved ergonomics, updated internal mechanisms, and support for modern tactical attachments, it offers greater \
+		versatility and reliability than its predecessor. It has since become the standard sidearm across Foundation security detachments, this comes \
+		with a heavy underbarrel laser attachment. Chambered in 9x25mm."
+	icon = 'icons/obj/gun.dmi'
+	icon_state = "fsp52"
+	item_state = "fsp"
+	caliber = CALIBER_9MM_NEW
+	magazine_type = /obj/item/ammo_magazine/pistol/fsp52
+	allowed_magazines = list(/obj/item/ammo_magazine/pistol/fsp52, /obj/item/ammo_magazine/pistol/fsp52/rubber)
+	accuracy = 0
+	fire_sound = 'sounds/weapons/gunshot/FSP.ogg'
+	fire_delay = 2
+	origin_tech = list(TECH_COMBAT = 2, TECH_MATERIAL = 2)
+
+/obj/item/gun/projectile/pistol/fsp52/on_update_icon()
+	..()
+	if(ammo_magazine)
+		icon_state = "[initial(icon_state)][length(ammo_magazine.stored_ammo) ? "" : "-0"]"
+	else
+		icon_state = "[initial(icon_state)]-empty"
+
+/obj/item/gun/projectile/pistol/fsp52/rubber
+	magazine_type = /obj/item/ammo_magazine/pistol/fsp52/rubber

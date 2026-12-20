@@ -275,6 +275,7 @@
 	amount_per_transfer_from_this = 45
 	initial_reagent_types = list(/datum/reagent/capsaicin/condensed = 1)
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/structure/reagent_dispensers/peppertank, 28)
 
 /obj/structure/reagent_dispensers/water_cooler
 	name = "water cooler"

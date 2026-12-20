@@ -511,7 +511,10 @@
 	return launched
 
 /obj/item/gun/proc/play_fire_sound(mob/user, obj/item/projectile/P)
-	var/shot_sound = (istype(P) && P.fire_sound)? P.fire_sound : fire_sound
+	var/shot_sound = fire_sound ? fire_sound : (istype(P) ? P.fire_sound : null)
+	if(!shot_sound)
+		return
+
 	if(silenced)
 		playsound(user, shot_sound, 10, 1)
 		show_sound_effect(get_turf(src), user, SFX_ICON_SMALL)
