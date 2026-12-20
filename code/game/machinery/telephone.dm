@@ -123,7 +123,14 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 	var/source_id = data["source_id"]
 	var/target_id = data["target_id"]
 	var/obj/machinery/telephone/source_phone = telephone_signal.source
-	if(!command || source_id == phone_id || !istype(source_phone) || source_phone.phone_id != source_id)
+	var/obj/item/p2p_phone/source_handheld = telephone_signal.source
+	var/valid_source = FALSE
+
+	if(istype(source_phone) && source_phone.phone_id == source_id)
+		valid_source = TRUE
+	else if(istype(source_handheld) && source_handheld.phone_id == source_id)
+		valid_source = TRUE
+	if(!command || source_id == phone_id || !valid_source)
 		return
 
 	switch(command)
@@ -505,7 +512,7 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 
 /obj/machinery/telephone/wallphone/south
 	dir = SOUTH
-	pixel_y = -28
+	pixel_y = -20
 
 /obj/machinery/telephone/wallphone/east
 	dir = EAST
@@ -514,6 +521,403 @@ var/const/TELEPHONE_RADIO_FILTER = "p2p_telephone"
 /obj/machinery/telephone/wallphone/west
 	dir = WEST
 	pixel_x = -28
+
+/obj/item/p2p_phone
+	name = "cellphone"
+	desc = "A portable telephone capable of connecting to other telephones over the Foundation's internal communications network."
+	icon = 'icons/obj/phones.dmi'
+	icon_state = "cellphone"
+	w_class = ITEM_SIZE_SMALL
+
+	var/friendly_name = "Unknown"
+	var/phone_id
+	var/list/discovered_phones = list()
+	var/list/active_caller
+	var/state = TELEPHONE_STATE_WAITING
+
+	var/datum/radio_frequency/radio_connection
+	var/datum/looping_sound/telephone/ring/ring_loop
+	var/datum/looping_sound/telephone/busy/busy_loop
+	var/datum/looping_sound/telephone/busy/hangup/hup_loop
+	var/datum/looping_sound/telephone/ring/outgoing/outring_loop
+
+	COOLDOWN_DECLARE(scan_cooldown)
+
+/obj/item/p2p_phone/Initialize(mapload)
+	. = ..()
+
+	phone_id = REF(src)
+
+	var/area/current_area = get_area(src)
+	if(current_area)
+		friendly_name = current_area.name
+
+	ring_loop = new(src)
+	busy_loop = new(src)
+	hup_loop = new(src)
+	outring_loop = new(src)
+
+	radio_connection = radio_controller.add_object(src, TELEPHONE_FREQUENCY, TELEPHONE_RADIO_FILTER)
+
+	RegisterSignal(src, COMSIG_ITEM_UNEQUIPPED, PROC_REF(on_unequipped))
+
+	return INITIALIZE_HINT_NORMAL
+
+/obj/item/p2p_phone/Destroy()
+	stop_all_tones()
+
+	QDEL_NULL(ring_loop)
+	QDEL_NULL(busy_loop)
+	QDEL_NULL(hup_loop)
+	QDEL_NULL(outring_loop)
+
+	if(radio_controller)
+		radio_controller.remove_object(src, TELEPHONE_FREQUENCY)
+
+	lose_hearing_sensitivity()
+
+	return ..()
+
+/obj/item/p2p_phone/proc/stop_all_tones()
+	ring_loop?.stop()
+	busy_loop?.stop()
+	hup_loop?.stop()
+	outring_loop?.stop()
+
+/obj/item/p2p_phone/on_update_icon()
+	switch(state)
+		if(TELEPHONE_STATE_ANSWER)
+			icon_state = "cellphone_ringing"
+
+		if(TELEPHONE_STATE_ORIGINATE, TELEPHONE_STATE_CONNECTED)
+			icon_state = "cellphone_answered"
+
+		else
+			icon_state = "cellphone"
+
+	return ..()
+
+/obj/item/p2p_phone/equipped(mob/user, slot)
+	. = ..()
+	become_hearing_sensitive()
+
+/obj/item/p2p_phone/proc/on_unequipped(obj/item/source, mob/user)
+	SIGNAL_HANDLER
+	lose_hearing_sensitivity()
+
+/obj/item/p2p_phone/proc/send_telephone_signal(command, target_id, list/extra_data)
+	if(!radio_connection)
+		return FALSE
+
+	var/datum/signal/telephone_signal = new
+	telephone_signal.source = src
+	telephone_signal.frequency = TELEPHONE_FREQUENCY
+	telephone_signal.transmission_method = TRANSMISSION_RADIO
+	telephone_signal.data = list(
+		"command" = command,
+		"source_id" = phone_id,
+		"target_id" = target_id,
+	)
+
+	if(extra_data)
+		for(var/key in extra_data)
+			telephone_signal.data[key] = extra_data[key]
+
+	return radio_connection.post_signal(src, telephone_signal, TELEPHONE_RADIO_FILTER)
+
+/obj/item/p2p_phone/receive_signal(datum/signal/telephone_signal)
+	if(!telephone_signal?.data)
+		return
+
+	var/list/data = telephone_signal.data
+	var/command = data["command"]
+	var/source_id = data["source_id"]
+	var/target_id = data["target_id"]
+	var/obj/machinery/telephone/source_phone = telephone_signal.source
+
+	if(!command || source_id == phone_id || !istype(source_phone) || source_phone.phone_id != source_id)
+		// Handheld phones can also receive signals from other handheld phones.
+		var/obj/item/p2p_phone/source_handheld = telephone_signal.source
+		if(!command || source_id == phone_id || !istype(source_handheld) || source_handheld.phone_id != source_id)
+			return
+
+	switch(command)
+		if("tel_ping")
+			send_telephone_signal("tel_ping_reply", source_id, list("friendly_name" = friendly_name))
+
+		if("tel_ping_reply")
+			if(target_id != phone_id || !source_id)
+				return
+
+			discovered_phones[source_id] = data["friendly_name"] || "Unknown"
+			updateUsrDialog()
+
+		if("tel_ring")
+			if(target_id != phone_id)
+				return
+
+			if(active_caller || state != TELEPHONE_STATE_WAITING)
+				send_telephone_signal("tel_busy", source_id)
+				return
+
+			active_caller = list(source_id, data["caller_name"] || "Unknown")
+			state = TELEPHONE_STATE_ANSWER
+			ring_loop.start()
+			update_icon()
+			updateUsrDialog()
+
+		if("tel_ready")
+			if(target_id == phone_id && active_caller && active_caller[TELEPHONE_CALLER_ID] == source_id && state == TELEPHONE_STATE_ORIGINATE)
+				call_connected()
+
+		if("tel_busy")
+			if(target_id == phone_id && active_caller && active_caller[TELEPHONE_CALLER_ID] == source_id && state == TELEPHONE_STATE_ORIGINATE)
+				call_busy()
+
+		if("tel_hangup")
+			if(target_id != phone_id || !active_caller || active_caller[TELEPHONE_CALLER_ID] != source_id)
+				return
+
+			switch(state)
+				if(TELEPHONE_STATE_ANSWER)
+					drop_call()
+
+				if(TELEPHONE_STATE_CONNECTED)
+					call_dropped()
+
+		if("tel_voicedata")
+			if(target_id != phone_id || state != TELEPHONE_STATE_CONNECTED || !active_caller || active_caller[TELEPHONE_CALLER_ID] != source_id)
+				return
+
+			handle_voicedata(data)
+
+/obj/item/p2p_phone/proc/scan_for_stations()
+	if(!COOLDOWN_FINISHED(src, scan_cooldown))
+		return
+
+	COOLDOWN_START(src, scan_cooldown, 5 SECONDS)
+	discovered_phones = list()
+	send_telephone_signal("tel_ping")
+	updateUsrDialog()
+
+/obj/item/p2p_phone/proc/place_call(target_id)
+	if(state != TELEPHONE_STATE_WAITING || !discovered_phones[target_id])
+		return FALSE
+
+	active_caller = list(target_id, discovered_phones[target_id])
+	state = TELEPHONE_STATE_ORIGINATE
+
+	send_telephone_signal("tel_ring", target_id, list("caller_name" = friendly_name))
+
+	outring_loop.start()
+	update_icon()
+	updateUsrDialog()
+
+	return TRUE
+
+/obj/item/p2p_phone/proc/call_connected()
+	if(state != TELEPHONE_STATE_ORIGINATE)
+		return
+
+	outring_loop.stop()
+	state = TELEPHONE_STATE_CONNECTED
+
+	audible_message(SPAN_NOTICE("\The [src] stops ringing. The other side picked up."), hearing_distance = 1)
+
+	update_icon()
+	updateUsrDialog()
+
+/obj/item/p2p_phone/proc/call_busy()
+	if(state != TELEPHONE_STATE_ORIGINATE)
+		return
+
+	active_caller = null
+	state = TELEPHONE_STATE_FAR_BUSY
+
+	busy_loop.start()
+	outring_loop.stop()
+
+	audible_message(SPAN_WARNING("\The [src] beeps in annoyance. The other side is busy."), hearing_distance = 1)
+
+	update_icon()
+	updateUsrDialog()
+
+/obj/item/p2p_phone/proc/call_dropped()
+	if(state != TELEPHONE_STATE_CONNECTED)
+		return
+
+	active_caller = null
+	state = TELEPHONE_STATE_HANGUP
+
+	hup_loop.start()
+
+	audible_message(SPAN_WARNING("\The [src] beeps in annoyance. The other side hung up."), hearing_distance = 1)
+
+	update_icon()
+	updateUsrDialog()
+
+/obj/item/p2p_phone/proc/accept_call()
+	if(state != TELEPHONE_STATE_ANSWER || !active_caller)
+		return
+
+	ring_loop.stop()
+	send_telephone_signal("tel_ready", active_caller[TELEPHONE_CALLER_ID])
+
+	state = TELEPHONE_STATE_CONNECTED
+
+	update_icon()
+	updateUsrDialog()
+
+/obj/item/p2p_phone/proc/drop_call()
+	if(state != TELEPHONE_STATE_CONNECTED && state != TELEPHONE_STATE_ORIGINATE && state != TELEPHONE_STATE_ANSWER)
+		return
+
+	if(active_caller && state != TELEPHONE_STATE_ANSWER)
+		send_telephone_signal("tel_hangup", active_caller[TELEPHONE_CALLER_ID])
+
+	stop_all_tones()
+
+	active_caller = null
+	state = TELEPHONE_STATE_WAITING
+
+	update_icon()
+	updateUsrDialog()
+
+/obj/item/p2p_phone/proc/cleanup_residual_call()
+	if(state != TELEPHONE_STATE_FAR_BUSY && state != TELEPHONE_STATE_HANGUP)
+		return
+
+	busy_loop.stop()
+	hup_loop.stop()
+
+	active_caller = null
+	state = TELEPHONE_STATE_WAITING
+
+	update_icon()
+	updateUsrDialog()
+
+/obj/item/p2p_phone/proc/transmit_voice(mob/living/speaker, message, verb, datum/language/language)
+	if(state != TELEPHONE_STATE_CONNECTED || !active_caller || !speaker || !message)
+		return
+
+	send_telephone_signal(
+		"tel_voicedata",
+		active_caller[TELEPHONE_CALLER_ID],
+		list(
+			"speaker" = speaker,
+			"message" = message,
+			"verb" = verb,
+			"language" = language,
+		),
+	)
+
+/obj/item/p2p_phone/hear_talk(mob/living/speaker, message, verb, datum/language/speaking)
+	if(state != TELEPHONE_STATE_CONNECTED || !speaker)
+		return
+
+	if(get_dist(get_turf(src), get_turf(speaker)) > 1)
+		return
+
+	transmit_voice(speaker, message, verb, speaking)
+
+/obj/item/p2p_phone/proc/handle_voicedata(list/data)
+	var/message = data["message"]
+	var/verb = data["verb"] || "says"
+	var/datum/language/language = data["language"]
+	var/mob/speaker = data["speaker"]
+
+	if(!message)
+		return
+
+	for(var/mob/listener in hearers(1, src))
+		if(speaker && !QDELETED(speaker))
+			listener.hear_say(message, verb, language, " (over the phone)", TRUE, speaker)
+		else
+			listener.on_hear_say(SPAN_CLASS("game say", "<span class='name'>Telephone</span> (over the phone) [verb], <span class='message'><span class='body'>\"[message]\"</span></span>"))
+
+/obj/item/p2p_phone/attack_self(mob/user)
+	if(state == TELEPHONE_STATE_ANSWER)
+		accept_call()
+		return
+
+	if(state == TELEPHONE_STATE_FAR_BUSY || state == TELEPHONE_STATE_HANGUP)
+		cleanup_residual_call()
+		return
+
+	ui_interact(user)
+
+/obj/item/p2p_phone/proc/get_state_render()
+	switch(state)
+		if(TELEPHONE_STATE_WAITING)
+			return "<span class='good'>Ready</span>"
+
+		if(TELEPHONE_STATE_ORIGINATE)
+			return "<span class='average'>Calling [active_caller[TELEPHONE_CALLER_NAME]]...</span>"
+
+		if(TELEPHONE_STATE_ANSWER)
+			return "<span class='bad'>Incoming call from [active_caller[TELEPHONE_CALLER_NAME]]</span>"
+
+		if(TELEPHONE_STATE_CONNECTED)
+			return "<span class='good'>Connected to [active_caller[TELEPHONE_CALLER_NAME]]</span>"
+
+		if(TELEPHONE_STATE_FAR_BUSY)
+			return "<span class='bad'>Line busy</span>"
+
+		if(TELEPHONE_STATE_HANGUP)
+			return "<span class='average'>Call ended</span>"
+
+	return "<span class='bad'>Unknown state</span>"
+
+/obj/item/p2p_phone/ui_interact(mob/user)
+	var/datum/browser/popup = new(user, "telephone_[REF(src)]", name, 400, 500)
+	var/list/content = list()
+
+	content += "<h3>[name]</h3>"
+	content += "<p>Status: [get_state_render()]</p>"
+
+	if(state == TELEPHONE_STATE_ANSWER)
+		content += "<p><a href='byond://?src=\ref[src];answer=1'>Answer call</a></p>"
+
+	if(state == TELEPHONE_STATE_CONNECTED || state == TELEPHONE_STATE_ORIGINATE)
+		content += "<p><a href='byond://?src=\ref[src];hangup=1'>End call</a></p>"
+
+	if(state == TELEPHONE_STATE_WAITING)
+		content += "<p><a href='byond://?src=\ref[src];scan=1'>Scan for telephones</a></p>"
+		content += "<h4>Available telephones</h4>"
+
+		if(length(discovered_phones))
+			for(var/id in discovered_phones)
+				content += "<p><a href='byond://?src=\ref[src];call=[url_encode(id)]'>Call [discovered_phones[id]]</a></p>"
+		else
+			content += "<p>No telephones found. Scan to search.</p>"
+
+	popup.set_content(content.Join())
+	popup.open()
+
+/obj/item/p2p_phone/Topic(href, href_list)
+	. = ..()
+	if(.)
+		return
+
+	if(!usr || !Adjacent(usr))
+		return
+
+	if(href_list["answer"])
+		accept_call()
+
+	else if(href_list["hangup"])
+		drop_call()
+
+	else if(href_list["scan"])
+		scan_for_stations()
+
+	else if(href_list["call"])
+		place_call(url_decode(href_list["call"]))
+
+	if(usr)
+		ui_interact(usr)
+
+	return TRUE
 
 #undef TELEPHONE_STATE_WAITING
 #undef TELEPHONE_STATE_ORIGINATE

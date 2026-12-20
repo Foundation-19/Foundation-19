@@ -78,6 +78,14 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/dark_green)
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/yellow)
 
+/// Sunflower Yellow tiles
+
+/obj/effect/floor_decal/tile/sunflower_yellow
+	name = "sunflower yellow tile decal"
+	color = "#D8B100"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/sunflower_yellow)
+
 /// Red tiles
 
 /obj/effect/floor_decal/tile/red
@@ -106,6 +114,22 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/red)
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/dark_red)
 
+/// Neon red tiles
+
+/obj/effect/floor_decal/tile/neon_red
+	name = "neon red tile decal"
+	color = "#C40000"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/neon_red)
+
+/// Blood red tiles
+
+/obj/effect/floor_decal/tile/blood_red
+	name = "blood red tile decal"
+	color = "#640000"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/blood_red)
+
 /// Bar tiles
 
 /obj/effect/floor_decal/tile/bar
@@ -122,6 +146,14 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/bar)
 	color = "#D381C9"
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/purple)
+
+/// Dark Purple tiles
+
+/obj/effect/floor_decal/tile/dark_purple
+	name = "dark purple tile decal"
+	color = "#2B0F42"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/dark_purple)
 
 /// Brown tiles
 
@@ -177,6 +209,30 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/cyan)
 	color = "#272B5B"
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/mtf)
+
+/// Safe Green tiles
+
+/obj/effect/floor_decal/tile/safe_green
+	name = "safe green tile decal"
+	color = COLOR_SAFE_GREEN
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/safe_green)
+
+/// Euclid Yellow tiles
+
+/obj/effect/floor_decal/tile/euclid_yellow
+	name = "euclid yellow tile decal"
+	color = COLOR_EUCLID_YELLOW
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/euclid_yellow)
+
+/// Keter Red tiles
+
+/obj/effect/floor_decal/tile/keter_red
+	name = "keter red tile decal"
+	color = COLOR_KETER_RED
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/keter_red)
 
 #undef TILE_DECAL_SUBTYPE_HELPER
 
@@ -267,6 +323,18 @@ TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/red)
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/dark_red)
 
+/// Neon red trimlines
+/obj/effect/floor_decal/trimline/neon_red
+	color = "#C40000"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/neon_red)
+
+/// Blood red trimlines
+/obj/effect/floor_decal/trimline/blood_red
+	color = "#640000"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/blood_red)
+
 /// Green trimlines
 /obj/effect/floor_decal/trimline/green
 	color = "#9FED58"
@@ -297,11 +365,23 @@ TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/dark_blue)
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/yellow)
 
+/// Sunflower trimlines
+/obj/effect/floor_decal/trimline/sunflower_yellow
+	color = "#D8B100"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/sunflower_yellow)
+
 /// Purple trimlines
 /obj/effect/floor_decal/trimline/purple
 	color = "#D381C9"
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/purple)
+
+/// Dark Purple trimlines
+/obj/effect/floor_decal/trimline/dark_purple
+	color = "#2B0F42"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/dark_purple)
 
 /// Brown trimlines
 /obj/effect/floor_decal/trimline/brown
@@ -339,5 +419,23 @@ TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/cyan)
 	color = "#272B5B"
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/mtf)
+
+/// Safe Green trimlines
+/obj/effect/floor_decal/trimline/safe_green
+	color = COLOR_SAFE_GREEN
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/safe_green)
+
+/// Euclid Yellow trimlines
+/obj/effect/floor_decal/trimline/euclid_yellow
+	color = COLOR_EUCLID_YELLOW
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/euclid_yellow)
+
+/// Keter Red trimlines
+/obj/effect/floor_decal/trimline/keter_red
+	color = COLOR_KETER_RED
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/keter_red)
 
 #undef TRIMLINE_SUBTYPE_HELPER

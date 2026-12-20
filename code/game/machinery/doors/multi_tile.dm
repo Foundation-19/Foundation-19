@@ -169,6 +169,27 @@
 	name = "Freezer Airlock"
 	door_color = COLOR_WHITE
 
+/obj/machinery/door/airlock/multi_tile/central
+	door_color = "#486091"
+	stripe_color = COLOR_WHITE
+	explosion_resistance = 20
+	secured_wires = 1
+	paintable = 0
+
+/obj/machinery/door/airlock/multi_tile/central/mtf
+	door_color = "#272B5B"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/multi_tile/central/isd
+	door_color = "#640000"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/multi_tile/central/itd
+	door_color = "#2B0F42"
+
+/obj/machinery/door/airlock/multi_tile/central/ec
+	door_color = "#365034"
+
 /obj/machinery/door/airlock/multi_tile/glass
 	name = "Glass Airlock"
 	hitsound = 'sounds/effects/Glasshit.ogg'
@@ -224,3 +245,24 @@
 
 /obj/machinery/door/airlock/multi_tile/glass/civilian
 	stripe_color = COLOR_CIVIE_GREEN
+
+/obj/machinery/door/airlock/multi_tile/glass/central
+	door_color = "#486091"
+	stripe_color = COLOR_WHITE
+	explosion_resistance = 20
+	secured_wires = 1
+	paintable = 0
+
+/obj/machinery/door/airlock/multi_tile/glass/central/mtf
+	door_color = "#272B5B"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/multi_tile/glass/central/isd
+	door_color = "#640000"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/multi_tile/glass/central/itd
+	door_color = "#2B0F42"
+
+/obj/machinery/door/airlock/multi_tile/glass/central/ec
+	door_color = "#365034"

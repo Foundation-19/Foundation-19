@@ -100,6 +100,7 @@
 		/obj/item/weldingtool = "Weld frame"))
 
 	update_connections(1)
+	update_nearby_door_connections()
 	update_icon()
 	update_nearby_tiles(need_rebuild=1)
 
@@ -115,6 +116,9 @@
 	for(var/obj/structure/window/W in orange(1, location))
 		W.update_connections()
 		W.queue_icon_update()
+	for(var/obj/machinery/door/D in orange(1, location))
+		D.update_connections()
+		D.update_icon()
 
 /obj/structure/window/examine(mob/user)
 	. = ..(user)
@@ -176,6 +180,19 @@
 		else if(initial_damage_percentage < 25 && damage_percentage >= 25)
 			visible_message(SPAN_WARNING("Cracks begin to appear in \the [src]!"))
 			playsound(loc, SFX_GLASS_CRACK, 100, 1)
+
+/obj/structure/window/proc/can_smooth_with_turf(turf/T)
+	return istype(T, /turf/simulated/wall)
+
+/obj/structure/window/proc/can_smooth_with_neighbor(atom/movable/neighbor)
+	if(istype(neighbor, /obj/machinery/door/window))
+		return FALSE
+
+	if(istype(neighbor, /obj/structure/window))
+		var/obj/structure/window/W = neighbor
+		return W.use_smooth_icon && W.is_fulltile() && W.can_visually_connect()
+
+	return istype(neighbor, /obj/machinery/door)
 
 /obj/structure/window/handle_death_change(new_death_state)
 	..()
@@ -554,6 +571,10 @@
 
 	update_nearby_tiles(need_rebuild=1) //Compel updates before
 	setDir(newdir)
+	update_connections(1)
+	update_icon()
+	update_nearby_icons()
+	update_nearby_door_connections()
 	update_nearby_tiles(need_rebuild=1)
 
 /obj/structure/window/Move()
@@ -575,50 +596,81 @@
 	anchored = new_anchored
 	update_connections(1)
 	update_nearby_icons()
+	update_nearby_door_connections()
 
-// Full-tile windows use the 8-direction bitmask sprites in
-// icons/obj/smooth_structures.  Side panes keep the legacy directional icons.
 /obj/structure/window/update_connections(propagate = 0)
 	. = ..(propagate)
 	window_smooth_junction = 0
+
 	if(!use_smooth_icon || !is_fulltile() || !can_visually_connect())
 		return
 
+	// Cardinal connections.
 	for(var/direction in GLOB.cardinal)
 		var/turf/T = get_step(src, direction)
-		for(var/obj/structure/window/W in T)
-			if(W.use_smooth_icon && W.is_fulltile() && W.can_visually_connect())
-				window_smooth_junction |= direction
-				if(propagate)
-					W.update_connections()
-					W.update_icon()
-				break
 
+		// Walls are turfs, not movable objects, so check them separately.
+		if(can_smooth_with_turf(T))
+			window_smooth_junction |= direction
+			continue
+
+		for(var/atom/movable/neighbor in T)
+			if(!can_smooth_with_neighbor(neighbor))
+				continue
+
+			window_smooth_junction |= direction
+
+			if(propagate && istype(neighbor, /obj/structure/window))
+				var/obj/structure/window/W = neighbor
+				W.update_connections()
+				W.update_icon()
+
+			break
+
+	// Diagonal connections.
 	for(var/direction in list(NORTHEAST, SOUTHEAST, SOUTHWEST, NORTHWEST))
 		var/turf/T = get_step(src, direction)
-		for(var/obj/structure/window/W in T)
-			if(W.use_smooth_icon && W.is_fulltile() && W.can_visually_connect())
-				if(direction == NORTHEAST && (!(window_smooth_junction & NORTH) || !(window_smooth_junction & EAST)))
+		var/smooth_neighbor = can_smooth_with_turf(T)
+
+		if(!smooth_neighbor)
+			for(var/atom/movable/neighbor in T)
+				if(can_smooth_with_neighbor(neighbor))
+					smooth_neighbor = TRUE
 					break
-				if(direction == SOUTHEAST && (!(window_smooth_junction & SOUTH) || !(window_smooth_junction & EAST)))
-					break
-				if(direction == SOUTHWEST && (!(window_smooth_junction & SOUTH) || !(window_smooth_junction & WEST)))
-					break
-				if(direction == NORTHWEST && (!(window_smooth_junction & NORTH) || !(window_smooth_junction & WEST)))
-					break
-				switch(direction)
-					if(NORTHEAST)
-						window_smooth_junction |= 16
-					if(SOUTHEAST)
-						window_smooth_junction |= 32
-					if(SOUTHWEST)
-						window_smooth_junction |= 64
-					if(NORTHWEST)
-						window_smooth_junction |= 128
-				break
+
+		if(!smooth_neighbor)
+			continue
+
+		// A diagonal connection is only valid when both adjoining
+		// cardinal directions are already connected.
+		if(direction == NORTHEAST && (!(window_smooth_junction & NORTH) || !(window_smooth_junction & EAST)))
+			continue
+		if(direction == SOUTHEAST && (!(window_smooth_junction & SOUTH) || !(window_smooth_junction & EAST)))
+			continue
+		if(direction == SOUTHWEST && (!(window_smooth_junction & SOUTH) || !(window_smooth_junction & WEST)))
+			continue
+		if(direction == NORTHWEST && (!(window_smooth_junction & NORTH) || !(window_smooth_junction & WEST)))
+			continue
+
+		switch(direction)
+			if(NORTHEAST)
+				window_smooth_junction |= 16
+			if(SOUTHEAST)
+				window_smooth_junction |= 32
+			if(SOUTHWEST)
+				window_smooth_junction |= 64
+			if(NORTHWEST)
+				window_smooth_junction |= 128
 
 /obj/structure/window/proc/get_smooth_icon()
 	return reinf_material ? smooth_reinforced_icon : smooth_icon
+
+/obj/structure/window/proc/update_nearby_door_connections()
+	for(var/direction in GLOB.cardinal)
+		var/turf/T = get_step(src, direction)
+		for(var/obj/machinery/door/D in T)
+			D.update_connections()
+			D.update_icon()
 
 //This proc is used to update the icons of nearby windows. It should not be confused with update_nearby_tiles(), which is an atmos proc!
 /obj/structure/window/proc/update_nearby_icons()

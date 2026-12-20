@@ -40,12 +40,19 @@
 /turf/simulated/wall/r_wall/indestructible
 	name = "reinforced wall"
 	desc = "An extremely durable wall that cannot be damaged or dismantled."
+	wall_plating_material = MATERIAL_PLASTEEL
+	var/manual_wall_color = "#57575c"
+
+/turf/simulated/wall/r_wall/indestructible/Initialize(mapload)
+	. = ..()
+	color = manual_wall_color
 
 /turf/simulated/wall/indestructible/Initialize(mapload, materialtype, rmaterialtype)
 	. = ..(mapload, MATERIAL_STEEL)
 	set_max_health(INFINITY)
 
 /turf/simulated/wall/indestructible/can_damage_health(damage, damage_type)
+	SHOULD_CALL_PARENT(FALSE)
 	return FALSE
 
 /turf/simulated/wall/indestructible/burn(temperature)
@@ -72,6 +79,7 @@
 	return ..()
 
 /turf/simulated/wall/r_wall/indestructible/central
+	indestructible_wall_color = "#57575c"
 	stripe_color = "#272B5B"
 
 #if defined(SIMPLE_MAPHELPERS)

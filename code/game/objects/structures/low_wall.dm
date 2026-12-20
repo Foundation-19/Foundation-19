@@ -72,9 +72,17 @@
 		W.update_connections()
 		W.queue_icon_update()
 
-	for(var/turf/simulated/wall/W in RANGE_TURFS(location, 1))
+	for(var/turf/simulated/wall/W in orange(1, location))
 		W.update_connections()
 		W.queue_icon_update()
+
+	for(var/obj/structure/window/W in orange(1, location))
+		W.update_connections()
+		W.queue_icon_update()
+
+	for(var/obj/machinery/door/D in orange(1, location))
+		D.update_connections()
+		D.update_icon()
 
 /obj/structure/low_wall/CanPass(atom/movable/mover, turf/target, height = 0, air_group = 0)
 	if(air_group || height == 0)
@@ -192,52 +200,53 @@
 		var/turf/T = get_step(src, direction)
 		var/smooth = FALSE
 
-		for(var/obj/structure/low_wall/W in T)
+		if(istype(T, /turf/simulated/wall))
 			smooth = TRUE
-			break
 
 		if(!smooth)
-			for(var/obj/structure/wall_frame/W in T)
-				smooth = TRUE
-				break
+			for(var/obj/O in T)
+				if(istype(O, /obj/machinery/door/window))
+					continue
 
-		if(!smooth)
-			for(var/b_type in blend_objects)
-				if(istype(T, b_type) && !istype(T, /turf/simulated/open))
-					smooth = TRUE
+				for(var/b_type in blend_objects)
+					if(istype(O, b_type))
+						smooth = TRUE
+						break
+
+				if(smooth)
 					break
 
-			if(!smooth)
-				for(var/obj/O in T)
-					for(var/b_type in blend_objects)
-						if(istype(O, b_type))
-							smooth = TRUE
-							break
-
-					if(smooth)
+				for(var/nb_type in noblend_objects)
+					if(istype(O, nb_type))
+						smooth = FALSE
 						break
 
 		if(smooth)
 			wall_dirs += direction
 			new_junction |= direction
 
-	// Diagonal connections are only used when both adjoining cardinal
-	// connections exist. This prevents diagonal-only walls from changing
-	// the primary wall shape.
 	for(var/direction in GLOB.alldirs)
 		if(direction in GLOB.cardinal)
 			continue
 
 		var/turf/T = get_step(src, direction)
+		var/smooth = istype(T, /turf/simulated/wall)
 
-		for(var/obj/structure/low_wall/W in T)
+		if(!smooth)
+			for(var/obj/O in T)
+				if(istype(O, /obj/machinery/door/window))
+					continue
+
+				for(var/b_type in blend_objects)
+					if(istype(O, b_type))
+						smooth = TRUE
+						break
+
+				if(smooth)
+					break
+
+		if(smooth)
 			wall_dirs += direction
-			break
-
-		if(!(direction in wall_dirs))
-			for(var/obj/structure/wall_frame/W in T)
-				wall_dirs += direction
-				break
 
 	if((new_junction & NORTH) && (new_junction & EAST) && (NORTHEAST in wall_dirs))
 		new_junction |= (1<<4)
@@ -283,7 +292,7 @@
 	var/image/I
 
 	if(material?.low_wall_stripe_icon)
-		I = image(material.low_wall_stripe_icon, icon_state, layer = LOW_WALL_STRIPE_LAYER)
+		I = image(material.low_wall_stripe_icon, icon_state, layer = 3.25)
 		I.appearance_flags = RESET_COLOR
 		I.color = stripe_tint
 		add_overlay(I)

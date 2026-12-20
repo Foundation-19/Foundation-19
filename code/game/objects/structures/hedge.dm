@@ -23,13 +23,13 @@
 		H.update_connections()
 		H.queue_icon_update()
 
-/obj/structure/hedge/proc/update_connections(propagate = FALSE)
-	var/list/hedge_dirs = list()
+/obj/structure/hedge/update_connections(propagate = FALSE)
+	var/hedge_dirs = 0
 
 	for(var/direction in GLOB.cardinal)
 		var/turf/T = get_step(src, direction)
 		if(locate(/obj/structure/hedge) in T)
-			hedge_dirs += direction
+			hedge_dirs |= direction
 
 	for(var/direction in GLOB.alldirs)
 		if(direction in GLOB.cardinal)
@@ -37,7 +37,7 @@
 
 		var/turf/T = get_step(src, direction)
 		if(locate(/obj/structure/hedge) in T)
-			hedge_dirs += direction
+			hedge_dirs |= direction
 
 	hedge_connections = dirs_to_corner_states(hedge_dirs)
 

@@ -517,6 +517,7 @@
 	build_type = /obj/item/stack/tile/floor/freezer/large
 
 /decl/flooring/tiling/linoleum
+	icon = 'icons/turf/flooring/linoleum.dmi'
 	icon_base = "lino"
 	build_type = /obj/item/stack/tile/floor/linoleum
 

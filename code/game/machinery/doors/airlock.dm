@@ -167,11 +167,25 @@ var/list/airlock_overlays = list()
 	stripe_color = COLOR_AMBER
 
 /obj/machinery/door/airlock/central
-	door_color = "#272B5B"
+	door_color = "#486091"
 	stripe_color = COLOR_WHITE
 	explosion_resistance = 20
 	secured_wires = 1
 	paintable = 0
+
+/obj/machinery/door/airlock/central/mtf
+	door_color = "#272B5B"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/central/isd
+	door_color = "#640000"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/central/itd
+	door_color = "#2B0F42"
+
+/obj/machinery/door/airlock/central/ec
+	door_color = "#365034"
 
 //Glass airlock presets
 
@@ -235,11 +249,25 @@ var/list/airlock_overlays = list()
 	stripe_color = COLOR_CIVIE_GREEN
 
 /obj/machinery/door/airlock/glass/central
-	door_color = "#272B5B"
+	door_color = "#486091"
 	stripe_color = COLOR_WHITE
 	explosion_resistance = 20
 	secured_wires = 1
 	paintable = 0
+
+/obj/machinery/door/airlock/glass/central/mtf
+	door_color = "#272B5B"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/glass/central/isd
+	door_color = "#640000"
+	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/glass/central/itd
+	door_color = "#2B0F42"
+
+/obj/machinery/door/airlock/glass/central/ec
+	door_color = "#365034"
 
 /obj/machinery/door/airlock/external
 	airlock_type = "External"

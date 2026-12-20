@@ -667,8 +667,8 @@
 	if(victim)
 		victim.Weaken(10)
 
-/obj/structure/table/glass/phoronglass
-	name = "phoron glass table"
+/obj/structure/table/glass/borosilicateglass
+	name = "borosilicate glass table"
 	desc = "Someone thought this was a good idea."
 	icon = 'icons/obj/smooth_structures/plasmaglass_table.dmi'
 	icon_state = "plasmaglass_table-0"
@@ -676,7 +676,7 @@
 	buildstack = /obj/item/stack/material/glass/phoronglass
 	health_max = 100
 
-/obj/structure/table/glass/phoronglass/table_shatter(mob/living/victim)
+/obj/structure/table/glass/borosilicateglass/table_shatter(mob/living/victim)
 	visible_message(SPAN_WARNING("[src] breaks!"), SPAN_DANGER("You hear breaking glass."))
 	playsound(loc, SFX_SHATTER, 50, 1)
 	var/list/shards = break_to_parts()
@@ -932,9 +932,9 @@
 	reinforced = MATERIAL_PLASTEEL
 	buildstack = /obj/item/stack/material/glass
 
-/obj/structure/table/reinforced/phoronrglass
+/obj/structure/table/reinforced/borosilicaterglass
 	name = "reinforced borosilicate glass table"
-	desc = "A reinforced version of the phoron glass table."
+	desc = "A reinforced version of the borosilicate glass table."
 	icon = 'icons/obj/smooth_structures/rplasmaglass_table.dmi'
 	icon_state = "rplasmaglass_table-0"
 	material = MATERIAL_PHORON_GLASS

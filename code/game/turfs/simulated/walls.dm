@@ -1,5 +1,5 @@
 GLOBAL_LIST_INIT(default_wall_blend_turfs, list(/turf/simulated/wall/cult, /turf/simulated/wall/mineral/wood))
-GLOBAL_LIST_INIT(default_wall_blend_objects, list(/obj/machinery/door, /obj/structure/wall_frame, /obj/structure/low_wall, /obj/structure/grille, /obj/structure/window/fulltile, /obj/structure/window/reinforced/fulltile, ,/obj/structure/window/phoron/fulltile, /obj/structure/window/reinforced/phoron/fulltile))
+GLOBAL_LIST_INIT(default_wall_blend_objects, list(/obj/machinery/door, /obj/structure/wall_frame, /obj/structure/low_wall, /obj/structure/grille, /obj/structure/window/fulltile, /obj/structure/window/reinforced/fulltile, /obj/structure/window/phoron/fulltile, /obj/structure/window/reinforced/phoron/fulltile))
 GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 
 /turf/simulated/wall
@@ -43,6 +43,7 @@ GLOBAL_LIST_INIT(default_wall_noblend_objects, list(/obj/machinery/door/window))
 	var/list/blend_objects // Objects which to blend with
 	var/list/noblend_objects //Objects to avoid blending with (such as children of listed blend objects.)
 	var/dismantling = FALSE
+	var/manual_wall_color
 
 /turf/simulated/wall/Initialize(mapload, materialtype, rmaterialtype)
 	if(!blend_turfs)

@@ -76,8 +76,8 @@
 		if(reinf_material)
 			if(reinf_material.name == MATERIAL_PLASTEEL)
 				return /obj/structure/table/reinforced/plastitaniumglass
-			return /obj/structure/table/reinforced/phoronrglass
-		return /obj/structure/table/glass/phoronglass
+			return /obj/structure/table/reinforced/borosilicaterglass
+		return /obj/structure/table/glass/borosilicateglass
 	if(reinf_material)
 		return /obj/structure/table/reinforced
 	return /obj/structure/table

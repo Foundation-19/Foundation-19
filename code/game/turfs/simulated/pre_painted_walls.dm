@@ -27,14 +27,8 @@
 			F.stripe_color = _color
 		F.update_icon()
 
-/turf/simulated/wall/prepainted
-	name = "Pre-Painted Wall"
-
 /turf/simulated/wall/prepainted/Initialize(mapload)
 	. = ..(mapload, MATERIAL_STEEL)
-
-/turf/simulated/wall/r_wall/prepainted
-	name = "Pre-Painted Reinforced Wall"
 
 /turf/simulated/wall/prepainted/maints
 	stripe_color = "#635c20"

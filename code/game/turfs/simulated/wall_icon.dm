@@ -56,7 +56,7 @@
 	if(!damage_overlays[1]) //list hasn't been populated; note that it is always of fixed length, so we must check for membership.
 		generate_overlays()
 
-	var/plating_color = paint_color || material_color || material.icon_colour
+	var/plating_color = manual_wall_color || paint_color || material_color || material.icon_colour
 	var/stripe_tint = stripe_color || paint_color || material_color || material.icon_colour
 	var/dmg_index = 0
 	if(get_damage_value() != 0)
@@ -134,25 +134,39 @@
 				W.update_connections()
 				W.update_icon()
 
-		var/success = 0
+		var/success = FALSE
+		var/visual_success = FALSE
+
 		for(var/obj/O in T)
 			for(var/b_type in blend_objects)
 				if(istype(O, b_type))
 					success = TRUE
+
+					if(!istype(O, /obj/machinery/door/window))
+						if(istype(O, /obj/machinery/door) \
+							|| istype(O, /obj/structure/window/fulltile) \
+							|| istype(O, /obj/structure/low_wall) \
+							|| istype(O, /obj/structure/wall_frame))
+							visual_success = TRUE
+
 					break
+
 			for(var/nb_type in noblend_objects)
 				if(istype(O, nb_type))
 					success = FALSE
+					visual_success = FALSE
 					break
 
 		if(success)
-			wall_dirs += get_dir(src, T)
-			if(get_dir(src, T) in GLOB.cardinal)
-				other_dirs += get_dir(src, T)
-				stripe_dirs += get_dir(src, T)
-			for(var/obj/structure/O in T)
-				if(istype(O, /obj/structure/low_wall) || istype(O, /obj/structure/wall_frame))
-					wall_icon_dirs += get_dir(src, T)
+			var/direction = get_dir(src, T)
+			wall_dirs += direction
+
+			if(direction in GLOB.cardinal)
+				other_dirs += direction
+				stripe_dirs += direction
+
+			if(visual_success)
+				wall_icon_dirs += direction
 
 	wall_connections = dirs_to_corner_states(wall_dirs)
 	other_connections = dirs_to_corner_states(other_dirs)
