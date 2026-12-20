@@ -190,6 +190,8 @@
 	lightbulb.set_color(color)
 	queue_icon_update()
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light, 0)
+
 // the smaller bulb light fixture
 /obj/machinery/light/small
 	icon_state = "bulb_map"
@@ -198,11 +200,17 @@
 	light_type = /obj/item/light/bulb
 	construct_type = /obj/machinery/light_construct/small
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small, 0)
+
 /obj/machinery/light/small/emergency
 	light_type = /obj/item/light/bulb/red
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small/emergency, 0)
+
 /obj/machinery/light/small/red
 	light_type = /obj/item/light/bulb/red
+
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/light/small/red, 0)
 
 /obj/machinery/light/spot
 	name = "spotlight"
@@ -619,9 +627,9 @@
 	var/broken_chance = 2
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_CAN_BE_PAINTED
 
-	var/b_max_bright = 0.9
+	var/b_max_bright = 1
 	var/b_inner_range = 1
-	var/b_outer_range = 5
+	var/b_outer_range = 8
 	var/b_curve = 2
 	var/b_colour = "#fffee0"
 	var/list/lighting_modes = list()
@@ -659,11 +667,11 @@
 	item_state = "c_tube"
 	matter = list(MATERIAL_GLASS = 100, MATERIAL_ALUMINIUM = 20)
 
-	b_outer_range = 5
+	b_outer_range = 8
 	b_colour = "#fffee0"
 	lighting_modes = list(
 		LIGHTMODE_EMERGENCY = list(l_outer_range = 4, l_max_bright = 1, l_color = "#da0205"),
-		)
+	)
 	sound_on = 'sounds/machines/lightson.ogg'
 
 /obj/item/light/tube/party/Initialize() //Randomly colored light tubes. Mostly for testing, but maybe someone will find a use for them.
@@ -698,7 +706,7 @@
 	b_colour = "#fcfcc7"
 	lighting_modes = list(
 		LIGHTMODE_EMERGENCY = list(l_outer_range = 3, l_max_bright = 1, l_color = "#da0205"),
-		)
+	)
 
 /obj/item/light/bulb/red
 	color = "#da0205"

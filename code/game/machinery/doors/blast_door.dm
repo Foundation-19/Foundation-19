@@ -256,6 +256,8 @@
 	else
 		icon_state = "blastctrl"
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/button/blast_door, 23)
+
 // SUBTYPE: Regular
 // Your classical blast door, found almost everywhere.
 /obj/machinery/door/blast/regular

@@ -41,7 +41,7 @@
 	name = "reinforced wall"
 	desc = "An extremely durable wall that cannot be damaged or dismantled."
 	wall_plating_material = MATERIAL_PLASTEEL
-	var/manual_wall_color = "#57575c"
+	manual_wall_color = "#57575c"
 
 /turf/simulated/wall/r_wall/indestructible/Initialize(mapload)
 	. = ..()
@@ -79,7 +79,7 @@
 	return ..()
 
 /turf/simulated/wall/r_wall/indestructible/central
-	indestructible_wall_color = "#57575c"
+	manual_wall_color = "#57575c"
 	stripe_color = "#272B5B"
 
 #if defined(SIMPLE_MAPHELPERS)

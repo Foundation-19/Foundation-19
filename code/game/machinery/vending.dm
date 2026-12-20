@@ -975,6 +975,8 @@
 		)
 	contraband = list(/obj/item/reagent_containers/syringe/antitoxin = 4,/obj/item/reagent_containers/syringe/antiviral = 4,/obj/item/reagent_containers/pill/tox = 1)
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/vending/wallmed1, (-26))
+
 /obj/machinery/vending/wallmed2
 	name = "\improper NanoMed Mini"
 	desc = "A wall-mounted version of the NanoMed, containing only vital first aid equipment."
@@ -995,6 +997,8 @@
 		/obj/item/storage/med_pouch/radiation
 		)
 	contraband = list(/obj/item/reagent_containers/pill/tox = 3, /obj/item/reagent_containers/hypospray/autoinjector/pain = 2)
+
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/vending/wallmed2, (-26))
 
 /obj/machinery/vending/security
 	name = "\improper SecTech"

@@ -14,7 +14,7 @@
 	if(locate(/obj/structure/low_wall) in get_turf(mover))
 		return TRUE
 	var/obj/structure/table/T = (locate() in get_turf(mover))
-	return (T && !T.flipped) 	//If we are moving from a table, check if it is flipped.
+	return (T && T.flipped != TRUE) 	//If we are moving from a table, check if it is flipped.
 								//If the table we are standing on is not flipped, then we can move freely to another table.
 
 
@@ -22,7 +22,7 @@
 //An upright table is low cover: rounds fly over it unless they were fired at it or at someone just behind it.
 //A flipped table is a wall from the front, and stops half of the rounds that cross it that way.
 /obj/structure/table/proc/check_cover(obj/item/projectile/P, turf/from)
-	if(!flipped)
+	if(flipped != TRUE)
 		return projectile_clears_cover(P, 20)
 	if(P.original == src)
 		return 0
@@ -55,9 +55,11 @@
 	var/mob/living/user = usr
 	if(!istype(user) || !over || user.a_intent != I_HURT || !can_touch(user) || !over.Adjacent(src))
 		return
-	if(flipped)
+	if(flipped == TRUE)
 		if(get_turf(over) == loc)
 			unflip()
+		return
+	if(!can_flip || reinforced)
 		return
 	flip(get_cardinal_dir(src, over))
 
@@ -178,8 +180,6 @@
 	)
 	admin_attack_log(user, target, "Slammed their victim's head against [src].", "Had their head slammed against [src].", "slammed their head against [src]")
 
-/obj/structure/table/proc/AfterPutItemOnTable(obj/item/I, mob/living/user)
-	return
 
 /*
 Automatic alignment of items to an invisible grid, defined by CELLS and CELLSIZE, defined in code/__defines/misc.dm.

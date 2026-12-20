@@ -13,6 +13,7 @@
 	material = DEFAULT_FURNITURE_MATERIAL
 	var/material_alteration = MATERIAL_ALTERATION_NONE
 	var/flipped = 0
+	var/can_flip = TRUE
 	var/frame = /obj/structure/table_frame
 	var/framestack = /obj/item/stack/material/rods
 	var/framestackamount = 2
@@ -109,7 +110,7 @@
 	qdel(src)
 
 /obj/structure/table/attackby(obj/item/W, mob/user, click_params)
-	if(flipped)
+	if(flipped == TRUE)
 		return ..()
 
 	var/list/modifiers = params2list(click_params)
@@ -200,6 +201,9 @@
 
 	return ..()
 
+/obj/structure/table/proc/AfterPutItemOnTable(obj/item/I, mob/living/user)
+	return
+
 /obj/structure/table/proc/reinforce_table(obj/item/stack/material/S, mob/user)
 	if(reinforced)
 		to_chat(user, SPAN_WARNING("\The [src] is already reinforced!"))
@@ -213,7 +217,7 @@
 		to_chat(user, SPAN_WARNING("Plate \the [src] before reinforcing it!"))
 		return
 
-	if(flipped)
+	if(flipped == TRUE)
 		to_chat(user, SPAN_WARNING("Put \the [src] back in place before reinforcing it!"))
 		return
 
@@ -922,6 +926,7 @@
 	deconstruction_ready = FALSE
 	health_max = 200
 	flipped = -1
+	can_flip = FALSE
 
 /obj/structure/table/reinforced/rglass
 	name = "reinforced glass table"

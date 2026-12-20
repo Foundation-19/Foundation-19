@@ -8,6 +8,7 @@
 	buildstackamount = 1
 	item_chair = null
 	use_atom_color = TRUE
+	buckle_movable = FALSE
 
 /obj/structure/chair/sofa/left
 	icon_state = "sofaend_left"
@@ -66,6 +67,11 @@
 	icon_state = "bench_corner"
 	base_icon = "bench_corner"
 	frame_icon_state = "bench_corner_base"
+
+/obj/structure/chair/sofa/bench/solo
+	icon_state = "bench_solo"
+	base_icon = "bench_solo"
+	frame_icon_state = "bench_solo_base"
 
 // Wooden pews
 

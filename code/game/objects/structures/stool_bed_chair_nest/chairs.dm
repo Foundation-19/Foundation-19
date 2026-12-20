@@ -1,3 +1,12 @@
+/mob/proc/debug_buckle_state()
+	world.log << "========== BUCKLE DEBUG =========="
+	world.log << "MOVING: [moving]"
+	world.log << "BUCKLED: [buckled]"
+	world.log << "ANCHORED: [anchored]"
+	world.log << "BUCKLED OBJECT: [buckled ? buckled.type : "null"]"
+	world.log << "LOCATION: [loc]"
+	world.log << "=================================="
+
 /obj/structure/chair
 	name = "chair"
 	desc = "You sit in this, either by will or force."
@@ -81,7 +90,6 @@
 		return
 
 	setDir(turn(dir, 90))
-	update_icon()
 
 /obj/structure/chair/buckle_mob(mob/living/M)
 	. = ..()
@@ -95,25 +103,30 @@
 
 /obj/structure/chair/Move()
 	. = ..()
-	if(. && buckled_mob)
-		buckled_mob.glide_size = glide_size
-		buckled_mob.forceMove(loc)
+	if(.)
+		update_buckled_occupant()
 
 /obj/structure/chair/forceMove()
 	. = ..()
-	if(buckled_mob)
-		if(isturf(loc))
-			buckled_mob.forceMove(loc)
-		else
-			unbuckle_mob()
+	if(.)
+		update_buckled_occupant()
+
+/obj/structure/chair/proc/update_buckled_occupant()
+	if(!buckled_mob)
+		return
+
+	if(isturf(loc))
+		buckled_mob.glide_size = glide_size
+		buckled_mob.forceMove(loc)
+	else
+		unbuckle_mob()
 
 /obj/structure/chair/on_update_icon()
 	icon_state = ""
 	cut_overlays()
 
-	var/show_above_occupant = buckled_mob && buckled_mob.dir == NORTH
+	var/show_above_occupant = (dir == NORTH && buckled_mob)
 	var/frame_state = frame_icon_state ? frame_icon_state : base_icon
-
 	var/frame_tint
 	if(!use_atom_color)
 		frame_tint = color
@@ -132,6 +145,7 @@
 		if(frame_tint)
 			frame_image.color = frame_tint
 		if(show_above_occupant)
+			frame_image.plane = MOB_PLANE
 			frame_image.layer = ABOVE_HUMAN_LAYER
 		stool_cache[frame_cache_key] = frame_image
 
@@ -144,6 +158,7 @@
 			var/image/padding_image = image(icon, "[base_icon]_padding")
 			padding_image.color = padding_color
 			if(show_above_occupant)
+				padding_image.plane = MOB_PLANE
 				padding_image.layer = ABOVE_HUMAN_LAYER
 			stool_cache[padding_cache_key] = padding_image
 		add_overlay(stool_cache[padding_cache_key])
@@ -153,6 +168,7 @@
 		var/armrest_cache_key = "[base_icon]-armrest-[material.name]-[frame_tint]"
 		if(isnull(stool_cache[armrest_cache_key]))
 			var/image/armrest_image = image(icon, "[base_icon]_armrest")
+			armrest_image.plane = MOB_PLANE
 			armrest_image.layer = ABOVE_HUMAN_LAYER
 			if(frame_tint)
 				armrest_image.color = frame_tint
@@ -163,6 +179,7 @@
 			var/padding_armrest_key = "[base_icon]-padding-armrest-[padding_color]"
 			if(isnull(stool_cache[padding_armrest_key]))
 				var/image/padding_armrest_image = image(icon, "[base_icon]_padding_armrest")
+				padding_armrest_image.plane = MOB_PLANE
 				padding_armrest_image.layer = ABOVE_HUMAN_LAYER
 				padding_armrest_image.color = padding_color
 				stool_cache[padding_armrest_key] = padding_armrest_image
@@ -176,19 +193,19 @@
 		desc += " It's made of [material.use_name]."
 
 /obj/structure/chair/setDir(newdir)
+	var/old_dir = dir
 	..(newdir)
-	handle_rotation(newdir)
-
-/obj/structure/chair/proc/handle_rotation(direction)
 	handle_layer()
-	if(buckled_mob)
-		buckled_mob.setDir(direction)
+	if(buckled_mob && dir != old_dir)
+		buckled_mob.setDir(newdir)
+	update_icon()
 
 /obj/structure/chair/proc/handle_layer()
 	if(buckled_mob && dir == NORTH)
+		plane = MOB_PLANE
 		layer = ABOVE_HUMAN_LAYER
 	else
-		layer = OBJ_LAYER
+		reset_plane_and_layer()
 
 /obj/structure/chair/MouseDrop(over_object, src_location, over_location)
 	var/mob/user = usr

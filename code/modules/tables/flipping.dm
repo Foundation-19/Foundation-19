@@ -20,7 +20,7 @@
 	if (!can_touch(usr) || ismouse(usr))
 		return
 
-	if(reinforced || flipped < 0 || !flip(get_cardinal_dir(usr,src)))
+	if(!can_flip || reinforced || !flip(get_cardinal_dir(usr,src)))
 		to_chat(usr, SPAN_NOTICE("It won't budge."))
 		return
 
@@ -69,6 +69,8 @@
 	unflip()
 
 /obj/structure/table/proc/flip(direction)
+	if(!can_flip || reinforced || flipped == TRUE)
+		return FALSE
 	if( !straight_table_check(turn(direction,90)) || !straight_table_check(turn(direction,-90)) )
 		return FALSE
 
@@ -100,6 +102,8 @@
 	return TRUE
 
 /obj/structure/table/proc/unflip()
+	if(flipped != TRUE)
+		return FALSE
 	if(!do_after(usr, 1 SECOND, src, bonus_percentage = 100))
 		return FALSE
 	verbs -=/obj/structure/table/proc/do_put

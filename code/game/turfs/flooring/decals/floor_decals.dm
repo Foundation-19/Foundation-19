@@ -1072,6 +1072,7 @@
 
 /obj/effect/floor_decal/stripes
 	icon_state = "warningline"
+	layer = 2.04
 
 /obj/effect/floor_decal/stripes/line
 	icon_state = "warningline"

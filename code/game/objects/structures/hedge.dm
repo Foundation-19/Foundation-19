@@ -24,25 +24,25 @@
 		H.queue_icon_update()
 
 /obj/structure/hedge/update_connections(propagate = FALSE)
-	var/hedge_dirs = 0
+	var/new_junction = 0
 
 	for(var/direction in GLOB.cardinal)
-		var/turf/T = get_step(src, direction)
-		if(locate(/obj/structure/hedge) in T)
-			hedge_dirs |= direction
+		if(locate(/obj/structure/hedge) in get_step(src, direction))
+			new_junction |= direction
 
-	for(var/direction in GLOB.alldirs)
-		if(direction in GLOB.cardinal)
-			continue
+	if((new_junction & NORTH) && (new_junction & EAST) && (locate(/obj/structure/hedge) in get_step(src, NORTHEAST)))
+		new_junction |= (1<<4)
+	if((new_junction & SOUTH) && (new_junction & EAST) && (locate(/obj/structure/hedge) in get_step(src, SOUTHEAST)))
+		new_junction |= (1<<5)
+	if((new_junction & SOUTH) && (new_junction & WEST) && (locate(/obj/structure/hedge) in get_step(src, SOUTHWEST)))
+		new_junction |= (1<<6)
+	if((new_junction & NORTH) && (new_junction & WEST) && (locate(/obj/structure/hedge) in get_step(src, NORTHWEST)))
+		new_junction |= (1<<7)
 
-		var/turf/T = get_step(src, direction)
-		if(locate(/obj/structure/hedge) in T)
-			hedge_dirs |= direction
-
-	hedge_connections = dirs_to_corner_states(hedge_dirs)
+	hedge_connections = new_junction
 
 	if(propagate)
-		for(var/direction in GLOB.cardinal)
+		for(var/direction in GLOB.alldirs)
 			for(var/obj/structure/hedge/H in get_step(src, direction))
 				H.update_connections()
 				H.queue_icon_update()

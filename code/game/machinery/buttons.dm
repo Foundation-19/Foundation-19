@@ -152,12 +152,16 @@
 	else
 		icon_state = "[initial(icon_state)]"
 
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/button/alternate/door, 23)
+
 /decl/stock_part_preset/radio/basic_transmitter/button/door
 	frequency = AIRLOCK_FREQ
 	transmit_on_change = list("toggle_door" = /decl/public_access/public_variable/button_active)
 
 /obj/machinery/button/alternate/door/bolts
 	stock_part_presets = list(/decl/stock_part_preset/radio/basic_transmitter/button/airlock_bolt)
+
+MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/button/alternate/door/bolts, 23)
 
 /decl/stock_part_preset/radio/basic_transmitter/button/airlock_bolt
 	frequency = AIRLOCK_FREQ
