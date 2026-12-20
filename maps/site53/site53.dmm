@@ -20529,6 +20529,11 @@
 /obj/machinery/atmospherics/unary/vent_pump/on,
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/science/aicobservation)
+"dQv" = (
+/obj/structure/table/woodentable_reinforced,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/turf/simulated/floor/carpet/blue2,
+/area/site53/medical/equipstorage)
 "dQK" = (
 /obj/structure/table/reinforced,
 /obj/effect/floor_decal/corner/red/border,
@@ -40798,6 +40803,12 @@
 	req_access = list("ACCESS_KEYCARD_AUTH");
 	pixel_x = 25
 	},
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/item/ammo_magazine/box/a556,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
+/obj/item/ammo_magazine/scp/stanag_mag,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "hFc" = (
@@ -67287,11 +67298,6 @@
 /obj/item/clothing/suit/armor/hos/coat,
 /obj/item/clothing/suit/armor/hos/vest,
 /obj/item/folder,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/scp/stanag_mag,
-/obj/item/ammo_magazine/box/a556,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "mFe" = (
@@ -94243,7 +94249,6 @@
 	},
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/clothing/gloves/latex/nitrile,
-/obj/item/clothing/under/rank/chief_medical_officer/turtleneck,
 /obj/item/clothing/under/rank/chief_medical_officer/skirt,
 /obj/item/clothing/under/rank/chief_medical_officer,
 /obj/item/clothing/accessory/armband/medblue,
@@ -284694,7 +284699,7 @@ aQM
 tCZ
 jtk
 iUB
-aQM
+dQv
 vCO
 vAU
 xYh
