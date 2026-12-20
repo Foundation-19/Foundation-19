@@ -2576,6 +2576,13 @@
 	},
 /turf/simulated/wall/r_titanium,
 /area/site53/uez/equipmentroom)
+"ayx" = (
+/obj/machinery/rotating_alarm/security_alarm,
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 9
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "ayB" = (
 /obj/item/device/flashlight/lamp,
 /obj/structure/table/woodentable_reinforced/walnut,
@@ -8489,6 +8496,8 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/scp113)
 "bFH" = (
+/obj/effect/floor_decal/corner/grey/border,
+/obj/effect/floor_decal/corner/grey/border,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/entrancezone/hallway)
 "bFK" = (
@@ -8679,6 +8688,12 @@
 	},
 /turf/simulated/floor,
 /area/site53/lowertrams/hczmaint)
+"bHn" = (
+/obj/structure/table/woodentable_reinforced/walnut/maple,
+/obj/item/storage/fancy/cigar,
+/obj/item/flame/lighter/zippo/brass,
+/turf/simulated/floor/wood/walnut,
+/area/site53/uez/uiurepoffice)
 "bHz" = (
 /obj/effect/floor_decal/corner/lime/border{
 	dir = 8
@@ -10656,7 +10671,6 @@
 "caz" = (
 /obj/structure/table/woodentable_reinforced/ebony,
 /obj/item/device/flashlight/lamp,
-/obj/item/clothing/mask/gas/security,
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
 "cba" = (
@@ -20505,6 +20519,9 @@
 	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
 	pixel_x = -25
 	},
+/obj/machinery/light{
+	dir = 8
+	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "dQe" = (
@@ -21847,6 +21864,13 @@
 	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/hallways)
+"ebX" = (
+/obj/machinery/light,
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 6
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "ecg" = (
 /obj/effect/catwalk_plated/dark,
 /obj/machinery/camera/network/hcz{
@@ -23145,6 +23169,7 @@
 /area/site53/medical/infirmary)
 "eqb" = (
 /obj/structure/table/woodentable_reinforced/ebony,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
 "eqc" = (
@@ -37071,6 +37096,15 @@
 /obj/effect/catwalk_plated/dark,
 /turf/simulated/floor/plating,
 /area/site53/uez/reppanicbunker)
+"gWh" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 5
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "gWi" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -39890,6 +39924,7 @@
 /area/site53/upper_surface/breachshelter)
 "huW" = (
 /obj/structure/flora/ausbushes/fullgrass,
+/obj/effect/floor_decal/corner/grey/border,
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/entrancezone/hallway)
 "huY" = (
@@ -40017,6 +40052,13 @@
 /obj/machinery/light,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/repoffice/internaltribunal)
+"hwh" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 1
+	},
+/obj/structure/bed/chair,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "hwp" = (
 /turf/simulated/floor/wood/ebony,
 /area/site53/lhcz/hczguardgear)
@@ -40160,6 +40202,15 @@
 /obj/machinery/microscope,
 /turf/simulated/floor/tiled/white,
 /area/site53/entrancezone/forensics)
+"hyk" = (
+/obj/machinery/rotating_alarm/security_alarm{
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 10
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "hyl" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -46273,6 +46324,8 @@
 	pixel_y = 8;
 	pixel_x = 8
 	},
+/obj/item/folder/blue,
+/obj/item/folder/blue,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "iJU" = (
@@ -57707,6 +57760,9 @@
 /turf/simulated/floor/bluegrid/airless,
 /area/site53/upper_surface/serverfarminterior)
 "kOz" = (
+/obj/machinery/door/airlock/glass/command{
+	name = "Representative Zone"
+	},
 /obj/structure/cable/green{
 	d1 = 4;
 	d2 = 8;
@@ -57717,7 +57773,10 @@
 	id_tag = "RLW";
 	name = "Representitive Checkpoint Lockdown"
 	},
-/turf/simulated/floor/tiled/monotile,
+/obj/effect/floor_decal/industrial/hatch{
+	color = "#808080"
+	},
+/turf/simulated/floor/tiled/dark/small,
 /area/site53/entrancezone/hallway)
 "kOA" = (
 /obj/structure/flora/pottedplant/minitree,
@@ -59314,6 +59373,9 @@
 	dir = 4
 	},
 /obj/structure/flora/pottedplant/floorleaf,
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 6
+	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
 	},
@@ -60407,6 +60469,9 @@
 	id_tag = "RLE";
 	name = "Representitive Checkpoint Lockdown"
 	},
+/obj/effect/floor_decal/industrial/hatch{
+	color = "#808080"
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/entrancezone/hallway)
 "lnz" = (
@@ -60527,6 +60592,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/ulcz/scp151)
+"loP" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 1
+	},
+/obj/structure/flora/pottedplant/large,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "loQ" = (
 /obj/machinery/hologram/holopad,
 /obj/effect/floor_decal/industrial/outline/red,
@@ -64294,6 +64366,9 @@
 	name = "Panic Shelter Lockdown";
 	id_tag = "PanicL"
 	},
+/obj/effect/floor_decal/industrial/hatch{
+	color = "#365034"
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/bridge)
 "mbT" = (
@@ -67088,12 +67163,18 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/isolation)
 "mDv" = (
+/obj/effect/floor_decal/industrial/hatch{
+	color = "#808080"
+	},
+/obj/machinery/door/airlock/glass/command{
+	name = "Representative Zone"
+	},
 /obj/machinery/door/blast/regular/open{
 	dir = 4;
 	id_tag = "RLW";
 	name = "Representitive Checkpoint Lockdown"
 	},
-/turf/simulated/floor/tiled/monotile,
+/turf/simulated/floor/tiled/dark/small,
 /area/site53/entrancezone/hallway)
 "mDE" = (
 /obj/machinery/door/firedoor,
@@ -67292,7 +67373,7 @@
 /obj/item/clothing/suit/armor/hos/jensen,
 /obj/item/clothing/suit/armor/hos/coat,
 /obj/item/clothing/suit/armor/hos/vest,
-/obj/item/folder,
+/obj/item/clothing/mask/gas/security,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "mFe" = (
@@ -68183,6 +68264,13 @@
 "mNw" = (
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "GCIO";
+	name = "Guard Commander Inner Office";
+	dir = 4;
+	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
+	pixel_x = 25
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
@@ -72879,8 +72967,6 @@
 	dir = 8
 	},
 /obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/implantcase/death_alarm,
-/obj/item/implanter,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "nHL" = (
@@ -73166,6 +73252,9 @@
 	dir = 4
 	},
 /obj/structure/flora/pottedplant/floorleaf,
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 5
+	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
@@ -75596,6 +75685,12 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
+"okQ" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/guardcommander)
 "okS" = (
 /obj/effect/catwalk_plated/dark,
 /obj/effect/floor_decal/industrial/warning{
@@ -75966,6 +76061,8 @@
 	dir = 8
 	},
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/item/storage/fancy/cigar,
+/obj/item/flame/lighter/zippo/gunmetal,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
 "opq" = (
@@ -81338,6 +81435,9 @@
 	dir = 4;
 	id_tag = "RLE";
 	name = "Representitive Checkpoint Lockdown"
+	},
+/obj/effect/floor_decal/industrial/hatch{
+	color = "#808080"
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/entrancezone/hallway)
@@ -89867,7 +89967,6 @@
 	dir = 4
 	},
 /obj/item/clothing/under/solgov/utility/fleet/engineering,
-/obj/item/clothing/gloves/insulated/chief_engineer,
 /obj/item/clothing/under/rank/chief_engineer,
 /obj/item/clothing/accessory/armband/engine,
 /obj/item/clothing/suit/storage/solgov/service/marine/engineering/command{
@@ -89878,8 +89977,6 @@
 	},
 /obj/item/clothing/accessory/solgov/department/engineering/marine,
 /obj/item/clothing/accessory/storage/holster/thigh,
-/obj/item/clothing/gloves/insulated/chief_engineer,
-/obj/item/clothing/under/rank/chief_engineer,
 /turf/simulated/floor/wood/yew,
 /area/site53/uez/engineerdirector)
 "qTH" = (
@@ -90007,12 +90104,11 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
 "qUJ" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/folder/blue,
-/obj/item/folder/blue,
-/obj/item/folder/blue,
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/item/storage/fancy/cigar,
+/obj/item/flame/lighter/zippo/bronze,
 /turf/simulated/floor/wood/ebony,
-/area/site53/uez/guardcommander)
+/area/site53/uez/gocrepoffice)
 "qUP" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -92406,6 +92502,16 @@
 /obj/structure/disposalpipe/segment,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/entrancezone/hallway)
+"rpA" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 1
+	},
+/obj/structure/bed/chair,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "rpB" = (
 /obj/machinery/cooker/fryer,
 /turf/simulated/floor/wood/walnut,
@@ -93999,6 +94105,13 @@
 	pixel_x = 32;
 	name = "Guard Commander Requests Console"
 	},
+/obj/machinery/button/blast_door{
+	id_tag = "GCIO";
+	name = "Guard Commander Inner Office";
+	dir = 4;
+	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
+	pixel_x = 25
+	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
 "rEo" = (
@@ -94245,8 +94358,6 @@
 	},
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/clothing/gloves/latex/nitrile,
-/obj/item/clothing/under/rank/chief_medical_officer/skirt,
-/obj/item/clothing/under/rank/chief_medical_officer,
 /obj/item/clothing/accessory/armband/medblue,
 /turf/simulated/floor/wood/maple,
 /area/site53/uez/medicaldirector)
@@ -96714,13 +96825,6 @@
 /obj/machinery/camera/network/entrance{
 	dir = 8;
 	c_tag = "EZ Security Center Guard Commander's Office"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "GCIO";
-	name = "Guard Commander Inner Office";
-	dir = 4;
-	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
-	pixel_x = 25
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
@@ -101287,6 +101391,11 @@
 /obj/machinery/door/window/brigdoor/southright{
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	},
+/obj/machinery/door/blast/shutters/open{
+	icon_state = "shutter0";
+	id_tag = "South EZ Checkpoint Bubble";
+	name = "South EZ Checkpoint Bubble"
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/entrancezone/hallway)
 "sVf" = (
@@ -103661,7 +103770,8 @@
 /area/site53/uez/equipmentroom)
 "trK" = (
 /obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "trX" = (
@@ -105231,6 +105341,13 @@
 /obj/structure/bed/chair,
 /turf/simulated/floor/tiled,
 /area/site53/engineering/sleeproom)
+"tGY" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 1
+	},
+/obj/structure/flora/pottedplant/fern,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "tHe" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp939)
@@ -110596,6 +110713,12 @@
 	dir = 8
 	},
 /area/site53/upper_surface/commstower)
+"uGC" = (
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/item/storage/fancy/cigar,
+/obj/item/flame/lighter/zippo/black,
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/mcdrepoffice)
 "uGG" = (
 /obj/item/storage/mre/random,
 /obj/structure/table/reinforced,
@@ -123428,6 +123551,17 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
+"xfy" = (
+/obj/effect/wallframe_spawn/reinforced,
+/obj/machinery/door/blast/regular/open{
+	dir = 4;
+	icon_state = "pdoor0";
+	id_tag = "facilitylockdown";
+	name = "Exterior Lockdown Blast Door"
+	},
+/obj/effect/floor_decal/corner/grey/border,
+/turf/simulated/floor/plating,
+/area/site53/entrancezone/hallway)
 "xfC" = (
 /obj/effect/floor_decal/corner/black/half{
 	dir = 4
@@ -280111,7 +280245,7 @@ dpU
 iWO
 lft
 rqX
-rvc
+uGC
 wnz
 ssY
 tvy
@@ -282413,7 +282547,7 @@ mpg
 mpg
 mpg
 apP
-fEt
+tGY
 rHt
 rFk
 nUy
@@ -282670,7 +282804,7 @@ mpg
 mpg
 mpg
 apP
-riB
+rpA
 rHt
 rFk
 mov
@@ -282927,7 +283061,7 @@ mpg
 mpg
 mpg
 apP
-fEt
+hwh
 rHt
 jVM
 okg
@@ -283184,7 +283318,7 @@ jwo
 jwo
 jwo
 apP
-riB
+rpA
 rHt
 rFk
 oxu
@@ -283441,7 +283575,7 @@ kZI
 sfr
 jwo
 apP
-fEt
+tGY
 rHt
 rFk
 nUy
@@ -283709,7 +283843,7 @@ quv
 gBY
 vwU
 jiF
-gBY
+bHn
 oSd
 cor
 wRi
@@ -284726,7 +284860,7 @@ ioG
 lJc
 jwo
 apP
-fEt
+loP
 rHt
 rFk
 rtq
@@ -284983,7 +285117,7 @@ lzY
 wUT
 jwo
 apP
-riB
+rpA
 rHt
 rFk
 lqL
@@ -285240,7 +285374,7 @@ jwo
 jwo
 jwo
 apP
-fEt
+hwh
 rHt
 odJ
 okg
@@ -285497,7 +285631,7 @@ mpg
 mpg
 mpg
 apP
-riB
+rpA
 rHt
 rFk
 oqL
@@ -285754,7 +285888,7 @@ mpg
 mpg
 mpg
 apP
-fEt
+loP
 rHt
 rFk
 rtq
@@ -285765,7 +285899,7 @@ xHB
 meo
 gbf
 wSi
-iPg
+qUJ
 cIW
 hXx
 bzj
@@ -290894,10 +291028,10 @@ mak
 mak
 mak
 apP
-riB
+gWh
 rHt
 rFk
-lJL
+ebX
 apP
 wVW
 wuF
@@ -291408,10 +291542,10 @@ mak
 mak
 mak
 wVW
-rxu
+ayx
 rHt
 rFk
-psu
+hyk
 wVW
 nWG
 tKR
@@ -291668,7 +291802,7 @@ wVW
 fEt
 rHt
 rFk
-bFH
+mTf
 sVd
 wrm
 vMS
@@ -293207,8 +293341,8 @@ wcZ
 tOE
 qqp
 qqp
-qqp
-qqp
+xfy
+xfy
 wcZ
 lgj
 wVW
@@ -364358,7 +364492,7 @@ vmG
 aCn
 goa
 nMD
-qUJ
+nMD
 nHJ
 nQC
 abM
@@ -366669,7 +366803,7 @@ mpg
 mpg
 vmG
 tSM
-tny
+okQ
 hFb
 brI
 iJS
