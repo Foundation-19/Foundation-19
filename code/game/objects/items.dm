@@ -65,6 +65,9 @@
 	var/armor_degradation_speed //How fast armor will degrade, multiplier to blocked damage to get armor damage value.
 	var/list/allowed = null //suit storage stuff.
 	var/obj/item/device/uplink/hidden_uplink = null // All items can have an uplink hidden inside, just remember to add the triggers.
+	var/datum/identification/identity = null
+	var/identity_type = /datum/identification
+	var/init_hide_identity = FALSE
 	var/zoomdevicename = null //name used for message when binoculars/scope is used
 	var/zoom = 0 //1 if item is actively being used to zoom. For scoped guns and binoculars.
 
@@ -110,6 +113,8 @@
 
 /obj/item/Initialize()
 	. = ..()
+	if(init_hide_identity)
+		identity = new identity_type(src)
 	if(islist(armor))
 		for(var/type in armor)
 			if(armor[type]) // Don't set it if it gives no armor anyway, which is many items.
@@ -117,6 +122,7 @@
 				break
 
 /obj/item/Destroy()
+	QDEL_NULL(identity)
 	QDEL_NULL(hidden_uplink)
 	var/obj/item/storage/current_storage = istype(loc, /obj/item/storage) ? loc : null
 	if(ismob(loc))

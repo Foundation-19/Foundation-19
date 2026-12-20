@@ -100,6 +100,26 @@ type DirectorData = {
   lastEventAgo: number;
 };
 
+type CrewDepartmentData = {
+  name: string;
+  activity: number;
+  activeCount: number;
+  count: number;
+};
+
+type CrewRegionData = {
+  name: string;
+  activity: number;
+};
+
+type CrewMetricsData = {
+  playerActivity: number;
+  ghostActivity: number;
+  antags: number;
+  departments: CrewDepartmentData[];
+  regions: CrewRegionData[];
+};
+
 type Data = {
   eventsEnabled: boolean;
   announce: boolean;
@@ -132,6 +152,7 @@ type Data = {
     name: string;
     description: string;
   };
+  crewMetrics: CrewMetricsData | null;
   director: DirectorData | null;
   eventData: LaneData[];
   queuedEvents: QueuedEventData[];
@@ -386,6 +407,60 @@ export class EventController extends Component {
                 />
               </LabeledList.Item>
             </LabeledList>
+          </Section>
+
+          <Section title="Crew Metrics">
+            {data.crewMetrics ? (
+              <Box>
+                <LabeledList>
+                  <LabeledList.Item label="Living Activity">
+                    {Number(data.crewMetrics.playerActivity || 0).toFixed(1)}
+                  </LabeledList.Item>
+                  <LabeledList.Item label="Ghost Activity">
+                    {Number(data.crewMetrics.ghostActivity || 0).toFixed(1)}
+                  </LabeledList.Item>
+                  <LabeledList.Item label="Active Antagonists">
+                    {Number(data.crewMetrics.antags || 0)}
+                  </LabeledList.Item>
+                </LabeledList>
+                <Box mt={1}>
+                  <b>Departments</b>
+                </Box>
+                {Array.isArray(data.crewMetrics.departments) &&
+                data.crewMetrics.departments.length ? (
+                  data.crewMetrics.departments.map((dept) => (
+                    <Box key={dept.name} ml={1}>
+                      {dept.name}: activity{' '}
+                      {Number(dept.activity || 0).toFixed(1)}, active{' '}
+                      {Number(dept.activeCount || 0)}/
+                      {Number(dept.count || 0)}
+                    </Box>
+                  ))
+                ) : (
+                  <Box color="label" ml={1}>
+                    No department data.
+                  </Box>
+                )}
+                <Box mt={1}>
+                  <b>Regions</b>
+                </Box>
+                {Array.isArray(data.crewMetrics.regions) &&
+                data.crewMetrics.regions.length ? (
+                  data.crewMetrics.regions.map((region) => (
+                    <Box key={region.name} ml={1}>
+                      {region.name}: activity{' '}
+                      {Number(region.activity || 0).toFixed(1)}
+                    </Box>
+                  ))
+                ) : (
+                  <Box color="label" ml={1}>
+                    No region data.
+                  </Box>
+                )}
+              </Box>
+            ) : (
+              <Box color="label">Crew metrics unavailable.</Box>
+            )}
           </Section>
 
           <Section title="Intensity Director">

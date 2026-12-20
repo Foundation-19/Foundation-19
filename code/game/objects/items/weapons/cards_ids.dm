@@ -139,6 +139,9 @@
 	/// determines if this ID has claimed a dorm already // TODO: delete this
 	var/dorm = 0
 
+	/// Mining points for redeeming at mining equipment vendors
+	var/mining_points = 0
+
 	/// Job type to acquire access rights from, if any
 	var/job_access_type
 

@@ -139,3 +139,29 @@
 	medical.set_custom_value("cache_count", 3)
 	pass("Spawn/respawn lanes and event customization work.")
 	return 1
+
+/datum/unit_test/foundation/event_controller_polaris_batch
+	name = "FOUNDATION: metric snapshot, ghost query, and Polaris event content"
+
+/datum/unit_test/foundation/event_controller_polaris_batch/start_test()
+	var/datum/controller/subsystem/foundation_events/FE = SSfoundation_events
+	TEST_ASSERT(GLOB.round_metric, "Round metric datum is missing.")
+	TEST_ASSERT(length(GLOB.round_metric.departments) > 0, "Metric should define departments.")
+	var/datum/job/site_director = SSjobs.get_by_title("Site Director")
+	TEST_ASSERT(site_director, "Expected Site Director job to exist.")
+	var/list/depts = GLOB.round_metric.get_job_departments(site_director)
+	TEST_ASSERT(METRIC_DEPT_COMMAND in depts, "Site Director should map to the Command department.")
+	var/list/snapshot = FE.get_metric_snapshot()
+	TEST_ASSERT(islist(snapshot) && islist(snapshot["departments"]), "Metric snapshot should contain department data.")
+	TEST_ASSERT(isnum(snapshot["playerActivity"]), "Metric snapshot should contain player activity.")
+	for(var/id in list("stowaway_pod", "gravity_failure", "rogue_drones", "carp_migration", "airlock_failure", "atmospheric_leak", "window_breach", "security_screening"))
+		TEST_ASSERT(FE.find_event_by_id(id), "Expected Polaris event [id] to be registered.")
+	var/datum/foundation_event/stowaway_pod/pod_event = FE.find_event_by_id("stowaway_pod")
+	TEST_ASSERT(pod_event && pod_event.customizable, "Stowaway pod event should be customizable.")
+	TEST_ASSERT(pod_event.set_custom_value("pod_count", 2), "Stowaway pod count should accept customization.")
+	TEST_ASSERT(pod_event.pod_count == 2, "Stowaway pod count should update.")
+	pod_event.set_custom_value("pod_count", 1)
+	var/datum/ghost_query/stowaway/query = new()
+	TEST_ASSERT(query.role_name == "Stowaway", "Ghost query stowaway subtype should exist.")
+	pass("Metric snapshot, ghost query, and Polaris event content work.")
+	return 1

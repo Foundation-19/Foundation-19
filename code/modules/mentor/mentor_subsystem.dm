@@ -1,3 +1,234 @@
+/proc/mentor_normalize_ckey(value)
+	if(!value)
+		return ""
+	return ckey("[value]")
+
+/proc/mentor_timestamp()
+	return time2text(world.realtime, "YYYY-MM-DD hh:mm:ss")
+
+/proc/parse_mentor_rank(value)
+	if(isnum(value))
+		return clamp(round(value), MENTOR_RANK_TRIAL, MENTOR_RANK_HEAD)
+	var/key = ckey("[value]")
+	switch(key)
+		if("trial", "trialmentor")
+			return MENTOR_RANK_TRIAL
+		if("mentor")
+			return MENTOR_RANK_MENTOR
+		if("senior", "seniormentor")
+			return MENTOR_RANK_SENIOR
+		if("head", "headmentor")
+			return MENTOR_RANK_HEAD
+	var/num = text2num("[value]")
+	if(isnum(num))
+		return clamp(round(num), MENTOR_RANK_TRIAL, MENTOR_RANK_HEAD)
+	return MENTOR_RANK_NONE
+
+/proc/mentor_rank_label(rank)
+	switch(rank)
+		if(MENTOR_RANK_TRIAL)
+			return "Trial Mentor"
+		if(MENTOR_RANK_MENTOR)
+			return "Mentor"
+		if(MENTOR_RANK_SENIOR)
+			return "Senior Mentor"
+		if(MENTOR_RANK_HEAD)
+			return "Head Mentor"
+	return "None"
+
+/proc/mentor_permissions_for_rank(rank)
+	switch(rank)
+		if(MENTOR_RANK_TRIAL)
+			return MENTOR_PERM_MHELP|MENTOR_PERM_MSAY|MENTOR_PERM_PANEL|MENTOR_PERM_VIEW_OWN_NOTES
+		if(MENTOR_RANK_MENTOR)
+			return MENTOR_PERM_MHELP|MENTOR_PERM_MSAY|MENTOR_PERM_PANEL|MENTOR_PERM_VIEW_OWN_NOTES|MENTOR_PERM_VIEW_ROSTER
+		if(MENTOR_RANK_SENIOR)
+			return MENTOR_PERM_MHELP|MENTOR_PERM_MSAY|MENTOR_PERM_PANEL|MENTOR_PERM_VIEW_OWN_NOTES|MENTOR_PERM_VIEW_ROSTER|MENTOR_PERM_VIEW_NOTES|MENTOR_PERM_ADD_NOTES|MENTOR_PERM_VIEW_AUDIT|MENTOR_PERM_REVIEW_TRIAL|MENTOR_PERM_EDIT_MEMO
+		if(MENTOR_RANK_HEAD)
+			return MENTOR_PERM_MHELP|MENTOR_PERM_MSAY|MENTOR_PERM_PANEL|MENTOR_PERM_VIEW_OWN_NOTES|MENTOR_PERM_VIEW_ROSTER|MENTOR_PERM_VIEW_NOTES|MENTOR_PERM_ADD_NOTES|MENTOR_PERM_VIEW_AUDIT|MENTOR_PERM_REVIEW_TRIAL|MENTOR_PERM_MANAGE_ROSTER|MENTOR_PERM_MANAGE_MUTE|MENTOR_PERM_EDIT_MEMO|MENTOR_PERM_FULL_AUDIT
+	return 0
+
+/datum/mentor_record
+	var/ckey = ""
+	var/rank = MENTOR_RANK_TRIAL
+	var/active = TRUE
+	var/added_by = ""
+	var/added_at = 0
+	var/promoted_at = 0
+	var/trial_started_at = 0
+	var/last_active_at = 0
+	var/time_online = 0
+	var/rounds_active = 0
+	var/requests_handled = 0
+	var/replies_sent = 0
+	var/trial_flagged_ready = FALSE
+	var/list/notes = list()
+
+/datum/mentor_record/New(new_ckey, new_rank = MENTOR_RANK_TRIAL)
+	ckey = mentor_normalize_ckey(new_ckey)
+	rank = parse_mentor_rank(new_rank)
+	if(!rank)
+		rank = MENTOR_RANK_TRIAL
+	added_at = world.realtime
+	promoted_at = world.realtime
+	trial_started_at = world.realtime
+
+/datum/mentor_record/proc/get_rank_label()
+	return mentor_rank_label(rank)
+
+/datum/mentor_record/proc/get_trial_days()
+	if(!trial_started_at)
+		return 0
+	return max(0, (world.realtime - trial_started_at) / (1 DAYS))
+
+/datum/mentor_record/proc/is_trial_eligible()
+	if(rank != MENTOR_RANK_TRIAL || !active)
+		return FALSE
+	return get_trial_days() >= MENTOR_TRIAL_REQUIRED_DAYS && requests_handled >= MENTOR_TRIAL_REQUIRED_INTERACTIONS
+
+/datum/mentor_record/proc/get_trial_status_text()
+	if(rank != MENTOR_RANK_TRIAL)
+		return "Not in trial"
+	var/days = round(get_trial_days(), 0.1)
+	var/status = "[days]/[MENTOR_TRIAL_REQUIRED_DAYS] days, [requests_handled]/[MENTOR_TRIAL_REQUIRED_INTERACTIONS] interactions"
+	if(trial_flagged_ready)
+		status += " (flagged ready)"
+	else if(is_trial_eligible())
+		status += " (eligible for review)"
+	return status
+
+/datum/mentor_record/proc/add_note(actor_ckey, text)
+	if(!text)
+		return FALSE
+	notes += list(list(
+		"author" = actor_ckey,
+		"text" = text,
+		"time" = mentor_timestamp(),
+	))
+	return TRUE
+
+/datum/mentor_record/proc/save_data()
+	return list(
+		"rank" = rank,
+		"active" = active,
+		"added_by" = added_by,
+		"added_at" = added_at,
+		"promoted_at" = promoted_at,
+		"trial_started_at" = trial_started_at,
+		"last_active_at" = last_active_at,
+		"time_online" = time_online,
+		"rounds_active" = rounds_active,
+		"requests_handled" = requests_handled,
+		"replies_sent" = replies_sent,
+		"trial_flagged_ready" = trial_flagged_ready,
+		"notes" = notes,
+	)
+
+/datum/mentor_record/proc/load_from(list/raw)
+	if(!islist(raw))
+		return
+	rank = parse_mentor_rank(raw["rank"])
+	if(!rank)
+		rank = MENTOR_RANK_TRIAL
+	active = raw["active"] ? TRUE : FALSE
+	added_by = raw["added_by"] || ""
+	added_at = isnum(raw["added_at"]) ? raw["added_at"] : 0
+	promoted_at = isnum(raw["promoted_at"]) ? raw["promoted_at"] : 0
+	trial_started_at = isnum(raw["trial_started_at"]) ? raw["trial_started_at"] : 0
+	last_active_at = isnum(raw["last_active_at"]) ? raw["last_active_at"] : 0
+	time_online = isnum(raw["time_online"]) ? raw["time_online"] : 0
+	rounds_active = isnum(raw["rounds_active"]) ? raw["rounds_active"] : 0
+	requests_handled = isnum(raw["requests_handled"]) ? raw["requests_handled"] : 0
+	replies_sent = isnum(raw["replies_sent"]) ? raw["replies_sent"] : 0
+	trial_flagged_ready = raw["trial_flagged_ready"] ? TRUE : FALSE
+	var/list/raw_notes = raw["notes"]
+	notes = list()
+	if(islist(raw_notes))
+		for(var/list/note in raw_notes)
+			if(!islist(note))
+				continue
+			notes += list(list(
+				"author" = note["author"] || "",
+				"text" = note["text"] || "",
+				"time" = note["time"] || "",
+			))
+
+/datum/mentor_record/proc/get_ui_data(include_notes = FALSE)
+	var/list/out = list(
+		"ckey" = ckey,
+		"rank" = rank,
+		"rank_label" = get_rank_label(),
+		"active" = active,
+		"added_by" = added_by,
+		"added_at" = added_at ? time2text(added_at, "YYYY-MM-DD hh:mm") : "Unknown",
+		"promoted_at" = promoted_at ? time2text(promoted_at, "YYYY-MM-DD hh:mm") : "Never",
+		"trial_started_at" = trial_started_at ? time2text(trial_started_at, "YYYY-MM-DD hh:mm") : "Unknown",
+		"trial_days" = round(get_trial_days(), 0.1),
+		"trial_eligible" = is_trial_eligible(),
+		"trial_flagged_ready" = trial_flagged_ready,
+		"trial_status" = get_trial_status_text(),
+		"last_active_at" = last_active_at ? time2text(last_active_at, "YYYY-MM-DD hh:mm") : "Never",
+		"time_online_hours" = round(time_online / (1 HOURS), 0.1),
+		"rounds_active" = rounds_active,
+		"requests_handled" = requests_handled,
+		"replies_sent" = replies_sent,
+		"notes" = include_notes ? notes : list(),
+	)
+	return out
+
+/datum/mentor_request
+	var/id
+	var/owner_ckey = ""
+	var/owner_name = ""
+	var/status = "open"
+	var/claimed_by = null
+	var/opened_at = 0
+	var/last_activity = 0
+	var/list/messages = list()
+	var/list/responders = list()
+
+/datum/mentor_request/New(new_id, new_owner_ckey, new_owner_name, message)
+	id = new_id
+	owner_ckey = mentor_normalize_ckey(new_owner_ckey)
+	owner_name = new_owner_name || owner_ckey
+	opened_at = world.realtime
+	last_activity = world.realtime
+	add_message(owner_ckey, message, FALSE)
+
+/datum/mentor_request/proc/add_message(sender_ckey, text, from_mentor = FALSE)
+	if(!text)
+		return
+	last_activity = world.realtime
+	messages += list(list(
+		"from" = mentor_normalize_ckey(sender_ckey),
+		"text" = text,
+		"time" = mentor_timestamp(),
+		"mentor" = from_mentor ? TRUE : FALSE,
+	))
+
+/datum/mentor_request/proc/get_ui_data()
+	var/list/out_messages = list()
+	for(var/list/message in messages)
+		if(!islist(message))
+			continue
+		out_messages += list(list(
+			"from" = message["from"] || "Unknown",
+			"text" = message["text"] || "",
+			"time" = message["time"] || "",
+			"mentor" = message["mentor"] ? TRUE : FALSE,
+		))
+	return list(
+		"id" = id,
+		"owner_ckey" = owner_ckey,
+		"owner_name" = owner_name,
+		"status" = status,
+		"claimed_by" = claimed_by,
+		"opened_at" = opened_at ? time2text(opened_at, "YYYY-MM-DD hh:mm") : "Unknown",
+		"last_activity" = last_activity ? time2text(last_activity, "YYYY-MM-DD hh:mm") : "Unknown",
+		"messages" = out_messages,
+	)
+
+
 #define MENTOR_ROSTER_FILE "data/mentor_roster.json"
 #define MENTOR_AUDIT_FILE "data/mentor_audit.json"
 #define MENTOR_MAX_AUDIT_ENTRIES 500
@@ -515,3 +746,322 @@ SUBSYSTEM_DEF(mentor)
 /datum/controller/subsystem/mentor/proc/update_mentor_ui()
 	if(SStgui)
 		SStgui.update_uis(src)
+
+
+GLOBAL_DATUM_INIT(mentor_tgui_state, /datum/tgui_state/mentor_state, new)
+
+/datum/tgui_state/mentor_state/can_use_tgui_topic(src_object, mob/user)
+	if(user.client && (is_mentor(user.client) || check_rights(R_ADMIN, FALSE, user.client)))
+		return UI_INTERACTIVE
+	return UI_CLOSE
+
+/datum/controller/subsystem/mentor/tgui_state(mob/user)
+	return GLOB.mentor_tgui_state
+
+/datum/controller/subsystem/mentor/tgui_interact(mob/user, datum/tgui/ui)
+	if(!user || !user.client)
+		return
+	if(!is_mentor(user.client) && !check_rights(R_ADMIN, FALSE, user.client))
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "MentorPanel", "Mentor Program")
+		ui.open()
+
+/datum/controller/subsystem/mentor/tgui_data(mob/user)
+	var/list/data = list()
+	var/client/C = user ? user.client : null
+	if(!C)
+		return data
+	var/rank = get_mentor_rank(C)
+	var/list/own = null
+	var/datum/mentor_record/own_record = get_record(C.ckey)
+	if(own_record)
+		own = own_record.get_ui_data(TRUE)
+		own["online"] = TRUE
+	data["myCkey"] = C.ckey
+	data["rank"] = rank
+	data["rankLabel"] = rank > MENTOR_RANK_NONE ? mentor_rank_label(rank) : (check_rights(R_ADMIN, FALSE, C) ? "Admin Override" : "None")
+	data["isMentor"] = is_mentor(C)
+	data["isAdmin"] = check_rights(R_ADMIN, FALSE, C)
+	data["own"] = own
+	data["trialDaysRequired"] = MENTOR_TRIAL_REQUIRED_DAYS
+	data["trialInteractionsRequired"] = MENTOR_TRIAL_REQUIRED_INTERACTIONS
+	data["canViewRoster"] = has_mentor_perm(C, MENTOR_PERM_VIEW_ROSTER)
+	data["canViewNotes"] = has_mentor_perm(C, MENTOR_PERM_VIEW_NOTES)
+	data["canAddNotes"] = has_mentor_perm(C, MENTOR_PERM_ADD_NOTES)
+	data["canViewAudit"] = has_mentor_perm(C, MENTOR_PERM_VIEW_AUDIT)
+	data["canFullAudit"] = has_mentor_perm(C, MENTOR_PERM_FULL_AUDIT)
+	data["canReviewTrial"] = has_mentor_perm(C, MENTOR_PERM_REVIEW_TRIAL)
+	data["canManageRoster"] = has_mentor_perm(C, MENTOR_PERM_MANAGE_ROSTER)
+	data["canManageMute"] = has_mentor_perm(C, MENTOR_PERM_MANAGE_MUTE)
+	data["canEditMemo"] = has_mentor_perm(C, MENTOR_PERM_EDIT_MEMO)
+	var/list/online = list()
+	for(var/client/M in get_online_mentors())
+		if(!M)
+			continue
+		online += list(list(
+			"ckey" = M.ckey,
+			"rankLabel" = mentor_rank_label(get_mentor_rank(M)),
+			"name" = M.mob ? M.mob.real_name || M.mob.name : M.key,
+		))
+	data["onlineMentors"] = online
+	var/list/requests = list()
+	for(var/datum/mentor_request/R in active_requests)
+		if(R)
+			requests += list(R.get_ui_data())
+	data["requests"] = requests
+	var/list/roster = list()
+	if(data["canViewRoster"])
+		for(var/record_key in mentor_records)
+			var/datum/mentor_record/R = mentor_records[record_key]
+			if(!R || !R.active)
+				continue
+			var/include_notes = data["canViewNotes"] || (record_key == C.ckey)
+			var/list/entry = R.get_ui_data(include_notes)
+			entry["online"] = GLOB.ckey_directory[record_key] ? TRUE : FALSE
+			roster += list(entry)
+	data["roster"] = roster
+	var/list/audit = list()
+	if(data["canViewAudit"])
+		var/limit = data["canFullAudit"] ? length(mentor_audit) : min(length(mentor_audit), 100)
+		for(var/i = length(mentor_audit); i > max(0, length(mentor_audit) - limit); i--)
+			var/list/entry = mentor_audit[i]
+			if(islist(entry))
+				audit += list(entry)
+	data["audit"] = audit
+	data["memos"] = get_memo_entries()
+	return data
+
+/datum/controller/subsystem/mentor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/client/C = usr ? usr.client : null
+	if(!C)
+		return TRUE
+	if(!is_mentor(C) && !check_rights(R_ADMIN, FALSE, C))
+		return TRUE
+	switch(action)
+		if("refresh")
+			update_mentor_ui()
+			return TRUE
+		if("claim_request")
+			var/request_id = round(get_num_param(params, "id", 0))
+			if(claim_request(request_id, C.ckey))
+				log_mentor("Mentor request #[request_id] claimed by [C.ckey].")
+				update_mentor_ui()
+			return TRUE
+		if("reply_request")
+			var/request_id = round(get_num_param(params, "id", 0))
+			var/datum/mentor_request/R = get_request_by_id(request_id)
+			if(!R || R.status == "closed")
+				return TRUE
+			var/client/target = GLOB.ckey_directory[R.owner_ckey]
+			if(!target || !target.mob)
+				to_chat(usr, SPAN_WARNING("[R.owner_name] is no longer connected."))
+				return TRUE
+			var/text = tgui_input_text(usr, "Reply to [R.owner_name]:", "Mentor Reply", "", MAX_MESSAGE_LEN)
+			if(!text)
+				return TRUE
+			claim_request(request_id, C.ckey)
+			C.mentorpm(target, text)
+			update_mentor_ui()
+			return TRUE
+		if("close_request")
+			var/request_id = round(get_num_param(params, "id", 0))
+			if(close_request(request_id, C.ckey))
+				log_mentor("Mentor request #[request_id] closed by [C.ckey].")
+			return TRUE
+		if("add_mentor")
+			if(!has_mentor_perm(C, MENTOR_PERM_MANAGE_ROSTER))
+				return TRUE
+			var/target_ckey = params["ckey"]
+			var/rank = params["rank"]
+			var/datum/mentor_record/R = add_mentor(target_ckey, rank, C.ckey)
+			if(R)
+				to_chat(usr, SPAN_NOTICE("Added [R.ckey] as [R.get_rank_label()]."))
+			else
+				to_chat(usr, SPAN_WARNING("Unable to add that mentor (invalid ckey, invalid rank, or already active)."))
+			update_mentor_ui()
+			return TRUE
+		if("set_rank")
+			if(!has_mentor_perm(C, MENTOR_PERM_MANAGE_ROSTER))
+				return TRUE
+			var/target_ckey = params["ckey"]
+			var/rank = params["rank"]
+			if(set_mentor_rank(target_ckey, rank, C.ckey))
+				to_chat(usr, SPAN_NOTICE("Updated [target_ckey] to [mentor_rank_label(parse_mentor_rank(rank))]."))
+			else
+				to_chat(usr, SPAN_WARNING("Unable to change that rank (missing record or last Head Mentor protection)."))
+			update_mentor_ui()
+			return TRUE
+		if("remove_mentor")
+			if(!has_mentor_perm(C, MENTOR_PERM_MANAGE_ROSTER))
+				return TRUE
+			var/target_ckey = params["ckey"]
+			if(tgui_alert(usr, "Remove [target_ckey] from the mentor roster?", "Mentor Roster", list("Remove", "Cancel")) != "Remove")
+				return TRUE
+			if(remove_mentor(target_ckey, C.ckey))
+				to_chat(usr, SPAN_NOTICE("Removed [target_ckey] from the mentor roster."))
+			else
+				to_chat(usr, SPAN_WARNING("Unable to remove that mentor (missing record or last Head Mentor protection)."))
+			update_mentor_ui()
+			return TRUE
+		if("add_note")
+			if(!has_mentor_perm(C, MENTOR_PERM_ADD_NOTES))
+				return TRUE
+			var/target_ckey = params["ckey"]
+			var/text = tgui_input_text(usr, "Mentor note for [target_ckey]:", "Mentor Note", "", 500)
+			if(!text)
+				return TRUE
+			if(add_mentor_note(target_ckey, C.ckey, text))
+				to_chat(usr, SPAN_NOTICE("Note added for [target_ckey]."))
+			update_mentor_ui()
+			return TRUE
+		if("toggle_trial_flag")
+			if(!has_mentor_perm(C, MENTOR_PERM_REVIEW_TRIAL))
+				return TRUE
+			var/target_ckey = params["ckey"]
+			if(toggle_trial_flag(target_ckey, C.ckey))
+				to_chat(usr, SPAN_NOTICE("Trial review flag toggled for [target_ckey]."))
+			update_mentor_ui()
+			return TRUE
+		if("toggle_mute")
+			if(!has_mentor_perm(C, MENTOR_PERM_MANAGE_MUTE))
+				return TRUE
+			var/target_ckey = params["ckey"]
+			var/muted = toggle_member_mute(target_ckey, C.ckey)
+			if(isnull(muted))
+				to_chat(usr, SPAN_WARNING("Target must be online to toggle mentorhelp mute."))
+			else
+				to_chat(usr, SPAN_NOTICE("[target_ckey] is now [muted ? "muted" : "unmuted"] from mentorhelp."))
+			update_mentor_ui()
+			return TRUE
+		if("write_memo")
+			if(!has_mentor_perm(C, MENTOR_PERM_EDIT_MEMO))
+				return TRUE
+			var/text = tgui_input_text(usr, "Write mentor memo (blank deletes yours):", "Mentor Memo", "", 1000)
+			if(isnull(text))
+				return TRUE
+			if(write_memo(C, text))
+				to_chat(usr, SPAN_NOTICE("Mentor memo updated."))
+			update_mentor_ui()
+			return TRUE
+		if("delete_memo")
+			if(!has_mentor_perm(C, MENTOR_PERM_EDIT_MEMO))
+				return TRUE
+			var/memo_ckey = params["ckey"]
+			if(delete_memo(memo_ckey))
+				audit(C.ckey, "deleted mentor memo", memo_ckey, "")
+				to_chat(usr, SPAN_NOTICE("Removed memo created by [memo_ckey]."))
+				save_all()
+			update_mentor_ui()
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/mentor/proc/get_num_param(list/params, key, default_value = 0)
+	var/value = params[key]
+	if(isnull(value))
+		return default_value
+	if(isnum(value))
+		return value
+	var/parsed = text2num("[value]")
+	return isnull(parsed) ? default_value : parsed
+
+/client/proc/mentor_panel()
+	set name = "Mentor Panel"
+	set category = "Staff Help"
+	set desc = "Open the mentor program roster and help panel."
+	if(!check_rights(R_ADMIN, FALSE, src) && !is_mentor(src))
+		return
+	if(!SSmentor)
+		to_chat(src, SPAN_WARNING("Mentor subsystem is unavailable."))
+		return
+	SSmentor.tgui_interact(mob)
+
+GLOBAL_DATUM_INIT(mentor_help_tgui_state, /datum/tgui_state/mentor_help_state, new)
+
+/datum/tgui_state/mentor_help_state/can_use_tgui_topic(src_object, mob/user)
+	if(user.client)
+		return UI_INTERACTIVE
+	return UI_CLOSE
+
+/client/var/datum/mentor_help_panel/mentor_help_panel
+
+/datum/mentor_help_panel/tgui_state(mob/user)
+	return GLOB.mentor_help_tgui_state
+
+/datum/mentor_help_panel/tgui_interact(mob/user, datum/tgui/ui)
+	if(!user || !user.client)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "MentorHelp", "Mentor Help")
+		ui.open()
+
+/datum/mentor_help_panel/tgui_data(mob/user)
+	var/list/data = list()
+	var/client/C = user ? user.client : null
+	if(!C)
+		return data
+	data["muted"] = (C.prefs && (C.prefs.muted & MUTE_MENTOR)) ? TRUE : FALSE
+	var/list/requests = list()
+	if(SSmentor)
+		for(var/datum/mentor_request/R in SSmentor.get_requests_for_owner(C.ckey))
+			if(R)
+				requests += list(R.get_ui_data())
+	data["requests"] = requests
+	return data
+
+/datum/mentor_help_panel/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	var/client/C = usr ? usr.client : null
+	if(!C)
+		return TRUE
+	switch(action)
+		if("refresh")
+			SStgui.update_uis(src)
+			return TRUE
+		if("send_message")
+			if(C.prefs && (C.prefs.muted & MUTE_MENTOR))
+				to_chat(usr, SPAN_WARNING("You are unable to mentorhelp (muted)."))
+				return TRUE
+			var/text = tgui_input_text(usr, "Message to mentors:", "Mentor Help", "", MAX_MESSAGE_LEN)
+			if(!text)
+				return TRUE
+			C.mentorhelp(text)
+			SStgui.update_uis(src)
+			return TRUE
+		if("reply_request")
+			if(C.prefs && (C.prefs.muted & MUTE_MENTOR))
+				to_chat(usr, SPAN_WARNING("You are unable to mentorhelp (muted)."))
+				return TRUE
+			var/request_id = text2num("[params["id"]]")
+			if(isnull(request_id))
+				return TRUE
+			var/datum/mentor_request/R = null
+			if(SSmentor)
+				for(var/datum/mentor_request/candidate in SSmentor.active_requests)
+					if(candidate && candidate.id == request_id && candidate.owner_ckey == mentor_normalize_ckey(C.ckey))
+						R = candidate
+						break
+			if(!R || R.status == "closed")
+				return TRUE
+			var/text = tgui_input_text(usr, "Reply to mentors on request #[R.id]:", "Mentor Help", "", MAX_MESSAGE_LEN)
+			if(!text)
+				return TRUE
+			C.mentorhelp(text)
+			SStgui.update_uis(src)
+			return TRUE
+	return FALSE
+
+/client/verb/mentor_help_inbox()
+	set name = "Mentor Help Inbox"
+	set category = "Staff Help"
+	set desc = "View your mentor help requests and responses."
+	if(!mob)
+		return
+	if(!mentor_help_panel || QDELETED(mentor_help_panel))
+		mentor_help_panel = new()
+	mentor_help_panel.tgui_interact(mob)

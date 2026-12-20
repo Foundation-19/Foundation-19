@@ -188,6 +188,14 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/antag_recruitment_window(),
 		new /datum/foundation_event/site_objective_briefing(),
 		new /datum/foundation_event/lockdown_drill(),
+		new /datum/foundation_event/stowaway_pod(),
+		new /datum/foundation_event/gravity_failure(),
+		new /datum/foundation_event/rogue_drones(),
+		new /datum/foundation_event/carp_migration(),
+		new /datum/foundation_event/airlock_failure(),
+		new /datum/foundation_event/atmospheric_leak(),
+		new /datum/foundation_event/window_breach(),
+		new /datum/foundation_event/security_screening(),
 	)
 	lane_events = list()
 	for(var/lane in get_lane_keys())
@@ -468,10 +476,55 @@ SUBSYSTEM_DEF(foundation_events)
 			continue
 		if(!is_event_allowed_for_policy(event, policy))
 			continue
-		candidates[event] = event.weight
+		candidates[event] = get_event_weight(event)
 	if(!length(candidates))
 		return null
 	return pickweight(candidates)
+
+/datum/controller/subsystem/foundation_events/proc/get_event_weight(datum/foundation_event/event)
+	if(!event)
+		return 0
+	var/result = event.weight
+	if(!islist(event.preferred_departments) || !length(event.preferred_departments) || !GLOB.round_metric)
+		return result
+	var/activity = 0
+	for(var/dept in event.preferred_departments)
+		activity += GLOB.round_metric.assess_department(dept)
+	if(activity > 0)
+		activity = min(activity, 100)
+		result *= 1 + (activity / 100) * 0.5
+	return result
+
+/datum/controller/subsystem/foundation_events/proc/get_metric_snapshot()
+	var/datum/metric/metric_datum = GLOB.round_metric
+	if(!metric_datum)
+		return null
+	var/list/department_rows = list()
+	for(var/dept in metric_datum.departments)
+		department_rows += list(list(
+			"name" = dept,
+			"activity" = round(metric_datum.assess_department(dept), 0.1),
+			"activeCount" = metric_datum.count_people_in_department(dept, 1),
+			"count" = metric_datum.count_people_in_department(dept),
+		))
+	for(var/i = 2 to length(department_rows))
+		var/list/current = department_rows[i]
+		var/j = i - 1
+		while(j >= 1 && department_rows[j]["activity"] < current["activity"])
+			department_rows[j + 1] = department_rows[j]
+			j--
+		department_rows[j + 1] = current
+	var/list/region_activity = metric_datum.assess_player_regions()
+	var/list/region_rows = list()
+	for(var/region in region_activity)
+		region_rows += list(list("name" = region, "activity" = round(region_activity[region], 0.1)))
+	return list(
+		"playerActivity" = metric_datum.assess_all_living_mobs(),
+		"ghostActivity" = metric_datum.assess_all_dead_mobs(),
+		"antags" = metric_datum.count_all_antags(),
+		"departments" = department_rows,
+		"regions" = region_rows,
+	)
 
 /datum/controller/subsystem/foundation_events/proc/start_event(datum/foundation_event/event, forced = FALSE)
 	if(!event || event.active)
@@ -624,6 +677,7 @@ SUBSYSTEM_DEF(foundation_events)
 	var/start_count = 0
 	var/customizable = FALSE
 	var/containment_threat = FALSE
+	var/list/preferred_departments = list()
 
 /datum/foundation_event/proc/can_start()
 	return TRUE
@@ -1211,6 +1265,7 @@ SUBSYSTEM_DEF(foundation_events)
 		"antagPercent" = metrics["alive"] > 0 ? round(metrics["antags"] / metrics["alive"] * 100, 0.1) : 0,
 		"securityPercent" = metrics["alive"] > 0 ? round(metrics["security"] / metrics["alive"] * 100, 0.1) : 0,
 	)
+	data["crewMetrics"] = get_metric_snapshot()
 	data["storyTeller"] = list("name" = policy.name, "description" = policy.description)
 	if(SSintensity_director)
 		var/datum/controller/subsystem/intensity_director/D = SSintensity_director
@@ -1636,3 +1691,365 @@ SUBSYSTEM_DEF(foundation_events)
 	var/datum/foundation_event/event = pick(SSfoundation_events.available_events)
 	SSfoundation_events.start_event(event, TRUE)
 	to_chat(usr, SPAN_NOTICE("Triggered foundation event: [event.name]."))
+
+
+/proc/foundation_zone_label(zone)
+	switch(zone)
+		if(SCP_ZONE_LCZ)
+			return "Light Containment Zone"
+		if(SCP_ZONE_HCZ)
+			return "Heavy Containment Zone"
+		if(SCP_ZONE_EZ)
+			return "Entrance Zone"
+		if(SCP_ZONE_DCLASS)
+			return "D-Class Wing"
+		if(SCP_ZONE_SURFACE)
+			return "Surface"
+	return "Facility"
+
+/datum/controller/subsystem/foundation_events/proc/get_event_spawn_turf(atom/center, range = 5)
+	if(!center)
+		return null
+	if(SSintensity_director)
+		var/turf/T = SSintensity_director.get_safe_event_turf(center, range)
+		if(T)
+			return T
+	var/turf/base = get_turf(center)
+	if(base && !base.density)
+		return base
+	return null
+
+/datum/foundation_event/stowaway_pod
+	id = "stowaway_pod"
+	name = "Stowaway Cryopod"
+	description = "An unregistered cryopod appears on site. A ghost can awaken inside as a stowaway."
+	duration = 15 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 7
+	customizable = TRUE
+	var/pod_count = 1
+	var/infiltrator_chance = 15
+	var/list/spawned_pods = list()
+
+/datum/foundation_event/stowaway_pod/get_custom_fields()
+	return list(
+		list("key" = "pod_count", "label" = "Cryopods", "value" = pod_count, "min" = 1, "max" = 4, "step" = 1),
+		list("key" = "infiltrator_chance", "label" = "Renegade Chance (%)", "value" = infiltrator_chance, "min" = 0, "max" = 100, "step" = 5),
+	)
+
+/datum/foundation_event/stowaway_pod/set_custom_value(key, value)
+	if(key == "pod_count")
+		pod_count = clamp(round(value), 1, 4)
+		return TRUE
+	if(key == "infiltrator_chance")
+		infiltrator_chance = clamp(round(value), 0, 100)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/stowaway_pod/can_start()
+	var/list/zones = list(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ, SCP_ZONE_DCLASS, SCP_ZONE_SURFACE)
+	return length(SSfoundation_events.get_zone_humans(zones)) > 0
+
+/datum/foundation_event/stowaway_pod/on_start()
+	var/list/zones = list(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ, SCP_ZONE_DCLASS, SCP_ZONE_SURFACE)
+	var/list/humans = SSfoundation_events.get_zone_humans(zones)
+	if(!length(humans))
+		return
+	shuffle(humans)
+	for(var/i = 1 to pod_count)
+		var/mob/living/carbon/human/H = humans[(i - 1) % length(humans) + 1]
+		var/turf/T = SSfoundation_events.get_event_spawn_turf(H, 8)
+		if(!T)
+			continue
+		var/obj/structure/ghost_pod/ghost_activated/human/pod = new(T)
+		if(prob(infiltrator_chance))
+			pod.make_antag = MODE_RENEGADE
+			pod.occupant_type = "renegade stowaway"
+			pod.spawn_with_emag = TRUE
+		spawned_pods += pod
+		SSfoundation_events.announce("A cryopod of unknown origin has been detected in [get_area(T)]. Report any unusual activity to Security.", "Cryopod Detection")
+
+/datum/foundation_event/stowaway_pod/on_end()
+	for(var/obj/structure/ghost_pod/P in spawned_pods)
+		if(!QDELETED(P) && !P.used)
+			qdel(P)
+	spawned_pods.Cut()
+
+/datum/foundation_event/gravity_failure
+	id = "gravity_failure"
+	name = "Gravity Failure"
+	description = "Artificial gravity fails across one containment zone."
+	duration = 6 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MAJOR
+	weight = 6
+	preferred_departments = list(METRIC_DEPT_ENGINEERING)
+	var/list/affected_areas = list()
+	var/selected_zone = null
+
+/datum/foundation_event/gravity_failure/on_start()
+	selected_zone = pick(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ)
+	for(var/area/A in world)
+		if(!A || scp_zone_of(A) != selected_zone)
+			continue
+		if(!A.has_gravity)
+			continue
+		affected_areas += A
+		A.gravitychange(FALSE)
+	if(!length(affected_areas))
+		return
+	SSfoundation_events.announce("GRAVITY ALERT: Artificial gravity has failed in the [foundation_zone_label(selected_zone)]. Engineering respond.", "ENGINEERING")
+
+/datum/foundation_event/gravity_failure/on_end()
+	for(var/area/A in affected_areas)
+		if(!QDELETED(A))
+			A.gravitychange(TRUE)
+	affected_areas.Cut()
+	selected_zone = null
+	SSfoundation_events.announce("GRAVITY ALERT: Artificial gravity has been restored.", "ENGINEERING")
+
+/datum/foundation_event/rogue_drones
+	id = "rogue_drones"
+	name = "Rogue Maintenance Drones"
+	description = "A control fault turns maintenance drones hostile."
+	duration = 8 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MAJOR
+	weight = 6
+	containment_threat = TRUE
+	customizable = TRUE
+	preferred_departments = list(METRIC_DEPT_SECURITY, METRIC_DEPT_ENGINEERING)
+	var/drone_count = 3
+
+/datum/foundation_event/rogue_drones/get_custom_fields()
+	return list(list("key" = "drone_count", "label" = "Drones", "value" = drone_count, "min" = 1, "max" = 6, "step" = 1))
+
+/datum/foundation_event/rogue_drones/set_custom_value(key, value)
+	if(key == "drone_count")
+		drone_count = clamp(round(value), 1, 6)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/rogue_drones/on_start()
+	SSfoundation_events.announce("SECURITY ALERT: Maintenance drones are malfunctioning and hostile. Personnel avoid maintenance corridors.", "SECURITY DIVISION")
+	var/list/zones = list(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ, SCP_ZONE_DCLASS, SCP_ZONE_SURFACE)
+	var/list/humans = SSfoundation_events.get_zone_humans(zones)
+	if(!length(humans))
+		return
+	shuffle(humans)
+	for(var/i = 1 to drone_count)
+		var/mob/living/carbon/human/H = humans[(i - 1) % length(humans) + 1]
+		var/turf/T = SSfoundation_events.get_event_spawn_turf(H, 6)
+		if(!T)
+			continue
+		new /mob/living/simple_animal/hostile/rogue_drone(T)
+
+/datum/foundation_event/carp_migration
+	id = "carp_migration"
+	name = "Selachian Migration"
+	description = "A pack of hostile selachians is drawn toward facility personnel."
+	duration = 8 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MAJOR
+	weight = 6
+	containment_threat = TRUE
+	customizable = TRUE
+	preferred_departments = list(METRIC_DEPT_SECURITY)
+	var/carp_count = 3
+
+/datum/foundation_event/carp_migration/get_custom_fields()
+	return list(list("key" = "carp_count", "label" = "Selachians", "value" = carp_count, "min" = 1, "max" = 8, "step" = 1))
+
+/datum/foundation_event/carp_migration/set_custom_value(key, value)
+	if(key == "carp_count")
+		carp_count = clamp(round(value), 1, 8)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/carp_migration/on_start()
+	SSfoundation_events.announce("SECURITY ALERT: Hostile selachians have been detected near personnel. Armed personnel respond.", "SECURITY DIVISION")
+	var/list/zones = list(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ, SCP_ZONE_DCLASS, SCP_ZONE_SURFACE)
+	var/list/humans = SSfoundation_events.get_zone_humans(zones)
+	if(!length(humans))
+		return
+	shuffle(humans)
+	for(var/i = 1 to carp_count)
+		var/mob/living/carbon/human/H = humans[(i - 1) % length(humans) + 1]
+		var/turf/T = SSfoundation_events.get_event_spawn_turf(H, 6)
+		if(!T)
+			continue
+		new /mob/living/simple_animal/hostile/carp(T)
+
+/datum/foundation_event/airlock_failure
+	id = "airlock_failure"
+	name = "Airlock Failure"
+	description = "Several airlocks jam and drop their safety interlocks."
+	duration = 6 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 8
+	customizable = TRUE
+	preferred_departments = list(METRIC_DEPT_ENGINEERING)
+	var/airlock_count = 3
+	var/list/affected_airlocks = list()
+
+/datum/foundation_event/airlock_failure/get_custom_fields()
+	return list(list("key" = "airlock_count", "label" = "Airlocks", "value" = airlock_count, "min" = 1, "max" = 8, "step" = 1))
+
+/datum/foundation_event/airlock_failure/set_custom_value(key, value)
+	if(key == "airlock_count")
+		airlock_count = clamp(round(value), 1, 8)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/airlock_failure/on_start()
+	var/list/airlocks = list()
+	for(var/obj/machinery/door/airlock/A in SSmachines.machinery)
+		if(QDELETED(A) || A.locked || !scp_zone_of(get_area(A)))
+			continue
+		airlocks += A
+	if(!length(airlocks))
+		return
+	shuffle(airlocks)
+	var/count = min(airlock_count, length(airlocks))
+	for(var/i = 1 to count)
+		var/obj/machinery/door/airlock/A = airlocks[i]
+		if(QDELETED(A))
+			continue
+		A.lock(TRUE)
+		A.set_safeties(FALSE)
+		affected_airlocks += A
+	SSfoundation_events.announce("ENGINEERING ALERT: Multiple airlocks have jammed and dropped safety interlocks. Engineering respond.", "ENGINEERING")
+
+/datum/foundation_event/airlock_failure/on_end()
+	for(var/obj/machinery/door/airlock/A in affected_airlocks)
+		if(!QDELETED(A))
+			A.unlock(TRUE)
+			A.set_safeties(TRUE)
+	affected_airlocks.Cut()
+	SSfoundation_events.announce("ENGINEERING ADVISORY: Jammed airlocks have been restored to normal operation.", "ENGINEERING")
+
+/datum/foundation_event/atmospheric_leak
+	id = "atmospheric_leak"
+	name = "Canister Seal Failure"
+	description = "Canister seals fail and vent their contents into the facility."
+	duration = 8 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 8
+	customizable = TRUE
+	preferred_departments = list(METRIC_DEPT_ENGINEERING)
+	var/leak_count = 1
+
+/datum/foundation_event/atmospheric_leak/get_custom_fields()
+	return list(list("key" = "leak_count", "label" = "Canisters", "value" = leak_count, "min" = 1, "max" = 4, "step" = 1))
+
+/datum/foundation_event/atmospheric_leak/set_custom_value(key, value)
+	if(key == "leak_count")
+		leak_count = clamp(round(value), 1, 4)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/atmospheric_leak/on_start()
+	var/list/canisters = list()
+	for(var/obj/machinery/portable_atmospherics/canister/C in SSmachines.machinery)
+		if(QDELETED(C) || C.destroyed || !scp_zone_of(get_area(C)))
+			continue
+		canisters += C
+	if(!length(canisters))
+		if(SSzone_ventilation)
+			SSzone_ventilation.report_contamination(pick(VENT_ZONE_LCZ, VENT_ZONE_HCZ, VENT_ZONE_EZ), 30, "foundation_event")
+		SSfoundation_events.announce("ATMOSPHERIC ALERT: Contaminants detected in the ventilation network. Engineering purge recommended.", "ENGINEERING")
+		return
+	shuffle(canisters)
+	var/count = min(leak_count, length(canisters))
+	for(var/i = 1 to count)
+		var/obj/machinery/portable_atmospherics/canister/C = canisters[i]
+		if(!QDELETED(C))
+			C.break_open(null)
+	SSfoundation_events.announce("ATMOSPHERIC ALERT: Canister seal failure detected. Hazardous gas release in progress. Engineering respond.", "ENGINEERING")
+
+/datum/foundation_event/window_breach
+	id = "window_breach"
+	name = "Window Failures"
+	description = "Pressure stress shatters windows across a facility zone."
+	duration = 5 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 7
+	customizable = TRUE
+	preferred_departments = list(METRIC_DEPT_ENGINEERING)
+	var/breach_count = 2
+
+/datum/foundation_event/window_breach/get_custom_fields()
+	return list(list("key" = "breach_count", "label" = "Windows", "value" = breach_count, "min" = 1, "max" = 6, "step" = 1))
+
+/datum/foundation_event/window_breach/set_custom_value(key, value)
+	if(key == "breach_count")
+		breach_count = clamp(round(value), 1, 6)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/window_breach/on_start()
+	var/selected_zone = pick(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ)
+	var/list/windows = list()
+	for(var/area/A in world)
+		if(!A || scp_zone_of(A) != selected_zone)
+			continue
+		for(var/turf/T in A)
+			for(var/obj/structure/window/W in T)
+				if(!QDELETED(W))
+					windows += W
+	if(!length(windows))
+		return
+	shuffle(windows)
+	var/count = min(breach_count, length(windows))
+	for(var/i = 1 to count)
+		var/obj/structure/window/W = windows[i]
+		if(!QDELETED(W))
+			W.shatter()
+	SSfoundation_events.announce("ENGINEERING ALERT: Pressure stress has shattered windows in the [foundation_zone_label(selected_zone)].", "ENGINEERING")
+
+/datum/foundation_event/security_screening
+	id = "security_screening"
+	name = "Security Screening"
+	description = "External oversight requests an interview and screening of selected personnel."
+	duration = 5 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 4
+	customizable = TRUE
+	preferred_departments = list(METRIC_DEPT_SECURITY, METRIC_DEPT_COMMAND)
+	var/screened_count = 1
+	var/list/participants = list()
+	var/list/screen_targets = list()
+
+/datum/foundation_event/security_screening/get_custom_fields()
+	return list(list("key" = "screened_count", "label" = "Screened", "value" = screened_count, "min" = 1, "max" = 4, "step" = 1))
+
+/datum/foundation_event/security_screening/set_custom_value(key, value)
+	if(key == "screened_count")
+		screened_count = clamp(round(value), 1, 4)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/security_screening/on_start()
+	var/list/zones = list(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ, SCP_ZONE_SURFACE)
+	var/list/humans = SSfoundation_events.get_zone_humans(zones)
+	var/list/candidates = list()
+	for(var/mob/living/carbon/human/H in humans)
+		var/datum/job/J = H.mind?.assigned_job
+		if(J && (J.department_flag & SEC))
+			continue
+		candidates += H
+	if(!length(candidates))
+		return
+	shuffle(candidates)
+	var/count = min(screened_count, length(candidates))
+	var/list/names = list()
+	for(var/i = 1 to count)
+		var/mob/living/carbon/human/H = candidates[i]
+		screen_targets += H
+		names += H.real_name
+		to_chat(H, SPAN_NOTICE("An external oversight body has requested your screening. Security will be in contact shortly."))
+	participants = SSfoundation_events.get_security_in_zones(zones)
+	SSfoundation_events.announce("SECURITY ADVISEMENT: External oversight has requested screening of [english_list(names)]. Security coordinate with Command.", "SECURITY DIVISION")
+
+/datum/foundation_event/security_screening/on_end()
+	if(length(participants))
+		SSfoundation_events.award_research_to(participants, 4, "Security Screening")
+	participants.Cut()
+	screen_targets.Cut()
