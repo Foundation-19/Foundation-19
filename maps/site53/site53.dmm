@@ -31422,6 +31422,7 @@
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/clothing/gloves/color/black,
 /obj/item/clothing/suit/armor/director_coat,
+/obj/item/clothing/shoes/jackboots,
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/sitedirector)
 "fTu" = (
@@ -36558,6 +36559,7 @@
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/clothing/accessory/solgov/department/service/marine,
 /obj/item/clothing/gloves/foundation_service,
+/obj/item/clothing/shoes/jackboots,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitemanager)
 "gRP" = (
@@ -44494,7 +44496,6 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/obj/item/card/id,
 /obj/item/clothing/head/beret/solgov/expedition/exploration{
 	name = "Foundation RD Beret"
 	},
@@ -73028,6 +73029,8 @@
 "nJF" = (
 /obj/structure/table/reinforced,
 /obj/item/folder/blue,
+/obj/item/rcd_ammo,
+/obj/item/rcd_ammo,
 /turf/simulated/floor/carpet/orange,
 /area/site53/uez/engineerdirector)
 "nJH" = (
@@ -89863,7 +89866,6 @@
 	dir = 4
 	},
 /obj/item/clothing/under/solgov/utility/fleet/engineering,
-/obj/item/card/id,
 /obj/item/clothing/gloves/insulated/chief_engineer,
 /obj/item/clothing/under/rank/chief_engineer,
 /obj/item/clothing/accessory/armband/engine,
@@ -89877,6 +89879,8 @@
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/clothing/gloves/insulated/chief_engineer,
 /obj/item/clothing/under/rank/chief_engineer,
+/obj/item/rcd,
+/obj/item/rpd,
 /turf/simulated/floor/wood/yew,
 /area/site53/uez/engineerdirector)
 "qTH" = (
@@ -94233,7 +94237,6 @@
 /obj/machinery/light{
 	dir = 4
 	},
-/obj/item/card/id,
 /obj/item/clothing/head/beret/solgov/expedition/medical{
 	name = "Foundation MD Beret"
 	},
