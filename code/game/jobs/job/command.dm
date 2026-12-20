@@ -168,8 +168,8 @@
 	department = "Civilian"
 	selection_color = "#2f2f7f"
 	department_flag = COM|BUR
-	total_positions = 1
-	spawn_positions = 1
+	total_positions = 0
+	spawn_positions = 0
 	supervisors = "The Tribunal Department"
 	economic_power = 4
 	minimal_player_age = 5
@@ -211,8 +211,8 @@
 	department = "Civilian"
 	selection_color = "#2f2f7f"
 	department_flag = COM|BUR
-	total_positions = 1
-	spawn_positions = 1
+	total_positions = 0
+	spawn_positions = 0
 	supervisors = "the Ethics Committee"
 	economic_power = 4
 	minimal_player_age = 5
