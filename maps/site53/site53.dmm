@@ -73031,6 +73031,7 @@
 /obj/item/folder/blue,
 /obj/item/rcd_ammo,
 /obj/item/rcd_ammo,
+/obj/item/rcd,
 /turf/simulated/floor/carpet/orange,
 /area/site53/uez/engineerdirector)
 "nJH" = (
@@ -89879,8 +89880,6 @@
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/clothing/gloves/insulated/chief_engineer,
 /obj/item/clothing/under/rank/chief_engineer,
-/obj/item/rcd,
-/obj/item/rpd,
 /turf/simulated/floor/wood/yew,
 /area/site53/uez/engineerdirector)
 "qTH" = (
