@@ -16406,6 +16406,12 @@
 /obj/effect/floor_decal/corner/green/three_quarters{
 	dir = 1
 	},
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
@@ -28242,6 +28248,10 @@
 /obj/effect/floor_decal/industrial/outline/orange,
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/hallways)
+"fpI" = (
+/obj/item/storage/toolbox/emergency,
+/turf/simulated/floor/tiled/freezer,
+/area/site53/uez/bridge)
 "fpL" = (
 /obj/effect/catwalk_plated/dark,
 /turf/simulated/floor,
@@ -44143,8 +44153,6 @@
 /obj/effect/floor_decal/corner/yellow/half{
 	dir = 8
 	},
-/obj/structure/table/standard,
-/obj/item/modular_computer/laptop,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "ioD" = (
@@ -61314,12 +61322,6 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/dclass/primaryhallway)
 "lwu" = (
-/obj/structure/table/rack,
-/obj/item/storage/firstaid,
-/obj/item/storage/firstaid,
-/obj/item/storage/firstaid,
-/obj/item/storage/firstaid,
-/obj/item/storage/firstaid/adv,
 /obj/effect/floor_decal/corner/green/three_quarters{
 	dir = 4
 	},
@@ -93061,13 +93063,13 @@
 /turf/simulated/floor/plating,
 /area/site53/llcz/mine/unexplored)
 "ruW" = (
-/obj/structure/table/rack,
-/obj/item/storage/toolbox/electrical,
-/obj/item/storage/toolbox/emergency,
-/obj/item/storage/toolbox/mechanical,
-/obj/effect/floor_decal/corner/green/half,
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/uez/bridge)
+/obj/effect/floor_decal/corner/yellow/mono,
+/obj/structure/closet/secure_closet/engineering_personal{
+	name = "Senior Engineer's Locker";
+	req_access = list("ACCESS_ENGINEERING_LEVEL3")
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "ruY" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -99155,9 +99157,9 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "sye" = (
-/obj/machinery/door/airlock/command{
-	name = "Assistant Director of Medical's Office";
-	req_access = list("ACCESS_ENGINEERING_LEVEL4")
+/obj/machinery/door/airlock/engineering{
+	name = "Senior Engineer's Locker Room";
+	req_access = list("ACCESS_ENGINEERING_LEVEL2")
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
@@ -124283,19 +124285,16 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/reswing/researchanddevelopment)
 "xlz" = (
-/obj/structure/table/rack,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
 /obj/effect/floor_decal/corner/green/half{
 	dir = 4
 	},
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/structure/table/rack,
+/obj/item/storage/firstaid,
+/obj/item/storage/firstaid,
+/obj/item/storage/toolbox/emergency,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/bridge)
 "xlA" = (
@@ -216761,7 +216760,7 @@ ijw
 vcL
 nnr
 xiI
-arc
+ruW
 ijw
 mpg
 mpg
@@ -294386,7 +294385,7 @@ tOm
 fpU
 fpU
 fpU
-ruW
+pPL
 lgj
 fFh
 chr
@@ -295678,7 +295677,7 @@ oZU
 lgj
 xDp
 nEB
-dsJ
+fpI
 dsJ
 nEB
 hFX
