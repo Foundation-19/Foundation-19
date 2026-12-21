@@ -107065,13 +107065,14 @@
 /obj/item/ammo_magazine/scp/a380,
 /obj/item/ammo_magazine/scp/a380,
 /obj/item/ammo_magazine/scp/a380,
-/obj/item/ammo_magazine/box/a380,
 /obj/item/clothing/under/suit_jacket/really_black,
+/obj/item/ammo_magazine/box/a380,
 /obj/item/clothing/accessory/black,
 /obj/item/clothing/head/soft/black,
 /obj/item/clothing/suit/storage/toggle/suit/black,
 /obj/item/clothing/shoes/jackboots,
 /obj/item/clothing/glasses/sunglasses,
+/obj/item/clothing/gloves/color/black,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/mcdrepoffice)
 "tUQ" = (
