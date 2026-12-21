@@ -2173,6 +2173,10 @@
 /area/site53/uez/senioragentoffice)
 "avt" = (
 /obj/machinery/papershredder,
+/obj/machinery/camera/autoname{
+	dir = 8;
+	network = list("Entrance Zone Network")
+	},
 /turf/simulated/floor/carpet,
 /area/site53/uez/bridge)
 "avA" = (
@@ -2734,6 +2738,15 @@
 	dir = 4
 	},
 /area/site53/uez/equipmentroom)
+"azQ" = (
+/obj/effect/floor_decal/corner/beige/border{
+	dir = 1
+	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/uez/bridge)
 "azR" = (
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/hallways)
@@ -10179,6 +10192,7 @@
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 6
 	},
+/obj/structure/flora/pottedplant/large,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
 	},
@@ -15714,6 +15728,16 @@
 	},
 /turf/simulated/floor,
 /area/site53/engineering/atmosext)
+"cWa" = (
+/obj/structure/noticeboard{
+	name = "Restaurant Notice Board";
+	pixel_y = 32
+	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/uez/bridge)
 "cWf" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 8
@@ -19059,6 +19083,10 @@
 "dCC" = (
 /obj/effect/floor_decal/corner/beige/border{
 	dir = 6
+	},
+/obj/machinery/camera/autoname{
+	dir = 8;
+	network = list("Entrance Zone Network")
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
@@ -22950,16 +22978,6 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/engineering/primaryhallway)
-"emV" = (
-/obj/structure/table/plastic,
-/obj/effect/floor_decal/corner/grey/border{
-	dir = 1
-	},
-/obj/machinery/light{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/entrancezone/hallway)
 "ene" = (
 /obj/machinery/door/airlock/science{
 	name = "SCP-263";
@@ -22978,6 +22996,19 @@
 /obj/effect/floor_decal/corner/mauve/diagonal,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lowertrams/restaurantkitchenarea)
+"enp" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 8
+	},
+/obj/machinery/camera/autoname{
+	dir = 4;
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/uez/reppanicbunker)
 "enq" = (
 /obj/item/device/radio/intercom/locked{
 	dir = 4;
@@ -24530,6 +24561,17 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/entrancezone/hallway)
+"eDH" = (
+/obj/effect/floor_decal/corner/blue/border,
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 1
+	},
+/obj/machinery/camera/network/entrance{
+	dir = 1;
+	c_tag = "Administration Upper Command Hall South"
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/hallway)
 "eDM" = (
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
@@ -28141,21 +28183,6 @@
 /obj/structure/flora/ausbushes/fernybush,
 /turf/simulated/floor/exoplanet/grass,
 /area/site53/llcz/mine/unexplored)
-"fnP" = (
-/obj/effect/floor_decal/corner/black/border{
-	dir = 6
-	},
-/obj/effect/floor_decal/corner/black/bordercorner{
-	dir = 1
-	},
-/obj/machinery/camera/autoname{
-	network = list("Entrance Zone Network");
-	dir = 8
-	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 1
-	},
-/area/site53/uez/mcdrepoffice)
 "fnR" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -36683,14 +36710,6 @@
 "gRF" = (
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/ulcz/scp912)
-"gRG" = (
-/obj/effect/floor_decal/spline/fancy/wood,
-/obj/machinery/camera/autoname{
-	network = list("Entrance Zone Network");
-	dir = 8
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/gbrrepoffice)
 "gRI" = (
 /obj/structure/closet/secure_closet/hop,
 /obj/item/card/id,
@@ -38631,14 +38650,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/robotics)
-"hhI" = (
-/obj/effect/catwalk_plated/dark,
-/obj/machinery/camera/autoname{
-	dir = 4;
-	network = list("Entrance Zone Network")
-	},
-/turf/simulated/floor/plating,
-/area/site53/uez/reppanicbunker)
 "hhO" = (
 /obj/structure/hygiene/shower{
 	dir = 1
@@ -42735,16 +42746,6 @@
 	dir = 8
 	},
 /area/site53/lhcz/scp049containment)
-"hUu" = (
-/obj/effect/floor_decal/corner/grey/border{
-	dir = 1
-	},
-/obj/machinery/camera/autoname{
-	dir = 3;
-	network = list("Entrance Zone Network")
-	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/uez/reppanicbunker)
 "hUv" = (
 /obj/effect/landmark/map_data{
 	height = 4
@@ -46565,6 +46566,16 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/gbrrepoffice)
+"iKD" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 1
+	},
+/obj/machinery/camera/autoname{
+	dir = 3;
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/reppanicbunker)
 "iKE" = (
 /obj/effect/floor_decal/corner/brown/border{
 	dir = 10
@@ -50420,6 +50431,16 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/site53/upper_surface/commstower)
+"juQ" = (
+/obj/effect/floor_decal/spline/fancy/wood{
+	dir = 9
+	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network");
+	dir = 8
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/uez/uiurepoffice)
 "juR" = (
 /turf/simulated/floor/tiled/techmaint,
 /turf/simulated/floor/plating,
@@ -58542,6 +58563,14 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/hallways)
+"kTI" = (
+/obj/effect/catwalk_plated/dark,
+/obj/machinery/camera/autoname{
+	dir = 4;
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/plating,
+/area/site53/uez/reppanicbunker)
 "kTS" = (
 /obj/item/clothing/gloves/thick/botany,
 /obj/item/material/hatchet,
@@ -59207,6 +59236,16 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/medical/infirmary)
+"kZA" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 8
+	},
+/obj/machinery/camera/autoname{
+	dir = 4;
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/reppanicbunker)
 "kZI" = (
 /obj/effect/floor_decal/corner/green/border{
 	dir = 9
@@ -60352,6 +60391,16 @@
 /obj/machinery/light,
 /turf/simulated/floor/tiled/corner,
 /area/site53/lowertrams/hub)
+"lka" = (
+/obj/structure/bed/chair/armchair/black{
+	dir = 1
+	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network");
+	dir = 8
+	},
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/mcdrepoffice)
 "lkb" = (
 /obj/item/modular_computer/console/preset/medical,
 /obj/machinery/camera/network/hcz{
@@ -61547,13 +61596,6 @@
 	},
 /turf/simulated/floor,
 /area/site53/llcz/hallways)
-"lwB" = (
-/obj/machinery/camera/autoname{
-	dir = 4;
-	network = list("Entrance Zone Network")
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uez/reppanicbunker)
 "lwH" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -63183,6 +63225,16 @@
 	},
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/uez/reppanicbunker)
+"lNj" = (
+/obj/structure/table/plastic,
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "lNn" = (
 /obj/machinery/apc{
 	dir = 1
@@ -65652,16 +65704,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp247observation)
-"mmR" = (
-/obj/effect/floor_decal/corner/grey/border{
-	dir = 8
-	},
-/obj/machinery/camera/autoname{
-	dir = 4;
-	network = list("Entrance Zone Network")
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/uez/reppanicbunker)
 "mmT" = (
 /obj/machinery/drone_fabricator,
 /turf/simulated/floor/tiled/dark,
@@ -72775,6 +72817,7 @@
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 5
 	},
+/obj/structure/flora/pottedplant/large,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
@@ -72866,19 +72909,6 @@
 /obj/item/storage/box/freezer,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uhcz/scp8containment)
-"nCZ" = (
-/obj/effect/floor_decal/corner/grey/border{
-	dir = 8
-	},
-/obj/machinery/light{
-	dir = 8
-	},
-/obj/machinery/camera/autoname{
-	dir = 4;
-	network = list("Entrance Zone Network")
-	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/site53/uez/reppanicbunker)
 "nDb" = (
 /obj/effect/floor_decal/corner/euclid/border,
 /turf/simulated/floor/tiled/white/horizontal,
@@ -77271,6 +77301,16 @@
 "ozO" = (
 /turf/space,
 /area/space)
+"oAj" = (
+/obj/structure/bed/chair/armchair/red{
+	dir = 1
+	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network");
+	dir = 8
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/uez/uiurepoffice)
 "oAl" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 8
@@ -81184,6 +81224,9 @@
 /obj/machinery/light{
 	dir = 8
 	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network")
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
 "pjY" = (
@@ -81694,6 +81737,9 @@
 	},
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/machinery/camera/network/entrance{
+	c_tag = "Administration Upper Command Hall South"
 	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
@@ -85201,6 +85247,10 @@
 	},
 /obj/machinery/light{
 	dir = 4
+	},
+/obj/machinery/camera/autoname{
+	dir = 1;
+	network = list("Entrance Zone Network")
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
@@ -89425,16 +89475,6 @@
 /obj/effect/wallframe_spawn/reinforced/titanium,
 /turf/space,
 /area/site53/ulcz/humanoidcontainment)
-"qLR" = (
-/obj/structure/bed/chair/armchair/red{
-	dir = 1
-	},
-/obj/machinery/camera/autoname{
-	network = list("Entrance Zone Network");
-	dir = 8
-	},
-/turf/simulated/floor/wood/walnut,
-/area/site53/uez/uiurepoffice)
 "qLT" = (
 /obj/effect/floor_decal/corner/green/half{
 	dir = 8
@@ -95108,6 +95148,11 @@
 /obj/machinery/artifact_scanpad,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Lowerresearchwing)
+"rKh" = (
+/obj/effect/floor_decal/corner/grey/border,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/entrancezone/hallway)
 "rKi" = (
 /obj/machinery/computer/telecomms/monitor{
 	dir = 1;
@@ -99713,16 +99758,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uhcz/scp8containment)
-"sAs" = (
-/obj/structure/bed/chair/armchair/black{
-	dir = 1
-	},
-/obj/machinery/camera/autoname{
-	network = list("Entrance Zone Network");
-	dir = 8
-	},
-/turf/simulated/floor/wood/mahogany,
-/area/site53/uez/mcdrepoffice)
 "sAu" = (
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/equipmentroom)
@@ -99757,19 +99792,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp247observation)
-"sAW" = (
-/obj/effect/floor_decal/corner/grey/border{
-	dir = 4
-	},
-/obj/effect/floor_decal/corner/grey/border{
-	dir = 8
-	},
-/obj/machinery/camera/autoname{
-	dir = 4;
-	network = list("Entrance Zone Network")
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/uez/reppanicbunker)
 "sAZ" = (
 /turf/unsimulated/mineral,
 /area/site53/uhcz/scp106parts)
@@ -102293,6 +102315,19 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/lowres/xenobotany)
+"sZM" = (
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 8
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/obj/machinery/camera/autoname{
+	dir = 4;
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/reppanicbunker)
 "sZU" = (
 /obj/machinery/optable,
 /obj/structure/cable/green{
@@ -111125,6 +111160,12 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/site53/reswing/xenobiology)
+"uGg" = (
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/uez/bridge)
 "uGk" = (
 /obj/machinery/sleeper{
 	dir = 8
@@ -111179,6 +111220,16 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
+"uGJ" = (
+/obj/effect/floor_decal/corner/beige/border{
+	dir = 4
+	},
+/obj/machinery/camera/autoname{
+	dir = 8;
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/tiled/white/monotile,
+/area/site53/uez/bridge)
 "uGK" = (
 /obj/effect/floor_decal/corner/orange/half{
 	dir = 1
@@ -111582,11 +111633,6 @@
 /obj/item/storage/toolbox/electrical,
 /turf/simulated/floor/reinforced,
 /area/site53/reswing/robotics)
-"uLr" = (
-/obj/effect/floor_decal/corner/grey/border,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/site53/entrancezone/hallway)
 "uLv" = (
 /obj/machinery/conveyor_switch{
 	id = "medbay";
@@ -118262,6 +118308,14 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/robotics)
+"waS" = (
+/obj/effect/floor_decal/spline/fancy/wood,
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network");
+	dir = 8
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/gbrrepoffice)
 "waU" = (
 /obj/structure/table/reinforced,
 /obj/item/clothing/gloves/latex/nitrile,
@@ -120038,6 +120092,9 @@
 /obj/effect/floor_decal/corner/beige/border{
 	dir = 5
 	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network")
+	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
 "wrP" = (
@@ -120288,16 +120345,6 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp106observ)
-"wus" = (
-/obj/effect/floor_decal/spline/fancy/wood{
-	dir = 9
-	},
-/obj/machinery/camera/autoname{
-	network = list("Entrance Zone Network");
-	dir = 8
-	},
-/turf/simulated/floor/wood/walnut,
-/area/site53/uez/uiurepoffice)
 "wuu" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -124941,6 +124988,21 @@
 /obj/machinery/atmospherics/pipe/simple/visible/yellow,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
+"xmZ" = (
+/obj/effect/floor_decal/corner/black/border{
+	dir = 6
+	},
+/obj/effect/floor_decal/corner/black/bordercorner{
+	dir = 1
+	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network");
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/corner{
+	dir = 1
+	},
+/area/site53/uez/mcdrepoffice)
 "xni" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -128778,6 +128840,13 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/upper_surface/entrancehallway)
+"xZZ" = (
+/obj/machinery/camera/autoname{
+	dir = 4;
+	network = list("Entrance Zone Network")
+	},
+/turf/simulated/floor/tiled/monotile/white,
+/area/site53/uez/reppanicbunker)
 "yaf" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -271293,7 +271362,7 @@ vsm
 vOQ
 bCT
 bCT
-nCZ
+sZM
 bCT
 bCT
 bCT
@@ -271301,7 +271370,7 @@ iaM
 bCT
 bCT
 bCT
-mmR
+kZA
 bCT
 pzM
 ibH
@@ -273340,7 +273409,7 @@ hiQ
 sZe
 qwy
 wem
-lwB
+xZZ
 lai
 jVk
 wem
@@ -276937,7 +277006,7 @@ voO
 voO
 osD
 cUB
-hhI
+kTI
 lRe
 mny
 odr
@@ -278968,7 +279037,7 @@ vno
 qxq
 vno
 vno
-sAW
+enp
 vno
 qxq
 vno
@@ -278981,7 +279050,7 @@ vno
 vno
 vno
 vno
-sAW
+enp
 vno
 qxq
 vno
@@ -280794,7 +280863,7 @@ jXu
 evi
 bBa
 mTq
-hUu
+iKD
 hZW
 qwy
 mpg
@@ -282048,7 +282117,7 @@ hQB
 dTC
 mwx
 hQB
-gRG
+waS
 sxU
 sRm
 sVa
@@ -282063,13 +282132,13 @@ rFk
 oOD
 apW
 dwL
-fnP
+xmZ
 pFi
 iuj
 lft
 rqX
 iqW
-sAs
+lka
 gqj
 eme
 uXD
@@ -283107,7 +283176,7 @@ elK
 eEz
 scv
 wQA
-hUu
+iKD
 jVk
 qwy
 mpg
@@ -284376,13 +284445,13 @@ rFk
 nUy
 ozi
 nxy
-wus
+juQ
 quv
 gBY
 vwU
 jiF
 nuW
-qLR
+oAj
 cor
 wRi
 rAU
@@ -285420,7 +285489,7 @@ uvs
 ewb
 lnk
 env
-hUu
+iKD
 jVk
 qwy
 mpg
@@ -286681,7 +286750,7 @@ iTk
 ekK
 kqW
 rHt
-uLr
+rKh
 apP
 fEt
 rHt
@@ -286934,7 +287003,7 @@ mAm
 jdF
 wrw
 apP
-emV
+lNj
 ohf
 dma
 rHt
@@ -288737,7 +288806,7 @@ fEt
 rHt
 rHt
 rHt
-uLr
+rKh
 apP
 fEt
 rHt
@@ -352481,7 +352550,7 @@ hnr
 src
 ykE
 ozE
-src
+uGg
 tbN
 pNx
 pNx
@@ -352729,7 +352798,7 @@ mpg
 mpg
 mpg
 ozE
-fAH
+cWa
 tbN
 pNx
 sLj
@@ -353261,7 +353330,7 @@ src
 src
 ggc
 ozE
-gju
+azQ
 sXV
 npa
 src
@@ -354025,7 +354094,7 @@ rvU
 pzx
 rvU
 pzx
-rvU
+uGJ
 rvU
 rvU
 rvU
@@ -355554,7 +355623,7 @@ mpg
 mpg
 mpg
 ozE
-gju
+azQ
 bhI
 sXV
 nqA
@@ -359104,7 +359173,7 @@ udz
 eKj
 xAZ
 vSb
-fQG
+eDH
 wHH
 dDc
 wbL
