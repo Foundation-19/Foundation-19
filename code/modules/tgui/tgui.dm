@@ -106,7 +106,7 @@
 			strict_mode = TRUE,
 			fancy = user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
 			assets = list(
-				get_asset_datum(/datum/asset/simple/tgui_v38),
+				get_asset_datum(/datum/asset/simple/tgui_v39),
 			))
 	else
 		window.send_message("ping")

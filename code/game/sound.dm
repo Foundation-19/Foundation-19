@@ -9,8 +9,18 @@
 	if(isnull(extrarange))
 		extrarange = -5
 	var/turf/turf_source = get_turf(source)
+	if(!turf_source)
+		var/atom/loc_check = source
+		var/guard = 0
+		while(loc_check && loc_check.loc && !isturf(loc_check) && guard < 20)
+			loc_check = loc_check.loc
+			guard++
+		if(istype(loc_check, /turf))
+			turf_source = loc_check
+	if(!turf_source && !is_global)
+		return
 	var/maxdistance = (world.view + extrarange) * 2
-	var/allow_cross_z = extrarange >= 0
+	var/allow_cross_z = is_global
 
  	// Looping through the player list has the added bonus of working for mobs inside containers
 	var/list/listeners = GLOB.player_list

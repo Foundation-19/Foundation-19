@@ -22,7 +22,11 @@ import { Window } from '../layouts';
 const PEAK_DRAW = 500000;
 
 export const powerRank = (str) => {
-  const unit = String(str.split(' ')[1]).toLowerCase();
+  if (!str) {
+    return 0;
+  }
+  const parts = String(str).split(' ');
+  const unit = String(parts[1] || 'w').toLowerCase();
   return ['w', 'kw', 'mw', 'gw'].indexOf(unit);
 };
 
@@ -39,7 +43,7 @@ export const PowerMonitor = () => {
 export const PowerMonitorContent = (props, context) => {
   const { act, data } = useBackend(context);
 
-  const { all_sensors, focus } = data;
+  const { all_sensors = [], focus } = data || {};
 
   if (focus) {
     return <PowerMonitorFocus focus={focus} />;
@@ -84,17 +88,19 @@ export const PowerMonitorContent = (props, context) => {
 export const PowerMonitorFocus = (props, context) => {
   const { act, data } = useBackend(context);
   const { focus } = props;
-  const { history } = focus;
+  const history = (focus && focus.history) || {};
+  const supplyHistory = Array.isArray(history.supply) ? history.supply : [];
+  const demandHistory = Array.isArray(history.demand) ? history.demand : [];
   const [sortByField, setSortByField] = useLocalState(
     context,
     'sortByField',
     null,
   );
-  const supply = history.supply[history.supply.length - 1] || 0;
-  const demand = history.demand[history.demand.length - 1] || 0;
-  const supplyData = history.supply.map((value, i) => [i, value]);
-  const demandData = history.demand.map((value, i) => [i, value]);
-  const maxValue = Math.max(PEAK_DRAW, ...history.supply, ...history.demand);
+  const supply = supplyHistory[supplyHistory.length - 1] || 0;
+  const demand = demandHistory[demandHistory.length - 1] || 0;
+  const supplyData = supplyHistory.map((value, i) => [i, value]);
+  const demandData = demandHistory.map((value, i) => [i, value]);
+  const maxValue = Math.max(PEAK_DRAW, ...supplyHistory, ...demandHistory);
   // Process area data
   const areas = flow([
     map((area, i) => ({
@@ -117,7 +123,7 @@ export const PowerMonitorFocus = (props, context) => {
         (area) => area.charge,
         (area) => area.name,
       ),
-  ])(focus.areas);
+  ])(Array.isArray(focus && focus.areas) ? focus.areas : []);
   return (
     <Fragment>
       <Section

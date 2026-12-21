@@ -4,8 +4,8 @@
 	var/list/grid_sensors
 	var/active_sensor = null	//name_tag of the currently selected sensor
 
-/datum/tgui_module/power_monitor/New()
-	. = ..()
+/datum/tgui_module/power_monitor/New(host)
+	. = ..(host)
 	refresh_sensors()
 
 /datum/tgui_module/power_monitor/tgui_data(mob/user)
@@ -23,7 +23,7 @@
 			"name" = S.name_tag,
 			"alarm" = S.check_grid_warning()
 		)))
-		if(S.name_tag == active_sensor)
+		if(active_sensor && S.name_tag == active_sensor)
 			focus = S
 
 	data["all_sensors"] = sensors
