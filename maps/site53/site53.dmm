@@ -103486,6 +103486,9 @@
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 1
 	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network")
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/entrancezone/hallway)
 "tmp" = (
