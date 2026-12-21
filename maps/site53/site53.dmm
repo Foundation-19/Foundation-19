@@ -97874,6 +97874,16 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
+"snK" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan,
+/obj/structure/cable/cyan{
+	icon_state = "1-2"
+	},
+/obj/machinery/power_sensor{
+	name_tag = "#PRIMARY POWER GRID#"
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/engineering/controlroom)
 "snL" = (
 /obj/machinery/power/breakerbox/activated{
 	RCon_tag = "Upper Light Containment Bypass"
@@ -211609,7 +211619,7 @@ tze
 pQg
 jcO
 bov
-sGC
+snK
 sGC
 eBs
 iAu
