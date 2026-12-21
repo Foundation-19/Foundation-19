@@ -208,6 +208,11 @@
 /obj/structure/bed/chair/armchair/green,
 /turf/simulated/floor/wood/ebony,
 /area/centcom)
+"aD" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/item/device/megaphone,
+/turf/simulated/floor/wood/ebony,
+/area/centcom/goc)
 "aE" = (
 /obj/machinery/chemical_dispenser/full,
 /turf/simulated/floor/tiled/dark,
@@ -7556,6 +7561,14 @@
 	},
 /turf/unsimulated/wall/lobby_background,
 /area/space)
+"rL" = (
+/obj/item/material/coin/nullglass,
+/obj/item/material/coin/nullglass,
+/obj/item/material/coin/nullglass,
+/obj/item/material/coin/nullglass,
+/obj/structure/table/rack/dark,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom/goc)
 "rM" = (
 /obj/effect/floor_decal/industrial/outline/yellow,
 /obj/structure/closet/crate/secure/gear,
@@ -9357,6 +9370,17 @@
 /obj/machinery/organ_printer/robot/mapped,
 /obj/item/stack/material/steel/fifty,
 /obj/item/stack/material/steel/fifty,
+/turf/simulated/floor/tiled/white/vertical,
+/area/centcom/goc)
+"uw" = (
+/obj/effect/floor_decal/corner/paleblue/border{
+	dir = 4
+	},
+/obj/machinery/button/blast_door{
+	name = "Strike Team Hallway Access";
+	id_tag = "GOC3";
+	pixel_x = 27
+	},
 /turf/simulated/floor/tiled/white/vertical,
 /area/centcom/goc)
 "ux" = (
@@ -14088,9 +14112,7 @@
 	dir = 8
 	},
 /obj/structure/closet/toolcloset,
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 8
-	},
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom/goc)
 "Eq" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -15480,6 +15502,7 @@
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 6
 	},
+/obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/tiled/white/corner{
 	dir = 1
 	},
@@ -16178,16 +16201,20 @@
 	health_max = null;
 	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
 	},
-/obj/structure/window/reinforced,
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 4
-	},
-/obj/structure/window/reinforced/full,
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 1
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 4
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Strike Team Lockdown";
+	id_tag = "GOC3"
 	},
 /turf/simulated/floor/plating,
 /area/centcom/goc)
@@ -18908,11 +18935,6 @@
 	icon_state = "greygrass"
 	},
 /area/centcom)
-"ND" = (
-/obj/item/storage/box/large/psinullers,
-/obj/structure/table/rack/dark,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom/goc)
 "NE" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 6
@@ -19116,6 +19138,25 @@
 	},
 /turf/simulated/floor/carpet/purple,
 /area/centcom)
+"Oa" = (
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced{
+	dir = 8
+	},
+/obj/structure/window/phoronreinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Strike Team Lockdown";
+	id_tag = "GOC3"
+	},
+/turf/simulated/floor/plating,
+/area/centcom/goc)
 "Ob" = (
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
@@ -19664,6 +19705,25 @@
 	},
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
+"Pc" = (
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 8
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Strike Team Lockdown";
+	id_tag = "GOC3"
+	},
+/turf/simulated/floor/plating,
+/area/centcom/goc)
 "Pd" = (
 /obj/structure/table/woodentable_reinforced/walnut,
 /obj/item/implantcase/death_alarm,
@@ -22745,9 +22805,23 @@
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
 "Vy" = (
-/obj/structure/table/rack/dark,
-/obj/item/stack/material/nullglass/fifty,
-/turf/simulated/floor/tiled/dark/monotile,
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
+	},
+/obj/structure/window/phoronreinforced{
+	dir = 1
+	},
+/obj/structure/window/phoronreinforced,
+/obj/structure/window/phoronreinforced{
+	dir = 4
+	},
+/obj/structure/window/phoronreinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Strike Team Lockdown";
+	id_tag = "GOC3"
+	},
+/turf/simulated/floor/plating,
 /area/centcom/goc)
 "Vz" = (
 /obj/structure/table/woodentable_reinforced/ebony,
@@ -23900,11 +23974,8 @@
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
 "Yo" = (
-/obj/item/material/coin/nullglass,
-/obj/item/material/coin/nullglass,
-/obj/item/material/coin/nullglass,
-/obj/item/material/coin/nullglass,
 /obj/structure/table/rack/dark,
+/obj/item/stack/material/nullglass/fifty,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom/goc)
 "Yp" = (
@@ -24294,9 +24365,9 @@
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
 "Zm" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/device/megaphone,
-/turf/simulated/floor/wood/ebony,
+/obj/item/storage/box/large/psinullers,
+/obj/structure/table/rack/dark,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/centcom/goc)
 "Zn" = (
 /obj/effect/floor_decal/industrial/custodial{
@@ -55900,7 +55971,7 @@ dr
 dr
 dr
 yg
-aF
+Vy
 Iv
 dr
 oz
@@ -56295,7 +56366,7 @@ zr
 cr
 zr
 Hd
-hu
+Pc
 co
 BC
 ss
@@ -56304,8 +56375,8 @@ lI
 lI
 lI
 wJ
-aF
-lI
+Oa
+uw
 lI
 BC
 jD
@@ -56907,7 +56978,7 @@ AY
 Mh
 Vk
 Mj
-Zm
+aD
 Mh
 AY
 AY
@@ -57094,7 +57165,7 @@ ab
 aF
 lS
 kt
-Vy
+Yo
 Gn
 Lo
 kt
@@ -57295,8 +57366,8 @@ ab
 ab
 aF
 lS
-Yo
-ND
+rL
+Zm
 Le
 XT
 kt
