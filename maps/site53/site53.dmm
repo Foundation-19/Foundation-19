@@ -7034,6 +7034,9 @@
 /obj/structure/bed/chair/office/comfy/teal{
 	dir = 1
 	},
+/obj/effect/landmark/start{
+	name = "Global Occult Coalition Representative"
+	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "bsG" = (
@@ -11084,6 +11087,9 @@
 "cel" = (
 /obj/structure/bed/chair/office/comfy/black{
 	dir = 4
+	},
+/obj/effect/landmark/start{
+	name = "Goldbaker-Reinz Liaison"
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
@@ -23724,6 +23730,9 @@
 /obj/effect/floor_decal/spline/fancy/wood/corner{
 	dir = 4
 	},
+/obj/effect/landmark/start{
+	name = "Global Occult Coalition Representative"
+	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "ewd" = (
@@ -33573,10 +33582,6 @@
 	},
 /turf/simulated/floor,
 /area/site53/lhcz/maintenance)
-"gnY" = (
-/obj/structure/bed/chair/office/comfy/black,
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/gbrrepoffice)
 "goa" = (
 /obj/machinery/light{
 	dir = 8
@@ -42531,6 +42536,13 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp1507observation)
+"hTp" = (
+/obj/structure/bed/chair/office/comfy/black,
+/obj/effect/landmark/start{
+	name = "Goldbaker-Reinz Liaison"
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/gbrrepoffice)
 "hTr" = (
 /obj/effect/floor_decal/corner/red/bordercorner{
 	dir = 8
@@ -69999,6 +70011,15 @@
 /obj/effect/paint_stripe/mauve,
 /turf/simulated/wall/prepainted,
 /area/site53/reswing/disectlab)
+"ncP" = (
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/effect/landmark/start{
+	name = "Marshall, Carter, and Dark Liaison"
+	},
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/mcdrepoffice)
 "ncU" = (
 /obj/machinery/atmospherics/pipe/manifold/hidden/supply{
 	dir = 4
@@ -75723,6 +75744,9 @@
 	},
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 1
+	},
+/obj/effect/floor_decal/industrial/warning/corner{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/reppanicbunker)
@@ -82572,6 +82596,18 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/reswing/psionic)
+"pAN" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/effect/floor_decal/corner/grey/border{
+	dir = 1
+	},
+/obj/effect/floor_decal/industrial/warning/corner{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/reppanicbunker)
 "pAP" = (
 /obj/structure/table/standard,
 /obj/machinery/photocopier/faxmachine{
@@ -87075,11 +87111,13 @@
 /turf/simulated/floor/tiled/vertical,
 /area/site53/uhcz/scp106containment)
 "qqO" = (
-/obj/structure/table/woodentable_reinforced/mahogany,
-/obj/item/implantcase/death_alarm,
-/obj/item/implanter,
-/turf/simulated/floor/wood/mahogany,
-/area/site53/uez/sitemanager)
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/machinery/light{
+	dir = 4
+	},
+/obj/item/device/flashlight/lamp/green,
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/gbrrepoffice)
 "qqU" = (
 /obj/structure/table/steel_reinforced,
 /obj/effect/floor_decal/corner/orange/border,
@@ -96849,6 +96887,9 @@
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/effect/landmark/start{
+	name = "Unusual Incidents Unit Liaison"
+	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
 "scz" = (
@@ -99004,6 +99045,9 @@
 "swY" = (
 /obj/structure/bed/chair/office/comfy/red{
 	dir = 4
+	},
+/obj/effect/landmark/start{
+	name = "Unusual Incidents Unit Liaison"
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
@@ -105192,6 +105236,12 @@
 	},
 /turf/simulated/floor/carpet/green,
 /area/site53/surface/cryogenicsprimary)
+"tEL" = (
+/obj/structure/table/woodentable_reinforced/mahogany,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/sitemanager)
 "tEN" = (
 /obj/structure/window/reinforced,
 /obj/structure/window/reinforced{
@@ -279537,8 +279587,8 @@ mpg
 mpg
 mpg
 ivx
-gnY
-rvL
+hTp
+qqO
 ivx
 aXP
 iqg
@@ -280344,7 +280394,7 @@ jGc
 mTq
 jXu
 evi
-gqj
+ncP
 mTq
 lai
 hZW
@@ -281117,7 +281167,7 @@ mTq
 cng
 mTq
 mTq
-okK
+pAN
 jVk
 qwy
 mpg
@@ -283430,7 +283480,7 @@ uVN
 fQa
 tWt
 wQA
-okK
+pAN
 jVk
 qwy
 mpg
@@ -285743,7 +285793,7 @@ bOy
 dlq
 spG
 env
-okK
+pAN
 jVk
 qwy
 mpg
@@ -361238,7 +361288,7 @@ sdL
 erw
 oxo
 gRI
-qqO
+tEL
 qML
 rQa
 bIh
