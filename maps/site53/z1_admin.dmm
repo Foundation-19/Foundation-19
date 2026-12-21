@@ -244,6 +244,9 @@
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 1
 	},
+/obj/machinery/light{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/goc)
 "aJ" = (
@@ -1307,6 +1310,15 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"db" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 1
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom/goc)
 "dc" = (
 /obj/machinery/button/blast_door{
 	id_tag = "helicopter-right";
@@ -4342,6 +4354,16 @@
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
+"ld" = (
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 4;
+	icon_state = "bordercolor"
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/centcom/goc)
 "le" = (
 /obj/machinery/computer/shuttle_control{
 	name = "UNGOC Helicopter Control Console";
@@ -8518,6 +8540,9 @@
 /obj/machinery/vending/hotfood{
 	dir = 4
 	},
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/wood/ebony,
 /area/centcom/goc)
 "tc" = (
@@ -10266,6 +10291,13 @@
 	dir = 4
 	},
 /turf/simulated/floor/tiled/white/vertical,
+/area/centcom/goc)
+"wn" = (
+/obj/item/modular_computer/console/preset/cardslot/command,
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/wood/ebony,
 /area/centcom/goc)
 "wo" = (
 /obj/effect/floor_decal/corner/white/border{
@@ -12245,6 +12277,11 @@
 	},
 /turf/simulated/floor/carpet/blue2,
 /area/centcom/goc)
+"Ar" = (
+/obj/effect/floor_decal/corner/blue/border,
+/obj/machinery/light,
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/centcom/goc)
 "As" = (
 /obj/structure/window/reinforced/polarized{
 	dir = 8
@@ -12523,6 +12560,9 @@
 	dir = 8
 	},
 /obj/machinery/psi_meter,
+/obj/machinery/light{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom/goc)
 "AT" = (
@@ -13117,6 +13157,9 @@
 /obj/item/ammo_magazine/box/a556,
 /obj/item/ammo_magazine/box/a556,
 /obj/item/ammo_magazine/box/a556,
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom/goc)
 "Cj" = (
@@ -13782,6 +13825,9 @@
 /obj/item/clothing/mask/gas/goc,
 /obj/item/device/flashlight/maglight,
 /obj/item/crowbar/emergency_forcing_tool,
+/obj/machinery/light{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/goc)
 "DL" = (
@@ -15338,6 +15384,7 @@
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 10
 	},
+/obj/machinery/light,
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom/goc)
 "GJ" = (
@@ -16254,6 +16301,14 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"IH" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/structure/flora/pottedplant/deskleaf{
+	pixel_y = 14
+	},
+/obj/machinery/light,
+/turf/simulated/floor/wood/ebony,
+/area/centcom/goc)
 "II" = (
 /obj/structure/flora/pottedplant/floorleaf,
 /obj/effect/floor_decal/corner/blue/border{
@@ -20420,6 +20475,9 @@
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 9
 	},
+/obj/machinery/light{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
@@ -22862,6 +22920,16 @@
 /obj/effect/floor_decal/corner/paleblue/mono,
 /turf/simulated/floor/tiled/white/monotile,
 /area/centcom/goc)
+"VE" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/structure/flora/pottedplant/deskleaf{
+	pixel_y = 14
+	},
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/wood/ebony,
+/area/centcom/goc)
 "VF" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#E5511B"
@@ -24039,6 +24107,9 @@
 	},
 /obj/structure/table/rack/dark,
 /obj/item/storage/box/trackimp,
+/obj/machinery/light{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/goc)
 "Yv" = (
@@ -56773,11 +56844,11 @@ aF
 QQ
 AY
 AY
+nG
 AY
 AY
 AY
-AY
-AY
+nG
 AY
 AY
 QQ
@@ -56961,7 +57032,7 @@ ab
 ab
 ab
 aF
-lS
+db
 kt
 kt
 kt
@@ -56970,7 +57041,7 @@ kt
 kt
 kt
 kt
-YL
+Ar
 aF
 AY
 AY
@@ -57376,7 +57447,7 @@ FW
 Pq
 YL
 aF
-Mh
+VE
 Mj
 Mj
 Mj
@@ -57386,7 +57457,7 @@ Mj
 Mj
 Mj
 Mj
-Mh
+IH
 aF
 aF
 yt
@@ -57567,7 +57638,7 @@ ab
 ab
 ab
 aF
-lS
+db
 kt
 kt
 kt
@@ -57576,15 +57647,15 @@ kt
 kt
 kt
 kt
-YL
+Ar
 aF
 sS
 sS
 sS
 sS
-Mj
+Mh
 AY
-Mj
+Mh
 sS
 sS
 sS
@@ -57783,11 +57854,11 @@ aF
 AY
 AY
 AY
+Zx
 AY
 AY
 AY
-AY
-AY
+Zx
 AY
 AY
 AY
@@ -58190,7 +58261,7 @@ He
 aF
 IU
 AY
-AY
+rs
 aF
 He
 HI
@@ -58377,26 +58448,26 @@ aF
 WQ
 MO
 MO
+ld
 MO
 MO
 MO
-MO
-MO
+ld
 MO
 MO
 DM
 aF
-AY
-AY
-AY
-vD
-AY
+OF
 AY
 AY
 vD
 AY
 AY
 AY
+vD
+AY
+AY
+rs
 aF
 aF
 yt
@@ -58790,17 +58861,17 @@ SI
 BG
 PR
 aF
-AY
-AY
-AY
-dY
-AY
+OF
 AY
 AY
 dY
 AY
 AY
 AY
+dY
+AY
+AY
+rs
 aF
 aF
 Zl
@@ -60198,7 +60269,7 @@ Ge
 tY
 Kw
 tY
-AY
+rs
 aF
 aF
 aF
@@ -60396,7 +60467,7 @@ ab
 ab
 ab
 aF
-Ge
+wn
 lT
 tY
 tY
@@ -60602,7 +60673,7 @@ Ge
 tY
 RI
 tY
-AY
+rs
 aF
 aF
 aF
