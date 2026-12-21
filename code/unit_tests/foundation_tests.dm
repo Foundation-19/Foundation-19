@@ -309,3 +309,32 @@
 	qdel(stale)
 	pass("Round-start persistence reset prevents stale cascade alerts.")
 	return 1
+
+/datum/unit_test/scp457_skill_ai
+	name = "SCP-457: AI evaluates and uses its skills"
+
+/datum/unit_test/scp457_skill_ai/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP-457 AI test.")
+	var/mob/living/simple_animal/hostile/scp457/flame = new /mob/living/simple_animal/hostile/scp457(T)
+	TEST_ASSERT(flame && istype(flame.ai_controller, /datum/ai_controller/scp457), "SCP-457 did not initialize its AI controller.")
+	var/datum/ai_controller/scp457/controller = flame.ai_controller
+	var/mob/living/carbon/human/test_target = new /mob/living/carbon/human(T)
+	flame.faction = "test_flame"
+	test_target.faction = "test_target"
+	var/obj/item/paper/fuel = new /obj/item/paper(T)
+	flame.current_heat = 10
+	var/list/scores = controller.score_skills(flame)
+	TEST_ASSERT((scores["consume"] || 0) >= 20, "AI should value consuming nearby fuel when heat is low.")
+	flame.current_heat = 100
+	controller.set_blackboard_key(AI_BB_TARGET, test_target)
+	scores = controller.score_skills(flame)
+	TEST_ASSERT((scores["heat_vent"] || 0) > 0, "AI should value Heat Vent against a nearby threat.")
+	TEST_ASSERT((scores["fire_wall"] || 0) > 0, "AI should value Fire Wall against a nearby threat.")
+	TEST_ASSERT(controller.execute_best_skill(flame), "AI failed to execute a selected skill.")
+	TEST_ASSERT(controller.last_skill_used, "AI did not record the skill it used.")
+	qdel(fuel)
+	qdel(test_target)
+	qdel(flame)
+	pass("SCP-457 AI evaluates and uses its skills.")
+	return 1

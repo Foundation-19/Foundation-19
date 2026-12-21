@@ -20,7 +20,6 @@ I IS TYPIN'!'
 	var/mob/M = master
 	if(M)
 		M.typing_indicator = null
-	master = null
 	. = ..()
 
 /atom/movable/overlay/typing_indicator/SetInitLoc()

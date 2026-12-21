@@ -350,12 +350,20 @@
 
 /// compiles a full list of verbs and sends it to the browser
 /client/proc/init_verbs()
+	if(QDELETED(src))
+		return
 	var/list/verblist = list()
-	var/list/verbstoprocess = verbs.Copy()
+	var/list/verbstoprocess = list()
+	if(islist(verbs))
+		verbstoprocess += verbs
 	if(mob)
-		verbstoprocess += mob.verbs
+		if(islist(mob.verbs))
+			verbstoprocess += mob.verbs
 		for(var/atom/movable/thing as anything in mob.contents)
-			verbstoprocess += thing.verbs
+			if(islist(thing.verbs))
+				verbstoprocess += thing.verbs
+	if(!islist(panel_tabs))
+		panel_tabs = list()
 	panel_tabs.Cut() // panel_tabs get reset in init_verbs on JS side anyway
 	for(var/procpath/verb_to_init as anything in verbstoprocess)
 		if(!verb_to_init)
@@ -366,7 +374,8 @@
 			continue
 		panel_tabs |= verb_to_init.category
 		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
-	src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
+	if(src.stat_panel)
+		src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
 
 /client/proc/check_panel_loaded()
 	if(stat_panel.is_ready())
