@@ -6673,6 +6673,7 @@
 /area/site53/medical/infirmary)
 "boX" = (
 /obj/structure/table/reinforced,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
 /turf/simulated/floor/carpet/blue3,
 /area/site53/uez/medicaldirector)
@@ -9318,6 +9319,8 @@
 	pixel_y = 2;
 	pixel_x = 8
 	},
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/orange,
 /area/site53/engineering/storage)
 "bMF" = (
@@ -34439,6 +34442,8 @@
 	pixel_x = 8;
 	pixel_y = 2
 	},
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/purple,
 /area/site53/reswing/researchwing)
 "gwR" = (
@@ -34643,7 +34648,8 @@
 /area/site53/uhcz/scp106containment)
 "gzf" = (
 /obj/structure/table/reinforced,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/blue3,
 /area/site53/uez/medicaldirector)
 "gzl" = (
@@ -42592,6 +42598,8 @@
 	pixel_x = 6;
 	pixel_y = -2
 	},
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uhcz/commanderoffice)
 "hUj" = (
@@ -46297,6 +46305,8 @@
 	pixel_x = 6;
 	pixel_y = 2
 	},
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/blue3,
 /area/site53/medical/infirmary)
 "iJB" = (
@@ -53112,6 +53122,7 @@
 /area/site53/llcz/scp500)
 "jVv" = (
 /obj/structure/table/reinforced,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/researchdirector)
@@ -54993,7 +55004,8 @@
 /area/site53/uez/janitor)
 "kni" = (
 /obj/structure/table/reinforced,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/researchdirector)
 "knn" = (
@@ -69398,6 +69410,12 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/medical/infirmary)
+"mXP" = (
+/obj/structure/table/woodentable_reinforced/mahogany,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/sitemanager)
 "mXT" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow,
 /obj/machinery/atmospherics/pipe/simple/visible/fuel{
@@ -71545,6 +71563,8 @@
 "nsP" = (
 /obj/item/device/flashlight/lamp,
 /obj/structure/table/reinforced,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/zonecommanderoffice)
 "nsR" = (
@@ -117715,7 +117735,8 @@
 /area/site53/llcz/scp529)
 "vYI" = (
 /obj/structure/table/reinforced,
-/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
+/obj/item/implantcase/death_alarm,
+/obj/item/implanter,
 /turf/simulated/floor/carpet/orange,
 /area/site53/uez/engineerdirector)
 "vYP" = (
@@ -123475,6 +123496,7 @@
 /area/site53/uhcz/securitypost)
 "xef" = (
 /obj/structure/table/reinforced,
+/obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
 /turf/simulated/floor/carpet/orange,
 /area/site53/uez/engineerdirector)
@@ -361207,7 +361229,7 @@ sdL
 erw
 oxo
 gRI
-gwe
+mXP
 qML
 rQa
 bIh
