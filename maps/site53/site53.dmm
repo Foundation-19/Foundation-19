@@ -26665,16 +26665,6 @@
 /obj/item/clothing/mask/gas/security,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/senioragentoffice)
-"eZe" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/cyan,
-/obj/structure/cable/cyan{
-	icon_state = "1-2"
-	},
-/obj/machinery/power_sensor{
-	name_tag = "#PRIMARY POWER GRID#"
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/site53/engineering/controlroom)
 "eZf" = (
 /obj/structure/table/woodentable/walnut,
 /obj/item/device/camera_film,
@@ -69527,6 +69517,16 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/probequipmentroom)
+"mZC" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan,
+/obj/structure/cable/cyan{
+	icon_state = "1-2"
+	},
+/obj/machinery/power_sensor{
+	name_tag = "#PRIMARY POWER GRID#"
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/engineering/controlroom)
 "mZI" = (
 /obj/structure/flora/grass/green,
 /turf/simulated/floor/exoplanet/snow,
@@ -75002,7 +75002,7 @@
 "oea" = (
 /obj/machinery/shieldwallgen/online{
 	max_range = 10;
-	req_access = list("ACCESS_ADMIN_LEVEL3");
+	req_access = list("ACCESS_ADMIN_LEVEL1");
 	storedpower = 50000
 	},
 /obj/effect/catwalk_plated/dark,
@@ -211619,7 +211619,7 @@ tze
 pQg
 jcO
 bov
-eZe
+mZC
 sGC
 eBs
 iAu
