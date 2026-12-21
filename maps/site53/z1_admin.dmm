@@ -18923,7 +18923,7 @@
 /area/site53/lhcz/scp1102entrance)
 "qyq" = (
 /obj/machinery/door/airlock/multi_tile/sol{
-	name = "\improper FBI Forensic Storage""
+	name = "\improper FBI Forensic Storage"
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/space)
