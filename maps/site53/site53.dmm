@@ -7804,6 +7804,9 @@
 /obj/structure/window/reinforced{
 	dir = 1
 	},
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 13
+	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/gocrepoffice)
 "bzq" = (
@@ -44551,6 +44554,13 @@
 /obj/machinery/atmospherics/pipe/simple/visible/supply,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/lowres/researchmaint2)
+"iqW" = (
+/obj/structure/table/woodentable_reinforced/walnut/maple,
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 13
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/uez/uiurepoffice)
 "irc" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -54859,6 +54869,9 @@
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 4
+	},
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 13
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
@@ -94758,6 +94771,13 @@
 /obj/structure/bed/chair/comfy/black,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
+"rIv" = (
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/structure/flora/pottedplant/deskleaf{
+	pixel_y = 14
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/gocrepoffice)
 "rIA" = (
 /obj/structure/flora/ausbushes/fullgrass,
 /obj/structure/flora/ausbushes/brflowers,
@@ -104353,6 +104373,9 @@
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 4
 	},
+/obj/structure/flora/pottedplant/deskleaf{
+	pixel_y = 14
+	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "tvm" = (
@@ -109955,6 +109978,9 @@
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 4
 	},
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 13
+	},
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/mcdrepoffice)
 "uwG" = (
@@ -115343,6 +115369,13 @@
 /obj/machinery/camera/network/scp082,
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/scp082/bedroom)
+"vyO" = (
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 13
+	},
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/mcdrepoffice)
 "vyS" = (
 /obj/machinery/door/airlock/civilian{
 	name = "Evacuation Bunker Living Compartment"
@@ -123628,6 +123661,9 @@
 /obj/item/ammo_magazine/scp/m1911,
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
 /obj/item/clothing/glasses/sunglasses/big,
+/obj/item/clothing/suit/armor/pcarrier/medium,
+/obj/item/clothing/accessory/armorplate,
+/obj/item/clothing/head/helmet/scp,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
 "xdB" = (
@@ -280556,7 +280592,7 @@ dpU
 iWO
 lft
 rqX
-uGC
+rvc
 wnz
 ssY
 tvy
@@ -281584,7 +281620,7 @@ oDI
 dSl
 lft
 rqX
-rvc
+uGC
 wnz
 wQW
 guJ
@@ -281841,7 +281877,7 @@ pFi
 iuj
 lft
 rqX
-rvc
+vyO
 wnz
 gqj
 eme
@@ -283897,7 +283933,7 @@ fcQ
 knu
 vwU
 jiF
-gBY
+bHn
 oSd
 ism
 rrl
@@ -284154,7 +284190,7 @@ quv
 gBY
 vwU
 jiF
-bHn
+iqW
 oSd
 cor
 wRi
@@ -286467,7 +286503,7 @@ pEU
 kbm
 gbf
 wSi
-iPg
+rIv
 hPS
 wfW
 hXx
