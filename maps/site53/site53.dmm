@@ -122,6 +122,14 @@
 	dir = 4
 	},
 /area/site53/lhcz/scp1102room)
+"abt" = (
+/obj/effect/floor_decal/corner/green/half{
+	dir = 8
+	},
+/obj/structure/table/plastic,
+/obj/item/modular_computer/laptop/preset/custom_loadout/standard,
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/bridge)
 "abE" = (
 /obj/machinery/light/small{
 	dir = 4;
@@ -1013,6 +1021,9 @@
 /obj/effect/floor_decal/corner/green/half{
 	dir = 8
 	},
+/obj/structure/table/plastic,
+/obj/item/paper_bin,
+/obj/item/pen,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/bridge)
 "akf" = (
@@ -2503,6 +2514,7 @@
 /area/site53/llcz/dclass/primaryhallway)
 "axF" = (
 /obj/effect/floor_decal/corner/green/three_quarters,
+/obj/structure/flora/pottedplant/deskferntrim,
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uez/bridge)
 "axG" = (
@@ -10262,6 +10274,10 @@
 /obj/effect/floor_decal/corner/orange/border,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/entrancezone/hallway)
+"bWC" = (
+/obj/structure/table/plastic,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/uez/bridge)
 "bWE" = (
 /obj/effect/floor_decal/corner/orange/border{
 	dir = 8
@@ -16395,23 +16411,10 @@
 	},
 /area/site53/lhcz/scp049containment)
 "ddl" = (
-/obj/structure/table/rack,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
-/obj/item/storage/mre/random,
 /obj/effect/floor_decal/corner/green/three_quarters{
 	dir = 1
 	},
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/structure/flora/pottedplant/deskferntrim,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
@@ -38490,6 +38493,18 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/hallways)
+"hhA" = (
+/obj/effect/floor_decal/corner/green/half{
+	dir = 4
+	},
+/obj/structure/table/rack,
+/obj/item/storage/firstaid,
+/obj/item/storage/firstaid,
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/vertical,
+/area/site53/uez/bridge)
 "hhH" = (
 /obj/machinery/door/airlock/glass/research{
 	name = "AIC Laboratory";
@@ -41268,7 +41283,6 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/surface/bunker)
 "hIH" = (
-/obj/structure/bed/chair/office,
 /obj/machinery/button/blast_door{
 	id_tag = "PanicL";
 	name = "Panic Shelter Lockdown";
@@ -41277,6 +41291,7 @@
 /obj/effect/floor_decal/corner/green/half{
 	dir = 1
 	},
+/obj/structure/table/plastic,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/bridge)
 "hJb" = (
@@ -43882,6 +43897,18 @@
 /obj/effect/floor_decal/corner/paleblue/diagonal,
 /turf/simulated/floor/tiled/white,
 /area/site53/uez/commandpanicbunker)
+"ils" = (
+/obj/effect/floor_decal/corner/green/half{
+	dir = 1
+	},
+/obj/machinery/camera/autoname{
+	network = list("Entrance Zone Network")
+	},
+/obj/structure/bed/chair{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/horizontal,
+/area/site53/uez/bridge)
 "ilu" = (
 /obj/machinery/hologram/holopad,
 /turf/simulated/floor/tiled/white/monotile,
@@ -61325,6 +61352,7 @@
 /obj/effect/floor_decal/corner/green/three_quarters{
 	dir = 4
 	},
+/obj/structure/flora/pottedplant/deskferntrim,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
 	},
@@ -89107,10 +89135,10 @@
 /turf/space,
 /area/site53/ulcz/humanoidcontainment)
 "qLT" = (
-/obj/structure/closet/firecloset,
 /obj/effect/floor_decal/corner/green/half{
 	dir = 8
 	},
+/obj/structure/closet/firecloset,
 /obj/machinery/light{
 	dir = 8
 	},
@@ -106048,9 +106076,11 @@
 /turf/simulated/wall/titanium,
 /area/site53/engineering/selfdestruct)
 "tOm" = (
-/obj/structure/bed/chair/office,
 /obj/effect/floor_decal/corner/green/half{
 	dir = 1
+	},
+/obj/structure/bed/chair{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/bridge)
@@ -106848,10 +106878,10 @@
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/gocrepoffice)
 "tVg" = (
-/obj/effect/floor_decal/corner/green/half{
+/obj/structure/bed/chair{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/dark/vertical,
+/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/bridge)
 "tVj" = (
 /obj/effect/floor_decal/corner/blue/border{
@@ -107250,9 +107280,10 @@
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitedirector)
 "tYb" = (
-/obj/effect/floor_decal/corner/green/half,
-/obj/machinery/light,
-/turf/simulated/floor/tiled/dark/horizontal,
+/obj/structure/bed/chair{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/bridge)
 "tYg" = (
 /obj/machinery/door/airlock/multi_tile/glass/security{
@@ -124295,17 +124326,27 @@
 /turf/simulated/floor/tiled/white,
 /area/site53/reswing/researchanddevelopment)
 "xlz" = (
+/obj/structure/table/rack,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/storage/mre/random,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/structure/table/rack,
 /obj/effect/floor_decal/corner/green/half{
 	dir = 4
 	},
-/obj/machinery/light{
+/turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
-/obj/structure/table/rack,
-/obj/item/storage/firstaid,
-/obj/item/storage/firstaid,
-/obj/item/storage/toolbox/emergency,
-/turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/bridge)
 "xlA" = (
 /obj/structure/bed/chair{
@@ -293623,7 +293664,7 @@ lgj
 dYI
 qLT
 akc
-akc
+abt
 axF
 lgj
 fFh
@@ -293878,10 +293919,10 @@ xqn
 wcZ
 lgj
 tOm
-fpU
-fpU
+tVg
 fpU
 tYb
+pPL
 lgj
 vuH
 poK
@@ -294135,7 +294176,7 @@ vhp
 xoX
 lgj
 hIH
-fpU
+bWC
 fpU
 fpU
 pPL
@@ -294391,8 +294432,8 @@ rqv
 vhp
 iZH
 lgj
-tOm
-fpU
+ils
+tYb
 fpU
 fpU
 pPL
@@ -294650,8 +294691,8 @@ oCf
 lgj
 ddl
 xlz
+hhA
 vva
-tVg
 lwu
 lgj
 oMU
