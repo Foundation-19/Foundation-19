@@ -4823,6 +4823,12 @@
 "mo" = (
 /turf/simulated/floor/carpet/blue2,
 /area/centcom)
+"mp" = (
+/obj/machinery/door/airlock/command{
+	name = "Ethics Committee"
+	},
+/turf/unsimulated/wall,
+/area/centcom)
 "mq" = (
 /obj/structure/table/rack,
 /obj/item/gun/projectile/scp/automatic/m4a1,
@@ -20896,6 +20902,12 @@
 	},
 /turf/simulated/floor/tiled/techmaint,
 /area/centcom/chaos)
+"Rt" = (
+/obj/machinery/door/airlock/glass/command{
+	name = "Tram Command Car"
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/tram/maintrain)
 "Ru" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 4
@@ -35847,7 +35859,7 @@ tq
 tq
 tq
 tq
-tq
+mp
 tq
 tq
 tq
@@ -38494,7 +38506,7 @@ Ub
 Fb
 JW
 JW
-Ub
+Rt
 Ub
 Ub
 Ub
