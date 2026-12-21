@@ -23048,8 +23048,8 @@
 /area/site53/llcz/dclass/cells)
 "eoW" = (
 /obj/machinery/door/airlock/command{
-	name = "Senior Engineer Equipment Storage";
-	req_access = list("ACCESS_ENGINEERING_LEVEL3")
+	name = "Assistant Engineering Director's Office";
+	req_access = list("ACCESS_ENGINEERING_LEVEL4")
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/storage)
@@ -26665,6 +26665,16 @@
 /obj/item/clothing/mask/gas/security,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/senioragentoffice)
+"eZe" = (
+/obj/machinery/atmospherics/pipe/simple/hidden/cyan,
+/obj/structure/cable/cyan{
+	icon_state = "1-2"
+	},
+/obj/machinery/power_sensor{
+	name_tag = "#PRIMARY POWER GRID#"
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/engineering/controlroom)
 "eZf" = (
 /obj/structure/table/woodentable/walnut,
 /obj/item/device/camera_film,
@@ -97874,16 +97884,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
-"snK" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/cyan,
-/obj/structure/cable/cyan{
-	icon_state = "1-2"
-	},
-/obj/machinery/power_sensor{
-	name_tag = "#PRIMARY POWER GRID#"
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/site53/engineering/controlroom)
 "snL" = (
 /obj/machinery/power/breakerbox/activated{
 	RCon_tag = "Upper Light Containment Bypass"
@@ -211619,7 +211619,7 @@ tze
 pQg
 jcO
 bov
-snK
+eZe
 sGC
 eBs
 iAu
@@ -291555,7 +291555,7 @@ rEI
 lhP
 gVF
 gVF
-mak
+gVF
 mak
 mak
 mak
@@ -291812,7 +291812,7 @@ dFl
 nAZ
 gVF
 wdb
-mak
+gVF
 mak
 mak
 mak
@@ -292069,7 +292069,7 @@ dFl
 dFl
 fhD
 sPs
-mak
+gVF
 mak
 mak
 mak
@@ -292326,7 +292326,7 @@ dFl
 eQS
 gVF
 gjI
-mak
+gVF
 mak
 mak
 mak
@@ -292583,7 +292583,7 @@ sXc
 bLx
 gVF
 gVF
-wcZ
+gVF
 wcZ
 wcZ
 wcZ
