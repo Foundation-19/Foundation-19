@@ -475,7 +475,7 @@
 	dir = 8
 	},
 /turf/simulated/floor/wood/ebony,
-/area/space)
+/area/centcom/goc)
 "bm" = (
 /obj/structure/table/standard,
 /obj/item/crowbar/prybar,
@@ -4613,7 +4613,7 @@
 	dir = 1
 	},
 /turf/simulated/floor/carpet/blue,
-/area/space)
+/area/centcom/goc)
 "lU" = (
 /obj/machinery/light{
 	dir = 8
@@ -12031,7 +12031,7 @@
 	pixel_y = -3
 	},
 /turf/simulated/floor/wood/ebony,
-/area/space)
+/area/centcom/goc)
 "zU" = (
 /obj/structure/closet/secure_closet/guard/riotshotguns,
 /obj/effect/floor_decal/corner/keter/border{
@@ -12495,8 +12495,10 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "AS" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/item/device/megaphone,
 /turf/simulated/floor/wood/ebony,
-/area/space)
+/area/centcom/goc)
 "AT" = (
 /obj/machinery/door/airlock/vault{
 	req_access = list("ACCESS_MTF");
@@ -15017,7 +15019,7 @@
 "Ge" = (
 /obj/item/modular_computer/console/preset/cardslot/command,
 /turf/simulated/floor/wood/ebony,
-/area/space)
+/area/centcom/goc)
 "Gf" = (
 /obj/structure/table/steel_reinforced,
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
@@ -17116,7 +17118,7 @@
 	dir = 8
 	},
 /turf/simulated/floor/carpet/blue,
-/area/space)
+/area/centcom/goc)
 "Kx" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 6
@@ -17824,7 +17826,7 @@
 	dir = 4
 	},
 /turf/simulated/floor/wood/ebony,
-/area/space)
+/area/centcom/goc)
 "Lt" = (
 /obj/structure/table/rack,
 /obj/item/clothing/head/helmet/mtftactical,
@@ -20975,7 +20977,7 @@
 	dir = 4
 	},
 /turf/simulated/floor/carpet/blue,
-/area/space)
+/area/centcom/goc)
 "RK" = (
 /obj/effect/floor_decal/corner/purple/border,
 /obj/structure/table/reinforced,
@@ -22735,9 +22737,6 @@
 /obj/item/gun/energy/pulse_rifle/carbine,
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
-"Vy" = (
-/turf/simulated/floor/carpet/blue,
-/area/space)
 "Vz" = (
 /obj/structure/table/woodentable_reinforced/ebony,
 /obj/structure/flora/pottedplant/deskleaf{
@@ -23888,13 +23887,6 @@
 /obj/structure/table/steel_reinforced,
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
-"Yo" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/structure/flora/pottedplant/deskleaf{
-	pixel_y = 14
-	},
-/turf/simulated/floor/wood/ebony,
-/area/space)
 "Yp" = (
 /obj/machinery/sleeper{
 	dir = 8
@@ -24281,10 +24273,6 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
-"Zm" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/turf/simulated/floor/wood/ebony,
-/area/space)
 "Zn" = (
 /obj/effect/floor_decal/industrial/custodial{
 	dir = 8
@@ -56894,7 +56882,7 @@ AY
 Mh
 Vk
 Mj
-Mj
+AS
 Mh
 AY
 AY
@@ -59705,12 +59693,12 @@ ab
 ab
 ab
 ab
-aa
-aa
-aa
-aa
-aa
-aa
+aF
+aF
+aF
+aF
+aF
+aF
 aF
 eL
 eL
@@ -59907,12 +59895,12 @@ ab
 ab
 ab
 ab
-aa
-Yo
+aF
+Mh
 Ls
 Ls
 Ls
-Zm
+Mj
 aF
 eL
 aF
@@ -60109,12 +60097,12 @@ ab
 ab
 ab
 ab
-aa
+aF
 Ge
-Vy
+tY
 Kw
-Vy
-AS
+tY
+AY
 aF
 aF
 aF
@@ -60311,12 +60299,12 @@ ab
 ab
 ab
 ab
-aa
+aF
 Ge
 lT
-Vy
-Vy
-AS
+tY
+tY
+AY
 tn
 QE
 tn
@@ -60513,12 +60501,12 @@ ab
 ab
 ab
 ab
-aa
+aF
 Ge
-Vy
+tY
 RI
-Vy
-AS
+tY
+AY
 aF
 aF
 aF
@@ -60715,8 +60703,8 @@ ab
 ab
 ab
 ab
-aa
-Yo
+aF
+Mh
 bl
 bl
 bl
@@ -60917,12 +60905,12 @@ ab
 ab
 ab
 ab
-aa
-aa
-aa
-aa
-aa
-aa
+aF
+aF
+aF
+aF
+aF
+aF
 aF
 eL
 eL
