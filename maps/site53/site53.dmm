@@ -24159,13 +24159,14 @@
 /obj/item/clothing/head/helmet/scp/goc,
 /obj/item/clothing/suit/armor/goc,
 /obj/item/clothing/mask/gas/goc,
-/obj/item/gun/projectile/revolver/military/heavy,
-/obj/item/ammo_magazine/speedloader/heavy,
-/obj/item/ammo_magazine/speedloader/heavy,
-/obj/item/ammo_magazine/speedloader/heavy,
 /obj/item/clothing/head/helmet/scp/goc,
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/device/radio/headset/heads/goc,
+/obj/item/gun/projectile/scp/pistol/glock,
+/obj/item/ammo_magazine/scp/a9mm,
+/obj/item/ammo_magazine/scp/a9mm,
+/obj/item/ammo_magazine/scp/a9mm,
+/obj/item/ammo_magazine/scp/a9mm,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "eAL" = (
@@ -106884,10 +106885,13 @@
 /obj/item/clothing/suit/armor/director_coat,
 /obj/item/clothing/head/helmet/ballistic,
 /obj/item/clothing/head/beret/sec/corporate/officer,
-/obj/item/gun/projectile/scp/pistol/m1911/gold,
-/obj/item/ammo_magazine/scp,
-/obj/item/ammo_magazine/scp,
 /obj/item/clothing/accessory/storage/holster/thigh,
+/obj/item/gun/projectile/scp/pistol/p232,
+/obj/item/ammo_magazine/scp/a380,
+/obj/item/ammo_magazine/scp/a380,
+/obj/item/ammo_magazine/scp/a380,
+/obj/item/ammo_magazine/scp/a380,
+/obj/item/ammo_magazine/box/a380,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/mcdrepoffice)
 "tUQ" = (
@@ -123455,15 +123459,16 @@
 	},
 /obj/effect/floor_decal/spline/fancy/wood,
 /obj/item/clothing/accessory/storage/holster/thigh,
-/obj/item/gun/projectile/scp/revolver/mateba,
-/obj/item/ammo_magazine/c44,
-/obj/item/ammo_magazine/c44,
-/obj/item/ammo_magazine/c44,
 /obj/item/clothing/suit/storage/leather_jacket,
 /obj/item/clothing/under/suit_jacket/really_black,
 /obj/item/clothing/accessory/corptie/zeng{
 	name = "\improper Goldbaker-Reinz Liaison's Tie"
 	},
+/obj/item/gun/projectile/scp/pistol/m1911/gold,
+/obj/item/ammo_magazine/scp/m1911,
+/obj/item/ammo_magazine/scp/m1911,
+/obj/item/ammo_magazine/scp/m1911,
+/obj/item/ammo_magazine/scp/m1911,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
 "xdB" = (
