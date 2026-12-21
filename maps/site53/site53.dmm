@@ -24173,13 +24173,9 @@
 	name = "Representative's Locker";
 	req_access = null
 	},
-/obj/item/clothing/head/beret/goc,
-/obj/item/clothing/head/goc/service/physics/command,
-/obj/item/clothing/head/goc/dress/physics/command,
 /obj/item/clothing/head/helmet/scp/goc,
 /obj/item/clothing/suit/armor/goc,
 /obj/item/clothing/mask/gas/goc,
-/obj/item/clothing/head/helmet/scp/goc,
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/device/radio/headset/heads/goc,
 /obj/item/gun/projectile/scp/pistol/glock,
@@ -24187,6 +24183,8 @@
 /obj/item/ammo_magazine/scp/a9mm,
 /obj/item/ammo_magazine/scp/a9mm,
 /obj/item/ammo_magazine/scp/a9mm,
+/obj/item/clothing/shoes/jackboots,
+/obj/item/clothing/gloves/tactical/scp,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "eAL" = (
@@ -107016,7 +107014,6 @@
 	},
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
 /obj/item/clothing/suit/armor/bulletproof/vest,
-/obj/item/clothing/suit/armor/director_coat,
 /obj/item/clothing/head/helmet/ballistic,
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/gun/projectile/scp/pistol/p232,
@@ -107025,6 +107022,12 @@
 /obj/item/ammo_magazine/scp/a380,
 /obj/item/ammo_magazine/scp/a380,
 /obj/item/ammo_magazine/box/a380,
+/obj/item/clothing/under/suit_jacket/really_black,
+/obj/item/clothing/accessory/black,
+/obj/item/clothing/head/soft/black,
+/obj/item/clothing/suit/storage/toggle/suit/black,
+/obj/item/clothing/shoes/jackboots,
+/obj/item/clothing/glasses/sunglasses,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/mcdrepoffice)
 "tUQ" = (
@@ -112233,6 +112236,7 @@
 /obj/item/ammo_magazine/scp,
 /obj/item/ammo_magazine/scp,
 /obj/item/clothing/accessory/storage/holster/thigh,
+/obj/item/clothing/shoes/jackboots,
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
 "uSQ" = (
@@ -123623,6 +123627,7 @@
 /obj/item/ammo_magazine/scp/m1911,
 /obj/item/ammo_magazine/scp/m1911,
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/clothing/glasses/sunglasses/big,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
 "xdB" = (
