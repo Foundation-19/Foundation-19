@@ -226,3 +226,47 @@
 	if(!(H in GLOB.round_player_list))
 		GLOB.round_player_list += H
 	qdel(src)
+
+/obj/structure/ghost_pod/ghost_activated/swarm_drone
+	name = "drone shell"
+	desc = "A heavy metallic ball."
+	icon = 'icons/mob/swarmbot.dmi'
+	icon_state = "swarmer_unactivated"
+	density = FALSE
+	anchored = FALSE
+	var/drone_class = "general"
+	var/drone_type = /mob/living/silicon/robot/drone/swarm
+
+/obj/structure/ghost_pod/ghost_activated/swarm_drone/create_occupant(mob/M)
+	..()
+	var/turf/T = get_turf(src)
+	if(!T)
+		return
+	var/mob/living/silicon/robot/drone/swarm/R = new drone_type(T)
+	if(M.mind)
+		M.mind.transfer_to(R)
+	R.ckey = M.ckey
+	to_chat(R, SPAN_NOTICE("You are <b>[R]</b>, the remnant of some distant species, mechanical or flesh, living or dead."))
+	if(length(R.spell_setup))
+		for(var/spell_type in R.spell_setup)
+			R.add_spell(new spell_type())
+	visible_message(SPAN_NOTICE("As \the [src] shudders, it glows before lifting itself with three shimmering limbs!"))
+	used = TRUE
+	qdel(src)
+
+/obj/structure/ghost_pod/ghost_activated/swarm_drone/event/Initialize()
+	. = ..()
+	var/area/A = get_area(src)
+	if(A)
+		for(var/mob/observer/ghost/G in GLOB.player_list)
+			to_chat(G, SPAN_NOTICE("A <b>[drone_class] swarm drone</b> shell is now available in \the [A]."))
+
+/obj/structure/ghost_pod/ghost_activated/swarm_drone/event/gunner
+	name = "gunner shell"
+	drone_class = "gunner"
+	drone_type = /mob/living/silicon/robot/drone/swarm/gunner
+
+/obj/structure/ghost_pod/ghost_activated/swarm_drone/event/melee
+	name = "impaler shell"
+	drone_class = "impaler"
+	drone_type = /mob/living/silicon/robot/drone/swarm/melee

@@ -2821,6 +2821,7 @@
 #include "code\modules\modular_computers\file_system\programs\generic\bounty_board.dm"
 #include "code\modules\modular_computers\file_system\programs\generic\site_map.dm"
 #include "code\modules\modular_computers\file_system\programs\generic\directives.dm"
+#include "code\modules\modular_computers\file_system\programs\generic\uav.dm"
 #include "code\modules\modular_computers\file_system\programs\generic\wordprocessor.dm"
 #include "code\modules\modular_computers\file_system\programs\medical\suit_sensors.dm"
 #include "code\modules\modular_computers\file_system\programs\research\ai_restorer.dm"

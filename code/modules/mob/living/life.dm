@@ -47,8 +47,6 @@
 
 	handle_regular_hud_updates()
 
-	update_status_indicators()
-
 	// Mood only needs coarse resolution; running nutrition/hydration/beauty
 	// recalculation every Life tick for every mob is wasteful at high pop.
 	if(world.time >= next_mood_update)

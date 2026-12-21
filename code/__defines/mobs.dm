@@ -99,6 +99,7 @@
 #define ROBOT_NOTIFICATION_NEW_NAME 2
 #define ROBOT_NOTIFICATION_NEW_MODULE 3
 #define ROBOT_NOTIFICATION_MODULE_RESET 4
+#define ROBOT_NOTIFICATION_AI_SHELL 5
 
 // Appearance change flags
 #define APPEARANCE_ALL              (~0)
@@ -411,6 +412,8 @@
 
 #define ROBOT_MODULE_TYPE_GROUNDED "grounded"
 #define ROBOT_MODULE_TYPE_FLYING   "flying"
+#define ROBOT_MODULE_TYPE_PLATFORM "platform"
+#define BORG_BRAINTYPE_PLATFORM "Platform"
 #define ROBOT_MODULE_DISABLED	"disabled"
 
 #define RADIO_INTERRUPT_DEFAULT 30
