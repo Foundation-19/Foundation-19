@@ -12632,6 +12632,10 @@
 	dir = 8
 	},
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "Representitive Bunker, MCD";
+	send_access = list("ACCESS_ADMIN_LEVEL1")
+	},
 /turf/simulated/floor/carpet/brown,
 /area/site53/uez/reppanicbunker)
 "csz" = (
@@ -44555,12 +44559,12 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/lowres/researchmaint2)
 "iqW" = (
-/obj/structure/table/woodentable_reinforced/walnut/maple,
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/structure/flora/pottedplant/deskfern{
 	pixel_y = 13
 	},
-/turf/simulated/floor/wood/walnut,
-/area/site53/uez/uiurepoffice)
+/turf/simulated/floor/wood/mahogany,
+/area/site53/uez/mcdrepoffice)
 "irc" = (
 /obj/structure/window/reinforced{
 	dir = 4
@@ -71947,6 +71951,13 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/lowres/Anomaly)
+"nuW" = (
+/obj/structure/table/woodentable_reinforced/walnut/maple,
+/obj/structure/flora/pottedplant/deskfern{
+	pixel_y = 13
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/uez/uiurepoffice)
 "nuY" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -85426,6 +85437,11 @@
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 8
 	},
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "Representitive Bunker, GOC";
+	send_access = list("ACCESS_ADMIN_LEVEL1")
+	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/reppanicbunker)
 "pZU" = (
@@ -86749,6 +86765,13 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/infirmary)
+"qmC" = (
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/structure/flora/pottedplant/deskleaf{
+	pixel_y = 14
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/uez/gocrepoffice)
 "qmE" = (
 /obj/structure/bed/padded,
 /obj/item/bedsheet/hop,
@@ -94771,13 +94794,6 @@
 /obj/structure/bed/chair/comfy/black,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
-"rIv" = (
-/obj/structure/table/woodentable_reinforced/ebony/walnut,
-/obj/structure/flora/pottedplant/deskleaf{
-	pixel_y = 14
-	},
-/turf/simulated/floor/wood/ebony,
-/area/site53/uez/gocrepoffice)
 "rIA" = (
 /obj/structure/flora/ausbushes/fullgrass,
 /obj/structure/flora/ausbushes/brflowers,
@@ -106930,6 +106946,11 @@
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 8
 	},
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "Representitive Bunker, UIU";
+	send_access = list("ACCESS_ADMIN_LEVEL1")
+	},
 /turf/simulated/floor/carpet/red,
 /area/site53/uez/reppanicbunker)
 "tTW" = (
@@ -115369,13 +115390,6 @@
 /obj/machinery/camera/network/scp082,
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/scp082/bedroom)
-"vyO" = (
-/obj/structure/table/woodentable_reinforced/ebony/walnut,
-/obj/structure/flora/pottedplant/deskfern{
-	pixel_y = 13
-	},
-/turf/simulated/floor/wood/mahogany,
-/area/site53/uez/mcdrepoffice)
 "vyS" = (
 /obj/machinery/door/airlock/civilian{
 	name = "Evacuation Bunker Living Compartment"
@@ -126781,6 +126795,11 @@
 "xIn" = (
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 8
+	},
+/obj/structure/table/woodentable_reinforced/ebony/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "Representitive Bunker, GBR";
+	send_access = list("ACCESS_ADMIN_LEVEL1")
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/reppanicbunker)
@@ -281877,7 +281896,7 @@ pFi
 iuj
 lft
 rqX
-vyO
+iqW
 wnz
 gqj
 eme
@@ -284190,7 +284209,7 @@ quv
 gBY
 vwU
 jiF
-iqW
+nuW
 oSd
 cor
 wRi
@@ -286503,7 +286522,7 @@ pEU
 kbm
 gbf
 wSi
-rIv
+qmC
 hPS
 wfW
 hXx
