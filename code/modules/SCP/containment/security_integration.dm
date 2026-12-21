@@ -35,11 +35,7 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 	var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
 	if(!security_state)
 		return
-	var/target_level = calculate_target_security_level()
-	if(!target_level)
-		return
-	if(security_state.current_security_level_is_lower_than(target_level))
-		security_state.set_security_level(target_level)
+	if(security_state.current_security_level_is_same_or_higher_than(/decl/security_level/code_black))
 		check_auto_mtf_call()
 
 /datum/controller/subsystem/scp_security/proc/calculate_target_security_level()
@@ -83,9 +79,7 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 			continue
 		any_breached = TRUE
 	if(!any_breached)
-		var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
-		if(security_state && security_state.current_security_level_is_same_or_higher_than(/decl/security_level/code_red))
-			security_state.decrease_security_level()
+		return
 
 /datum/controller/subsystem/scp_security/proc/check_auto_mtf_call()
 	if(auto_mtf_call_timer)

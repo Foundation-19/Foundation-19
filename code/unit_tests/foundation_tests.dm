@@ -222,3 +222,90 @@
 	qdel(flamingo)
 	pass("Anomalous content, apparition, and containment upgrades work.")
 	return 1
+
+/datum/unit_test/weather_fsm_upgrade
+	name = "FOUNDATION: weather state transitions and markers"
+
+/datum/unit_test/weather_fsm_upgrade/start_test()
+	var/datum/weather/rain = new /datum/weather/rain
+	TEST_ASSERT(rain.state_key == "rain" && length(rain.transitions), "Rain weather state metadata is missing.")
+	var/datum/weather/hail_state = new /datum/weather/hail
+	TEST_ASSERT(hail_state.state_key == "hail", "Hail weather state is missing.")
+	TEST_ASSERT(SSweather.get_weather_type("Hail") == /datum/weather/hail, "Hail weather type lookup failed.")
+	TEST_ASSERT(SSweather.get_weather_type("Sandfall") == /datum/weather/sandfall, "Sandfall weather type lookup failed.")
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for weather test.")
+	var/obj/effect/weather_marker/marker = new /obj/effect/weather_marker(T)
+	marker.has_icy_weather = TRUE
+	marker.has_water_weather = FALSE
+	marker.autostart = FALSE
+	SSweather.register_weather_marker(marker)
+	TEST_ASSERT(marker in SSweather.weather_markers, "Weather marker was not registered.")
+	TEST_ASSERT(SSweather.weather_state_supported(T.z, /datum/weather/snow), "Icy weather marker should allow snow.")
+	TEST_ASSERT(!SSweather.weather_state_supported(T.z, /datum/weather/rain), "Icy-only weather marker should block rain.")
+	TEST_ASSERT(SSweather.set_weather(T.z, "Hail", 1), "Set Weather failed for Hail.")
+	var/datum/weather/active = SSweather.get_weather_for_z(T.z)
+	TEST_ASSERT(active && active.state_key == "hail", "Set Weather did not activate the Hail state.")
+	SSweather.set_weather(T.z, "Clear")
+	qdel(marker)
+	qdel(rain)
+	qdel(hail_state)
+	pass("Weather state transitions and markers work.")
+	return 1
+
+/datum/unit_test/recontainment_upgrades
+	name = "FOUNDATION: remaining recontainment devices"
+
+/datum/unit_test/recontainment_upgrades/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for recontainment test.")
+	var/obj/machinery/scp_recontainment/light_chamber/chamber = new(T)
+	TEST_ASSERT(chamber, "SCP-017 light chamber failed to initialize.")
+	var/list/chamber_data = chamber.tgui_data(null)
+	TEST_ASSERT(islist(chamber_data) && istext(chamber_data["scp017_status"]), "SCP-017 chamber data missing.")
+	var/obj/machinery/scp_recontainment/remote_shutoff/shutoff = new(T)
+	TEST_ASSERT(shutoff, "SCP-263 remote shutoff failed to initialize.")
+	var/list/shutoff_data = shutoff.tgui_data(null)
+	TEST_ASSERT(islist(shutoff_data) && ("tv_active" in shutoff_data), "SCP-263 shutoff data missing.")
+	var/obj/machinery/scp_recontainment/sealing_terminal/terminal = new(T)
+	TEST_ASSERT(terminal, "SCP-076 sealing terminal failed to initialize.")
+	var/list/terminal_data = terminal.tgui_data(null)
+	TEST_ASSERT(islist(terminal_data) && ("scp_state" in terminal_data), "SCP-076 terminal data missing.")
+	var/obj/item/stock_parts/circuitboard/scp076_sealing_terminal/board = new(T)
+	TEST_ASSERT(board.build_path == /obj/machinery/scp_recontainment/sealing_terminal, "SCP-076 circuitboard build path mismatch.")
+	var/obj/item/scp017_light_suppressor/suppressor = new(T)
+	var/obj/item/scp939_sound_lure/lure = new(T)
+	TEST_ASSERT(suppressor && lure, "Portable recontainment items failed to initialize.")
+	var/obj/scp263/tv = new(T)
+	TEST_ASSERT(tv && !tv.shutdown_contest(), "Idle SCP-263 should report no active broadcast to shut down.")
+	qdel(tv)
+	qdel(lure)
+	qdel(suppressor)
+	qdel(board)
+	qdel(terminal)
+	qdel(shutoff)
+	qdel(chamber)
+	pass("Remaining recontainment devices initialize and expose controls.")
+	return 1
+
+/datum/unit_test/roundstart_containment_reset
+	name = "FOUNDATION: stale persistence does not trigger cascade at round start"
+
+/datum/unit_test/roundstart_containment_reset/start_test()
+	var/datum/scp_persistence_manager/M = SSscp_persistence.manager
+	TEST_ASSERT(M, "SCP persistence manager is missing.")
+	var/datum/scp_instance/stale = new /datum/scp_instance("9999")
+	stale.containment_status = SCP_STATUS_BREACHED
+	stale.containment_health = 0
+	stale.current_state = "breached"
+	M.scp_instances["9999"] = stale
+	var/datum/scp_chain_breach/CB = new /datum/scp_chain_breach()
+	TEST_ASSERT(CB.count_breached() == 0, "Stale persisted breach should not count as an active breach.")
+	M.reset_round_state()
+	TEST_ASSERT(stale.containment_status == "contained" && stale.containment_health == 100, "Round state reset should clear loaded breach state.")
+	TEST_ASSERT(M.active_breaches == 0, "Round state reset should clear active breaches.")
+	M.scp_instances.Remove("9999")
+	qdel(CB)
+	qdel(stale)
+	pass("Round-start persistence reset prevents stale cascade alerts.")
+	return 1

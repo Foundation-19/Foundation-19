@@ -159,6 +159,24 @@
 	state = STATE_OFF
 	update_icon()
 
+/obj/scp263/proc/is_broadcasting()
+	return state != STATE_OFF
+
+/obj/scp263/proc/shutdown_contest()
+	if(state == STATE_OFF && !contestant)
+		return FALSE
+	reset_target()
+	current_question = null
+	question_count = 0
+	if(question_callback_fail)
+		deltimer(question_callback_fail)
+		question_callback_fail = null
+	questions_and_answers_copy = questions_and_answers.Copy()
+	has_cheated = FALSE
+	state = STATE_OFF
+	update_icon()
+	return TRUE
+
 /obj/scp263/proc/ask_question()
 	question_count++
 

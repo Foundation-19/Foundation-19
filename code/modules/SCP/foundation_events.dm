@@ -1213,7 +1213,7 @@ SUBSYSTEM_DEF(foundation_events)
 /datum/foundation_event/lockdown_drill/on_start()
 	if(!SSfacility_lockdown || SSfacility_lockdown.lockdown_state != "none")
 		return
-	drill_active = SSfacility_lockdown.initiate_lockdown("full", "Scheduled site-wide lockdown drill.", null)
+	drill_active = SSfacility_lockdown.initiate_lockdown("full", "Scheduled site-wide lockdown drill.", null, FALSE)
 	if(drill_active)
 		log_game("Foundation Event: Site lockdown drill initiated.")
 
