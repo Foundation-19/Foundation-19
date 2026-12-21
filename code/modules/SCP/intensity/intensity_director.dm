@@ -122,13 +122,13 @@ SUBSYSTEM_DEF(intensity_director)
 	var/msg
 	switch(intensity_tier)
 		if(INTENSITY_CALM)
-			msg = "Site activity has returned to baseline. All personnel resume standard operations."
+			msg = "Site activity has returned to baseline and is now calm. All personnel resume standard operations."
 		if(INTENSITY_TENSION)
-			msg = "Increased anomalous activity detected. Remain alert."
+			msg = "Increased anomalous activity detected, tense conditions. Remain alert."
 		if(INTENSITY_ESCALATION)
-			msg = "Site conditions escalating. Security personnel to heightened readiness."
+			msg = "Site conditions have escalated rapidly! any security personnel are to increase security measures."
 		if(INTENSITY_CRISIS)
-			msg = "Site emergency conditions. All personnel follow emergency protocols."
+			msg = "Site emergency conditions are now active. All site personnel should follow emergency protocols and ensure callouts are reported for dangerous situations."
 		if(INTENSITY_CATASTROPHE)
 			msg = "SITE-WIDE CATASTROPHIC EVENT IN PROGRESS. THIS IS NOT A DRILL."
 	minor_announcement.Announce("[msg] Current threat level: [get_difficulty_label()].", "Site Activity Monitor")
