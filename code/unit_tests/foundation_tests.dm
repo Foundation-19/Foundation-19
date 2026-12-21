@@ -154,7 +154,7 @@
 	var/list/snapshot = FE.get_metric_snapshot()
 	TEST_ASSERT(islist(snapshot) && islist(snapshot["departments"]), "Metric snapshot should contain department data.")
 	TEST_ASSERT(isnum(snapshot["playerActivity"]), "Metric snapshot should contain player activity.")
-	for(var/id in list("stowaway_pod", "gravity_failure", "rogue_drones", "carp_migration", "airlock_failure", "atmospheric_leak", "window_breach", "security_screening"))
+	for(var/id in list("stowaway_pod", "rogue_drones", "carp_migration", "airlock_failure", "atmospheric_leak", "window_breach", "security_screening"))
 		TEST_ASSERT(FE.find_event_by_id(id), "Expected Polaris event [id] to be registered.")
 	var/datum/foundation_event/stowaway_pod/pod_event = FE.find_event_by_id("stowaway_pod")
 	TEST_ASSERT(pod_event && pod_event.customizable, "Stowaway pod event should be customizable.")
@@ -164,4 +164,61 @@
 	var/datum/ghost_query/stowaway/query = new()
 	TEST_ASSERT(query.role_name == "Stowaway", "Ghost query stowaway subtype should exist.")
 	pass("Metric snapshot, ghost query, and Polaris event content work.")
+	return 1
+
+/datum/unit_test/anomalous_and_containment
+	name = "SCP: anomalous content, apparition, and containment upgrades"
+
+/datum/unit_test/anomalous_and_containment/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for anomalous content test.")
+	var/datum/hallucination/apparition/app = new()
+	TEST_ASSERT(app, "Apparition hallucination type failed to instantiate.")
+	qdel(app)
+	for(var/item_type in list(
+		/obj/item/anomalous/mirror,
+		/obj/item/anomalous/pen,
+		/obj/item/anomalous/coin,
+		/obj/item/anomalous/map,
+		/obj/item/anomalous/radio,
+		/obj/item/anomalous/stone,
+		/obj/item/anomalous/compass,
+		/obj/item/anomalous/watch,
+		/obj/item/anomalous/photo,
+		/obj/item/anomalous/phone,
+		/obj/item/anomalous/die,
+		/obj/item/anomalous/eye,
+		/obj/item/anomalous/music_box,
+		/obj/item/anomalous/candle,
+		/obj/item/anomalous/note,
+		/obj/item/anomalous/helmet,
+	))
+		var/obj/item/anomalous/item = new item_type(T)
+		TEST_ASSERT(item, "Anomalous item [item_type] failed to initialize.")
+		qdel(item)
+	TEST_ASSERT(spawn_anomalous_item(T), "spawn_anomalous_item failed.")
+	for(var/obj/item/anomalous/spawned_item in T)
+		qdel(spawned_item)
+	TEST_ASSERT(spawn_anomalous_fauna(T, 4), "spawn_anomalous_fauna failed.")
+	var/list/fauna = list()
+	for(var/mob/living/simple_animal/basic/anomalous/F in T)
+		fauna += F
+	TEST_ASSERT(length(fauna) == 4, "spawn_anomalous_fauna did not create the requested fauna.")
+	for(var/mob/living/simple_animal/basic/anomalous/F in fauna)
+		qdel(F)
+	var/mob/living/simple_animal/hostile/retaliate/scp1507/flamingo = new(T)
+	TEST_ASSERT(flamingo.scp_containment_system, "SCP-1507 did not create its containment system.")
+	var/list/options = flamingo.scp_containment_system.get_interact_options()
+	var/found_flock = FALSE
+	var/found_stand = FALSE
+	for(var/list/entry in options)
+		if(entry["id"] == "flock_call")
+			found_flock = TRUE
+		if(entry["id"] == "stand_still")
+			found_stand = TRUE
+	TEST_ASSERT(found_flock && found_stand, "SCP-1507 containment interactions are missing.")
+	var/list/stress_data = flamingo.scp_containment_system.stress.get_data()
+	TEST_ASSERT(islist(stress_data) && islist(stress_data["available_work_types"]) && length(stress_data["available_work_types"]) > 0, "Containment stress data is missing work types.")
+	qdel(flamingo)
+	pass("Anomalous content, apparition, and containment upgrades work.")
 	return 1

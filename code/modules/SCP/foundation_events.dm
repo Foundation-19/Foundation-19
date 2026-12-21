@@ -189,7 +189,6 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/site_objective_briefing(),
 		new /datum/foundation_event/lockdown_drill(),
 		new /datum/foundation_event/stowaway_pod(),
-		new /datum/foundation_event/gravity_failure(),
 		new /datum/foundation_event/rogue_drones(),
 		new /datum/foundation_event/carp_migration(),
 		new /datum/foundation_event/airlock_failure(),
@@ -1774,38 +1773,6 @@ SUBSYSTEM_DEF(foundation_events)
 		if(!QDELETED(P) && !P.used)
 			qdel(P)
 	spawned_pods.Cut()
-
-/datum/foundation_event/gravity_failure
-	id = "gravity_failure"
-	name = "Gravity Failure"
-	description = "Artificial gravity fails across one containment zone."
-	duration = 6 MINUTES
-	lane = FOUNDATION_EVENT_LANE_MAJOR
-	weight = 6
-	preferred_departments = list(METRIC_DEPT_ENGINEERING)
-	var/list/affected_areas = list()
-	var/selected_zone = null
-
-/datum/foundation_event/gravity_failure/on_start()
-	selected_zone = pick(SCP_ZONE_EZ, SCP_ZONE_LCZ, SCP_ZONE_HCZ)
-	for(var/area/A in world)
-		if(!A || scp_zone_of(A) != selected_zone)
-			continue
-		if(!A.has_gravity)
-			continue
-		affected_areas += A
-		A.gravitychange(FALSE)
-	if(!length(affected_areas))
-		return
-	SSfoundation_events.announce("GRAVITY ALERT: Artificial gravity has failed in the [foundation_zone_label(selected_zone)]. Engineering respond.", "ENGINEERING")
-
-/datum/foundation_event/gravity_failure/on_end()
-	for(var/area/A in affected_areas)
-		if(!QDELETED(A))
-			A.gravitychange(TRUE)
-	affected_areas.Cut()
-	selected_zone = null
-	SSfoundation_events.announce("GRAVITY ALERT: Artificial gravity has been restored.", "ENGINEERING")
 
 /datum/foundation_event/rogue_drones
 	id = "rogue_drones"

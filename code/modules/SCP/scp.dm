@@ -46,6 +46,7 @@
 	metaFlags = vMetaFlags
 
 	parent = creation
+	parent.SCP = src
 
 	if(LAZYLEN(name))
 		parent.SetName(name)

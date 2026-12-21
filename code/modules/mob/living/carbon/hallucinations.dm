@@ -636,12 +636,20 @@
 
 /datum/hallucination/apparition/proc/pick_source()
 	var/mob/living/carbon/human/H = holder
-	if(!istype(H) || !H.sanity)
+	if(!istype(H))
 		return null
-	var/list/seen = H.sanity.seen_creatures
-	if(!length(seen))
-		return null
-	return seen[pick(seen)]
+	var/list/nearby = list()
+	for(var/mob/living/carbon/human/other in GLOB.human_mob_list)
+		if(other == H || other.stat == DEAD || QDELETED(other))
+			continue
+		if(get_dist(H, other) <= 12)
+			nearby += other
+	if(length(nearby))
+		var/mob/living/carbon/human/borrowed = pick(nearby)
+		return list("icon" = getFlatIcon(borrowed), "name" = borrowed.real_name || borrowed.name)
+	if(H.sanity && length(H.sanity.seen_creatures))
+		return H.sanity.seen_creatures[pick(H.sanity.seen_creatures)]
+	return null
 
 /datum/hallucination/apparition/proc/pick_spawn_turf()
 	var/list/candidates = list()
@@ -658,18 +666,34 @@
 
 /datum/hallucination/apparition/proc/run_actor()
 	set waitfor = FALSE
-	for(var/i in 1 to 10)
+	var/list/path = get_path_to(holder, ghost_turf, 12, min_target_dist = 1)
+	if(length(path) > 1)
+		reverseRange(path)
+	var/path_index = 2
+	for(var/i in 1 to 14)
 		if(!ghost || !holder || !holder.client)
 			return
-		var/turf/dest = get_step_towards(ghost_turf, get_turf(holder))
-		if(!dest || dest == ghost_turf)
+		var/turf/holder_turf = get_turf(holder)
+		if(!holder_turf)
+			break
+		var/turf/dest
+		if(length(path) && path_index <= length(path))
+			dest = path[path_index]
+			path_index++
+		else
+			dest = get_step_towards(ghost_turf, holder_turf)
+		if(!dest || dest == ghost_turf || dest.density)
 			break
 		ghost_turf = dest
 		ghost.loc = ghost_turf
+		if(i >= 2 && is_observed())
+			break
 		if((i == 3 || i == 6) && prob(75) && !holder_is_deaf())
 			speak_line()
 			sleep(12)
-		if(get_dist(ghost_turf, get_turf(holder)) <= 1)
+			if(!ghost)
+				return
+		if(get_dist(ghost_turf, holder_turf) <= 1)
 			break
 		sleep(7)
 	if(!ghost)
@@ -678,6 +702,14 @@
 	if(holder && holder.client)
 		to_chat(holder, SPAN_USERDANGER("[ghost_name] is gone the instant you look straight at it."))
 	remove_ghost()
+
+/datum/hallucination/apparition/proc/is_observed()
+	if(!holder || !ghost_turf)
+		return FALSE
+	var/turf/holder_turf = get_turf(holder)
+	if(!holder_turf || get_dist(holder_turf, ghost_turf) > 4)
+		return FALSE
+	return get_dir(holder_turf, ghost_turf) == holder.dir
 
 /datum/hallucination/apparition/proc/speak_line()
 	if(!holder || !holder.client || !ghost_turf)
