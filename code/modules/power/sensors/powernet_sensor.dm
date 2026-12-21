@@ -54,6 +54,11 @@
 	if(!istype(T))
 		return null
 	var/obj/structure/cable/node_cable = T.get_cable_node()
+	if(node_cable?.powernet)
+		return node_cable.powernet
+	for(var/obj/structure/cable/C in T)
+		if(C.powernet)
+			return C.powernet
 	return node_cable?.powernet
 
 // Proc: check_grid_warning()
@@ -257,6 +262,7 @@
 						cell_charge = bat.cell.percent()
 					data["areas"] += list(list(
 						"name" = A.area.name,
+						"ref" = "\ref[A]",
 						"charge" = cell_charge,
 						"load" = DisplayPower(A.lastused_total),
 						"charging" = A.charging,

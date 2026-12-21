@@ -43,7 +43,7 @@ export const AiMulticam = (props, context) => {
   const maxViewports = data.max_viewports || 6;
   const canAdd = !!data.can_add;
   return (
-    <Window theme="scp_terminal" width={780} height={680}>
+    <Window theme="scp_terminal" width={500} height={640}>
       <Window.Content scrollable>
         <Box
           style={{
@@ -55,7 +55,7 @@ export const AiMulticam = (props, context) => {
           <Box
             style={{
               borderBottom: '2px solid ' + C.borderRed,
-              padding: '10px 14px 8px',
+              padding: '8px 10px 6px',
               background: 'linear-gradient(180deg, #0e0000 0%, #08080a 100%)',
             }}>
             <Box
@@ -119,36 +119,31 @@ export const AiMulticam = (props, context) => {
               </Box>
             </Section>
           ) : (
-            <Box
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-                gap: '10px',
-                padding: '14px',
-              }}>
+            <Flex wrap p={1}>
               {viewports.map((vp, index) => {
                 const hasSignal = !!vp.signal;
                 const hasImage = !!vp.image;
                 return (
-                  <Box
-                    key={vp.id}
-                    style={{
-                      border: '1px solid ' + C.border,
-                      background: C.panel,
-                      padding: '8px',
-                    }}>
+                  <Flex.Item key={vp.id} style={{ width: '50%' }}>
+                    <Box
+                      style={{
+                        border: '1px solid ' + C.border,
+                        background: C.panel,
+                        padding: '6px',
+                        margin: '4px',
+                      }}>
                     <Flex align="flex-start" justify="space-between">
                       <Flex.Item>
                         <Box
                           style={{
                             color: C.amber,
-                            fontSize: '11px',
+                            fontSize: '10px',
                             fontWeight: 'bold',
-                            letterSpacing: '0.08em',
+                            letterSpacing: '0.06em',
                           }}>
                           FEED {index + 1}: {(vp.area || 'UNKNOWN').toUpperCase()}
                         </Box>
-                        <Box style={{ color: C.textDim, fontSize: '10px' }}>
+                        <Box style={{ color: C.textDim, fontSize: '9px' }}>
                           POS ({vp.x}, {vp.y}, {vp.z}) // {vp.width}x{vp.height}
                         </Box>
                       </Flex.Item>
@@ -156,8 +151,8 @@ export const AiMulticam = (props, context) => {
                         <Box
                           style={{
                             color: hasSignal ? C.green : C.red,
-                            fontSize: '10px',
-                            letterSpacing: '0.1em',
+                            fontSize: '9px',
+                            letterSpacing: '0.08em',
                           }}>
                           {hasSignal ? 'SIGNAL' : 'NO COVERAGE'}
                         </Box>
@@ -166,11 +161,12 @@ export const AiMulticam = (props, context) => {
                     <Box
                       style={{
                         position: 'relative',
-                        marginTop: '6px',
-                        marginBottom: '6px',
+                        width: '100%',
+                        maxWidth: '132px',
+                        margin: '6px auto',
                         border: '1px solid ' + C.border,
                         background: '#000',
-                        minHeight: hasImage ? 0 : '120px',
+                        minHeight: hasImage ? 0 : '96px',
                       }}>
                       {hasImage ? (
                         <img
@@ -189,10 +185,10 @@ export const AiMulticam = (props, context) => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            minHeight: '120px',
+                            minHeight: '96px',
                             color: C.textDim,
-                            fontSize: '10px',
-                            letterSpacing: '0.12em',
+                            fontSize: '9px',
+                            letterSpacing: '0.1em',
                           }}>
                           ACQUIRING FEED...
                         </Box>
@@ -210,8 +206,8 @@ export const AiMulticam = (props, context) => {
                             justifyContent: 'center',
                             background: 'rgba(0,0,0,0.55)',
                             color: C.red,
-                            fontSize: '10px',
-                            letterSpacing: '0.12em',
+                            fontSize: '9px',
+                            letterSpacing: '0.1em',
                           }}>
                           NO CAMERA COVERAGE
                         </Box>
@@ -246,7 +242,8 @@ export const AiMulticam = (props, context) => {
                       </Flex.Item>
                       <Flex.Item>
                         <Button
-                          content="REFRESH"
+                          icon="sync"
+                          title="Refresh feed"
                           onClick={() => act('refresh_viewport', { id: vp.id })}
                         />
                       </Flex.Item>
@@ -254,14 +251,16 @@ export const AiMulticam = (props, context) => {
                         <Button
                           color="bad"
                           icon="times"
+                          title="Close feed"
                           onClick={() => act('close_viewport', { id: vp.id })}
                         />
                       </Flex.Item>
                     </Flex>
                   </Box>
+                  </Flex.Item>
                 );
               })}
-            </Box>
+            </Flex>
           )}
           <Box
             style={{

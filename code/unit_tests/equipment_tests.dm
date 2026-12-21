@@ -230,11 +230,5 @@
 	qdel(test_shell)
 	qdel(shell_pilot)
 	qdel(test_ai)
-	for(var/obj/machinery/camera/C in cameranet.cameras)
-		if(C.can_use())
-			var/datum/multicam_viewport/dv = new(99, get_turf(C))
-			dv.render()
-			text2file(dv.image_b64 || "NOIMAGE", "data/tmp_multicam.b64")
-			break
 	pass("Silicon extras and UAV assets initialized correctly.")
 	return 1

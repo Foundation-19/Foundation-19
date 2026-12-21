@@ -202,6 +202,30 @@
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
+/datum/asset/simple/tgui_v42
+	keep_local_name = TRUE
+	assets = list(
+		"tgui42.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui42.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui.acs.css" = file("html/acs.css"),
+	)
+
+/datum/asset/simple/tgui_v43
+	keep_local_name = TRUE
+	assets = list(
+		"tgui43.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui43.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui.acs.css" = file("html/acs.css"),
+	)
+
+/datum/asset/simple/tgui_v44
+	keep_local_name = TRUE
+	assets = list(
+		"tgui44.bundle.js" = file("tgui/public/tgui.bundle.js"),
+		"tgui44.bundle.css" = file("tgui/public/tgui.bundle.css"),
+		"tgui.acs.css" = file("html/acs.css"),
+	)
+
 /datum/asset/simple/tgui_panel
 	// Content-hashed filenames (asset.<hash>.js/css) so a rebuilt panel
 	// bundle is never masked by a stale BYOND client cache. This has no
