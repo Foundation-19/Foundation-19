@@ -114372,13 +114372,6 @@
 /obj/structure/filingcabinet/chestdrawer,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp914)
-"vmZ" = (
-/obj/effect/floor_decal/industrial/warning{
-	dir = 8
-	},
-/obj/structure/closet/secure_closet/engineering_chief,
-/turf/simulated/floor/tiled/white/monotile,
-/area/site53/medical/exam_room)
 "vnf" = (
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/llcz/mine/unexplored)
@@ -290852,7 +290845,7 @@ ajc
 ajc
 ajc
 ajc
-vmZ
+ajc
 jDl
 mNc
 npQ
