@@ -12495,9 +12495,11 @@
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
 "AS" = (
-/obj/structure/table/woodentable_reinforced/ebony,
-/obj/item/device/megaphone,
-/turf/simulated/floor/wood/ebony,
+/obj/effect/floor_decal/corner/blue/border{
+	dir = 8
+	},
+/obj/machinery/psi_meter,
+/turf/simulated/floor/tiled/dark/vertical,
 /area/centcom/goc)
 "AT" = (
 /obj/machinery/door/airlock/vault{
@@ -18906,6 +18908,11 @@
 	icon_state = "greygrass"
 	},
 /area/centcom)
+"ND" = (
+/obj/item/storage/box/large/psinullers,
+/obj/structure/table/rack/dark,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom/goc)
 "NE" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 6
@@ -22737,6 +22744,11 @@
 /obj/item/gun/energy/pulse_rifle/carbine,
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom)
+"Vy" = (
+/obj/structure/table/rack/dark,
+/obj/item/stack/material/nullglass/fifty,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom/goc)
 "Vz" = (
 /obj/structure/table/woodentable_reinforced/ebony,
 /obj/structure/flora/pottedplant/deskleaf{
@@ -23887,6 +23899,14 @@
 /obj/structure/table/steel_reinforced,
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
+"Yo" = (
+/obj/item/material/coin/nullglass,
+/obj/item/material/coin/nullglass,
+/obj/item/material/coin/nullglass,
+/obj/item/material/coin/nullglass,
+/obj/structure/table/rack/dark,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom/goc)
 "Yp" = (
 /obj/machinery/sleeper{
 	dir = 8
@@ -24272,6 +24292,11 @@
 	pixel_y = 32
 	},
 /turf/simulated/floor/tiled/white/horizontal,
+/area/centcom/goc)
+"Zm" = (
+/obj/structure/table/woodentable_reinforced/ebony,
+/obj/item/device/megaphone,
+/turf/simulated/floor/wood/ebony,
 /area/centcom/goc)
 "Zn" = (
 /obj/effect/floor_decal/industrial/custodial{
@@ -53849,11 +53874,11 @@ eL
 pT
 pT
 pT
+mA
 hB
 hB
 hB
-hB
-hB
+mA
 hB
 rz
 IE
@@ -54461,7 +54486,7 @@ AA
 AA
 RK
 aF
-hB
+mA
 FT
 mr
 Ux
@@ -54663,7 +54688,7 @@ ZT
 AA
 WC
 aF
-hB
+aF
 aF
 kc
 ws
@@ -56666,7 +56691,7 @@ aF
 yn
 Ep
 Is
-BG
+AS
 BG
 BG
 MJ
@@ -56882,7 +56907,7 @@ AY
 Mh
 Vk
 Mj
-AS
+Zm
 Mh
 AY
 AY
@@ -57069,7 +57094,7 @@ ab
 aF
 lS
 kt
-kt
+Vy
 Gn
 Lo
 kt
@@ -57270,8 +57295,8 @@ ab
 ab
 aF
 lS
-kt
-kt
+Yo
+ND
 Le
 XT
 kt
