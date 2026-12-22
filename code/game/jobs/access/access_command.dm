@@ -30,26 +30,6 @@
 	region = ACCESS_REGION_COMMAND
 	access_type = ACCESS_TYPE_INNATE
 
-// GOI
-
-/datum/access/uiu
-	id = ACCESS_UIU
-	desc = "UIU Representative"
-	region = ACCESS_REGION_COMMAND
-	access_type = ACCESS_TYPE_INNATE
-
-/datum/access/mcd
-	id = ACCESS_MCD
-	desc = "MCD Representative"
-	region = ACCESS_REGION_COMMAND
-	access_type = ACCESS_TYPE_INNATE
-
-/datum/access/gbr
-	id = ACCESS_GBR
-	desc = "GBR Representative"
-	region = ACCESS_REGION_COMMAND
-	access_type = ACCESS_TYPE_INNATE
-
 // Station
 
 /datum/access/change_ids
