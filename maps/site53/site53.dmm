@@ -123605,6 +123605,10 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/lhcz/scp049containment)
+"xaW" = (
+/obj/effect/shuttle_landmark,
+/turf/unsimulated/mineral,
+/area/space)
 "xbb" = (
 /obj/effect/floor_decal/corner/red/diagonal,
 /obj/structure/flora/pottedplant/floorleaf,
@@ -260869,7 +260873,7 @@ mpg
 mpg
 mpg
 mpg
-mpg
+xaW
 mpg
 mpg
 mpg

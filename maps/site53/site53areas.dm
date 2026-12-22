@@ -161,14 +161,14 @@
 		dynamic_lighting = 1
 		area_flags = AREA_FLAG_RAD_SHIELDED
 
-/area/centcom/uiu2
+/area/site53/tram/uiu2
 		name = "UIU Helicopter"
 		icon_state = "Sleep"
 		requires_power = 0
 		dynamic_lighting = 1
 		area_flags = AREA_FLAG_RAD_SHIELDED
 
-/area/centcom/uiu3
+/area/site53/tram/uiu3
 		name = "UIU Truck"
 		icon_state = "Sleep"
 		requires_power = 0
@@ -204,6 +204,13 @@
 	dynamic_lighting = 1
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	forced_ambience = list('sounds/effects/Traininmotion.ogg')
+
+	/area/site53/tram/road
+	name = "highway"
+	icon_state = "shuttle"
+	requires_power = 0
+	dynamic_lighting = 1
+	area_flags = AREA_FLAG_RAD_SHIELDED
 
 /area/supply/dock
 	name = "Supply Dock"
