@@ -7001,6 +7001,9 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"fBk" = (
+/turf/space,
+/area/site53/tram/road)
 "fBm" = (
 /obj/machinery/light{
 	dir = 1
@@ -55984,8 +55987,8 @@ uVy
 uVy
 uVy
 uVy
-uVy
-uVy
+fBk
+fBk
 ebY
 wMx
 wMx
@@ -56019,8 +56022,8 @@ wMx
 wMx
 wMx
 ebY
-uVy
-uVy
+fBk
+fBk
 uVy
 uVy
 uVy
@@ -56186,8 +56189,8 @@ uVy
 uVy
 uVy
 uVy
-uVy
-uVy
+fBk
+fBk
 ebY
 wMx
 wMx
@@ -56221,8 +56224,8 @@ wMx
 wMx
 wMx
 ebY
-uVy
-uVy
+fBk
+fBk
 uVy
 uVy
 uVy
@@ -56388,8 +56391,8 @@ uVy
 uVy
 uVy
 uVy
-uVy
-uVy
+fBk
+fBk
 ebY
 wMx
 wMx
@@ -56423,8 +56426,8 @@ wMx
 wMx
 wMx
 ebY
-uVy
-uVy
+fBk
+fBk
 uVy
 uVy
 uVy
@@ -56590,8 +56593,8 @@ uVy
 uVy
 uVy
 uVy
-uVy
-uVy
+fBk
+fBk
 ebY
 wMx
 wMx
@@ -56625,8 +56628,8 @@ wMx
 wMx
 wMx
 ebY
-uVy
-uVy
+fBk
+fBk
 uVy
 uVy
 uVy
@@ -56792,8 +56795,8 @@ uVy
 uVy
 uVy
 uVy
-uVy
-uVy
+fBk
+fBk
 ebY
 wMx
 wMx
@@ -56827,8 +56830,8 @@ wMx
 wMx
 wMx
 ebY
-uVy
-uVy
+fBk
+fBk
 uVy
 uVy
 uVy
