@@ -67,6 +67,7 @@
 	var/burst_delay = 2	//delay between shots, if firing in bursts
 	var/move_delay = 1
 	var/fire_sound = 'sounds/weapons/gunshot/gunshot.ogg'
+	var/randomized_fire_sound = TRUE // Whether the firing sound has randomized pitch.
 	var/fire_sound_text = "gunshot"
 	var/fire_anim = null
 	var/screen_shake = 0 //shouldn't be greater than 2 unless zoomed
@@ -516,10 +517,10 @@
 		return
 
 	if(silenced)
-		playsound(user, shot_sound, 10, 1)
+		playsound(user, shot_sound, 10, randomized_fire_sound)
 		show_sound_effect(get_turf(src), user, SFX_ICON_SMALL)
 	else
-		playsound(user, shot_sound, 50, 1)
+		playsound(user, shot_sound, 50, randomized_fire_sound)
 		show_sound_effect(get_turf(src), user, SFX_ICON_JAGGED)
 
 //Suicide handling.

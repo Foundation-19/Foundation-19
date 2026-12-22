@@ -226,24 +226,9 @@
 	projectile_type = /obj/item/projectile/bullet/pistol/rubber
 	icon_state = "pistol-brass-rubber"
 
-/obj/item/ammo_casing/pistol/c45
-	desc = "A .45 bullet casing."
-	caliber = ".45"
-	projectile_type = /obj/item/projectile/bullet/pistol/medium
-
-/obj/item/ammo_casing/pistol/c45/ap
-	desc = "A .45 armor-piercing bullet casing."
-	projectile_type = /obj/item/projectile/bullet/pistol/medium/ap
-	icon_state = "pistol-brass-ap"
-
 /obj/item/ammo_casing/pistol/c45/practice
 	desc = "A .45 practice bullet casing."
 	projectile_type = /obj/item/projectile/bullet/pistol/practice
-	icon_state = "pistol-brass-rubber"
-
-/obj/item/ammo_casing/pistol/c45/rubber
-	desc = "A .45 rubber bullet casing."
-	projectile_type = /obj/item/projectile/bullet/pistol/rubber
 	icon_state = "pistol-brass-rubber"
 
 /obj/item/ammo_casing/pistol/c45/flash
@@ -363,11 +348,6 @@
 	projectile_type = /obj/item/projectile/energy/flash/flare
 	matter = list(DEFAULT_WALL_MATERIAL = 90, "glass" = 90)
 
-/obj/item/ammo_casing/rifle/a556
-	desc = "A 5.56mm NATO bullet casing."
-	caliber = "5.56x45mm"
-	projectile_type = /obj/item/projectile/bullet/rifle/a556
-
 /obj/item/ammo_casing/rifle/a545
 	desc = "A 5.45mm bullet casing."
 	caliber = "5.45x39mm"
@@ -471,15 +451,27 @@
 	pixel_y = rand(-10, 10)
 
 /obj/item/ammo_casing/pistol/c9x19mm
-	name = "9x19mm bullet"
+	name = "9x19mm bullet casing"
 	desc = "A 9x19mm bullet casing."
 	caliber = CALIBER_9MM
 	projectile_type = /obj/item/projectile/bullet/pistol/c9x19mm
 	icon_state = "pistol-brass"
 	spent_icon = "pistol-brass-empty"
 
+/obj/item/ammo_casing/pistol/c9x19mm/ap
+	name = "9x19mm armor-piercing bullet casing"
+	desc = "A 9x19mm bullet casing. This one fires an armor-piercing projectile."
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x19mm/ap
+	icon_state = "pistol-brass-ap"
+
+/obj/item/ammo_casing/pistol/c9x19mm/hp
+	name = "9x19mm hollow-point bullet casing"
+	desc = "A 9x19mm bullet casing. This one fires a hollow-point projectile. Very lethal to unarmored opponents."
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x19mm/hp
+	icon_state = "pistol-brass-hollow"
+
 /obj/item/ammo_casing/pistol/c9x19mm/rubber
-	name = "9x19mm rubber bullet"
+	name = "9x19mm rubber bullet casing"
 	desc = "A 9x19mm bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
 	projectile_type = /obj/item/projectile/bullet/pistol/c9x19mm/rubber
 	icon_state = "pistol-brass-rubber"
@@ -493,7 +485,27 @@
 	spent_icon = "pistol-brass-empty"
 
 /obj/item/ammo_casing/pistol/c9x25mm/rubber
-	name = "9x25mm rubber bullet"
+	name = "9x25mm rubber bullet casing"
 	desc = "A modern 9x25mm bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
 	projectile_type = /obj/item/projectile/bullet/pistol/c9x25mm/rubber
 	icon_state = "pistol-brass-rubber"
+
+/obj/item/ammo_casing/pistol/c45
+	name = ".45 ACP bullet casing"
+	desc = "A .45 ACP bullet casing."
+	caliber = CALIBER_45
+	projectile_type = /obj/item/projectile/bullet/pistol/c45
+
+/obj/item/ammo_casing/pistol/c45/rubber
+	name = ".45 ACP rubber bullet casing"
+	desc = "A .45 ACP bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
+	projectile_type = /obj/item/projectile/bullet/pistol/c45/rubber
+	icon_state = "pistol-brass-rubber"
+
+/obj/item/ammo_casing/rifle/a556
+	name = "5.56x45mm NATO bullet casing"
+	desc = "A 5.56x45mm NATO bullet casing."
+	caliber = CALIBER_556
+	projectile_type = /obj/item/projectile/bullet/rifle/a556
+	icon_state = "rifle-brass"
+	spent_icon = "rifle-brass-empty"

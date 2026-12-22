@@ -456,6 +456,16 @@
 	name = "9x19mm bullet"
 	damage = 25
 
+/obj/item/projectile/bullet/pistol/c9x19mm/ap
+	name = "9x19mm armor-piercing bullet"
+	damage = 25
+	armor_penetration = 8
+
+/obj/item/projectile/bullet/pistol/c9x19mm/hp
+	name = "9x19mm hollow-point bullet"
+	damage = 30
+	armor_penetration = -10 // hollow points flatten on armor
+
 /obj/item/projectile/bullet/pistol/c9x19mm/rubber
 	name = "9x19mm rubber bullet"
 	damage = 10
@@ -477,6 +487,23 @@
 	agony = 30
 	embed = FALSE
 	sharp = FALSE
+	penetration_modifier = 0
+	armor_penetration = 0
+	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
+
+/obj/item/projectile/bullet/pistol/c45
+	name = ".45 ACP bullet"
+	damage = 32
+	penetration_modifier = 0.5
+	armor_penetration = 2
+
+/obj/item/projectile/bullet/pistol/c45/rubber
+	name = ".45 ACP rubber bullet"
+	damage = 15
+	agony = 30
+	embed = FALSE
+	sharp = FALSE
+	penetration_modifier = 0
 	armor_penetration = 0
 	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
 
@@ -572,6 +599,7 @@
 	distance_falloff = 1.5
 
 /obj/item/projectile/bullet/rifle/a556
+	name = "5.56x45mm NATO bullet"
 	fire_sound = 'sounds/weapons/guns/m4a1/m4_adar_shoot.ogg'
 	damage = DAM_BULLET_A556X45
 	armor_penetration = 17

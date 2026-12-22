@@ -212,12 +212,14 @@
 	icon_state = "fsp17"
 	item_state = "fsp"
 	caliber = CALIBER_9MM
-	magazine_type = /obj/item/ammo_magazine/pistol/fsp17
-	allowed_magazines = list(/obj/item/ammo_magazine/pistol/fsp17, /obj/item/ammo_magazine/pistol/fsp17/rubber)
+	magazine_type = /obj/item/ammo_magazine/fsp17
+	allowed_magazines = list(/obj/item/ammo_magazine/fsp17, /obj/item/ammo_magazine/fsp17/rubber)
 	accuracy = -0.4
+	randomized_fire_sound = FALSE
+	pickup_sound = 'sounds/items/equip/FSP_equip.ogg'
 	fire_sound = 'sounds/weapons/gunshot/FSP.ogg'
 	fire_delay = 4
-	origin_tech = list(TECH_COMBAT = 1, TECH_MATERIAL = 2)
+	origin_tech = list(TECH_COMBAT = 1, TECH_MATERIAL = 1)
 
 /obj/item/gun/projectile/pistol/fsp17/on_update_icon()
 	..()
@@ -227,7 +229,7 @@
 		icon_state = "[initial(icon_state)]-empty"
 
 /obj/item/gun/projectile/pistol/fsp17/rubber
-	magazine_type = /obj/item/ammo_magazine/pistol/fsp17/rubber
+	magazine_type = /obj/item/ammo_magazine/fsp17/rubber
 
 /obj/item/gun/projectile/pistol/fsp52
 	name = "FSP-52"
@@ -239,12 +241,14 @@
 	icon_state = "fsp52"
 	item_state = "fsp"
 	caliber = CALIBER_9MM_NEW
-	magazine_type = /obj/item/ammo_magazine/pistol/fsp52
-	allowed_magazines = list(/obj/item/ammo_magazine/pistol/fsp52, /obj/item/ammo_magazine/pistol/fsp52/rubber)
+	magazine_type = /obj/item/ammo_magazine/fsp52
+	allowed_magazines = list(/obj/item/ammo_magazine/fsp52, /obj/item/ammo_magazine/fsp52/rubber)
 	accuracy = 0
+	randomized_fire_sound = FALSE
+	pickup_sound = 'sounds/items/equip/FSP_equip.ogg'
 	fire_sound = 'sounds/weapons/gunshot/FSP.ogg'
 	fire_delay = 2
-	origin_tech = list(TECH_COMBAT = 2, TECH_MATERIAL = 2)
+	origin_tech = list(TECH_COMBAT = 2, TECH_MATERIAL = 1)
 
 /obj/item/gun/projectile/pistol/fsp52/on_update_icon()
 	..()
@@ -254,4 +258,35 @@
 		icon_state = "[initial(icon_state)]-empty"
 
 /obj/item/gun/projectile/pistol/fsp52/rubber
-	magazine_type = /obj/item/ammo_magazine/pistol/fsp52/rubber
+	magazine_type = /obj/item/ammo_magazine/fsp52/rubber
+
+/obj/item/gun/projectile/pistol/fcp14
+	name = "FCP-14"
+	desc = "A specialized suppressed sidearm developed for Foundation personnel assigned to covert operations and discreet field deployments. The FCP-14 is \
+		designed around a compact, subdued profile, incorporating an integrated suppression system and a lightweight construction intended to minimize its \
+		visual and acoustic signature. Unlike standard Foundation service pistols, the weapon is issued exclusively to authorized covert operatives, \
+		intelligence personnel, and specialized field teams. Its limited distribution and specialized purpose have made it a relatively uncommon sight outside \
+		of classified Foundation operations. Chambered in 9x25mm."
+	icon = 'icons/obj/gun_wide.dmi'
+	icon_state = "fcp14"
+	item_state = "fsp"
+	caliber = CALIBER_45
+	magazine_type = /obj/item/ammo_magazine/fcp14
+	allowed_magazines = list(/obj/item/ammo_magazine/fcp14, /obj/item/ammo_magazine/fcp14/rubber)
+	accuracy = -0.5
+	silenced = TRUE
+	randomized_fire_sound = FALSE
+	pickup_sound = 'sounds/items/equip/FSP_equip.ogg'
+	fire_sound = 'sounds/weapons/gunshot/FCP.ogg'
+	fire_delay = 3
+	origin_tech = list(TECH_COMBAT = 4, TECH_MATERIAL = 2)
+
+/obj/item/gun/projectile/pistol/fcp14/on_update_icon()
+	..()
+	if(ammo_magazine)
+		icon_state = "[initial(icon_state)][length(ammo_magazine.stored_ammo) ? "" : "-0"]"
+	else
+		icon_state = "[initial(icon_state)]-empty"
+
+/obj/item/gun/projectile/pistol/fcp14/rubber
+	magazine_type = /obj/item/ammo_magazine/fcp14/rubber

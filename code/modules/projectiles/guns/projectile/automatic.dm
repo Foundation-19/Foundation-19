@@ -392,3 +392,85 @@
 		list(mode_name="semi auto", burst=1, fire_delay=null, one_hand_penalty=8, burst_accuracy=null, dispersion=null),
 		list(mode_name="full auto", burst=1, fire_delay=0, burst_delay=2, one_hand_penalty=12, burst_accuracy=list(0,-1,-2), dispersion=list(0.2, 0.6, 1.0), autofire_enabled=1),
 		)
+
+/obj/item/gun/projectile/automatic/fsc9
+	name = "FSC-9"
+	desc = "An automatic compact firearm developed for Foundation security personnel requiring a lightweight and easily maneuverable weapon. The \
+		FSC-9 combines the compact dimensions of a personal defense weapon with the firepower of a dedicated security firearm, making it \
+		particularly well suited to facility patrols, rapid-response deployments, and close-quarters engagements. Its relatively small profile and \
+		practical design have made it a popular choice among Foundation security detachments, particularly those operating within the confined \
+		environments of Foundation installations. Chambered in 9x19mm."
+	icon = 'icons/obj/gun.dmi'
+	icon_state = "fsc9"
+	item_state = "fsc9"
+	w_class = ITEM_SIZE_NORMAL
+	force = 8
+	caliber = CALIBER_9MM
+	origin_tech = list(TECH_COMBAT = 3, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
+	load_method = MAGAZINE
+	magazine_type = /obj/item/ammo_magazine/fsc9
+	allowed_magazines = list(/obj/item/ammo_magazine/fsc9, /obj/item/ammo_magazine/fsc9/rubber)
+	randomized_fire_sound = FALSE
+	pickup_sound = 'sounds/items/equip/FSC_equip.ogg'
+	fire_sound = 'sounds/weapons/gunshot/FSC.ogg'
+	one_hand_penalty = 3
+	accuracy_power = 7
+	accuracy = 2
+	bulk = 4
+	wielded_item_state = "fsc9-wielded"
+
+	firemodes = list(
+		list(mode_name="semi auto", burst=1, fire_delay=null, one_hand_penalty=3, burst_accuracy=null, dispersion=null),
+		list(mode_name="full auto", burst=1, fire_delay=0, burst_delay=0.5, one_hand_penalty=5, burst_accuracy=list(0,-1,-2), dispersion=list(0.0, 0.4, 0.7), autofire_enabled=1),
+		)
+
+/obj/item/gun/projectile/automatic/fsc9/on_update_icon()
+	..()
+	if(ammo_magazine)
+		icon_state = "fsc9"
+		wielded_item_state = "fsc9-wielded"
+	else
+		icon_state = "fsc9-empty"
+		wielded_item_state = "fsc9-wielded-empty"
+
+/obj/item/gun/projectile/automatic/fsc9/rubber
+	magazine_type = /obj/item/ammo_magazine/fsc9/rubber
+
+/obj/item/gun/projectile/automatic/fcr16
+	name = "FCR-16"
+	desc = "A modern modular combat rifle adopted for use by Foundation security and specialized tactical personnel. The FCR-16 offers a versatile \
+		platform with a durable construction and adaptable configuration, making it suitable for a wide range of operational environments. Its \
+		balanced design and dependable performance have made it a favored weapon among Foundation response teams, particularly those requiring a \
+		capable rifle for engagements beyond the limitations of standard security firearms. Chambered in 5.56x45mm NATO."
+	icon = 'icons/obj/gun_64x.dmi'
+	icon_state = "fcr16"
+	item_state = "rifle"
+	w_class = ITEM_SIZE_LARGE
+	force = 12
+	slot_flags = SLOT_BACK
+	caliber = CALIBER_556
+	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
+	load_method = MAGAZINE
+	magazine_type = /obj/item/ammo_magazine/a556
+	allowed_magazines = list(/obj/item/ammo_magazine/a556, /obj/item/ammo_magazine/a556/extended)
+	randomized_fire_sound = FALSE
+	pickup_sound = 'sounds/items/equip/FCR_equip.ogg'
+	fire_sound = 'sounds/weapons/gunshot/FCR.ogg'
+	one_hand_penalty = 10
+	accuracy_power = 9
+	accuracy = 3
+	bulk = GUN_BULK_RIFLE + 1
+	wielded_item_state = "fcr16-wielded"
+
+	firemodes = list(
+		list(mode_name="semi auto", burst=1, fire_delay=null, one_hand_penalty=10, burst_accuracy=null, dispersion=null),
+		)
+
+/obj/item/gun/projectile/automatic/fcr16/on_update_icon()
+	..()
+	if(ammo_magazine)
+		icon_state = "fcr16"
+		wielded_item_state = "fcr16-wielded"
+	else
+		icon_state = "fcr16-empty"
+		wielded_item_state = "fcr16-wielded-empty"

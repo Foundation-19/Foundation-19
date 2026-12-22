@@ -348,7 +348,7 @@
 	max_ammo = 50
 	multiple_sprites = 1
 
-/obj/item/ammo_magazine/pistol/fsp17
+/obj/item/ammo_magazine/fsp17
 	name = "FSP-17 pistol magazine (9x19mm)"
 	desc = "A compact, old magazine for the FSP-17, holds 12 9x19mm bullets."
 	icon_state = "fsp17_mag"
@@ -360,14 +360,14 @@
 	max_ammo = 12
 	multiple_sprites = 1
 
-/obj/item/ammo_magazine/pistol/fsp17/empty
+/obj/item/ammo_magazine/fsp17/empty
 	initial_ammo = 0
 
-/obj/item/ammo_magazine/pistol/fsp17/rubber
+/obj/item/ammo_magazine/fsp17/rubber
 	name = "FSP-17 pistol magazine (9x19mm Rubber)"
 	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/rubber
 
-/obj/item/ammo_magazine/pistol/fsp52
+/obj/item/ammo_magazine/fsp52
 	name = "FSP-52 pistol magazine (9x25mm)"
 	desc = "A modern magazine for the FSP-52, holds 15 9x25mm bullets."
 	icon_state = "fsp52_mag"
@@ -379,9 +379,74 @@
 	max_ammo = 12
 	multiple_sprites = 1
 
-/obj/item/ammo_magazine/pistol/fsp52/empty
+/obj/item/ammo_magazine/fsp52/empty
 	initial_ammo = 0
 
-/obj/item/ammo_magazine/pistol/fsp52/rubber
+/obj/item/ammo_magazine/fsp52/rubber
 	name = "FSP-17 pistol magazine (9x25mm Rubber)"
 	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/rubber
+
+/obj/item/ammo_magazine/fsc9
+	name = "FSC-9 smg magazine (9x19mm)"
+	desc = "A sleek magazine for the FSC-9, holds 30 9x19mm bullets."
+	icon_state = "fsc9_mag"
+	origin_tech = list(TECH_COMBAT = 3)
+	mag_type = MAGAZINE
+	caliber = CALIBER_9MM
+	matter = list(MATERIAL_STEEL = 1800)
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm
+	max_ammo = 30
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/fsc9/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/fsc9/rubber
+	name = "FSC-9 smg magazine (9x19mm Rubber)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/rubber
+
+/obj/item/ammo_magazine/fcp14
+	name = "FCP-14 pistol magazine (.45 ACP)"
+	desc = "A bulky magazine for the FCP-14, holds 12 .45 ACP bullets."
+	icon_state = "fcp14_mag"
+	origin_tech = list(TECH_COMBAT = 4)
+	mag_type = MAGAZINE
+	caliber = CALIBER_45
+	matter = list(MATERIAL_STEEL = 800)
+	ammo_type = /obj/item/ammo_casing/pistol/c45
+	max_ammo = 12
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/fcp14/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/fcp14/rubber
+	name = "FCP-14 pistol magazine (.45 ACP Rubber)"
+	ammo_type = /obj/item/ammo_casing/pistol/c45/rubber
+
+/obj/item/ammo_magazine/a556
+	name = "rifle magazine (5.56x45mm)"
+	desc = "A heavy magazine for assault rifles, holds 30 5.56x45mm bullets."
+	icon_state = "556_mag"
+	origin_tech = list(TECH_COMBAT = 3)
+	mag_type = MAGAZINE
+	caliber = "5.56x45mm"
+	matter = list(DEFAULT_WALL_MATERIAL = 1500)
+	ammo_type = /obj/item/ammo_casing/rifle/a556
+	max_ammo = 30
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/a556/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/a556/extended
+	name = "extended rifle magazine (5.56x45mm)"
+	desc = "A very heavy extended magazine for assault rifles, holds 60 5.56x45mm bullets, it's hard to store."
+	icon_state = "556_mag_extended"
+	origin_tech = list(TECH_COMBAT = 4)
+	w_class = ITEM_SIZE_NORMAL
+	matter = list(DEFAULT_WALL_MATERIAL = 3000)
+	max_ammo = 60
+
+/obj/item/ammo_magazine/a556/extended/empty
+	initial_ammo = 0

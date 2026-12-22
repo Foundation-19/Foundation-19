@@ -12,8 +12,8 @@
 	caliber = "5.56x45mm"
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
-	magazine_type = /obj/item/ammo_magazine/scp/m16_mag
-	allowed_magazines = /obj/item/ammo_magazine/scp/m16_mag
+	magazine_type = /obj/item/ammo_magazine/a556
+	allowed_magazines = /obj/item/ammo_magazine/a556
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
 	firemodes = list(
@@ -43,8 +43,8 @@
 	caliber = "5.56x45mm"
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
-	magazine_type = /obj/item/ammo_magazine/scp/m16_mag
-	allowed_magazines = /obj/item/ammo_magazine/scp/m16_mag
+	magazine_type = /obj/item/ammo_magazine/a556
+	allowed_magazines = /obj/item/ammo_magazine/a556
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
 	firemodes = list(
@@ -278,8 +278,8 @@
 	caliber = "5.56x45mm"
 	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
 	load_method = MAGAZINE
-	magazine_type = /obj/item/ammo_magazine/scp/m16_mag
-	allowed_magazines = /obj/item/ammo_magazine/scp/m16_mag
+	magazine_type = /obj/item/ammo_magazine/a556
+	allowed_magazines = /obj/item/ammo_magazine/a556
 
 	//Assault rifle, burst fire degrades quicker than SMG, worse one-handing penalty
 	firemodes = list(

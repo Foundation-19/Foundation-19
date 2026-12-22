@@ -80,7 +80,7 @@
 
 /turf/simulated/wall/r_wall/indestructible/central
 	manual_wall_color = "#57575c"
-	stripe_color = "#272B5B"
+	stripe_color = "#486091"
 
 #if defined(SIMPLE_MAPHELPERS)
 /turf/simulated/wall/r_wall
