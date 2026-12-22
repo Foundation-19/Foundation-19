@@ -55,13 +55,17 @@
 #define ACCESS_ENGINEERING_LVL5 "ACCESS_ENGINEERING_LEVEL5" //Chief Engineer
 
 #define ACCESS_ADMIN_LVL1 "ACCESS_ADMIN_LEVEL1" //Command Lobby, Logistics, Comms
-#define ACCESS_ADMIN_LVL2 "ACCESS_ADMIN_LEVEL2" //05 Rep, Logistics Officer, Comms Tech
+#define ACCESS_ADMIN_LVL2 "ACCESS_ADMIN_LEVEL2" //Logistics Officer, Comms Tech
 #define ACCESS_ADMIN_LVL3 "ACCESS_ADMIN_LEVEL3" //AIC Observation
 #define ACCESS_ADMIN_LVL4 "ACCESS_ADMIN_LEVEL4" //AIC Upload/Core
 #define ACCESS_ADMIN_LVL5 "ACCESS_ADMIN_LEVEL5" //Site Director
 
 #define ACCESS_MTF "ACCESS_MTF"
 #define ACCESS_TORCH_FAX "ACCESS_TORCH_FAX"
+// on-site GOI accesses
+#define ACCESS_UIU "ACCESS_UIU"
+#define ACCESS_GBR "ACCESS_GBR"
+#define ACCESS_MCD "ACCESS_MCD"
 
 // SCP containment access defines
 #define ACCESS_CONTAINMENT_SCP_012 "ACCESS_CONTAINMENT_SCP_012"
