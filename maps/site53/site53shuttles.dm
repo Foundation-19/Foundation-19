@@ -146,33 +146,6 @@
 	base_turf = /turf/simulated/floor/exoplanet/concrete/reinforced/road
 	base_area = /area/site53/surface/surface/east
 
-/datum/shuttle/autodock/ferry/uiu1
-	name = "Federal Bureau of Investigation Truck"
-	warmup_time = 20
-	shuttle_area = list(/area/site53/tram/uiu3)
-	waypoint_station = "nav_uiu_start"
-	landmark_transition = "nav_uiu_transition"
-	waypoint_offsite = "nav_uiu_out"
-	move_time = 15
-
-/obj/effect/shuttle_landmark/uiu1/start
-	name = "FBI Field office"
-	landmark_tag = "nav_uiu_start"
-	base_turf = /turf/simulated/floor/reinforced
-	base_area = /area/site53/surface/surface/east
-
-/obj/effect/shuttle_landmark/uiu1/out
-	name = "Site 53"
-	landmark_tag = "nav_uiu_out"
-	base_turf = /turf/simulated/floor/exoplanet/snow
-	base_area = /area/site53/surface/surface/east
-
-/obj/effect/shuttle_landmark/transit/uiu1transit
-	name = "In transit"
-	landmark_tag = "nav_uiu_transition"
-	base_turf = /turf/unsimulated/floor/plating
-	base_area = /area/space
-
 /*
 /datum/shuttle/autodock/multi/antag/rescue
 	name = "Rescue"

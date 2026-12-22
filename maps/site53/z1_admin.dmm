@@ -89,8 +89,7 @@
 	dir = 1;
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/vertical)
 "adW" = (
 /obj/structure/table/rack/dark,
 /obj/item/clothing/suit/armor/goc,
@@ -2017,8 +2016,7 @@
 	dir = 8;
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/horizontal)
 "bCZ" = (
 /obj/machinery/door/airlock/vault{
 	name = "The Administrator's Auxiliary Office";
@@ -2055,8 +2053,7 @@
 	dir = 8;
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/vertical)
 "bGd" = (
 /obj/structure/flora/ausbushes/sparsegrass,
 /obj/structure/railing/mapped{
@@ -7401,8 +7398,7 @@
 /obj/effect/floor_decal/industrial/hatch{
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/small,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/small)
 "fWw" = (
 /obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
@@ -8767,8 +8763,7 @@
 /area/centcom/goc)
 "han" = (
 /obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/floor/plating,
-/area/centcom/uiu3)
+/turf/simulated/floor/plating)
 "hap" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 8
@@ -15620,8 +15615,7 @@
 /obj/effect/floor_decal/corner/white/mono{
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/monotile)
 "nrD" = (
 /obj/structure/bed/chair/shuttle/black{
 	dir = 8
@@ -15629,8 +15623,7 @@
 /obj/effect/floor_decal/corner/white/mono{
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/monotile)
 "nrQ" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#D8B100";
@@ -22534,8 +22527,7 @@
 /obj/effect/floor_decal/corner/white/mono{
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/monotile)
 "tXB" = (
 /obj/machinery/door/airlock/vault{
 	name = "Epsilon-11 Leader Equipment";
@@ -22875,8 +22867,7 @@
 	dir = 1;
 	name = "Driver's seat"
 	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/horizontal)
 "umY" = (
 /obj/structure/table/reinforced,
 /obj/item/deck/cards{
@@ -25327,8 +25318,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "Unknown Truck"
 	},
-/turf/simulated/floor/tiled/dark/small,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/small)
 "wmW" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#E5511B";
@@ -25475,8 +25465,7 @@
 /obj/machinery/door/airlock/hatch{
 	name = "Unknown Truck"
 	},
-/turf/simulated/floor/exoplanet/concrete/reinforced/road,
-/area/centcom/uiu3)
+/turf/simulated/floor/exoplanet/concrete/reinforced/road)
 "wsp" = (
 /obj/structure/table/rack,
 /obj/item/ammo_magazine/scp/mk9,
@@ -26114,8 +26103,7 @@
 	health_max = null;
 	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
 	},
-/turf/simulated/wall/r_wall,
-/area/centcom/uiu3)
+/turf/simulated/wall/r_wall)
 "wJK" = (
 /obj/effect/floor_decal/corner/blue/border,
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -27550,8 +27538,7 @@
 	dir = 4;
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/horizontal,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/horizontal)
 "xNM" = (
 /turf/unsimulated/floor{
 	icon = 'icons/turf/flooring/tiles.dmi';
@@ -27805,8 +27792,7 @@
 	dir = 2;
 	color = "#272B5B"
 	},
-/turf/simulated/floor/tiled/dark/vertical,
-/area/centcom/uiu3)
+/turf/simulated/floor/tiled/dark/vertical)
 "yfJ" = (
 /obj/machinery/door/airlock/vault{
 	req_access = list("ACCESS_MTF");
@@ -27933,8 +27919,7 @@
 /obj/effect/paint_stripe/white{
 	color = "#272B5B"
 	},
-/turf/simulated/wall/r_wall,
-/area/centcom/uiu3)
+/turf/simulated/wall/r_wall)
 "ylS" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 9

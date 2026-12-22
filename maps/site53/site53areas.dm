@@ -205,7 +205,7 @@
 	area_flags = AREA_FLAG_RAD_SHIELDED
 	forced_ambience = list('sounds/effects/Traininmotion.ogg')
 
-	/area/site53/tram/road
+/area/site53/tram/road
 	name = "highway"
 	icon_state = "shuttle"
 	requires_power = 0

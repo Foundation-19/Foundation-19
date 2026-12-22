@@ -15,10 +15,10 @@
 	var/datum/scp682_combat_system/combat_system
 
 	var/evolution_stage = 1
-	var/attack_damage = SCP682_BASE_ATTACK_DAMAGE
-	var/attack_speed = SCP682_BASE_ATTACK_SPEED
-	var/movement_speed = SCP682_BASE_MOVEMENT_SPEED
-	var/area_attack_range = SCP682_BASE_AREA_ATTACK_RANGE
+	var/attack_damage = "SCP682_BASE_ATTACK_DAMAGE"
+	var/attack_speed = "SCP682_BASE_ATTACK_SPEED"
+	var/movement_speed = "SCP682_BASE_MOVEMENT_SPEED"
+	var/area_attack_range = "SCP682_BASE_AREA_ATTACK_RANGE"
 	var/damage_modifier = 1.0
 	var/mob/living/last_attacker
 
@@ -26,7 +26,7 @@
 	var/breach_cooldown = 0
 	var/last_containment_check = 0
 
-	var/regeneration_rate = SCP682_BASE_REGENERATION_RATE
+	var/regeneration_rate = "SCP682_BASE_REGENERATION_RATE"
 	var/regeneration_cooldown = 0
 	var/damage_scaling = 0
 	var/list/recent_damage = list()
