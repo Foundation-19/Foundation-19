@@ -186,7 +186,7 @@ GLOBAL_LIST_EMPTY(scp3008_entrances)
 	scp_designation = "3008"
 	scp_class = SCP_EUCLID
 	persistence_id = "scp3008_staff"
-	containment_status = "SCP_STATUS_BREACHED"
+	containment_status = SCP_STATUS_BREACHED
 	max_scp_health = 100
 	var/melee_low = 10
 	var/melee_high = 18

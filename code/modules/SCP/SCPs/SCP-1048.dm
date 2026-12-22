@@ -346,7 +346,7 @@
 	ai_enabled = TRUE
 	ai_controller_type = /datum/ai_controller/basic_hostile
 	say_list_type = /datum/say_list/scp1048_copy
-	containment_status = "SCP_STATUS_BREACHED"
+	containment_status = SCP_STATUS_BREACHED
 
 	var/special_ability_cooldown = 0
 	var/special_ability_cooldown_time = 30 SECONDS

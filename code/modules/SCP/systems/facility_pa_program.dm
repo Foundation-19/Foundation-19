@@ -11,7 +11,7 @@
 	required_access = ACCESS_ADMIN_LVL1
 	tgui_id = "FacilityPA"
 
-	var/selected_zone_tag = "SCP_ZONE_LCZ"
+	var/selected_zone_tag = SCP_ZONE_LCZ
 
 /datum/computer_file/program/facility_pa/proc/get_zone_name(tag)
 	switch(tag)

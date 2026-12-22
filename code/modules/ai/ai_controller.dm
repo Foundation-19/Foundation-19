@@ -34,7 +34,7 @@ SUBSYSTEM_DEF(ai_controllers)
 	var/mob/living/pawn
 	var/list/blackboard = list()
 	var/datum/bt_node/behavior
-	var/ai_status = "BT_FAILURE"
+	var/ai_status = BT_FAILURE
 	var/paused = FALSE
 	var/autopilot = FALSE
 	var/process_interval = 10
