@@ -278,6 +278,10 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"als" = (
+/obj/effect/wallframe_spawn/reinforced,
+/turf/simulated/floor/plating,
+/area/site53/tram/uiu2)
 "amq" = (
 /obj/structure/railing/mapped{
 	dir = 10
@@ -2687,6 +2691,12 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"cdH" = (
+/obj/effect/floor_decal/borderfloorblack{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/tram/uiu2)
 "cdJ" = (
 /obj/machinery/door/airlock/vault{
 	req_access = list("ACCESS_MTF");
@@ -3061,6 +3071,13 @@
 	},
 /turf/simulated/floor/tiled/monofloor,
 /area/centcom/uiu)
+"cxF" = (
+/obj/machinery/computer/shuttle_control{
+	shuttle_tag = "FBI SWAT Helicopter";
+	name = "FBI Helicopter Control Console"
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/tram/uiu2)
 "cyD" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 4
@@ -4366,6 +4383,19 @@
 	dir = 8
 	},
 /area/centcom)
+"dsy" = (
+/obj/effect/floor_decal/borderfloorblack,
+/obj/structure/window/reinforced,
+/obj/structure/table/reinforced,
+/obj/item/storage/toolbox/emergency{
+	pixel_y = 3
+	},
+/obj/item/crowbar/emergency_forcing_tool,
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/tram/uiu2)
 "dsJ" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	color = "#00BCBC";
@@ -5399,6 +5429,12 @@
 /obj/effect/decal/cleanable/blood/xeno,
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
+"eih" = (
+/obj/machinery/computer/crew{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/tram/uiu2)
 "eim" = (
 /obj/machinery/button/blast_door{
 	name = "Office Lockdown";
@@ -5558,6 +5594,16 @@
 	name = "Tram Gate"
 	},
 /area/centcom)
+"eqb" = (
+/obj/effect/floor_decal/borderfloorblack,
+/obj/structure/window/reinforced,
+/obj/structure/table/rack/shelf,
+/obj/item/gun/projectile/flare/loaded,
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/tram/uiu2)
 "eqB" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
 	dir = 1
@@ -7242,6 +7288,13 @@
 /obj/effect/floor_decal/corner/paleblue/bordercee,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/tram/goc1)
+"fPJ" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B";
+	dir = 2
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu2)
 "fQA" = (
 /obj/structure/bed/chair/comfy/red,
 /obj/effect/floor_decal/corner/keter/border,
@@ -7954,6 +8007,13 @@
 	dir = 8
 	},
 /area/centcom/goc)
+"grS" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 1;
+	color = "#272B5B"
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu2)
 "gtd" = (
 /obj/machinery/computer/station_alert/all{
 	dir = 1
@@ -7982,6 +8042,13 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
+"guk" = (
+/obj/effect/floor_decal/borderfloorblack,
+/obj/machinery/status_display{
+	pixel_y = -32
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/tram/uiu2)
 "guN" = (
 /obj/machinery/light{
 	dir = 4
@@ -8171,6 +8238,16 @@
 "gAG" = (
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"gBP" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 5;
+	color = "#272B5B"
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu2)
 "gBZ" = (
 /obj/structure/bed,
 /obj/effect/floor_decal/corner/red/border{
@@ -9305,6 +9382,14 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/lino,
 /area/centcom)
+"hFC" = (
+/obj/effect/floor_decal/borderfloorblack,
+/obj/machinery/door/window/brigdoor/southright{
+	name = "Cockpit";
+	req_access = list("ACCESS_MTF")
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/tram/uiu2)
 "hGq" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 1
@@ -9956,6 +10041,12 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"ifB" = (
+/obj/machinery/computer/station_alert/all{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/tram/uiu2)
 "ifF" = (
 /obj/effect/floor_decal/spline/fancy/black{
 	dir = 4
@@ -10678,6 +10769,18 @@
 /obj/item/screwdriver,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/centcom/goc)
+"iNA" = (
+/obj/effect/floor_decal/borderfloorblack{
+	dir = 5
+	},
+/obj/structure/bed/chair/shuttle/black{
+	dir = 8
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/tram/uiu2)
 "iNB" = (
 /obj/machinery/door/window/brigdoor/southright{
 	name = "Cockpit";
@@ -10696,6 +10799,13 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/centcom/uiu)
+"iOt" = (
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
+	},
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/tram/uiu2)
 "iOH" = (
 /obj/structure/table/rack/dark,
 /obj/item/clothing/accessory/storage/black_vest,
@@ -11436,6 +11546,15 @@
 /obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom/goc)
+"jCz" = (
+/obj/effect/floor_decal/borderfloorblack{
+	dir = 6
+	},
+/obj/structure/bed/chair/shuttle/black{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/tram/uiu2)
 "jCE" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#561919";
@@ -13126,6 +13245,12 @@
 	dir = 1
 	},
 /area/centcom/goc)
+"lhc" = (
+/obj/structure/bed/chair/shuttle/black{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/tram/uiu2)
 "lhk" = (
 /obj/effect/floor_decal/corner/paleblue/mono,
 /obj/structure/bed/chair/shuttle/black{
@@ -15273,6 +15398,16 @@
 	},
 /turf/simulated/floor/wood,
 /area/site53/lhcz/scp1102entrance)
+"nbh" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B";
+	dir = 6
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu2)
 "nbC" = (
 /obj/random/trash,
 /obj/effect/decal/cleanable/dirt,
@@ -15337,6 +15472,15 @@
 /obj/structure/curtain/medical,
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/lhcz/scp1102entrance)
+"nfe" = (
+/obj/machinery/door/blast/shutters{
+	dir = 4;
+	explosion_resistance = 100;
+	id_tag = "fbihelicopter-left";
+	name = "FBI Helicopter"
+	},
+/turf/simulated/floor/tiled/steel_ridged,
+/area/site53/tram/uiu2)
 "nfo" = (
 /obj/machinery/papershredder,
 /obj/effect/floor_decal/corner/white/border{
@@ -16321,6 +16465,16 @@
 /obj/effect/paint_stripe/paleblue,
 /turf/simulated/wall/r_wall,
 /area/site53/tram/goc1)
+"obF" = (
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
+	},
+/obj/machinery/light/small/red{
+	dir = 4
+	},
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/tram/uiu2)
 "obJ" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 8
@@ -16376,6 +16530,15 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
+"odA" = (
+/obj/machinery/door/blast/shutters{
+	dir = 4;
+	explosion_resistance = 100;
+	id_tag = "fbihelicopter-right";
+	name = "FBI Helicopter"
+	},
+/turf/simulated/floor/tiled/steel_ridged,
+/area/site53/tram/uiu2)
 "oeb" = (
 /obj/effect/floor_decal/corner/white/border{
 	dir = 8;
@@ -19764,6 +19927,16 @@
 	dir = 4
 	},
 /area/centcom/goc)
+"rgP" = (
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
+	},
+/obj/machinery/light/small/red{
+	dir = 8
+	},
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/tram/uiu2)
 "rhk" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 8
@@ -20686,6 +20859,16 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/kafel_full,
 /area/site53/lhcz/scp1102entrance)
+"sgI" = (
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B";
+	dir = 10
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu2)
 "shh" = (
 /obj/effect/floor_decal/borderfloorblack{
 	dir = 10
@@ -20920,6 +21103,10 @@
 	dir = 8
 	},
 /area/centcom/uiu)
+"srj" = (
+/obj/effect/paint/blue,
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/tram/uiu2)
 "srk" = (
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
@@ -24272,6 +24459,15 @@
 /obj/item/pen/fancy,
 /turf/unsimulated/floor/reinforced,
 /area/centcom)
+"vBB" = (
+/obj/effect/floor_decal/borderfloorblack{
+	dir = 10
+	},
+/obj/structure/bed/chair/shuttle/black{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/tram/uiu2)
 "vCL" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 6
@@ -25812,6 +26008,28 @@
 "wwP" = (
 /turf/unsimulated/mineral,
 /area/centcom/uiu)
+"wxo" = (
+/obj/effect/floor_decal/borderfloorblack{
+	dir = 9
+	},
+/obj/structure/bed/chair/shuttle/black{
+	dir = 4
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark,
+/area/site53/tram/uiu2)
+"wxX" = (
+/obj/machinery/button/blast_door{
+	id_tag = "fbihelicopter-right";
+	name = "FBI Helicopter Side Doors";
+	dir = 1;
+	pixel_y = 8
+	},
+/obj/effect/paint/blue,
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/tram/uiu2)
 "wxZ" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 8
@@ -26144,6 +26362,16 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/tram/mtf)
+"wKh" = (
+/obj/machinery/button/blast_door{
+	id_tag = "fbihelicopter-left";
+	name = "FBI Helicopter Side Doors";
+	dir = 1;
+	pixel_y = 8
+	},
+/obj/effect/paint/blue,
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/tram/uiu2)
 "wKI" = (
 /obj/effect/floor_decal/corner/white/border{
 	color = "#272B5B";
@@ -27238,6 +27466,16 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom)
+"xyg" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 9;
+	color = "#272B5B"
+	},
+/obj/effect/floor_decal/industrial/warning{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu2)
 "xyj" = (
 /obj/effect/floor_decal/industrial/warning/corner{
 	dir = 1
@@ -65789,13 +66027,13 @@ hUO
 aQZ
 jdb
 bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
+als
+als
+srj
+nfe
+nfe
+wKh
+srj
 bio
 bio
 bio
@@ -65990,18 +66228,18 @@ lmZ
 aQZ
 aQZ
 jdb
+als
+als
+eih
+dsy
+xyg
+sgI
+wxo
+vBB
+srj
 bio
 bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
+obF
 bio
 opp
 aQZ
@@ -66192,19 +66430,19 @@ lmZ
 aQZ
 aQZ
 jdb
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
+als
+cxF
+lhc
+hFC
+grS
+fPJ
+cdH
+guk
+srj
+srj
+srj
+srj
+iOt
 opp
 aQZ
 aQZ
@@ -66394,18 +66632,18 @@ lmZ
 aQZ
 aQZ
 jdb
+als
+als
+ifB
+eqb
+gBP
+nbh
+iNA
+jCz
+srj
 bio
 bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
+rgP
 bio
 opp
 aQZ
@@ -66597,13 +66835,13 @@ hUO
 aQZ
 jdb
 bio
-bio
-bio
-bio
-bio
-bio
-bio
-bio
+als
+als
+srj
+odA
+odA
+wxX
+srj
 bio
 bio
 bio
