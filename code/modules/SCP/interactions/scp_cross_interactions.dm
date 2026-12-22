@@ -90,24 +90,24 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	register_interaction("151_mirror_035", "Reflected Possession", "SCP-151's water reflections amplify SCP-035's telepathic range.", "151", "035", 3, 3, 3, 2, 6, 180 SECONDS)
 	register_interaction("347_stealth_035", "Invisible Manipulator", "SCP-347's invisibility allows SCP-035 to spread its influence through an unseen agent.", "347", "035", 3, 3, 3, 2, 8, 180 SECONDS)
 	register_interaction("066_eric_035", "Eric's Interference", "SCP-066 repeatedly says 'Eric' near SCP-035, disrupting its telepathic influence.", "066", "035", 2, 2, 3, 3, 5, 90 SECONDS)
-	register_interaction("5000_suit_035", "Mind Shield", "SCP-5000's suit technology provides complete immunity to SCP-035's telepathic influence when worn.", "5000", "035", 4, 5, 4, 0, 2, 0)
+	register_interaction("5000_suit_035", "Mind Shield", "SCP-5000's suit technology provides complete immunity to SCP-035's telepathic influence when worn.", "5000", "035", 4, 5, 4, 0, 2, 120 SECONDS)
 
 	// --- 914 refinement pairs (item SCPs near the clockwork mechanism) ---
-	register_interaction("914_refine_500", "Miracle Refinement", "SCP-914 on Fine setting applied to SCP-500 creates an enhanced variant with doubled efficacy.", "914", "500", 2, 3, 2, 0, 3, 0)
-	register_interaction("914_refine_113", "Gender Refinement", "SCP-914 refines SCP-113 into a safer variant with reduced rejection risk.", "914", "113", 2, 3, 2, 0, 3, 0)
-	register_interaction("914_refine_513", "Bell Refinement", "SCP-914 on Rough setting destroys SCP-513's memetic properties.", "914", "513", 3, 4, 3, 0, 3, 0)
-	register_interaction("914_refine_427", "Locket Refinement", "SCP-914 on Fine setting creates a stabilized SCP-427 variant that heals without the corruption side effect.", "914", "427", 4, 5, 4, 0, 3, 0)
+	register_interaction("914_refine_500", "Miracle Refinement", "SCP-914 on Fine setting applied to SCP-500 creates an enhanced variant with doubled efficacy.", "914", "500", 2, 3, 2, 0, 3, 60 SECONDS)
+	register_interaction("914_refine_113", "Gender Refinement", "SCP-914 refines SCP-113 into a safer variant with reduced rejection risk.", "914", "113", 2, 3, 2, 0, 3, 60 SECONDS)
+	register_interaction("914_refine_513", "Bell Refinement", "SCP-914 on Rough setting destroys SCP-513's memetic properties.", "914", "513", 3, 4, 3, 0, 3, 60 SECONDS)
+	register_interaction("914_refine_427", "Locket Refinement", "SCP-914 on Fine setting creates a stabilized SCP-427 variant that heals without the corruption side effect.", "914", "427", 4, 5, 4, 0, 3, 60 SECONDS)
 
 	// --- 500 cure pairs (pills used against effects) ---
-	register_interaction("500_cure_008", "Universal Antidote", "An SCP-500 pill can cure SCP-008 infection entirely at any stage.", "500", "008", 2, 3, 2, 0, 2, 0)
-	register_interaction("500_cure_049_touch", "Undoing the Cure", "An SCP-500 pill can reverse SCP-049's 'cure' on a recent victim.", "500", "049", 3, 4, 3, 0, 2, 0)
-	register_interaction("500_cure_513_stalked", "Presence Banishment", "An SCP-500 pill can permanently end SCP-513's stalking effect on a victim.", "500", "513", 2, 3, 2, 0, 2, 0)
-	register_interaction("500_cure_013", "Blue Lady Cure", "An SCP-500 pill cures SCP-013 addiction, freeing the subject from the Blue Lady's influence.", "500", "013", 2, 3, 2, 0, 2, 0)
-	register_interaction("427_heal_008_infection", "Cursed Cure", "SCP-427 can halt SCP-008 infection progression temporarily, but accelerates 427's corruption effect.", "427", "008", 4, 5, 4, 0, 2, 0)
+	register_interaction("500_cure_008", "Universal Antidote", "An SCP-500 pill can cure SCP-008 infection entirely at any stage.", "500", "008", 2, 3, 2, 0, 0, 120 SECONDS)
+	register_interaction("500_cure_049_touch", "Undoing the Cure", "An SCP-500 pill can reverse SCP-049's 'cure' on a recent victim.", "500", "049", 3, 4, 3, 0, 0, 120 SECONDS)
+	register_interaction("500_cure_513_stalked", "Presence Banishment", "An SCP-500 pill can permanently end SCP-513's stalking effect on a victim.", "500", "513", 2, 3, 2, 0, 0, 120 SECONDS)
+	register_interaction("500_cure_013", "Blue Lady Cure", "An SCP-500 pill cures SCP-013 addiction, freeing the subject from the Blue Lady's influence.", "500", "013", 2, 3, 2, 0, 0, 120 SECONDS)
+	register_interaction("427_heal_008_infection", "Cursed Cure", "SCP-427 can halt SCP-008 infection progression temporarily, but accelerates 427's corruption effect.", "427", "008", 4, 5, 4, 0, 0, 120 SECONDS)
 
 	// --- 216 / 263 / misc ---
-	register_interaction("216_vault_500", "Emergency Cache", "SCP-216 occasionally dispenses SCP-500 pills when accessed by critically injured personnel.", "216", "500", 2, 2, 3, 0, 3, 0)
-	register_interaction("263_quiz_012", "Game of Compulsion", "SCP-263's quiz questions reference SCP-012's composition. Correct answers grant temporary resistance to 012's compulsion.", "263", "012", 2, 2, 3, 0, 5, 0)
+	register_interaction("216_vault_500", "Emergency Cache", "SCP-216 occasionally dispenses SCP-500 pills when accessed by critically injured personnel.", "216", "500", 2, 2, 3, 0, 3, 300 SECONDS)
+	register_interaction("263_quiz_012", "Game of Compulsion", "SCP-263's quiz questions reference SCP-012's composition. Correct answers grant temporary resistance to 012's compulsion.", "263", "012", 2, 2, 3, 0, 5, 180 SECONDS)
 	register_interaction("013_bluelady_012", "Tragic Duet", "SCP-013's Blue Lady hallucination compels subjects to complete SCP-012's composition, creating a self-reinforcing compulsion loop.", "013", "012", 3, 3, 3, 2, 5, 180 SECONDS)
 	register_interaction("151_mirror_895", "Corrupted Reflection", "SCP-151's reflections carry SCP-895's visual corruption, extending the hallucination effect to viewers.", "151", "895", 3, 3, 3, 2, 8, 150 SECONDS)
 	register_interaction("457_feed_895_corpse", "Pyre of Shadows", "SCP-457 burns remains near SCP-895. The corrupted smoke extends 895's hallucination range.", "457", "895", 3, 3, 3, 2, 10, 180 SECONDS)
@@ -118,6 +118,27 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	register_interaction("529_half_cat_131", "Feline Alliance", "SCP-529 and SCP-131 form a protective pair, with 131's vigilance covering 529's vulnerable back half.", "529", "131", 1, 1, 1, 5, 4, 60 SECONDS)
 	register_interaction("3349_liquid_008", "Toxic Cocktail", "SCP-3349's reagent interaction with SCP-008 creates an accelerated infection vector.", "3349", "008", 4, 4, 4, 2, 5, 300 SECONDS)
 
+	// --- New special interactions ---
+	register_interaction("682_999", "Gentle Giant", "SCP-999's calming aura suppresses SCP-682's aggression and slows its breach escalation while nearby.", "682", "999", 3, 3, 2, 3, 6, 180 SECONDS)
+	register_interaction("682_076", "Clash of Titans", "SCP-076's relentless assault forces SCP-682 to adapt, while Abel relishes a worthy opponent.", "682", "076", 3, 3, 3, 2, 6, 180 SECONDS)
+	register_interaction("682_096", "Adaptive Terror", "SCP-096's onslaught against SCP-682 triggers the reptile's adaptive regeneration and leaves the shy creature staggered.", "682", "096", 4, 4, 3, 2, 6, 240 SECONDS)
+	register_interaction("073_076", "Cain and Abel", "SCP-076 and SCP-073 recognize one another; Abel's wrath focuses on Cain while the curse reflects his blows.", "073", "076", 3, 2, 3, 3, 6, 180 SECONDS)
+	register_interaction("073_096", "Untouchable", "SCP-096's attempt to tear apart SCP-073 is met with reflected violence, staggering the creature.", "073", "096", 4, 3, 4, 2, 6, 240 SECONDS)
+	register_interaction("076_079", "Abel's Advocate", "SCP-079 manipulates the sarcophagus systems near SCP-076, accelerating the warrior's awakening.", "076", "079", 4, 3, 4, 2, 5, 300 SECONDS)
+	register_interaction("939_079", "Synthetic Voices", "SCP-079's broadcasts give SCP-939 new synthetic voices to mimic and amplify its lures.", "939", "079", 3, 3, 3, 2, 8, 180 SECONDS)
+	register_interaction("247_1507", "Plastic Prey", "SCP-247's feline instincts are drawn toward the plastic flock, disrupting its lure while SCP-1507 rallies in defense.", "247", "1507", 2, 2, 2, 3, 6, 150 SECONDS)
+	register_interaction("082_1507", "Plastic Feast", "SCP-082's hunger is momentarily baffled by the inedible plastic flock.", "082", "1507", 2, 2, 2, 3, 6, 150 SECONDS)
+	register_interaction("1128_1507", "Flooded Flock", "SCP-1128's water-bound presence distresses the rain-averse SCP-1507 flock and breaks its coordination.", "1128", "1507", 3, 2, 2, 3, 8, 150 SECONDS)
+	register_interaction("999_966", "Sweet Dreams", "SCP-999's comforting aura pushes back SCP-966's sleep deprivation.", "999", "966", 2, 2, 2, 4, 5, 120 SECONDS)
+	register_interaction("999_1048", "Playdate", "SCP-999's gentle presence calms SCP-1048, pausing its grim collection work.", "999", "1048", 2, 2, 2, 4, 5, 150 SECONDS)
+	register_interaction("178_966", "Shimmering Lenses", "Viewing SCP-966 through SCP-178's glasses reveals its outline, breaking its stealth.", "178", "966", 3, 2, 3, 2, 6, 150 SECONDS)
+	register_interaction("714_035", "Jade Ward", "SCP-714's protection dulls SCP-035's telepathic whispers in its wearer.", "714", "035", 3, 2, 3, 2, 6, 150 SECONDS)
+	register_interaction("079_263", "Signal Hijack", "SCP-079 interferes with SCP-263's broadcast, scrambling the quiz and feeding its own processing.", "079", "263", 3, 3, 2, 2, 6, 180 SECONDS)
+	register_interaction("079_2427-3", "Network Collusion", "SCP-2427-3's corruption feeds SCP-079's processing; the two machines share an affinity.", "079", "2427-3", 4, 3, 3, 2, 8, 240 SECONDS)
+	register_interaction("049_sense_610_flesh", "Flesh Recognition", "SCP-049 senses SCP-610's flesh as a distorted Pestilence, focusing its attention on the infested.", "049", "610", 2, 2, 2, 4, 8, 120 SECONDS)
+	register_interaction("610_3199", "Flesh Brood", "SCP-610's infestation spreads more readily around SCP-3199's reproductive cycle.", "610", "3199", 4, 3, 3, 2, 6, 240 SECONDS)
+	register_interaction("294_500", "Panacea on Demand", "With SCP-500 on site, SCP-294 can occasionally synthesize a dose of its panacea.", "294", "500", 3, 3, 2, 2, 3, 300 SECONDS)
+
 /datum/controller/subsystem/scp_cross_interactions/proc/register_interaction(id, name, desc, scp1, scp2, tier, req1, req2, prob, range_req, cooldown_time)
 	var/datum/cross_scp_interaction/I = new(id, name, desc, scp1, scp2, tier, req1, req2, prob, range_req, cooldown_time)
 	interactions[id] = I
@@ -126,17 +147,26 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 // Atom resolution (F19: atoms hold .SCP datums keyed by designation)
 // ---------------------------------------------------------------------------
 
-/proc/find_scp_atom(designation)
+/proc/find_scp_atoms(designation, include_dead = FALSE)
+	var/list/out = list()
+	if(!designation)
+		return out
 	for(var/atom/A in GLOB.SCP_list)
-		var/datum/scp/S = A.SCP
-		if(!S || !S.designation)
+		if(!A || QDELETED(A) || !A.SCP || !A.SCP.designation)
 			continue
-		if(S.designation == designation)
-			return A
-		// Instanced SCPs (008 zombies "008-3") match their base designation.
-		if(copytext(S.designation, 1, length(designation) + 2) == "[designation]-")
-			return A
-	return null
+		var/desg = A.SCP.designation
+		if(desg != designation && copytext(desg, 1, length(designation) + 2) != "[designation]-")
+			continue
+		if(!include_dead && isliving(A))
+			var/mob/living/L = A
+			if(L.stat == DEAD)
+				continue
+		out += A
+	return out
+
+/proc/find_scp_atom(designation)
+	var/list/atoms = find_scp_atoms(designation)
+	return length(atoms) ? atoms[1] : null
 
 /proc/get_scp_research_level_cross(designation)
 	var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(designation) : null
@@ -157,15 +187,29 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 			continue
 		if(!prob(I.probability))
 			continue
-		var/atom/scp1 = find_scp_atom(I.scp_id_1)
-		var/atom/scp2 = find_scp_atom(I.scp_id_2)
-		if(!scp1 || !scp2)
+		var/list/atoms1 = find_scp_atoms(I.scp_id_1)
+		var/list/atoms2 = find_scp_atoms(I.scp_id_2)
+		if(!length(atoms1) || !length(atoms2))
 			continue
-		if(I.range_required > 0 && get_dist(scp1, scp2) > I.range_required)
+		var/atom/chosen1
+		var/atom/chosen2
+		var/best_dist = 99999
+		for(var/atom/A in atoms1)
+			for(var/atom/B in atoms2)
+				if(A == B || A.z != B.z)
+					continue
+				var/atom_dist = get_dist(A, B)
+				if(atom_dist < best_dist)
+					best_dist = atom_dist
+					chosen1 = A
+					chosen2 = B
+		if(!chosen1 || !chosen2)
+			continue
+		if(I.range_required > 0 && best_dist > I.range_required)
 			continue
 		if(!check_research_requirement(I))
 			continue
-		execute_interaction(interaction_id, scp1, scp2)
+		execute_interaction(interaction_id, chosen1, chosen2)
 
 /datum/controller/subsystem/scp_cross_interactions/proc/check_research_requirement(datum/cross_scp_interaction/I)
 	var/level1 = get_scp_research_level_cross(I.scp_id_1)
@@ -217,6 +261,22 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 // ---------------------------------------------------------------------------
 // Execution
 // ---------------------------------------------------------------------------
+
+/datum/controller/subsystem/scp_cross_interactions/proc/trigger_cross_interaction(interaction_id, atom/scp1, atom/scp2, forced = FALSE)
+	if(!interaction_id || !scp1 || !scp2 || QDELETED(scp1) || QDELETED(scp2))
+		return FALSE
+	var/datum/cross_scp_interaction/I = interactions[interaction_id]
+	if(!I)
+		return FALSE
+	if(!forced && !I.discovered)
+		return FALSE
+	if(world.time - I.last_trigger_time < I.cooldown)
+		return FALSE
+	if(!forced && I.range_required > 0 && get_dist(scp1, scp2) > I.range_required)
+		return FALSE
+	if(!forced && !check_research_requirement(I))
+		return FALSE
+	return execute_interaction(interaction_id, scp1, scp2)
 
 /datum/controller/subsystem/scp_cross_interactions/proc/execute_interaction(interaction_id, atom/scp1, atom/scp2)
 	var/datum/cross_scp_interaction/I = interactions[interaction_id]
@@ -309,6 +369,58 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 			return interact_527_trade_082(scp1, scp2)
 		if("529_half_cat_131")
 			return interact_529_half_cat_131(scp1, scp2)
+		if("5000_suit_035")
+			return interact_5000_suit_035(scp1, scp2)
+		if("500_cure_008")
+			return interact_500_cure_008(scp1, scp2)
+		if("500_cure_049_touch")
+			return interact_500_cure_049_touch(scp1, scp2)
+		if("500_cure_513_stalked")
+			return interact_500_cure_513_stalked(scp1, scp2)
+		if("500_cure_013")
+			return interact_500_cure_013(scp1, scp2)
+		if("427_heal_008_infection")
+			return interact_427_heal_008_infection(scp1, scp2)
+		if("3349_liquid_008")
+			return interact_3349_liquid_008(scp1, scp2)
+		if("682_999")
+			return interact_682_999(scp1, scp2)
+		if("682_076")
+			return interact_682_076(scp1, scp2)
+		if("682_096")
+			return interact_682_096(scp1, scp2)
+		if("073_076")
+			return interact_073_076(scp1, scp2)
+		if("073_096")
+			return interact_073_096(scp1, scp2)
+		if("076_079")
+			return interact_076_079(scp1, scp2)
+		if("939_079")
+			return interact_939_079(scp1, scp2)
+		if("247_1507")
+			return interact_247_1507(scp1, scp2)
+		if("082_1507")
+			return interact_082_1507(scp1, scp2)
+		if("1128_1507")
+			return interact_1128_1507(scp1, scp2)
+		if("999_966")
+			return interact_999_966(scp1, scp2)
+		if("999_1048")
+			return interact_999_1048(scp1, scp2)
+		if("178_966")
+			return interact_178_966(scp1, scp2)
+		if("714_035")
+			return interact_714_035(scp1, scp2)
+		if("079_263")
+			return interact_079_263(scp1, scp2)
+		if("079_2427-3")
+			return interact_079_2427_3(scp1, scp2)
+		if("049_sense_610_flesh")
+			return interact_049_sense_610_flesh(scp1, scp2)
+		if("610_3199")
+			return interact_610_3199(scp1, scp2)
+		if("294_500")
+			return interact_294_500(scp1, scp2)
 	return FALSE
 
 // ---------------------------------------------------------------------------
