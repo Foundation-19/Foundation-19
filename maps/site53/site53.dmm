@@ -7980,8 +7980,8 @@
 /area/site53/llcz/dclass/medicalpost/morgue)
 "bAD" = (
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 5
+	dir = 5;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/uiurepoffice)
@@ -9265,8 +9265,8 @@
 /area/site53/logistics/Lowercommstower)
 "bMa" = (
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 9
+	dir = 9;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
@@ -9345,12 +9345,10 @@
 "bMx" = (
 /obj/structure/table/woodentable_reinforced/walnut,
 /obj/item/folder/blue,
-/obj/item/stamp/ce{
-	pixel_y = 2;
-	pixel_x = 8
-	},
 /obj/item/implantcase/death_alarm,
 /obj/item/implanter,
+/obj/item/stamp/approved,
+/obj/item/stamp/denied,
 /turf/simulated/floor/carpet/orange,
 /area/site53/engineering/storage)
 "bMF" = (
@@ -24237,12 +24235,11 @@
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/device/radio/headset/heads/goc,
 /obj/item/gun/projectile/scp/pistol/glock,
-/obj/item/ammo_magazine/scp/a9mm,
-/obj/item/ammo_magazine/scp/a9mm,
-/obj/item/ammo_magazine/scp/a9mm,
-/obj/item/ammo_magazine/scp/a9mm,
 /obj/item/clothing/shoes/jackboots,
 /obj/item/clothing/gloves/tactical/scp,
+/obj/item/ammo_magazine/pistol/double,
+/obj/item/ammo_magazine/pistol/double,
+/obj/item/ammo_magazine/pistol/double,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "eAL" = (
@@ -44213,8 +44210,8 @@
 /area/site53/uez/repoffice/ethics)
 "inb" = (
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 5
+	dir = 5;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
@@ -65870,7 +65867,7 @@
 /obj/machinery/light,
 /obj/structure/flora/pottedplant/fern,
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
+	color = "#D8B100";
 	dir = 6
 	},
 /turf/simulated/floor/tiled/dark/corner{
@@ -71139,7 +71136,6 @@
 /obj/effect/floor_decal/corner/yellow/half{
 	dir = 4
 	},
-/obj/structure/reagent_dispensers/fueltank,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "nnu" = (
@@ -74418,7 +74414,7 @@
 /area/site53/medical/surgery/op1)
 "nUy" = (
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37"
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/entrancezone/hallway)
@@ -74502,7 +74498,7 @@
 	icon_state = "1-2"
 	},
 /obj/effect/floor_decal/corner/white/mono{
-	color = "#D4AF37"
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/uiurepoffice)
@@ -77099,8 +77095,8 @@
 /obj/machinery/light,
 /obj/structure/flora/pottedplant/fern,
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 10
+	dir = 10;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/entrancezone/hallway)
@@ -77150,8 +77146,8 @@
 /area/site53/science/aiccore)
 "oxO" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 1;
-	color = "#D4AF37"
+	color = "#D8B100";
+	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
@@ -77472,8 +77468,8 @@
 /area/site53/lhcz/scp035room)
 "oBi" = (
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 9
+	dir = 9;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/uez/uiurepoffice)
@@ -88436,7 +88432,7 @@
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/white/mono{
-	color = "#D4AF37"
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/uiurepoffice)
@@ -102658,8 +102654,7 @@
 /area/site53/ulcz/scp914)
 "tdh" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 2;
-	color = "#D4AF37"
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/entrancezone/hallway)
@@ -111600,8 +111595,8 @@
 /area/site53/uhcz/scp106parts)
 "uKA" = (
 /obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 4;
-	color = "#D4AF37"
+	color = "#D8B100";
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uez/uiurepoffice)
@@ -123955,8 +123950,8 @@
 	icon_state = "1-2"
 	},
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 1
+	dir = 1;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/uiurepoffice)
@@ -126340,8 +126335,8 @@
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 8;
-	color = "#D4AF37"
+	color = "#D8B100";
+	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/entrancezone/hallway)

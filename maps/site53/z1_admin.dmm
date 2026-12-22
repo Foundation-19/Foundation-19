@@ -2058,6 +2058,7 @@
 	dir = 8;
 	color = "#272B5B"
 	},
+/obj/machinery/light,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/tram/uiu3)
 "bCZ" = (
@@ -3296,6 +3297,18 @@
 /obj/structure/closet/crate/bin,
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
+"cHa" = (
+/obj/structure/bed/chair/shuttle/black{
+	dir = 8
+	},
+/obj/effect/floor_decal/corner/white/mono{
+	color = "#272B5B"
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu3)
 "cHe" = (
 /obj/structure/table/steel_reinforced,
 /turf/simulated/floor/lino,
@@ -5378,6 +5391,9 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"eem" = (
+/turf/space,
+/area/site53/tram/road)
 "eeO" = (
 /obj/structure/closet,
 /obj/random/medical,
@@ -7001,9 +7017,6 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
-"fBk" = (
-/turf/space,
-/area/site53/tram/road)
 "fBm" = (
 /obj/machinery/light{
 	dir = 1
@@ -13047,6 +13060,14 @@
 /obj/structure/bookcase,
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
+"kZw" = (
+/obj/effect/wallframe_spawn/reinforced,
+/obj/machinery/light/small{
+	dir = 1;
+	icon_state = "bulb1"
+	},
+/turf/simulated/floor/plating,
+/area/site53/tram/uiu3)
 "kZO" = (
 /obj/structure/table/reinforced,
 /obj/machinery/recharger{
@@ -13804,6 +13825,18 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"lFW" = (
+/obj/structure/bed/chair/shuttle/black{
+	dir = 4
+	},
+/obj/effect/floor_decal/corner/white/mono{
+	color = "#272B5B"
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/tram/uiu3)
 "lFY" = (
 /obj/machinery/door/airlock/vault{
 	name = "Internal Security Offices";
@@ -17039,7 +17072,7 @@
 /area/centcom/goc)
 "oHg" = (
 /obj/effect/wallframe_spawn/reinforced,
-/obj/machinery/light/small/red{
+/obj/machinery/light/small{
 	dir = 4
 	},
 /turf/simulated/floor/exoplanet/concrete/reinforced/road,
@@ -27567,6 +27600,13 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/goc)
+"xEU" = (
+/obj/effect/paint_stripe/white{
+	color = "#272B5B"
+	},
+/obj/machinery/light/small/red,
+/turf/simulated/wall/r_wall,
+/area/site53/tram/uiu3)
 "xFr" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 1
@@ -27779,6 +27819,7 @@
 	dir = 4;
 	color = "#272B5B"
 	},
+/obj/machinery/light,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/tram/uiu3)
 "xNM" = (
@@ -55987,8 +56028,8 @@ uVy
 uVy
 uVy
 uVy
-fBk
-fBk
+uVy
+uVy
 ebY
 wMx
 wMx
@@ -56022,8 +56063,8 @@ wMx
 wMx
 wMx
 ebY
-fBk
-fBk
+eem
+eem
 uVy
 uVy
 uVy
@@ -56189,8 +56230,8 @@ uVy
 uVy
 uVy
 uVy
-fBk
-fBk
+uVy
+uVy
 ebY
 wMx
 wMx
@@ -56224,8 +56265,8 @@ wMx
 wMx
 wMx
 ebY
-fBk
-fBk
+eem
+eem
 uVy
 uVy
 uVy
@@ -56391,8 +56432,8 @@ uVy
 uVy
 uVy
 uVy
-fBk
-fBk
+uVy
+uVy
 ebY
 wMx
 wMx
@@ -56426,8 +56467,8 @@ wMx
 wMx
 wMx
 ebY
-fBk
-fBk
+eem
+eem
 uVy
 uVy
 uVy
@@ -56593,8 +56634,8 @@ uVy
 uVy
 uVy
 uVy
-fBk
-fBk
+uVy
+uVy
 ebY
 wMx
 wMx
@@ -56628,8 +56669,8 @@ wMx
 wMx
 wMx
 ebY
-fBk
-fBk
+eem
+eem
 uVy
 uVy
 uVy
@@ -56750,13 +56791,13 @@ gZG
 gZG
 gZG
 gZG
-han
+kZw
 wrb
 wJw
 ylx
 ylx
 wJw
-ylx
+xEU
 gZG
 gZG
 gZG
@@ -56795,8 +56836,8 @@ uVy
 uVy
 uVy
 uVy
-fBk
-fBk
+uVy
+uVy
 ebY
 wMx
 wMx
@@ -56830,8 +56871,8 @@ wMx
 wMx
 wMx
 ebY
-fBk
-fBk
+eem
+eem
 uVy
 uVy
 uVy
@@ -56956,7 +56997,7 @@ han
 xMx
 ylx
 tXm
-tXm
+lFW
 tXm
 ylx
 gZG
@@ -57360,7 +57401,7 @@ han
 bCB
 ylx
 nrD
-nrD
+cHa
 nrD
 ylx
 gZG
@@ -57558,13 +57599,13 @@ gZG
 gZG
 gZG
 gZG
-han
+kZw
 wrb
 wJw
 ylx
 ylx
 wJw
-ylx
+xEU
 gZG
 gZG
 gZG
