@@ -94,6 +94,7 @@ const tagColor = (tag) => {
     case 'BONUS': return 'good';
     case 'PROJECT': return 'average';
     case 'TEAM': return 'label';
+    case 'INSIGHT': return 'average';
     case 'SAFETY': return 'bad';
     default: return 'label';
   }
@@ -354,10 +355,18 @@ const ResearchWebTab = (props, context) => {
                     Requires SCP-{selected.cm_block.scp} research at Tier {selected.cm_block.tier} (currently {selected.cm_block.current}).
                   </Box>
                 )}
+                {selected.node_type === 'insight' && (
+                  <Box color="label" mb={1}>
+                    <b>Discovery progress:</b> {selected.progress_current || 0} / {selected.progress_target || 1}
+                  </Box>
+                )}
                 {selected.insight_hint && selected.node_type === 'insight' && (
                   <Box color="average" mb={1}>
                     <b>How to discover:</b> {selected.insight_hint}
                   </Box>
+                )}
+                {selected.decayed && !selected.unlocked && (
+                  <Box color="bad" mb={1}>Degraded by site instability - re-purchase costs half.</Box>
                 )}
                 <Box bold mb={1}>Cost: {selected.cost} pts (pool: {pool})</Box>
                 <Button
@@ -393,6 +402,7 @@ const ResearchWebTab = (props, context) => {
 
 const ProjectsTab = (props, context) => {
   const { act, data } = useBackend(context);
+  const [teamChoice, setTeamChoice] = useLocalState(context, 'project_team_choice', '');
   const { director } = data;
 
   if (!director || !director.tech_nodes) {
@@ -400,6 +410,9 @@ const ProjectsTab = (props, context) => {
   }
 
   const projects = director.projects || [];
+  const templates = director.project_templates || [];
+  const currentCkey = data.user_ckey || data.ckey || null;
+  const myTeams = (director.teams || []).filter((team) => (team.members_raw || []).includes(currentCkey));
 
   const statusColor = (status) => {
     switch (status) {
@@ -413,12 +426,53 @@ const ProjectsTab = (props, context) => {
 
   return (
     <Box>
+      <Section title="Project Templates">
+        <Box color="label" mb={1}>
+          Launch a templated project; contributors are credited automatically and completion pays the listed reward. Select an anomaly first for targeted templates.
+        </Box>
+        {templates.map((template) => (
+          <Box key={template.id} mb={1} p={0.5} style={{ border: '1px solid #444' }}>
+            <Flex align="center">
+              <Flex.Item grow={1}>
+                <Box bold>
+                  {template.title} <Box inline color="label">({template.focus}, {template.required_points} pts)</Box>
+                </Box>
+                <Box color="label" fontSize="11px">{template.description}</Box>
+                <Box color="average" fontSize="10px">
+                  Reward: {template.reward_text}{template.requires_target ? ' · requires selected anomaly' : ''}
+                </Box>
+              </Flex.Item>
+              <Flex.Item ml={1}>
+                <Button
+                  icon="rocket"
+                  content="Launch"
+                  color="good"
+                  onClick={() => act('PRG_create_project_template', { template_id: template.id, team_id: teamChoice || null })} />
+              </Flex.Item>
+            </Flex>
+          </Box>
+        ))}
+      </Section>
+      {myTeams.length > 0 && (
+        <Box mb={1}>
+          <Box color="label" mb={0.5}>Project team link:</Box>
+          <Button content="Auto" selected={!teamChoice} mr={0.5} onClick={() => setTeamChoice('')} />
+          {myTeams.map((team) => (
+            <Button
+              key={team.id}
+              content={team.name}
+              selected={teamChoice === team.id}
+              mr={0.5}
+              onClick={() => setTeamChoice(team.id)} />
+          ))}
+        </Box>
+      )}
       <Box mb={1}>
         <Button
           icon="plus"
-          content="File New Project"
+          content="File Custom Project"
           color="good"
-          onClick={() => act('PRG_create_project', {})} />
+          onClick={() => act('PRG_create_project', { team_id: teamChoice || null })} />
       </Box>
       {projects.length === 0 ? (
         <Box color="label">No research projects on file.</Box>
@@ -438,6 +492,13 @@ const ProjectsTab = (props, context) => {
                   ? project.scp_targets.map((designation) => `SCP-${designation}`).join(', ')
                   : 'Any SCP'}
               </LabeledList.Item>
+              {project.focus ? (
+                <LabeledList.Item label="Focus">{project.focus}</LabeledList.Item>
+              ) : null}
+              {project.team_name ? (
+                <LabeledList.Item label="Team">{project.team_name} (+10% project XP)</LabeledList.Item>
+              ) : null}
+              <LabeledList.Item label="Reward">{project.reward_text}</LabeledList.Item>
               <LabeledList.Item label="Proposed By">
                 {project.proposed_by || 'Unknown'}
               </LabeledList.Item>
@@ -460,11 +521,16 @@ const ProjectsTab = (props, context) => {
                   ? project.contributors.join(', ')
                   : 'None yet'}
               </LabeledList.Item>
+              {(project.contributor_credit || []).length > 0 ? (
+                <LabeledList.Item label="Contribution">
+                  {project.contributor_credit.map((c) => `${c.name} (${c.points} pts)`).join(', ')}
+                </LabeledList.Item>
+              ) : null}
             </LabeledList>
             <Box mt={1}>
               {/* Join/leave: open to ALL researchers on open projects */}
               {(project.status === 'proposed' || project.status === 'active') ? (
-                (project.contributors_raw || []).includes(data.user_ckey || data.ckey) ? (
+                (project.contributors_raw || []).includes(currentCkey) ? (
                   <Button
                     icon="sign-out"
                     content="Leave Project"
@@ -526,6 +592,9 @@ const TeamsTab = (props, context) => {
           content="Form New Team"
           color="good"
           onClick={() => act('PRG_create_team', {})} />
+      </Box>
+      <Box color="label" mb={1}>
+        Team projects automatically add members as contributors and grant +10% project XP to team members.
       </Box>
       {teams.length === 0 ? (
         <Box color="label">No research teams formed.</Box>
@@ -653,6 +722,11 @@ const SafetyTab = (props, context) => {
                   : 'Critical — containment protocols compromised.'}
             </Box>
           </LabeledList.Item>
+          <LabeledList.Item label="Recovery">
+            <Box color="label">
+              Rating resets to 100 each round. Safe procedures restore it; extreme procedures and revoked projects reduce it.
+            </Box>
+          </LabeledList.Item>
         </LabeledList>
       </Section>
       <Section title="Achievements">
@@ -690,6 +764,10 @@ const OverviewTab = (props, context) => {
   const scp_list = Array.isArray(data.scp_list) ? data.scp_list : [];
   const active_breaches = Array.isArray(data.active_breaches) ? data.active_breaches : [];
   const dclass_requests = Array.isArray(data.dclass_requests) ? data.dclass_requests : [];
+  const next_steps = Array.isArray(data.next_steps) ? data.next_steps : [];
+  const director = data.director || {};
+  const discoveries = (director.tech_nodes || []).filter((n) => n.node_type === 'insight');
+  const tierNames = data.tier_names || ['None', 'Prelim', 'Basic', 'Advanced', 'Expert', 'Full'];
   const total_breaches = data.total_breaches || 0;
 
   const statusColor = (status) => {
@@ -703,11 +781,73 @@ const OverviewTab = (props, context) => {
 
   return (
     <Box>
+      <NoticeBox info>
+        Timed procedures earn SCP points to raise each anomaly&apos;s tier. A share goes to the site pool for Research Web nodes, and your researcher record earns XP. Procedures also unlock codex details and discovery progress.
+      </NoticeBox>
+      <Section title="Site Overview">
+        <LabeledList>
+          <LabeledList.Item label="Site Pool">{director.pool || 0}</LabeledList.Item>
+          <LabeledList.Item label="Safety Rating">{director.safety_rating || 0}%</LabeledList.Item>
+          <LabeledList.Item label="Research Mult.">+{director.research_multiplier || 0}%</LabeledList.Item>
+        </LabeledList>
+        {(director.active_buffs || []).length > 0 && (
+          <Box mt={1}>
+            <Box bold color="label">Active Project Buffs:</Box>
+            {(director.active_buffs || []).map((buff) => (
+              <Box key={buff.id} color="good">
+                {buff.display || `${buff.name}: +${buff.amount} ${buff.stat} (${buff.seconds_left}s left)`}
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Section>
+      <Section title="Next Steps">
+        {next_steps.length === 0 ? (
+          <Box color="label">No immediate research actions available.</Box>
+        ) : (
+          next_steps.map((step, i) => (
+            <Flex key={i} mb={0.5} align="center">
+              <Flex.Item grow={1}>
+                <Box color={step.kind === 'breach' ? 'bad' : 'label'}>{step.text}</Box>
+              </Flex.Item>
+              {step.designation ? (
+                <Flex.Item ml={1}>
+                  <Button
+                    icon="arrow-right"
+                    content="Open SCP"
+                    onClick={() => act('PRG_select_scp', { designation: step.designation })} />
+                </Flex.Item>
+              ) : null}
+            </Flex>
+          ))
+        )}
+      </Section>
       {active_breaches.length > 0 && (
         <NoticeBox danger>
           ACTIVE BREACHES: {active_breaches.length} | Total This Round: {total_breaches}
         </NoticeBox>
       )}
+      <Section title="Discovery Tracker">
+        {discoveries.length === 0 ? (
+          <Box color="label">No discoveries tracked yet.</Box>
+        ) : (
+          discoveries.map((node) => (
+            <Box key={node.id} mb={0.5}>
+              <Box inline bold color={node.unlocked ? 'good' : node.insight_discovered ? 'average' : 'label'}>
+                {node.insight_discovered ? node.name : 'Unresearched Phenomenon'}
+              </Box>
+              <Box inline ml={1} color="label">
+                {node.insight_discovered
+                  ? (node.unlocked ? 'researched' : 'ready to research')
+                  : `${node.progress_current || 0}/${node.progress_target || 1}`}
+              </Box>
+              {!node.insight_discovered && node.insight_hint ? (
+                <Box color="label" fontSize="10px">{node.insight_hint}</Box>
+              ) : null}
+            </Box>
+          ))
+        )}
+      </Section>
       <Section title="SCP Containment Status">
         {scp_list.map((scp) => (
           <Flex key={scp.designation} mb={1} align="center">
@@ -725,7 +865,7 @@ const OverviewTab = (props, context) => {
                 minValue={0}
                 maxValue={5}
                 color="blue">
-                {['None', 'Prelim', 'Basic', 'Advanced', 'Expert', 'Full'][scp.research_level]}
+                {tierNames[scp.research_level]}
               </ProgressBar>
             </Flex.Item>
           </Flex>
@@ -752,7 +892,7 @@ const OverviewTab = (props, context) => {
 
 const DetailTab = (props, context) => {
   const { act, data } = useBackend(context);
-  const { scp_detail, can_test, test_cooldown_remaining = 0, zone_data, can_verify, verify_cooldown_remaining = 0, open_request, dclass_requests = [], countermeasure, known_codes, personality_traits = [], codex_entry, codex_progress } = data;
+  const { scp_detail, zone_data, can_verify, verify_cooldown_remaining = 0, open_request, dclass_requests = [], countermeasure, known_codes, personality_traits = [], codex_entry, codex_progress } = data;
   const experiments = Array.isArray(data.experiments) ? data.experiments : [];
   const active_experiments = Array.isArray(data.active_experiments) ? data.active_experiments : [];
 
@@ -764,7 +904,8 @@ const DetailTab = (props, context) => {
     );
   }
 
-  const tierThresholds = [50, 150, 350, 700, 1500];
+  const tierThresholds = data.tier_thresholds || [50, 150, 350, 700, 1500];
+  const tierNames = data.tier_names || ['None', 'Preliminary', 'Basic', 'Advanced', 'Expert', 'Full'];
   const nextThreshold = scp_detail.research_level < 5
     ? tierThresholds[scp_detail.research_level]
     : 0;
@@ -792,7 +933,7 @@ const DetailTab = (props, context) => {
       <Section title="Research Progress">
         <LabeledList>
           <LabeledList.Item label="Current Tier">
-            {['None', 'Preliminary', 'Basic', 'Advanced', 'Expert', 'Full'][scp_detail.research_level]}
+            {tierNames[scp_detail.research_level]}
           </LabeledList.Item>
           <LabeledList.Item label="Research Points">
             <ProgressBar
@@ -805,49 +946,15 @@ const DetailTab = (props, context) => {
           </LabeledList.Item>
         </LabeledList>
       </Section>
-      <Section title="Log Test" buttons={
+      <Section title="Procedures" buttons={
         <Button
           icon="times"
           content="Clear Selection"
           onClick={() => act('PRG_clear_selection')} />
       }>
-        {can_test ? (
-          <Flex wrap={1}>
-            <Flex.Item m={1}>
-              <Button
-                icon="eye"
-                content="Observation"
-                onClick={() => act('PRG_log_test', { test_type: 'observation', risk: 'low' })} />
-            </Flex.Item>
-            <Flex.Item m={1}>
-              <Button
-                icon="hand-paper"
-                content="Interaction"
-                onClick={() => act('PRG_log_test', { test_type: 'interaction', risk: 'medium' })} />
-            </Flex.Item>
-            <Flex.Item m={1}>
-              <Button
-                icon="user"
-                content="D-Class Test"
-                color="warning"
-                disabled={!open_request || open_request.status !== 'Subject ready'}
-                onClick={() => act('PRG_log_test', { test_type: 'dclass', risk: 'high' })} />
-            </Flex.Item>
-            <Flex.Item m={1}>
-              <Button
-                icon="flask"
-                content="Cross-Test"
-                color="danger"
-                onClick={() => act('PRG_log_test', { test_type: 'crosstest', risk: 'extreme' })} />
-            </Flex.Item>
-          </Flex>
-        ) : (
-          <Box color="average">
-            Test cooldown active: {test_cooldown_remaining}s remaining
-          </Box>
-        )}
-      </Section>
-      <Section title="Experiments">
+        <Box color="label" mb={1}>
+          Timed procedures. Stay with the anomaly while the procedure runs; some require a Class-D subject, an anomalous object scanner in hand, or another anomaly nearby.
+        </Box>
         {(active_experiments.length > 0) && (
           <Box mb={1}>
             {active_experiments.map((run) => (
@@ -872,7 +979,7 @@ const DetailTab = (props, context) => {
           </Box>
         )}
         {experiments.length === 0 ? (
-          <Box color="label">No experiments available for this anomaly.</Box>
+          <Box color="label">No procedures available for this anomaly.</Box>
         ) : (
           experiments.map((exp) => (
             <Box key={exp.id} mb={1} p={0.5} style={{ border: '1px solid #444' }}>
@@ -883,6 +990,8 @@ const DetailTab = (props, context) => {
                   <Box color="label" fontSize="10px">
                     {exp.required_tier} tier · {exp.risk} risk · {exp.points} pts · {exp.duration}s
                     {exp.subject_required ? ' · needs a Class-D subject' : ''}
+                    {exp.requires_scanner ? ' · needs an anomalous object scanner in hand' : ''}
+                    {exp.requires_second_scp ? ' · needs another anomaly within 8 tiles' : ''}
                   </Box>
                   {(!exp.can_start && exp.reasons && exp.reasons.length > 0) && (
                     <Box color="bad" fontSize="10px">{exp.reasons.join(' ')}</Box>
@@ -993,14 +1102,14 @@ const DetailTab = (props, context) => {
                 {countermeasure.name}
               </LabeledList.Item>
               <LabeledList.Item label="Required Tier">
-                {['None', 'Preliminary', 'Basic', 'Advanced', 'Expert', 'Full'][countermeasure.required_tier]}
+                {tierNames[countermeasure.required_tier]}
               </LabeledList.Item>
               <LabeledList.Item label="Status">
                 {countermeasure.unlocked ? (
                   <Box color="good">UNLOCKED</Box>
                 ) : (
                   <Box color="average">
-                    Locked - current tier: {['None', 'Preliminary', 'Basic', 'Advanced', 'Expert', 'Full'][countermeasure.current_tier]}
+                    Locked - current tier: {tierNames[countermeasure.current_tier]}
                   </Box>
                 )}
               </LabeledList.Item>
@@ -1043,6 +1152,11 @@ const DetailTab = (props, context) => {
                 </LabeledList.Item>
               ) : null}
             </LabeledList>
+            {codex_entry.next_unlock ? (
+              <Box style={{ color: '#6a6a70', marginTop: '6px', fontSize: '10px' }}>
+                Next unlock: {codex_entry.next_unlock}
+              </Box>
+            ) : null}
             {codex_progress ? (
               <Box style={{ color: '#6a6a70', marginTop: '6px', fontSize: '10px' }}>
                 YOUR ARCHIVE: {codex_progress.unlocked}/{codex_progress.total} entries unlocked

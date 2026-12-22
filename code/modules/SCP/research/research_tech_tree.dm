@@ -42,6 +42,8 @@
 	var/node_type = TECH_TYPE_CAPABILITY
 	var/category = TECH_CATEGORY_CONTAINMENT
 	var/research_cost = 100
+	var/base_research_cost = 100
+	var/decayed = FALSE
 	/// OR of AND-branches: list(list("a","b"), list("c")) = (A AND B) OR (C)
 	var/list/prerequisite_branches = list()
 	var/unlocked = FALSE
@@ -52,6 +54,7 @@
 	var/insight_discovered_by
 	/// Hint shown for unlocked insights / in the detail panel.
 	var/insight_hint
+	var/insight_trigger
 	/// For countermeasure nodes: SCP designation that must reach cm_tier.
 	var/cm_scp_designation
 	/// Required research level (tier) of cm_scp_designation.
@@ -71,6 +74,7 @@
 	description = node_desc
 	category = node_category
 	research_cost = cost
+	base_research_cost = cost
 	if(prereq_branches)
 		prerequisite_branches = prereq_branches
 	src.node_type = node_type
@@ -123,6 +127,7 @@
 	var/list/datum/scp_tech_node/nodes = list()
 	var/list/unlocked_nodes = list()
 	var/list/discovered_insights = list()	// node_id -> ckey of discoverer
+	var/list/insight_progress = list()		// trigger_id -> list("current"=x, "target"=y)
 	var/total_spent = 0
 	var/list/layout_cache = null
 
@@ -210,6 +215,15 @@
 		list("cm_066_stabilizer", "Countermeasure: Harmonic Stabilizer", "Harmonic stabilizer per SCP-066 protocols.", TECH_CATEGORY_MEDICAL, 250, list(list("anomalous_medicine")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "066", "cm_tier" = 3)),
 		list("cm_939_mimic_scrambler", "Countermeasure: Mimic Scrambler", "Voice-scrambling collar defeats SCP-939 mimicry.", TECH_CATEGORY_COGNITIVE, 400, list(list("insight_939_vocal_cords")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "939", "cm_tier" = 4)),
 		list("cm_106_corrosion_coating", "Countermeasure: Corrosion-Resistant Lining", "Chamber lining resistant to SCP-106's corrosion.", TECH_CATEGORY_ENGINEERING, 500, list(list("insight_breach_forensics")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "106", "cm_tier" = 4)),
+		list("cm_096_scramble_goggles", "Countermeasure: SCRAMBLE Goggles", "Experimental SCRAMBLE optics prevent visual contact with SCP-096's face.", TECH_CATEGORY_COGNITIVE, 300, list(list("cognitive_shielding")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "096", "cm_tier" = 3)),
+		list("cm_035_memetic_scrubber", "Countermeasure: Memetic Scrubber", "Memetic scrubber restock for SCP-035's psychological influence.", TECH_CATEGORY_COGNITIVE, 250, list(list("memetic_countermeasures")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "035", "cm_tier" = 3)),
+		list("cm_966_thermal_optics", "Countermeasure: 966 Thermal Optics", "Thermal optics tuned to SCP-966's heat signature.", TECH_CATEGORY_CONTAINMENT, 100, list(list("containment_systems")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "966", "cm_tier" = 2)),
+
+		// ---------------- ADDITIONAL CAPABILITY NODES ----------------
+		list("peer_review_boards", "Peer Review Boards", "Structured cross-checking of procedures improves data quality.", TECH_CATEGORY_ANALYTICAL, 300, list(list("field_methodology")), null, list("research" = 0.05)),
+		list("trauma_mitigation", "Trauma Mitigation Protocols", "Field stabilization routines reduce anomalous exposure shock.", TECH_CATEGORY_MEDICAL, 300, list(list("anomalous_medicine")), null, list("sanity" = 0.05)),
+		list("signal_analysis", "Signal Analysis Suite", "Decoding anomalous transmissions reveals usable patterns.", TECH_CATEGORY_COGNITIVE, 350, list(list("cognitive_shielding")), null, list("research" = 0.05)),
+		list("prototype_machining", "Prototype Machining", "Rapid fabrication of experimental containment prototypes.", TECH_CATEGORY_ENGINEERING, 450, list(list("containment_systems")), null, list("research" = 0.05)),
 	)
 
 	for(var/list/def in tech_defs)
@@ -226,6 +240,7 @@
 			node.cm_scp_designation = extra["cm_scp"]
 			node.cm_tier = extra["cm_tier"] || 0
 			node.insight_hint = extra["insight_hint"]
+			node.insight_trigger = extra["insight_trigger"]
 		nodes[node.node_id] = node
 
 // Layout: depth-first column assignment. A node's column = 1 + max column
@@ -274,17 +289,54 @@
 	var/datum/scp_tech_node/node = nodes[node_id]
 	if(!node || node.unlocked)
 		return FALSE
+	var/paid_cost = node.research_cost
 	node.unlocked = TRUE
 	node.unlocked_by = researcher_ckey
 	node.unlock_time = world.time
+	node.decayed = FALSE
+	node.research_cost = node.base_research_cost
 	unlocked_nodes[node_id] = node
-	total_spent += node.research_cost
+	total_spent += paid_cost
 	return TRUE
+
+/datum/scp_tech_tree/proc/insight_default_target(trigger_id)
+	var/static/list/default_targets = list(
+		"anomaly_residual_charge" = 15,
+		"o013_neural_mapping" = 3,
+		"n939_vocal_cords" = 3,
+		"failure_analysis" = 3,
+	)
+	return default_targets[trigger_id] || 1
+
+/datum/scp_tech_tree/proc/record_insight_progress(trigger_id, current, target)
+	if(!trigger_id || !target || target <= 0)
+		return FALSE
+	if(current < 0)
+		current = 0
+	var/list/entry = insight_progress[trigger_id]
+	if(!entry)
+		entry = list("current" = 0, "target" = target)
+		insight_progress[trigger_id] = entry
+	entry["target"] = target
+	if(current > entry["current"])
+		entry["current"] = current
+	if(entry["current"] >= target)
+		entry["current"] = target
+		return TRUE
+	return FALSE
 
 /// Insight discovery: marks the trigger as fired. The insight NODE still
 /// costs points - discovery only makes it purchasable. Persisted forever.
 /datum/scp_tech_tree/proc/mark_insight_discovered(trigger_id, discoverer_ckey)
 	discovered_insights[trigger_id] = discoverer_ckey
+	var/list/entry = insight_progress[trigger_id]
+	if(!entry)
+		entry = list("current" = 1, "target" = 1)
+		insight_progress[trigger_id] = entry
+	else
+		if(!entry["target"])
+			entry["target"] = 1
+		entry["current"] = max(entry["current"], entry["target"])
 	var/target_node_id = insight_trigger_to_node(trigger_id)
 	if(!target_node_id)
 		return FALSE
@@ -357,32 +409,72 @@
 	if(!parent || parent.classification != "Keter")
 		return null
 	var/list/candidates = list()
-	for(var/node_id in unlocked_nodes)
+	var/list/fallback = list()
+	var/target_category = node_category_for_designation(designation)
+	for(var/node_id in unlocked_nodes.Copy())
 		var/datum/scp_tech_node/node = unlocked_nodes[node_id]
-		if(node.node_type != TECH_TYPE_CAPABILITY)
+		if(!node || !node.unlocked || node.node_type != TECH_TYPE_CAPABILITY)
 			continue
-		if(node.category == node_category_for_designation(designation))
+		fallback += node
+		if(node.category == target_category)
 			candidates += node
+	if(!length(candidates))
+		candidates = fallback
 	if(!length(candidates))
 		return null
 	var/datum/scp_tech_node/victim = pick(candidates)
+	var/refund = victim.research_cost
 	victim.unlocked = FALSE
 	victim.unlocked_by = null
 	victim.unlock_time = 0
-	victim.research_cost = round(victim.research_cost / 2)
-	unlocked_nodes -= victim.node_id
-	total_spent = max(0, total_spent - victim.research_cost)
+	victim.decayed = TRUE
+	victim.research_cost = round(victim.base_research_cost / 2)
+	unlocked_nodes.Remove(victim.node_id)
+	total_spent = max(0, total_spent - refund)
 	return victim
 
 /datum/scp_tech_tree/proc/node_category_for_designation(designation)
-	// Containment categories roughly map by classification zone; default
-	// to Containment so decay always has a target category.
-	return TECH_CATEGORY_CONTAINMENT
+	var/static/list/designation_categories = list(
+		"008" = TECH_CATEGORY_MEDICAL,
+		"013" = TECH_CATEGORY_COGNITIVE,
+		"012" = TECH_CATEGORY_COGNITIVE,
+		"035" = TECH_CATEGORY_COGNITIVE,
+		"049" = TECH_CATEGORY_MEDICAL,
+		"066" = TECH_CATEGORY_COGNITIVE,
+		"079" = TECH_CATEGORY_ENGINEERING,
+		"096" = TECH_CATEGORY_COGNITIVE,
+		"106" = TECH_CATEGORY_CONTAINMENT,
+		"113" = TECH_CATEGORY_MEDICAL,
+		"151" = TECH_CATEGORY_COGNITIVE,
+		"173" = TECH_CATEGORY_CONTAINMENT,
+		"216" = TECH_CATEGORY_ENGINEERING,
+		"247" = TECH_CATEGORY_COGNITIVE,
+		"294" = TECH_CATEGORY_ENGINEERING,
+		"427" = TECH_CATEGORY_MEDICAL,
+		"457" = TECH_CATEGORY_ENGINEERING,
+		"500" = TECH_CATEGORY_MEDICAL,
+		"513" = TECH_CATEGORY_COGNITIVE,
+		"610" = TECH_CATEGORY_MEDICAL,
+		"682" = TECH_CATEGORY_CONTAINMENT,
+		"895" = TECH_CATEGORY_COGNITIVE,
+		"914" = TECH_CATEGORY_ENGINEERING,
+		"939" = TECH_CATEGORY_COGNITIVE,
+		"966" = TECH_CATEGORY_COGNITIVE,
+		"999" = TECH_CATEGORY_MEDICAL,
+		"1048" = TECH_CATEGORY_MEDICAL,
+		"1507" = TECH_CATEGORY_COGNITIVE,
+		"2427-3" = TECH_CATEGORY_ENGINEERING,
+		"3199" = TECH_CATEGORY_MEDICAL,
+	)
+	return designation_categories[designation] || TECH_CATEGORY_CONTAINMENT
 
 /datum/scp_tech_tree/proc/get_all_nodes_data()
 	var/list/result = list()
 	for(var/node_id in nodes)
 		var/datum/scp_tech_node/node = nodes[node_id]
+		var/list/progress = node.insight_trigger ? insight_progress[node.insight_trigger] : null
+		var/progress_current = progress ? (progress["current"] || 0) : 0
+		var/progress_target = progress ? (progress["target"] || 0) : (node.insight_trigger ? insight_default_target(node.insight_trigger) : 0)
 		result += list(list(
 			"id" = node.node_id,
 			"name" = (node.node_type == TECH_TYPE_INSIGHT && !node.insight_discovered) ? "UNRESEARCHED PHENOMENON" : node.name,
@@ -393,8 +485,12 @@
 			"prerequisite_branches" = node.prerequisite_branches,
 			"unlocked" = node.unlocked,
 			"unlocked_by" = node.unlocked_by,
+			"decayed" = node.decayed,
 			"insight_discovered" = node.insight_discovered,
 			"insight_hint" = node.insight_hint,
+			"insight_trigger" = node.insight_trigger,
+			"progress_current" = progress_current,
+			"progress_target" = progress_target,
 			"cm_scp" = node.cm_scp_designation,
 			"cm_tier" = node.cm_tier,
 			"x" = node.layout_x,
@@ -406,8 +502,22 @@
 	var/list/unlocked = list()
 	for(var/node_id in unlocked_nodes)
 		var/datum/scp_tech_node/node = unlocked_nodes[node_id]
+		if(!node || !node.unlocked)
+			continue
 		unlocked += list(list("id" = node_id, "by" = node.unlocked_by, "time" = node.unlock_time))
-	return list("unlocked" = unlocked, "total_spent" = total_spent, "insights" = discovered_insights.Copy())
+	var/list/decayed = list()
+	for(var/node_id in nodes)
+		var/datum/scp_tech_node/node = nodes[node_id]
+		if(!node || node.unlocked || !node.decayed)
+			continue
+		decayed += list(list("id" = node_id, "cost" = node.research_cost))
+	return list(
+		"unlocked" = unlocked,
+		"total_spent" = total_spent,
+		"insights" = discovered_insights.Copy(),
+		"insight_progress" = insight_progress.Copy(),
+		"decayed" = decayed,
+	)
 
 /datum/scp_tech_tree/proc/deserialize(list/data)
 	if(!data)
@@ -419,7 +529,15 @@
 			node.unlocked = TRUE
 			node.unlocked_by = entry["by"]
 			node.unlock_time = entry["time"]
+			node.decayed = FALSE
+			node.research_cost = node.base_research_cost
 			unlocked_nodes[node_id] = node
+	for(var/entry in (data["decayed"] || list()))
+		var/node_id = entry["id"]
+		var/datum/scp_tech_node/node = nodes[node_id]
+		if(node && !node.unlocked)
+			node.decayed = TRUE
+			node.research_cost = entry["cost"] || round(node.base_research_cost / 2)
 	for(var/trigger_id in (data["insights"] || list()))
 		discovered_insights[trigger_id] = data["insights"][trigger_id]
 		var/target_node_id = insight_trigger_to_node(trigger_id)
@@ -427,4 +545,8 @@
 			var/datum/scp_tech_node/node = nodes[target_node_id]
 			if(node && node.node_type == TECH_TYPE_INSIGHT)
 				node.insight_discovered = TRUE
+	for(var/trigger_id in (data["insight_progress"] || list()))
+		var/list/entry = data["insight_progress"][trigger_id]
+		if(islist(entry))
+			insight_progress[trigger_id] = list("current" = entry["current"] || 0, "target" = entry["target"] || 0)
 	total_spent = data["total_spent"] || 0

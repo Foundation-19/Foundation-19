@@ -68,6 +68,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	evolution_system?.process_evolution()
 	ProcessRegeneration()
 	ProcessContainment()

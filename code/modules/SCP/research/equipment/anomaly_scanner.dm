@@ -30,8 +30,11 @@
 		return
 	accumulated_points += points_per_scan
 	if(accumulated_points >= points_to_award)
-		research.add_research_points(accumulated_points, "scanner_observation")
+		research.add_research_points(accumulated_points, "scanner_observation", user)
 		accumulated_points = 0
+	research.scanner_observation_count++
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.observe_progress("anomaly_residual_charge", research.scanner_observation_count, 15, scp_datum.designation, user)
 	// Cross-SCP interactions: sustained observation may discover a hidden pairing.
 	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && user)
 		SSscp_cross_interactions.try_discover_interaction(scp_datum.designation, user.ckey)

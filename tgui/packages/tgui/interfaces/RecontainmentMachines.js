@@ -170,15 +170,15 @@ export const ScpSpeaker = (props, context) => {
   const { data } = useBackend(context);
   return (
     <RecontainmentWindow
-      title="SCP-1507 PACIFICATION SPEAKER"
-      subtitle="AVIAN HERDING PROTOCOL 1507-A"
+      title="SCP-1507 HANDLER LURE"
+      subtitle="POI-1507 VOICE LURE PROTOCOL 1507-A"
       active={data.active}
       time_left={data.time_left || 0}
       status="n/a"
     >
-      <Section title="Herding Call">
+      <Section title="Handler Call">
         <Box style={{ color: '#6a6a70' }}>
-          Territorial squawk broadcast. Scatters and herds instances toward their enclosure.
+          Recorded handler voice broadcast. Draws instances back toward their enclosure.
         </Box>
       </Section>
     </RecontainmentWindow>

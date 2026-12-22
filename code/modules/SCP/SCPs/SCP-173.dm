@@ -60,6 +60,8 @@
 	var/list/next_blinks_join_time = list()
 	/// Current attack cooldown
 	var/snap_cooldown
+	/// Temporarily treated as unwatched due to SCP-247's illusion
+	var/illusion_unwatched_until = 0
 	/// Humans selected by the player for automatic snaps
 	var/list/marked_targets = list()
 	/// True while the default click handler is processing a plain left-click on a human
@@ -284,7 +286,7 @@
 	if(world.time > defecation_cooldown)
 		Defecate()
 	TrySnapMarkedTargets()
-	if(IsBeingWatched() || client) // AI controls from here
+	if(IsBeingWatched() || client || !scp_can_run_autonomous_ai(src)) // AI controls from here
 		return
 	handle_AI()
 
@@ -346,6 +348,8 @@
 
 /mob/living/scp173/proc/IsBeingWatched()
 	if(ignore_vision) // Nobody can stop us now
+		return FALSE
+	if(world.time < illusion_unwatched_until)
 		return FALSE
 	// Same as before, cage needs to be used as reference rather than 173
 	var/atom/A = src
@@ -414,6 +418,8 @@
 	src.visible_message("\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]")
 
 /mob/living/scp173/proc/Defecate()
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	var/feces_amount = CheckFeces()
 	if(feces_amount >= 30 && (!SCP.has_minimum_players()) && !client) //If we're lowpop we cant breach ourselves
 		return

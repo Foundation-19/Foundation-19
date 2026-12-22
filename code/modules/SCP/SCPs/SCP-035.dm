@@ -282,7 +282,7 @@
 	// Same access pattern as the sanity system (GLOB datum, set in New).
 	var/datum/scp_research_director/director = GLOB.scp_research_director
 	if(director?.tech_tree)
-		resistance += director.tech_tree.get_sanity_resist() * 3
+		resistance += director.get_sanity_resist_total() * 3
 	return resistance
 
 /// Whisper effects scale with influence level.

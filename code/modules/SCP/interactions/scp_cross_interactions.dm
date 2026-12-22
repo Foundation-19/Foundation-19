@@ -76,13 +76,13 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	// --- 173 pairings ---
 	register_interaction("017_shadow_173", "Shadow Sculpture", "SCP-017's shadow entity manifests near SCP-173 when unobserved, creating a secondary threat.", "017", "173", 3, 3, 3, 3, 8, 150 SECONDS)
 	register_interaction("131_watch_173", "Eye Pod Guardian", "SCP-131's unblinking gaze provides additional observation coverage near SCP-173, preventing it from moving.", "131", "173", 2, 2, 2, 5, 4, 60 SECONDS)
-	register_interaction("247_illusion_173", "Harmless Sculpture", "SCP-247's illusion makes SCP-173 appear as a harmless statue, causing observers to look away and enabling 173 to move.", "247", "173", 3, 3, 3, 3, 6, 150 SECONDS)
+	register_interaction("247_illusion_173", "Harmless Sculpture", "SCP-247's illusion makes SCP-173 seem harmless, causing nearby observers to look away and letting 173 move for a time.", "247", "173", 3, 3, 3, 3, 6, 150 SECONDS)
 	register_interaction("2398_baseball_173", "Home Run", "SCP-2398's baseball bat can knock SCP-173 backward when struck, temporarily disrupting its movement.", "2398", "173", 1, 1, 2, 5, 2, 30 SECONDS)
 
 	// --- 096/017 pairings ---
 	register_interaction("017_shadow_096", "Blind Shadow", "SCP-017's shadow entity avoids SCP-096's face, instinctively retreating. 096 ignores 017 as it cannot perceive its face.", "017", "096", 2, 2, 3, 3, 10, 120 SECONDS)
 	register_interaction("131_watch_096", "Tragic Vigil", "SCP-131 refuses to look at SCP-096, instinctively averting its gaze. 131 instead alerts nearby personnel.", "131", "096", 2, 2, 3, 3, 6, 90 SECONDS)
-	register_interaction("247_illusion_096", "Invisible Face", "SCP-247's illusion prevents viewers from perceiving SCP-096's face, providing accidental protection.", "247", "096", 3, 3, 3, 2, 8, 180 SECONDS)
+	register_interaction("247_illusion_096", "Invisible Face", "SCP-247's illusion hides SCP-096's face from nearby viewers for a short time, providing accidental protection.", "247", "096", 3, 3, 3, 2, 8, 180 SECONDS)
 
 	// --- 035 pairings ---
 	register_interaction("035_corrupt_939_voice", "Poisoned Whispers", "SCP-035's influence amplifies SCP-939's voice mimicry, making lures nearly irresistible.", "035", "939", 3, 4, 3, 2, 10, 180 SECONDS)

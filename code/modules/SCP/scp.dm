@@ -159,6 +159,143 @@
 	// population requirement for spawning SCPs.
 	return length(GLOB.round_player_list) >= min_playercount
 
+/proc/get_scp_population_count()
+	return length(GLOB.round_player_list)
+
+/proc/get_scp_active_security_count()
+	var/datum/controller/subsystem/foundation_events/foundation = SSfoundation_events
+	if(foundation)
+		return foundation.get_alive_security_count()
+	var/count = 0
+	for(var/mob/M in GLOB.player_list)
+		if(QDELETED(M) || !M.client || istype(M, /mob/new_player))
+			continue
+		if(M.stat == DEAD || !ishuman(M))
+			continue
+		var/mob/living/carbon/human/H = M
+		var/datum/job/J = H.mind?.assigned_job
+		if(J && (J.department_flag & SEC))
+			count++
+	return count
+
+/proc/scp_lowpop_override_active()
+	var/datum/controller/subsystem/foundation_events/foundation = SSfoundation_events
+	return foundation ? foundation.scp_lowpop_override : FALSE
+
+/proc/scp_lowpop_suppression_active()
+	if(scp_lowpop_override_active())
+		return FALSE
+	return get_scp_population_count() < SCP_LOWPOP_THRESHOLD
+
+/proc/scp_autonomous_containment_scale()
+	if(scp_lowpop_suppression_active())
+		return 0
+	return 1
+
+/proc/get_scp_autonomous_threat_cap()
+	if(scp_lowpop_override_active())
+		return SCP_AUTONOMOUS_THREAT_CAP_MAX
+	if(scp_lowpop_suppression_active())
+		return 0
+	var/pop = get_scp_population_count()
+	var/pop_cap = max(1, ceil(pop / 8))
+	var/sec_cap = max(1, get_scp_active_security_count())
+	return clamp(min(sec_cap, pop_cap), 1, SCP_AUTONOMOUS_THREAT_CAP_MAX)
+
+/proc/scp_is_breached(atom/A)
+	if(!A || !A.SCP)
+		return FALSE
+	if(istype(A, /mob/living/scp))
+		var/mob/living/scp/S = A
+		return S.breached
+	var/datum/scp_research/research = A.SCP.research
+	if(!research && GLOB.scp_research_tracker)
+		research = GLOB.scp_research_tracker.get_research(A.SCP.designation)
+	return research && research.containment_status == SCP_BREACHED
+
+/proc/scp_can_run_autonomous_ai(mob/living/M)
+	if(!istype(M) || !M.SCP)
+		return TRUE
+	if(M.client)
+		return FALSE
+	if(scp_lowpop_override_active())
+		return TRUE
+	if(M.SCP.classification == SCP_SAFE)
+		return M.SCP.has_minimum_players()
+	if(scp_lowpop_suppression_active())
+		return FALSE
+	if(!M.SCP.has_minimum_players())
+		return FALSE
+	var/datum/storyteller_policy/policy = SSintensity_director ? SSintensity_director.policy : null
+	if(policy && !policy.allow_automatic_containment_threats)
+		return FALSE
+	var/cap = get_scp_autonomous_threat_cap()
+	if(cap <= 0)
+		return FALSE
+	var/used = 0
+	var/seen_self = FALSE
+	for(var/atom/A in GLOB.SCP_list)
+		if(!isliving(A))
+			continue
+		var/mob/living/L = A
+		if(!L.SCP || L.SCP.classification == SCP_SAFE || L.stat == DEAD)
+			continue
+		if(L.client)
+			used++
+			continue
+		if(!L.SCP.has_minimum_players())
+			continue
+		if(!L.ai_controller && !L.ai_holder)
+			continue
+		if(A == M)
+			seen_self = TRUE
+			continue
+		if(!seen_self)
+			used++
+	if(!seen_self)
+		return FALSE
+	return used < cap
+
+/proc/scp_can_autonomously_breach(atom/A, forced = FALSE)
+	if(!A || !A.SCP)
+		return FALSE
+	if(forced)
+		return TRUE
+	if(A.SCP.classification == SCP_SAFE)
+		return FALSE
+	var/mob/living/M = A
+	if(M && M.client)
+		return TRUE
+	if(scp_lowpop_override_active())
+		return TRUE
+	if(scp_lowpop_suppression_active())
+		return FALSE
+	if(!A.SCP.has_minimum_players())
+		return FALSE
+	var/datum/storyteller_policy/policy = SSintensity_director ? SSintensity_director.policy : null
+	if(policy && !policy.allow_automatic_containment_threats)
+		return FALSE
+	if(scp_autonomous_containment_scale() <= 0)
+		return FALSE
+	if(!scp_is_breached(A))
+		var/cap = get_scp_autonomous_threat_cap()
+		if(cap <= 0)
+			return FALSE
+		var/used = 0
+		for(var/atom/Other in GLOB.SCP_list)
+			if(Other == A || !isliving(Other))
+				continue
+			var/mob/living/L = Other
+			if(!L.SCP || L.SCP.classification == SCP_SAFE || L.stat == DEAD)
+				continue
+			if(L.client || scp_is_breached(Other))
+				used++
+			else if((L.ai_controller || L.ai_holder) && L.SCP.has_minimum_players())
+				used++
+			if(used >= cap)
+				return FALSE
+	return TRUE
+
 /datum/scp/proc/record_possession_join(mob/observer/ghost/possessor)
 	// A ghost possessing an SCP becomes a round participant.
 	if(!possessor?.ckey)

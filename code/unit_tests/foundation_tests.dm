@@ -338,3 +338,391 @@
 	qdel(flame)
 	pass("SCP-457 AI evaluates and uses its skills.")
 	return 1
+
+/datum/unit_test/scp_unique_ais
+	name = "SCP-082, SCP-049 and SCP-106: tailored AIs evaluate and use their skills"
+
+/datum/unit_test/scp_unique_ais/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP unique AI test.")
+
+	var/mob/living/carbon/human/scp082/gourmand = new /mob/living/carbon/human/scp082(T)
+	TEST_ASSERT(istype(gourmand.ai_controller, /datum/ai_controller/scp082), "SCP-082 did not initialize its AI controller.")
+	var/datum/ai_controller/scp082/gourmand_ai = gourmand.ai_controller
+	var/mob/living/carbon/human/victim = new /mob/living/carbon/human(T)
+	gourmand.last_interaction_time = world.time
+	gourmand.hungering = TRUE
+	gourmand_ai.set_blackboard_key(AI_BB_TARGET, victim)
+	var/list/scores = gourmand_ai.score_skills(gourmand)
+	TEST_ASSERT((scores["feast"] || 0) > 0, "SCP-082 AI should value feasting on an adjacent human while hungering.")
+	TEST_ASSERT(gourmand_ai.execute_best_skill(gourmand), "SCP-082 AI failed to execute its feast skill.")
+	TEST_ASSERT(gourmand_ai.last_skill_used == "feast", "SCP-082 AI did not record its feast skill.")
+	TEST_ASSERT(!gourmand.hungering, "SCP-082 feast should sate its hunger.")
+	qdel(victim)
+	qdel(gourmand)
+
+	var/mob/living/carbon/human/scp049/doctor = new /mob/living/carbon/human/scp049(T)
+	TEST_ASSERT(istype(doctor.ai_controller, /datum/ai_controller/scp049), "SCP-049 did not initialize its AI controller.")
+	var/datum/ai_controller/scp049/doctor_ai = doctor.ai_controller
+	var/mob/living/carbon/human/patient = new /mob/living/carbon/human(T)
+	doctor.last_interaction_time = world.time
+	patient.humanStageHandler.setStage("Pestilence", 1)
+	doctor_ai.set_blackboard_key(AI_BB_TARGET, patient)
+	scores = doctor_ai.score_skills(doctor)
+	TEST_ASSERT((scores["cure"] || 0) > 0, "SCP-049 AI should value curing an adjacent infected human.")
+	TEST_ASSERT(doctor_ai.execute_best_skill(doctor), "SCP-049 AI failed to execute its cure skill.")
+	TEST_ASSERT(doctor_ai.last_skill_used == "cure", "SCP-049 AI did not record its cure skill.")
+	TEST_ASSERT(patient.stat == DEAD, "SCP-049 AI should attempt to cure a live infected human.")
+	doctor_ai.set_blackboard_key(AI_BB_TARGET, patient)
+	TEST_ASSERT(doctor_ai.execute_best_skill(doctor), "SCP-049 AI failed to prepare its cure grab.")
+	var/obj/item/grab/cure_grab = doctor.get_active_hand()
+	TEST_ASSERT(istype(cure_grab) && istype(cure_grab.current_grab, /datum/grab/plague_doctor/aggressive), "SCP-049 AI did not ready an aggressive cure grab.")
+	qdel(patient)
+	qdel(doctor)
+
+	var/mob/living/carbon/human/scp106/oldman = new /mob/living/carbon/human/scp106(T)
+	TEST_ASSERT(istype(oldman.ai_controller, /datum/ai_controller/scp106), "SCP-106 did not initialize its AI controller.")
+	var/datum/ai_controller/scp106/oldman_ai = oldman.ai_controller
+	var/mob/living/carbon/human/prey = new /mob/living/carbon/human(T)
+	oldman_ai.set_blackboard_key(AI_BB_TARGET, prey)
+	scores = oldman_ai.score_skills(oldman)
+	TEST_ASSERT((scores["strike"] || 0) > 0, "SCP-106 AI should value striking an adjacent human.")
+	TEST_ASSERT(oldman_ai.execute_best_skill(oldman), "SCP-106 AI failed to execute its strike skill.")
+	TEST_ASSERT(oldman_ai.last_skill_used == "strike", "SCP-106 AI did not record its strike skill.")
+	TEST_ASSERT(prey.weakened > 0, "SCP-106 strike should knock down its prey.")
+	qdel(prey)
+	qdel(oldman)
+
+	pass("SCP-082, SCP-049 and SCP-106 have tailored AIs that evaluate and use their skills.")
+	return 1
+
+/datum/unit_test/scp_lowpop_policy
+	name = "SCP low-pop policy gates autonomous AI and breaches"
+
+/datum/unit_test/scp_lowpop_policy/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP low-pop policy test.")
+	var/list/old_round_players = GLOB.round_player_list.Copy()
+	GLOB.round_player_list.Cut()
+	var/mob/living/carbon/human/scp082/gourmand = new /mob/living/carbon/human/scp082(T)
+	TEST_ASSERT(scp_lowpop_suppression_active(), "Low-pop suppression should be active with no joined players.")
+	TEST_ASSERT(get_scp_autonomous_threat_cap() == 0, "Low-pop threat cap should be zero.")
+	TEST_ASSERT(scp_autonomous_containment_scale() == 0, "Low-pop containment pressure should be disabled.")
+	TEST_ASSERT(!scp_can_run_autonomous_ai(gourmand), "Low-pop should suppress unpossessed hostile SCP AI.")
+	TEST_ASSERT(!scp_can_autonomously_breach(gourmand), "Low-pop should suppress autonomous hostile SCP breaches.")
+	TEST_ASSERT(scp_can_autonomously_breach(gourmand, TRUE), "Forced breaches should bypass low-pop suppression.")
+	var/datum/controller/subsystem/foundation_events/foundation = SSfoundation_events
+	TEST_ASSERT(foundation, "Foundation events subsystem missing.")
+	foundation.scp_lowpop_override = TRUE
+	TEST_ASSERT(scp_lowpop_override_active(), "Admin low-pop override flag should be active.")
+	TEST_ASSERT(!scp_lowpop_suppression_active(), "Admin override should disable low-pop suppression.")
+	TEST_ASSERT(get_scp_autonomous_threat_cap() > 0, "Admin override should lift the low-pop threat cap.")
+	TEST_ASSERT(scp_can_run_autonomous_ai(gourmand), "Admin override should allow SCP autonomous AI below population threshold.")
+	TEST_ASSERT(scp_can_autonomously_breach(gourmand), "Admin override should allow autonomous SCP breaches below population threshold.")
+	foundation.scp_lowpop_override = FALSE
+	for(var/i in 1 to SCP_LOWPOP_THRESHOLD)
+		GLOB.round_player_list += new /datum()
+	TEST_ASSERT(!scp_lowpop_suppression_active(), "Reaching the low-pop threshold should exit suppression.")
+	TEST_ASSERT(get_scp_autonomous_threat_cap() >= 1, "Threat cap should be positive at the low-pop threshold.")
+	TEST_ASSERT(scp_autonomous_containment_scale() > 0, "Containment pressure should resume at the low-pop threshold.")
+	GLOB.round_player_list.Cut()
+	GLOB.round_player_list += old_round_players
+	qdel(gourmand)
+	pass("SCP low-pop policy gates autonomous AI and breaches.")
+	return 1
+
+/datum/unit_test/scp247_1507_theming
+	name = "SCP-247 and SCP-1507: lore-aligned AI, containment and codex"
+
+/datum/unit_test/scp247_1507_theming/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP-247/1507 theming test.")
+
+	var/mob/living/simple_animal/hostile/scp247/kitty = new(T)
+	TEST_ASSERT(istype(kitty.ai_controller, /datum/ai_controller/scp247), "SCP-247 did not initialize its lure AI controller.")
+	TEST_ASSERT(kitty.min_fire_distance >= 7, "SCP-247 illusion field should cover a wider range.")
+	var/datum/ai_controller/scp247/kitty_ai = kitty.ai_controller
+	var/mob/living/carbon/human/victim = new /mob/living/carbon/human(T)
+	kitty_ai.begin_lure(victim)
+	TEST_ASSERT(kitty_ai.luring_target == victim && !kitty_ai.mauling, "SCP-247 should begin by luring its target.")
+	for(var/i in 1 to 4)
+		kitty_ai.on_petted(victim)
+	TEST_ASSERT(kitty_ai.mauling, "SCP-247 should maul after accepting enough affection.")
+	qdel(victim)
+	qdel(kitty)
+
+	var/mob/living/simple_animal/hostile/retaliate/scp1507/flamingo = new(T)
+	TEST_ASSERT(flamingo.SCP && flamingo.SCP.min_playercount == 15, "SCP-1507 should have a population gate.")
+	SSweather.set_weather(T.z, "Clear")
+	TEST_ASSERT(!flamingo.is_in_rain(), "SCP-1507 should not be distressed without active rain.")
+	TEST_ASSERT(SSscp_codex && SSscp_codex.manager && SSscp_codex.manager.entries["1507"], "SCP-1507 codex entry missing.")
+	qdel(flamingo)
+
+	var/obj/machinery/scp_recontainment/speaker/lure = new(T)
+	TEST_ASSERT(findtext(lure.name, "Handler Lure"), "SCP-1507 recontainment device should be framed as a handler lure.")
+	qdel(lure)
+
+	pass("SCP-247 and SCP-1507 match their lore: lure-and-maul AI, wider illusion, silent rain-averse flock, handler lure and codex.")
+	return 1
+
+/datum/unit_test/scp_research_phase1
+	name = "SCP research: unified console data, next steps, insight progress, safety and decay"
+
+/datum/unit_test/scp_research_phase1/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP research phase 1 test.")
+
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research("017")
+	var/mob/living/simple_animal/hostile/scp017/voidling = null
+	if(!research)
+		voidling = new /mob/living/simple_animal/hostile/scp017(T)
+		research = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research, "SCP-017 did not register a research datum.")
+	var/list/data = scp_database_full_data(null, "017", "detail")
+	TEST_ASSERT(islist(data["tier_thresholds"]) && length(data["tier_thresholds"]) == 5, "Research tier thresholds missing from console data.")
+	TEST_ASSERT(islist(data["tier_names"]) && length(data["tier_names"]) == 6, "Research tier names missing from console data.")
+	TEST_ASSERT(islist(data["experiments"]) && length(data["experiments"]) > 0, "Experiments not included in unified console data.")
+	var/found_step = FALSE
+	if(islist(data["next_steps"]))
+		for(var/list/step in data["next_steps"])
+			if(istext(step["text"]))
+				found_step = TRUE
+				break
+	TEST_ASSERT(found_step, "Next steps did not include any actionable research step.")
+
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	var/datum/scp_tech_tree/tree = D.tech_tree
+	D.observe_progress("anomaly_residual_charge", 5, 15, "017", null)
+	var/list/progress = tree.insight_progress["anomaly_residual_charge"]
+	TEST_ASSERT(islist(progress) && progress["current"] >= 5 && progress["target"] == 15, "Insight progress was not tracked.")
+
+	D.safety_rating = 100
+	D.record_safety_violation("safety_standard")
+	TEST_ASSERT(D.safety_rating == 95, "Safety violation should reduce the site safety rating.")
+	D.restore_safety(2)
+	TEST_ASSERT(D.safety_rating == 97, "Safe practice should restore the safety rating.")
+	D.safety_rating = 100
+
+	var/mob/living/carbon/human/scp106/oldman = new /mob/living/carbon/human/scp106(T)
+	if(!tree.nodes["basic_containment"].unlocked)
+		tree.unlock_node("basic_containment", "test")
+	var/datum/scp_tech_node/victim = tree.apply_round_decay("106")
+	TEST_ASSERT(victim, "Keter breach decay should select an unlocked capability node.")
+	TEST_ASSERT(!victim.unlocked && victim.decayed, "Decayed node should be locked and marked degraded.")
+	TEST_ASSERT(!tree.unlocked_nodes[victim.node_id], "Decayed node should be removed from unlocked nodes.")
+	TEST_ASSERT(victim.research_cost == round(victim.base_research_cost / 2), "Decayed node should re-purchase at half cost.")
+	victim.unlocked = TRUE
+	victim.decayed = FALSE
+	victim.research_cost = victim.base_research_cost
+	tree.unlocked_nodes[victim.node_id] = victim
+	qdel(oldman)
+	if(voidling)
+		qdel(voidling)
+	pass("SCP research phase 1 data, tracker, safety and decay behavior works.")
+	return 1
+
+/datum/unit_test/scp_research_phase2
+	name = "SCP research: timed procedures replace instant tests and enforce requirements"
+
+/datum/unit_test/scp_research_phase2/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP research phase 2 test.")
+	var/mob/living/scp/scp1128/voidling = new /mob/living/scp/scp1128(T)
+	TEST_ASSERT(voidling && voidling.SCP && voidling.SCP.research, "SCP-1128 did not register a research datum.")
+	var/datum/scp_research/research = voidling.SCP.research
+	research.research_level = SCP_RESEARCH_BASIC
+	var/datum/scp_experiment/instrumented = scp_experiment_get("instrumented_assay")
+	TEST_ASSERT(instrumented && instrumented.requires_tool == /obj/item/device/scp_anomaly_scanner, "Instrumented Assay should require an anomalous object scanner.")
+	var/datum/scp_experiment/cross_test = scp_experiment_get("cross_anomaly_test")
+	TEST_ASSERT(cross_test && cross_test.second_scp_required, "Cross-Anomaly Trial should require a second anomaly.")
+	var/datum/scp_experiment/field = scp_experiment_get("field_interaction")
+	TEST_ASSERT(field, "Direct Interaction Trial procedure is missing.")
+	TEST_ASSERT(scp_experiment_get("scp1507_flock_dynamics") && scp_experiment_get("scp247_affection_threshold"), "New per-SCP procedures are missing.")
+
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	var/list/reasons_no_tool = instrumented.get_reasons(research, "1128", researcher)
+	TEST_ASSERT(reasons_no_tool.len && findtext(jointext(reasons_no_tool, " "), "scanner"), "Missing scanner should be reported as a procedure requirement.")
+	var/obj/item/device/scp_anomaly_scanner/scanner = new /obj/item/device/scp_anomaly_scanner(researcher)
+	researcher.put_in_active_hand(scanner)
+	var/list/reasons_with_tool = instrumented.get_reasons(research, "1128", researcher)
+	TEST_ASSERT(!findtext(jointext(reasons_with_tool, " "), "scanner"), "Holding a scanner should satisfy the tool requirement.")
+	cross_test.second_scp_range = -1
+	var/list/cross_reasons = cross_test.get_reasons(research, "1128", researcher)
+	TEST_ASSERT(findtext(jointext(cross_reasons, " "), "another anomaly"), "Cross-Anomaly Trial should report the missing second anomaly.")
+	cross_test.second_scp_range = 8
+	TEST_ASSERT(scp_researcher_has_tool(researcher, /obj/item/device/scp_anomaly_scanner), "Scanner should be detected in hand.")
+	TEST_ASSERT(!scp_second_scp_in_range("1128", -1), "Lone anomaly should not satisfy the second anomaly requirement.")
+
+	TEST_ASSERT(!scp_research_handle_action("PRG_log_test", list("test_type" = "observation", "risk" = "low"), researcher, "1128", T, TRUE), "Instant test action should no longer be handled.")
+	TEST_ASSERT(start_scp_experiment("field_interaction", researcher, "1128"), "Direct Interaction Trial procedure should start.")
+	TEST_ASSERT(SSscp_experiments.is_running_for_designation("1128"), "Started procedure should be running.")
+	TEST_ASSERT(jointext(field.get_reasons(research, "1128", researcher), " "), "Second procedure on same anomaly should be blocked while one runs.")
+	TEST_ASSERT(abort_scp_experiment("1128", researcher), "Started procedure should abort cleanly.")
+	qdel(researcher)
+	qdel(voidling)
+	pass("SCP research phase 2 procedures enforce requirements and replace instant test actions.")
+	return 1
+
+/datum/unit_test/scp_research_phase3
+	name = "SCP research: project templates, team bonuses and specialization lock"
+
+/datum/unit_test/scp_research_phase3/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP research phase 3 test.")
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D, "Research director missing.")
+	D.reset_round_state()
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase3"
+	var/datum/scp_project_template/template = get_scp_project_template("containment_reinforcement")
+	TEST_ASSERT(template && template.required_points == 300 && template.reward_buff_stat == "containment_floor", "Containment Reinforcement template missing or malformed.")
+	var/datum/scp_project_template/cm_template = get_scp_project_template("countermeasure_trial")
+	TEST_ASSERT(cm_template && cm_template.requires_target && cm_template.reward_unlock_cm_node, "Countermeasure Field Trial template missing or malformed.")
+	TEST_ASSERT(scp_countermeasure_node_for_designation("513") == "cm_513_dampener", "Countermeasure node mapping helper failed.")
+
+	var/datum/scp_research_team/team = D.create_team("Phase 3 Test Team", researcher)
+	TEST_ASSERT(team && (researcher.ckey in team.members), "Team creation failed.")
+	var/mob/living/simple_animal/hostile/scp017/voidling = new /mob/living/simple_animal/hostile/scp017(T)
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research, "SCP-017 research datum missing.")
+
+	var/datum/researcher_profile/profile = SSresearcher_progression.get_profile(researcher.ckey)
+	var/xp_before = profile.xp
+	var/datum/scp_research_project/project = D.create_project_from_template("containment_reinforcement", researcher)
+	TEST_ASSERT(project && project.template_id == "containment_reinforcement", "Project creation from template failed.")
+	TEST_ASSERT(project.team_id == team.id, "Project should auto-link to the creator's team.")
+	TEST_ASSERT(project.proposed_by_ckey == researcher.ckey && (researcher.ckey in project.contributors), "Project proposer should be recorded as contributor.")
+	TEST_ASSERT(D.approve_project(project, researcher), "Project approval failed.")
+	var/pool_before = D.site_research_points
+	project.contributed_points = project.required_points - 5
+	D.on_points_earned(research, 10, "phase3_test", researcher)
+	TEST_ASSERT(project.status == "completed", "Project should complete when contributed points reach required points.")
+	TEST_ASSERT(D.get_buff_bonus("containment_floor") >= 5, "Completed containment project should grant the containment floor buff.")
+	TEST_ASSERT(D.site_research_points > pool_before, "Completed project should award a site pool bonus.")
+	var/expected_xp = round(template.reward_xp * 1.1)
+	TEST_ASSERT(profile.xp - xp_before == expected_xp, "Team project should award reward XP plus 10% team bonus.")
+	TEST_ASSERT(length(D.get_active_buffs_data()) >= 1, "Active project buff data missing.")
+
+	var/datum/scp_experiment/instrumented = scp_experiment_get("instrumented_assay")
+	TEST_ASSERT(instrumented.get_test_category() == "passive", "Procedure test category mapping failed.")
+	TEST_ASSERT(SSresearcher_progression.set_specialization(researcher.ckey, "memetic_science"), "Initial specialization selection should be allowed.")
+	TEST_ASSERT(profile.round_active, "Research activity should mark the researcher active for the round.")
+	TEST_ASSERT(!SSresearcher_progression.set_specialization(researcher.ckey, "field_research"), "Specialization should lock after research activity starts this round.")
+	TEST_ASSERT(SSresearcher_progression.can_change_specialization(researcher.ckey, "field_research"), "Locked specialization change should report a reason.")
+	D.reset_round_state()
+	TEST_ASSERT(!profile.round_active, "Round reset should clear researcher activity lock.")
+	TEST_ASSERT(SSresearcher_progression.set_specialization(researcher.ckey, "field_research"), "Specialization change should be allowed again after round reset.")
+	TEST_ASSERT(D.get_buff_bonus("containment_floor") == 0, "Round reset should clear active project buffs.")
+	SSresearcher_progression.profiles -= researcher.ckey
+	qdel(voidling)
+	qdel(researcher)
+	pass("SCP research phase 3 project templates, team XP and specialization locks work.")
+	return 1
+
+/datum/unit_test/scp_research_phase4
+	name = "SCP research: buff display, codex hints, expanded procedures and team picker"
+
+/datum/unit_test/scp_research_phase4/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP research phase 4 test.")
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D, "Research director missing.")
+	D.reset_round_state()
+	D.add_site_buff("ut_buff", "Test Research Buff", "research_multiplier", 0.10, 5 MINUTES)
+	var/list/buffs = D.get_active_buffs_data()
+	TEST_ASSERT(length(buffs) == 1 && findtext(buffs[1]["display"], "+10% research"), "Buff data should include a formatted display string.")
+	D.reset_round_state()
+
+	var/mob/living/carbon/human/scp912/armor = new /mob/living/carbon/human/scp912(T)
+	TEST_ASSERT(armor && armor.SCP && armor.SCP.research, "SCP-912 did not register a research datum.")
+	var/list/research_data = armor.SCP.research.get_data()
+	TEST_ASSERT(!("can_test" in research_data), "Legacy can_test field should be removed from research data.")
+
+	var/datum/scp_experiment/meter_audit = scp_experiment_get("containment_audit")
+	TEST_ASSERT(meter_audit && meter_audit.requires_tool == /obj/item/device/scp_containment_meter, "Containment Stress Audit should require a containment meter.")
+	TEST_ASSERT(meter_audit.equipment_label() == "a containment meter", "Containment meter equipment label incorrect.")
+	TEST_ASSERT(scp_experiment_get("scp457_combustion_assay") && scp_experiment_get("scp1048_assembly_study") && scp_experiment_get("scp610_infection_assay") && scp_experiment_get("scp343_compliance_interview") && scp_experiment_get("scp2427_starvation_study"), "New per-SCP procedures are missing.")
+
+	var/list/cm_data = get_countermeasure_data("096")
+	TEST_ASSERT(cm_data && cm_data["name"] == "SCRAMBLE Goggles" && cm_data["node_id"] == "cm_096_scramble_goggles", "SCP-096 countermeasure data missing.")
+	TEST_ASSERT(scp_countermeasure_node_for_designation("035") == "cm_035_memetic_scrubber" && scp_countermeasure_node_for_designation("966") == "cm_966_thermal_optics", "New countermeasure node mappings missing.")
+	TEST_ASSERT(D.tech_tree.get_node("cm_096_scramble_goggles") && D.tech_tree.get_node("cm_035_memetic_scrubber") && D.tech_tree.get_node("cm_966_thermal_optics"), "New countermeasure tech nodes missing.")
+	TEST_ASSERT(D.tech_tree.get_node("peer_review_boards") && D.tech_tree.get_node("trauma_mitigation") && D.tech_tree.get_node("signal_analysis") && D.tech_tree.get_node("prototype_machining"), "New capability tech nodes missing.")
+
+	var/list/codex_display = SSscp_codex?.manager ? SSscp_codex.manager.get_entry_display("ut_phase4_ckey", "999") : null
+	TEST_ASSERT(islist(codex_display) && istext(codex_display["next_unlock"]), "Codex display should explain the next unlock step.")
+	if(SSscp_codex?.manager)
+		SSscp_codex.manager.player_codexes -= "ut_phase4_ckey"
+
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase4"
+	var/datum/scp_research_team/team_a = D.create_team("Alpha Phase 4 Team", researcher)
+	var/datum/scp_research_team/team_b = D.create_team("Beta Phase 4 Team", researcher)
+	var/datum/scp_research_project/project = D.create_project_from_template("cross_anomaly_survey", researcher, null, team_b.id)
+	TEST_ASSERT(project && project.team_id == team_b.id && team_b.id != team_a.id, "Explicit team picker should override auto team assignment.")
+	D.reset_round_state()
+	SSresearcher_progression.profiles -= researcher.ckey
+	qdel(researcher)
+	qdel(armor)
+	pass("SCP research phase 4 formatting, content and team picker behavior works.")
+	return 1
+
+/datum/unit_test/scp939_sound_ai
+	name = "SCP-939: own AI only pursues heard sounds and does not smash windows"
+
+/datum/unit_test/scp939_sound_ai/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP-939 AI test.")
+	var/turf/mid
+	var/turf/target_turf
+	for(var/direction in list(EAST, WEST, NORTH, SOUTH))
+		var/turf/a = get_step(T, direction)
+		var/turf/b = a ? get_step(a, direction) : null
+		if(!a || !b || a.density || b.density || a.opacity || b.opacity)
+			continue
+		var/blocked = FALSE
+		for(var/atom/A in a)
+			if(A.opacity)
+				blocked = TRUE
+				break
+		for(var/atom/A in b)
+			if(A.opacity)
+				blocked = TRUE
+				break
+		if(blocked)
+			continue
+		mid = a
+		target_turf = b
+		break
+	TEST_ASSERT(mid && target_turf, "No clear 2-tile test line available for SCP-939 AI test.")
+	var/mob/living/simple_animal/hostile/scp939/hunter = new /mob/living/simple_animal/hostile/scp939(T)
+	TEST_ASSERT(hunter && istype(hunter.ai_controller, /datum/ai_controller/scp939), "SCP-939 did not initialize its own AI controller.")
+	var/datum/ai_controller/scp939/controller = hunter.ai_controller
+	controller.paused = TRUE
+	var/mob/living/carbon/human/prey = new /mob/living/carbon/human(target_turf)
+	prey.noise_level = 0
+	hunter.add_perceived(prey, "sound")
+	controller.set_blackboard_key(AI_BB_TARGET, prey)
+	var/datum/bt_node/action/scp939_validate/validate = new
+	TEST_ASSERT(validate.tick(controller) == BT_FAILURE, "Silent targets should be rejected even if a stale perceived entry exists.")
+	TEST_ASSERT(!controller.get_blackboard_value(AI_BB_TARGET), "Silent target should be cleared from the blackboard.")
+
+	prey.noise_level = 10
+	hunter.add_perceived(prey, "sound")
+	controller.set_blackboard_key(AI_BB_TARGET, prey)
+	TEST_ASSERT(validate.tick(controller) == BT_SUCCESS, "A noisy target in earshot should validate as prey.")
+
+	var/obj/structure/window/basic/glass = new /obj/structure/window/basic(mid)
+	TEST_ASSERT(glass && glass.density, "Test window did not initialize.")
+	var/window_health = glass.get_current_health()
+	hunter.add_perceived(prey, "pack")
+	controller.use_pathfinding = FALSE
+	var/datum/bt_node/action/scp939_move_to_sound/mover = new
+	TEST_ASSERT(mover.tick(controller) == BT_FAILURE, "939 should give up on prey behind a dense window instead of smashing it.")
+	TEST_ASSERT(glass.get_current_health() == window_health, "939 should not damage windows while moving.")
+	TEST_ASSERT(!controller.get_blackboard_value(AI_BB_TARGET), "Blocked target should be cleared.")
+	qdel(glass)
+	qdel(prey)
+	qdel(hunter)
+	pass("SCP-939 AI only hunts heard prey and refuses to smash windows.")
+	return 1

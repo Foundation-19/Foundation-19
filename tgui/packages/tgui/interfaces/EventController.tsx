@@ -136,6 +136,10 @@ type Data = {
   overwhelmingSecurity: boolean;
   morale: number;
   feedbackPacing: boolean;
+  scpLowpopOverride: boolean;
+  scpPopulation: number;
+  scpLowpopThreshold: number;
+  scpLowpopSuppressed: boolean;
   roundStart: number;
   now: number;
   counts: {
@@ -282,6 +286,13 @@ export class EventController extends Component {
               </LabeledList.Item>
               <LabeledList.Item label="Morale">
                 {data.morale || 0}
+              </LabeledList.Item>
+              <LabeledList.Item label="SCP Low-Pop">
+                {data.scpLowpopOverride
+                  ? 'OVERRIDE ACTIVE - SCP AI and breaches forced on'
+                  : data.scpLowpopSuppressed
+                    ? `SUPPRESSED (${data.scpPopulation || 0}/${data.scpLowpopThreshold || 0} joined players)`
+                    : `ACTIVE (${data.scpPopulation || 0}/${data.scpLowpopThreshold || 0} joined players)`}
               </LabeledList.Item>
               <LabeledList.Item label="Latejoin Antag Roll">
                 {data.latejoinAntagChance || 0}% chance (urgent / want /
@@ -490,13 +501,26 @@ export class EventController extends Component {
                       onClick={() => act('director_random_event')}
                     />
                   </Flex.Item>
-                  <Flex.Item>
-                    <Button
-                      icon="list"
-                      content="Set Tier"
-                      onClick={() => act('director_set_tier')}
-                    />
-                  </Flex.Item>
+              <Flex.Item mr={1}>
+                <Button.Checkbox
+                  checked={data.scpLowpopOverride}
+                  tooltip="Bypass low-pop SCP inactivity: unpossessed SCP AI and autonomous breaches ignore population, minimum-player and threat-cap gates for this round"
+                  onClick={() =>
+                    act('set_value', {
+                      name: 'scpLowpopOverride',
+                      value: !data.scpLowpopOverride,
+                    })
+                  }>
+                  Override SCP Low-Pop Lock
+                </Button.Checkbox>
+              </Flex.Item>
+              <Flex.Item>
+                <Button
+                  icon="book"
+                  content="Storyteller"
+                  onClick={() => act('storyteller')}
+                />
+              </Flex.Item>
                 </Flex>
                 <LabeledList>
                   <LabeledList.Item label="Tier">

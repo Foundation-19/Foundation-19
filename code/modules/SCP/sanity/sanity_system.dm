@@ -311,7 +311,7 @@
 				scp_exposures[desg] = 0
 	if(breach_pressure > 0)
 		if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
-			breach_pressure *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
+			breach_pressure *= max(0, 1 - GLOB.scp_research_director.get_sanity_resist_total())
 		if(breach_pressure > 0)
 			adjust_sanity(-min(breach_pressure, 1.0), "breach_exposure")
 	if(SSweather)
@@ -320,7 +320,7 @@
 			var/dread = ambient.ambient_dread()
 			if(dread > 0)
 				if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
-					dread *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
+					dread *= max(0, 1 - GLOB.scp_research_director.get_sanity_resist_total())
 				if(dread > 0)
 					hallucination_level = clamp(hallucination_level + dread, 0, 100)
 					adjust_sanity(-dread, "weather")
@@ -456,7 +456,7 @@
 		return
 	// Site tech tree (Cognitive branch) reduces SCP exposure severity.
 	if(GLOB.scp_research_director)
-		severity = round(severity * (1 - GLOB.scp_research_director.tech_tree.get_sanity_resist()), 1)
+		severity = round(severity * (1 - GLOB.scp_research_director.get_sanity_resist_total()), 1)
 		if(severity <= 0)
 			return
 	// A contained anomaly examined through its window is part of the daily

@@ -315,7 +315,7 @@
 
 /datum/scp_personality_trait/scp1507/bold
 	name = "Bold"
-	description = "SCP-1507 instances approach personnel directly, honking demands for attention."
+	description = "SCP-1507 instances approach personnel directly, standing silently and far too close as if demanding attention."
 	dscp_id = "1507"
 	effects = list("approach_range" = 1.4)
 

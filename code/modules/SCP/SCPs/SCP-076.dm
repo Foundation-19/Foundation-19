@@ -94,6 +94,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 
 	switch(current_state)
 		if(SCP076_STATE_DORMANT)

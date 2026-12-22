@@ -21,6 +21,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/list/safety_protocols = list()
 	var/list/achievements = list()
 	var/list/research_log = list()
+	var/list/active_buffs = list()
 
 	// Safety model: extreme tests + revoked projects hurt; rating scales point gains.
 	var/safety_rating = 100
@@ -40,15 +41,35 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		GLOB.scp_research_director.load_persistent_data()
 	return 1
 
+/hook/roundstart/proc/resetScpResearchRound()
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.reset_round_state()
+	return 1
+
+/datum/scp_research_director/proc/reset_round_state()
+	safety_rating = 100
+	initialize_safety_protocols()
+	projects = list()
+	teams = list()
+	research_log = list()
+	achievements = list()
+	active_buffs = list()
+	next_project_id = 1
+	next_team_id = 1
+	if(GLOB.scp_research_tracker)
+		GLOB.scp_research_tracker.reset_round_state()
+	if(SSresearcher_progression)
+		SSresearcher_progression.reset_round_state()
+
 // ---------------------------------------------------------------------------
 // Point economy
 // ---------------------------------------------------------------------------
 
 // Called from /datum/scp_research/add_research_points -- every point earned on
 // any SCP also feeds the site pool and any active project targeting that SCP.
-/datum/scp_research_director/proc/on_points_earned(datum/scp_research/research, amount, source)
+/datum/scp_research_director/proc/on_points_earned(datum/scp_research/research, amount, source, mob/actor = null)
 	if(!research || amount <= 0)
-		return
+		return 0
 	total_points_earned += amount
 	// Safety rating scales the site pool gains.
 	var/rating_mult = 1
@@ -57,7 +78,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	else if(safety_rating < 50)
 		rating_mult = 0.75
 	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
-	var/credited = round(amount * tech_tree.get_research_multiplier() * rating_mult * morale_mult * research_boost_multiplier, 1)
+	var/credited = round(amount * get_research_multiplier_total() * rating_mult * morale_mult * research_boost_multiplier, 1)
 	site_research_points += credited
 	// Credit projects targeting this SCP.
 	for(var/datum/scp_research_project/project in projects)
@@ -66,12 +87,17 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		if(project.scp_targets.len && !(research.designation in project.scp_targets))
 			continue
 		project.contributed_points += credited
-		project.contribution_log += list(list("source" = source, "amount" = credited, "time" = station_time_timestamp()))
+		if(actor?.ckey)
+			project.contributor_credit[actor.ckey] = (project.contributor_credit[actor.ckey] || 0) + credited
+			if(!(actor.ckey in project.contributors))
+				project.contributors += actor.ckey
+		project.contribution_log += list(list("source" = source, "amount" = credited, "by" = actor ? actor.ckey : null, "time" = station_time_timestamp()))
 		if(project.contributed_points >= project.required_points)
 			complete_project(project)
 	add_research_log("POINTS", "SCP-[research.designation] gained [amount] points from [source] (site pool +[credited]).")
+	return credited
 
-/datum/scp_research_director/proc/award_pool_points(amount, source)
+/datum/scp_research_director/proc/award_pool_points(amount, source, log_tag = "COLLABORATION")
 	if(amount <= 0)
 		return 0
 	total_points_earned += amount
@@ -81,10 +107,10 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	else if(safety_rating < 50)
 		rating_mult = 0.75
 	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
-	var/tech_mult = tech_tree ? tech_tree.get_research_multiplier() : 1
+	var/tech_mult = get_research_multiplier_total()
 	var/credited = round(amount * tech_mult * rating_mult * morale_mult * research_boost_multiplier, 1)
 	site_research_points += credited
-	add_research_log("COLLABORATION", "Site pool +[credited] from [source].")
+	add_research_log(log_tag, "Site pool +[credited] from [source].")
 	return credited
 
 /datum/scp_research_director/proc/get_pool()
@@ -95,6 +121,67 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		return FALSE
 	site_research_points -= amount
 	return TRUE
+
+/datum/scp_research_director/proc/get_research_multiplier_total()
+	return (tech_tree ? tech_tree.get_research_multiplier() : 1) + get_buff_bonus("research_multiplier")
+
+/datum/scp_research_director/proc/get_sanity_resist_total()
+	return (tech_tree ? tech_tree.get_sanity_resist() : 0) + get_buff_bonus("sanity_resist")
+
+/datum/scp_research_director/proc/get_containment_floor_total()
+	return (tech_tree ? tech_tree.get_containment_floor() : 0) + get_buff_bonus("containment_floor")
+
+/datum/scp_research_director/proc/prune_buffs()
+	if(!active_buffs)
+		active_buffs = list()
+	for(var/buff_id in active_buffs.Copy())
+		var/list/buff = active_buffs[buff_id]
+		if(!buff || world.time >= buff["expires_at"])
+			active_buffs.Remove(buff_id)
+
+/datum/scp_research_director/proc/add_site_buff(buff_id, buff_name, stat, amount, duration)
+	if(!buff_id || !stat || amount == 0 || duration <= 0)
+		return
+	prune_buffs()
+	var/expires_at = world.time + duration
+	var/list/existing = active_buffs[buff_id]
+	if(existing)
+		existing["amount"] = max(existing["amount"] || 0, amount)
+		existing["expires_at"] = max(existing["expires_at"] || 0, expires_at)
+		existing["name"] = buff_name
+		existing["stat"] = stat
+	else
+		active_buffs[buff_id] = list("id" = buff_id, "name" = buff_name, "stat" = stat, "amount" = amount, "expires_at" = expires_at)
+	add_research_log("BONUS", "Active project buff: [buff_name] ([stat] [amount]) for [round(duration / (1 MINUTES), 1)] minutes.")
+
+/datum/scp_research_director/proc/get_buff_bonus(stat)
+	prune_buffs()
+	var/total = 0
+	for(var/buff_id in active_buffs)
+		var/list/buff = active_buffs[buff_id]
+		if(buff && buff["stat"] == stat)
+			total += buff["amount"] || 0
+	return total
+
+/datum/scp_research_director/proc/get_active_buffs_data()
+	prune_buffs()
+	var/list/out = list()
+	for(var/buff_id in active_buffs)
+		var/list/buff = active_buffs[buff_id]
+		if(!buff)
+			continue
+		var/amount = buff["amount"]
+		var/amount_text = "+[amount]"
+		switch(buff["stat"])
+			if("research_multiplier")
+				amount_text = "+[round(amount * 100)]% research"
+			if("sanity_resist")
+				amount_text = "+[round(amount * 100)]% sanity resistance"
+			if("containment_floor")
+				amount_text = "+[amount]% containment floor"
+		var/seconds_left = max(0, round((buff["expires_at"] - world.time) / 10))
+		out += list(list("id" = buff_id, "name" = buff["name"], "stat" = buff["stat"], "amount" = amount, "seconds_left" = seconds_left, "display" = "[buff["name"]]: [amount_text] ([seconds_left]s left)"))
+	return out
 
 // ---------------------------------------------------------------------------
 // Tech tree actions
@@ -137,17 +224,17 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 
 /datum/scp_research_director/proc/apply_node_bonuses(datum/scp_tech_node/node)
 	if(node.bonus_research_multiplier)
-		add_research_log("BONUS", "Site research multiplier now [round((tech_tree.get_research_multiplier() - 1) * 100)]%.")
+		add_research_log("BONUS", "Site research multiplier now [round((get_research_multiplier_total() - 1) * 100)]%.")
 	if(node.bonus_sanity_resist)
-		add_research_log("BONUS", "Site SCP-exposure sanity resistance now [round(tech_tree.get_sanity_resist() * 100)]%.")
+		add_research_log("BONUS", "Site SCP-exposure sanity resistance now [round(get_sanity_resist_total() * 100)]%.")
 	if(node.bonus_containment_floor)
-		add_research_log("BONUS", "Containment zone integrity floor now [tech_tree.get_containment_floor()]%.")
+		add_research_log("BONUS", "Containment zone integrity floor now [get_containment_floor_total()]%.")
 
 // ---------------------------------------------------------------------------
 // Research projects
 // ---------------------------------------------------------------------------
 
-/datum/scp_research_director/proc/create_project(title, description, list/scp_targets, required_points, mob/proposer)
+/datum/scp_research_director/proc/create_project(title, description, list/scp_targets, required_points, mob/proposer, template_id = null, team_id = null)
 	if(!title || !required_points)
 		return null
 	var/datum/scp_research_project/project = new
@@ -157,9 +244,40 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	project.scp_targets = scp_targets ? scp_targets.Copy() : list()
 	project.required_points = required_points
 	project.proposed_by = proposer ? strip_html_properly(key_name(proposer)) : "system"
+	project.proposed_by_ckey = proposer ? proposer.ckey : null
 	project.status = PROJECT_PROPOSED
+	project.template_id = template_id
+	if(proposer?.ckey)
+		project.contributors += proposer.ckey
+	var/datum/scp_research_team/user_team = team_id ? find_team_by_id(team_id) : null
+	if(!user_team)
+		user_team = get_team_for_user(proposer)
+	if(user_team)
+		assign_project_team(project, user_team)
 	projects += project
 	add_research_log("PROJECT", "New project proposed: '[title]' by [project.proposed_by].")
+	return project
+
+/datum/scp_research_director/proc/create_project_from_template(template_id, mob/proposer, selected_scp = null, team_id = null)
+	var/datum/scp_project_template/template = get_scp_project_template(template_id)
+	if(!template)
+		return null
+	if(template.requires_target && !selected_scp)
+		return null
+	var/list/targets = list()
+	if(selected_scp)
+		targets += selected_scp
+	var/datum/scp_research_project/project = create_project(template.title, template.description, targets, template.required_points, proposer, template.id, team_id)
+	if(!project)
+		return null
+	project.focus = template.focus
+	project.reward_xp = template.reward_xp
+	project.reward_buff_id = template.reward_buff_id
+	project.reward_buff_name = template.reward_buff_name
+	project.reward_buff_stat = template.reward_buff_stat
+	project.reward_buff_amount = template.reward_buff_amount
+	project.reward_buff_duration = template.reward_buff_duration
+	project.reward_unlock_cm_node = template.reward_unlock_cm_node
 	return project
 
 /datum/scp_research_director/proc/approve_project(datum/scp_research_project/project, mob/approver)
@@ -189,10 +307,83 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	achievements += list(list("type" = "project_complete", "name" = project.title, "by" = project.team_id ? "[project.team_id]" : "site staff", "time" = station_time_timestamp()))
 	add_research_log("PROJECT", "Project '[project.title]' COMPLETED. Breakthrough bonus +[bonus] site points.")
 	log_and_message_staff("RESEARCH: Project '[project.title]' completed. Breakthrough bonus +[bonus] points.")
+	if(project.reward_buff_id && project.reward_buff_stat && project.reward_buff_amount)
+		add_site_buff(project.reward_buff_id, project.reward_buff_name, project.reward_buff_stat, project.reward_buff_amount, project.reward_buff_duration)
+	if(project.reward_unlock_cm_node && length(project.scp_targets))
+		for(var/desg in project.scp_targets)
+			var/node_id = scp_countermeasure_node_for_designation(desg)
+			var/datum/scp_tech_node/node = node_id && tech_tree ? tech_tree.get_node(node_id) : null
+			if(node && !node.unlocked)
+				tech_tree.unlock_node(node_id, project.proposed_by_ckey)
+				apply_node_bonuses(node)
+				add_research_log("PROJECT", "Project '[project.title]' unlocked countermeasure node '[node.name]' for SCP-[desg].")
+				save_persistent_data()
+	if(project.reward_xp > 0 && SSresearcher_progression)
+		var/datum/scp_research_team/project_team = find_team_by_id(project.team_id)
+		var/list/paid = list()
+		for(var/ckey in project.contributors)
+			if(!ckey)
+				continue
+			var/datum/researcher_profile/profile = SSresearcher_progression.get_profile(ckey)
+			if(!profile)
+				continue
+			var/xp_gain = project.reward_xp
+			if(project_team && (ckey in project_team.members))
+				xp_gain = round(xp_gain * 1.1)
+			SSresearcher_progression.award_xp(profile, xp_gain, "project:[project.id]")
+			paid += list(list("ckey" = ckey, "xp" = xp_gain))
+			var/client/C = GLOB.ckey_directory[ckey]
+			if(C?.mob)
+				to_chat(C.mob, SPAN_NOTICE("<b>Research Project:</b> '[project.title]' completed (+[xp_gain] XP)."))
+		if(length(paid))
+			add_research_log("PROJECT", "Contributors awarded project XP: [length(paid)] researcher(s).")
 
 // ---------------------------------------------------------------------------
 // Research teams
 // ---------------------------------------------------------------------------
+
+/datum/scp_research_director/proc/find_team_by_id(team_id)
+	for(var/datum/scp_research_team/team in teams)
+		if(team.id == team_id)
+			return team
+	return null
+
+/datum/scp_research_director/proc/get_team_for_user(mob/user)
+	if(!user?.ckey)
+		return null
+	var/datum/scp_research_team/fallback = null
+	for(var/datum/scp_research_team/team in teams)
+		if(team.leader_ckey == user.ckey)
+			return team
+		if(user.ckey in team.members)
+			fallback = team
+	return fallback
+
+/datum/scp_research_director/proc/assign_project_team(datum/scp_research_project/project, datum/scp_research_team/team)
+	if(!project || !team)
+		return FALSE
+	project.team_id = team.id
+	for(var/ckey in team.members)
+		if(ckey && !(ckey in project.contributors))
+			project.contributors += ckey
+	return TRUE
+
+/datum/scp_research_director/proc/get_project_templates_data()
+	ensure_scp_project_templates()
+	var/list/out = list()
+	for(var/template_id in GLOB.scp_project_templates)
+		var/datum/scp_project_template/template = GLOB.scp_project_templates[template_id]
+		out += list(list(
+			"id" = template.id,
+			"title" = template.title,
+			"description" = template.description,
+			"focus" = template.focus,
+			"required_points" = template.required_points,
+			"requires_target" = template.requires_target,
+			"target_hint" = template.target_hint,
+			"reward_text" = template.get_reward_text(),
+		))
+	return out
 
 /datum/scp_research_director/proc/create_team(team_name, mob/leader)
 	var/datum/scp_research_team/team = new
@@ -298,15 +489,17 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 
 /datum/scp_research_director/proc/record_safety_violation(protocol_id)
 	safety_violations++
+	safety_rating = max(0, safety_rating - 5)
 	for(var/protocol in safety_protocols)
 		if(protocol["id"] == protocol_id)
 			protocol["violations"]++
 			break
-	update_safety_rating()
 	add_research_log("SAFETY", "Safety violation recorded ([protocol_id]). Rating now [safety_rating].")
 
-/datum/scp_research_director/proc/update_safety_rating()
-	safety_rating = max(0, 100 - safety_violations * 5)
+/datum/scp_research_director/proc/restore_safety(amount)
+	if(amount <= 0 || safety_rating >= 100)
+		return
+	safety_rating = min(100, safety_rating + amount)
 
 // Extreme-risk tests require sign-off and damage the safety rating.
 /datum/scp_research_director/proc/on_extreme_test(designation)
@@ -326,6 +519,12 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		var/newly = tech_tree.mark_insight_discovered(trigger_id, discoverer ? discoverer.ckey : null)
 		if(newly)
 			var/datum/scp_tech_node/node = tech_tree.get_node(tech_tree.insight_trigger_to_node(trigger_id))
+			var/xp_awarded = 0
+			if(discoverer?.ckey && SSresearcher_progression)
+				xp_awarded = SSresearcher_progression.credit_insight_discovery(discoverer.ckey, trigger_id)
+			var/pool_gain = award_pool_points(50, "discovery:[trigger_id]", "INSIGHT")
+			if(discoverer && xp_awarded)
+				to_chat(discoverer, SPAN_NOTICE("Discovery logged: +[xp_awarded] XP | Site pool +[pool_gain]."))
 			if(node)
 				add_research_log("INSIGHT", "Discovery: '[node.name]' is now available for research.[discoverer ? " Credited to [key_name(discoverer)]." : ""]")
 				log_game("SCP Research Web: insight '[trigger_id]' discovered by [discoverer ? key_name(discoverer) : "unknown"].")
@@ -337,6 +536,13 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 					if(job && (job.department_flag & SCI))
 						to_chat(H, SPAN_NOTICE("<b>Research Discovery:</b> New phenomenon documented by [discoverer ? discoverer.real_name : "field personnel"] - '[node.name]' is now available in the research web."))
 			return TRUE
+	return FALSE
+
+/datum/scp_research_director/proc/observe_progress(trigger_id, current, target, scp_designation = null, mob/discoverer = null)
+	if(!trigger_id || !tech_tree || !target || target <= 0)
+		return FALSE
+	if(tech_tree.record_insight_progress(trigger_id, current, target))
+		return observe_event(trigger_id, scp_designation, discoverer)
 	return FALSE
 
 /// Called from round-end teardown when an SCP is left unrecontained.
@@ -450,7 +656,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		var/list/tt = Q.item[5] ? json_decode(Q.item[5]) : null
 		if(islist(tt))
 			tech_tree.deserialize(tt)
-		update_safety_rating()
+		safety_rating = clamp(safety_rating, 0, 100)
 		qdel(Q)
 		log_game("SCP Research Director: loaded [tech_tree.unlocked_nodes.len] unlocked tech nodes, [site_research_points] site points (SQL).")
 		return TRUE
@@ -476,7 +682,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		total_points_earned = data["total_points_earned"] || 0
 		safety_violations = data["safety_violations"] || 0
 		tech_tree.deserialize(data["tech_tree"])
-		update_safety_rating()
+		safety_rating = 100
 		save_persistent_data()
 		log_game("SCP Research Director: loaded [tech_tree.unlocked_nodes.len] unlocked tech nodes, [site_research_points] site points (JSON).")
 
@@ -498,13 +704,47 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/approval_time
 	var/completion_time
 	var/team_id
+	var/template_id
+	var/focus = "Research"
+	var/proposed_by_ckey
+	var/reward_xp = 0
+	var/reward_buff_id
+	var/reward_buff_name
+	var/reward_buff_stat
+	var/reward_buff_amount = 0
+	var/reward_buff_duration = 0
+	var/reward_unlock_cm_node = FALSE
 	var/list/contributors = list()  // ckeys of researchers who joined
+	var/list/contributor_credit = list() // ckey -> credited site points
 	var/list/contribution_log = list()
+
+/datum/scp_research_project/proc/get_reward_text()
+	var/list/parts = list()
+	if(reward_xp > 0)
+		parts += "+[reward_xp] XP to contributors"
+	if(reward_buff_name && reward_buff_amount != 0)
+		var/amount_text = "+[reward_buff_amount]"
+		switch(reward_buff_stat)
+			if("research_multiplier")
+				amount_text = "+[round(reward_buff_amount * 100)]% research"
+			if("sanity_resist")
+				amount_text = "+[round(reward_buff_amount * 100)]% sanity resistance"
+			if("containment_floor")
+				amount_text = "+[reward_buff_amount]% containment floor"
+		parts += "[reward_buff_name] for [round(reward_buff_duration / (1 MINUTES))] min ([amount_text])"
+	if(reward_unlock_cm_node)
+		parts += "unlocks the target anomaly's countermeasure node"
+	parts += "breakthrough site pool bonus"
+	return jointext(parts, "; ")
 
 /datum/scp_research_project/proc/get_data()
 	var/list/contributor_names = list()
 	for(var/ckey in contributors)
 		contributor_names += resolve_ckey_to_character(ckey)
+	var/list/credit_rows = list()
+	for(var/ckey in contributor_credit)
+		credit_rows += list(list("name" = resolve_ckey_to_character(ckey), "points" = round(contributor_credit[ckey], 1)))
+	var/datum/scp_research_team/team = GLOB.scp_research_director ? GLOB.scp_research_director.find_team_by_id(team_id) : null
 	return list(
 		"id" = id,
 		"title" = title,
@@ -516,8 +756,13 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		"proposed_by" = proposed_by,
 		"approved_by" = approved_by,
 		"team_id" = team_id,
+		"team_name" = team ? team.name : null,
+		"template_id" = template_id,
+		"focus" = focus,
+		"reward_text" = get_reward_text(),
 		"contributors" = contributor_names,
 		"contributors_raw" = contributors,
+		"contributor_credit" = credit_rows,
 	)
 
 
@@ -559,3 +804,108 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	if(C && C.mob && C.mob.real_name)
 		return C.mob.real_name
 	return the_ckey
+
+
+// ---------------------------------------------------------------------------
+// Project templates
+// ---------------------------------------------------------------------------
+
+GLOBAL_LIST_EMPTY(scp_project_templates)
+
+/proc/ensure_scp_project_templates()
+	if(length(GLOB.scp_project_templates))
+		return
+	for(var/template_type in subtypesof(/datum/scp_project_template))
+		var/datum/scp_project_template/template = new template_type
+		if(!template.id)
+			continue
+		GLOB.scp_project_templates[template.id] = template
+
+/proc/get_scp_project_template(template_id)
+	ensure_scp_project_templates()
+	return GLOB.scp_project_templates[template_id]
+
+/datum/scp_project_template
+	var/id
+	var/title
+	var/description
+	var/focus = "Research"
+	var/required_points = 300
+	var/requires_target = FALSE
+	var/target_hint = "Select an anomaly in the Anomalies tab first."
+	var/reward_xp = 100
+	var/reward_buff_id
+	var/reward_buff_name
+	var/reward_buff_stat
+	var/reward_buff_amount = 0
+	var/reward_buff_duration = 15 MINUTES
+	var/reward_unlock_cm_node = FALSE
+
+/datum/scp_project_template/proc/get_reward_text()
+	var/list/parts = list()
+	if(reward_xp > 0)
+		parts += "+[reward_xp] XP to contributors"
+	if(reward_buff_name && reward_buff_amount != 0)
+		var/amount_text = "+[reward_buff_amount]"
+		switch(reward_buff_stat)
+			if("research_multiplier")
+				amount_text = "+[round(reward_buff_amount * 100)]% research"
+			if("sanity_resist")
+				amount_text = "+[round(reward_buff_amount * 100)]% sanity resistance"
+			if("containment_floor")
+				amount_text = "+[reward_buff_amount]% containment floor"
+		parts += "[reward_buff_name] for [round(reward_buff_duration / (1 MINUTES))] min ([amount_text])"
+	if(reward_unlock_cm_node)
+		parts += "unlocks the target anomaly's countermeasure node"
+	parts += "breakthrough site pool bonus"
+	return jointext(parts, "; ")
+
+/datum/scp_project_template/containment_reinforcement
+	id = "containment_reinforcement"
+	title = "Containment Reinforcement Study"
+	description = "Survey and stress-test containment barriers, then codify reinforced protocols across the site."
+	focus = "Containment"
+	required_points = 300
+	reward_xp = 120
+	reward_buff_id = "project_containment"
+	reward_buff_name = "Reinforced Containment Protocols"
+	reward_buff_stat = "containment_floor"
+	reward_buff_amount = 5
+	reward_buff_duration = 15 MINUTES
+
+/datum/scp_project_template/countermeasure_trial
+	id = "countermeasure_trial"
+	title = "Countermeasure Field Trial"
+	description = "Field-test an anti-anomaly countermeasure against a selected anomaly; completion unlocks its countermeasure program."
+	focus = "Countermeasure"
+	required_points = 400
+	requires_target = TRUE
+	target_hint = "Select an anomaly with a countermeasure program in the Anomalies tab first."
+	reward_xp = 150
+	reward_unlock_cm_node = TRUE
+
+/datum/scp_project_template/cross_anomaly_survey
+	id = "cross_anomaly_survey"
+	title = "Cross-Anomaly Survey"
+	description = "Systematically compare interaction logs across anomalies to accelerate discovery work."
+	focus = "Analysis"
+	required_points = 250
+	reward_xp = 100
+	reward_buff_id = "project_cross"
+	reward_buff_name = "Cross-Anomaly Survey"
+	reward_buff_stat = "research_multiplier"
+	reward_buff_amount = 0.10
+	reward_buff_duration = 15 MINUTES
+
+/datum/scp_project_template/cognitive_resilience
+	id = "cognitive_resilience"
+	title = "Cognitive Resilience Study"
+	description = "Develop and validate new memetic resilience training for site personnel."
+	focus = "Cognitive"
+	required_points = 350
+	reward_xp = 120
+	reward_buff_id = "project_cognitive"
+	reward_buff_name = "Cognitive Resilience Training"
+	reward_buff_stat = "sanity_resist"
+	reward_buff_amount = 0.05
+	reward_buff_duration = 15 MINUTES

@@ -39,6 +39,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	ProcessReproduction()
 	ProcessContainment()
 	ProcessAmbient()

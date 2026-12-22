@@ -171,7 +171,10 @@
 	var/atom/statue = cross_partner(scp1, scp2, "173")
 	if(!statue)
 		return FALSE
-	statue.visible_message(SPAN_WARNING("[statue] appears as a harmless decorative piece... but something feels wrong."))
+	if(istype(statue, /mob/living/scp173))
+		var/mob/living/scp173/S = statue
+		S.illusion_unwatched_until = max(S.illusion_unwatched_until, world.time + 12 SECONDS)
+	statue.visible_message(SPAN_WARNING("[statue] appears as a harmless decorative piece... and everyone finds their gaze sliding away from it."))
 	return TRUE
 
 /proc/interact_2398_baseball_173(atom/scp1, atom/scp2)
@@ -204,6 +207,9 @@
 	var/atom/shy = cross_partner(scp1, scp2, "096")
 	if(!shy)
 		return FALSE
+	if(istype(shy, /mob/living/scp096))
+		var/mob/living/scp096/S = shy
+		S.illusion_concealed_until = max(S.illusion_concealed_until, world.time + 20 SECONDS)
 	shy.visible_message(SPAN_NOTICE("An illusory tiger casually pads between onlookers and [shy]... no one can see the face."))
 	return TRUE
 

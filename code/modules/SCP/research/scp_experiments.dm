@@ -1,8 +1,10 @@
 GLOBAL_LIST_INIT(scp_experiment_typepaths, list(
 	/datum/scp_experiment/baseline_observation,
+	/datum/scp_experiment/field_interaction,
 	/datum/scp_experiment/instrumented_assay,
 	/datum/scp_experiment/controlled_exposure,
 	/datum/scp_experiment/stress_assay,
+	/datum/scp_experiment/cross_anomaly_test,
 	/datum/scp_experiment/scp173_blink_audit,
 	/datum/scp_experiment/scp682_regeneration,
 	/datum/scp_experiment/scp939_vocal_analysis,
@@ -12,6 +14,16 @@ GLOBAL_LIST_INIT(scp_experiment_typepaths, list(
 	/datum/scp_experiment/scp966_sleep_study,
 	/datum/scp_experiment/scp999_tactile_study,
 	/datum/scp_experiment/scp3199_reproductive,
+	/datum/scp_experiment/scp247_affection_threshold,
+	/datum/scp_experiment/scp1507_flock_dynamics,
+	/datum/scp_experiment/scp082_isolation_trial,
+	/datum/scp_experiment/scp079_subsystem_interrogation,
+	/datum/scp_experiment/containment_audit,
+	/datum/scp_experiment/scp457_combustion_assay,
+	/datum/scp_experiment/scp1048_assembly_study,
+	/datum/scp_experiment/scp610_infection_assay,
+	/datum/scp_experiment/scp343_compliance_interview,
+	/datum/scp_experiment/scp2427_starvation_study,
 ))
 
 GLOBAL_LIST_EMPTY(scp_experiment_registry)
@@ -36,6 +48,31 @@ GLOBAL_LIST_EMPTY(scp_experiment_registry)
 			out += experiment
 	return out
 
+/proc/scp_researcher_has_tool(mob/living/carbon/human/user, tool_type)
+	if(!ishuman(user) || !ispath(tool_type))
+		return FALSE
+	return istype(user.get_active_hand(), tool_type) || istype(user.get_inactive_hand(), tool_type)
+
+/proc/scp_second_scp_in_range(designation, range_val = 8)
+	if(!GLOB.scp_research_tracker)
+		return FALSE
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(designation)
+	var/atom/first = research && research.parent ? research.parent.parent : null
+	if(!first)
+		return FALSE
+	for(var/atom/A in GLOB.SCP_list)
+		if(!A || QDELETED(A) || A == first)
+			continue
+		if(!A.SCP || !A.SCP.designation || A.SCP.designation == designation)
+			continue
+		if(isliving(A))
+			var/mob/living/L = A
+			if(L.stat == DEAD)
+				continue
+		if(A.z == first.z && get_dist(A, first) <= range_val)
+			return TRUE
+	return FALSE
+
 /datum/scp_experiment
 	var/id = "experiment"
 	var/name = "Experiment"
@@ -43,6 +80,10 @@ GLOBAL_LIST_EMPTY(scp_experiment_registry)
 	var/designation = null
 	var/required_tier = SCP_RESEARCH_NONE
 	var/subject_required = FALSE
+	var/requires_tool = null
+	var/second_scp_required = FALSE
+	var/second_scp_range = 8
+	var/test_category = null
 	var/risk = "low"
 	var/points = 25
 	var/duration = 60 SECONDS
@@ -50,6 +91,38 @@ GLOBAL_LIST_EMPTY(scp_experiment_registry)
 	var/insight_trigger = null
 	var/steps = 3
 	var/list/step_names = list("Setup", "Procedure", "Analysis")
+
+/datum/scp_experiment/proc/equipment_label()
+	if(requires_tool == /obj/item/device/scp_anomaly_scanner)
+		return "an anomalous object scanner"
+	if(requires_tool == /obj/item/device/scp_containment_meter)
+		return "a containment meter"
+	return "specialized equipment"
+
+/datum/scp_experiment/proc/get_test_category()
+	if(test_category)
+		return test_category
+	switch(id)
+		if("baseline_observation")
+			return "observation"
+		if("field_interaction")
+			return "interaction"
+		if("instrumented_assay")
+			return "passive"
+		if("controlled_exposure", "stress_assay")
+			return "dclass"
+		if("cross_anomaly_test")
+			return "crosstest"
+	if(subject_required)
+		return "dclass"
+	return "passive"
+
+/datum/scp_experiment/proc/get_dynamic_reason(mob/user, designation)
+	if(requires_tool && !scp_researcher_has_tool(user, requires_tool))
+		return "[equipment_label()] is no longer held"
+	if(second_scp_required && !scp_second_scp_in_range(designation, second_scp_range))
+		return "the second anomaly is no longer nearby"
+	return null
 
 /datum/scp_experiment/proc/get_reasons(datum/scp_research/research, designation, mob/user)
 	var/list/reasons = list()
@@ -61,12 +134,20 @@ GLOBAL_LIST_EMPTY(scp_experiment_registry)
 	if(SSscp_experiments)
 		if(SSscp_experiments.is_running(designation, id))
 			reasons += "Already running."
+		else if(SSscp_experiments.is_running_for_designation(designation))
+			reasons += "Another procedure is already running on this anomaly."
 		else if(SSscp_experiments.on_cooldown(designation, id))
 			reasons += "On cooldown ([SSscp_experiments.cooldown_left(designation, id)]s)."
+		if(SSscp_experiments.is_running_for_researcher(user))
+			reasons += "You are already conducting another procedure."
 	if(subject_required)
 		var/datum/dclass_request/request = get_open_dclass_request(designation)
 		if(!request || request.status != DCLASS_REQUEST_ARRIVED)
 			reasons += "Requires an arrived Class-D subject."
+	if(requires_tool && !scp_researcher_has_tool(user, requires_tool))
+		reasons += "Requires [equipment_label()] in hand."
+	if(second_scp_required && !scp_second_scp_in_range(designation, second_scp_range))
+		reasons += "Requires another anomaly within [second_scp_range] tiles."
 	return reasons
 
 /datum/scp_experiment/baseline_observation
@@ -75,19 +156,30 @@ GLOBAL_LIST_EMPTY(scp_experiment_registry)
 	description = "Document the anomaly's inert state and confirm current containment assumptions."
 	required_tier = SCP_RESEARCH_NONE
 	risk = "low"
-	points = 25
-	duration = 45 SECONDS
-	cooldown = 4 MINUTES
+	points = 35
+	duration = 40 SECONDS
+	cooldown = 2 MINUTES
+
+/datum/scp_experiment/field_interaction
+	id = "field_interaction"
+	name = "Direct Interaction Trial"
+	description = "Interact with the anomaly directly under monitoring and document its reactions."
+	required_tier = SCP_RESEARCH_NONE
+	risk = "medium"
+	points = 45
+	duration = 60 SECONDS
+	cooldown = 3 MINUTES
 
 /datum/scp_experiment/instrumented_assay
 	id = "instrumented_assay"
 	name = "Instrumented Assay"
-	description = "Deploy sensors and record quantitative readings over a sustained interval."
+	description = "Deploy an anomalous object scanner and record quantitative readings over a sustained interval."
 	required_tier = SCP_RESEARCH_PRELIMINARY
+	requires_tool = /obj/item/device/scp_anomaly_scanner
 	risk = "low"
-	points = 40
+	points = 50
 	duration = 75 SECONDS
-	cooldown = 5 MINUTES
+	cooldown = 4 MINUTES
 
 /datum/scp_experiment/controlled_exposure
 	id = "controlled_exposure"
@@ -96,20 +188,44 @@ GLOBAL_LIST_EMPTY(scp_experiment_registry)
 	required_tier = SCP_RESEARCH_PRELIMINARY
 	subject_required = TRUE
 	risk = "medium"
-	points = 60
+	points = 70
 	duration = 90 SECONDS
-	cooldown = 6 MINUTES
+	cooldown = 5 MINUTES
 
 /datum/scp_experiment/stress_assay
 	id = "stress_assay"
 	name = "Extreme Stress Assay"
-	description = "Push the anomaly far past its safe tolerances with a Class-D subject. High yield, poor safety record."
+	description = "Push the anomaly far past its safe tolerances with a Class-D subject and an anomalous object scanner. High yield, poor safety record."
 	required_tier = SCP_RESEARCH_BASIC
 	subject_required = TRUE
+	requires_tool = /obj/item/device/scp_anomaly_scanner
 	risk = "extreme"
-	points = 100
+	points = 110
 	duration = 120 SECONDS
-	cooldown = 10 MINUTES
+	cooldown = 8 MINUTES
+
+/datum/scp_experiment/containment_audit
+	id = "containment_audit"
+	name = "Containment Stress Audit"
+	description = "Carry a containment meter through the chamber and map integrity stress points."
+	required_tier = SCP_RESEARCH_PRELIMINARY
+	requires_tool = /obj/item/device/scp_containment_meter
+	risk = "low"
+	points = 40
+	duration = 60 SECONDS
+	cooldown = 3 MINUTES
+
+/datum/scp_experiment/cross_anomaly_test
+	id = "cross_anomaly_test"
+	name = "Cross-Anomaly Trial"
+	description = "Expose this anomaly to a second anomaly under controlled conditions and record the interaction. Requires an anomalous object scanner and another anomaly within 8 tiles."
+	required_tier = SCP_RESEARCH_BASIC
+	second_scp_required = TRUE
+	requires_tool = /obj/item/device/scp_anomaly_scanner
+	risk = "high"
+	points = 95
+	duration = 120 SECONDS
+	cooldown = 6 MINUTES
 
 SUBSYSTEM_DEF(scp_experiments)
 	name = "SCP Experiments"
@@ -132,6 +248,20 @@ SUBSYSTEM_DEF(scp_experiments)
 /datum/controller/subsystem/scp_experiments/proc/is_running(designation, experiment_id)
 	for(var/datum/scp_experiment_run/run in runs)
 		if(run.designation == designation && run.definition && run.definition.id == experiment_id)
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/scp_experiments/proc/is_running_for_designation(designation)
+	for(var/datum/scp_experiment_run/run in runs)
+		if(run.designation == designation)
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/scp_experiments/proc/is_running_for_researcher(mob/user)
+	if(!user)
+		return FALSE
+	for(var/datum/scp_experiment_run/run in runs)
+		if(run.researcher == user)
 			return TRUE
 	return FALSE
 
@@ -171,6 +301,13 @@ SUBSYSTEM_DEF(scp_experiments)
 	if(!scp_experiment_location_ok(researcher, designation))
 		abort("researcher left the anomaly")
 		return
+	var/dynamic_reason = definition.get_dynamic_reason(researcher, designation)
+	if(dynamic_reason)
+		abort(dynamic_reason)
+		return
+	if(subject && (QDELETED(subject) || subject.status != DCLASS_REQUEST_ARRIVED))
+		abort("Class-D subject unavailable")
+		return
 	var/new_step = clamp(round(progress() / 100 * definition.steps) + 1, 1, definition.steps)
 	if(new_step > current_step)
 		current_step = new_step
@@ -187,10 +324,14 @@ SUBSYSTEM_DEF(scp_experiments)
 	SSscp_experiments.cooldowns[SSscp_experiments.key_for(designation, definition.id)] = world.time + definition.cooldown
 	if(!research)
 		return
-	var/awarded = definition.points
-	research.add_research_points(awarded, "experiment_[definition.id]")
+	var/progression_mult = SSresearcher_progression ? SSresearcher_progression.get_test_multiplier(researcher?.ckey, definition.get_test_category()) : 1
+	var/awarded = round(definition.points * progression_mult)
+	var/xp_gain = 0
+	if(SSresearcher_progression)
+		xp_gain = SSresearcher_progression.register_test(researcher, designation, "experiment", awarded)
+	var/pool_gain = research.add_research_points(awarded, "experiment_[definition.id]", researcher)
 	if(GLOB.scp_research_tracker)
-		GLOB.scp_research_tracker.log_test(research.parent, researcher, "experiment", "[definition.name] completed: +[awarded] points.")
+		GLOB.scp_research_tracker.log_test(research.parent, researcher, "experiment", "[definition.name] completed: +[awarded] points (+[pool_gain] site pool, +[xp_gain] XP).")
 	if(GLOB.scp_research_director)
 		if(definition.insight_trigger)
 			GLOB.scp_research_director.observe_event(definition.insight_trigger, designation, researcher)
@@ -198,12 +339,18 @@ SUBSYSTEM_DEF(scp_experiments)
 			GLOB.scp_research_director.on_extreme_test(designation)
 		else if(definition.risk == "high")
 			GLOB.scp_research_director.record_safety_violation("safety_standard")
+		else if(definition.risk == "medium")
+			GLOB.scp_research_director.restore_safety(1)
+		else
+			GLOB.scp_research_director.restore_safety(2)
 		GLOB.scp_research_director.add_research_log("EXPERIMENT", "[key_name(researcher)] completed '[definition.name]' on SCP-[designation] (+[awarded] pts).")
-	codex_on_test(designation, researcher, CODEX_DETAILED)
+	scp_research_grant_codex(designation, researcher, research)
+	if(definition.second_scp_required && SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && researcher)
+		SSscp_cross_interactions.try_discover_interaction(designation, researcher.ckey)
 	if(subject && !QDELETED(subject))
 		subject.complete(researcher)
 	if(researcher && !QDELETED(researcher))
-		to_chat(researcher, SPAN_NOTICE("Experiment '[definition.name]' complete. +[awarded] research points."))
+		to_chat(researcher, SPAN_NOTICE("Experiment '[definition.name]' complete: SCP-[designation] +[awarded] | Site pool +[pool_gain] | XP +[xp_gain]."))
 
 /datum/scp_experiment_run/proc/abort(reason)
 	if(status != "running")
@@ -277,6 +424,8 @@ SUBSYSTEM_DEF(scp_experiments)
 			"duration" = round(experiment.duration / 10),
 			"required_tier" = SCP_RESEARCH_TIER_NAME(experiment.required_tier),
 			"subject_required" = experiment.subject_required,
+			"requires_scanner" = (experiment.requires_tool == /obj/item/device/scp_anomaly_scanner),
+			"requires_second_scp" = experiment.second_scp_required,
 			"can_start" = !length(reasons),
 			"reasons" = reasons,
 		))
@@ -399,3 +548,106 @@ SUBSYSTEM_DEF(scp_experiments)
 	points = 75
 	duration = 150 SECONDS
 	cooldown = 8 MINUTES
+
+/datum/scp_experiment/scp247_affection_threshold
+	id = "scp247_affection_threshold"
+	name = "Affection Threshold Study"
+	description = "Observe how long SCP-247 tolerates affection from a Class-D subject before it strikes."
+	designation = "247"
+	required_tier = SCP_RESEARCH_PRELIMINARY
+	subject_required = TRUE
+	risk = "high"
+	points = 70
+	duration = 100 SECONDS
+	cooldown = 6 MINUTES
+	step_names = list("Introduce Subject", "Affection Window", "Withdrawal")
+
+/datum/scp_experiment/scp1507_flock_dynamics
+	id = "scp1507_flock_dynamics"
+	name = "Flock Dynamics Survey"
+	description = "Chart the flock's territorial responses, silent coordination and handler attachment."
+	designation = "1507"
+	required_tier = SCP_RESEARCH_PRELIMINARY
+	risk = "low"
+	points = 50
+	duration = 90 SECONDS
+	cooldown = 5 MINUTES
+
+/datum/scp_experiment/scp082_isolation_trial
+	id = "scp082_isolation_trial"
+	name = "Isolation Hunger Trial"
+	description = "Isolate SCP-082 with a Class-D subject and document the onset of its hunger response."
+	designation = "082"
+	required_tier = SCP_RESEARCH_BASIC
+	subject_required = TRUE
+	risk = "extreme"
+	points = 95
+	duration = 140 SECONDS
+	cooldown = 8 MINUTES
+
+/datum/scp_experiment/scp079_subsystem_interrogation
+	id = "scp079_subsystem_interrogation"
+	name = "Subsystem Interrogation"
+	description = "Query SCP-079 through a hardened terminal and log its responses to subsystem access prompts."
+	designation = "079"
+	required_tier = SCP_RESEARCH_PRELIMINARY
+	risk = "medium"
+	points = 60
+	duration = 110 SECONDS
+	cooldown = 6 MINUTES
+
+/datum/scp_experiment/scp457_combustion_assay
+	id = "scp457_combustion_assay"
+	name = "Combustion Profile Assay"
+	description = "Measure SCP-457's heat output and fuel-selection behavior under controlled observation."
+	designation = "457"
+	required_tier = SCP_RESEARCH_PRELIMINARY
+	risk = "high"
+	points = 75
+	duration = 120 SECONDS
+	cooldown = 6 MINUTES
+
+/datum/scp_experiment/scp1048_assembly_study
+	id = "scp1048_assembly_study"
+	name = "Replica Assembly Study"
+	description = "Monitor SCP-1048's construction behavior and document its replica-making process."
+	designation = "1048"
+	required_tier = SCP_RESEARCH_PRELIMINARY
+	risk = "medium"
+	points = 65
+	duration = 100 SECONDS
+	cooldown = 6 MINUTES
+
+/datum/scp_experiment/scp610_infection_assay
+	id = "scp610_infection_assay"
+	name = "Infection Vector Assay"
+	description = "Study SCP-610's flesh-conversion progression under strict isolation and record infection vectors."
+	designation = "610"
+	required_tier = SCP_RESEARCH_BASIC
+	risk = "high"
+	points = 90
+	duration = 140 SECONDS
+	cooldown = 8 MINUTES
+
+/datum/scp_experiment/scp343_compliance_interview
+	id = "scp343_compliance_interview"
+	name = "Reality Compliance Interview"
+	description = "Conduct a structured interview with SCP-343 and document its claimed capabilities."
+	designation = "343"
+	required_tier = SCP_RESEARCH_PRELIMINARY
+	risk = "low"
+	points = 55
+	duration = 90 SECONDS
+	cooldown = 5 MINUTES
+
+/datum/scp_experiment/scp2427_starvation_study
+	id = "scp2427_starvation_study"
+	name = "Starvation Response Study"
+	description = "Document SCP-2427-3's aggression curve under controlled fasting with a Class-D subject."
+	designation = "2427-3"
+	required_tier = SCP_RESEARCH_BASIC
+	subject_required = TRUE
+	risk = "high"
+	points = 85
+	duration = 130 SECONDS
+	cooldown = 7 MINUTES

@@ -52,7 +52,7 @@ SUBSYSTEM_DEF(containment_integrity)
 	return S ? S.containment_integrity : CONTAINMENT_INTEGRITY_OPTIMAL
 
 /datum/controller/subsystem/containment_integrity/fire(resumed = 0)
-	var/drain = base_decay_rate * scp_alert_containment_drain_mult()
+	var/drain = base_decay_rate * scp_alert_containment_drain_mult() * scp_autonomous_containment_scale()
 	var/total_integrity = 0
 	var/scp_count = 0
 	for(var/atom/A in GLOB.SCP_list)
@@ -74,14 +74,18 @@ SUBSYSTEM_DEF(containment_integrity)
 			if(drain > 0)
 				S.reduce_containment_integrity(get_upgrade_reduced_damage(designation, drain))
 			if(S.containment_integrity <= 0)
-				S.breach_containment()
+				if(scp_can_autonomously_breach(S))
+					S.breach_containment()
+				else
+					S.containment_integrity = 1
 			else if(S.containment_integrity <= CONTAINMENT_INTEGRITY_CRITICAL)
 				if(!ST["critical"])
 					ST["critical"] = TRUE
 					priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(S.containment_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
 				if(prob(10))
 					generate_maintenance_task(designation, "low_integrity")
-				S.attempt_containment_breach()
+				if(scp_can_autonomously_breach(S))
+					S.attempt_containment_breach()
 			else
 				ST["critical"] = FALSE
 				if(S.containment_integrity <= CONTAINMENT_INTEGRITY_LOW)
@@ -109,12 +113,15 @@ SUBSYSTEM_DEF(containment_integrity)
 				if(!ST["critical"])
 					ST["critical"] = TRUE
 					priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(generic_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
-				if(generic_integrity <= 0 || prob(5 * scp_alert_breach_chance_mult()))
+				if((generic_integrity <= 0 || prob(5 * scp_alert_breach_chance_mult())) && scp_can_autonomously_breach(A))
 					ST["generic_breached"] = TRUE
 					hook_scp_breach(designation, A)
 					if(isliving(A))
 						var/mob/living/human_scp = A
 						human_scp.scp_set_agitated(2 MINUTES)
+				else if(generic_integrity <= 0)
+					ST["generic_integrity"] = 1
+					generic_integrity = 1
 			else
 				ST["critical"] = FALSE
 			total_integrity += generic_integrity

@@ -103,9 +103,9 @@ var/next_dclass_request_id = 1
 		return FALSE
 	status = DCLASS_REQUEST_COMPLETED
 	if(linked_research)
-		linked_research.add_research_points(DCLASS_REQUEST_BONUS, "dclass_request")
+		linked_research.add_research_points(DCLASS_REQUEST_BONUS, "dclass_request", tester)
 		if(tester)
-			to_chat(tester, SPAN_NOTICE("D-Class request #[id] fulfilled. +[DCLASS_REQUEST_BONUS] research points."))
+			to_chat(tester, SPAN_NOTICE("D-Class request #[id] fulfilled. +[DCLASS_REQUEST_BONUS] SCP points."))
 	log_and_message_staff("D-Class request #[id] for SCP-[scp_designation] completed.")
 	qdel(src)
 	return TRUE

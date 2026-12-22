@@ -55,13 +55,25 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		"type" = /obj/item/device/scp_amnestic_nebulizer,
 		"name" = "Amnestic Nebulizer",
 		"tier" = 2
+	),
+	"096" = list(
+		"type" = /obj/item/clothing/glasses/hud/scramble/experimental,
+		"name" = "SCRAMBLE Goggles",
+		"tier" = 3
+	),
+	"035" = list(
+		"type" = /obj/item/device/scp_memetic_scrubber,
+		"name" = "Memetic Scrubber",
+		"tier" = 3
+	),
+	"966" = list(
+		"type" = /obj/item/clothing/glasses/scp_thermal,
+		"name" = "Thermal Imaging Goggles",
+		"tier" = 2
 	)
 ))
 
-/proc/get_countermeasure_data(designation)
-	// Research web migration: countermeasure entries now resolve through the
-	// tech tree's COUNTERMEASURE nodes. The registry maps SCP designation ->
-	// node id. Falls back to the legacy tier data if no node exists.
+/proc/scp_countermeasure_node_for_designation(designation)
 	var/static/list/designation_to_node = list(
 		"513" = "cm_513_dampener",
 		"017" = "cm_017_280_grenade",
@@ -74,13 +86,23 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		"347" = "cm_347_thermal_goggles",
 		"939" = "cm_939_thermal_goggles",
 		"013" = "cm_013_nebulizer",
+		"096" = "cm_096_scramble_goggles",
+		"035" = "cm_035_memetic_scrubber",
+		"966" = "cm_966_thermal_optics",
 	)
+	return designation_to_node[designation]
+
+/proc/get_countermeasure_data(designation)
+	// Research web migration: countermeasure entries now resolve through the
+	// tech tree's COUNTERMEASURE nodes. The registry maps SCP designation ->
+	// node id. Falls back to the legacy tier data if no node exists.
 	var/list/entry = GLOB.scp_countermeasure_registry[designation]
 	if(!entry)
 		return null
 	var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(designation) : null
 	var/current_tier = research ? research.research_level : 0
-	var/datum/scp_tech_node/node = GLOB.scp_research_director && designation_to_node[designation] ? GLOB.scp_research_director.tech_tree.get_node(designation_to_node[designation]) : null
+	var/node_id = scp_countermeasure_node_for_designation(designation)
+	var/datum/scp_tech_node/node = GLOB.scp_research_director && node_id ? GLOB.scp_research_director.tech_tree.get_node(node_id) : null
 	return list(
 		"name" = entry["name"],
 		"type" = "[entry["type"]]",
@@ -269,7 +291,6 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		// Research web: repeated nebulizer treatments map neural pathways.
 		if(GLOB.scp_research_director)
 			nebulized_subjects[H.ckey] = TRUE
-			if(length(nebulized_subjects) >= 3)
-				GLOB.scp_research_director.observe_event("o013_neural_mapping", "013", user)
+			GLOB.scp_research_director.observe_progress("o013_neural_mapping", length(nebulized_subjects), 3, "013", user)
 	else
 		to_chat(user, SPAN_NOTICE("No blue-light contamination detected in the subject."))

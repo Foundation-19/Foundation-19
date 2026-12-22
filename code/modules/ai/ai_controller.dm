@@ -138,6 +138,8 @@ SUBSYSTEM_DEF(ai_controllers)
 		return
 	if(pawn.client && !autopilot)
 		return
+	if(pawn.SCP && !scp_can_run_autonomous_ai(pawn))
+		return
 	if(world.time < next_process)
 		return
 	next_process = world.time + process_interval

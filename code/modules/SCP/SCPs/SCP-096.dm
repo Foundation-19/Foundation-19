@@ -82,6 +82,8 @@
 	var/cower_cooldown_track = 0
 	///Sob cooldown tracker
 	var/sob_cooldown_track = 0
+	///Temporarily concealed from viewers by SCP-247's illusion
+	var/illusion_concealed_until = 0
 
 /mob/living/scp096/verb/toggle_darkness()
 	set name = "Toggle Darkness"
@@ -159,6 +161,8 @@
 		return FALSE
 	if(bagged || cowering)
 		return FALSE
+	if(world.time < illusion_concealed_until)
+		return FALSE
 	if(viewer in GLOB.scramble_hud_users)
 		return FALSE
 	if(!viewer.can_see(src, TRUE))
@@ -201,9 +205,13 @@
 /mob/living/scp096/proc/trigger(mob/living/carbon/human/Ptarget)
 	if(!istype(Ptarget) || Ptarget.stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	if(Ptarget in targets)
 		return
 	if(bagged || cowering)
+		return
+	if(world.time < illusion_concealed_until)
 		return
 	if(world.time < docile_grace_until)
 		return
@@ -376,6 +384,8 @@
 //Overrides
 
 /mob/living/scp096/Life()
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	//Sets the probability of someone seeing 096's face based on its current state
 	var/probability_to_view
 	switch(current_state)

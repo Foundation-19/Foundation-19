@@ -63,6 +63,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	if(behavior_system)
 		behavior_system.process_behavior()
 	if(collection_system)
@@ -378,6 +380,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	var/mob/living/target = ai_controller ? ai_controller.get_blackboard_value(AI_BB_TARGET) : ai_target
 	if(world.time >= special_ability_cooldown && target)
 		if(get_dist(src, target) <= scream_range && prob(15))
@@ -425,6 +429,8 @@
 /mob/living/scp/scp1048_copy/scp1048_c/Life()
 	. = ..()
 	if(stat == DEAD)
+		return
+	if(!client && !scp_can_run_autonomous_ai(src))
 		return
 	var/mob/living/target = ai_controller ? ai_controller.get_blackboard_value(AI_BB_TARGET) : ai_target
 	if(world.time >= ability_cooldown && target)

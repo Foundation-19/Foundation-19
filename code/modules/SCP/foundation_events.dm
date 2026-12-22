@@ -30,6 +30,7 @@ SUBSYSTEM_DEF(foundation_events)
 	var/last_dead_players = 0
 	var/last_breach_count = 0
 	var/last_morale = 0
+	var/scp_lowpop_override = FALSE
 
 /datum/controller/subsystem/foundation_events/Initialize()
 	round_start_time = world.time
@@ -54,6 +55,7 @@ SUBSYSTEM_DEF(foundation_events)
 	last_breach_count = get_current_breach_count()
 	last_morale = get_current_morale()
 	latejoin_antag_event_bonus = 0
+	scp_lowpop_override = FALSE
 	process_start_lane()
 	update_admin_ui()
 
@@ -460,6 +462,8 @@ SUBSYSTEM_DEF(foundation_events)
 
 /datum/controller/subsystem/foundation_events/proc/is_event_allowed_for_policy(datum/foundation_event/event, datum/storyteller_policy/policy)
 	if(!event)
+		return FALSE
+	if(event.containment_threat && (scp_lowpop_suppression_active() || get_scp_autonomous_threat_cap() <= 0))
 		return FALSE
 	if(!policy)
 		return TRUE
@@ -1252,6 +1256,10 @@ SUBSYSTEM_DEF(foundation_events)
 	data["overwhelmingSecurity"] = is_overwhelming_security()
 	data["morale"] = get_current_morale()
 	data["feedbackPacing"] = feedback_pacing
+	data["scpLowpopOverride"] = scp_lowpop_override
+	data["scpPopulation"] = get_scp_population_count()
+	data["scpLowpopThreshold"] = SCP_LOWPOP_THRESHOLD
+	data["scpLowpopSuppressed"] = scp_lowpop_suppression_active()
 	data["roundStart"] = round_start_time
 	data["now"] = world.time
 	data["counts"] = list(
@@ -1449,6 +1457,10 @@ SUBSYSTEM_DEF(foundation_events)
 					overwhelming_sec_multiplier = clamp(get_num_param(params, "value", overwhelming_sec_multiplier), 0, 10)
 				if("feedbackPacing")
 					feedback_pacing = value ? TRUE : FALSE
+				if("scpLowpopOverride")
+					scp_lowpop_override = value ? TRUE : FALSE
+					log_and_message_staff("EVENT CONTROLLER: [usr.ckey] [scp_lowpop_override ? "enabled" : "disabled"] the SCP low-pop override.")
+					to_chat(usr, SPAN_NOTICE("SCP low-pop override [scp_lowpop_override ? "ENABLED - unpossessed SCP AI and autonomous breaches bypass population gates this round." : "disabled."]"))
 			update_admin_ui()
 			return TRUE
 		if("set_lane_value")

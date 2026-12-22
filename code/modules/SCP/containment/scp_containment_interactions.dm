@@ -338,7 +338,7 @@
 			resources[RESOURCE_TENSION] = max(0, resources[RESOURCE_TENSION] - 5)
 		if("coordinate_assault")
 			to_chat(owner, SPAN_NOTICE("You signal the flock to attack!"))
-			owner.visible_message(SPAN_DANGER("[owner] emits a series of harsh calls!"), SPAN_NOTICE("You command the flock to strike!"))
+			owner.visible_message(SPAN_DANGER("[owner] clatters its plastic wings in a sharp, staccato rhythm!"), SPAN_NOTICE("You command the flock to strike!"))
 			var/mob/living/carbon/human/target
 			for(var/mob/living/carbon/human/H in range(7, owner))
 				if(H.stat != DEAD)

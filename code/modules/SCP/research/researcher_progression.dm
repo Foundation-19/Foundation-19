@@ -79,6 +79,7 @@ GLOBAL_LIST_INIT(researcher_xp_thresholds, list(0, 300, 800, 1500, 2500, 4000, 6
 	var/xp = 0
 	var/tests_completed = 0
 	var/points_contributed = 0
+	var/round_active = FALSE
 	var/list/first_contacts = list()
 	var/list/credited_discoveries = list()
 	var/list/xp_log = list()
@@ -163,6 +164,18 @@ SUBSYSTEM_DEF(researcher_progression)
 		return null
 	return specializations[spec_id]
 
+/datum/controller/subsystem/researcher_progression/proc/can_change_specialization(the_ckey, spec_id)
+	if(!specializations[spec_id])
+		return "That specialization is unavailable."
+	var/datum/researcher_profile/profile = get_profile(the_ckey)
+	if(!profile)
+		return "No researcher profile found."
+	if(profile.specialization_id == spec_id)
+		return null
+	if(profile.specialization_id && profile.round_active)
+		return "Specializations are locked for the rest of this round once research begins."
+	return null
+
 /datum/controller/subsystem/researcher_progression/proc/set_specialization(the_ckey, spec_id)
 	if(!specializations[spec_id])
 		return FALSE
@@ -171,10 +184,18 @@ SUBSYSTEM_DEF(researcher_progression)
 		return FALSE
 	if(profile.specialization_id == spec_id)
 		return TRUE
+	if(profile.specialization_id && profile.round_active)
+		return FALSE
 	profile.specialization_id = spec_id
 	var/datum/researcher_specialization/spec = specializations[spec_id]
 	log_game("Researcher Progression: [the_ckey] adopted specialization [spec.name].")
 	return TRUE
+
+/datum/controller/subsystem/researcher_progression/proc/reset_round_state()
+	for(var/profile_ckey in profiles)
+		var/datum/researcher_profile/profile = profiles[profile_ckey]
+		if(profile)
+			profile.round_active = FALSE
 
 /datum/controller/subsystem/researcher_progression/proc/get_test_multiplier(the_ckey, test_type)
 	if(!the_ckey)
@@ -192,6 +213,7 @@ SUBSYSTEM_DEF(researcher_progression)
 /datum/controller/subsystem/researcher_progression/proc/award_xp(datum/researcher_profile/profile, amount, source)
 	if(!profile || amount <= 0)
 		return
+	profile.round_active = TRUE
 	var/old_level = profile.get_level()
 	profile.xp += amount
 	profile.xp_log += list(list("source" = source, "amount" = amount, "time" = station_time_timestamp()))
@@ -206,7 +228,7 @@ SUBSYSTEM_DEF(researcher_progression)
 
 /datum/controller/subsystem/researcher_progression/proc/register_test(mob/tester, designation, test_type, points)
 	if(!tester?.ckey)
-		return
+		return 0
 	var/datum/researcher_profile/profile = get_profile(tester.ckey)
 	profile.tests_completed++
 	profile.points_contributed += (points || 0)
@@ -217,6 +239,24 @@ SUBSYSTEM_DEF(researcher_progression)
 		xp_gain += 50
 		to_chat(tester, SPAN_NOTICE("<b>First Contact:</b> SCP-[designation] logged to your research record. +[50] XP."))
 	award_xp(profile, xp_gain, "test:[test_type]")
+	return xp_gain
+
+/datum/controller/subsystem/researcher_progression/proc/credit_insight_discovery(the_ckey, trigger_id)
+	if(!the_ckey || !trigger_id)
+		return 0
+	var/datum/researcher_profile/profile = get_profile(the_ckey)
+	if(!profile)
+		return 0
+	var/discovery_id = "insight:[trigger_id]"
+	if(discovery_id in profile.credited_discoveries)
+		return 0
+	profile.credited_discoveries += discovery_id
+	var/xp_gain = 100
+	var/datum/researcher_specialization/spec = get_specialization(profile.specialization_id)
+	if(spec)
+		xp_gain = round(xp_gain * spec.discovery_xp_mult)
+	award_xp(profile, xp_gain, "discovery:[trigger_id]")
+	return xp_gain
 
 /datum/controller/subsystem/researcher_progression/proc/credit_discovery(the_ckey, interaction_id, interaction_name, scp1, scp2)
 	if(!the_ckey || !interaction_id)
@@ -245,6 +285,7 @@ SUBSYSTEM_DEF(researcher_progression)
 		"max_level" = profile.is_max_level(),
 		"tests_completed" = profile.tests_completed,
 		"points_contributed" = profile.points_contributed,
+		"round_active" = profile.round_active,
 		"first_contacts" = profile.first_contacts.len,
 		"discoveries" = profile.credited_discoveries.len,
 		"spec_options" = options,

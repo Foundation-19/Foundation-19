@@ -87,3 +87,7 @@
 #define SCP_RATING_C	"C"
 #define SCP_RATING_D	"D"
 #define SCP_RATING_F	"F"
+
+// Low-population autonomous SCP policy
+#define SCP_LOWPOP_THRESHOLD 20
+#define SCP_AUTONOMOUS_THREAT_CAP_MAX 6

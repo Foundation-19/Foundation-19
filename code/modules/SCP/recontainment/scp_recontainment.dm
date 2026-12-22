@@ -400,11 +400,11 @@ GLOBAL_LIST_EMPTY(recontainment_devices)
 	visible_message(SPAN_NOTICE("\The [src] cycle completes. Interior decontaminated."))
 
 // ============================================================================
-// SCP-1507 PACIFICATION SPEAKER
+// SCP-1507 HANDLER LURE
 
 /obj/machinery/scp_recontainment/speaker
-	name = "SCP-1507 Pacification Speaker"
-	desc = "Broadcasts a predator call that scatters and herds pink flamingos back toward their enclosure."
+	name = "SCP-1507 Handler Lure"
+	desc = "Plays a recorded handler voice from PoI-1507 that draws the flock back toward its enclosure."
 	icon_state = "megaphone"
 	target_designation = "1507"
 	activate_duration = 30 SECONDS
@@ -412,7 +412,7 @@ GLOBAL_LIST_EMPTY(recontainment_devices)
 /obj/machinery/scp_recontainment/speaker/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		ui = new(user, src, "ScpSpeaker", "SCP-1507 PACIFICATION SPEAKER")
+		ui = new(user, src, "ScpSpeaker", "SCP-1507 HANDLER LURE")
 		ui.open()
 
 /obj/machinery/scp_recontainment/speaker/tgui_data(mob/user)
@@ -432,7 +432,7 @@ GLOBAL_LIST_EMPTY(recontainment_devices)
 	var/atom/movable/scp1507 = find_scp_atom_by_designation("1507")
 	if(scp1507)
 		lure_scp(scp1507)
-		visible_message(SPAN_NOTICE("\The [src] blares a territorial squawk!"))
+		visible_message(SPAN_NOTICE("\The [src] plays a calm, familiar voice, and the flock's plastic heads turn toward it."))
 
 /obj/machinery/scp_recontainment/speaker/on_completion()
 	var/atom/movable/scp1507 = find_scp_atom_by_designation("1507")

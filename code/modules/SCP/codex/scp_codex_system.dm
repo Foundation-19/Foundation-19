@@ -45,6 +45,7 @@
 	entries["912"] = new /datum/codex_entry/scp912
 	entries["343"] = new /datum/codex_entry/scp343
 	entries["247"] = new /datum/codex_entry/scp247
+	entries["1507"] = new /datum/codex_entry/scp1507
 	entries["131"] = new /datum/codex_entry/scp131
 	entries["263"] = new /datum/codex_entry/scp263
 	entries["347"] = new /datum/codex_entry/scp347
@@ -100,6 +101,15 @@
 		"containment_procedures" = state >= CODEX_FULL ? entry.containment_procedures : "CONTAINMENT PROTOCOLS CLASSIFIED",
 		"lore" = state >= CODEX_FULL ? entry.lore : "ADDITIONAL DATA CLASSIFIED"
 	)
+	var/next_unlock = "Fully documented."
+	switch(state)
+		if(CODEX_LOCKED)
+			next_unlock = "Examine, scan or research SCP-[entry.id] to begin your dossier."
+		if(CODEX_BASIC)
+			next_unlock = "Complete a procedure or observation to unlock Detailed data."
+		if(CODEX_DETAILED)
+			next_unlock = "Reach Basic research tier and complete a procedure to unlock containment procedures and lore."
+	data["next_unlock"] = next_unlock
 	if(state >= CODEX_DETAILED)
 		var/list/extra = list()
 		if(GLOB.scp_research_tracker)
@@ -320,7 +330,16 @@
 	description = "A Bengal tiger that appears to all human observers as an innocent house cat."
 	containment_procedures = "Feeding via remote systems. Personnel are NOT to enter the enclosure."
 	threat_level = "Euclid"
-	lore = "Non-human observers (cameras) see the truth. Cameras do not un-see it for you."
+	lore = "Non-human observers (cameras) see the truth. Cameras do not un-see it for you. It purrs and accepts affection before it strikes."
+
+/datum/codex_entry/scp1507
+	id = "1507"
+	name = "SCP-1507"
+	classification = "Euclid"
+	description = "Thirty pink plastic lawn flamingos that move and behave like living flamingos, without ever vocalizing."
+	containment_procedures = "Open-air enclosure. Only PoI-1507 or a recorded handler voice may safely approach; keep instances out of the rain."
+	threat_level = "Euclid"
+	lore = "Territorial and fiercely protective of their handler. Their plastic beaks and wings are sharp enough to have stabbed a man to death."
 
 /datum/codex_entry/scp131
 	id = "131"
