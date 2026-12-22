@@ -730,7 +730,7 @@
 /area/centcom)
 "aFj" = (
 /obj/machinery/door/airlock/multi_tile/sol{
-	name = "\improper UIU Montior Station"
+	name = "\improper Montior Station"
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/uiu)
@@ -802,6 +802,17 @@
 	},
 /turf/simulated/floor/carpet/purple,
 /area/centcom)
+"aKW" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 5
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
+/area/centcom/uiu)
 "aLf" = (
 /obj/structure/table/rack/dark,
 /obj/item/storage/backpack/rucksack/tan,
@@ -883,6 +894,13 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"aND" = (
+/obj/machinery/door/blast/shutters{
+	name = "Briefing Shutters";
+	id_tag = "Briefuiu"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom/uiu)
 "aNG" = (
 /obj/structure/grille{
 	health_max = null;
@@ -1270,6 +1288,10 @@
 /obj/structure/table/woodentable/walnut,
 /obj/machinery/photocopier{
 	pixel_y = 3
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced{
+	dir = 8
 	},
 /turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
@@ -2642,14 +2664,15 @@
 /area/centcom/uiu)
 "bYi" = (
 /obj/structure/table/rack/dark,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom/uiu)
 "cac" = (
@@ -3079,6 +3102,13 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
+"cxi" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/obj/structure/closet/crate/bin,
+/turf/simulated/floor/wood/walnut,
+/area/centcom/uiu)
 "cxn" = (
 /obj/structure/table/rack/shelf,
 /obj/effect/floor_decal/corner/blue/border,
@@ -4030,6 +4060,9 @@
 /obj/structure/table/woodentable/walnut,
 /obj/structure/flora/pottedplant/deskleaf{
 	pixel_y = 14
+	},
+/obj/structure/window/reinforced{
+	dir = 4
 	},
 /turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
@@ -5043,6 +5076,17 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"dNi" = (
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "FBI Alaskan Field Office";
+	send_access = list("ACCESS_SECURITY_LEVEL4")
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
 "dOg" = (
 /obj/machinery/vending/cola{
 	name = "Robust Softdrinks";
@@ -5962,7 +6006,25 @@
 /obj/item/modular_computer/console/preset/cardslot/command_sec{
 	dir = 4
 	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
 /turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
+"eEx" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "uiuarmory";
+	name = "Armory Shutters"
+	},
+/turf/simulated/floor/plating,
 /area/centcom/uiu)
 "eFa" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -6020,6 +6082,10 @@
 "eGa" = (
 /obj/machinery/door/airlock/vault{
 	name = "FBI Division Armory"
+	},
+/obj/machinery/door/blast/shutters{
+	id_tag = "uiuarmory";
+	name = "Armory Shutters"
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/uiu)
@@ -6225,7 +6291,7 @@
 /obj/item/clothing/gloves/tactical/ci,
 /obj/item/storage/backpack/rucksack/tan,
 /obj/item/clothing/head/beret/solgov/fleet/command{
-	name = "UIU Tean Leader"
+	name = "UIU Team Leader"
 	},
 /obj/item/gun/projectile/revolver/mateba,
 /obj/item/ammo_magazine/c50,
@@ -6236,6 +6302,7 @@
 	color = "#D8B100";
 	dir = 6
 	},
+/obj/item/clothing/suit/armor/pcarrier/tan/tactical,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 1
 	},
@@ -6561,6 +6628,12 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/centcom)
+"fcW" = (
+/obj/machinery/door/blast/shutters{
+	id_tag = "dummyshutters"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom/uiu)
 "fdF" = (
 /obj/structure/table/woodentable/ebony,
 /obj/structure/table/woodentable/ebony,
@@ -6752,6 +6825,9 @@
 "fns" = (
 /obj/item/modular_computer/console/preset/cardslot/command_sec{
 	dir = 8
+	},
+/obj/structure/window/reinforced{
+	dir = 4
 	},
 /turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
@@ -6958,17 +7034,22 @@
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom)
 "fyQ" = (
-/obj/structure/table/rack/dark,
-/obj/item/clothing/mask/gas/swat,
-/obj/item/clothing/mask/gas/swat,
-/obj/item/clothing/mask/gas/swat,
-/obj/item/clothing/mask/gas/swat,
-/obj/item/clothing/mask/gas/swat,
-/obj/item/clothing/mask/gas/swat,
 /obj/effect/floor_decal/corner/white/border{
 	color = "#D8B100";
 	dir = 1
 	},
+/obj/structure/table/rack/dark,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
+/obj/item/clothing/mask/gas/mtf,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/uiu)
 "fyR" = (
@@ -7116,6 +7197,24 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
+"fHo" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "uiuarmory";
+	name = "Armory Shutters"
+	},
+/turf/simulated/floor/plating,
+/area/centcom/uiu)
 "fHy" = (
 /obj/item/modular_computer/console/preset/cardslot/command_sec{
 	dir = 4
@@ -7275,6 +7374,10 @@
 	},
 /obj/structure/grille,
 /obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "uiuarmory";
+	name = "Armory Shutters"
+	},
 /turf/simulated/floor/plating,
 /area/centcom/uiu)
 "fNg" = (
@@ -8373,6 +8476,15 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"gIx" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 4
+	},
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/vertical,
+/area/centcom/uiu)
 "gJG" = (
 /obj/machinery/door/window/brigdoor/southright{
 	name = "Cockpit";
@@ -8437,6 +8549,9 @@
 	department = "FBI Alaskan Field Office";
 	send_access = list("ACCESS_SECURITY_LEVEL4")
 	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
 /turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
 "gMS" = (
@@ -8490,6 +8605,10 @@
 "gQt" = (
 /obj/machinery/door/airlock/multi_tile/sol{
 	name = "\improper FBI Divison Briefing Room"
+	},
+/obj/machinery/door/blast/shutters{
+	name = "Briefing Shutters";
+	id_tag = "Briefuiu"
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/uiu)
@@ -9032,6 +9151,18 @@
 /obj/effect/floor_decal/corner/blue/border,
 /turf/simulated/floor/reinforced,
 /area/centcom)
+"hjI" = (
+/obj/structure/bed,
+/obj/effect/floor_decal/corner/red/border{
+	dir = 6
+	},
+/obj/machinery/door/airlock/sol{
+	name = "FBI Prisoner Lockers"
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 1
+	},
+/area/centcom/uiu)
 "hjJ" = (
 /obj/structure/table/marble,
 /turf/simulated/floor/tiled/kafel_full,
@@ -9374,9 +9505,8 @@
 	dir = 6
 	},
 /obj/structure/flora/pottedplant/floorleaf,
-/obj/structure/sign/warning/secure_area{
-	dir = 8;
-	pixel_x = 32
+/obj/machinery/light{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/corner{
 	dir = 1
@@ -9917,6 +10047,22 @@
 	dir = 4
 	},
 /turf/simulated/floor/tiled/monofloor,
+/area/centcom/uiu)
+"hYs" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Briefing Shutters";
+	id_tag = "Briefuiu"
+	},
+/turf/simulated/floor/plating,
 /area/centcom/uiu)
 "hYv" = (
 /obj/structure/grille,
@@ -10674,14 +10820,16 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "iJC" = (
-/obj/structure/table/rack/dark,
-/obj/effect/floor_decal/corner/white/border{
-	dir = 5;
-	color = "#D8B100"
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 1
 	},
-/turf/simulated/floor/tiled/dark/corner{
-	dir = 4
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "dummyshutters"
 	},
+/turf/simulated/floor/plating,
 /area/centcom/uiu)
 "iJU" = (
 /obj/structure/table/reinforced,
@@ -11117,6 +11265,9 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 5
 	},
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/corner{
 	dir = 4
 	},
@@ -11407,6 +11558,9 @@
 /obj/machinery/door/airlock/multi_tile/sol{
 	name = "\improper FBI Investigation Office"
 	},
+/obj/machinery/door/blast/shutters{
+	id_tag = "dummyshutters"
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/uiu)
 "juO" = (
@@ -11475,6 +11629,17 @@
 "jyE" = (
 /obj/machinery/light{
 	dir = 1
+	},
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/button/blast_door{
+	id_tag = "Briefuiu";
+	name = "Briefing access";
+	pixel_y = 6
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "uiutl";
+	name = "Team Leader Access";
+	pixel_y = -3
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom/uiu)
@@ -11565,6 +11730,18 @@
 "jDd" = (
 /obj/effect/floor_decal/industrial/outline,
 /turf/simulated/floor/tiled/vertical,
+/area/centcom/uiu)
+"jEe" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 9
+	},
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 8
+	},
 /area/centcom/uiu)
 "jEN" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -11820,6 +11997,22 @@
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
+/area/centcom/uiu)
+"jSl" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Briefing Shutters";
+	id_tag = "Briefuiu"
+	},
+/turf/simulated/floor/plating,
 /area/centcom/uiu)
 "jSr" = (
 /obj/effect/floor_decal/spline/fancy/black{
@@ -12481,6 +12674,7 @@
 /obj/item/modular_computer/console/preset/cardslot/command_sec{
 	dir = 1
 	},
+/obj/structure/window/reinforced,
 /turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
 "kye" = (
@@ -12688,6 +12882,9 @@
 	},
 /obj/item/storage/mre,
 /obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/corner{
 	dir = 1
 	},
@@ -13406,6 +13603,12 @@
 	dir = 1
 	},
 /area/centcom/uiu)
+"loS" = (
+/obj/machinery/door/airlock/sol{
+	name = "FBI Forensics Office"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom/uiu)
 "loT" = (
 /obj/effect/wallframe_spawn/reinforced,
 /turf/simulated/floor,
@@ -13756,6 +13959,15 @@
 /obj/item/stamp/chameleon,
 /turf/simulated/floor/carpet/purple,
 /area/centcom)
+"lEA" = (
+/obj/machinery/door/airlock/sol{
+	name = "FBI Secure Area"
+	},
+/obj/machinery/door/blast/shutters{
+	id_tag = "dummyshutters"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom/uiu)
 "lEB" = (
 /obj/structure/grille{
 	health_max = null;
@@ -15130,6 +15342,12 @@
 /obj/effect/floor_decal/corner/green/border,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"mNG" = (
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/exoplanet/grass,
+/area/centcom/uiu)
 "mNW" = (
 /obj/structure/table/woodentable/ebony,
 /obj/machinery/photocopier{
@@ -16592,6 +16810,13 @@
 	},
 /turf/simulated/floor,
 /area/centcom)
+"ofg" = (
+/obj/structure/table/woodentable/walnut,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
 "ofw" = (
 /obj/item/stack/cable_coil/orange{
 	pixel_x = -4;
@@ -17555,6 +17780,10 @@
 /obj/machinery/door/airlock/vault{
 	name = "FBI Division specialists preparation"
 	},
+/obj/machinery/door/blast/shutters{
+	id_tag = "uiuarmory";
+	name = "Armory Shutters"
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/uiu)
 "pcI" = (
@@ -17565,6 +17794,9 @@
 	},
 /obj/effect/floor_decal/corner/red/border{
 	dir = 6
+	},
+/obj/machinery/light{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/corner{
 	dir = 1
@@ -17840,6 +18072,21 @@
 	dir = 1
 	},
 /area/centcom/goc)
+"piN" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "dummyshutters"
+	},
+/turf/simulated/floor/plating,
+/area/centcom/uiu)
 "pjF" = (
 /obj/structure/closet{
 	name = "Evidence Locker"
@@ -18142,6 +18389,10 @@
 	},
 /obj/item/storage/mre,
 /obj/item/reagent_containers/food/drinks/cans/waterbottle,
+/obj/machinery/light{
+	dir = 8;
+	reason_broken = 1
+	},
 /turf/simulated/floor/tiled/corner,
 /area/centcom/uiu)
 "put" = (
@@ -18892,16 +19143,18 @@
 /obj/item/clothing/gloves/forensic/armored,
 /obj/item/clothing/shoes/jackboots,
 /obj/item/clothing/accessory/black,
-/obj/item/clothing/suit/armor/pcarrier/merc,
 /obj/item/storage/belt/holster/forensic,
-/obj/item/gun/projectile/scp/pistol/glock,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
 /obj/item/storage/backpack/satchel/pocketbook,
 /obj/effect/floor_decal/corner/white/border{
 	dir = 10;
 	color = "#D8B100"
 	},
+/obj/item/clothing/suit/armor/pcarrier/light,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/ammo_magazine/scp/mk9,
+/obj/item/gun/projectile/scp/pistol/glock,
 /turf/simulated/floor/tiled/dark/corner,
 /area/centcom/uiu)
 "qdD" = (
@@ -19027,6 +19280,12 @@
 	},
 /turf/simulated/floor/holofloor/reinforced,
 /area/centcom)
+"qje" = (
+/obj/machinery/door/airlock/sol{
+	name = "FBI Suspect Preporation"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom/uiu)
 "qjn" = (
 /obj/machinery/light{
 	dir = 1
@@ -19596,6 +19855,9 @@
 /obj/structure/table/woodentable/walnut,
 /obj/item/paper_bin,
 /obj/item/pen,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
 /turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
 "qLB" = (
@@ -19881,6 +20143,12 @@
 	},
 /turf/simulated/floor/tiled/steel_ridged,
 /area/site53/lhcz/scp1102entrance)
+"rau" = (
+/obj/machinery/door/airlock/multi_tile/security{
+	name = "\improper FBI Isolation Cells"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom/uiu)
 "rbi" = (
 /obj/machinery/vending/medical{
 	req_access = list("ACCESS_MTF");
@@ -19974,6 +20242,18 @@
 /obj/item/clothing/gloves/tactical/scp,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom/goc)
+"rfz" = (
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "FBI Alaskan Field Office";
+	send_access = list("ACCESS_SECURITY_LEVEL4")
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
 "rfL" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 5
@@ -20228,6 +20508,12 @@
 /obj/effect/floor_decal/industrial/outline/red,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/centcom)
+"rsb" = (
+/obj/machinery/door/airlock/sol{
+	name = "FBI Prisoner Lockers"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom/uiu)
 "rsh" = (
 /obj/structure/table/reinforced,
 /obj/structure/window/phoronreinforced{
@@ -20252,6 +20538,11 @@
 	dir = 1
 	},
 /area/centcom)
+"rsH" = (
+/obj/structure/table/woodentable/walnut,
+/obj/structure/window/reinforced,
+/turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
 "rsR" = (
 /obj/machinery/chem_master,
 /obj/effect/floor_decal/industrial/warning{
@@ -20384,6 +20675,22 @@
 	},
 /turf/simulated/floor/reinforced,
 /area/centcom/goc)
+"rCM" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "uiuarmory";
+	name = "Armory Shutters"
+	},
+/turf/simulated/floor/plating,
+/area/centcom/uiu)
 "rCO" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 1
@@ -21720,6 +22027,17 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/tram/mtf)
+"sVD" = (
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/photocopier{
+	pixel_y = 3
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
 "sWf" = (
 /obj/machinery/door/airlock/sol{
 	name = "FBI Interrogation Room"
@@ -22012,6 +22330,17 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"tnh" = (
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/photocopier{
+	pixel_y = 3
+	},
+/obj/machinery/light,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
 "tnj" = (
 /obj/machinery/door/airlock/glass/security{
 	name = "Firing Range Access";
@@ -22346,6 +22675,19 @@
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
+"tDi" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 9;
+	color = "#272B5B"
+	},
+/obj/structure/flora/pottedplant/floorleaf,
+/obj/machinery/light{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 8
+	},
+/area/centcom/uiu)
 "tDE" = (
 /obj/structure/table/reinforced,
 /obj/machinery/photocopier/faxmachine{
@@ -22627,6 +22969,19 @@
 	},
 /turf/simulated/floor/tiled/corner,
 /area/centcom/uiu)
+"tOI" = (
+/obj/effect/floor_decal/corner/white/border{
+	dir = 5;
+	color = "#272B5B"
+	},
+/obj/structure/flora/pottedplant/floorleaf,
+/obj/machinery/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
+/area/centcom/uiu)
 "tOO" = (
 /obj/structure/table/glass,
 /turf/simulated/floor/tiled/techmaint,
@@ -22704,6 +23059,9 @@
 	pixel_y = 3
 	},
 /obj/machinery/light,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
 /turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
 "tUR" = (
@@ -22735,8 +23093,16 @@
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom)
 "tVE" = (
-/obj/item/clothing/under/rank/civilian/uiu/formal,
-/turf/unsimulated/wall,
+/obj/effect/floor_decal/corner/white/border{
+	color = "#272B5B";
+	dir = 2
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "Briefuiu";
+	name = "Briefing access";
+	pixel_y = -26
+	},
+/turf/simulated/floor/tiled/horizontal,
 /area/centcom/uiu)
 "tWf" = (
 /obj/structure/flora/pottedplant/floorleaf,
@@ -23299,6 +23665,19 @@
 /obj/structure/table/woodentable_reinforced/walnut,
 /turf/simulated/floor/carpet/blue2,
 /area/centcom)
+"uxY" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	name = "Briefing Shutters";
+	id_tag = "Briefuiu"
+	},
+/turf/simulated/floor/plating,
+/area/centcom/uiu)
 "uxZ" = (
 /obj/effect/floor_decal/corner/keter/border{
 	dir = 4
@@ -23421,6 +23800,10 @@
 "uBE" = (
 /obj/machinery/door/airlock/vault{
 	name = "FBI Team Leader Equipment"
+	},
+/obj/machinery/door/blast/shutters{
+	name = "Team leader Shutters";
+	id_tag = "uiutl"
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/uiu)
@@ -24481,6 +24864,21 @@
 "vxW" = (
 /turf/unsimulated/beach/sand,
 /area/beach)
+"vyc" = (
+/obj/structure/grille,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "dummyshutters"
+	},
+/turf/simulated/floor/plating,
+/area/centcom/uiu)
 "vzo" = (
 /obj/machinery/door/airlock/sol{
 	name = "FBI Secure Area"
@@ -24496,6 +24894,15 @@
 /obj/structure/bed,
 /obj/item/bedsheet/yellow,
 /turf/simulated/floor/wood/walnut,
+/area/centcom/uiu)
+"vBn" = (
+/obj/effect/floor_decal/corner/red/border{
+	dir = 8
+	},
+/obj/machinery/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/vertical,
 /area/centcom/uiu)
 "vBw" = (
 /obj/structure/table/reinforced,
@@ -26706,6 +27113,18 @@
 	dir = 8
 	},
 /area/centcom)
+"xbM" = (
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/photocopier/faxmachine{
+	department = "FBI Alaskan Field Office";
+	send_access = list("ACCESS_SECURITY_LEVEL4")
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/turf/simulated/floor/carpet/blue,
+/area/centcom/uiu)
 "xbX" = (
 /obj/structure/reagent_dispensers/water_cooler,
 /obj/effect/floor_decal/corner/white/border{
@@ -27094,7 +27513,6 @@
 	name = "FBI Combat Medic"
 	},
 /obj/item/clothing/gloves/latex/nitrile/armored,
-/obj/item/clothing/head/helmet/scp/security/medic,
 /obj/item/storage/backpack/ert/medical{
 	name = "FBI corpsman backpack"
 	},
@@ -27103,6 +27521,12 @@
 /obj/effect/floor_decal/corner/white/border{
 	color = "#D8B100";
 	dir = 1
+	},
+/obj/item/clothing/head/helmet/scp/security/medic{
+	name = "\improper FBI Corpsman helmet"
+	},
+/obj/item/clothing/suit/armor/mtfmedic{
+	name = "tactical FBI Corpsman vest"
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/centcom/uiu)
@@ -27430,6 +27854,10 @@
 /obj/structure/window/reinforced,
 /obj/structure/grille,
 /obj/structure/window/reinforced/full,
+/obj/machinery/door/blast/shutters{
+	id_tag = "uiuarmory";
+	name = "Armory Shutters"
+	},
 /turf/simulated/floor/plating,
 /area/centcom/uiu)
 "xws" = (
@@ -27657,7 +28085,6 @@
 /obj/machinery/door/airlock/multi_tile/sol{
 	name = "\improper FBI Evidence Storage"
 	},
-/obj/item/clothing/under/rank/civilian/uiu/formal,
 /turf/simulated/floor/tiled/dark/small,
 /area/centcom/uiu)
 "xHc" = (
@@ -27984,15 +28411,29 @@
 	dir = 8
 	},
 /area/centcom)
+"xYg" = (
+/obj/structure/table/woodentable/walnut,
+/obj/machinery/button/blast_door{
+	name = "Armory Access";
+	id_tag = "uiuarmory";
+	pixel_y = 6
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "dummyshutters";
+	name = "hallway Access";
+	pixel_y = -3
+	},
+/obj/structure/window/reinforced,
+/turf/simulated/floor/wood/walnut,
+/area/centcom/uiu)
 "xYs" = (
-/obj/effect/floor_decal/corner/keter/border{
+/obj/structure/table/woodentable/walnut,
+/obj/item/paper_bin,
+/obj/item/pen,
+/obj/structure/window/reinforced{
 	dir = 4
 	},
-/obj/machinery/door/airlock/multi_tile/sol{
-	name = "\improper FBI Forensic Office";
-	dir = 8
-	},
-/turf/simulated/floor/tiled/vertical,
+/turf/simulated/floor/carpet/blue,
 /area/centcom/uiu)
 "xZf" = (
 /obj/structure/table/reinforced,
@@ -56383,27 +56824,27 @@ uVy
 lmZ
 aQZ
 aQZ
+sNp
+lmZ
+hUO
 aQZ
 aQZ
 aQZ
+sNp
+lmZ
+hUO
 aQZ
 aQZ
 aQZ
+sNp
+lmZ
+hUO
 aQZ
 aQZ
 aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
+sNp
+lmZ
+hUO
 aQZ
 aQZ
 aQZ
@@ -56583,32 +57024,32 @@ uVy
 uVy
 uVy
 lmZ
+hUO
+aQZ
+aQZ
+nmm
 aQZ
 aQZ
 aQZ
 aQZ
 aQZ
+nmm
 aQZ
 aQZ
 aQZ
 aQZ
 aQZ
+nmm
 aQZ
 aQZ
 aQZ
 aQZ
 aQZ
+nmm
 aQZ
 aQZ
 aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
-aQZ
+sNp
 lmZ
 uVy
 uVy
@@ -57795,6 +58236,7 @@ uVy
 uVy
 uVy
 lmZ
+hUO
 aQZ
 aQZ
 aQZ
@@ -57819,8 +58261,7 @@ aQZ
 aQZ
 aQZ
 aQZ
-aQZ
-aQZ
+sNp
 lmZ
 uVy
 uVy
@@ -58199,7 +58640,7 @@ uVy
 uVy
 uVy
 lmZ
-hRP
+mNG
 nNe
 wYY
 egI
@@ -59037,7 +59478,7 @@ jDd
 jDd
 jDd
 tOs
-dvA
+ojD
 lAZ
 wOu
 lmZ
@@ -59845,7 +60286,7 @@ fSS
 fSS
 fSS
 wFy
-dvA
+qje
 oLD
 qdD
 lmZ
@@ -60634,7 +61075,7 @@ lmZ
 lmZ
 lmZ
 lmZ
-vzo
+lEA
 lmZ
 lmZ
 lmZ
@@ -60834,7 +61275,7 @@ eRx
 tDE
 wNr
 tZc
-iVV
+iJC
 ulC
 oeb
 pUM
@@ -61036,11 +61477,11 @@ ons
 fSS
 fSS
 kiq
-iVV
+iJC
 ons
 fSS
 bXF
-iVV
+uxY
 ekq
 ekq
 ekq
@@ -61238,11 +61679,11 @@ ons
 fSS
 vpN
 sJn
-iVV
+iJC
 ons
 fSS
 oFc
-xal
+jSl
 ekq
 uDj
 ekq
@@ -61438,9 +61879,9 @@ osV
 lmZ
 oDD
 ndJ
-xYs
+ndJ
 dIK
-iVV
+iJC
 ons
 fSS
 joo
@@ -61636,17 +62077,17 @@ lmZ
 lmZ
 lmZ
 lmZ
-tVE
+lmZ
 lmZ
 jkQ
-dvA
-dvA
+loS
+loS
 cdu
 lmZ
 ons
 fSS
 joo
-dvA
+aND
 ekq
 woh
 ekq
@@ -61848,7 +62289,7 @@ lmZ
 ons
 fSS
 cpR
-gef
+hYs
 ekq
 uDj
 ekq
@@ -62046,11 +62487,11 @@ fSS
 fSS
 fSS
 ebK
-xal
+piN
 ons
 fSS
 bXF
-iVV
+uxY
 ekq
 ekq
 ekq
@@ -62450,17 +62891,17 @@ fSS
 ubr
 fSS
 ebK
-dvA
+fcW
 ons
 fSS
-bXF
+tVE
 lmZ
 lmZ
-csH
-jkQ
+eEx
+rCM
 eGa
 fMZ
-csH
+eEx
 lmZ
 lmZ
 jSB
@@ -62652,7 +63093,7 @@ fSS
 hXB
 fSS
 viO
-gef
+vyc
 ons
 fSS
 bXF
@@ -63058,7 +63499,7 @@ lmZ
 lmZ
 lmZ
 lmZ
-vzo
+lEA
 lmZ
 lmZ
 mEB
@@ -63250,14 +63691,14 @@ egI
 egI
 lmZ
 jyE
-ekq
+xYg
 ekq
 ekq
 opc
 ekq
 ekq
 ekq
-ekq
+tWf
 lmZ
 jnd
 oeb
@@ -63456,10 +63897,10 @@ ekq
 ekq
 ekq
 eEf
-gMq
+rfz
 ekq
 eEf
-gMq
+dNi
 iVV
 mkX
 fSS
@@ -63658,14 +64099,14 @@ ekq
 ekq
 ekq
 dKX
-naP
+rsH
 ekq
 dKX
 naP
 iVV
 mkX
 fSS
-bXF
+wKI
 lmZ
 dGd
 iOH
@@ -63675,7 +64116,7 @@ etd
 xhZ
 cdk
 lmZ
-iJC
+pvS
 idL
 dCP
 lmZ
@@ -63859,11 +64300,11 @@ tms
 qLp
 bdK
 ekq
-qLp
-bdK
+xYs
+sVD
 ekq
-qLp
-tUF
+xYs
+tnh
 lmZ
 bsy
 fSS
@@ -63873,7 +64314,7 @@ lmZ
 lmZ
 xvC
 pcG
-cdu
+fHo
 lmZ
 lmZ
 lmZ
@@ -64461,9 +64902,9 @@ aQZ
 oub
 egI
 iVV
-tms
+ofg
 dcq
-gMq
+xbM
 ekq
 qLp
 bdK
@@ -64668,14 +65109,14 @@ ekq
 ekq
 ekq
 dKX
-naP
+rsH
 ekq
 dKX
 naP
 iVV
 mkX
 fSS
-bXF
+wKI
 lmZ
 gGI
 kjD
@@ -64870,7 +65311,7 @@ ekq
 ekq
 ekq
 fns
-gMq
+xbM
 ekq
 fns
 gMq
@@ -65067,7 +65508,7 @@ bSw
 egI
 hRP
 lmZ
-jyE
+cxi
 ekq
 ekq
 ekq
@@ -65075,7 +65516,7 @@ ewr
 ekq
 ekq
 ekq
-ekq
+tWf
 lmZ
 xrU
 eZa
@@ -65481,9 +65922,9 @@ aQZ
 aQZ
 aQZ
 lmZ
-jnd
+tDi
 oeb
-kKI
+pUM
 lmZ
 lmZ
 nQQ
@@ -65495,13 +65936,13 @@ lmZ
 nQQ
 psp
 lmZ
-mVp
+jEe
 lsK
 lmZ
-mVp
+jEe
 lsK
 lmZ
-mVp
+jEe
 lsK
 lmZ
 uVy
@@ -65698,7 +66139,7 @@ lLO
 rJE
 lmZ
 cYO
-dvv
+hjI
 lmZ
 cYO
 dvv
@@ -66103,10 +66544,10 @@ ycc
 lmZ
 mVp
 xPP
+vBn
 xPP
 xPP
-xPP
-xPP
+vBn
 xPP
 qaV
 lmZ
@@ -66296,13 +66737,13 @@ pNC
 aCR
 mVp
 xPP
+vBn
 xPP
 xPP
-xPP
-xPP
+vBn
 xPP
 qaV
-dvA
+rau
 tRA
 fSS
 fSS
@@ -66498,19 +66939,19 @@ pNC
 dvA
 xWp
 qUK
+gIx
 qUK
 qUK
-qUK
-qUK
+gIx
 qUK
 boh
 dvA
-xWp
+aKW
 qUK
 qUK
 qUK
 qUK
-qUK
+gIx
 qUK
 boh
 lmZ
@@ -66708,8 +67149,8 @@ jkQ
 ycc
 lmZ
 lmZ
-dvA
-dvA
+rsb
+rsb
 lmZ
 lmZ
 lmZ
@@ -66895,10 +67336,10 @@ opp
 aQZ
 aQZ
 lmZ
-xrU
+tOI
 eZa
 eZa
-deY
+hEL
 lmZ
 gBZ
 qaV

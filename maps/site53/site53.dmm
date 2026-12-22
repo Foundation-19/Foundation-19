@@ -24234,12 +24234,14 @@
 /obj/item/clothing/mask/gas/goc,
 /obj/item/clothing/accessory/storage/holster/thigh,
 /obj/item/device/radio/headset/heads/goc,
-/obj/item/gun/projectile/scp/pistol/glock,
 /obj/item/clothing/shoes/jackboots,
 /obj/item/clothing/gloves/tactical/scp,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
-/obj/item/ammo_magazine/pistol/double,
+/obj/item/gun/projectile/scp/revolver/mateba,
+/obj/item/ammo_magazine/c44,
+/obj/item/ammo_magazine/c44,
+/obj/item/ammo_magazine/c44,
+/obj/item/ammo_magazine/c44,
+/obj/item/ammo_magazine/c44,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "eAL" = (
@@ -42736,6 +42738,7 @@
 "hUj" = (
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/item/paper_bin,
+/obj/item/pen,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
 "hUt" = (
@@ -81651,6 +81654,7 @@
 /obj/item/paper_bin,
 /obj/item/stamp/denied,
 /obj/item/pen/fancy,
+/obj/item/pen,
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/uiurepoffice)
 "poH" = (
@@ -85032,6 +85036,7 @@
 /obj/structure/window/reinforced{
 	dir = 8
 	},
+/obj/item/pen,
 /turf/simulated/floor/carpet/brown,
 /area/site53/uez/mcdrepoffice)
 "pVm" = (
@@ -107299,6 +107304,7 @@
 /obj/item/paper_bin,
 /obj/item/pen/fancy,
 /obj/item/stamp/denied,
+/obj/item/pen,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/gocrepoffice)
 "tVg" = (
@@ -112817,6 +112823,7 @@
 /obj/machinery/power/terminal{
 	dir = 1
 	},
+/obj/item/device/taperecorder,
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
 "uVP" = (
@@ -122570,7 +122577,9 @@
 /turf/simulated/wall/r_titanium,
 /area/site53/llcz/dclass/cryo)
 "wQA" = (
-/obj/effect/paint_stripe/blue,
+/obj/effect/paint_stripe/white{
+	color = "#272B5B"
+	},
 /turf/simulated/wall/r_titanium,
 /area/site53/uez/uiurepoffice)
 "wQG" = (
