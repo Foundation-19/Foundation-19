@@ -34562,10 +34562,6 @@
 "gwK" = (
 /obj/structure/table/woodentable_reinforced/walnut,
 /obj/item/folder/blue,
-/obj/item/stamp/rd{
-	pixel_x = 8;
-	pixel_y = 2
-	},
 /obj/item/implantcase/death_alarm,
 /obj/item/implanter,
 /turf/simulated/floor/carpet/purple,
@@ -38595,6 +38591,11 @@
 "hhl" = (
 /obj/effect/floor_decal/corner/research/border{
 	dir = 6
+	},
+/obj/machinery/camera/network/entrance{
+	c_tag = "Research Equipment Storage";
+	dir = 8;
+	name = "Research"
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/researchwing)
@@ -49527,6 +49528,14 @@
 /obj/machinery/honey_extractor,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/lowertrams/restaurantkitchenarea)
+"jms" = (
+/obj/machinery/camera/network/entrance{
+	c_tag = "Conference room";
+	dir = 8;
+	name = "Entrance"
+	},
+/turf/simulated/floor/wood/walnut,
+/area/site53/entrancezone/hallway)
 "jmB" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 1
@@ -71138,6 +71147,11 @@
 "nnr" = (
 /obj/effect/floor_decal/corner/yellow/half{
 	dir = 4
+	},
+/obj/machinery/camera/network/entrance{
+	c_tag = "Senior Engineer's Locker Room";
+	dir = 8;
+	name = "engineering"
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
@@ -119348,9 +119362,6 @@
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 1
 	},
-/obj/machinery/light{
-	dir = 1
-	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/entrancezone/hallway)
 "wkZ" = (
@@ -124961,6 +124972,14 @@
 /obj/structure/flora/pottedplant/floorleaf,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/equipmentroom)
+"xmw" = (
+/obj/machinery/camera/network/entrance{
+	c_tag = "Assistant Research Director's Office";
+	dir = 1;
+	name = "Research"
+	},
+/turf/simulated/floor/wood/ebony,
+/area/site53/reswing/researchwing)
 "xmC" = (
 /obj/machinery/power/terminal{
 	dir = 4
@@ -234320,7 +234339,7 @@ enE
 rOs
 iTR
 sok
-sok
+xmw
 enE
 mpg
 mpg
@@ -295769,7 +295788,7 @@ exs
 wcZ
 gGa
 ptP
-vhp
+jms
 vhp
 ptP
 vhp
