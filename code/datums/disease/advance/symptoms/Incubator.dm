@@ -34,9 +34,10 @@
 		/obj/item/organ/internal/parasite/benign_tumour,
 	)
 	var/list/available_organs = list()
-	for(var/obj/item/organ/external/organ in H.organs)
-		if(!BP_IS_ROBOTIC(organ))
-			available_organs += organ
-	if(!LAZYLEN(available_organs))
+	for(var/organ_tag in list(BP_CHEST, BP_GROIN, BP_L_ARM, BP_R_ARM))
+		var/obj/item/organ/external/E = H.get_organ(organ_tag)
+		if(E && !E.is_stump() && !BP_IS_ROBOTIC(E))
+			available_organs += E
+	if(!length(available_organs))
 		return
 	H.infest_with_parasite(pick(parasite_types), pick(available_organs))
