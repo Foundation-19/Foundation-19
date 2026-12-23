@@ -963,16 +963,26 @@ Then, a voice from above said, "Hello, 082."
 	return BT_FAILURE
 
 /datum/bt_node/action/scp082_acquire_prey
+	var/scan_interval = 4
+	var/next_scan = 0
+
 /datum/bt_node/action/scp082_acquire_prey/tick(datum/ai_controller/controller)
 	var/mob/living/carbon/human/scp082/gourmand = controller.get_pawn()
 	if(!istype(gourmand))
 		return BT_FAILURE
 	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
 	if(istype(target) && !QDELETED(target) && target.z == gourmand.z && get_dist(gourmand, target) <= 16 && gourmand.is_valid_ai_target(target))
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
 		return BT_SUCCESS
+	if(target && (QDELETED(target) || !gourmand.is_valid_ai_target(target)))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+	if(world.time < next_scan)
+		return BT_FAILURE
+	next_scan = world.time + scan_interval
 	target = gourmand.scp082_find_prey(14)
 	if(target)
 		controller.set_blackboard_key(AI_BB_TARGET, target)
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
 		return BT_SUCCESS
 	controller.clear_blackboard_key(AI_BB_TARGET)
 	return BT_FAILURE
@@ -983,6 +993,9 @@ Then, a voice from above said, "Hello, 082."
 	var/datum/ai_controller/scp082/gourmand_ai = controller
 	if(!istype(gourmand) || !istype(gourmand_ai))
 		return BT_FAILURE
+	if(world.time < gourmand_ai.next_skill_time)
+		return BT_FAILURE
+	gourmand_ai.next_skill_time = world.time + 10
 	if(gourmand_ai.execute_best_skill(gourmand))
 		return BT_SUCCESS
 	return BT_FAILURE
@@ -1008,12 +1021,21 @@ Then, a voice from above said, "Hello, 082."
 		return BT_RUNNING
 	if(controller.path_pending)
 		return BT_RUNNING
+	if(controller.last_blocked_turf)
+		for(var/obj/machinery/door/blocked_door in controller.last_blocked_turf)
+			if(blocked_door.density && gourmand.scp082_pry_door(blocked_door))
+				return BT_RUNNING
+		if(controller.clear_obstacle(gourmand, controller.last_blocked_turf))
+			return BT_RUNNING
 	var/turf/next = get_step_towards(gourmand, target)
 	if(next)
 		var/obj/machinery/door/next_door = locate() in next
 		if(next_door && next_door.density && gourmand.scp082_pry_door(next_door))
 			return BT_RUNNING
-		if(step_towards(gourmand, target))
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_SUCCESSFUL || move_result == MOVEMENT_ON_COOLDOWN)
+			return BT_RUNNING
+		if(controller.clear_obstacle(gourmand, next))
 			return BT_RUNNING
 	return BT_RUNNING
 
@@ -1032,13 +1054,16 @@ Then, a voice from above said, "Hello, 082."
 	if(world.time < next_step)
 		return BT_RUNNING
 	next_step = world.time + 20
-	step(gourmand, pick(GLOB.cardinal))
+	var/turf/roam_step = get_step(gourmand, pick(GLOB.cardinal))
+	if(roam_step)
+		controller.move_to_turf(roam_step)
 	return BT_RUNNING
 
 /datum/ai_controller/scp082
 	var/target_range = 14
 	var/list/last_skill_scores = list()
 	var/last_skill_used = null
+	var/next_skill_time = 0
 
 /datum/ai_controller/scp082/proc/score_skills(mob/living/carbon/human/scp082/gourmand)
 	var/list/scores = list()

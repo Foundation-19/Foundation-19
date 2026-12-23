@@ -628,9 +628,12 @@
 	if(ishuman(user) && !(user.SCP))
 		to_chat(user, SPAN_NOTICE("Stay still and stay quiet -- walk, don't run, and it may pass you by."))
 
+/mob/living/simple_animal/hostile/scp939/attack_target(atom/A)
+	return UnarmedAttack(A)
+
 /mob/living/simple_animal/hostile/scp939/UnarmedAttack(atom/A, bypass_checks)
 	if(istype(A, /obj/machinery/door))
-		PryDoor(A)
+		INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/simple_animal/hostile/scp939, PryDoor), A)
 		return
 	. = ..()
 	if(istype(A, /mob/living/carbon/human))
@@ -887,27 +890,28 @@
 	if(controller.path_pending)
 		return BT_RUNNING
 	var/direction = get_dir(hunter, target)
-	var/turf/next = get_step(hunter, direction)
+	var/turf/next = controller.last_blocked_turf || get_step(hunter, direction)
 	if(has_dense_window(next))
 		controller.clear_blackboard_key(AI_BB_TARGET)
 		hunter.perceived -= target
 		stuck_steps = 0
 		last_target = null
 		return BT_FAILURE
-	if(step_towards(hunter, target))
-		stuck_steps = 0
-		return BT_RUNNING
 	if(next)
-		for(var/obj/machinery/door/D in next)
-			if(!D.density)
-				continue
-			if(handle_door(hunter, D))
-				return BT_RUNNING
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_SUCCESSFUL || move_result == MOVEMENT_ON_COOLDOWN)
 			stuck_steps = 0
-			controller.clear_blackboard_key(AI_BB_TARGET)
-			hunter.perceived -= target
-			last_target = null
-			return BT_FAILURE
+			return BT_RUNNING
+	for(var/obj/machinery/door/D in next)
+		if(!D.density)
+			continue
+		if(handle_door(hunter, D))
+			return BT_RUNNING
+		stuck_steps = 0
+		controller.clear_blackboard_key(AI_BB_TARGET)
+		hunter.perceived -= target
+		last_target = null
+		return BT_FAILURE
 	stuck_steps++
 	if(stuck_steps >= 2)
 		step(hunter, pick(turn(direction, 90), turn(direction, -90)))

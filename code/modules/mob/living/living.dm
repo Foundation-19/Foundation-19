@@ -911,6 +911,7 @@ default behaviour is:
 		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
 		QDEL_NULL(ai_holder)
 	QDEL_NULL(ai_controller)
+	QDEL_NULL(SCP)
 
 	if(aiming)
 		qdel(aiming)

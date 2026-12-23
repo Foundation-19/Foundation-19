@@ -1344,3 +1344,137 @@
 	if(found)
 		bear.visible_message(SPAN_NOTICE("[bear] pauses its work to investigate the pizza box."))
 	return found
+
+// ---------------- Phase 3 content batch ----------------
+
+/proc/interact_013_714_bluelady_ward(atom/scp1, atom/scp2)
+	var/atom/ring = cross_partner(scp1, scp2, "714")
+	var/atom/cigs = cross_partner(scp1, scp2, "013")
+	if(!ring || !cigs)
+		return FALSE
+	var/mob/living/carbon/human/wearer = null
+	if(istype(ring, /obj/item) && ring.loc && ishuman(ring.loc))
+		wearer = ring.loc
+	if(wearer)
+		if(wearer.humanStageHandler && wearer.humanStageHandler.getStage("BlueLady"))
+			wearer.humanStageHandler.adjustStage("BlueLady", -1)
+		if(wearer.sanity)
+			wearer.sanity.adjust_sanity(10, "scp714_013_ward")
+		to_chat(wearer, SPAN_NOTICE("The jade ring's clarity pushes the blue vision away."))
+		return TRUE
+	ring.visible_message(SPAN_NOTICE("[ring] glows faintly against the blue haze."))
+	return TRUE
+
+/proc/interact_073_682_cains_curse(atom/scp1, atom/scp2)
+	var/atom/cain = cross_partner(scp1, scp2, "073")
+	var/atom/reptile = cross_partner(scp1, scp2, "682")
+	if(!cain || !reptile)
+		return FALSE
+	if(istype(reptile, /mob/living/scp/scp682))
+		var/mob/living/scp/scp682/R = reptile
+		R.adjust_scp_health(-20)
+		reptile.visible_message(SPAN_DANGER("SCP-682's assault rebounds violently, tearing into its own hide!"))
+		return TRUE
+	return FALSE
+
+/proc/interact_076_096_abel_blade(atom/scp1, atom/scp2)
+	var/atom/abel = cross_partner(scp1, scp2, "076")
+	var/atom/shy = cross_partner(scp1, scp2, "096")
+	if(!abel || !shy)
+		return FALSE
+	if(istype(shy, /mob/living/scp096))
+		var/mob/living/scp096/S = shy
+		S.stagger_for(10 SECONDS)
+	shy.visible_message(SPAN_WARNING("[shy] is driven back by a relentless assault from [abel]!"))
+	return TRUE
+
+/proc/interact_1048_714_bear_ward(atom/scp1, atom/scp2)
+	var/atom/bear = cross_partner(scp1, scp2, "1048")
+	var/atom/ring = cross_partner(scp1, scp2, "714")
+	if(!bear || !ring)
+		return FALSE
+	var/found = FALSE
+	for(var/mob/living/carbon/human/H in range(5, bear))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		H.adjustBruteLoss(-3)
+		if(H.sanity)
+			H.sanity.adjust_sanity(5, "scp1048_714_ward")
+		to_chat(H, SPAN_NOTICE("A quiet clarity settles over the eerie workshop."))
+		found = TRUE
+	return found
+
+/proc/interact_1128_3199_brood_tide(atom/scp1, atom/scp2)
+	var/atom/water = cross_partner(scp1, scp2, "1128")
+	var/atom/brood = cross_partner(scp1, scp2, "3199")
+	if(!water || !brood)
+		return FALSE
+	for(var/mob/living/carbon/human/H in range(6, brood))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		H.apply_damage(8, TOX)
+		if(H.sanity)
+			H.sanity.adjust_sanity(-5, "scp1128_3199_brood")
+		to_chat(H, SPAN_WARNING("The air grows damp and reeks of brine and rot..."))
+	scp_research_adjust_containment_stress(brood, 5)
+	return TRUE
+
+/proc/interact_2020_1499_rift(atom/scp1, atom/scp2)
+	var/atom/phase = cross_partner(scp1, scp2, "2020")
+	var/atom/mask = cross_partner(scp1, scp2, "1499")
+	if(!phase || !mask)
+		return FALSE
+	for(var/mob/living/carbon/human/H in range(5, phase))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		if(H.sanity)
+			H.sanity.adjust_sanity(-4, "scp2020_1499_rift")
+		H.adjust_hallucination(10 SECONDS, 5)
+		to_chat(H, SPAN_WARNING("Reality buckles around you like a badly fitted mask."))
+	return TRUE
+
+/proc/interact_280_096_shadow_face(atom/scp1, atom/scp2)
+	var/atom/shadow = cross_partner(scp1, scp2, "280")
+	var/atom/shy = cross_partner(scp1, scp2, "096")
+	if(!shadow || !shy)
+		return FALSE
+	if(istype(shy, /mob/living/scp096))
+		var/mob/living/scp096/S = shy
+		S.illusion_concealed_until = max(S.illusion_concealed_until, world.time + 10 SECONDS)
+	shy.visible_message(SPAN_NOTICE("A veil of living shadow obscures [shy]'s face from every angle."))
+	return TRUE
+
+/proc/interact_408_096_butterfly_veil(atom/scp1, atom/scp2)
+	var/atom/swarm = cross_partner(scp1, scp2, "408")
+	var/atom/shy = cross_partner(scp1, scp2, "096")
+	if(!swarm || !shy)
+		return FALSE
+	if(istype(shy, /mob/living/scp096))
+		var/mob/living/scp096/S = shy
+		S.illusion_concealed_until = max(S.illusion_concealed_until, world.time + 12 SECONDS)
+	shy.visible_message(SPAN_NOTICE("A swirling cloud of butterflies settles over [shy]'s face, hiding it completely."))
+	return TRUE
+
+/proc/interact_529_966_half_cat_sense(atom/scp1, atom/scp2)
+	var/atom/cat = cross_partner(scp1, scp2, "529")
+	var/atom/killer = cross_partner(scp1, scp2, "966")
+	if(!cat || !killer)
+		return FALSE
+	cat.visible_message(SPAN_NOTICE("[cat] stares intently at empty air and hisses softly."))
+	for(var/mob/living/carbon/human/H in range(5, cat))
+		if(H.stat != DEAD && !H.SCP && H.sanity)
+			H.sanity.adjust_sanity(2, "scp529_966_sense")
+	return TRUE
+
+/proc/interact_079_113_data_analysis(atom/scp1, atom/scp2)
+	var/atom/ai = cross_partner(scp1, scp2, "079")
+	var/atom/quartz = cross_partner(scp1, scp2, "113")
+	if(!ai || !quartz)
+		return FALSE
+	ai.visible_message(SPAN_NOTICE("[ai]'s speakers crackle as it processes a dense stream of transmutation data."))
+	if(GLOB.scp_research_tracker)
+		for(var/desg in list("079", "113"))
+			var/datum/scp_research/R = GLOB.scp_research_tracker.get_research(desg)
+			if(R)
+				R.add_research_points(10, "cross_interaction_079_113")
+	return TRUE

@@ -98,8 +98,15 @@
 	if(get_dist(kitty, target) > 1)
 		if(controller.follow_path(target) || controller.path_pending)
 			return BT_RUNNING
-		if(step_towards(kitty, target))
+		if(controller.last_blocked_turf && controller.clear_obstacle(kitty, controller.last_blocked_turf))
 			return BT_RUNNING
+		var/turf/next = get_step_towards(kitty, target)
+		if(next)
+			var/move_result = controller.move_to_turf(next)
+			if(move_result == MOVEMENT_SUCCESSFUL || move_result == MOVEMENT_ON_COOLDOWN)
+				return BT_RUNNING
+			if(controller.clear_obstacle(kitty, next))
+				return BT_RUNNING
 		return BT_FAILURE
 	kitty_ai.emit_lure_sound(kitty)
 	if(world.time >= kitty_ai.lure_until)

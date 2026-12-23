@@ -13,6 +13,7 @@
 	scp_class = SCP_KETER
 	persistence_id = "SCP-1048"
 	ai_enabled = TRUE
+	ai_controller_type = /datum/ai_controller/scp1048
 	holder_type = /obj/item/holder/scp1048
 
 	var/materials_collected = 0
@@ -65,8 +66,6 @@
 		return
 	if(!client && !scp_can_run_autonomous_ai(src))
 		return
-	if(behavior_system)
-		behavior_system.process_behavior()
 	if(collection_system)
 		collection_system.process_collection()
 	if(materials_collected >= materials_needed && world.time >= build_cooldown && length(copies_spawned) < max_copies)
@@ -143,6 +142,7 @@
 	var/mob/living/scp/scp1048/parent
 	var/wander_timer = 0
 	var/hug_timer = 0
+	var/next_friend_scan = 0
 
 /datum/scp1048_behavior_system/New(mob/living/scp/scp1048/P)
 	parent = P
@@ -153,12 +153,14 @@
 	if(parent.client)
 		return
 	if(!parent.follow_target || QDELETED(parent.follow_target))
-		find_friend()
+		if(world.time >= next_friend_scan)
+			next_friend_scan = world.time + 5
+			find_friend()
 	else
 		follow_friend()
 	if(parent.follow_target && get_dist(parent, parent.follow_target) <= 1)
 		hug_timer++
-		if(hug_timer >= 20 && prob(10))
+		if(hug_timer >= 50 && prob(10))
 			parent.visible_message(SPAN_NOTICE("[parent] hugs [parent.follow_target]'s leg!"))
 			hug_timer = 0
 
@@ -180,8 +182,32 @@
 	if(!parent || !parent.follow_target)
 		return
 	var/mob/living/friend = parent.follow_target
-	if(get_dist(parent, friend) > 2)
+	if(get_dist(parent, friend) <= 2)
+		return
+	if(parent.ai_controller)
+		if(parent.ai_controller.follow_path(friend))
+			return
+		if(parent.ai_controller.path_pending)
+			return
+		var/turf/next = get_step_towards(parent, friend)
+		if(next)
+			parent.ai_controller.move_to_turf(next)
+	else
 		step_towards(parent, friend)
+
+/datum/ai_controller/scp1048
+	process_interval = 2
+	idle_process_interval = 2
+
+/datum/ai_controller/scp1048/setup_behavior()
+	behavior = new /datum/bt_node/action/scp1048_think
+
+/datum/bt_node/action/scp1048_think/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp1048/bear = controller.get_pawn()
+	if(!istype(bear) || !bear.behavior_system)
+		return BT_FAILURE
+	bear.behavior_system.process_behavior()
+	return BT_RUNNING
 
 /datum/scp1048_collection_system
 	var/mob/living/scp/scp1048/parent

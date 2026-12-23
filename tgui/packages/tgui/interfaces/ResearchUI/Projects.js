@@ -28,6 +28,12 @@ export const ProjectsPanel = (props, context) => {
   const [targetChoice, setTargetChoice] = useLocalState(context, statePrefix + '.project_target', '');
 
   const myTeams = teams.filter((team) => (team.members_raw || []).indexOf(currentCkey) >= 0);
+  const activeCount = projects.filter((project) => project.status === 'active').length;
+  const openCount = projects.filter((project) => project.status === 'proposed' || project.status === 'active').length;
+  const activeCap = director.project_active_cap || 3;
+  const openCap = director.project_open_cap || 6;
+  const openCapReached = openCount >= openCap;
+  const activeCapReached = activeCount >= activeCap;
   const targetScp = targetChoice === ''
     ? selectedScp
     : (targetChoice === '__none__' ? '' : targetChoice);
@@ -82,11 +88,14 @@ export const ProjectsPanel = (props, context) => {
         title="Project Templates"
         subtitle="Launch a templated project; completion pays the listed reward and credits contributors automatically."
         actions={
-          <Button
-            icon="plus"
-            content="File Custom Project"
-            color="good"
-            onClick={() => act('PRG_create_project', { team_id: teamChoice || null })} />
+          <span title={openCapReached ? 'Open project limit reached (' + openCount + '/' + openCap + '). Complete or revoke a project first.' : undefined}>
+            <Button
+              icon="plus"
+              content="File Custom Project"
+              color="good"
+              disabled={openCapReached}
+              onClick={() => act('PRG_create_project', { team_id: teamChoice || null })} />
+          </span>
         }>
         <div className="ru-row" style={{ marginBottom: '7px' }}>
           <span style={{ color: C.faint, fontSize: '9px', letterSpacing: '0.08em' }}>TARGET</span>
@@ -109,6 +118,13 @@ export const ProjectsPanel = (props, context) => {
         <SectionNote>
           Custom projects target the selected anomaly (SCP-{selectedScp || '-'}). Pick a target above for targeted templates, or use templates that apply to any anomaly.
         </SectionNote>
+        <div className="ru-row ru-row--tight" style={{ marginBottom: '7px' }}>
+          <StatusChip label={'ACTIVE ' + activeCount + '/' + activeCap} tone={activeCapReached ? 'warn' : 'neutral'} icon="clipboard-list" />
+          <StatusChip label={'OPEN ' + openCount + '/' + openCap} tone={openCapReached ? 'warn' : 'neutral'} icon="folder-open" />
+          <span style={{ color: C.faint, fontSize: '9px' }}>
+            Open = proposed + active. Overlapping anomaly targets are blocked.
+          </span>
+        </div>
         {templates.length === 0 ? (
           <EmptyState compact icon="rocket" title="No project templates available" />
         ) : (
@@ -122,7 +138,13 @@ export const ProjectsPanel = (props, context) => {
                 : (needsTarget && !targetScp)
                   ? (template.target_hint || 'Select a target anomaly first.')
                   : null;
-              const disabled = !!blockedReason;
+              const capReason = openCapReached
+                ? 'Open project limit reached (' + openCount + '/' + openCap + '). Complete or revoke a project first.'
+                : (canManage && activeCapReached
+                  ? 'Active project limit reached (' + activeCount + '/' + activeCap + '). Revoke or complete an active project first.'
+                  : null);
+              const finalBlockedReason = blockedReason || capReason;
+              const disabled = !!finalBlockedReason;
               return (
                 <div
                   key={template.id}
@@ -157,13 +179,13 @@ export const ProjectsPanel = (props, context) => {
                       <StatusChip label={'Target: SCP-' + targetScp} tone="neutral" />
                     )}
                   </div>
-                  {blockedReason && (
+                  {finalBlockedReason && (
                     <div style={{ color: C.red, fontSize: '9px', marginBottom: '4px' }}>
-                      {blockedReason}
+                      {finalBlockedReason}
                     </div>
                   )}
                   <div style={{ marginTop: '5px' }}>
-                    <span title={blockedReason || undefined}>
+                    <span title={finalBlockedReason || undefined}>
                       <Button
                         icon={canManage ? 'rocket' : 'file-signature'}
                         content={canManage ? 'Launch & Approve' : 'File for Approval'}
@@ -278,12 +300,15 @@ export const ProjectsPanel = (props, context) => {
                       )
                     )}
                     {canManage && project.status === 'proposed' && (
-                      <Button
-                        compact
-                        icon="check"
-                        content="Approve"
-                        color="good"
-                        onClick={() => act('PRG_approve_project', { project_id: String(project.id) })} />
+                      <span title={activeCapReached ? 'Active project limit reached (' + activeCount + '/' + activeCap + '). Revoke or complete an active project first.' : undefined}>
+                        <Button
+                          compact
+                          icon="check"
+                          content="Approve"
+                          color="good"
+                          disabled={activeCapReached}
+                          onClick={() => act('PRG_approve_project', { project_id: String(project.id) })} />
+                      </span>
                     )}
                     {canManage && openProject && (
                       <Button

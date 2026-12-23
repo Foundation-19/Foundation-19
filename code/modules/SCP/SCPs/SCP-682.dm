@@ -439,25 +439,34 @@
 	emote_hear = list("lets out a bone-rattling roar", "snarls", "hisses with pure hate", "bellows", "growls deep in its chest")
 	emote_see = list("swings its massive head", "lashes its tail", "claws at the ground", "bares rows of teeth", "coils and tenses")
 
+/datum/bt_node/action/scp682_acquire
+	var/scan_interval = 3
+	var/next_scan = 0
+
 /datum/bt_node/action/scp682_acquire/tick(datum/ai_controller/controller)
 	var/mob/living/scp/scp682/beast = controller.get_pawn()
 	if(!istype(beast))
 		return BT_FAILURE
-	var/mob/living/target
-	if(beast.threat_system)
-		beast.threat_system.process_threats()
-		target = beast.threat_system.get_primary_target()
-	if(!target)
-		var/scan = beast.ai_aggressive() ? 12 : (beast.ai_escalated() ? 9 : (beast.area_attack_range + 3))
-		var/best_dist = scan + 1
-		for(var/mob/living/carbon/human/H in view(scan, beast))
-			if(H == beast || H.stat == DEAD)
-				continue
-			var/d = get_dist(beast, H)
-			if(d < best_dist)
-				best_dist = d
-				target = H
-	controller.set_blackboard_key(AI_BB_TARGET, target)
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(target && (QDELETED(target) || !ishuman(target) || target.stat == DEAD))
+		target = null
+	if(world.time >= next_scan)
+		next_scan = world.time + scan_interval
+		target = null
+		if(beast.threat_system)
+			beast.threat_system.process_threats()
+			target = beast.threat_system.get_primary_target()
+		if(!target)
+			var/scan = beast.ai_aggressive() ? 12 : (beast.ai_escalated() ? 9 : (beast.area_attack_range + 3))
+			var/best_dist = scan + 1
+			for(var/mob/living/carbon/human/H in view(scan, beast))
+				if(H == beast || H.stat == DEAD || H.SCP)
+					continue
+				var/d = get_dist(beast, H)
+				if(d < best_dist)
+					best_dist = d
+					target = H
+		controller.set_blackboard_key(AI_BB_TARGET, target)
 	return target ? BT_SUCCESS : BT_FAILURE
 
 /datum/bt_node/action/scp682_melee/tick(datum/ai_controller/controller)
@@ -512,7 +521,17 @@
 		return BT_FAILURE
 	if(!beast.ai_escalated() && get_dist(beast, target) > beast.area_attack_range + 3)
 		return BT_FAILURE
-	step_towards(beast, target)
+	if(controller.follow_path(target))
+		return BT_RUNNING
+	if(controller.path_pending)
+		return BT_RUNNING
+	if(controller.last_blocked_turf && controller.clear_obstacle(beast, controller.last_blocked_turf))
+		return BT_RUNNING
+	var/turf/next = get_step_towards(beast, target)
+	if(next)
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_FAILED)
+			controller.clear_obstacle(beast, next)
 	return BT_RUNNING
 
 /datum/ai_controller/scp682/setup_behavior()

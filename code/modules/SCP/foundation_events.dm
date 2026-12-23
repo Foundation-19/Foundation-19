@@ -201,6 +201,10 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/research_symposium(),
 		new /datum/foundation_event/equipment_surplus(),
 		new /datum/foundation_event/insight_seminar(),
+		new /datum/foundation_event/anomalous_data_windfall(),
+		new /datum/foundation_event/containment_audit(),
+		new /datum/foundation_event/research_exchange(),
+		new /datum/foundation_event/equipment_shortage(),
 	)
 	lane_events = list()
 	for(var/lane in get_lane_keys())
@@ -2100,3 +2104,73 @@ SUBSYSTEM_DEF(foundation_events)
 	SSfoundation_events.announce("FOUNDATION EVENT: Insight Seminar active. Insight research progress is accelerated for the duration.", "RESEARCH DIVISION")
 	if(GLOB.scp_research_director)
 		GLOB.scp_research_director.add_site_buff("event_insight_seminar", "Insight Seminar", "insight_progress", 0.25, 10 MINUTES)
+
+/datum/foundation_event/anomalous_data_windfall
+	id = "anomalous_data_windfall"
+	name = "Anomalous Data Windfall"
+	description = "A sudden analysis breakthrough awards bonus research points to a random tracked anomaly."
+	duration = 5 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 6
+
+/datum/foundation_event/anomalous_data_windfall/on_start()
+	if(!GLOB.scp_research_tracker)
+		return
+	var/list/candidates = list()
+	for(var/desg in GLOB.scp_research_tracker.research_datums)
+		var/datum/scp_research/R = GLOB.scp_research_tracker.research_datums[desg]
+		if(R && R.parent)
+			candidates += R
+	if(!candidates.len)
+		return
+	var/datum/scp_research/chosen = pick(candidates)
+	chosen.add_research_points(35, "event_data_windfall")
+	SSfoundation_events.announce("FOUNDATION EVENT: Anomalous Data Windfall. Fresh analysis data boosts SCP-[chosen.designation] research.", "RESEARCH DIVISION")
+
+/datum/foundation_event/containment_audit
+	id = "containment_audit"
+	name = "Containment Audit"
+	description = "A site-wide containment audit rewards safe operations with safety recovery and research funding."
+	duration = 5 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 5
+
+/datum/foundation_event/containment_audit/on_start()
+	if(!GLOB.scp_research_director)
+		return
+	var/active_breaches = 0
+	if(GLOB.scp_research_tracker)
+		active_breaches = length(GLOB.scp_research_tracker.get_active_breaches())
+	if(active_breaches > 0)
+		SSfoundation_events.announce("FOUNDATION EVENT: Containment Audit underway - active breaches detected, audit review pending.", "RESEARCH DIVISION")
+		return
+	GLOB.scp_research_director.restore_safety(8)
+	var/gain = GLOB.scp_research_director.award_pool_points(60, "containment_audit", "BONUS")
+	SSfoundation_events.announce("FOUNDATION EVENT: Containment Audit passed. Safety rating recovered and site pool +[round(gain)] points.", "RESEARCH DIVISION")
+
+/datum/foundation_event/research_exchange
+	id = "research_exchange"
+	name = "Research Exchange"
+	description = "Cross-team knowledge exchange boosts project contributor XP for the duration."
+	duration = 10 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 5
+
+/datum/foundation_event/research_exchange/on_start()
+	SSfoundation_events.announce("FOUNDATION EVENT: Research Exchange active. Project contributor XP is boosted for the duration.", "RESEARCH DIVISION")
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.add_site_buff("event_research_exchange", "Research Exchange", "project_xp", 0.25, 10 MINUTES)
+
+/datum/foundation_event/equipment_shortage
+	id = "equipment_shortage"
+	name = "Equipment Shortage"
+	description = "A fabrication supply shortage reduces available fabrication discounts for the duration."
+	duration = 10 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 4
+	containment_threat = FALSE
+
+/datum/foundation_event/equipment_shortage/on_start()
+	SSfoundation_events.announce("FOUNDATION EVENT: Equipment shortage reported. Research fabrication discounts are reduced for the duration.", "RESEARCH DIVISION")
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.add_site_buff("event_equipment_shortage", "Equipment Shortage", "fabrication_penalty", 0.25, 10 MINUTES)

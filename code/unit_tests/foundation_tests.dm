@@ -1538,3 +1538,297 @@
 	qdel(researcher)
 	pass("Project anti-stacking limits and duplicate guards validate.")
 	return 1
+
+/datum/unit_test/scp_research_phase14
+	name = "SCP research phase 14: interaction batch 4, research events and counter goals"
+
+/datum/unit_test/scp_research_phase14/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D, "Research director missing.")
+	D.reset_round_state()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for research phase 14 test.")
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase14"
+
+	// New interaction registrations.
+	var/datum/controller/subsystem/scp_cross_interactions/S = SSscp_cross_interactions
+	for(var/id in list("013_714_bluelady_ward", "073_682_cains_curse", "076_096_abel_blade", "1048_714_bear_ward", "1128_3199_brood_tide", "2020_1499_rift", "280_096_shadow_face", "408_096_butterfly_veil", "529_966_half_cat_sense", "079_113_data_analysis"))
+		TEST_ASSERT(S.interactions[id], "Interaction '[id]' is not registered.")
+
+	// New station goals and counters.
+	SSstation_goals.register_goal_types()
+	var/has_cm_goal = FALSE
+	var/has_verify_goal = FALSE
+	for(var/datum/station_goal/goal in SSstation_goals.goal_pool)
+		if(goal.id == "countermeasure_program")
+			has_cm_goal = TRUE
+		if(goal.id == "containment_verification")
+			has_verify_goal = TRUE
+	TEST_ASSERT(has_cm_goal && has_verify_goal, "New countermeasure/verification goals are not registered.")
+	D.countermeasures_fabricated = 2
+	D.verification_scans = 3
+	var/datum/station_goal/countermeasure_program/cmgoal = new
+	var/datum/station_goal/containment_verification/vgoal = new
+	cmgoal.poll(SSstation_goals)
+	vgoal.poll(SSstation_goals)
+	TEST_ASSERT(cmgoal.progress == 2, "Countermeasure Program goal should track fabricated countermeasures.")
+	TEST_ASSERT(vgoal.progress == 3, "Containment Verification Sweep goal should track verification scans.")
+	D.countermeasures_fabricated = 0
+	D.verification_scans = 0
+
+	// New foundation events.
+	var/datum/foundation_event/windfall_event = null
+	var/datum/foundation_event/audit_event = null
+	var/datum/foundation_event/exchange_event = null
+	var/datum/foundation_event/shortage_event = null
+	for(var/datum/foundation_event/event in SSfoundation_events.available_events)
+		switch(event.id)
+			if("anomalous_data_windfall")
+				windfall_event = event
+			if("containment_audit")
+				audit_event = event
+			if("research_exchange")
+				exchange_event = event
+			if("equipment_shortage")
+				shortage_event = event
+	TEST_ASSERT(windfall_event && audit_event && exchange_event && shortage_event, "New research foundation events are not registered.")
+
+	var/mob/living/simple_animal/hostile/scp017/voidling = new /mob/living/simple_animal/hostile/scp017(T)
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research, "SCP-017 research datum missing.")
+	var/pts_before = 0
+	for(var/key in GLOB.scp_research_tracker.research_datums)
+		var/datum/scp_research/R = GLOB.scp_research_tracker.research_datums[key]
+		if(R)
+			pts_before += R.research_points
+	windfall_event.on_start()
+	var/pts_after = 0
+	for(var/key in GLOB.scp_research_tracker.research_datums)
+		var/datum/scp_research/R = GLOB.scp_research_tracker.research_datums[key]
+		if(R)
+			pts_after += R.research_points
+	TEST_ASSERT(pts_after > pts_before, "Anomalous Data Windfall should add research points to a tracked anomaly.")
+
+	D.safety_rating = 80
+	var/pool_before = D.site_research_points
+	audit_event.on_start()
+	TEST_ASSERT(D.safety_rating > 80, "Containment Audit should restore safety rating when no breaches are active.")
+	TEST_ASSERT(D.site_research_points > pool_before, "Containment Audit should award site pool points when no breaches are active.")
+
+	D.active_buffs = list()
+	exchange_event.on_start()
+	TEST_ASSERT(D.get_buff_bonus("project_xp") >= 0.25, "Research Exchange should add a project XP buff.")
+	D.active_buffs = list()
+	shortage_event.on_start()
+	TEST_ASSERT(D.get_buff_bonus("fabrication_penalty") >= 0.25, "Equipment Shortage should add a fabrication penalty buff.")
+	D.active_buffs = list()
+
+	D.reset_round_state()
+	SSresearcher_progression.profiles -= researcher.ckey
+	qdel(voidling)
+	qdel(researcher)
+	pass("Interaction batch 4, research events and counter goals validate.")
+	return 1
+
+/datum/unit_test/scp_ai_behavior_fixes
+	name = "SCP AI behavior fixes: 076 controller, 966 controller, 173 eyepod sight, 1507 flock call and obstacle clearing"
+
+/datum/unit_test/scp_ai_behavior_fixes/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP AI behavior test.")
+
+	var/turf/adjacent_turf = null
+	for(var/d in GLOB.alldirs)
+		var/turf/candidate = get_step(T, d)
+		if(candidate && !candidate.density)
+			adjacent_turf = candidate
+			break
+	TEST_ASSERT(adjacent_turf, "No adjacent turf for SCP AI behavior test.")
+
+	var/mob/living/scp173/statue = new /mob/living/scp173(T)
+	var/mob/living/simple_animal/friendly/scp131/eyepod = new(adjacent_turf)
+	eyepod.dir = get_dir(adjacent_turf, T)
+	TEST_ASSERT(statue.IsBeingWatched(), "SCP-173 should be watched by an eyepod looking at it.")
+	eyepod.dir = turn(get_dir(adjacent_turf, T), 180)
+	TEST_ASSERT(!statue.IsBeingWatched(), "SCP-173 should not be watched by an eyepod facing away.")
+	var/obj/structure/scp173_cage/cage = new(T)
+	statue.forceMove(cage)
+	eyepod.dir = get_dir(adjacent_turf, T)
+	TEST_ASSERT(statue.IsBeingWatched(), "Caged SCP-173 should be watched when an eyepod looks at the cage.")
+	qdel(eyepod)
+	qdel(cage)
+	qdel(statue)
+
+	var/datum/controller/subsystem/foundation_events/foundation = SSfoundation_events
+	TEST_ASSERT(foundation, "Foundation events subsystem missing.")
+	var/old_override = foundation.scp_lowpop_override
+	foundation.scp_lowpop_override = TRUE
+	var/mob/living/scp076/abel = new /mob/living/scp076(T)
+	TEST_ASSERT(istype(abel.ai_controller, /datum/ai_controller/scp076), "SCP-076 did not initialize its controller.")
+	var/mob/living/carbon/human/target = new /mob/living/carbon/human(T)
+	target.a_intent = I_HURT
+	abel.ai_controller.next_process = 0
+	abel.ai_controller.process()
+	TEST_ASSERT(!abel.ai_controller.get_blackboard_value(AI_BB_TARGET), "Dormant SCP-076 AI should not acquire targets.")
+	TEST_ASSERT(!abel.is_valid_ai_target(target), "Dormant SCP-076 should reject AI targets.")
+	abel.current_state = "active"
+	abel.SetParalysis(0)
+	target.a_intent = I_HELP
+	TEST_ASSERT(!abel.is_valid_ai_target(target), "SCP-076 should reject unworthy humans.")
+	target.a_intent = I_HURT
+	TEST_ASSERT(abel.is_valid_ai_target(target), "SCP-076 should accept a hostile human as a worthy opponent.")
+	var/brute_before = target.getBruteLoss()
+	abel.ai_controller.next_process = 0
+	abel.ai_controller.process()
+	TEST_ASSERT(abel.ai_controller.get_blackboard_value(AI_BB_TARGET) == target, "Active SCP-076 AI should acquire a worthy opponent.")
+	TEST_ASSERT(target.getBruteLoss() > brute_before, "Active SCP-076 AI should strike an adjacent worthy opponent.")
+	qdel(target)
+	qdel(abel)
+	foundation.scp_lowpop_override = old_override
+
+	var/mob/living/scp/scp966/sleeper = new /mob/living/scp/scp966(T)
+	TEST_ASSERT(istype(sleeper.ai_controller, /datum/ai_controller/scp966), "SCP-966 should use its dedicated sleep-hunter AI controller.")
+	qdel(sleeper)
+
+	var/mob/living/simple_animal/hostile/retaliate/scp1507/flock_leader = new(T)
+	var/mob/living/simple_animal/hostile/retaliate/scp1507/responder = new(adjacent_turf)
+	var/mob/living/carbon/human/lure = new /mob/living/carbon/human(T)
+	flock_leader.ai_controller.set_blackboard_key(AI_BB_TARGET, lure)
+	flock_leader.FlockCall()
+	TEST_ASSERT(responder.ai_controller.get_blackboard_value(AI_BB_TARGET) == lure, "SCP-1507 FlockCall should relay the target to nearby flamingos.")
+	SSweather.set_weather(T.z, "Clear")
+	responder.ai_controller.clear_blackboard_key(AI_BB_TARGET)
+	flock_leader.next_flock_call = 0
+	flock_leader.Life()
+	TEST_ASSERT(responder.ai_controller.get_blackboard_value(AI_BB_TARGET) == lure, "SCP-1507 Life should relay an active target through FlockCall.")
+	qdel(lure)
+	qdel(responder)
+	qdel(flock_leader)
+
+	var/obj/structure/window/W = new(adjacent_turf)
+	TEST_ASSERT(W.density, "Test window should block movement.")
+	var/window_health = W.get_current_health()
+	var/mob/living/carbon/human/pawn = new /mob/living/carbon/human(T)
+	var/datum/bt_node/action/move_to_key/mover = new
+	TEST_ASSERT(mover.clear_obstacle(pawn, adjacent_turf), "clear_obstacle should handle a window for non-simple mobs.")
+	TEST_ASSERT(QDELETED(W) || W.get_current_health() < window_health, "Non-simple mobs should damage an obstacle they clear.")
+	qdel(pawn)
+	qdel(W)
+
+	pass("SCP AI behavior fixes validate: 076, 966, 173, 1507 and obstacle clearing.")
+	return 1
+
+/datum/unit_test/scp_ai_movement_perception
+	name = "SCP AI movement and perception: IMove cooldowns, glide, path generations, reactions and target memory"
+
+/datum/unit_test/scp_ai_movement_perception/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP AI movement test.")
+	var/turf/free_turf = null
+	for(var/d in GLOB.alldirs)
+		var/turf/candidate = get_step(T, d)
+		if(!candidate || candidate.density)
+			continue
+		var/blocked = FALSE
+		for(var/atom/A in candidate)
+			if(A.density)
+				blocked = TRUE
+				break
+		if(!blocked)
+			free_turf = candidate
+			break
+	TEST_ASSERT(free_turf, "No free adjacent turf for SCP AI movement test.")
+
+	var/mob/living/simple_animal/hostile/creature/subject = new /mob/living/simple_animal/hostile/creature(T)
+	subject.melee_attack_delay = 0
+	TEST_ASSERT(subject.ai_controller, "Generic hostile did not initialize a controller.")
+	var/datum/ai_controller/controller = subject.ai_controller
+	var/expected_delay = max(1, subject.movement_delay())
+	TEST_ASSERT(controller.move_to_turf(free_turf) == MOVEMENT_SUCCESSFUL, "Controller movement should succeed on a clear tile.")
+	TEST_ASSERT(get_turf(subject) == free_turf, "Controller movement should actually move the mob.")
+	TEST_ASSERT(subject.glide_size == ADJUSTED_GLIDE_SIZE(expected_delay), "Controller movement should set glide_size from movement delay.")
+	TEST_ASSERT(controller.move_to_turf(T) == MOVEMENT_ON_COOLDOWN, "Movement should respect the movement handler cooldown.")
+	TEST_ASSERT(get_turf(subject) == free_turf, "Mob should not move while on movement cooldown.")
+
+	var/mob/living/carbon/human/attacker = new /mob/living/carbon/human(T)
+	attacker.a_intent = I_HURT
+	subject.ai_react_to_attack(attacker)
+	TEST_ASSERT(controller.get_blackboard_value(AI_BB_TARGET) == attacker, "Being attacked should immediately set the controller target.")
+	TEST_ASSERT(controller.get_blackboard_value(AI_BB_LAST_SEEN) == get_turf(attacker), "Being attacked should record the attacker's last seen turf.")
+	TEST_ASSERT(controller.next_process == 0, "Being attacked should wake the controller immediately.")
+	controller.current_path = list(T)
+	controller.path_pending = TRUE
+	controller.path_generation = 7
+	controller.build_path(attacker, 6)
+	TEST_ASSERT(controller.path_pending && controller.current_path && controller.current_path[1] == T, "Stale async paths should not overwrite a newer pending request.")
+	controller.build_path(attacker, 7)
+	TEST_ASSERT(!controller.path_pending, "Current path generation should clear path_pending.")
+	var/brute_before = attacker.getBruteLoss()
+	controller.next_process = 0
+	controller.process()
+	TEST_ASSERT(controller.get_blackboard_value(AI_BB_TARGET) == attacker, "Controller should keep an adjacent attacker as target.")
+	TEST_ASSERT(attacker.getBruteLoss() > brute_before, "Controller should retaliate against an adjacent attacker.")
+	qdel(attacker)
+	qdel(subject)
+
+	var/mob/living/simple_animal/hostile/scp2427_3/spider = new /mob/living/simple_animal/hostile/scp2427_3(T)
+	TEST_ASSERT(spider.ai_controller, "SCP-2427-3 did not initialize a controller.")
+	spider.is_sleeping = TRUE
+	TEST_ASSERT(spider.ai_controller.move_to_turf(free_turf) == MOVEMENT_ON_COOLDOWN, "SCP-2427-3 sleeping IMove override should block controller movement.")
+	TEST_ASSERT(get_turf(spider) == T, "Sleeping SCP-2427-3 should not move.")
+	qdel(spider)
+
+	var/mob/living/carbon/human/scp082/gourmand = new /mob/living/carbon/human/scp082(T)
+	var/mob/living/carbon/human/assailant = new /mob/living/carbon/human(free_turf)
+	gourmand.attack_generic(assailant, 1, "punches")
+	TEST_ASSERT(gourmand.ai_controller && gourmand.ai_controller.get_blackboard_value(AI_BB_TARGET) == assailant, "Human SCP damage should wake and target its attacker controller.")
+	TEST_ASSERT(gourmand.ai_controller.next_process == 0, "Human SCP controller should wake immediately on damage.")
+	qdel(assailant)
+	qdel(gourmand)
+
+	var/mob/living/scp173/statue = new /mob/living/scp173(T)
+	TEST_ASSERT(istype(statue.ai_controller, /datum/ai_controller/scp173), "SCP-173 should initialize its fast watch-aware controller.")
+	TEST_ASSERT(statue.ai_controller.move_interval == 2, "SCP-173 controller should use a smooth fast step interval.")
+	qdel(statue)
+
+	var/mob/living/scp096/sad = new /mob/living/scp096(T)
+	TEST_ASSERT(istype(sad.ai_controller, /datum/ai_controller/scp096), "SCP-096 should initialize its fast chase controller.")
+	TEST_ASSERT(sad.ai_controller.move_interval == 2, "SCP-096 controller should use a smooth fast step interval.")
+	qdel(sad)
+
+	var/mob/living/scp/scp966/sleeper = new /mob/living/scp/scp966(T)
+	var/mob/living/carbon/human/drowsy = new /mob/living/carbon/human(T)
+	drowsy.adjust_drowsiness(20 SECONDS)
+	TEST_ASSERT(istype(sleeper.ai_controller, /datum/ai_controller/scp966), "SCP-966 should use its dedicated controller.")
+	TEST_ASSERT(sleeper.ai_find_drowsy_target() == drowsy, "SCP-966 should prioritize drowsy prey.")
+	var/drowsy_brute = drowsy.getBruteLoss()
+	sleeper.next_ai_attack = 0
+	sleeper.ai_attack_drowsy(drowsy)
+	TEST_ASSERT(drowsy.getBruteLoss() > drowsy_brute, "SCP-966 should slash drowsy prey in melee range.")
+	qdel(drowsy)
+	qdel(sleeper)
+
+	var/mob/living/scp/scp1048/bear = new /mob/living/scp/scp1048(T)
+	TEST_ASSERT(istype(bear.ai_controller, /datum/ai_controller/scp1048), "SCP-1048 should use its dedicated controller.")
+	qdel(bear)
+
+	var/mob/living/scp/scp3008_staff/staff = new /mob/living/scp/scp3008_staff(T)
+	TEST_ASSERT(istype(staff.ai_controller, /datum/ai_controller/scp3008_staff), "SCP-3008 staff should use its dedicated controller.")
+	qdel(staff)
+
+	var/mob/living/scp513_1/stalker = new /mob/living/scp513_1(T)
+	TEST_ASSERT(istype(stalker.ai_controller, /datum/ai_controller/scp513_1), "SCP-513-1 should use its dedicated smooth stalker controller.")
+	qdel(stalker)
+
+	var/mob/living/scp/scp3199/guardian = new /mob/living/scp/scp3199(T)
+	var/mob/living/scp/scp3199/hatchling = new /mob/living/scp/scp3199(T)
+	TEST_ASSERT(istype(guardian.ai_controller, /datum/ai_controller/scp3199), "SCP-3199 should use its dedicated controller.")
+	hatchling.scp_health = 20
+	TEST_ASSERT(guardian.ai_protect_hatchlings_check(guardian.ai_controller), "SCP-3199 should react to a wounded hatchling.")
+	TEST_ASSERT(hatchling.scp_health > 20, "SCP-3199 should protect and heal a wounded hatchling.")
+	qdel(hatchling)
+	qdel(guardian)
+
+	pass("SCP AI movement and perception validate.")
+	return 1

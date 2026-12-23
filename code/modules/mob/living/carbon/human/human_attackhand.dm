@@ -66,6 +66,7 @@
 			visible_message(SPAN_DANGER("[H] has punched \the [src]!"))
 
 			apply_damage(damage, PAIN, affecting)
+			ai_react_to_attack(H)
 			if(damage >= 9)
 				visible_message(SPAN_DANGER("[H] has weakened \the [src]!"))
 				var/armor_block = 100 * get_blocked_ratio(affecting, BRUTE, damage = damage)
@@ -280,6 +281,7 @@
 
 			// Finally, apply damage to target
 			apply_damage(real_damage, attack.get_damage_type(), hit_zone, damage_flags=attack.damage_flags())
+			ai_react_to_attack(H)
 
 		if(I_DISARM)
 			if(H.species)
@@ -303,6 +305,7 @@
 	var/obj/item/organ/external/affecting = get_organ(ran_zone(dam_zone))
 	apply_damage(damage, damtype, affecting, dam_flags)
 	updatehealth()
+	ai_react_to_attack(user)
 	return 1
 
 //Breaks all grips and pulls that the mob currently has.

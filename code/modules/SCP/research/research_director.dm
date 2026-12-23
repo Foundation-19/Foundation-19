@@ -10,9 +10,9 @@
 #define PROJECT_REVOKED   "revoked"
 
 #define SCP_FABRICATION_CATALOG_COST 20
-#define SCP_FABRICATION_CATALOG_COOLDOWN 60 SECONDS
+#define SCP_FABRICATION_CATALOG_COOLDOWN 90 SECONDS
 #define SCP_FABRICATION_COUNTERMEASURE_COST 50
-#define SCP_FABRICATION_COUNTERMEASURE_COOLDOWN 180 SECONDS
+#define SCP_FABRICATION_COUNTERMEASURE_COOLDOWN 300 SECONDS
 
 GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 
@@ -36,6 +36,8 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/next_team_id = 1
 	var/next_project_id = 1
 	var/last_project_error = null
+	var/verification_scans = 0
+	var/countermeasures_fabricated = 0
 	var/last_save = 0
 
 /datum/scp_research_director/New()
@@ -62,6 +64,8 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	achievements = list()
 	active_buffs = list()
 	fabrication_cooldowns = list()
+	verification_scans = 0
+	countermeasures_fabricated = 0
 	next_project_id = 1
 	next_team_id = 1
 	if(GLOB.scp_research_tracker)
@@ -166,10 +170,10 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 
 /datum/scp_research_director/proc/get_fabrication_discount(kind, mob/user = null)
 	var/effect_key = kind == "countermeasure" ? "countermeasure_cost" : "fabrication_cost"
-	var/discount = get_tech_effect(effect_key) + get_buff_bonus("fabrication_discount")
+	var/discount = get_tech_effect(effect_key) + get_buff_bonus("fabrication_discount") - get_buff_bonus("fabrication_penalty")
 	if(user && user.ckey && SSresearcher_progression)
 		discount += SSresearcher_progression.get_fabrication_discount_bonus(user.ckey)
-	return clamp(discount, 0, 0.85)
+	return clamp(discount, 0, 0.75)
 
 /datum/scp_research_director/proc/get_fabrication_cost(kind, mob/user = null)
 	var/base_cost = kind == "countermeasure" ? SCP_FABRICATION_COUNTERMEASURE_COST : SCP_FABRICATION_CATALOG_COST
@@ -271,6 +275,10 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 				amount_text = "+[round(amount * 100)]% fabrication discount"
 			if("insight_progress")
 				amount_text = "+[round(amount * 100)]% insight progress"
+			if("project_xp")
+				amount_text = "+[round(amount * 100)]% project XP"
+			if("fabrication_penalty")
+				amount_text = "-[round(amount * 100)]% fabrication discount"
 		var/seconds_left = max(0, round((buff["expires_at"] - world.time) / 10))
 		out += list(list("id" = buff_id, "name" = buff["name"], "stat" = buff["stat"], "amount" = amount, "seconds_left" = seconds_left, "display" = "[buff["name"]]: [amount_text] ([seconds_left]s left)"))
 	return out
@@ -330,7 +338,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	return 3
 
 /datum/scp_research_director/proc/get_max_open_projects()
-	return 5
+	return 6
 
 /datum/scp_research_director/proc/get_active_project_count()
 	var/count = 0
@@ -517,7 +525,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 			var/xp_gain = project.reward_xp
 			if(project_team && (ckey in project_team.members))
 				xp_gain = round(xp_gain * 1.1)
-			var/project_xp_bonus = clamp(get_tech_effect("project_xp"), 0, 1)
+			var/project_xp_bonus = clamp(get_tech_effect("project_xp") + get_buff_bonus("project_xp"), 0, 1)
 			if(project_xp_bonus > 0)
 				xp_gain = round(xp_gain * (1 + project_xp_bonus))
 			if(SSresearcher_progression)
@@ -925,7 +933,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/reward_unlock_cm_node = FALSE
 	var/reward_scp_points = 0
 	var/reward_bonus_points = 0
-	var/milestone_xp = 10
+	var/milestone_xp = 15
 	var/list/milestones_reached = list()
 	var/list/contributors = list()  // ckeys of researchers who joined
 	var/list/contributor_credit = list() // ckey -> credited site points

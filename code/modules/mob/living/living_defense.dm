@@ -64,8 +64,8 @@
 	. = get_blocked_ratio(def_zone, P.damage_type, flags, P.armor_penetration, P.damage)
 	P.on_hit(src, . * 100, def_zone)
 
-	if(ai_holder && P.firer)
-		ai_holder.react_to_attack(P.firer)
+	if(P.firer)
+		ai_react_to_attack(P.firer)
 
 // For visuals and blood splatters etc
 /mob/living/proc/bullet_impact_visuals(obj/item/projectile/P, def_zone, damage)
@@ -149,8 +149,7 @@
 		var/turf/simulated/location = get_turf(src)
 		if(istype(location)) location.add_blood_floor(src)
 
-	if (ai_holder)
-		ai_holder.react_to_attack(user)
+	ai_react_to_attack(user)
 
 ///returns false if the effects failed to apply for some reason, true otherwise.
 /mob/living/proc/standard_weapon_hit_effects(obj/item/I, mob/living/user, effective_force, hit_zone)
@@ -200,8 +199,7 @@
 			if(assailant)
 				admin_attack_log(TT.thrower, src, "Threw \an [O] at the victim.", "Had \an [O] thrown at them.", "threw \an [O] at")
 
-			if (ai_holder)
-				ai_holder.react_to_attack(TT.thrower)
+			ai_react_to_attack(TT.thrower)
 
 		// Begin BS12 momentum-transfer code.
 		var/mass = 1.5
@@ -269,8 +267,7 @@
 	user.do_attack_animation(src)
 	spawn(1) updatehealth()
 
-	if (ai_holder)
-		ai_holder.react_to_attack(user)
+	ai_react_to_attack(user)
 
 	return TRUE
 

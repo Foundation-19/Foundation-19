@@ -627,6 +627,9 @@
 // ATTACKS
 // ===========================================================================
 
+/mob/living/simple_animal/hostile/scp457/attack_target(atom/A)
+	return UnarmedAttack(A)
+
 /mob/living/simple_animal/hostile/scp457/UnarmedAttack(atom/A)
 	if(A.SCP && A != src)
 		to_chat(src, SPAN_WARNING(SPAN_ITALIC("That thing is not like the others. You know better than to mess with it.")))
@@ -663,7 +666,8 @@
 		return
 
 	if(istype(A, /obj/machinery/door))
-		OpenDoor(A)
+		if((world.time - door_cooldow_track) >= door_cooldown_base)
+			INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/simple_animal/hostile/scp457, OpenDoor), A)
 		aflame_cooldown_track = world.time
 		return
 
@@ -871,9 +875,16 @@
 	ConsumeHeat(15)
 	visible_message(SPAN_DANGER("[src] erupts forward in a blazing dash!"), SPAN_DANGER("You erupt forward in a blazing dash!"))
 	playsound(src, 'sounds/effects/Explosion1.ogg', 60, 1)
+	INVOKE_ASYNC(src, PROC_REF(flame_dash_sequence), direction)
+	return TRUE
+
+/mob/living/simple_animal/hostile/scp457/proc/flame_dash_sequence(direction)
 	for(var/i in 1 to 4)
+		if(QDELETED(src) || stat == DEAD)
+			break
+		var/turf/current = get_turf(src)
 		var/turf/next = get_step(src, direction)
-		if(!next || next.density)
+		if(!current || !next || next.density)
 			break
 		var/blocked = FALSE
 		for(var/atom/A in next)
@@ -882,8 +893,10 @@
 				break
 		if(blocked)
 			break
-		CreateAbilityFireAtTurf(get_turf(src))
-		forceMove(next)
+		CreateAbilityFireAtTurf(current)
+		step(src, direction)
+		if(get_turf(src) != next)
+			break
 		CreateAbilityFireAtTurf(next)
 		for(var/mob/living/L in next)
 			if(L == src || L.stat == DEAD)
@@ -891,7 +904,7 @@
 			L.apply_damage(15, BURN)
 			L.adjust_fire_stacks(2)
 			L.IgniteMob()
-	return TRUE
+		stoplag()
 
 /mob/living/simple_animal/hostile/scp457/proc/try_heat_vent()
 	if(current_heat < 20 || world.time < heat_vent_cooldown)
@@ -1285,6 +1298,9 @@
 	var/datum/ai_controller/scp457/scp_controller = controller
 	if(!istype(flame) || !istype(scp_controller))
 		return BT_FAILURE
+	if(world.time < scp_controller.next_skill_time)
+		return BT_FAILURE
+	scp_controller.next_skill_time = world.time + 3
 	if(scp_controller.execute_best_skill(flame))
 		return BT_SUCCESS
 	return BT_FAILURE
@@ -1294,6 +1310,7 @@
 	var/list/last_skill_scores = list()
 	var/last_skill_used = null
 	var/dash_direction = 0
+	var/next_skill_time = 0
 
 /datum/ai_controller/scp457/proc/get_threats(mob/living/simple_animal/hostile/scp457/flame, range_val)
 	var/list/threats = list()

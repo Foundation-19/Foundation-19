@@ -128,6 +128,8 @@
 				to_chat(user, SPAN_WARNING("Containment verification is recharging. [round((zone.last_verify_time + verify_cd - world.time) / (1 MINUTES), 1)] minutes remaining."))
 				return TRUE
 			zone.last_verify_time = world.time
+			if(GLOB.scp_research_director)
+				GLOB.scp_research_director.verification_scans++
 			var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(selected_scp) : null
 			var/atom/scp_atom = research ? (research.parent ? research.parent.parent : null) : null
 			var/in_zone = scp_atom && (get_area(scp_atom) == zone.zone_area)
@@ -172,6 +174,7 @@
 				var/fab_cost = GLOB.scp_research_director.get_fabrication_cost("countermeasure", user)
 				if(!GLOB.scp_research_director.try_pay_fabrication("countermeasure", "[type_path]", user))
 					return TRUE
+				GLOB.scp_research_director.countermeasures_fabricated++
 				new type_path(spawn_loc || get_turf(user))
 				to_chat(user, SPAN_NOTICE("[cm["name"]] fabricated (cost [fab_cost] site points)."))
 				log_game("[key_name(user)] fabricated [cm["name"]] (SCP-[selected_scp] countermeasure, cost [fab_cost]).")

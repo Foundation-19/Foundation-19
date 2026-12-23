@@ -1046,16 +1046,26 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	return BT_RUNNING
 
 /datum/bt_node/action/scp106_acquire_prey
+	var/scan_interval = 4
+	var/next_scan = 0
+
 /datum/bt_node/action/scp106_acquire_prey/tick(datum/ai_controller/controller)
 	var/mob/living/carbon/human/scp106/oldman = controller.get_pawn()
 	if(!istype(oldman))
 		return BT_FAILURE
 	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
 	if(istype(target) && !QDELETED(target) && target.z == oldman.z && get_dist(oldman, target) <= 16 && oldman.is_valid_ai_target(target))
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
 		return BT_SUCCESS
+	if(target && (QDELETED(target) || !oldman.is_valid_ai_target(target)))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+	if(world.time < next_scan)
+		return BT_FAILURE
+	next_scan = world.time + scan_interval
 	target = oldman.scp106_find_prey(15)
 	if(target)
 		controller.set_blackboard_key(AI_BB_TARGET, target)
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
 		return BT_SUCCESS
 	controller.clear_blackboard_key(AI_BB_TARGET)
 	return BT_FAILURE
@@ -1066,6 +1076,9 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	var/datum/ai_controller/scp106/oldman_ai = controller
 	if(!istype(oldman) || !istype(oldman_ai))
 		return BT_FAILURE
+	if(world.time < oldman_ai.next_skill_time)
+		return BT_FAILURE
+	oldman_ai.next_skill_time = world.time + 10
 	if(oldman_ai.execute_best_skill(oldman))
 		return BT_SUCCESS
 	return BT_FAILURE
@@ -1086,16 +1099,20 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 		return BT_RUNNING
 	if(controller.path_pending)
 		return BT_RUNNING
+	if(controller.last_blocked_turf && controller.clear_obstacle(oldman, controller.last_blocked_turf))
+		return BT_RUNNING
 	var/turf/next = get_step_towards(oldman, target)
 	if(next)
-		if(step_towards(oldman, target))
-			return BT_RUNNING
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_FAILED)
+			controller.clear_obstacle(oldman, next)
 	return BT_RUNNING
 
 /datum/ai_controller/scp106
 	var/target_range = 15
 	var/list/last_skill_scores = list()
 	var/last_skill_used = null
+	var/next_skill_time = 0
 
 /datum/ai_controller/scp106/proc/score_skills(mob/living/carbon/human/scp106/oldman)
 	var/list/scores = list()

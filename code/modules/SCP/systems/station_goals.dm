@@ -19,6 +19,8 @@ SUBSYSTEM_DEF(station_goals)
 		new /datum/station_goal/research_tech_initiative,
 		new /datum/station_goal/project_delivery,
 		new /datum/station_goal/insight_discovery,
+		new /datum/station_goal/countermeasure_program,
+		new /datum/station_goal/containment_verification,
 	)
 
 /datum/controller/subsystem/station_goals/proc/ensure_goal()
@@ -321,6 +323,50 @@ SUBSYSTEM_DEF(station_goals)
 	set_progress(SS, max(0, current - starting_insights))
 
 /datum/station_goal/insight_discovery/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/countermeasure_program
+	id = "countermeasure_program"
+	name = "Countermeasure Program"
+	description = "Fabricate countermeasure equipment from the research console to field-test containment hardware."
+	department = "Science"
+	target = 2
+	reward_text = "The countermeasure program is complete; containment hardware is ready for field use."
+
+/datum/station_goal/countermeasure_program/get_progress_hint()
+	return "Fabricate [target] countermeasure item(s) this shift."
+
+/datum/station_goal/countermeasure_program/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director)
+		return
+	set_progress(SS, GLOB.scp_research_director.countermeasures_fabricated)
+
+/datum/station_goal/countermeasure_program/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/containment_verification
+	id = "containment_verification"
+	name = "Containment Verification Sweep"
+	description = "Run containment verification scans across anomaly containment zones to validate site integrity."
+	department = "Science"
+	target = 3
+	reward_text = "The containment verification sweep is complete; zone integrity is confirmed."
+
+/datum/station_goal/containment_verification/get_progress_hint()
+	return "Run [target] containment verification scan(s) this shift."
+
+/datum/station_goal/containment_verification/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director)
+		return
+	set_progress(SS, GLOB.scp_research_director.verification_scans)
+
+/datum/station_goal/containment_verification/on_complete(datum/controller/subsystem/station_goals/SS)
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
 	if(SSdepartment_reputation)

@@ -767,16 +767,26 @@
 		scp049_ai_cure_target = null
 
 /datum/bt_node/action/scp049_acquire_patient
+	var/scan_interval = 4
+	var/next_scan = 0
+
 /datum/bt_node/action/scp049_acquire_patient/tick(datum/ai_controller/controller)
 	var/mob/living/carbon/human/scp049/doctor = controller.get_pawn()
 	if(!istype(doctor))
 		return BT_FAILURE
 	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
 	if(istype(target) && !QDELETED(target) && target.z == doctor.z && get_dist(doctor, target) <= 18 && doctor.scp049_is_valid_cure_target(target))
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
 		return BT_SUCCESS
+	if(target && (QDELETED(target) || !doctor.scp049_is_valid_cure_target(target)))
+		controller.clear_blackboard_key(AI_BB_TARGET)
+	if(world.time < next_scan)
+		return BT_FAILURE
+	next_scan = world.time + scan_interval
 	target = doctor.scp049_find_cure_target(15)
 	if(target)
 		controller.set_blackboard_key(AI_BB_TARGET, target)
+		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
 		return BT_SUCCESS
 	controller.clear_blackboard_key(AI_BB_TARGET)
 	return BT_FAILURE
@@ -787,6 +797,9 @@
 	var/datum/ai_controller/scp049/doctor_ai = controller
 	if(!istype(doctor) || !istype(doctor_ai))
 		return BT_FAILURE
+	if(world.time < doctor_ai.next_skill_time)
+		return BT_FAILURE
+	doctor_ai.next_skill_time = world.time + 10
 	if(doctor_ai.execute_best_skill(doctor))
 		return BT_SUCCESS
 	return BT_FAILURE
@@ -810,12 +823,21 @@
 		return BT_RUNNING
 	if(controller.path_pending)
 		return BT_RUNNING
+	if(controller.last_blocked_turf)
+		for(var/obj/machinery/door/blocked_door in controller.last_blocked_turf)
+			if(blocked_door.density && doctor.scp049_open_door(blocked_door))
+				return BT_RUNNING
+		if(controller.clear_obstacle(doctor, controller.last_blocked_turf))
+			return BT_RUNNING
 	var/turf/next = get_step_towards(doctor, target)
 	if(next)
 		var/obj/machinery/door/next_door = locate() in next
 		if(next_door && next_door.density && doctor.scp049_open_door(next_door))
 			return BT_RUNNING
-		if(step_towards(doctor, target))
+		var/move_result = controller.move_to_turf(next)
+		if(move_result == MOVEMENT_SUCCESSFUL || move_result == MOVEMENT_ON_COOLDOWN)
+			return BT_RUNNING
+		if(controller.clear_obstacle(doctor, next))
 			return BT_RUNNING
 	return BT_RUNNING
 
@@ -839,13 +861,16 @@
 	if(world.time < next_step)
 		return BT_RUNNING
 	next_step = world.time + 20
-	step(doctor, pick(GLOB.cardinal))
+	var/turf/roam_step = get_step(doctor, pick(GLOB.cardinal))
+	if(roam_step)
+		controller.move_to_turf(roam_step)
 	return BT_RUNNING
 
 /datum/ai_controller/scp049
 	var/target_range = 15
 	var/list/last_skill_scores = list()
 	var/last_skill_used = null
+	var/next_skill_time = 0
 
 /datum/ai_controller/scp049/proc/score_skills(mob/living/carbon/human/scp049/doctor)
 	var/list/scores = list()

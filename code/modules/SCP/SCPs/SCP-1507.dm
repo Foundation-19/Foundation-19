@@ -18,6 +18,7 @@
 	var/max_damage = 8
 	var/static/spawn_count = 1 //Keeps track of how many have been spawned
 	var/next_rain_emote = 0
+	var/next_flock_call = 0
 
 	ai_holder_type = null
 	ai_controller_type = /datum/ai_controller/basic_hostile/scp1507
@@ -60,6 +61,10 @@
 			audible_emote(pick("shakes rainwater from its plastic feathers", "clatters its beak in displeasure", "huddles tightly as water beads on its plastic body"))
 		if(ai_controller)
 			ai_controller.clear_blackboard_key(AI_BB_TARGET)
+	else if(ai_controller && world.time >= next_flock_call)
+		next_flock_call = world.time + 5 SECONDS
+		if(ai_controller.get_blackboard_value(AI_BB_TARGET))
+			FlockCall()
 	return TRUE
 
 /mob/living/simple_animal/hostile/retaliate/scp1507/proc/is_in_rain()
