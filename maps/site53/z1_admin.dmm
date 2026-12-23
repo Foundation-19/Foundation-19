@@ -6879,13 +6879,6 @@
 	},
 /turf/simulated/floor/wood/walnut,
 /area/centcom)
-"fqT" = (
-/obj/machinery/door/airlock/highsecurity{
-	name = "United Nations Headquarters Command Office";
-	req_access = list("ACCESS_GOC")
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/centcom/goc)
 "frd" = (
 /obj/structure/filingcabinet,
 /obj/machinery/light,
@@ -8617,6 +8610,13 @@
 /obj/item/clothing/accessory/solgov/rank/fleet/warrant/w5,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/centcom)
+"gON" = (
+/obj/machinery/door/airlock/highsecurity{
+	name = "United Nations Headquarters Command Office";
+	req_access = list("ACCESS_GOC")
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/centcom/goc)
 "gQd" = (
 /obj/machinery/door/airlock/hatch,
 /turf/simulated/floor/wood/walnut,
@@ -13669,6 +13669,19 @@
 	dir = 1
 	},
 /area/centcom)
+"lqz" = (
+/obj/effect/paint_stripe/white{
+	color = "#272B5B"
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "uiu1";
+	name = "Unknown Truck Storage Control";
+	pixel_x = 8;
+	dir = 4;
+	req_access = list("ACCESS_UIU")
+	},
+/turf/simulated/wall/r_wall,
+/area/site53/tram/uiu3)
 "lrM" = (
 /obj/effect/floor_decal/corner/paleblue/border,
 /turf/simulated/floor/tiled/dark/horizontal,
@@ -16977,6 +16990,18 @@
 	dir = 4
 	},
 /area/centcom)
+"omW" = (
+/obj/structure/grille{
+	health_max = null;
+	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
+	},
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced,
+/obj/structure/window/reinforced/full,
+/turf/simulated/floor/plating,
+/area/centcom/goc)
 "omZ" = (
 /obj/effect/floor_decal/corner/blue/border{
 	dir = 6
@@ -21811,18 +21836,6 @@
 	},
 /turf/simulated/floor,
 /area/centcom)
-"sIh" = (
-/obj/structure/grille{
-	health_max = null;
-	health_resistances = list("stun"=0,"emp"=0,"radiation"=0,"bio"=0,"pain"=0,"toxin"=0,"genetic"=0,"oxy"=0,"brain"=0)
-	},
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced,
-/obj/structure/window/reinforced/full,
-/turf/simulated/floor/plating,
-/area/centcom/goc)
 "sJb" = (
 /obj/machinery/light,
 /turf/simulated/floor/exoplanet/concrete,
@@ -23614,19 +23627,6 @@
 	dir = 1
 	},
 /area/centcom)
-"upY" = (
-/obj/effect/paint_stripe/white{
-	color = "#272B5B"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "uiu1";
-	name = "Unknown Truck Storage Control";
-	pixel_x = 8;
-	dir = 4;
-	req_access = list("ACCESS_GOC")
-	},
-/turf/simulated/wall/r_wall,
-/area/site53/tram/uiu3)
 "uqJ" = (
 /obj/structure/flora/bush,
 /turf/simulated/floor/exoplanet/snow,
@@ -57532,7 +57532,7 @@ ylx
 tXm
 lFW
 tXm
-upY
+lqz
 gZG
 gZG
 gZG
@@ -61004,7 +61004,7 @@ uBb
 uBb
 uBb
 uBb
-fqT
+gON
 uBb
 uBb
 tdx
@@ -61631,7 +61631,7 @@ kaF
 wNG
 iZA
 jrq
-sIh
+omW
 xGm
 aPs
 vIw
