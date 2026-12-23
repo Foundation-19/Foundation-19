@@ -4498,7 +4498,7 @@
 "aSj" = (
 /obj/machinery/door/window/brigdoor/northleft{
 	name = "Desk Window";
-	req_access = list("ACCESS_ADMIN_LEVEL1");
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR");
 	dir = 2
 	},
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
@@ -7151,7 +7151,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess3";
 	pixel_y = -25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/reppanicbunker)
@@ -11304,7 +11304,7 @@
 "cfP" = (
 /obj/machinery/door/airlock/command{
 	name = "GBR Quarters";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/gbrrepoffice)
@@ -12027,7 +12027,7 @@
 "cng" = (
 /obj/machinery/door/airlock/vault{
 	name = "MC&D Vault";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/structure/cable/green{
 	d1 = 4;
@@ -12648,7 +12648,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier/faxmachine{
 	department = "Representitive Bunker, MCD";
-	send_access = list("ACCESS_ADMIN_LEVEL1")
+	send_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/carpet/brown,
 /area/site53/uez/reppanicbunker)
@@ -13336,7 +13336,7 @@
 "czq" = (
 /obj/machinery/door/airlock/command{
 	name = "MC&D Quarters";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/mcdrepoffice)
@@ -21976,7 +21976,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess2";
 	pixel_y = -25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/reppanicbunker)
@@ -24227,7 +24227,7 @@
 "eAJ" = (
 /obj/structure/closet/secure_closet/personal/empty{
 	name = "Representative's Locker";
-	req_access = null
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/item/clothing/head/helmet/scp/goc,
 /obj/item/clothing/suit/armor/goc,
@@ -30092,7 +30092,7 @@
 "fGw" = (
 /obj/machinery/door/airlock/command{
 	name = "UIU Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -33092,8 +33092,7 @@
 	dir = 4
 	},
 /obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 2;
-	color = "#D4AF37"
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/reppanicbunker)
@@ -33140,8 +33139,8 @@
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 1
+	dir = 1;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
@@ -34103,7 +34102,7 @@
 /area/site53/uhcz/scp895)
 "gsm" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	req_access = list("ACCESS_ADMIN_LEVEL1");
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC");
 	name = "Desk Access"
 	},
 /turf/simulated/floor/carpet/blue2,
@@ -34995,7 +34994,7 @@
 "gBg" = (
 /obj/machinery/door/window/brigdoor/northleft{
 	name = "Desk Window";
-	req_access = list("ACCESS_ADMIN_LEVEL1");
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR");
 	dir = 2
 	},
 /turf/simulated/floor/wood/ebony,
@@ -35826,8 +35825,8 @@
 	dir = 8
 	},
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 4
+	dir = 4;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
@@ -36247,7 +36246,7 @@
 "gOl" = (
 /obj/machinery/door/airlock/command{
 	name = "GBR Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /obj/structure/cable/green{
 	d1 = 4;
@@ -40770,7 +40769,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess";
 	pixel_x = -25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/mcdrepoffice)
@@ -40894,7 +40893,7 @@
 "hDP" = (
 /obj/machinery/door/airlock/command{
 	name = "UIU Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/machinery/door/blast/regular{
 	name = "UIU Rep Bunker Access";
@@ -43319,6 +43318,12 @@
 	d1 = 1;
 	d2 = 4;
 	icon_state = "1-4"
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "MC&DVault";
+	name = "Vault Access";
+	pixel_x = 25;
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
@@ -47284,7 +47289,7 @@
 	dir = 8
 	},
 /obj/machinery/door/window/eastright{
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/machinery/rotating_alarm/security_alarm,
 /turf/simulated/floor/wood/mahogany,
@@ -49514,13 +49519,13 @@
 	name = "Office Door Shutter";
 	id_tag = "rep2li";
 	pixel_y = -4;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/machinery/button/blast_door{
 	name = "Lobby Door Shutter";
 	id_tag = "rep2lo";
 	pixel_y = 5;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/uiurepoffice)
@@ -49977,7 +49982,7 @@
 "jqs" = (
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /obj/machinery/door/window/westright{
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/reppanicbunker)
@@ -53561,7 +53566,7 @@
 	id_tag = "MC&DVault";
 	name = "Vault Access";
 	pixel_x = 25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/mcdrepoffice)
@@ -54328,7 +54333,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess";
 	pixel_y = -25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/reppanicbunker)
@@ -57078,7 +57083,7 @@
 "kEF" = (
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/door/window/westright{
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /obj/effect/floor_decal/spline/fancy/wood{
 	dir = 8
@@ -59222,8 +59227,8 @@
 	dir = 8
 	},
 /obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 4;
-	color = "#D4AF37"
+	color = "#D8B100";
+	dir = 4
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
@@ -59772,24 +59777,14 @@
 /obj/machinery/button/blast_door{
 	id_tag = "rep1i";
 	name = "Inner Window Shutters";
-	pixel_y = -4
+	pixel_y = -4;
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/machinery/button/blast_door{
 	name = "Outer Window Shutters";
 	id_tag = "rep1o";
 	pixel_y = 5;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "rep1i";
-	name = "Inner Window Shutters";
-	pixel_y = -4
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "rep1i";
-	name = "Inner Window Shutters";
-	pixel_y = -4;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/carpet/brown,
 /area/site53/uez/mcdrepoffice)
@@ -61957,7 +61952,7 @@
 "lAg" = (
 /obj/machinery/door/airlock/command{
 	name = "GOC Quarters";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/gocrepoffice)
@@ -62115,8 +62110,8 @@
 /area/site53/llcz/mine/unexplored)
 "lCV" = (
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 4
+	dir = 4;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/reppanicbunker)
@@ -62799,7 +62794,7 @@
 "lJj" = (
 /obj/machinery/door/airlock/command{
 	name = " MC&D Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -63055,7 +63050,7 @@
 "lLw" = (
 /obj/machinery/door/airlock/glass/command{
 	name = "Global Occult Coalition Representative's Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
@@ -65501,7 +65496,7 @@
 "mkk" = (
 /obj/machinery/photocopier/faxmachine{
 	department = "UIU Rep's Office";
-	send_access = list("ACCESS_ADMIN_LEVEL1")
+	send_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /turf/simulated/floor/carpet/blue,
@@ -70919,8 +70914,8 @@
 "nle" = (
 /obj/effect/floor_decal/corner/grey/bordercorner,
 /obj/effect/floor_decal/corner/white/bordercorner{
-	dir = 4;
-	color = "#D4AF37"
+	color = "#D8B100";
+	dir = 4
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/reppanicbunker)
@@ -71376,13 +71371,13 @@
 	name = "Office Door Shutter";
 	id_tag = "rep1li";
 	pixel_y = -4;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/machinery/button/blast_door{
 	name = "Lobby Door Shutter";
 	id_tag = "rep1lo";
 	pixel_y = 5;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/carpet/brown,
 /area/site53/uez/mcdrepoffice)
@@ -71616,7 +71611,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier/faxmachine{
 	department = "MCD Rep's Office";
-	send_access = list("ACCESS_ADMIN_LEVEL1")
+	send_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/structure/window/reinforced{
 	dir = 1
@@ -71977,7 +71972,7 @@
 "ntX" = (
 /obj/machinery/door/airlock/glass/command{
 	name = "Unusual Incidents Unit Representative's Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
@@ -76382,7 +76377,7 @@
 "opd" = (
 /obj/machinery/door/airlock/command{
 	name = "GOC Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -79004,7 +78999,7 @@
 	},
 /obj/machinery/door/airlock/command{
 	name = " MC&D Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/machinery/door/blast/regular{
 	name = "MC&D Rep Bunker Access";
@@ -80036,7 +80031,7 @@
 "oZI" = (
 /obj/machinery/door/airlock/command{
 	name = "GBR Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /obj/machinery/door/blast/regular{
 	name = "GBR Rep Bunker Access";
@@ -84661,7 +84656,8 @@
 /area/site53/llcz/hallways)
 "pRr" = (
 /obj/machinery/door/airlock/glass/command{
-	name = "Marshall Carter and Dark liaison's office"
+	name = "Marshall Carter and Dark liaison's office";
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
@@ -85625,7 +85621,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier/faxmachine{
 	department = "Representitive Bunker, GOC";
-	send_access = list("ACCESS_ADMIN_LEVEL1")
+	send_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/reppanicbunker)
@@ -87774,13 +87770,13 @@
 	name = "Lobby Door Shutter";
 	id_tag = "rep3lo";
 	pixel_y = 5;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/machinery/button/blast_door{
 	name = "Office Door Shutter";
 	id_tag = "rep3li";
 	pixel_y = -4;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/gocrepoffice)
@@ -88330,13 +88326,13 @@
 	id_tag = "rep3i";
 	name = "Inner Window Shutters";
 	pixel_y = -4;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/machinery/button/blast_door{
 	name = "Outer Window Shutters";
 	id_tag = "rep3o";
 	pixel_y = 5;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/gocrepoffice)
@@ -89380,7 +89376,7 @@
 "qKs" = (
 /obj/machinery/door/airlock/command{
 	name = "UIU Quarters";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/uiurepoffice)
@@ -89891,21 +89887,15 @@
 "qPx" = (
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/button/blast_door{
-	name = "Lobby Door Shutter";
-	id_tag = "rep4lo";
-	req_access = list("ACCESS_ADMIN_LEVEL1");
-	pixel_y = -2
-	},
-/obj/machinery/button/blast_door{
 	name = "Office Door Shutter";
 	id_tag = "rep4li";
 	pixel_y = 7;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /obj/machinery/button/blast_door{
 	name = "Lobby Door Shutter";
 	id_tag = "rep4lo";
-	req_access = list("ACCESS_ADMIN_LEVEL1");
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR");
 	pixel_y = -2
 	},
 /turf/simulated/floor/wood/ebony,
@@ -91740,12 +91730,12 @@
 	dir = 8
 	},
 /obj/machinery/door/window/westleft{
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/machinery/rotating_alarm/security_alarm,
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 4
+	dir = 4;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
@@ -92699,7 +92689,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier/faxmachine{
 	department = "GOC Rep's Office";
-	send_access = list("ACCESS_ADMIN_LEVEL1")
+	send_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/structure/window/reinforced{
 	dir = 1
@@ -94158,7 +94148,7 @@
 /area/site53/llcz/hallways)
 "rAU" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	req_access = list("ACCESS_ADMIN_LEVEL1");
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU");
 	name = "Desk Access"
 	},
 /turf/simulated/floor/carpet/blue,
@@ -98544,7 +98534,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess3";
 	pixel_y = -25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/structure/filingcabinet/golden,
 /obj/structure/filingcabinet/golden{
@@ -100887,13 +100877,13 @@
 	id_tag = "rep2i";
 	name = "Inner Window Shutters";
 	pixel_y = -4;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/machinery/button/blast_door{
 	name = "Outer Window Shutters";
 	id_tag = "rep2o";
 	pixel_y = 5;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/uiurepoffice)
@@ -103399,7 +103389,7 @@
 "tju" = (
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/door/window/westright{
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/carpet/brown,
 /area/site53/uez/reppanicbunker)
@@ -104988,7 +104978,7 @@
 	dir = 8
 	},
 /obj/machinery/door/window/eastleft{
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/machinery/rotating_alarm/security_alarm{
 	dir = 1
@@ -107160,7 +107150,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier/faxmachine{
 	department = "Representitive Bunker, UIU";
-	send_access = list("ACCESS_ADMIN_LEVEL1")
+	send_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/reppanicbunker)
@@ -107265,7 +107255,7 @@
 "tUP" = (
 /obj/structure/closet/secure_closet/personal/empty{
 	name = "MC&D Representative's Locker";
-	req_access = null
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
 /obj/item/clothing/suit/armor/bulletproof/vest,
@@ -107506,7 +107496,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess2";
 	pixel_y = -25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
@@ -108076,7 +108066,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/door/window/brigdoor/northleft{
 	name = "Desk Window";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -110319,7 +110309,7 @@
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /obj/machinery/door/window/brigdoor/northleft{
 	name = "Desk Window";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -110654,7 +110644,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess4";
 	pixel_x = -25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
@@ -111250,8 +111240,8 @@
 	dir = 4
 	},
 /obj/effect/floor_decal/corner/white/border{
-	color = "#D4AF37";
-	dir = 1
+	dir = 1;
+	color = "#D8B100"
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
@@ -112501,7 +112491,7 @@
 "uSP" = (
 /obj/structure/closet/secure_closet/personal/empty{
 	name = "UIU Representative's Locker";
-	req_access = null
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_UIU_INNEROFFICE","ACCESS_UIU")
 	},
 /obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
 /obj/item/clothing/under/rank/civilian/uiu/formal,
@@ -112561,7 +112551,7 @@
 	dir = 4
 	},
 /obj/machinery/door/window/eastright{
-	req_access = list("ACCESS_ADMIN_LEVEL1");
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR");
 	dir = 8
 	},
 /turf/simulated/floor/tiled/dark/corner,
@@ -113029,7 +113019,7 @@
 /area/site53/uez/medicaldirector)
 "uXD" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	req_access = list("ACCESS_ADMIN_LEVEL1");
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD");
 	name = "Desk Access"
 	},
 /turf/simulated/floor/carpet/brown,
@@ -113719,7 +113709,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess4";
 	pixel_y = 25;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /obj/effect/floor_decal/corner/grey/bordercee,
 /obj/effect/floor_decal/industrial/warning{
@@ -113789,7 +113779,7 @@
 "vfj" = (
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/door/window/westright{
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/reppanicbunker)
@@ -116477,7 +116467,7 @@
 "vHM" = (
 /obj/machinery/door/airlock/command{
 	name = "GOC Inner Office";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/machinery/door/blast/regular{
 	name = "GOC Rep Bunker Access";
@@ -121657,7 +121647,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/door/window/brigdoor/northleft{
 	name = "Desk Window";
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GOC_INNEROFFICE","ACCESS_GOC")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -123905,8 +123895,8 @@
 /area/site53/surface/explorers/surrounding)
 "xdA" = (
 /obj/structure/closet/secure_closet/personal/empty{
-	name = "MC&D Representative's Locker";
-	req_access = null
+	name = "GBR Representative's Locker";
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /obj/item/clothing/shoes/jackboots,
 /obj/effect/floor_decal/spline/fancy/wood,
@@ -127076,7 +127066,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier/faxmachine{
 	department = "Representitive Bunker, GBR";
-	send_access = list("ACCESS_ADMIN_LEVEL1")
+	send_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/reppanicbunker)
@@ -129371,13 +129361,13 @@
 	id_tag = "rep4o";
 	name = "Outer Window Shutters";
 	pixel_y = -2;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /obj/machinery/button/blast_door{
 	name = "Inner Window Shutters";
 	id_tag = "rep4i";
 	pixel_y = 7;
-	req_access = list("ACCESS_ADMIN_LEVEL1")
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gbrrepoffice)
@@ -129486,7 +129476,8 @@
 /area/site53/uhcz/scp939)
 "ygc" = (
 /obj/machinery/door/airlock/glass/command{
-	name = "Goldbaker-Reinz liaison's Office"
+	name = "Goldbaker-Reinz liaison's Office";
+	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_GBR_INNEROFFICE","ACCESS_GBR")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
