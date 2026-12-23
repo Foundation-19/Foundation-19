@@ -16361,12 +16361,6 @@
 /obj/structure/railing/mapped,
 /turf/simulated/floor,
 /area/site53/engineering/atmosext)
-"dla" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "dlq" = (
 /obj/effect/floor_decal/corner/orange{
 	dir = 4
@@ -17041,10 +17035,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/reswing/robotics)
-"dsy" = (
-/obj/effect/wallframe_spawn/reinforced/titanium,
-/turf/simulated/wall/r_titanium,
-/area/site53/medical/mentalhealth/office)
 "dsA" = (
 /obj/structure/bed/chair/office/comfy/blue,
 /obj/effect/landmark/start{
@@ -42869,6 +42859,9 @@
 /obj/effect/floor_decal/corner/brown/border{
 	dir = 8
 	},
+/obj/machinery/light{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/vertical,
 /area/site53/lowertrams/hub)
 "ize" = (
@@ -48932,9 +48925,6 @@
 /obj/effect/floor_decal/corner/brown/border{
 	dir = 8
 	},
-/obj/machinery/light{
-	dir = 8
-	},
 /turf/simulated/floor/tiled/vertical,
 /area/site53/lowertrams/hub)
 "jIn" = (
@@ -54452,14 +54442,6 @@
 /obj/effect/floor_decal/industrial/hatch/red,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/llcz/dclass/primaryhallway)
-"kLl" = (
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "kLn" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
@@ -56932,7 +56914,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/monotile/white,
+/turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp106containment)
 "ljq" = (
 /obj/structure/railing/mapped{
@@ -63893,10 +63875,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082/observation)
-"mGz" = (
-/obj/machinery/door/blast/regular,
-/turf/simulated/wall/r_wall/prepainted,
-/area/site53/lowertrams/escape)
 "mGB" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
 /obj/structure/cable{
@@ -74489,7 +74467,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/monotile/white,
+/turf/simulated/floor/tiled/vertical,
 /area/site53/uhcz/scp106containment)
 "oRo" = (
 /obj/structure/table/rack,
@@ -86446,10 +86424,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
-"rhk" = (
-/obj/effect/paint_stripe/red,
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "rhp" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -111161,7 +111135,7 @@
 /area/site53/uhcz/scp106containment)
 "wby" = (
 /obj/effect/wallframe_spawn/reinforced,
-/turf/simulated/wall/prepainted,
+/turf/simulated/floor/tiled/monotile,
 /area/site53/lowertrams/janitoroffice)
 "wbB" = (
 /obj/effect/wallframe_spawn/reinforced,
@@ -121368,17 +121342,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/logistics/logistics)
-"ydN" = (
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "ydO" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -222704,7 +222667,7 @@ lvg
 lvg
 lvg
 lvg
-mGz
+cpF
 hIw
 hIw
 hIw
@@ -237033,7 +236996,7 @@ aQq
 ieQ
 ieQ
 ieQ
-rhk
+ieQ
 ieQ
 ieQ
 ieQ
@@ -237290,7 +237253,7 @@ mJM
 mJM
 mJM
 sVF
-ydN
+mJM
 oRk
 nWk
 mWz
@@ -237547,7 +237510,7 @@ cSd
 cSd
 cSd
 cSd
-kLl
+cSd
 ljl
 lwH
 teS
@@ -237804,7 +237767,7 @@ tpg
 tpg
 tpg
 tpg
-dla
+tpg
 aZv
 pWk
 hNz
@@ -279144,7 +279107,7 @@ mpg
 mpg
 cet
 hNZ
-dsy
+hej
 xEh
 xBg
 tZK
@@ -279915,7 +279878,7 @@ mpg
 mpg
 cet
 kVU
-dsy
+hej
 vaD
 fxj
 eZf
