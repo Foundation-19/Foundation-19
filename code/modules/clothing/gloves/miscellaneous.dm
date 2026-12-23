@@ -192,6 +192,14 @@
 	force = 5
 	armor = list(melee = 80, bullet = 15, laser = 5, energy = 5, bomb = 0, bio = 0, rad = 0)
 
+/obj/item/clothing/gloves/thick/swat/mtf
+	name = "heavy task force gloves"
+	desc = "These black heavy tactical gloves are made from a durable fabric, woven with kevlar, and have hardened knuckles. Extremely resistant to impacts, used for airtight suits, but mainly worn by Mobile Task Forces."
+	item_state = "mtf_gloves"
+	icon_state = "mtf_gloves"
+	force = 10
+	armor = list(melee = 50, bullet = 60, laser = 30, energy = 20, bomb = 10, bio = 90, rad = 0)
+
 /obj/item/clothing/gloves/thick/duty
 	desc = "These brown duty gloves are made from a durable synthetic."
 	name = "work gloves"

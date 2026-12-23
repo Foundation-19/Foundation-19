@@ -139,53 +139,6 @@
 	max_ammo = 12
 	multiple_sprites = 1
 
-/obj/item/ammo_magazine/scp/p90_mag
-	name = "P90 magazine (5.7x28mm)"
-	icon_state = "p90"
-	origin_tech = list(TECH_COMBAT = 2)
-	mag_type = MAGAZINE
-	caliber = "5.7x28mm"
-	matter = list(DEFAULT_WALL_MATERIAL = 1500)
-	ammo_type = /obj/item/ammo_casing/pistol/a57
-	max_ammo = 50
-	multiple_sprites = 1
-
-/obj/item/ammo_magazine/scp/p90_mag/empty
-	initial_ammo = 0
-
-/obj/item/ammo_magazine/scp/p90_mag/rubber
-	name = "P90 magazine (5.7x28mm Rubber)"
-	icon_state = "p90r"
-	origin_tech = list(TECH_COMBAT = 2)
-	mag_type = MAGAZINE
-	caliber = "5.7x28mm"
-	matter = list(DEFAULT_WALL_MATERIAL = 1500)
-	ammo_type = /obj/item/ammo_casing/pistol/a57/rubber
-	max_ammo = 50
-	multiple_sprites = 1
-
-/obj/item/ammo_magazine/scp/p90_mag/ap
-	name = "P90 magazine (5.7x28mm Armor-Piercing)"
-	icon_state = "p90ap"
-	origin_tech = list(TECH_COMBAT = 2)
-	mag_type = MAGAZINE
-	caliber = "5.7x28mm"
-	matter = list(DEFAULT_WALL_MATERIAL = 1500)
-	ammo_type = /obj/item/ammo_casing/pistol/a57/ap
-	max_ammo = 50
-	multiple_sprites = 1
-
-/obj/item/ammo_magazine/scp/p90_mag/hp
-	name = "P90 magazine (5.7x28mm Hollow-Point)"
-	icon_state = "p90hp"
-	origin_tech = list(TECH_COMBAT = 2)
-	mag_type = MAGAZINE
-	caliber = "5.7x28mm"
-	matter = list(DEFAULT_WALL_MATERIAL = 1500)
-	ammo_type = /obj/item/ammo_casing/pistol/a57/hp
-	max_ammo = 50
-	multiple_sprites = 1
-
 /obj/item/ammo_magazine/scp/ak
 	name = "magazine (7.62)"
 	icon_state = "ak47_mag"
@@ -324,34 +277,63 @@
 
 // BOXES //
 
-// 9mm
-/obj/item/ammo_magazine/box/a9mm
+// 9x19mm
+/obj/item/ammo_magazine/box/a9x19mm
 	name = "ammunition box (9x19mm)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``9x19`` on the cartridge. You can only guess what's in it."
-	icon_state = "box_9mm"
+	desc = "A black and white box of ammunition cartridges, it says 9x19mm on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x19mm"
 	origin_tech = list(TECH_COMBAT = 2)
-	caliber = "9mm"
+	caliber = CALIBER_9MM
 	matter = list(DEFAULT_WALL_MATERIAL = 2250)
-	ammo_type = /obj/item/ammo_casing/pistol/c9mm
-	max_ammo = 100
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm
+	max_ammo = 50
 
-/obj/item/ammo_magazine/box/a9mm/rubber
+/obj/item/ammo_magazine/box/a9x19mm/rubber
 	name = "ammunition box (9x19mm Rubber)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``9x19`` on the cartridge. It has a blue line for Rubber bullets. You can only guess what's in it."
-	icon_state = "box_9mmr"
-	ammo_type = /obj/item/ammo_casing/pistol/c9mm/rubber
+	desc = "A black and white box of ammunition cartridges with a blue stripe, it says 9x19mm Rubber on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x19mmr"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/rubber
 
-/obj/item/ammo_magazine/box/a9mm/ap
+/obj/item/ammo_magazine/box/a9x19mm/ap
 	name = "ammunition box (9x19mm Armor-Piercing)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``9x19`` on the cartridge. It has a white line for AP bullets. You can only guess what's in it."
-	icon_state = "box_9mmap"
-	ammo_type = /obj/item/ammo_casing/pistol/c9mm/ap
+	desc = "A black and white box of ammunition cartridges with a white stripe, it says 9x19mm Armor-Piercing on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x19mmap"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/ap
 
-/obj/item/ammo_magazine/box/a9mm/hp
+/obj/item/ammo_magazine/box/a9x19mm/hp
 	name = "ammunition box (9x19mm Hollow-Point)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``9x19`` on the cartridge. It has a red line for HP bullets. You can only guess what's in it."
-	icon_state = "box_9mmhp"
-	ammo_type = /obj/item/ammo_casing/pistol/c9mm/hp
+	desc = "A black and white box of ammunition cartridges with a red stripe, it says 9x19mm Hollow-Point on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x19mmhp"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/hp
+
+// 9x25mm
+/obj/item/ammo_magazine/box/a9x25mm
+	name = "ammunition box (9x25mm)"
+	desc = "A black and white box of ammunition cartridges, it says 9x25mm on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x25mm"
+	origin_tech = list(TECH_COMBAT = 2)
+	caliber = CALIBER_9MM_NEW
+	matter = list(DEFAULT_WALL_MATERIAL = 2250)
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm
+	max_ammo = 50
+
+/obj/item/ammo_magazine/box/a9x25mm/rubber
+	name = "ammunition box (9x25mm Rubber)"
+	desc = "A black and white box of ammunition cartridges with a blue stripe, it says 9x25mm Rubber on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x25mmr"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/rubber
+
+/obj/item/ammo_magazine/box/a9x25mm/ap
+	name = "ammunition box (9x25mm Armor-Piercing)"
+	desc = "A black and white box of ammunition cartridges with a white stripe, it says 9x25mm Armor-Piercing on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x25mmap"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/ap
+
+/obj/item/ammo_magazine/box/a9x25mm/hp
+	name = "ammunition box (9x25mm Hollow-Point)"
+	desc = "A black and white box of ammunition cartridges with a red stripe, it says 9x25mm Hollow-Point on the box, also saying it has 50 cartridges. It has no specific branding but has, \"Parabellum\" in bold hollow lettering all over it, says it's made in Poland!"
+	icon_state = "box_9x25mmhp"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/hp
 
 // .357
 /obj/item/ammo_magazine/box/a357
@@ -376,43 +358,59 @@
 // 45acp
 /obj/item/ammo_magazine/box/a45
 	name = "ammunition box (.45 ACP)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``.45`` on the cartridge. You can only guess what's in it."
+	desc = "A black box of ammunition cartridges with orange on the bottom, it says .45 ACP on the box, also saying it has 50 cartridges. Branded by PMC Ammunition, with \"Bronze\" in bold fancy lettering."
 	icon_state = "box_45acp"
 	origin_tech = list(TECH_COMBAT = 2)
-	caliber = ".45"
+	caliber = CALIBER_45
 	matter = list(DEFAULT_WALL_MATERIAL = 2250)
 	ammo_type = /obj/item/ammo_casing/pistol/c45
-	max_ammo = 100
+	max_ammo = 50
 
 /obj/item/ammo_magazine/box/a45/rubber
 	name = "ammunition box (.45 ACP Rubber)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``.45`` on the cartridge. It has a blue line for Rubber bullets. You can only guess what's in it."
+	desc = "A black box of ammunition cartridges with orange on the bottom and a blue stripe, it says .45 ACP Rubber on the box, also saying it has 50 cartridges. Branded by PMC Ammunition, with \"Bronze\" in bold fancy lettering."
 	icon_state = "box_45acpr"
-	origin_tech = list(TECH_COMBAT = 2)
-	caliber = ".45"
-	matter = list(DEFAULT_WALL_MATERIAL = 2250)
 	ammo_type = /obj/item/ammo_casing/pistol/c45/rubber
-	max_ammo = 100
+
+/obj/item/ammo_magazine/box/a45/ap
+	name = "ammunition box (.45 ACP Armor-Piercing)"
+	desc = "A black box of ammunition cartridges with orange on the bottom and a white stripe, it says .45 ACP Armor-Piercing on the box, also saying it has 50 cartridges. Branded by PMC Ammunition, with \"Bronze\" in bold fancy lettering."
+	icon_state = "box_45acpap"
+	ammo_type = /obj/item/ammo_casing/pistol/c45/ap
+
+/obj/item/ammo_magazine/box/a45/hp
+	name = "ammunition box (.45 ACP Hollow-Point)"
+	desc = "A black box of ammunition cartridges with orange on the bottom and a red stripe, it says .45 ACP Hollow-Point on the box, also saying it has 50 cartridges. Branded by PMC Ammunition, with \"Bronze\" in bold fancy lettering."
+	icon_state = "box_45acphp"
+	ammo_type = /obj/item/ammo_casing/pistol/c45/hp
 
 /obj/item/ammo_magazine/box/a380
 	name = "ammunition box (.380 ACP)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``.380`` on the cartridge. You can only guess what's in it."
+	desc = "A black box of ammunition cartridges with yellow on the bottom, it says .380 ACP on the box, also saying it has 50 cartridges. Branded by Sig Sauer, with \"SIG SAUER\", and \"ELITE PERFORMANCE\" in bold white and yellow lettering, their logo on the top."
 	icon_state = "box_380acp"
 	origin_tech = list(TECH_COMBAT = 2)
-	caliber = ".380"
+	caliber = CALIBER_380
 	matter = list(DEFAULT_WALL_MATERIAL = 2250)
 	ammo_type = /obj/item/ammo_casing/pistol/c380
-	max_ammo = 100
+	max_ammo = 50
 
 /obj/item/ammo_magazine/box/a380/rubber
 	name = "ammunition box (.380 ACP Rubber)"
-	desc = "A hefty militarized ammunition cartridge. It's green, and says ``.380`` on the cartridge. It has a blue line for Rubber bullets. You can only guess what's in it."
+	desc = "A black box of ammunition cartridges with yellow on the bottom and a blue stripe, it says .380 ACP Rubber on the box, also saying it has 50 cartridges. Branded by Sig Sauer, with \"SIG SAUER\", and \"ELITE PERFORMANCE\" in bold white and yellow lettering, their logo on the top."
 	icon_state = "box_380acpr"
-	origin_tech = list(TECH_COMBAT = 2)
-	caliber = ".380"
-	matter = list(DEFAULT_WALL_MATERIAL = 2250)
 	ammo_type = /obj/item/ammo_casing/pistol/c380/rubber
-	max_ammo = 100
+
+/obj/item/ammo_magazine/box/a380/ap
+	name = "ammunition box (.380 ACP Armor-Piercing)"
+	desc = "A black box of ammunition cartridges with yellow on the bottom and a white stripe, it says .380 ACP Armor-Piercing on the box, also saying it has 50 cartridges. Branded by Sig Sauer, with \"SIG SAUER\", and \"ELITE PERFORMANCE\" in bold white and yellow lettering, their logo on the top."
+	icon_state = "box_380acpap"
+	ammo_type = /obj/item/ammo_casing/pistol/c380/ap
+
+/obj/item/ammo_magazine/box/a380/hp
+	name = "ammunition box (.380 ACP Hollow-Point)"
+	desc = "A black box of ammunition cartridges with yellow on the bottom and a white stripe, it says .380 ACP Hollow-Point on the box, also saying it has 50 cartridges. Branded by Sig Sauer, with \"SIG SAUER\", and \"ELITE PERFORMANCE\" in bold white and yellow lettering, their logo on the top."
+	icon_state = "box_380acphp"
+	ammo_type = /obj/item/ammo_casing/pistol/c380/hp
 
 /obj/item/ammo_magazine/box/a50
 	name = "ammunition box (.44 magnum)"
@@ -452,17 +450,32 @@
 	desc = "A quite heavy militarized ammunition box. It's green, and says ``5.7x28`` on the box. It has a red line for HP bullets. You can only guess what's in it."
 	icon_state = "box_57x28mmhp"
 	ammo_type = /obj/item/ammo_casing/pistol/a57/hp
+
 // 5.56
 /obj/item/ammo_magazine/box/a556
-	name = "magazine box (5.56mm)"
-	icon_state = "usmc_box"
-	origin_tech = list(TECH_COMBAT = 2)
+	name = "ammo box (5.56x45mm NATO)"
+	desc = "A big blue box of ammunition cartridges, it says 5.56x45mm NATO on the box, also saying it has 100 cartridges. There's no apparent brand on it, except for SCP Foundation emblems."
+	icon_state = "box_556x45mm"
+	origin_tech = list(TECH_COMBAT = 3)
+	w_class = ITEM_SIZE_LARGE
 	mag_type = MAGAZINE
-	caliber = "5.56x45mm"
+	caliber = CALIBER_556
 	matter = list(DEFAULT_WALL_MATERIAL = 4500)
 	ammo_type = /obj/item/ammo_casing/rifle/a556
 	max_ammo = 100
-	multiple_sprites = 1
+	multiple_sprites = 0
+
+/obj/item/ammo_magazine/box/a556/ap
+	name = "ammo box (5.56x45mm NATO Armor-Piercing)"
+	desc = "A big blue box with a white stripe of ammunition cartridges, it says 5.56x45mm NATO Armor-Piercing on the box, also saying it has 100 cartridges. There's no apparent brand on it, except for SCP Foundation emblems."
+	icon_state = "box_556x45mmap"
+	ammo_type = /obj/item/ammo_casing/rifle/a556/ap
+
+/obj/item/ammo_magazine/box/a556/hp
+	name = "ammo box (5.56x45mm NATO Hollow-Point)"
+	desc = "A big blue box with a red stripe of ammunition cartridges, it says 5.56x45mm NATO Armor-Piercing on the box, also saying it has 100 cartridges. There's no apparent brand on it, except for SCP Foundation emblems."
+	icon_state = "box_556x45mmhp"
+	ammo_type = /obj/item/ammo_casing/rifle/a556/hp
 
 // 7.62
 /obj/item/ammo_magazine/box/a762

@@ -213,7 +213,7 @@
 	item_state = "fsp"
 	caliber = CALIBER_9MM
 	magazine_type = /obj/item/ammo_magazine/fsp17
-	allowed_magazines = list(/obj/item/ammo_magazine/fsp17, /obj/item/ammo_magazine/fsp17/rubber)
+	allowed_magazines = list(/obj/item/ammo_magazine/fsp17, /obj/item/ammo_magazine/fsp17/rubber, /obj/item/ammo_magazine/fsp17/ap, /obj/item/ammo_magazine/fsp17/hp)
 	accuracy = -0.4
 	randomized_fire_sound = FALSE
 	pickup_sound = 'sounds/items/equip/FSP_equip.ogg'
@@ -242,7 +242,7 @@
 	item_state = "fsp"
 	caliber = CALIBER_9MM_NEW
 	magazine_type = /obj/item/ammo_magazine/fsp52
-	allowed_magazines = list(/obj/item/ammo_magazine/fsp52, /obj/item/ammo_magazine/fsp52/rubber)
+	allowed_magazines = list(/obj/item/ammo_magazine/fsp52, /obj/item/ammo_magazine/fsp52/rubber, /obj/item/ammo_magazine/fsp52/ap, /obj/item/ammo_magazine/fsp52/hp)
 	accuracy = 0
 	randomized_fire_sound = FALSE
 	pickup_sound = 'sounds/items/equip/FSP_equip.ogg'
@@ -266,15 +266,14 @@
 		designed around a compact, subdued profile, incorporating an integrated suppression system and a lightweight construction intended to minimize its \
 		visual and acoustic signature. Unlike standard Foundation service pistols, the weapon is issued exclusively to authorized covert operatives, \
 		intelligence personnel, and specialized field teams. Its limited distribution and specialized purpose have made it a relatively uncommon sight outside \
-		of classified Foundation operations. Chambered in 9x25mm."
+		of classified Foundation operations. Chambered in .45 ACP."
 	icon = 'icons/obj/gun_wide.dmi'
 	icon_state = "fcp14"
 	item_state = "fsp"
 	caliber = CALIBER_45
 	magazine_type = /obj/item/ammo_magazine/fcp14
-	allowed_magazines = list(/obj/item/ammo_magazine/fcp14, /obj/item/ammo_magazine/fcp14/rubber)
+	allowed_magazines = list(/obj/item/ammo_magazine/fcp14, /obj/item/ammo_magazine/fcp14/rubber, /obj/item/ammo_magazine/fcp14/ap, /obj/item/ammo_magazine/fcp14/hp)
 	accuracy = -0.5
-	silenced = TRUE
 	randomized_fire_sound = FALSE
 	pickup_sound = 'sounds/items/equip/FSP_equip.ogg'
 	fire_sound = 'sounds/weapons/gunshot/FCP.ogg'
@@ -290,3 +289,38 @@
 
 /obj/item/gun/projectile/pistol/fcp14/rubber
 	magazine_type = /obj/item/ammo_magazine/fcp14/rubber
+
+/obj/item/gun/projectile/pistol/vostok11
+	name = "Vostok-11"
+	desc = "An aging semi-automatic service pistol of foreign manufacture, the Vostok-11 is a relatively simple and inexpensive handgun originally designed \
+		or military and police use. Its compact construction, uncomplicated operating mechanism, and modest dimensions have made it a common sight among \
+		civilian owners, private security groups, and poorly equipped armed organizations. Though considerably outdated by modern standards, its straightforward \
+		design and widespread availability have allowed it to remain in circulation long after newer pistols have replaced it in official service. Chambered in .380 ACP."
+	icon = 'icons/obj/gun.dmi'
+	icon_state = "vostok11"
+	item_state = "fsp"
+	caliber = CALIBER_380
+	magazine_type = /obj/item/ammo_magazine/vostok11
+	allowed_magazines = list(/obj/item/ammo_magazine/vostok11, /obj/item/ammo_magazine/vostok11/rubber, /obj/item/ammo_magazine/vostok11/ap, /obj/item/ammo_magazine/vostok11/hp)
+	accuracy = -1
+	randomized_fire_sound = FALSE
+	pickup_sound = 'sounds/items/equip/FSP_equip.ogg'
+	fire_sound = 'sounds/weapons/gunshot/FCP.ogg'
+	fire_delay = 3.5
+	origin_tech = list(TECH_COMBAT = 2, TECH_MATERIAL = 2)
+
+/obj/item/gun/projectile/pistol/vostok11/on_update_icon()
+	..()
+	if(ammo_magazine)
+		icon_state = "[initial(icon_state)][length(ammo_magazine.stored_ammo) ? "" : "-0"]"
+	else
+		icon_state = "[initial(icon_state)]-empty"
+
+/obj/item/gun/projectile/pistol/vostok11/rubber
+	magazine_type = /obj/item/ammo_magazine/vostok11/rubber
+
+/obj/item/gun/projectile/pistol/vostok11/hollow_point
+	magazine_type = /obj/item/ammo_magazine/vostok11/hp
+
+/obj/item/gun/projectile/pistol/vostok11/armor_piercing
+	magazine_type = /obj/item/ammo_magazine/vostok11/ap

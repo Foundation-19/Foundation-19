@@ -61,13 +61,13 @@
 	icon_state = "lcz_weaponry"
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	products = list(
-		/obj/item/gun/projectile/scp/automatic/p90 = 6,
+		/obj/item/gun/projectile/automatic/fang50 = 6,
 		/obj/item/gun/projectile/scp/pistol/mk9 = 4,
 		/obj/item/ammo_magazine/box/a57 = 6,
 		/obj/item/ammo_magazine/box/a57/hp = 3,
-		/obj/item/ammo_magazine/box/a9mm = 4,
-		/obj/item/ammo_magazine/scp/p90_mag = 12,
-		/obj/item/ammo_magazine/scp/p90_mag/hp = 6,
+		/obj/item/ammo_magazine/box/a9x19mm = 4,
+		/obj/item/ammo_magazine/fang50 = 12,
+		/obj/item/ammo_magazine/fang50/hp = 6,
 		/obj/item/ammo_magazine/scp/mk9 = 8
 	)
 
@@ -77,7 +77,7 @@
 	req_access = list("ACCESS_SECURITY_LEVEL2")
 	products = list(
 		/obj/item/ammo_magazine/box/a57/rubber = 30,
-		/obj/item/ammo_magazine/scp/p90_mag/rubber = 24,
+		/obj/item/ammo_magazine/fang50/rubber = 24,
 		/obj/item/gun/energy/stunrevolver/taser = 6,
 		/obj/item/gun/energy/stunrevolver/rifle = 2,
 		/obj/item/gun/energy/ionrifle = 1
@@ -91,7 +91,7 @@
 	icon_state = "weaponry"
 	req_access = list("ACCESS_SECURITY_LEVEL3")
 	products = list(
-		/obj/item/gun/projectile/scp/automatic/p90 = 6,
+		/obj/item/gun/projectile/automatic/fang50 = 6,
 		/obj/item/gun/projectile/scp/revolver/mateba = 2,
 		/obj/item/gun/projectile/scp/revolver/mk27/mk44 = 2,
 		/obj/item/gun/projectile/scp/pistol/usp45tac = 4,
@@ -101,9 +101,9 @@
 		/obj/item/ammo_magazine/box/a556 = 16,
 		/obj/item/ammo_magazine/scp/usp45 = 12,
 		/obj/item/gun/projectile/scp/pistol/mk9 = 4,
-		/obj/item/ammo_magazine/box/a9mm = 4,
+		/obj/item/ammo_magazine/box/a9x19mm = 4,
 		/obj/item/ammo_magazine/scp/mk9 = 8,
-		/obj/item/ammo_magazine/scp/p90_mag/ap = 24
+		/obj/item/ammo_magazine/fang50/ap = 24
 	)
 
 /obj/machinery/vending/weaponry/hcz/sergeant
@@ -133,8 +133,8 @@
 		/obj/item/gun/projectile/scp/revolver/mk27 = 2,
 		/obj/item/gun/projectile/scp/pistol/usp45tac = 3,
 		/obj/item/gun/projectile/scp/pistol/mk9 = 3,
-		/obj/item/ammo_magazine/box/a9mm = 24,
-		/obj/item/ammo_magazine/box/a9mm/rubber = 12,
+		/obj/item/ammo_magazine/box/a9x19mm = 24,
+		/obj/item/ammo_magazine/box/a9x19mm/rubber = 12,
 		/obj/item/ammo_magazine/box/a357 = 6,
 		/obj/item/ammo_magazine/box/a45 = 2,
 		/obj/item/ammo_magazine/scp/mk9 = 6,

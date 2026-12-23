@@ -135,32 +135,6 @@
 	SMGs
 */
 
-/obj/item/gun/projectile/scp/automatic/p90
-	name = "\improper P90 SMG"
-	desc = "A bullpup submachine gun featuring vertical magazine feed, developed by FN Herstal in 1990."
-	icon = 'icons/SCP/guns/smgs/p90.dmi'
-	icon_state = "p90"
-	item_state = "p90"
-	force = 10
-	caliber = "5.7x28mm"
-	slot_flags = SLOT_BELT|SLOT_BACK
-	w_class = ITEM_SIZE_LARGE
-	origin_tech = list(TECH_COMBAT = 6, TECH_MATERIAL = 1, TECH_ESOTERIC = 5)
-	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
-	allowed_magazines = /obj/item/ammo_magazine/scp/p90_mag
-	has_bolt_icon = FALSE
-	ejection_side = GUN_CASING_EJECTION_DOWN
-
-	firemodes = list(
-		list(mode_name="semiauto",       burst=1, fire_delay=0,    move_delay=null, one_hand_penalty=2, burst_accuracy=null, dispersion=null),
-		list(mode_name="3-round bursts", burst=3, fire_delay=null, move_delay=4,    one_hand_penalty=3, burst_accuracy=list(0,-1,-1),       dispersion=list(0.0, 0.5, 0.7)),
-		list(mode_name="full auto",      burst=1, fire_delay=0, burst_delay=1, one_hand_penalty=4, burst_accuracy=list(0,-1,-2), dispersion=list(0.0, 0.5, 0.7), autofire_enabled=1),
-		)
-
-/// The P90's magazine sits on top of the gun, so its overlay shows roughly how many rounds are left
-/obj/item/gun/projectile/scp/automatic/p90/generate_mag_icon_state()
-	return "[ammo_magazine.gun_mag_icon]-[clamp(round(length(ammo_magazine.stored_ammo), 10), 0, 50)]"
-
 /obj/item/gun/projectile/scp/automatic/mp5
 	name = "\improper MP5 SMG"
 	desc = "A submachine gun developed by H&K in 1960s."

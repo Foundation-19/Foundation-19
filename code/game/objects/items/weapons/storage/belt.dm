@@ -355,7 +355,7 @@
 	spawn_holstered(/obj/item/gun/projectile/scp/pistol/mk9)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/scp/mk9(src)
-	new /obj/item/ammo_magazine/box/a9mm(src)
+	new /obj/item/ammo_magazine/box/a9x19mm(src)
 	new /obj/item/handcuffs(src)
 	update_icon()
 
@@ -399,7 +399,7 @@
 	spawn_holstered(/obj/item/gun/projectile/scp/pistol/glock)
 	new /obj/item/ammo_magazine/scp/mk9(src)
 	new /obj/item/ammo_magazine/scp/mk9(src)
-	new /obj/item/ammo_magazine/box/a9mm(src)
+	new /obj/item/ammo_magazine/box/a9x19mm(src)
 	new /obj/item/handcuffs(src)
 	new /obj/item/handcuffs(src)
 	update_icon()
@@ -703,3 +703,26 @@
 	icon_state = "ci_webbing"
 	item_state = "ci_webbing"
 	storage_slots = 10
+
+/obj/item/storage/belt/holster/security/tactical/mtf
+	name = "heavy task force rig"
+	desc = "A large, spacious rig with yellow pouches and holster for storage of gear and equipment, very spacious and comfortable, mainly worn by Mobile Task Forces."
+	icon_state = "mtf_webbing"
+	item_state = "mtf_webbing"
+	storage_slots = 10
+	use_alt_layer = TRUE
+
+/obj/item/storage/belt/holster/security/tactical/mtf/full/Initialize()
+	. = ..()
+	new /obj/item/device/flashlight/maglight(src)
+	spawn_holstered(/obj/item/gun/projectile/pistol/fsp52)
+	new /obj/item/ammo_magazine/fsp52(src)
+	new /obj/item/ammo_magazine/fsp52(src)
+	new /obj/item/ammo_magazine/fsp52(src)
+	new /obj/item/crowbar/emergency_forcing_tool(src)
+	new /obj/item/ammo_magazine/box/a9x19mm(src)
+	new /obj/item/grenade/frag(src)
+	new /obj/item/grenade/frag(src)
+	new /obj/item/grenade/smokebomb(src)
+	new /obj/item/grenade/smokebomb(src)
+	update_icon()

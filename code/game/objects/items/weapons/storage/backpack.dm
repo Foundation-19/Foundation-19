@@ -526,3 +526,8 @@
 	name = "military rucksack"
 	desc = "A heavy rucksack that can carry more than the conventional rucksacks, usually used by the russian military forces, but this one is used by the Chaos Insurgency."
 	icon_state = "ci_rucksack"
+
+/obj/item/storage/backpack/rucksack/mtf
+	name = "task force compact satchel"
+	desc = "A surprisingly heavy dark green satchel that attaches to the back of your belt or vest, still just as spacious!"
+	icon_state = "mtf_pack"

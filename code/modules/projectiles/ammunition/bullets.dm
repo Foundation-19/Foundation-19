@@ -235,44 +235,6 @@
 	desc = "A .45 flash shell casing."
 	projectile_type = /obj/item/projectile/energy/flash
 
-/obj/item/ammo_casing/pistol/c380
-	desc = "A .380 bullet casing."
-	caliber = ".380"
-	projectile_type = /obj/item/projectile/bullet/pistol
-
-/obj/item/ammo_casing/pistol/c380/rubber
-	desc = "A .380 rubber bullet casing."
-	caliber = ".380"
-	icon_state = "pistol-brass-rubber"
-	projectile_type = /obj/item/projectile/bullet/pistol/rubber
-
-/obj/item/ammo_casing/pistol/a57
-	desc = "A 5.7x28mm bullet casing."
-	caliber = "5.7x28mm"
-	projectile_type = /obj/item/projectile/bullet/a57
-	icon_state = "pistol-brass"
-	spent_icon = "pistol-brass-empty"
-
-/obj/item/ammo_casing/pistol/a57/rubber
-	desc = "A 5.7x28mm rubber bullet casing."
-	projectile_type = /obj/item/projectile/bullet/a57/rubber
-	icon_state = "pistol-brass-rubber"
-
-/obj/item/ammo_casing/pistol/a57/ap
-	desc = "A 5.7x28mm armor piercing bullet casing."
-	projectile_type = /obj/item/projectile/bullet/a57/ap
-	icon_state = "pistol-brass-ap"
-
-/obj/item/ammo_casing/pistol/a57/hp
-	desc = "A 5.7x28mm hollow-point bullet casing."
-	projectile_type = /obj/item/projectile/bullet/a57/hollowpoint
-	icon_state = "pistol-brass-hollow"
-
-/obj/item/ammo_casing/pistol/a57/sc //was /ammo_casing/a57/sc, which left it with no 5.7x28mm calibre
-	desc = "A 5.7x28mm Silver Crescent bullet casing."
-	projectile_type = /obj/item/projectile/bullet/a57/silver
-	icon_state = "10mm-casing-silvercrescent"
-
 /obj/item/ammo_casing/shotgun
 	name = "slug shell"
 	desc = "A 12 gauge slug."
@@ -490,16 +452,68 @@
 	projectile_type = /obj/item/projectile/bullet/pistol/c9x25mm/rubber
 	icon_state = "pistol-brass-rubber"
 
+/obj/item/ammo_casing/pistol/c9x25mm/ap
+	name = "9x25mm armor-piercing bullet casing"
+	desc = "A modern 9x25mm bullet casing. This one fires an armor-piercing projectile."
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x25mm/ap
+	icon_state = "pistol-brass-ap"
+
+/obj/item/ammo_casing/pistol/c9x25mm/hp
+	name = "9x25mm hollow-point bullet casing"
+	desc = "A modern 9x25mm bullet casing. This one fires a hollow-point projectile. Very lethal to unarmored opponents."
+	projectile_type = /obj/item/projectile/bullet/pistol/c9x25mm/hp
+	icon_state = "pistol-brass-hollow"
+
 /obj/item/ammo_casing/pistol/c45
 	name = ".45 ACP bullet casing"
 	desc = "A .45 ACP bullet casing."
 	caliber = CALIBER_45
 	projectile_type = /obj/item/projectile/bullet/pistol/c45
+	icon_state = "pistol-brass"
+	spent_icon = "pistol-brass-empty"
+
+/obj/item/ammo_casing/pistol/c45/ap
+	name = ".45 ACP armor-piercing bullet casing"
+	desc = "A .45 ACP bullet casing. This one fires an armor-piercing projectile."
+	projectile_type = /obj/item/projectile/bullet/pistol/c45/ap
+	icon_state = "pistol-brass-ap"
+
+/obj/item/ammo_casing/pistol/c45/hp
+	name = ".45 ACP hollow-point bullet casing"
+	desc = "A .45 ACP bullet casing. This one fires a hollow-point projectile. Very lethal to unarmored opponents."
+	projectile_type = /obj/item/projectile/bullet/pistol/c45/hp
+	icon_state = "pistol-brass-hollow"
 
 /obj/item/ammo_casing/pistol/c45/rubber
 	name = ".45 ACP rubber bullet casing"
 	desc = "A .45 ACP bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
 	projectile_type = /obj/item/projectile/bullet/pistol/c45/rubber
+	icon_state = "pistol-brass-rubber"
+
+/obj/item/ammo_casing/pistol/c380
+	name = ".380 ACP bullet casing"
+	desc = "A .380 ACP bullet casing."
+	caliber = CALIBER_380
+	projectile_type = /obj/item/projectile/bullet/pistol/c380
+	icon_state = "pistol-brass"
+	spent_icon = "pistol-brass-empty"
+
+/obj/item/ammo_casing/pistol/c380/ap
+	name = ".380 ACP armor-piercing bullet casing"
+	desc = "A .380 ACP bullet casing. This one fires an armor-piercing projectile."
+	projectile_type = /obj/item/projectile/bullet/pistol/c380/rubber
+	icon_state = "pistol-brass-ap"
+
+/obj/item/ammo_casing/pistol/c380/hp
+	name = ".380 ACP hollow-point bullet casing"
+	desc = "A .380 ACP bullet casing. This one fires a hollow-point projectile. Very lethal to unarmored opponents."
+	projectile_type = /obj/item/projectile/bullet/pistol/c380/hp
+	icon_state = "pistol-brass-hollow"
+
+/obj/item/ammo_casing/pistol/c380/rubber
+	name = ".380 ACP rubber bullet casing"
+	desc = "A .380 ACP bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
+	projectile_type = /obj/item/projectile/bullet/pistol/c380/rubber
 	icon_state = "pistol-brass-rubber"
 
 /obj/item/ammo_casing/rifle/a556
@@ -509,3 +523,41 @@
 	projectile_type = /obj/item/projectile/bullet/rifle/a556
 	icon_state = "rifle-brass"
 	spent_icon = "rifle-brass-empty"
+
+/obj/item/ammo_casing/rifle/a556/ap
+	name = "5.56x45mm NATO armor-piercing bullet casing"
+	desc = "A 5.56x45mm NATO bullet casing. This one fires an armor-piercing projectile."
+	projectile_type = /obj/item/projectile/bullet/rifle/a556/ap
+	icon_state = "rifle-brass-ap"
+
+/obj/item/ammo_casing/rifle/a556/hp
+	name = "5.56x45mm NATO hollow-point bullet casing"
+	desc = "A 5.56x45mm NATO bullet casing. This one fires a hollow-point projectile. Very lethal to unarmored opponents."
+	projectile_type = /obj/item/projectile/bullet/rifle/a556/hp
+	icon_state = "rifle-brass-hollow"
+
+/obj/item/ammo_casing/pistol/a57
+	name = "5.7x28mm NATO bullet casing"
+	desc = "A 5.7x28mm NATO bullet casing."
+	caliber = CALIBER_57
+	projectile_type = /obj/item/projectile/bullet/a57
+	icon_state = "pistol-brass"
+	spent_icon = "pistol-brass-empty"
+
+/obj/item/ammo_casing/pistol/a57/ap
+	name = "5.7x28mm NATO armor-piercing bullet casing"
+	desc = "A 5.7x28mm NATO bullet casing. This one fires an armor-piercing projectile."
+	projectile_type = /obj/item/projectile/bullet/a57/ap
+	icon_state = "pistol-brass-ap"
+
+/obj/item/ammo_casing/pistol/a57/hp
+	name = "5.7x28mm NATO hollow-point bullet casing"
+	desc = "A 5.7x28mm NATO bullet casing. This one fires a hollow-point projectile. Very lethal to unarmored opponents."
+	projectile_type = /obj/item/projectile/bullet/a57/hp
+	icon_state = "pistol-brass-hollow"
+
+/obj/item/ammo_casing/pistol/a57/rubber
+	name = "5.7x28mm NATO rubber bullet casing"
+	desc = "A 5.7x28mm NATO bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
+	projectile_type = /obj/item/projectile/bullet/a57/rubber
+	icon_state = "pistol-brass-rubber"

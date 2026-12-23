@@ -367,6 +367,14 @@
 	name = "FSP-17 pistol magazine (9x19mm Rubber)"
 	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/rubber
 
+/obj/item/ammo_magazine/fsp17/ap
+	name = "FSP-17 pistol magazine (9x19mm Armor-Piercing)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/ap
+
+/obj/item/ammo_magazine/fsp17/hp
+	name = "FSP-17 pistol magazine (9x19mm Hollow-Point)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/hp
+
 /obj/item/ammo_magazine/fsp52
 	name = "FSP-52 pistol magazine (9x25mm)"
 	desc = "A modern magazine for the FSP-52, holds 15 9x25mm bullets."
@@ -376,7 +384,7 @@
 	caliber = CALIBER_9MM_NEW
 	matter = list(MATERIAL_STEEL = 800)
 	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm
-	max_ammo = 12
+	max_ammo = 15
 	multiple_sprites = 1
 
 /obj/item/ammo_magazine/fsp52/empty
@@ -386,10 +394,18 @@
 	name = "FSP-17 pistol magazine (9x25mm Rubber)"
 	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/rubber
 
-/obj/item/ammo_magazine/fsc9
-	name = "FSC-9 smg magazine (9x19mm)"
-	desc = "A sleek magazine for the FSC-9, holds 30 9x19mm bullets."
-	icon_state = "fsc9_mag"
+/obj/item/ammo_magazine/fsp52/ap
+	name = "FSP-17 pistol magazine (9x25mm Armor-Piercing)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/ap
+
+/obj/item/ammo_magazine/fsp52/hp
+	name = "FSP-17 pistol magazine (9x25mm Hollow-Point)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x25mm/hp
+
+/obj/item/ammo_magazine/mantis9
+	name = "Mantis-9 smg magazine (9x19mm)"
+	desc = "A sleek magazine for the Mantis-9, holds 30 9x19mm bullets."
+	icon_state = "mantis9_mag"
 	origin_tech = list(TECH_COMBAT = 3)
 	mag_type = MAGAZINE
 	caliber = CALIBER_9MM
@@ -398,12 +414,20 @@
 	max_ammo = 30
 	multiple_sprites = 1
 
-/obj/item/ammo_magazine/fsc9/empty
+/obj/item/ammo_magazine/mantis9/empty
 	initial_ammo = 0
 
-/obj/item/ammo_magazine/fsc9/rubber
-	name = "FSC-9 smg magazine (9x19mm Rubber)"
+/obj/item/ammo_magazine/mantis9/rubber
+	name = "Mantis-9 smg magazine (9x19mm Rubber)"
 	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/rubber
+
+/obj/item/ammo_magazine/mantis9/ap
+	name = "Mantis-9 smg magazine (9x19mm Armor-Piercing)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/ap
+
+/obj/item/ammo_magazine/mantis9/hp
+	name = "Mantis-9 smg magazine (9x19mm Hollow-Point)"
+	ammo_type = /obj/item/ammo_casing/pistol/c9x19mm/hp
 
 /obj/item/ammo_magazine/fcp14
 	name = "FCP-14 pistol magazine (.45 ACP)"
@@ -424,13 +448,48 @@
 	name = "FCP-14 pistol magazine (.45 ACP Rubber)"
 	ammo_type = /obj/item/ammo_casing/pistol/c45/rubber
 
+/obj/item/ammo_magazine/fcp14/ap
+	name = "FCP-14 pistol magazine (.45 ACP Armor-Percing)"
+	ammo_type = /obj/item/ammo_casing/pistol/c45/ap
+
+/obj/item/ammo_magazine/fcp14/hp
+	name = "FCP-14 pistol magazine (.45 ACP Hollow-Point)"
+	ammo_type = /obj/item/ammo_casing/pistol/c45/hp
+
+/obj/item/ammo_magazine/vostok11
+	name = "Vostok-11 pistol magazine (.380 ACP)"
+	desc = "A bulky magazine for the Vostok-11, holds 8 .380 ACP bullets."
+	icon_state = "vostok11_mag"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = CALIBER_380
+	matter = list(MATERIAL_STEEL = 800)
+	ammo_type = /obj/item/ammo_casing/pistol/c380
+	max_ammo = 8
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/vostok11/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/vostok11/rubber
+	name = "Vostok-11 pistol magazine (.380 ACP Rubber)"
+	ammo_type = /obj/item/ammo_casing/pistol/c380/rubber
+
+/obj/item/ammo_magazine/vostok11/ap
+	name = "Vostok-11 pistol magazine (.380 ACP Armor-Percing)"
+	ammo_type = /obj/item/ammo_casing/pistol/c380/ap
+
+/obj/item/ammo_magazine/vostok11/hp
+	name = "Vostok-11 pistol magazine (.380 ACP Hollow-Point)"
+	ammo_type = /obj/item/ammo_casing/pistol/c380/hp
+
 /obj/item/ammo_magazine/a556
-	name = "rifle magazine (5.56x45mm)"
-	desc = "A heavy magazine for assault rifles, holds 30 5.56x45mm bullets."
+	name = "rifle magazine (5.56x45mm NATO)"
+	desc = "A heavy magazine for assault rifles, holds 30 5.56x45mm NATO bullets."
 	icon_state = "556_mag"
 	origin_tech = list(TECH_COMBAT = 3)
 	mag_type = MAGAZINE
-	caliber = "5.56x45mm"
+	caliber = CALIBER_556
 	matter = list(DEFAULT_WALL_MATERIAL = 1500)
 	ammo_type = /obj/item/ammo_casing/rifle/a556
 	max_ammo = 30
@@ -440,8 +499,8 @@
 	initial_ammo = 0
 
 /obj/item/ammo_magazine/a556/extended
-	name = "extended rifle magazine (5.56x45mm)"
-	desc = "A very heavy extended magazine for assault rifles, holds 60 5.56x45mm bullets, it's hard to store."
+	name = "extended rifle magazine (5.56x45mm NATO)"
+	desc = "A very heavy extended magazine for assault rifles, holds 60 5.56x45mm NATO bullets, it's hard to store."
 	icon_state = "556_mag_extended"
 	origin_tech = list(TECH_COMBAT = 4)
 	w_class = ITEM_SIZE_NORMAL
@@ -450,3 +509,32 @@
 
 /obj/item/ammo_magazine/a556/extended/empty
 	initial_ammo = 0
+
+/obj/item/ammo_magazine/fang50
+	name = "Fang-50 magazine (5.7x28mm NATO)"
+	icon_state = "p90"
+	origin_tech = list(TECH_COMBAT = 2)
+	mag_type = MAGAZINE
+	caliber = CALIBER_57
+	matter = list(DEFAULT_WALL_MATERIAL = 1500)
+	ammo_type = /obj/item/ammo_casing/pistol/a57
+	max_ammo = 50
+	multiple_sprites = 1
+
+/obj/item/ammo_magazine/fang50/empty
+	initial_ammo = 0
+
+/obj/item/ammo_magazine/fang50/rubber
+	name = "Fang-50 magazine (5.7x28mm NATO Rubber)"
+	icon_state = "p90r"
+	ammo_type = /obj/item/ammo_casing/pistol/a57/rubber
+
+/obj/item/ammo_magazine/fang50/ap
+	name = "Fang-50 magazine (5.7x28mm NATO Armor-Piercing)"
+	icon_state = "p90ap"
+	ammo_type = /obj/item/ammo_casing/pistol/a57/ap
+
+/obj/item/ammo_magazine/fang50/hp
+	name = "Fang-50 magazine (5.7x28mm NATO Hollow-Point)"
+	icon_state = "p90hp"
+	ammo_type = /obj/item/ammo_casing/pistol/a57/hp

@@ -303,15 +303,11 @@
 		)
 
 /obj/item/clothing/mask/gas/mtf
-	name = "tactical coifed gas mask"
-	desc = "A top-grade tactical clear gasmask above an added balaclava, it has a bit of melee-padding in it, along with some heavy bulletproof glass on it. Can be connected to an air supply."
-	icon_state = "gasmask_alt_cover"
-	item_state = "gasmask_alt_cover"
+	name = "task force gas mask"
+	desc = "A top-grade tactical gasmask, it has kevlar padding in it along with goggles that help the wearer see clearly, although it doesn't change all that much. Can be connected to an air supply."
+	icon_state = "mtf_mask"
+	item_state = "mtf_mask"
 	flags_inv = HIDEEARS|HIDEFACE|BLOCKHAIR
 	body_parts_covered = HEAD|FACE|EYES
-	armor = list(
-		melee = ARMOR_MELEE_RESISTANT,
-		bullet = ARMOR_BALLISTIC_AP,
-		bio = ARMOR_BIO_STRONG,
-		rad = ARMOR_RAD_SMALL
-		)
+	cold_protection = HEAD
+	armor = list(melee = 20, bullet = 30, bio = 90, rad = 10)

@@ -2019,8 +2019,8 @@
 /area/site53/surface/surface/away/storage)
 "jh" = (
 /obj/structure/closet,
-/obj/item/ammo_magazine/scp/p90_mag/ap,
-/obj/item/ammo_magazine/scp/p90_mag/ap,
+/obj/item/ammo_magazine/fang50/ap,
+/obj/item/ammo_magazine/fang50/ap,
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/surface/surface/away/storage)
 "ji" = (

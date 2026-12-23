@@ -4999,16 +4999,16 @@
 /area/site53/llcz/dclass/primaryhallway)
 "bjm" = (
 /obj/structure/closet/secure_closet/guard/lcz,
-/obj/item/gun/projectile/scp/automatic/p90{
-	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
+/obj/item/gun/projectile/automatic/fang50{
+	magazine_type = /obj/item/ammo_magazine/fang50/rubber
 	},
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/gun/energy/taser,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/clothing/mask/gas/security,
 /obj/machinery/light,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
@@ -7094,15 +7094,15 @@
 /area/site53/llcz/dclass/primaryhallway)
 "bIc" = (
 /obj/structure/closet/secure_closet/guard/lcz/sergeant,
-/obj/item/ammo_magazine/scp/p90_mag,
-/obj/item/ammo_magazine/scp/p90_mag,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50,
+/obj/item/ammo_magazine/fang50,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/gun/energy/taser,
-/obj/item/gun/projectile/scp/automatic/p90{
-	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
+/obj/item/gun/projectile/automatic/fang50{
+	magazine_type = /obj/item/ammo_magazine/fang50/rubber
 	},
 /obj/effect/floor_decal/corner/red/border{
 	dir = 6
@@ -35955,10 +35955,10 @@
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/checkequip)
 "imk" = (
@@ -59838,16 +59838,16 @@
 /area/site53/llcz/entrance_checkpoint)
 "nNn" = (
 /obj/structure/closet/secure_closet/guard/lcz,
-/obj/item/gun/projectile/scp/automatic/p90{
-	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
+/obj/item/gun/projectile/automatic/fang50{
+	magazine_type = /obj/item/ammo_magazine/fang50/rubber
 	},
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/gun/energy/taser,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/clothing/mask/gas/security,
 /obj/machinery/light{
 	dir = 1
@@ -60562,16 +60562,16 @@
 /area/site53/entrancezone/hallway)
 "nWH" = (
 /obj/structure/closet/secure_closet/guard/lcz,
-/obj/item/gun/projectile/scp/automatic/p90{
-	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
+/obj/item/gun/projectile/automatic/fang50{
+	magazine_type = /obj/item/ammo_magazine/fang50/rubber
 	},
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/gun/energy/taser,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/clothing/mask/gas/security,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
 /area/site53/llcz/checkequip)
@@ -77681,12 +77681,12 @@
 /obj/item/ammo_magazine/scp/mp5_mag,
 /obj/item/ammo_magazine/scp/mp5_mag,
 /obj/item/ammo_magazine/scp/mp5_mag,
-/obj/item/ammo_magazine/box/a9mm,
-/obj/item/ammo_magazine/box/a9mm,
-/obj/item/ammo_magazine/box/a9mm,
-/obj/item/ammo_magazine/box/a9mm,
-/obj/item/ammo_magazine/box/a9mm,
-/obj/item/ammo_magazine/box/a9mm,
+/obj/item/ammo_magazine/box/a9x19mm,
+/obj/item/ammo_magazine/box/a9x19mm,
+/obj/item/ammo_magazine/box/a9x19mm,
+/obj/item/ammo_magazine/box/a9x19mm,
+/obj/item/ammo_magazine/box/a9x19mm,
+/obj/item/ammo_magazine/box/a9x19mm,
 /obj/effect/floor_decal/corner/red/mono,
 /obj/machinery/camera/network/entrance{
 	dir = 4;
@@ -86935,7 +86935,7 @@
 "tXt" = (
 /obj/structure/table/reinforced,
 /obj/effect/floor_decal/corner/red/mono,
-/obj/item/ammo_magazine/box/a9mm/rubber,
+/obj/item/ammo_magazine/box/a9x19mm/rubber,
 /area/site53/upper_surface/breachshelter)
 "tXx" = (
 /obj/effect/floor_decal/corner/paleblue/diagonal,
@@ -88600,15 +88600,15 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 5
 	},
-/obj/item/ammo_magazine/scp/p90_mag,
-/obj/item/ammo_magazine/scp/p90_mag,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
-/obj/item/ammo_magazine/scp/p90_mag/rubber,
+/obj/item/ammo_magazine/fang50,
+/obj/item/ammo_magazine/fang50,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
+/obj/item/ammo_magazine/fang50/rubber,
 /obj/item/ammo_magazine/box/a57/rubber,
 /obj/item/gun/energy/taser,
-/obj/item/gun/projectile/scp/automatic/p90{
-	magazine_type = /obj/item/ammo_magazine/scp/p90_mag/rubber
+/obj/item/gun/projectile/automatic/fang50{
+	magazine_type = /obj/item/ammo_magazine/fang50/rubber
 	},
 /obj/item/clothing/mask/gas/security,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e5,

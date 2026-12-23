@@ -128,7 +128,7 @@
 
 /obj/item/clothing/under/mtf/epsilon11
 	name = "'Nine Tailed Fox' tactical uniform"
-	desc = "A tactical uniform worn by Epsilon-11 agents, it has a dark orange field suit top, with some black tactical trousers, the classic design."
+	desc = "A tactical uniform worn by Mobile Task Force agents, it has a dark blue field suit with a paraglider harness around the legs, it has Epsilon-11 insignia on the shoulders."
 	icon_state = "mtf_epsilon11"
 	worn_state = "mtf_epsilon11"
 

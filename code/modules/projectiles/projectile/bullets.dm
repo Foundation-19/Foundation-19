@@ -481,26 +481,73 @@
 	penetration_modifier = 0.4
 	armor_penetration = 2
 
+/obj/item/projectile/bullet/pistol/c9x25mm/ap
+	name = "9x25mm armor-piercing bullet"
+	armor_penetration = 10
+	penetration_modifier = 0.8
+
+/obj/item/projectile/bullet/pistol/c9x25mm/hp
+	name = "9x25mm hollow-point bullet"
+	damage = 35
+	penetration_modifier = 0
+	armor_penetration = -10
+
 /obj/item/projectile/bullet/pistol/c9x25mm/rubber
 	name = "9x25mm rubber bullet"
 	damage = 15
-	agony = 30
+	agony = 25
 	embed = FALSE
 	sharp = FALSE
 	penetration_modifier = 0
 	armor_penetration = 0
 	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
 
+/obj/item/projectile/bullet/pistol/c380
+	name = ".380 ACP bullet"
+	damage = 25
+	penetration_modifier = 0.4
+	armor_penetration = 4
+
+/obj/item/projectile/bullet/pistol/c380/ap
+	name = ".380 ACP armor-piercing bullet"
+	penetration_modifier = 0.8
+	armor_penetration = 10
+
+/obj/item/projectile/bullet/pistol/c380/hp
+	name = ".380 ACP hollow-point bullet"
+	damage = 30
+	armor_penetration = -8 // hollow points flatten on armor
+
+/obj/item/projectile/bullet/pistol/c380/rubber
+	name = ".380 ACP rubber bullet"
+	damage = 15
+	agony = 25
+	embed = FALSE
+	sharp = FALSE
+	armor_penetration = 0
+	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
+
 /obj/item/projectile/bullet/pistol/c45
 	name = ".45 ACP bullet"
-	damage = 32
-	penetration_modifier = 0.5
-	armor_penetration = 2
+	damage = 35
+	penetration_modifier = 0.4
+	armor_penetration = 4
+
+/obj/item/projectile/bullet/pistol/c45/ap
+	name = ".45 ACP armor-piercing bullet"
+	armor_penetration = 14
+	penetration_modifier = 1
+
+/obj/item/projectile/bullet/pistol/c45/hp
+	name = ".45 ACP hollow-point bullet"
+	damage = 40
+	penetration_modifier = 0
+	armor_penetration = -10
 
 /obj/item/projectile/bullet/pistol/c45/rubber
 	name = ".45 ACP rubber bullet"
 	damage = 15
-	agony = 30
+	agony = 35
 	embed = FALSE
 	sharp = FALSE
 	penetration_modifier = 0
@@ -509,31 +556,45 @@
 
 // P90 SMG
 /obj/item/projectile/bullet/a57
-	fire_sound = 'sounds/weapons/guns/p90/shoot.ogg'
-	damage = DAM_BULLET_10MM
-	armor_penetration = 10
-	distance_falloff = 3
+	name = "5.7x28mm NATO bullet"
+	damage = 20
+	armor_penetration = 8
+	penetration_modifier = 0.4
+
+/obj/item/projectile/bullet/a57/hp
+	name = "5.7x28mm NATO hollow-point bullet"
+	damage = 25
+	armor_penetration = -10
+	penetration_modifier = 0
+
+/obj/item/projectile/bullet/a57/ap
+	name = "5.7x28mm NATO armor-piercing bullet"
+	armor_penetration = 14
+	penetration_modifier = 0.8
 
 /obj/item/projectile/bullet/a57/rubber
-	damage = DAM_BULLET_RUBBER
+	name = "5.7x28mm NATO rubber bullet"
+	damage = 10
 	armor_penetration = 0
 	agony = 15 // 50 rounds and full auto: on an unarmored target a first burst hurts and slows, a second disarms and knocks down
 	embed = 0
 	sharp = 0
 	damage_flags = DAM_BULLET // blunt: projectiles take their flags from damage_flags, not from sharp
 
-/obj/item/projectile/bullet/a57/hollowpoint
-	damage = DAM_BULLET_10MMHM //10mm hollowpoint
-	armor_penetration = 0
-	embed = 1
+/obj/item/projectile/bullet/rifle/a556
+	name = "5.56x45mm NATO bullet"
+	fire_sound = 'sounds/weapons/guns/m4a1/m4_adar_shoot.ogg'
+	damage = 30
+	armor_penetration = 17
 
-/obj/item/projectile/bullet/a57/ap
-	damage = DAM_BULLET_10MM
-	armor_penetration = 14
+/obj/item/projectile/bullet/rifle/a556/ap
+	name = "5.56x45mm NATO armor-piercing bullet"
+	armor_penetration = 25
 
-/obj/item/projectile/bullet/a57/silver
-	damage = DAM_BULLET_10MMSILVER
-	armor_penetration = 10
+/obj/item/projectile/bullet/rifle/a556/hp
+	name = "5.56x45mm NATO hollow-point bullet"
+	damage = 35
+	armor_penetration = -5 // hollow points flatten on armor
 
 /* shotgun projectiles */
 
@@ -597,12 +658,6 @@
 	penetration_modifier = 1.5
 	penetrating = 1
 	distance_falloff = 1.5
-
-/obj/item/projectile/bullet/rifle/a556
-	name = "5.56x45mm NATO bullet"
-	fire_sound = 'sounds/weapons/guns/m4a1/m4_adar_shoot.ogg'
-	damage = DAM_BULLET_A556X45
-	armor_penetration = 17
 
 /obj/item/projectile/bullet/rifle/a545
 	fire_sound = SFX_RIFLE_545_SHOT

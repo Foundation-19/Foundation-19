@@ -1,6 +1,6 @@
 /decl/hierarchy/outfit/mtf
 	l_ear = /obj/item/device/radio/headset/ert
-	back = /obj/item/storage/backpack/rucksack
+	back = /obj/item/storage/backpack/rucksack/mtf
 
 	id_type = /obj/item/card/id/mtf
 	hierarchy_type = /decl/hierarchy/outfit/mtf
@@ -13,18 +13,18 @@
 /decl/hierarchy/outfit/mtf/epsilon_11/agent
 	name = OUTFIT_JOB_NAME("MTF Epsilon-11 Agent")
 	uniform = /obj/item/clothing/under/mtf/epsilon11
-	suit = /obj/item/clothing/suit/armor/mtftactical
-	head = /obj/item/clothing/head/helmet/mtftactical
+	suit = /obj/item/clothing/suit/armor/mtf
+	head = /obj/item/clothing/head/helmet/mtf
 	mask = /obj/item/clothing/mask/gas/mtf
 	glasses = /obj/item/clothing/glasses/night
-	gloves = /obj/item/clothing/gloves/tactical/scp
-	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/scp/automatic/m16
+	gloves = /obj/item/clothing/gloves/thick/swat/mtf
+	shoes = /obj/item/clothing/shoes/combat/mtf
+	suit_store = /obj/item/gun/projectile/automatic/fang50
 	l_pocket = /obj/item/grenade/flashbang
 	r_pocket = /obj/item/grenade/flashbang
 	id_type = /obj/item/card/id/mtf/ninetail
-	belt = /obj/item/storage/belt/holster/security/fullmk9
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 2,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/scp/stanag_mag = 3,/obj/item/ammo_magazine/c45m = 2,/obj/item/scp_tether_anchor = 1,/obj/item/deployable_kit/barricade_kit = 2)
+	belt = /obj/item/storage/belt/holster/security/tactical/mtf/full
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 2,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/fang50 = 3,/obj/item/scp_tether_anchor = 1,/obj/item/deployable_kit/barricade_kit = 2)
 
 /decl/hierarchy/outfit/mtf/epsilon_11/breacher
 	name = OUTFIT_JOB_NAME("MTF Epsilon-11 Breacher")
@@ -68,13 +68,13 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/latex/nitrile/armored
 	shoes = /obj/item/clothing/shoes/swat
-	suit_store = /obj/item/gun/projectile/scp/automatic/p90
+	suit_store = /obj/item/gun/projectile/automatic/fang50
 	r_hand = /obj/item/storage/firstaid/surgery
 	l_pocket = /obj/item/grenade/smokebomb
 	r_pocket = null
 	id_type = /obj/item/card/id/mtf/ninetail
 	belt = /obj/item/defibrillator/compact/combat/loaded
-	backpack_contents = list(/obj/item/ammo_magazine/scp/p90_mag/ap = 3,/obj/item/reagent_containers/ivbag/blood/OMinus = 2,/obj/item/storage/firstaid/combat = 1)
+	backpack_contents = list(/obj/item/ammo_magazine/fang50/ap = 3,/obj/item/reagent_containers/ivbag/blood/OMinus = 2,/obj/item/storage/firstaid/combat = 1)
 
 /decl/hierarchy/outfit/mtf/epsilon_11/pointman
 	name = OUTFIT_JOB_NAME("MTF Epsilon-11 Pointman")
@@ -103,13 +103,13 @@
 	glasses = /obj/item/clothing/glasses/night
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/jackboots
-	suit_store = /obj/item/gun/projectile/scp/automatic/p90
+	suit_store = /obj/item/gun/projectile/automatic/fang50
 	r_hand = /obj/item/crowbar/red
 	l_hand = /obj/item/material/knife/combat
 	l_pocket = null
 	r_pocket = /obj/item/ammo_magazine/scp
 	belt = /obj/item/storage/belt/holster/security/fullmk9
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 1,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/scp/p90_mag/ap = 5,/obj/item/clothing/mask/gas = 1)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 1,/obj/item/grenade/frag = 1,/obj/item/ammo_magazine/fang50/ap = 5,/obj/item/clothing/mask/gas = 1)
 
 /decl/hierarchy/outfit/mtf/beta_7 // Maz Hatters
 	name = OUTFIT_JOB_NAME("MTF Beta-7 Operative")
@@ -120,14 +120,14 @@
 	glasses = /obj/item/clothing/glasses/sunglasses
 	gloves = /obj/item/clothing/gloves/tactical/scp
 	shoes = /obj/item/clothing/shoes/jackboots
-	suit_store = /obj/item/gun/projectile/scp/automatic/p90
+	suit_store = /obj/item/gun/projectile/automatic/fang50
 	r_hand = /obj/item/crowbar/red
 	l_hand = /obj/item/material/knife/combat
 	l_pocket = null
 	r_pocket = /obj/item/ammo_magazine/scp
 	id_type = /obj/item/card/id/mtf/beta_7
 	belt = /obj/item/storage/belt/holster/security/fullmk9
-	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 1,/obj/item/ammo_magazine/scp/p90_mag/ap = 5,/obj/item/clothing/mask/gas = 1)
+	backpack_contents = list(/obj/item/storage/box/ifak = 1,/obj/item/plastique = 1,/obj/item/ammo_magazine/fang50/ap = 5,/obj/item/clothing/mask/gas = 1)
 
 /decl/hierarchy/outfit/mtf/epsilon_9
 	name = OUTFIT_JOB_NAME("MTF Epsilon-9 Operative")

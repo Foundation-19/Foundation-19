@@ -185,7 +185,7 @@
 
 /obj/item/clothing/head/beret/mtf
 	name = "'Nine Tailed Fox' tactical beret"
-	desc = "A heavy padded beret used by MTF Epsilon-11, it's quite armored, more than traditional helmets."
+	desc = "A heavily padded beret used by senior Mobile Task Forces, it's quite armored, more than traditional helmets by presumably kevlar padding, this has a Epsilon-11 insignia on the front."
 	icon_state = "beret_epsilon11"
 	permeability_coefficient = 0
 	gas_transfer_coefficient = 0
@@ -194,7 +194,7 @@
 	max_pressure_protection = FIRESUIT_MAX_PRESSURE
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|LEGS|FEET|ARMS|HANDS
 	item_flags = ITEM_FLAG_THICKMATERIAL|ITEM_FLAG_PHORONGUARD|ITEM_FLAG_AIRTIGHT
-	armor = list(melee = 90, bullet = 90, laser = 50,energy = 25, bomb = 50, bio = 50, rad = 60)
+	armor = list(melee = 90, bullet = 90, laser = 50,energy = 30, bomb = 15, bio = 50, rad = 60)
 	cold_protection = HEAD
 	item_flags = ITEM_FLAG_THICKMATERIAL|ITEM_FLAG_AIRTIGHT
 	body_parts_covered = HEAD|FACE|EYES

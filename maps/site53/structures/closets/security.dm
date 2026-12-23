@@ -152,7 +152,7 @@
 	return ..() | list(
 		/obj/item/clothing/suit/armor/vest/scp/medarmor,
 		/obj/item/clothing/head/helmet/scp/security/cadet,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/ammo_magazine/box/a9x19mm,
 		/obj/item/ammo_magazine/scp/mk9 = 3,
 	)
 
@@ -219,7 +219,7 @@
 		/obj/item/melee/telebaton,
 		/obj/item/clothing/accessory/storage/holster/thigh,
 		/obj/item/gun/energy/taser,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/ammo_magazine/box/a9x19mm,
 		/obj/item/ammo_magazine/scp/mk9 = 3,
 	)
 
@@ -297,7 +297,7 @@
 		/obj/item/melee/telebaton,
 		/obj/item/clothing/accessory/storage/holster/thigh,
 		/obj/item/gun/energy/taser,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/ammo_magazine/box/a9x19mm,
 		/obj/item/ammo_magazine/scp/mk9 = 3,
 	)
 
@@ -316,7 +316,7 @@
 		/obj/item/clothing/glasses/sunglasses/sechud/goggles,
 		/obj/item/gun/projectile/scp/automatic/mp5,
 		/obj/item/ammo_magazine/scp/mp5_mag = 4,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/ammo_magazine/box/a9x19mm,
 		/obj/item/gun/energy/stunrevolver/taser,
 		/obj/item/ammo_magazine/scp/mk9 = 3,
 	)
@@ -342,7 +342,7 @@
 		/obj/item/clothing/glasses/sunglasses/sechud/goggles,
 		/obj/item/gun/projectile/scp/automatic/mp5,
 		/obj/item/ammo_magazine/scp/mp5_mag = 4,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/ammo_magazine/box/a9x19mm,
 		/obj/item/clothing/gloves/tactical/scp,
 		/obj/item/gun/energy/stunrevolver/taser,
 		/obj/item/ammo_magazine/scp/mk9 = 3,
@@ -376,7 +376,7 @@
 		/obj/item/clothing/under/rank/head_of_security/guardcom/alt,
 		/obj/item/gun/projectile/scp/pistol/mk9,
 		/obj/item/ammo_magazine/scp/mk9 = 3,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/ammo_magazine/box/a9x19mm,
 		/obj/item/gun/energy/taser/carbine,
 	)
 
@@ -620,7 +620,7 @@
 		/obj/item/storage/backpack/rucksack,
 		/obj/item/gun/projectile/scp/pistol/mk9,
 		/obj/item/ammo_magazine/scp/mk9 = 3,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/ammo_magazine/box/a9x19mm,
 		/obj/item/storage/belt/holster/security/tactical,
 		/obj/item/melee/telebaton,
 	)

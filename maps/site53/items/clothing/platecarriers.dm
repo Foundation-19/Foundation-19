@@ -55,6 +55,33 @@
 	item_flags = ITEM_FLAG_THICKMATERIAL|ITEM_FLAG_PHORONGUARD|ITEM_FLAG_AIRTIGHT
 	armor = list(melee = ARMOR_MELEE_SHIELDED, bullet = ARMOR_BALLISTIC_HEAVY, laser = ARMOR_LASER_HEAVY, energy = ARMOR_ENERGY_SHIELDED, bomb = ARMOR_BOMB_SHIELDED, bio = ARMOR_BIO_SHIELDED, rad = ARMOR_RAD_SHIELDED)
 
+/obj/item/clothing/suit/armor/mtf
+	name = "task force armored vest"
+	desc = "An advanced vest with kevlar padding, comes with it's own pouchless webbing, has some shoulder armor, it has a circulation system and radio on the back of the vest, heavy but reliable! It's usually worn by Mobile Task Forces."
+	icon_state = "mtf_vest"
+	item_state = "mtf_vest"
+	body_parts_covered = UPPER_TORSO|ARMS
+	cold_protection = UPPER_TORSO|ARMS
+	armor = list(melee = 60, bullet = 70, laser = 50, energy = 30, bomb = 15, bio = 90, rad = 10)
+
+/obj/item/clothing/suit/armor/mtf/heavy
+	name = "heavy task force armored vest"
+	desc = "A heavy advanced vest with extra kevlar padding, comes with it's own pouchless webbing, has some heavy shoulder armor, it has a circulation system and radio on the back of the vest, very heavy but reliable! It's usually worn by specific Mobile Task Force units."
+	icon_state = "mtf_heavyvest"
+	item_state = "mtf_heavyvest"
+	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
+	cold_protection = UPPER_TORSO|LOWER_TORSO|ARMS
+	armor = list(melee = 70, bullet = 90, laser = 60, energy = 40, bomb = 25, bio = 90, rad = 10)
+
+/obj/item/clothing/head/helmet/mtf
+	name = "task force armored helmet"
+	desc = "A heavy armored helmet, lined with heavy kevlar padding making it quite heavy, it is colored in a deep blue, usually worn by Mobile Task Forces."
+	icon_state = "mtf_helmet"
+	armor = list(melee = 50, bullet = 60, laser = 30, energy = 25, bomb = 20, bio = 90, rad = 10)
+	cold_protection = HEAD
+	flags_inv = HIDEEARS|BLOCKHAIR
+	body_parts_covered = HEAD
+
 /obj/item/clothing/suit/armor/mtftactical
 	name = "tactical vest"
 	desc = "An advanced multi-plated composite vest with kevlar lining and plenty of room to move. 'E-11' is sewn into the left pauldron, and 'Nine Tailed Fox' is sewn into the right."
