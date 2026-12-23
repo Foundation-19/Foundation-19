@@ -109,14 +109,14 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	title = "Communications Officer"
 	department = "Command"
 	department_flag = COM|ENG|SEC
-	supervisors = "the Guard Commander and Site Director"
+	supervisors = "the Site Director"
 	selection_color = "#2f2f7f"
 	total_positions = 1
 	spawn_positions = 1
 	economic_power = 10
 	minimal_player_age = 15
 	outfit_type = /decl/hierarchy/outfit/job/command/commsofficer
-	class = CLASS_B
+	class = CLASS_A
 	hud_icon = "hudcommsofficer"
 	requirements = list("Communications Technician" = 360)
 
