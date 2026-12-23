@@ -64,6 +64,7 @@
 			else
 				soaked.remove_any(soak_dose)
 
+
 		if(puff)
 			smoke_effect = 0
 			new /obj/effect/temp_visual/cig_smoke(smoke_loc)
