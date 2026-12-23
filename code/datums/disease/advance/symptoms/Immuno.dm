@@ -10,33 +10,26 @@
 	symptom_delay_min = 30
 	symptom_delay_max = 45
 
-/datum/symptom/immuno/proc/start_organ_rejection(mob/living/carbon/human/H, organ_tag)
-	var/obj/item/organ/O = H.internal_organs_by_name[organ_tag]
-	if(!O || O.rejecting || BP_IS_ROBOTIC(O))
-		return FALSE
-	O.rejecting = 1
-	return TRUE
+/datum/symptom/immuno/proc/reject_organ(mob/living/carbon/human/H, organ_tag, damage)
+	var/obj/item/organ/internal/O = H.internal_organs_by_name[organ_tag]
+	if(!O || BP_IS_ROBOTIC(O))
+		return
+	O.germ_level += rand(1, 3)
+	O.take_internal_damage(damage, silent = TRUE)
 
 /datum/symptom/immuno/Activate(datum/disease/advance/A)
 	if(!..())
 		return
 	var/mob/living/carbon/human/H = A.affected_mob
-	if(!istype(H))
+	if(!istype(H) || A.stage < 2)
 		return
-
-	switch(A.stage)
-		if(2)
-			start_organ_rejection(H, BP_STOMACH)
-			start_organ_rejection(H, BP_APPENDIX)
-		if(3)
-			start_organ_rejection(H, BP_KIDNEYS)
-		if(4)
-			if(prob(5))
-				start_organ_rejection(H, BP_HEART)
-			if(prob(5))
-				start_organ_rejection(H, BP_LUNGS)
-		if(5)
-			if(prob(20))
-				start_organ_rejection(H, BP_HEART)
-			if(prob(20))
-				start_organ_rejection(H, BP_LUNGS)
+	reject_organ(H, BP_STOMACH, 1)
+	reject_organ(H, BP_APPENDIX, 1)
+	if(A.stage >= 3)
+		reject_organ(H, BP_KIDNEYS, 1)
+	if(A.stage >= 4)
+		var/vital_chance = A.stage >= 5 ? 20 : 5
+		if(prob(vital_chance))
+			reject_organ(H, BP_HEART, 0.5)
+		if(prob(vital_chance))
+			reject_organ(H, BP_LUNGS, 0.5)
