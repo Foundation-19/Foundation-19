@@ -186,6 +186,10 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	class = CLASS_A
 	hud_icon = "huditdo"
 	access = list(
+		ACCESS_GOC_INNEROFFICE,
+		ACCESS_MCD_INNEROFFICE,
+		ACCESS_GBR_INNEROFFICE,
+		ACCESS_UIU_INNEROFFICE,
 		ACCESS_REDACTION,
 		ACCESS_ADMIN_LVL1,
 		ACCESS_ADMIN_LVL2,
@@ -229,6 +233,10 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	class = CLASS_A
 	hud_icon = "hudecl"
 	access = list(
+		ACCESS_GOC_INNEROFFICE,
+		ACCESS_MCD_INNEROFFICE,
+		ACCESS_GBR_INNEROFFICE,
+		ACCESS_UIU_INNEROFFICE,
 		ACCESS_REDACTION,
 		ACCESS_ADMIN_LVL1,
 		ACCESS_ADMIN_LVL2,
@@ -277,6 +285,8 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	requirements = list(EXP_TYPE_BUR = 30)
 
 	access = list(
+		ACCESS_GOC,
+		ACCESS_GOC_INNEROFFICE,
 		ACCESS_COM_COMMS,
 		ACCESS_ADMIN_LVL1,
 		ACCESS_CHAPEL_OFFICE
@@ -303,30 +313,127 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 
 /datum/job/goirep/uiu
 	title = "Unusual Incidents Unit Liaison"
+	department = "Command"
+	department_flag = REP|BUR
+	selection_color = "#2f2f7f"
+	supervisors = "Your respective Group of Interest leaders"
+	total_positions = 1
+	spawn_positions = 1
+	economic_power = 5
+	minimal_player_age = 9
 	alt_titles = list(
 		"UIU Relations Agent",
 		"UIU Special Agent",
 		"Unusual Incidents Unit Envoy"
 	)
 	outfit_type = /decl/hierarchy/outfit/job/civ/uiu
+	class = CLASS_A
+	hud_icon = "hudgoi"
+	requirements = list(EXP_TYPE_BUR = 30)
+
+	access = list(
+		ACCESS_UIU,
+		ACCESS_UIU_INNEROFFICE,
+		ACCESS_COM_COMMS,
+		ACCESS_ADMIN_LVL1,
+		ACCESS_CHAPEL_OFFICE
+	)
+
+	minimal_access = list()
+
+	max_skill = list(
+		SKILL_WEAPONS		= SKILL_EXPERIENCED,
+		SKILL_COMPUTER		= SKILL_MASTER,
+		SKILL_FINANCE		= SKILL_MASTER,
+	)
+	skill_points = 26
+
+	roleplay_difficulty = "Hard"
+	mechanical_difficulty = "Easy"
+	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
 
 /datum/job/goirep/mcd
 	title = "Marshall, Carter, and Dark Liaison"
+	department = "Command"
+	department_flag = REP|BUR
+	selection_color = "#2f2f7f"
+	supervisors = "Your respective Group of Interest leaders"
+	total_positions = 1
+	spawn_positions = 1
+	economic_power = 5
+	minimal_player_age = 9
 	alt_titles = list(
 		"Marshall, Carter, and Dark Corporate Liaison",
 		"MC&D Sales Representative",
 		"Marshall, Carter, and Dark Envoy"
 	)
 	outfit_type = /decl/hierarchy/outfit/job/civ/MCDRep
+	class = CLASS_A
+	hud_icon = "hudgoi"
+	requirements = list(EXP_TYPE_BUR = 30)
+
+	access = list(
+		ACCESS_MCD,
+		ACCESS_MCD_INNEROFFICE,
+		ACCESS_COM_COMMS,
+		ACCESS_ADMIN_LVL1,
+		ACCESS_CHAPEL_OFFICE
+	)
+
+	minimal_access = list()
+
+	max_skill = list(
+		SKILL_WEAPONS		= SKILL_EXPERIENCED,
+		SKILL_COMPUTER		= SKILL_MASTER,
+		SKILL_FINANCE		= SKILL_MASTER,
+	)
+	skill_points = 26
+
+	roleplay_difficulty = "Hard"
+	mechanical_difficulty = "Easy"
+	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
 
 /datum/job/goirep/gr
 	title = "Goldbaker-Reinz Liaison"
+	department = "Command"
+	department_flag = REP|BUR
+	selection_color = "#2f2f7f"
+	supervisors = "Your respective Group of Interest leaders"
+	total_positions = 1
+	spawn_positions = 1
+	economic_power = 5
+	minimal_player_age = 9
 	alt_titles = list(
 		"Goldbaker-Reinz Corporate Liaison",
 		"Goldbaker-Reinz Representative",
 		"Goldbaker-Reinz Financial Envoy"
 	)
 	outfit_type = /decl/hierarchy/outfit/job/civ/grcl
+	class = CLASS_A
+	hud_icon = "hudgoi"
+	requirements = list(EXP_TYPE_BUR = 30)
+
+	access = list(
+		ACCESS_GBR,
+		ACCESS_GBR_INNEROFFICE,
+		ACCESS_COM_COMMS,
+		ACCESS_ADMIN_LVL1,
+		ACCESS_CHAPEL_OFFICE
+	)
+
+	minimal_access = list()
+
+	max_skill = list(
+		SKILL_WEAPONS		= SKILL_EXPERIENCED,
+		SKILL_COMPUTER		= SKILL_MASTER,
+		SKILL_FINANCE		= SKILL_MASTER,
+	)
+	skill_points = 26
+
+	roleplay_difficulty = "Hard"
+	mechanical_difficulty = "Easy"
+	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
+
 
 /datum/job/commeng
 	title = "Communications Technician"
