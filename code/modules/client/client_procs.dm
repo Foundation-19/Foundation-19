@@ -343,8 +343,8 @@
 	stoplag(2 SECONDS)
 	if(!src)
 		return
-	var/datum/asset/simple/tgui_v60 = get_asset_datum(/datum/asset/simple/tgui_v60)
-	tgui_v60.send(src)
+	var/datum/asset/simple/tgui_v62 = get_asset_datum(/datum/asset/simple/tgui_v62)
+	tgui_v62.send(src)
 	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
 	tgui_panel.send(src)
 

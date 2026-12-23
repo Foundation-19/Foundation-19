@@ -123,8 +123,9 @@
 			if(!zone)
 				to_chat(user, SPAN_WARNING("No containment zone registered for SCP-[selected_scp]."))
 				return TRUE
-			if(world.time < (zone.last_verify_time + SCP_VERIFY_COOLDOWN))
-				to_chat(user, SPAN_WARNING("Containment verification is recharging. [round((zone.last_verify_time + SCP_VERIFY_COOLDOWN - world.time) / (1 MINUTES), 1)] minutes remaining."))
+			var/verify_cd = GLOB.scp_research_director ? GLOB.scp_research_director.get_verify_cooldown() : SCP_VERIFY_COOLDOWN
+			if(world.time < (zone.last_verify_time + verify_cd))
+				to_chat(user, SPAN_WARNING("Containment verification is recharging. [round((zone.last_verify_time + verify_cd - world.time) / (1 MINUTES), 1)] minutes remaining."))
 				return TRUE
 			zone.last_verify_time = world.time
 			var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(selected_scp) : null
@@ -152,7 +153,7 @@
 			if(!can_manage)
 				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required."))
 				return TRUE
-			var/list/cm = get_countermeasure_data(selected_scp)
+			var/list/cm = get_countermeasure_data(selected_scp, user)
 			if(!cm)
 				to_chat(user, SPAN_WARNING("No countermeasure program exists for SCP-[selected_scp]."))
 				return TRUE
@@ -166,6 +167,14 @@
 				return TRUE
 			var/type_path = text2path(cm["type"])
 			if(!type_path)
+				return TRUE
+			if(GLOB.scp_research_director)
+				var/fab_cost = GLOB.scp_research_director.get_fabrication_cost("countermeasure", user)
+				if(!GLOB.scp_research_director.try_pay_fabrication("countermeasure", "[type_path]", user))
+					return TRUE
+				new type_path(spawn_loc || get_turf(user))
+				to_chat(user, SPAN_NOTICE("[cm["name"]] fabricated (cost [fab_cost] site points)."))
+				log_game("[key_name(user)] fabricated [cm["name"]] (SCP-[selected_scp] countermeasure, cost [fab_cost]).")
 				return TRUE
 			new type_path(spawn_loc || get_turf(user))
 			to_chat(user, SPAN_NOTICE("[cm["name"]] fabricated."))
@@ -352,9 +361,12 @@
 			if(!(type_path in catalog_items))
 				to_chat(user, SPAN_WARNING("That item is not unlocked in the research catalog."))
 				return TRUE
+			var/fab_cost = GLOB.scp_research_director.get_fabrication_cost("catalog", user)
+			if(!GLOB.scp_research_director.try_pay_fabrication("catalog", "[type_path]", user))
+				return TRUE
 			new type_path(spawn_loc || get_turf(user))
-			to_chat(user, SPAN_NOTICE("[catalog_items[type_path]] fabricated."))
-			log_game("[key_name(user)] fabricated [catalog_items[type_path]] (research catalog).")
+			to_chat(user, SPAN_NOTICE("[catalog_items[type_path]] fabricated (cost [fab_cost] site points)."))
+			log_game("[key_name(user)] fabricated [catalog_items[type_path]] (research catalog, cost [fab_cost]).")
 			return TRUE
 		if("PRG_deconstruct_item")
 			if(!can_manage)
@@ -372,7 +384,12 @@
 			GLOB.scp_research_director.observe_event("anomalous_materials", findings.len ? findings[1] : null, user)
 			var/datum/scp_research/bonus_research = findings.len ? GLOB.scp_research_tracker.get_research(findings[1]) : null
 			if(bonus_research)
-				bonus_research.add_research_points(30, "item_deconstruction", user)
+				var/decon_points = 30
+				if(GLOB.scp_research_director)
+					var/decon_bonus = clamp(GLOB.scp_research_director.get_tech_effect("deconstruction_bonus"), 0, 1)
+					if(decon_bonus > 0)
+						decon_points = round(decon_points * (1 + decon_bonus))
+				bonus_research.add_research_points(decon_points, "item_deconstruction", user)
 			to_chat(user, SPAN_NOTICE("You feed the item into the deconstruction array. Spectrometry data logged."))
 			log_and_message_staff("[key_name(user)] deconstructed an anomalous item (research web insight check).")
 			return TRUE
@@ -516,9 +533,10 @@
 					break
 			if(zone)
 				data["zone_data"] = zone.get_data()
-				data["can_verify"] = world.time >= (zone.last_verify_time + SCP_VERIFY_COOLDOWN)
-				data["verify_cooldown_remaining"] = data["can_verify"] ? 0 : round((zone.last_verify_time + SCP_VERIFY_COOLDOWN - world.time) / 10, 1)
-			data["countermeasure"] = get_countermeasure_data(selected_scp)
+				var/verify_cd = GLOB.scp_research_director ? GLOB.scp_research_director.get_verify_cooldown() : SCP_VERIFY_COOLDOWN
+				data["can_verify"] = world.time >= (zone.last_verify_time + verify_cd)
+				data["verify_cooldown_remaining"] = data["can_verify"] ? 0 : round((zone.last_verify_time + verify_cd - world.time) / 10, 1)
+			data["countermeasure"] = get_countermeasure_data(selected_scp, user)
 			if(selected_scp == "216")
 				var/datum/scp_research/r216 = GLOB.scp_research_tracker.get_research("216")
 				var/known = get_scp216_known_codes(r216 ? r216.research_level : 0)
@@ -572,7 +590,11 @@
 		director_data["achievements"] = D.achievements
 		var/list/catalog = list()
 		for(var/typepath in D.tech_tree.get_catalog_items())
-			catalog += list(list("type" = "[typepath]", "name" = D.tech_tree.get_catalog_items()[typepath]))
+			var/list/cat_entry = list("type" = "[typepath]", "name" = D.tech_tree.get_catalog_items()[typepath])
+			var/list/fab = D.get_fabrication_data("catalog", "[typepath]", user)
+			cat_entry["cost"] = fab["cost"]
+			cat_entry["cooldown_left"] = fab["cooldown_left"]
+			catalog += list(cat_entry)
 		director_data["catalog"] = catalog
 	data["director"] = director_data
 	var/list/interaction_list = list()

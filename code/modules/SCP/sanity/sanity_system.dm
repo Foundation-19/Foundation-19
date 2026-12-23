@@ -394,6 +394,10 @@
 				sanity_change -= 0.2
 
 	sanity_change = max(sanity_change, 0)
+	if(sanity_change > 0 && GLOB.scp_research_director)
+		var/recovery_bonus = clamp(GLOB.scp_research_director.get_tech_effect("sanity_recovery"), 0, 1)
+		if(recovery_bonus > 0)
+			sanity_change *= (1 + recovery_bonus)
 	adjust_sanity(sanity_change)
 
 /datum/sanity/proc/update_recovery()

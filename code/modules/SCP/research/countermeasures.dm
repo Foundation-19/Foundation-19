@@ -37,6 +37,21 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		"name" = "Harmonic Stabilizer",
 		"tier" = 3
 	),
+	"106" = list(
+		"type" = /obj/item/clothing/suit/bio_suit/scp_corrosion_coating,
+		"name" = "Corrosion-Resistant Containment Suit",
+		"tier" = 4
+	),
+	"049" = list(
+		"type" = /obj/item/clothing/mask/gas/scp_plague_filter,
+		"name" = "Plague-Doctor Filter Mask",
+		"tier" = 2
+	),
+	"682" = list(
+		"type" = /obj/item/scp_regeneration_inhibitor,
+		"name" = "Regeneration Inhibitor",
+		"tier" = 3
+	),
 	"113" = list(
 		"type" = /obj/item/clothing/gloves/scp_insulated,
 		"name" = "Insulated Containment Gloves",
@@ -46,10 +61,11 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		"type" = /obj/item/clothing/glasses/scp_thermal,
 		"name" = "Thermal Imaging Goggles",
 		"tier" = 2
-	),	"939" = list(
-		"type" = /obj/item/clothing/glasses/scp_thermal,
-		"name" = "Thermal Imaging Goggles",
-		"tier" = 2
+	),
+	"939" = list(
+		"type" = /obj/item/clothing/ears/scp_mimic_scrambler,
+		"name" = "Mimic Scrambler Earpiece",
+		"tier" = 4
 	),
 	"013" = list(
 		"type" = /obj/item/device/scp_amnestic_nebulizer,
@@ -84,7 +100,10 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		"066" = "cm_066_stabilizer",
 		"113" = "cm_113_insulated_gloves",
 		"347" = "cm_347_thermal_goggles",
-		"939" = "cm_939_thermal_goggles",
+		"939" = "cm_939_mimic_scrambler",
+		"049" = "cm_049_filter_mask",
+		"682" = "cm_682_regen_inhibitor",
+		"106" = "cm_106_corrosion_coating",
 		"013" = "cm_013_nebulizer",
 		"096" = "cm_096_scramble_goggles",
 		"035" = "cm_035_memetic_scrubber",
@@ -92,7 +111,7 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 	)
 	return designation_to_node[designation]
 
-/proc/get_countermeasure_data(designation)
+/proc/get_countermeasure_data(designation, mob/user = null)
 	// Research web migration: countermeasure entries now resolve through the
 	// tech tree's COUNTERMEASURE nodes. The registry maps SCP designation ->
 	// node id. Falls back to the legacy tier data if no node exists.
@@ -103,6 +122,7 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 	var/current_tier = research ? research.research_level : 0
 	var/node_id = scp_countermeasure_node_for_designation(designation)
 	var/datum/scp_tech_node/node = GLOB.scp_research_director && node_id ? GLOB.scp_research_director.tech_tree.get_node(node_id) : null
+	var/list/fab = GLOB.scp_research_director ? GLOB.scp_research_director.get_fabrication_data("countermeasure", "[entry["type"]]", user) : list("cost" = 0, "cooldown_left" = 0, "pool" = 0)
 	return list(
 		"name" = entry["name"],
 		"type" = "[entry["type"]]",
@@ -111,6 +131,9 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 		"unlocked" = current_tier >= entry["tier"] && (!node || node.unlocked),
 		"node_id" = node ? node.node_id : null,
 		"node_unlocked" = node ? node.unlocked : FALSE,
+		"cost" = fab["cost"],
+		"cooldown_left" = fab["cooldown_left"],
+		"pool" = fab["pool"],
 	)
 
 // ---------------- Acoustic Dampener Earpiece (SCP-513 T3) ----------------
@@ -294,3 +317,53 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 			GLOB.scp_research_director.observe_progress("o013_neural_mapping", length(nebulized_subjects), 3, "013", user)
 	else
 		to_chat(user, SPAN_NOTICE("No blue-light contamination detected in the subject."))
+
+// ---------------- Corrosion-Resistant Containment Suit (SCP-106 T4) ----------------
+
+/obj/item/clothing/suit/bio_suit/scp_corrosion_coating
+	name = "corrosion-resistant containment suit"
+	desc = "A sealed containment suit treated with a self-healing polymer barrier. SCP-106's corrosive touch cannot warp a wearer protected by it."
+
+/proc/wearing_scp_corrosion_coating(mob/living/carbon/human/H)
+	if(!istype(H))
+		return FALSE
+	var/obj/item/clothing/suit/E = H.get_equipped_item(slot_wear_suit_str)
+	return istype(E, /obj/item/clothing/suit/bio_suit/scp_corrosion_coating)
+
+// ---------------- Mimic Scrambler Earpiece (SCP-939 T4) ----------------
+
+/obj/item/clothing/ears/scp_mimic_scrambler
+	name = "mimic scrambler earpiece"
+	desc = "A throat- and ear-worn acoustic jammer that warps the wearer's vocal and movement signatures, hiding them from SCP-939's sound-based perception."
+	icon_state = "secgear"
+	item_state = "secgear"
+	w_class = ITEM_SIZE_TINY
+
+/proc/wearing_scp_mimic_scrambler(mob/living/carbon/human/H)
+	if(!istype(H))
+		return FALSE
+	var/obj/item/clothing/ears/E = H.get_equipped_item(slot_l_ear_str)
+	if(istype(E, /obj/item/clothing/ears/scp_mimic_scrambler))
+		return TRUE
+	E = H.get_equipped_item(slot_r_ear_str)
+	return istype(E, /obj/item/clothing/ears/scp_mimic_scrambler)
+
+// ---------------- Plague-Doctor Filter Mask (SCP-049 T2) ----------------
+
+/obj/item/clothing/mask/gas/scp_plague_filter
+	name = "plague-doctor filter mask"
+	desc = "A sealed filter mask with a broad-spectrum particulate cartridge. It covers the face and head completely, denying SCP-049 the bare-skin contact required for its cure."
+
+// ---------------- Regeneration Inhibitor (SCP-682 T3) ----------------
+
+/obj/item/scp_regeneration_inhibitor
+	name = "regeneration inhibitor"
+	desc = "A pressurized trauma-autojector filled with a cellular regeneration inhibitor. Applying it to SCP-682 suppresses its regeneration for a short period."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "health"
+	w_class = ITEM_SIZE_SMALL
+	var/suppress_duration = 45 SECONDS
+	var/uses_left = 3
+
+/obj/item/scp_regeneration_inhibitor/attack_self(mob/user)
+	to_chat(user, SPAN_NOTICE("Hold or strike SCP-682 with \the [src] to administer a dose."))

@@ -64,6 +64,8 @@
 	var/bonus_sanity_resist = 0
 	var/bonus_containment_floor = 0
 	var/list/unlock_catalog = list()
+	/// Generic numeric effect flags keyed by effect id (see get_effect_lines).
+	var/list/effects = list()
 	// Computed layout (columns = graph depth, rows = stacked category order)
 	var/layout_x = 0
 	var/layout_y = 0
@@ -78,6 +80,53 @@
 	if(prereq_branches)
 		prerequisite_branches = prereq_branches
 	src.node_type = node_type
+
+/datum/scp_tech_node/proc/get_effect_lines()
+	var/list/lines = list()
+	if(bonus_research_multiplier > 0)
+		lines += "Site research multiplier +[round(bonus_research_multiplier * 100)]%"
+	if(bonus_sanity_resist > 0)
+		lines += "Sanity resistance +[round(bonus_sanity_resist * 100)]%"
+	if(bonus_containment_floor > 0)
+		lines += "Containment floor +[bonus_containment_floor]%"
+	if(length(unlock_catalog))
+		var/list/names = list()
+		for(var/typepath in unlock_catalog)
+			var/item_name = unlock_catalog[typepath]
+			names += item_name
+		lines += "Catalog: [jointext(names, ", ")]"
+	for(var/key in effects)
+		var/value = effects[key]
+		switch(key)
+			if("verify_speed")
+				lines += "Verification scan cooldown -[round(value * 100)]%"
+			if("project_rate")
+				lines += "Project contribution +[round(value * 100)]%"
+			if("project_xp")
+				lines += "Project contributor XP +[round(value * 100)]%"
+			if("saferoom_autonomy")
+				lines += "Saferooms auto-seal on high alert"
+			if("containment_stress")
+				lines += "Containment stress gain -[round(value * 100)]%"
+			if("recontainment_speed")
+				lines += "Recontainment device cycles [round(value * 100)]% faster"
+			if("sanity_recovery")
+				lines += "Sanity recovery +[round(value * 100)]%"
+			if("trait_reveal")
+				lines += "Scanner trait identification guaranteed"
+			if("cognitohazard_resist")
+				lines += "Cognitohazard exposure -[round(value * 100)]%"
+			if("insight_progress")
+				lines += "Insight discovery requirements -[round(value * 100)]%"
+			if("fabrication_cost")
+				lines += "Catalog fabrication cost/cooldown -[round(value * 100)]%"
+			if("countermeasure_cost")
+				lines += "Countermeasure fabrication cost/cooldown -[round(value * 100)]%"
+			if("deconstruction_bonus")
+				lines += "Item deconstruction research yield +[round(value * 100)]%"
+			else
+				lines += "[key]: [value]"
+	return lines
 
 /datum/scp_tech_node/proc/can_satisfy_prerequisites(datum/scp_tech_tree/tree)
 	if(!length(prerequisite_branches))
@@ -149,9 +198,9 @@
 		list("insight_breach_forensics", "Breach Forensics", "Post-breach site analysis yields anomalous residue data.", TECH_CATEGORY_ANALYTICAL, 300, list(list("pattern_recognition")), TECH_TYPE_INSIGHT, list("research" = 0.10), list("insight_trigger" = "breach_forensics", "insight_hint" = "Analyze a post-breach containment zone (containment stress work after a breach).")),
 		list("cross_anomaly_theory", "Cross-Anomaly Theory", "Formal framework for inter-anomaly interactions.", TECH_CATEGORY_ANALYTICAL, 700, list(list("pattern_recognition")), null, list("research" = 0.10)),
 		list("insight_temporal_anomaly", "Temporal Anomaly Study", "Observed reality-tampering demands formal study.", TECH_CATEGORY_ANALYTICAL, 500, list(list("cross_anomaly_theory")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "temporal_anomaly", "insight_hint" = "Witness SCP-079 seize a facility subsystem or a reality-displaced event.")),
-		list("automated_telemetry", "Automated Telemetry", "Live zone integrity feeds to all research consoles.", TECH_CATEGORY_ANALYTICAL, 1200, list(list("field_methodology")), null, null),
-		list("data_consensus", "Data Consensus Protocols", "Cross-team validation accelerates projects.", TECH_CATEGORY_ANALYTICAL, 2000, list(list("predictive_modeling", "automated_telemetry")), null, null),
-		list("project_overwatch", "Project Overwatch", "Global anomaly monitoring network.", TECH_CATEGORY_ANALYTICAL, 2500, list(list("predictive_modeling"), list("cross_anomaly_theory")), null, list("research" = 0.15)),
+		list("automated_telemetry", "Automated Telemetry", "Live zone integrity feeds to all research consoles.", TECH_CATEGORY_ANALYTICAL, 1200, list(list("field_methodology")), null, list("verify_speed" = 0.5, "catalog" = list(/obj/item/device/scp_containment_meter/advanced = "Advanced Containment Status Meter"))),
+		list("data_consensus", "Data Consensus Protocols", "Cross-team validation accelerates projects.", TECH_CATEGORY_ANALYTICAL, 2000, list(list("predictive_modeling", "automated_telemetry")), null, list("project_rate" = 0.2)),
+		list("project_overwatch", "Project Overwatch", "Global anomaly monitoring network.", TECH_CATEGORY_ANALYTICAL, 2500, list(list("predictive_modeling"), list("cross_anomaly_theory")), null, list("research" = 0.15, "project_xp" = 0.25)),
 
 		// ---------------- CONTAINMENT ----------------
 		list("basic_containment", "Basic Containment Protocols", "Standard containment procedures for Safe-class objects.", TECH_CATEGORY_CONTAINMENT, 50, null, null, list("floor" = 5)),
@@ -161,11 +210,11 @@
 		list("keter_protocols", "Keter-Class Protocols", "Maximum security containment procedures.", TECH_CATEGORY_CONTAINMENT, 1500, list(list("containment_reinforcement"), list("containment_engineering")), null, list("floor" = 10)),
 		list("insight_breach_psychology", "Breach Psychology", "Rapid recontainment data reveals behavioral patterns.", TECH_CATEGORY_CONTAINMENT, 400, list(list("keter_protocols")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "breach_psychology", "insight_hint" = "Recontain a breached SCP within five minutes of the breach.")),
 		list("apollyon_theory", "Apollyon Containment Theory", "Theoretical XK-class prevention strategies.", TECH_CATEGORY_CONTAINMENT, 5000, list(list("keter_protocols", "reality_anchor_theory")), null, list("floor" = 15)),
-		list("saferoom_autonomy", "Saferoom Autonomy", "Saferoom doors respond to site alert timelines automatically.", TECH_CATEGORY_CONTAINMENT, 800, list(list("containment_engineering")), null, null),
-		list("mobile_containment", "Mobile Containment Units", "Portable containment frames for small anomalies.", TECH_CATEGORY_CONTAINMENT, 1000, list(list("containment_engineering")), null, null),
+		list("saferoom_autonomy", "Saferoom Autonomy", "Saferoom doors respond to site alert timelines automatically.", TECH_CATEGORY_CONTAINMENT, 800, list(list("containment_engineering")), null, list("saferoom_autonomy" = 1)),
+		list("mobile_containment", "Mobile Containment Units", "Portable containment stabilizers reinforce containment across the site.", TECH_CATEGORY_CONTAINMENT, 1000, list(list("containment_engineering")), null, list("floor" = 10)),
 		list("insight_failure_analysis", "Containment Failure Analysis", "Multi-breach rounds are a data bonanza.", TECH_CATEGORY_CONTAINMENT, 300, list(list("improved_containment")), TECH_TYPE_INSIGHT, list("floor" = 5), list("insight_trigger" = "failure_analysis", "insight_hint" = "Survive a round with three or more containment breaches.")),
-		list("stress_dampening", "Stress Dampening", "Refined interaction protocols preserve chamber integrity.", TECH_CATEGORY_CONTAINMENT, 600, list(list("containment_engineering")), null, null),
-		list("rapid_response_protocol", "Rapid Response Protocol", "Recontainment hardware recharges on a duty cycle.", TECH_CATEGORY_CONTAINMENT, 1500, list(list("keter_protocols")), null, null),
+		list("stress_dampening", "Stress Dampening", "Refined interaction protocols preserve chamber integrity.", TECH_CATEGORY_CONTAINMENT, 600, list(list("containment_engineering")), null, list("containment_stress" = 0.25)),
+		list("rapid_response_protocol", "Rapid Response Protocol", "Recontainment hardware cycles faster on a duty cycle.", TECH_CATEGORY_CONTAINMENT, 1500, list(list("keter_protocols")), null, list("recontainment_speed" = 0.3)),
 
 		// ---------------- MEDICAL ----------------
 		list("anomalous_medicine", "Anomalous Medicine", "Treatment protocols for anomalous exposure.", TECH_CATEGORY_MEDICAL, 50, null, null, list("catalog" = list(/obj/item/reagent_containers/hypospray/autoinjector = "Anomalous Exposure Autoinjector"))),
@@ -188,27 +237,29 @@
 		list("insight_cognitohazard_inoculation", "Cognitohazard Inoculation", "Survived full cognitohazard-induced insanity - immunity data recovered.", TECH_CATEGORY_COGNITIVE, 600, list(list("cognitive_shielding")), TECH_TYPE_INSIGHT, list("sanity" = 0.05), list("insight_trigger" = "cognitohazard_inoculation", "insight_hint" = "A staff member must reach full insanity and then recover.")),
 		list("mnemonics_training", "Mnemonics Training", "Memory-anchoring techniques resist amnestic fog.", TECH_CATEGORY_COGNITIVE, 400, list(list("cognitive_shielding")), null, null),
 		list("insight_013_neural_mapping", "013 Neural Mapping", "Repeated nebulizer use yields a neural pathway atlas.", TECH_CATEGORY_COGNITIVE, 500, list(list("mnemonics_training")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "o013_neural_mapping", "insight_hint" = "Use the Amnestic Nebulizer on three or more subjects.")),
-		list("dream_analysis", "Dream Analysis", "Structured rest protocols in secure zones aid recovery.", TECH_CATEGORY_COGNITIVE, 900, list(list("cognitive_shielding")), null, null),
-		list("hume_profiling", "Hume Profiling", "Portable hume readings reveal psychological resilience.", TECH_CATEGORY_COGNITIVE, 1200, list(list("dream_analysis", "telekill_alloy")), null, null),
-		list("anti_memetic_writing", "Anti-Memetic Notation", "Self-erasing records defeat self-erasing hazards.", TECH_CATEGORY_COGNITIVE, 2000, list(list("telekill_alloy", "memetic_countermeasures")), null, null),
-		list("noosphere_model", "Noosphere Model", "A unifying theory of the cognitive substrate.", TECH_CATEGORY_COGNITIVE, 3000, list(list("hume_profiling", "project_overwatch")), null, list("sanity" = 0.10)),
+		list("dream_analysis", "Dream Analysis", "Structured rest protocols in secure zones aid recovery.", TECH_CATEGORY_COGNITIVE, 900, list(list("cognitive_shielding")), null, list("sanity_recovery" = 0.25)),
+		list("hume_profiling", "Hume Profiling", "Portable hume readings reveal psychological resilience.", TECH_CATEGORY_COGNITIVE, 1200, list(list("dream_analysis", "telekill_alloy")), null, list("trait_reveal" = 1)),
+		list("anti_memetic_writing", "Anti-Memetic Notation", "Self-erasing records defeat self-erasing hazards.", TECH_CATEGORY_COGNITIVE, 2000, list(list("telekill_alloy", "memetic_countermeasures")), null, list("cognitohazard_resist" = 0.25)),
+		list("noosphere_model", "Noosphere Model", "A unifying theory of the cognitive substrate.", TECH_CATEGORY_COGNITIVE, 3000, list(list("hume_profiling", "project_overwatch")), null, list("sanity" = 0.10, "insight_progress" = 0.25)),
 
 		// ---------------- ENGINEERING ----------------
 		list("containment_systems", "Containment Systems", "Instrumented containment hardware and monitoring.", TECH_CATEGORY_ENGINEERING, 150, null, null, list("catalog" = list(/obj/item/device/scp_containment_meter = "Containment Meter"))),
 		list("fire_suppression_grid", "Fire Suppression Grid", "Automated heat-and-flame triggered sprinkler fixtures for high-risk zones.", TECH_CATEGORY_ENGINEERING, 350, list(list("containment_systems")), null, list("catalog" = list(/obj/machinery/fire_retardant_sprinkler = "Fire-Retardant Sprinkler (Flat-Pack)"))),
-		list("insight_anomalous_materials", "Anomalous Materials", "Deconstructed anomaly derivatives hold structural secrets.", TECH_CATEGORY_ENGINEERING, 300, list(list("containment_systems")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "anomalous_materials", "insight_hint" = "Deconstruct an SCP-derived item at the research console.")),
+		list("insight_anomalous_materials", "Anomalous Materials", "Deconstructed anomaly derivatives hold structural secrets.", TECH_CATEGORY_ENGINEERING, 300, list(list("containment_systems")), TECH_TYPE_INSIGHT, list("deconstruction_bonus" = 0.5), list("insight_trigger" = "anomalous_materials", "insight_hint" = "Deconstruct an SCP-derived item at the research console.")),
 		list("reality_anchor_theory", "Reality Anchor Theory", "Theoretical framework for reality stabilization.", TECH_CATEGORY_ENGINEERING, 1500, list(list("containment_systems")), null, list("sanity" = 0.10)),
-		list("scranton_prototype", "Scranton Field Prototype", "Deployable reality anchors stabilize a whole zone.", TECH_CATEGORY_ENGINEERING, 3000, list(list("reality_anchor_theory", "noosphere_model")), null, null),
-		list("telekill_forging", "Telekill Forging", "Weaponized telekill alloy machining.", TECH_CATEGORY_ENGINEERING, 1800, list(list("telekill_alloy"), list("insight_anomalous_materials")), null, null),
+		list("scranton_prototype", "Scranton Field Prototype", "Deployable reality anchors stabilize a whole zone.", TECH_CATEGORY_ENGINEERING, 3000, list(list("reality_anchor_theory", "noosphere_model")), null, list("floor" = 10)),
+		list("telekill_forging", "Telekill Forging", "Weaponized telekill alloy machining.", TECH_CATEGORY_ENGINEERING, 1800, list(list("telekill_alloy"), list("insight_anomalous_materials")), null, list("catalog" = list(/obj/item/device/scp_memetic_scrubber = "Telekill Stabilizer Array"))),
 		list("insight_anomaly_residual_charge", "Anomaly Residual Charge", "Repeated scanner exposure builds a measurable charge profile.", TECH_CATEGORY_ENGINEERING, 250, list(list("containment_systems")), TECH_TYPE_INSIGHT, null, list("insight_trigger" = "anomaly_residual_charge", "insight_hint" = "Accumulate fifteen scanner observations on anomalies.")),
-		list("fabrication_automation", "Fabrication Automation", "Automated research fabricator tooling.", TECH_CATEGORY_ENGINEERING, 1000, list(list("containment_systems")), null, null),
-		list("countermeasure_mass_production", "Countermeasure Mass Production", "Countermeasure fabrication costs are halved.", TECH_CATEGORY_ENGINEERING, 2200, list(list("fabrication_automation", "telekill_forging")), null, null),
+		list("fabrication_automation", "Fabrication Automation", "Automated research fabricator tooling.", TECH_CATEGORY_ENGINEERING, 1000, list(list("containment_systems")), null, list("fabrication_cost" = 0.5)),
+		list("countermeasure_mass_production", "Countermeasure Mass Production", "Countermeasure fabrication costs are halved.", TECH_CATEGORY_ENGINEERING, 2200, list(list("fabrication_automation", "telekill_forging")), null, list("countermeasure_cost" = 0.5)),
 
 		// ---------------- COUNTERMEASURES ----------------
 		list("cm_113_insulated_gloves", "Countermeasure: Insulated Gloves", "Insulated containment gloves, keyed to SCP-113 protocols.", TECH_CATEGORY_CONTAINMENT, 100, list(list("containment_systems")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "113", "cm_tier" = 2)),
 		list("cm_347_thermal_goggles", "Countermeasure: Thermal Goggles", "Thermal imaging goggles for SCP-347 tracking.", TECH_CATEGORY_CONTAINMENT, 100, list(list("containment_systems")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "347", "cm_tier" = 2)),
-		list("cm_939_thermal_goggles", "Countermeasure: 939 Thermal Optics", "Thermal optics tuned to SCP-939's heat signature.", TECH_CATEGORY_CONTAINMENT, 100, list(list("containment_systems")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "939", "cm_tier" = 2)),
+		list("thermal_optics_integration", "Thermal Optics Integration", "Thermal imaging optics feed anomaly signatures into containment scanners.", TECH_CATEGORY_CONTAINMENT, 100, list(list("containment_systems")), null, list("verify_speed" = 0.25)),
 		list("cm_013_nebulizer", "Countermeasure: Amnestic Nebulizer", "Amnestic nebulizer restock, per SCP-013 protocols.", TECH_CATEGORY_MEDICAL, 150, list(list("anomalous_medicine")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "013", "cm_tier" = 2)),
+		list("cm_049_filter_mask", "Countermeasure: Plague-Doctor Filter Mask", "Sealed full-face filter mask denying SCP-049 bare-skin contact.", TECH_CATEGORY_MEDICAL, 150, list(list("anomalous_medicine")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "049", "cm_tier" = 2)),
+		list("cm_682_regen_inhibitor", "Countermeasure: Regeneration Inhibitor", "Pressurized cellular inhibitor that temporarily suppresses SCP-682 regeneration.", TECH_CATEGORY_MEDICAL, 300, list(list("trauma_mitigation")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "682", "cm_tier" = 3)),
 		list("cm_513_dampener", "Countermeasure: Acoustic Dampener", "Telekill-lined earpieces against SCP-513's bell.", TECH_CATEGORY_COGNITIVE, 250, list(list("cognitive_shielding")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "513", "cm_tier" = 3)),
 		list("cm_017_280_grenade", "Countermeasure: Photonic Grenade", "Photonic ordnance for shadow-type anomalies.", TECH_CATEGORY_CONTAINMENT, 250, list(list("keter_protocols")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "017", "cm_tier" = 3)),
 		list("cm_012_895_151_scrubber", "Countermeasure: Memetic Scrubber", "Memetic scrubber restock for cognitohazard SCPs.", TECH_CATEGORY_COGNITIVE, 250, list(list("memetic_countermeasures")), TECH_TYPE_COUNTERMEASURE, null, list("cm_scp" = "012", "cm_tier" = 3)),
@@ -223,7 +274,7 @@
 		list("peer_review_boards", "Peer Review Boards", "Structured cross-checking of procedures improves data quality.", TECH_CATEGORY_ANALYTICAL, 300, list(list("field_methodology")), null, list("research" = 0.05)),
 		list("trauma_mitigation", "Trauma Mitigation Protocols", "Field stabilization routines reduce anomalous exposure shock.", TECH_CATEGORY_MEDICAL, 300, list(list("anomalous_medicine")), null, list("sanity" = 0.05)),
 		list("signal_analysis", "Signal Analysis Suite", "Decoding anomalous transmissions reveals usable patterns.", TECH_CATEGORY_COGNITIVE, 350, list(list("cognitive_shielding")), null, list("research" = 0.05)),
-		list("prototype_machining", "Prototype Machining", "Rapid fabrication of experimental containment prototypes.", TECH_CATEGORY_ENGINEERING, 450, list(list("containment_systems")), null, list("research" = 0.05)),
+		list("prototype_machining", "Prototype Machining", "Rapid fabrication of experimental containment prototypes.", TECH_CATEGORY_ENGINEERING, 450, list(list("containment_systems")), null, list("research" = 0.05, "catalog" = list(/obj/item/device/scp_anomaly_scanner/advanced = "Advanced Anomalous Object Scanner"))),
 	)
 
 	for(var/list/def in tech_defs)
@@ -231,10 +282,18 @@
 		var/datum/scp_tech_node/node = new(def[1], def[2], def[3], def[4], def[5], (length(def) > 5 ? def[6] : null), node_type)
 		if(length(def) > 7 && def[8])
 			var/list/bonus = def[8]
-			node.bonus_research_multiplier = bonus["research"] || 0
-			node.bonus_sanity_resist = bonus["sanity"] || 0
-			node.bonus_containment_floor = bonus["floor"] || 0
-			node.unlock_catalog = bonus["catalog"] || list()
+			for(var/bonus_key in bonus)
+				switch(bonus_key)
+					if("research")
+						node.bonus_research_multiplier = bonus[bonus_key]
+					if("sanity")
+						node.bonus_sanity_resist = bonus[bonus_key]
+					if("floor")
+						node.bonus_containment_floor = bonus[bonus_key]
+					if("catalog")
+						node.unlock_catalog = bonus[bonus_key]
+					else
+						node.effects[bonus_key] = bonus[bonus_key]
 		if(length(def) > 8 && def[9])
 			var/list/extra = def[9]
 			node.cm_scp_designation = extra["cm_scp"]
@@ -367,6 +426,16 @@
 	return !isnull(discovered_insights[trigger_id])
 
 // Aggregated site bonuses.
+/datum/scp_tech_tree/proc/get_effect_total(effect_key)
+	if(!effect_key)
+		return 0
+	var/total = 0
+	for(var/node_id in unlocked_nodes)
+		var/datum/scp_tech_node/node = unlocked_nodes[node_id]
+		if(node && node.effects && node.effects[effect_key])
+			total += node.effects[effect_key]
+	return total
+
 /datum/scp_tech_tree/proc/get_research_multiplier()
 	. = 1.0
 	for(var/node_id in unlocked_nodes)
@@ -493,6 +562,7 @@
 			"progress_target" = progress_target,
 			"cm_scp" = node.cm_scp_designation,
 			"cm_tier" = node.cm_tier,
+			"effects" = node.get_effect_lines(),
 			"x" = node.layout_x,
 			"y" = node.layout_y,
 		))

@@ -668,13 +668,24 @@ const ContainmentTab = (props, context) => {
                 {countermeasureLockReason}
               </div>
             )}
+            <DataRow label="Fabrication">
+              <span style={{ color: (countermeasure.cooldown_left || 0) > 0 ? C.amber : C.text }}>
+                {countermeasure.cost || 0} site points
+                {(countermeasure.cooldown_left || 0) > 0 ? ' - recharging ' + countermeasure.cooldown_left + 's' : ''}
+              </span>
+            </DataRow>
             <div style={{ marginTop: '6px' }}>
               <ActionButton
                 icon="print"
                 content="Fabricate Countermeasure"
                 color={countermeasure.unlocked ? 'good' : undefined}
-                disabled={!canManage || !countermeasure.unlocked}
-                disabledReason={!canManage ? 'Requires Level 3 science clearance.' : countermeasureLockReason}
+                disabled={!canManage || !countermeasure.unlocked || (countermeasure.cooldown_left || 0) > 0 || ((countermeasure.pool || 0) < (countermeasure.cost || 0))}
+                disabledReason={!canManage
+                  ? 'Requires Level 3 science clearance.'
+                  : (countermeasureLockReason
+                    || ((countermeasure.cooldown_left || 0) > 0
+                      ? 'Fabricator recharging: ' + countermeasure.cooldown_left + 's remaining.'
+                      : ((countermeasure.pool || 0) < (countermeasure.cost || 0) ? 'Not enough site research points.' : null)))}
                 onClick={() => act('PRG_fabricate_countermeasure')} />
             </div>
           </div>

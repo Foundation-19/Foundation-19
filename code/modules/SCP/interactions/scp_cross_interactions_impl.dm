@@ -1248,3 +1248,99 @@
 			M.advance_tier()
 	case.visible_message(SPAN_WARNING("Strings of data crawl along [case]'s seams as [ai]'s signal bleeds through the impossible passage."))
 	return TRUE
+
+// ---------------- Phase 3 interaction batch ----------------
+
+/proc/interact_013_999_comfort(atom/scp1, atom/scp2)
+	var/atom/slime = cross_partner(scp1, scp2, "999")
+	if(!slime)
+		return FALSE
+	var/found = FALSE
+	for(var/mob/living/carbon/human/H in range(5, slime))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		if(H.humanStageHandler && H.humanStageHandler.getStage("BlueLady"))
+			H.humanStageHandler.adjustStage("BlueLady", -1)
+			found = TRUE
+		if(H.sanity)
+			H.sanity.adjust_sanity(5, "scp999_013_comfort")
+	if(found)
+		slime.visible_message(SPAN_NOTICE("[slime]'s warmth dulls the strange blue compulsion nearby..."))
+	return found
+
+/proc/interact_458_294_lunch_special(atom/scp1, atom/scp2)
+	var/atom/pizza = cross_partner(scp1, scp2, "458")
+	var/atom/coffee = cross_partner(scp1, scp2, "294")
+	if(!pizza || !coffee)
+		return FALSE
+	var/found = FALSE
+	for(var/mob/living/carbon/human/H in range(5, pizza))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		H.adjustBruteLoss(-5)
+		if(H.sanity)
+			H.sanity.adjust_sanity(5, "scp458_294_lunch")
+		to_chat(H, SPAN_NOTICE("You feel refreshed by a perfectly paired slice and drink."))
+		found = TRUE
+	return found
+
+/proc/interact_078_012_compulsion_resonance(atom/scp1, atom/scp2)
+	var/atom/sign = cross_partner(scp1, scp2, "078")
+	var/atom/score = cross_partner(scp1, scp2, "012")
+	if(!sign || !score)
+		return FALSE
+	for(var/mob/living/carbon/human/H in range(6, sign))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		if(H.sanity)
+			H.sanity.adjust_sanity(-5, "scp078_012_resonance")
+		H.adjust_hallucination(10 SECONDS, 5)
+	to_chat(sign, SPAN_WARNING("The sign's glow seems to hum in time with distant music..."))
+	scp_research_adjust_containment_stress(score, 5)
+	return TRUE
+
+/proc/interact_087_966_night_terrors(atom/scp1, atom/scp2)
+	var/atom/stairs = cross_partner(scp1, scp2, "087")
+	var/atom/killer = cross_partner(scp1, scp2, "966")
+	if(!stairs || !killer)
+		return FALSE
+	for(var/mob/living/carbon/human/H in range(6, stairs))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		if(H.sanity)
+			H.sanity.adjust_sanity(-5, "scp087_966_night_terrors")
+		H.adjust_hallucination(10 SECONDS, 5)
+		to_chat(H, SPAN_WARNING("Distant footfalls on metal stairs bleed into a bone-deep exhaustion..."))
+	return TRUE
+
+/proc/interact_105_178_double_exposure(atom/scp1, atom/scp2)
+	var/atom/camera = cross_partner(scp1, scp2, "105")
+	var/atom/glasses = cross_partner(scp1, scp2, "178")
+	if(!camera || !glasses)
+		return FALSE
+	for(var/mob/living/carbon/human/H in range(5, camera))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		if(H.sanity)
+			H.sanity.adjust_sanity(-4, "scp105_178_exposure")
+		H.adjust_hallucination(8 SECONDS, 4)
+		to_chat(H, SPAN_WARNING("The photograph resolves into shapes that shouldn't be there."))
+	return TRUE
+
+/proc/interact_1048_458_picnic(atom/scp1, atom/scp2)
+	var/atom/bear = cross_partner(scp1, scp2, "1048")
+	var/atom/pizza = cross_partner(scp1, scp2, "458")
+	if(!bear || !pizza)
+		return FALSE
+	var/found = FALSE
+	for(var/mob/living/carbon/human/H in range(5, pizza))
+		if(H.stat == DEAD || H.SCP)
+			continue
+		H.adjustBruteLoss(-4)
+		if(H.sanity)
+			H.sanity.adjust_sanity(4, "scp1048_458_picnic")
+		to_chat(H, SPAN_NOTICE("A warm slice and the quiet padding of small paws put you at ease."))
+		found = TRUE
+	if(found)
+		bear.visible_message(SPAN_NOTICE("[bear] pauses its work to investigate the pizza box."))
+	return found

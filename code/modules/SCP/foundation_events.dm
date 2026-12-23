@@ -197,6 +197,8 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/atmospheric_leak(),
 		new /datum/foundation_event/window_breach(),
 		new /datum/foundation_event/security_screening(),
+		new /datum/foundation_event/research_funding_grant(),
+		new /datum/foundation_event/research_symposium(),
 	)
 	lane_events = list()
 	for(var/lane in get_lane_keys())
@@ -2033,3 +2035,40 @@ SUBSYSTEM_DEF(foundation_events)
 		SSfoundation_events.award_research_to(participants, 4, "Security Screening")
 	participants.Cut()
 	screen_targets.Cut()
+
+/datum/foundation_event/research_funding_grant
+	id = "research_funding_grant"
+	name = "Research Funding Grant"
+	description = "A Foundation grant awards the site research pool a lump sum of funding."
+	duration = 5 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 6
+	customizable = TRUE
+	var/grant_points = 120
+
+/datum/foundation_event/research_funding_grant/get_custom_fields()
+	return list(list("key" = "grant_points", "label" = "Grant Points", "value" = grant_points, "min" = 25, "max" = 300, "step" = 25))
+
+/datum/foundation_event/research_funding_grant/set_custom_value(key, value)
+	if(key == "grant_points")
+		grant_points = clamp(round(value), 25, 300)
+		return TRUE
+	return FALSE
+
+/datum/foundation_event/research_funding_grant/on_start()
+	SSfoundation_events.announce("FOUNDATION EVENT: Research funding grant received. Site research pool increased by [grant_points] points.", "RESEARCH DIVISION")
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.award_pool_points(grant_points, "grant:[id]", "BONUS")
+
+/datum/foundation_event/research_symposium
+	id = "research_symposium"
+	name = "Research Symposium"
+	description = "Staff from across the site present findings; research output is boosted for the duration."
+	duration = 10 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 6
+
+/datum/foundation_event/research_symposium/on_start()
+	SSfoundation_events.announce("FOUNDATION EVENT: Research Symposium active. Collaborative research output is boosted for the duration.", "RESEARCH DIVISION")
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.add_site_buff("event_research_symposium", "Research Symposium", "research_multiplier", 0.10, 10 MINUTES)

@@ -468,10 +468,13 @@ SUBSYSTEM_DEF(scp_personality)
 		to_chat(user, SPAN_NOTICE("No anomalous behavioral patterns detected for SCP-[designation]."))
 		return FALSE
 	var/list/traits = active_traits[designation]
+	var/reveal_chance = 35
+	if(GLOB.scp_research_director && GLOB.scp_research_director.has_tech_effect("trait_reveal"))
+		reveal_chance = 100
 	var/undiscovered = 0
 	for(var/datum/scp_personality_trait/T in traits)
 		if(T.discovery_state == SCP_PERSONALITY_HIDDEN)
-			if(prob(35))
+			if(prob(reveal_chance))
 				T.discovery_state = SCP_PERSONALITY_PARTIAL
 				to_chat(user, SPAN_NOTICE("Anomalous behavioral pattern partially identified: <b>[T.name]</b> -- [T.get_description()]"))
 				return TRUE

@@ -50,7 +50,12 @@ GLOBAL_LIST_EMPTY(recontainment_devices)
 		to_chat(user, SPAN_WARNING("\The [src] is unpowered or broken."))
 		return
 	active = TRUE
-	active_until = world.time + activate_duration
+	var/cycle_duration = activate_duration
+	if(GLOB.scp_research_director)
+		var/speed_bonus = clamp(GLOB.scp_research_director.get_tech_effect("recontainment_speed"), 0, 0.75)
+		if(speed_bonus > 0)
+			cycle_duration *= (1 - speed_bonus)
+	active_until = world.time + cycle_duration
 	on_activation(user)
 	update_icon()
 

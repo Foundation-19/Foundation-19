@@ -6,6 +6,7 @@ import {
   ProgressMeter,
   ResearchPanel,
   SectionNote,
+  SectionSubHeader,
   StatusChip,
 } from './components';
 import { C } from './theme';
@@ -66,6 +67,19 @@ export const ProgressionTab = (props, context) => {
               : 'Choose a specialization before starting research. It locks once you begin research activity this round.'}
           </SectionNote>
         </div>
+        {(prog.rank_perks || []).length > 0 ? (
+          <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '5px', marginTop: '6px' }}>
+            <SectionSubHeader>Rank Perks</SectionSubHeader>
+            {prog.rank_perks.map((perk) => (
+              <div key={perk.level} className="ru-row ru-row--tight" style={{ marginBottom: '2px' }}>
+                <StatusChip label={'L' + perk.level + ' ' + perk.name} tone={perk.active ? 'good' : 'neutral'} size="tiny" />
+                <span style={{ color: perk.active ? C.text : C.faint, fontSize: '9px' }}>
+                  {perk.perk}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
       </ResearchPanel>
       <ResearchPanel title="Specializations" subtitle="Research bonuses apply to procedures based on their category.">
         {options.length === 0 ? (

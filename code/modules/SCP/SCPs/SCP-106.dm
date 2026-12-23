@@ -161,6 +161,9 @@
 			return
 		if(L.stat == DEAD)
 			return
+		if(ishuman(L) && wearing_scp_corrosion_coating(L))
+			to_chat(src, SPAN_WARNING("\The [L]'s suit resists your corrosive touch!"))
+			return
 		if(istype(L.buckled, /obj/structure/femur_breaker))
 			return
 		if(istype(get_area(L), pocket_dimension_area_type))
@@ -241,9 +244,15 @@
 /mob/living/carbon/human/scp106/attack_hand(mob/living/L)
 	if(L == src)
 		return
+	if(ishuman(L) && wearing_scp_corrosion_coating(L))
+		to_chat(src, SPAN_WARNING("\The [L]'s suit resists your corrosive touch!"))
+		return
 	WarpMob(L)
 
 /mob/living/carbon/human/scp106/proc/WarpMob(mob/living/L)
+	if(ishuman(L) && wearing_scp_corrosion_coating(L))
+		to_chat(src, SPAN_WARNING("\The [L]'s suit resists your corrosive touch!"))
+		return
 	get_or_create_pocket_dimension(pocket_dimension_area_type)
 	var/turf/T = pick_area_turf(pocket_dimension_area_type, list(GLOBAL_PROC_REF(not_turf_contains_dense_objects)))
 	if(!istype(T)) // Fail-safe

@@ -15,6 +15,8 @@ SUBSYSTEM_DEF(station_goals)
 		new /datum/station_goal/orbital_uplink,
 		new /datum/station_goal/genome_archive,
 		new /datum/station_goal/kinetic_barrier,
+		new /datum/station_goal/cross_anomaly_archive,
+		new /datum/station_goal/research_tech_initiative,
 	)
 
 /datum/controller/subsystem/station_goals/proc/ensure_goal()
@@ -204,3 +206,58 @@ SUBSYSTEM_DEF(station_goals)
 	if(SScontainment_integrity.overall_integrity < 80)
 		return
 	add_progress(SS, SS.wait / (1 SECONDS))
+
+/datum/station_goal/cross_anomaly_archive
+	id = "cross_anomaly_archive"
+	name = "Cross-Anomaly Archive"
+	description = "Document hidden relationships between anomalies by discovering several cross-anomaly interactions."
+	department = "Science"
+	target = 5
+	reward_text = "The cross-anomaly archive is complete; interaction data is now available to all research staff."
+
+/datum/station_goal/cross_anomaly_archive/get_progress_hint()
+	return "Discover [target] cross-anomaly interactions this shift."
+
+/datum/station_goal/cross_anomaly_archive/poll(datum/controller/subsystem/station_goals/SS)
+	if(!SSscp_cross_interactions || !SSscp_cross_interactions.setup_complete)
+		return
+	var/discovered = 0
+	for(var/interaction_id in SSscp_cross_interactions.interactions)
+		var/datum/cross_scp_interaction/I = SSscp_cross_interactions.interactions[interaction_id]
+		if(I && I.discovered)
+			discovered++
+	set_progress(SS, discovered)
+
+/datum/station_goal/cross_anomaly_archive/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/research_tech_initiative
+	id = "research_tech_initiative"
+	name = "Applied Research Initiative"
+	description = "Expand the site's technology web by unlocking new research nodes this shift."
+	department = "Science"
+	target = 3
+	reward_text = "The applied research initiative is complete; the site's research capability has expanded."
+	var/starting_unlocked = 0
+
+/datum/station_goal/research_tech_initiative/get_progress_hint()
+	return "Unlock [target] new Research Web nodes this shift."
+
+/datum/station_goal/research_tech_initiative/on_start(datum/controller/subsystem/station_goals/SS)
+	if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
+		starting_unlocked = length(GLOB.scp_research_director.tech_tree.unlocked_nodes)
+
+/datum/station_goal/research_tech_initiative/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director || !GLOB.scp_research_director.tech_tree)
+		return
+	var/delta = length(GLOB.scp_research_director.tech_tree.unlocked_nodes) - starting_unlocked
+	set_progress(SS, max(0, delta))
+
+/datum/station_goal/research_tech_initiative/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")

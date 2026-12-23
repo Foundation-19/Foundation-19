@@ -278,4 +278,8 @@
 /proc/apply_cognitohazard_exposure(mob/living/carbon/human/target, amount, source_id = "generic")
 	if(!istype(target) || target.stat == DEAD || target.SCP)
 		return
+	if(GLOB.scp_research_director)
+		var/resist = clamp(GLOB.scp_research_director.get_tech_effect("cognitohazard_resist"), 0, 0.75)
+		if(resist > 0)
+			amount *= (1 - resist)
 	target.apply_status_effect(/datum/status_effect/cognitohazard_exposure, source_id, amount)

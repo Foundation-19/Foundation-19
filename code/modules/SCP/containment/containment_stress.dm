@@ -272,7 +272,10 @@
 	if(contained)
 		stress_level = max(0, stress_level - stress_decay_rate)
 	else
-		stress_level = min(max_stress, stress_level + stress_rate * breach_pressure)
+		var/stress_mult = 1
+		if(GLOB.scp_research_director)
+			stress_mult = 1 - clamp(GLOB.scp_research_director.get_tech_effect("containment_stress"), 0, 0.75)
+		stress_level = min(max_stress, stress_level + stress_rate * breach_pressure * stress_mult)
 	var/area/A = get_area(get_turf(owner))
 	if(A && A.requires_power)
 		var/obj/machinery/apc/apc = A.apc

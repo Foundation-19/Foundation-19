@@ -935,3 +935,395 @@
 	qdel(voidling)
 	pass("Research UI data exposes readiness flags, active runs, template rewards and hardened team permissions.")
 	return 1
+
+/datum/unit_test/scp_research_phase5
+	name = "SCP research phase 5: node effects, fabrication economy, countermeasure coverage and procedures"
+
+/datum/unit_test/scp_research_phase5/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D && D.tech_tree, "Research director/tech tree missing.")
+	var/datum/scp_tech_tree/tree = D.tech_tree
+
+	var/list/effect_nodes = list(
+		"automated_telemetry", "data_consensus", "project_overwatch", "saferoom_autonomy",
+		"mobile_containment", "stress_dampening", "rapid_response_protocol", "dream_analysis",
+		"hume_profiling", "anti_memetic_writing", "noosphere_model", "scranton_prototype",
+		"telekill_forging", "fabrication_automation", "countermeasure_mass_production",
+	)
+	for(var/node_id in effect_nodes)
+		var/datum/scp_tech_node/node = tree.get_node(node_id)
+		TEST_ASSERT(node, "Expected tech node '[node_id]' missing.")
+		TEST_ASSERT(length(node.get_effect_lines()) > 0, "Tech node '[node_id]' should expose functional effect lines.")
+
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for research phase 5 test.")
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase5"
+
+	// Node effect aggregation + fabrication economy.
+	var/datum/scp_tech_node/fab_node = tree.get_node("fabrication_automation")
+	var/datum/scp_tech_node/cm_node = tree.get_node("countermeasure_mass_production")
+	var/list/added_nodes = list()
+	for(var/datum/scp_tech_node/temp_node in list(fab_node, cm_node))
+		if(!temp_node.unlocked)
+			tree.unlocked_nodes[temp_node.node_id] = temp_node
+			added_nodes += temp_node
+	TEST_ASSERT(D.get_tech_effect("fabrication_cost") == 0.5, "Fabrication Automation should grant 50% fabrication discount.")
+	TEST_ASSERT(D.get_fabrication_cost("catalog") == 10, "Discounted catalog fabrication cost should be 10 site points.")
+	TEST_ASSERT(D.get_fabrication_cost("countermeasure") == 25, "Discounted countermeasure fabrication cost should be 25 site points.")
+	var/old_pool = D.site_research_points
+	D.site_research_points = 100
+	var/fab_key = "[T]"
+	TEST_ASSERT(D.try_pay_fabrication("catalog", fab_key, researcher), "Fabrication should succeed with enough points and no cooldown.")
+	TEST_ASSERT(D.site_research_points == 90, "Fabrication should deduct the site-point cost.")
+	TEST_ASSERT(D.get_fabrication_cooldown_left("catalog", fab_key) > 0, "Fabrication should start a cooldown.")
+	TEST_ASSERT(!D.try_pay_fabrication("catalog", fab_key, researcher), "Fabrication should be blocked while on cooldown.")
+	D.fabrication_cooldowns = list()
+	D.site_research_points = old_pool
+	for(var/datum/scp_tech_node/temp_node in added_nodes)
+		tree.unlocked_nodes.Remove(temp_node.node_id)
+
+	// Countermeasure registry/mapping/item completeness for every countermeasure node.
+	for(var/node_id in tree.nodes)
+		var/datum/scp_tech_node/node = tree.nodes[node_id]
+		if(!node || node.node_type != TECH_TYPE_COUNTERMEASURE || !node.cm_scp_designation)
+			continue
+		var/list/entry = GLOB.scp_countermeasure_registry[node.cm_scp_designation]
+		TEST_ASSERT(entry, "Countermeasure node '[node_id]' has no registry entry for SCP-[node.cm_scp_designation].")
+		TEST_ASSERT(entry["type"] && ispath(entry["type"]), "Countermeasure registry item type for SCP-[node.cm_scp_designation] is invalid.")
+		var/mapped = scp_countermeasure_node_for_designation(node.cm_scp_designation)
+		TEST_ASSERT(mapped == node.node_id, "Countermeasure mapping for SCP-[node.cm_scp_designation] should point at '[node.node_id]' (got '[mapped]').")
+	for(var/desg in GLOB.scp_countermeasure_registry)
+		var/list/cm = get_countermeasure_data(desg)
+		TEST_ASSERT(cm && cm["name"], "Countermeasure data missing for SCP-[desg].")
+		TEST_ASSERT(text2path(cm["type"]), "Countermeasure type path invalid for SCP-[desg].")
+		TEST_ASSERT(!isnull(cm["cost"]) && !isnull(cm["cooldown_left"]), "Countermeasure data should expose fabrication fields for SCP-[desg].")
+	TEST_ASSERT(get_countermeasure_data("106") && get_countermeasure_data("939") && get_countermeasure_data("049") && get_countermeasure_data("682"), "New countermeasure programs should resolve.")
+
+	// Registry coverage for item types.
+	TEST_ASSERT(ispath(/obj/item/clothing/suit/bio_suit/scp_corrosion_coating), "Corrosion-resistant suit item missing.")
+	TEST_ASSERT(ispath(/obj/item/clothing/ears/scp_mimic_scrambler), "Mimic scrambler item missing.")
+	TEST_ASSERT(ispath(/obj/item/clothing/mask/gas/scp_plague_filter), "Plague-doctor filter mask item missing.")
+	TEST_ASSERT(ispath(/obj/item/scp_regeneration_inhibitor), "Regeneration inhibitor item missing.")
+
+	// New procedures + capstones registered.
+	for(var/exp_id in list("advanced_field_study", "comprehensive_review", "scp017_shadow_observation", "scp035_influence_trial", "scp078_compulsion_mapping", "scp080_shadow_assay", "scp105_photo_study", "scp131_escort_study", "scp1499_dimension_journal", "scp1981_broadcast_analysis", "scp527_observation", "scp513_auditory_study", "scp895_viewer_trial", "scp294_dispense_audit", "scp087_descent_telemetry"))
+		TEST_ASSERT(scp_experiment_get(exp_id), "Procedure '[exp_id]' is not registered.")
+	var/datum/scp_experiment/advanced = scp_experiment_get("advanced_field_study")
+	var/datum/scp_experiment/review = scp_experiment_get("comprehensive_review")
+	TEST_ASSERT(advanced.required_tier == SCP_RESEARCH_EXPERT && review.required_tier == SCP_RESEARCH_FULL, "Tier capstone procedure tiers incorrect.")
+	var/list/procs_017 = scp_experiments_for("017")
+	var/found_017 = FALSE
+	for(var/datum/scp_experiment/exp in procs_017)
+		if(exp.id == "scp017_shadow_observation")
+			found_017 = TRUE
+			break
+	TEST_ASSERT(found_017, "Signature procedure should appear for SCP-017.")
+
+	qdel(researcher)
+	pass("Node effects, fabrication economy, countermeasure coverage and new procedures validate.")
+	return 1
+
+/datum/unit_test/scp_research_phase6
+	name = "SCP research phase 6: rank perks, new specializations and expanded project templates"
+
+/datum/unit_test/scp_research_phase6/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D && D.tech_tree, "Research director/tech tree missing.")
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for research phase 6 test.")
+	D.reset_round_state()
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase6"
+	var/datum/researcher_profile/profile = SSresearcher_progression.get_profile(researcher.ckey)
+	TEST_ASSERT(profile, "Researcher profile missing.")
+	profile.xp = 0
+	profile.round_active = FALSE
+	profile.specialization_id = null
+	profile.first_contacts = list()
+
+	// Specializations registered.
+	for(var/spec_id in list("countermeasure_engineering", "project_administration", "insight_analysis", "ethics_officer"))
+		TEST_ASSERT(SSresearcher_progression.get_specialization(spec_id), "New specialization '[spec_id]' is missing.")
+
+	// Rank thresholds: L2 300, L3 800, L4 1500, L5 2500, L6 4000, L7 6000.
+	profile.xp = 300
+	TEST_ASSERT(SSresearcher_progression.get_procedure_duration_mult(researcher.ckey) == 0.9, "Level 2 rank should reduce procedure duration by 10%.")
+	var/list/perks = SSresearcher_progression.get_rank_perks_data(researcher.ckey)
+	TEST_ASSERT(length(perks) >= 6, "Rank perks data should list all rank perks.")
+	var/l2_active = FALSE
+	var/l3_active = TRUE
+	for(var/list/perk in perks)
+		if(perk["level"] == 2)
+			l2_active = perk["active"]
+		if(perk["level"] == 3)
+			l3_active = perk["active"]
+	TEST_ASSERT(l2_active && !l3_active, "Rank perk active flags should follow level.")
+
+	// First-contact XP bonus at L3.
+	profile.xp = 800
+	var/xp_before = profile.xp
+	SSresearcher_progression.register_test(researcher, "017", "experiment", 0)
+	TEST_ASSERT(profile.xp - xp_before > 80, "Level 3 first contact should award bonus XP.")
+	profile.first_contacts = list()
+
+	// Level 7 discovery bonus.
+	profile.xp = 6000
+	TEST_ASSERT(SSresearcher_progression.get_discovery_xp_mult(researcher.ckey) >= 1.25, "Level 7 should grant +25% discovery XP.")
+
+	// New specialization effects.
+	profile.xp = 0
+	profile.specialization_id = "countermeasure_engineering"
+	TEST_ASSERT(SSresearcher_progression.get_fabrication_discount_bonus(researcher.ckey) == 0.25, "Countermeasure Engineering should grant 25% fabrication discount.")
+	TEST_ASSERT(D.get_fabrication_cost("catalog", researcher) < D.get_fabrication_cost("catalog", null), "Specialization fabrication discount should reduce user fabrication cost.")
+
+	profile.specialization_id = "project_administration"
+	profile.xp = 2500
+	var/credit_mult = SSresearcher_progression.get_project_credit_mult(researcher.ckey)
+	TEST_ASSERT(credit_mult > 1.19 && credit_mult < 1.21, "Project Administration + L5 should total +20% project credit (got [credit_mult]).")
+	profile.xp = 4000
+	var/xp_mult = SSresearcher_progression.get_project_xp_mult(researcher.ckey)
+	TEST_ASSERT(xp_mult > 1.19 && xp_mult < 1.21, "Project Administration + L6 should boost project XP (got [xp_mult]).")
+
+	profile.xp = 0
+	profile.specialization_id = "insight_analysis"
+	TEST_ASSERT(SSresearcher_progression.get_insight_progress_bonus(researcher.ckey) == 0.25, "Insight Analysis should grant +25% insight progress.")
+	TEST_ASSERT(SSresearcher_progression.get_discovery_xp_mult(researcher.ckey) >= 1.25, "Insight Analysis should boost discovery XP.")
+
+	profile.specialization_id = "ethics_officer"
+	TEST_ASSERT(SSresearcher_progression.get_safety_recovery_mult(researcher.ckey) == 1.5, "Ethics Officer should grant +50% safety recovery.")
+	TEST_ASSERT(SSresearcher_progression.get_dclass_duration_mult(researcher.ckey) == 1.25, "Ethics Officer should extend D-Class request windows by 25%.")
+
+	// New project templates and reward fields.
+	for(var/template_id in list("anomaly_deep_study", "field_medicine_trial", "rapid_response_exercise", "archive_digitization", "dclass_safety_protocol", "cross_division_trial"))
+		TEST_ASSERT(get_scp_project_template(template_id), "New project template '[template_id]' is missing.")
+	var/datum/scp_project_template/deep_tpl = get_scp_project_template("anomaly_deep_study")
+	TEST_ASSERT(deep_tpl.requires_target && deep_tpl.reward_scp_points > 0, "Anomaly Deep Study should require a target and award SCP points.")
+	var/datum/scp_project_template/archive_tpl = get_scp_project_template("archive_digitization")
+	TEST_ASSERT(archive_tpl.reward_bonus_points > 0, "Archive Digitization should award bonus site points.")
+	var/datum/scp_project_template/dclass_tpl = get_scp_project_template("dclass_safety_protocol")
+	TEST_ASSERT(dclass_tpl.reward_buff_stat == "dclass_duration", "D-Class Safety Protocol should grant the D-Class duration buff.")
+
+	// Complete a targeted template project and verify rewards/data.
+	var/mob/living/simple_animal/hostile/scp017/voidling = new /mob/living/simple_animal/hostile/scp017(T)
+	var/datum/scp_research/research_017 = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research_017, "SCP-017 research datum missing.")
+	var/points_before = research_017.research_points
+	var/datum/scp_research_project/project = D.create_project_from_template("anomaly_deep_study", researcher, "017")
+	TEST_ASSERT(project && project.reward_scp_points == deep_tpl.reward_scp_points, "Template project should copy reward_scp_points.")
+	TEST_ASSERT(D.approve_project(project, researcher), "Project approval failed.")
+	project.contributed_points = project.required_points
+	D.complete_project(project)
+	TEST_ASSERT(project.status == "completed", "Project should complete.")
+	TEST_ASSERT(research_017.research_points > points_before, "Completed targeted project should award SCP research points.")
+	var/list/tpl_data = D.get_project_templates_data()
+	var/deep_data_ok = FALSE
+	for(var/list/tpl in tpl_data)
+		if(tpl["id"] == "anomaly_deep_study" && tpl["reward_scp_points"] > 0 && findtext(tpl["reward_text"], "SCP points"))
+			deep_data_ok = TRUE
+			break
+	TEST_ASSERT(deep_data_ok, "Template data should expose new reward fields/text.")
+
+	D.reset_round_state()
+	SSresearcher_progression.profiles -= researcher.ckey
+	if(voidling)
+		qdel(voidling)
+	qdel(researcher)
+	pass("Rank perks, new specializations and project templates validate.")
+	return 1
+
+/datum/unit_test/scp_research_phase7
+	name = "SCP research phase 7: advanced equipment, research goals/events and codex coverage"
+
+/datum/unit_test/scp_research_phase7/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	var/datum/scp_tech_tree/tree = D.tech_tree
+	TEST_ASSERT(D && tree, "Research director/tech tree missing.")
+
+	// Advanced equipment items and catalog unlock wiring.
+	TEST_ASSERT(ispath(/obj/item/device/scp_anomaly_scanner/advanced), "Advanced anomaly scanner type missing.")
+	TEST_ASSERT(ispath(/obj/item/device/scp_containment_meter/advanced), "Advanced containment meter type missing.")
+	var/obj/item/device/scp_anomaly_scanner/advanced/adv_scanner = new /obj/item/device/scp_anomaly_scanner/advanced(get_safe_turf())
+	var/obj/item/device/scp_containment_meter/advanced/adv_meter = new /obj/item/device/scp_containment_meter/advanced(get_safe_turf())
+	TEST_ASSERT(adv_scanner.scan_cooldown < 10 SECONDS && adv_scanner.scan_progress > 1, "Advanced scanner should scan faster and give extra progress.")
+	TEST_ASSERT(adv_meter.show_detailed, "Advanced containment meter should enable detailed mode.")
+	qdel(adv_scanner)
+	qdel(adv_meter)
+
+	var/list/added_nodes = list()
+	for(var/node_id in list("prototype_machining", "automated_telemetry", "insight_anomalous_materials"))
+		var/datum/scp_tech_node/node = tree.get_node(node_id)
+		TEST_ASSERT(node, "Tech node '[node_id]' missing.")
+		if(!node.unlocked)
+			tree.unlocked_nodes[node_id] = node
+			added_nodes += node
+	var/list/catalog = tree.get_catalog_items()
+	TEST_ASSERT(catalog[/obj/item/device/scp_anomaly_scanner/advanced], "Advanced scanner should unlock in the research catalog.")
+	TEST_ASSERT(catalog[/obj/item/device/scp_containment_meter/advanced], "Advanced containment meter should unlock in the research catalog.")
+	TEST_ASSERT(D.get_tech_effect("deconstruction_bonus") >= 0.5, "Anomalous Materials should boost deconstruction yield.")
+	for(var/datum/scp_tech_node/temp_node in added_nodes)
+		tree.unlocked_nodes.Remove(temp_node.node_id)
+
+	// Station goals registration and polling.
+	SSstation_goals.register_goal_types()
+	var/has_archive_goal = FALSE
+	var/has_tech_goal = FALSE
+	for(var/datum/station_goal/goal in SSstation_goals.goal_pool)
+		if(goal.id == "cross_anomaly_archive")
+			has_archive_goal = TRUE
+		if(goal.id == "research_tech_initiative")
+			has_tech_goal = TRUE
+	TEST_ASSERT(has_archive_goal && has_tech_goal, "New research station goals are not registered.")
+	var/datum/station_goal/cross_anomaly_archive/archive_goal = new
+	archive_goal.poll(SSstation_goals)
+	var/discovered_count = 0
+	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+		for(var/iid in SSscp_cross_interactions.interactions)
+			var/datum/cross_scp_interaction/I = SSscp_cross_interactions.interactions[iid]
+			if(I && I.discovered)
+				discovered_count++
+	TEST_ASSERT(archive_goal.progress == discovered_count, "Cross-Anomaly Archive goal should track discovered interactions.")
+	var/datum/station_goal/research_tech_initiative/tech_goal = new
+	tech_goal.on_start(SSstation_goals)
+	var/datum/scp_tech_node/noop_node = tree.get_node("observational_basics")
+	var/added_noop = FALSE
+	if(noop_node && !noop_node.unlocked)
+		tree.unlocked_nodes[noop_node.node_id] = noop_node
+		added_noop = TRUE
+	tech_goal.poll(SSstation_goals)
+	TEST_ASSERT(tech_goal.progress >= 1, "Applied Research Initiative goal should track new node unlocks.")
+	if(added_noop)
+		tree.unlocked_nodes.Remove(noop_node.node_id)
+
+	// Research foundation events.
+	var/datum/foundation_event/grant_event = null
+	var/datum/foundation_event/symposium_event = null
+	for(var/datum/foundation_event/event in SSfoundation_events.available_events)
+		if(event.id == "research_funding_grant")
+			grant_event = event
+		if(event.id == "research_symposium")
+			symposium_event = event
+	TEST_ASSERT(grant_event && symposium_event, "New research foundation events are not registered.")
+	var/old_pool = D.site_research_points
+	D.site_research_points = 0
+	grant_event.on_start()
+	TEST_ASSERT(D.site_research_points > 0, "Research Funding Grant should add site research points.")
+	D.site_research_points = old_pool
+	D.active_buffs = list()
+	symposium_event.on_start()
+	TEST_ASSERT(D.get_buff_bonus("research_multiplier") >= 0.10, "Research Symposium should add a research multiplier buff.")
+	D.active_buffs = list()
+
+	// Codex coverage entries.
+	var/list/new_codex_ids = list("017", "078", "080", "087", "105", "1048", "1128", "1471", "1499", "1981", "3199", "458", "714", "966", "280", "073", "076", "178", "408")
+	TEST_ASSERT(SSscp_codex && SSscp_codex.manager, "Codex manager missing.")
+	for(var/desg in new_codex_ids)
+		TEST_ASSERT(SSscp_codex.manager.entries[desg], "Codex entry for SCP-[desg] missing.")
+
+	pass("Advanced equipment, research goals/events and codex coverage validate.")
+	return 1
+
+/datum/unit_test/scp_research_phase8
+	name = "SCP research phase 8: cooperative procedures, risk mishaps and hypothesis trial"
+
+/datum/unit_test/scp_research_phase8/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D, "Research director missing.")
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for research phase 8 test.")
+	var/datum/scp_experiment/hyp = scp_experiment_get("hypothesis_trial")
+	TEST_ASSERT(hyp && hyp.second_scp_required && hyp.requires_tool == /obj/item/device/scp_anomaly_scanner, "Hypothesis Trial should require a scanner and second anomaly.")
+	TEST_ASSERT(hyp.interaction_bonus > 0, "Hypothesis Trial should boost cross-interaction discovery chance.")
+
+	// Mishap chance scales with risk and safety rating.
+	var/datum/scp_experiment/low_exp = scp_experiment_get("baseline_observation")
+	var/datum/scp_experiment/high_exp = scp_experiment_get("scp035_influence_trial")
+	var/datum/scp_experiment/extreme_exp = scp_experiment_get("stress_assay")
+	TEST_ASSERT(scp_experiment_mishap_chance(low_exp, 10) == 0, "Low-risk procedures should not trigger mishaps.")
+	TEST_ASSERT(scp_experiment_mishap_chance(high_exp, 100) == 0, "High safety should prevent mishap chance.")
+	TEST_ASSERT(scp_experiment_mishap_chance(high_exp, 40) > 0, "Low safety should introduce mishap chance for high-risk procedures.")
+	TEST_ASSERT(scp_experiment_mishap_chance(extreme_exp, 10) >= scp_experiment_mishap_chance(high_exp, 10), "Extreme-risk procedures should have at least as much mishap risk as high-risk.")
+
+	// Cooperative assistants detection and duration reduction.
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase8"
+	researcher.job = "Researcher"
+	var/mob/living/carbon/human/assistant = new /mob/living/carbon/human(T)
+	assistant.ckey = "ut_research_phase8_assist"
+	assistant.job = "Researcher"
+	var/list/assistants = scp_experiment_assistants(researcher, "017")
+	var/assist_found = FALSE
+	for(var/ckey_name in assistants)
+		if(ckey_name == assistant.ckey)
+			assist_found = TRUE
+	TEST_ASSERT(assist_found, "Nearby science colleague should be detected as a procedure assistant.")
+
+	var/mob/living/simple_animal/hostile/scp017/voidling = new /mob/living/simple_animal/hostile/scp017(T)
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research, "SCP-017 research datum missing.")
+	research.research_level = SCP_RESEARCH_BASIC
+	var/datum/scp_experiment/field = scp_experiment_get("field_interaction")
+	TEST_ASSERT(start_scp_experiment("field_interaction", researcher, "017"), "Direct Interaction Trial should start.")
+	var/datum/scp_experiment_run/run = null
+	for(var/datum/scp_experiment_run/candidate in SSscp_experiments.runs)
+		if(candidate.designation == "017")
+			run = candidate
+			break
+	TEST_ASSERT(run && length(run.assistants) >= 1, "Started procedure should record assistants.")
+	TEST_ASSERT(run.end_at - run.started_at < field.duration, "Assisted procedure should run faster than its base duration.")
+	TEST_ASSERT(abort_scp_experiment("017", researcher), "Started procedure should abort cleanly.")
+
+	SSresearcher_progression.profiles -= researcher.ckey
+	SSresearcher_progression.profiles -= assistant.ckey
+	qdel(assistant)
+	qdel(researcher)
+	qdel(voidling)
+	pass("Cooperative assistants, mishap risk and hypothesis trial validate.")
+	return 1
+
+/datum/unit_test/scp_research_phase9
+	name = "SCP research phase 9: interaction batch and remaining codex coverage"
+
+/datum/unit_test/scp_research_phase9/start_test()
+	var/datum/controller/subsystem/scp_cross_interactions/S = SSscp_cross_interactions
+	TEST_ASSERT(S && S.setup_complete, "Cross-interaction subsystem missing.")
+	for(var/id in list("013_999_comfort", "458_294_lunch_special", "078_012_compulsion_resonance", "087_966_night_terrors", "105_178_double_exposure", "1048_458_picnic"))
+		TEST_ASSERT(S.interactions[id], "Interaction '[id]' is not registered.")
+	TEST_ASSERT(length(S.interactions) >= 83, "Expected at least 83 interactions after batch, found [length(S.interactions)].")
+	TEST_ASSERT(SSscp_codex && SSscp_codex.manager, "Codex manager missing.")
+	for(var/desg in list("008", "013", "427", "529", "2020", "2343", "2398", "2427-3", "3008", "3349", "420-J", "5000", "399", "1102-RU"))
+		TEST_ASSERT(SSscp_codex.manager.entries[desg], "Codex entry for SCP-[desg] missing.")
+	pass("Interaction batch and codex coverage validate.")
+	return 1
+
+/datum/unit_test/scp_research_phase10
+	name = "SCP research phase 10: signature procedure coverage batch 2"
+
+/datum/unit_test/scp_research_phase10/start_test()
+	var/list/new_procs = list(
+		"scp008_pestilence_assay", "scp013_blue_lady_trial", "scp073_identity_interview",
+		"scp076_sarcophagus_scan", "scp1128_water_probe", "scp1471_manifestation_log",
+		"scp178_perception_trial", "scp2020_phase_survey", "scp2343_benevolence_study",
+		"scp2398_kinetic_assay", "scp263_broadcast_analysis", "scp280_dark_mass_tracking",
+		"scp347_stealth_calibration", "scp399_atomic_assay", "scp408_swarm_observation",
+		"scp420j_psychoactive_study", "scp458_pizza_analysis", "scp500_panacea_assay",
+		"scp5000_harness_test", "scp529_feline_observation", "scp714_ring_trial",
+		"scp914_calibration", "scp912_armor_interview",
+	)
+	for(var/proc_id in new_procs)
+		var/datum/scp_experiment/exp = scp_experiment_get(proc_id)
+		TEST_ASSERT(exp, "Procedure '[proc_id]' is not registered.")
+		TEST_ASSERT(exp.designation, "Procedure '[proc_id]' should be designations-specific.")
+	var/datum/scp_experiment/pest = scp_experiment_get("scp008_pestilence_assay")
+	var/datum/scp_experiment/harness = scp_experiment_get("scp5000_harness_test")
+	TEST_ASSERT(pest && pest.subject_required, "Pestilence Vector Assay should require a Class-D subject.")
+	TEST_ASSERT(harness && harness.requires_tool == /obj/item/device/scp_containment_meter, "Exclusion Harness Field Test should require a containment meter.")
+	var/list/procs_914 = scp_experiments_for("914")
+	var/found_914 = FALSE
+	for(var/datum/scp_experiment/exp in procs_914)
+		if(exp.id == "scp914_calibration")
+			found_914 = TRUE
+			break
+	TEST_ASSERT(found_914, "SCP-914 calibration procedure should appear for SCP-914.")
+	pass("Signature procedure coverage batch 2 validates.")
+	return 1

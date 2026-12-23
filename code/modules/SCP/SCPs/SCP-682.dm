@@ -28,6 +28,7 @@
 
 	var/regeneration_rate = SCP682_BASE_REGENERATION_RATE
 	var/regeneration_cooldown = 0
+	var/regen_suppressed_until = 0
 	var/damage_scaling = 0
 	var/list/recent_damage = list()
 	var/last_damage_time = 0
@@ -91,6 +92,8 @@
 		playsound(src, 'sounds/effects/Explosion1.ogg', 40, TRUE)
 
 /mob/living/scp/scp682/proc/ProcessRegeneration()
+	if(world.time < regen_suppressed_until)
+		return
 	if(world.time < regeneration_cooldown)
 		return
 	regeneration_cooldown = world.time + 1 SECONDS
@@ -216,6 +219,19 @@
 	return last_attacker
 
 /mob/living/scp/scp682/attackby(obj/item/I, mob/living/user, params)
+	if(istype(I, /obj/item/scp_regeneration_inhibitor))
+		var/obj/item/scp_regeneration_inhibitor/inhibitor = I
+		if(inhibitor.uses_left <= 0)
+			to_chat(user, SPAN_WARNING("\The [inhibitor] is spent."))
+			return TRUE
+		inhibitor.uses_left--
+		inhibitor.suppress_duration = 45 SECONDS
+		regen_suppressed_until = max(regen_suppressed_until, world.time + inhibitor.suppress_duration)
+		user.visible_message(SPAN_DANGER("[user] jabs \the [inhibitor] into [src] - its regeneration visibly slows!"))
+		playsound(get_turf(src), 'sounds/effects/meatsizzle.ogg', 40, TRUE)
+		if(inhibitor.uses_left <= 0)
+			qdel(inhibitor)
+		return TRUE
 	if(user && isliving(user))
 		last_attacker = user
 	return ..()

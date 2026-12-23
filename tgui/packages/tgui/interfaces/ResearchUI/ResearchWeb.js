@@ -152,6 +152,7 @@ export const ResearchWebPanel = (props, context) => {
       {subtab === 'catalog' && (
         <CatalogPanel
           catalog={director.catalog || []}
+          pool={pool}
           canManage={canManage}
           onFabricate={(type) => act('PRG_fabricate_catalog', { type })}
           onDeconstruct={() => act('PRG_deconstruct_item')} />
@@ -512,6 +513,16 @@ const NodeInspector = (props) => {
       <div style={{ color: C.text, fontSize: '10px', lineHeight: '1.45', marginBottom: '6px' }}>
         {selected.description}
       </div>
+      {Array.isArray(selected.effects) && selected.effects.length > 0 ? (
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '5px', marginBottom: '6px' }}>
+          <SectionSubHeader>Effects</SectionSubHeader>
+          {selected.effects.map((line, index) => (
+            <div key={index} style={{ color: C.text, fontSize: '9px', lineHeight: '1.45' }}>
+              - {line}
+            </div>
+          ))}
+        </div>
+      ) : null}
       {selected.node_type === 'insight' && (
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '5px', marginBottom: '6px' }}>
           <SectionSubHeader color={C.violet}>Discovery</SectionSubHeader>
@@ -666,7 +677,7 @@ const DiscoveryTrackerPanel = (props) => {
 };
 
 const CatalogPanel = (props) => {
-  const { catalog, canManage, onFabricate, onDeconstruct } = props;
+  const { catalog, pool, canManage, onFabricate, onDeconstruct } = props;
   const typeLabel = (type) => {
     const parts = String(type || '').split('/');
     return parts[parts.length - 1] || type;
@@ -705,14 +716,21 @@ const CatalogPanel = (props) => {
                   <div style={{ display: 'table-cell', verticalAlign: 'middle', paddingRight: '5px' }}>
                     <div style={{ color: C.textStrong, fontWeight: 'bold', fontSize: '11px' }}>{item.name}</div>
                     <div style={{ color: C.faint, fontSize: '8px', marginTop: '1px' }}>{typeLabel(item.type)}</div>
+                    <div style={{ color: (item.cooldown_left || 0) > 0 ? C.amber : C.dim, fontSize: '8px', marginTop: '1px' }}>
+                      {(item.cost || 0)} pts{item.cooldown_left > 0 ? ' - recharging ' + item.cooldown_left + 's' : ''}
+                    </div>
                   </div>
                   <div style={{ display: 'table-cell', width: '96px', textAlign: 'right', verticalAlign: 'middle' }}>
                     <ActionButton
                       content="Fabricate"
                       icon="print"
                       color="good"
-                      disabled={!canManage}
-                      disabledReason={!canManage ? 'Requires Level 3 science clearance.' : null}
+                      disabled={!canManage || (item.cooldown_left || 0) > 0 || (pool || 0) < (item.cost || 0)}
+                      disabledReason={!canManage
+                        ? 'Requires Level 3 science clearance.'
+                        : ((item.cooldown_left || 0) > 0
+                          ? 'Fabricator recharging: ' + item.cooldown_left + 's remaining.'
+                          : ((pool || 0) < (item.cost || 0) ? 'Not enough site research points.' : null))}
                       onClick={() => onFabricate(item.type)} />
                   </div>
                 </div>

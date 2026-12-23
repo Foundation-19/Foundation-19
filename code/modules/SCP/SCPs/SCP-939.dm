@@ -135,6 +135,8 @@
 /mob/living/simple_animal/hostile/scp939/proc/on_heard_speech(mob/living/speaker, message)
 	if(speaker == src || speaker.stat == DEAD)
 		return
+	if(ishuman(speaker) && wearing_scp_mimic_scrambler(speaker))
+		return
 	add_perceived(speaker, "voice")
 
 // ---------------------------------------------------------------------------
@@ -159,6 +161,8 @@
 		return FALSE
 	if(get_dist(src, target) <= 1)
 		return TRUE
+	if(ishuman(target) && wearing_scp_mimic_scrambler(target))
+		return FALSE
 	var/turf/here = get_turf(src)
 	if(!here)
 		return FALSE
@@ -186,6 +190,8 @@
 			continue
 		if(L.alpha <= 20 || L.invisibility >= INVISIBILITY_LEVEL_ONE)
 			continue // hidden/phase-shifted prey is silent to us too
+		if(ishuman(L) && wearing_scp_mimic_scrambler(L))
+			continue
 		var/heard_dir = L.is_heard_from(here)
 		if(!heard_dir)
 			continue
