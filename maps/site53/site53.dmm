@@ -6367,7 +6367,7 @@
 /area/site53/medical/infirmary)
 "boX" = (
 /obj/structure/table/reinforced,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/blue3,
 /area/site53/uez/medicaldirector)
 "bpa" = (
@@ -48879,7 +48879,7 @@
 /area/site53/upper_surface/commstower)
 "jHH" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/sitemanager)
 "jHI" = (
@@ -50275,7 +50275,7 @@
 /area/site53/llcz/scp500)
 "jVv" = (
 /obj/structure/table/reinforced,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/purple,
 /area/site53/uez/researchdirector)
 "jVx" = (
@@ -60452,7 +60452,7 @@
 /area/site53/engineering/primaryhallway)
 "lWx" = (
 /obj/structure/table/woodentable_reinforced/mahogany,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/sitedirector)
 "lWy" = (
@@ -72465,6 +72465,7 @@
 /obj/item/storage/pill_bottle/amnesticsb,
 /obj/item/storage/pill_bottle/amnesticsa,
 /obj/item/storage/pill_bottle/amnesticsa,
+/obj/item/reagent_containers/syringe/amnesticse,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/chemistry)
 "ovx" = (
@@ -83381,6 +83382,7 @@
 	dir = 1
 	},
 /obj/effect/floor_decal/corner/b_green/border,
+/obj/item/reagent_containers/glass/bucket,
 /turf/simulated/floor/tiled/techmaint,
 /turf/simulated/floor/plating,
 /area/site53/lowertrams/janitoroffice)
@@ -91563,7 +91565,7 @@
 /area/site53/llcz/entrance_checkpoint)
 "sdt" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/green,
 /area/site53/uez/repoffice/ethics)
 "sdv" = (
@@ -100790,6 +100792,7 @@
 /obj/item/storage/pill_bottle/amnesticsb,
 /obj/item/storage/pill_bottle/amnesticsa,
 /obj/item/storage/pill_bottle/amnesticsa,
+/obj/item/reagent_containers/syringe/amnesticse,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/medical/chemistry)
 "tUf" = (
@@ -113910,7 +113913,7 @@
 /area/site53/science/aicobservation)
 "wEw" = (
 /obj/structure/table/woodentable_reinforced/walnut,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /obj/machinery/vending/wallmed1{
 	dir = 8;
 	pixel_x = 22
@@ -116420,7 +116423,7 @@
 /area/site53/uhcz/securitypost)
 "xef" = (
 /obj/structure/table/reinforced,
-/obj/item/modular_computer/tablet/preset/custom_loadout/advanced,
+/obj/item/modular_computer/tablet/lease/preset/command,
 /turf/simulated/floor/carpet/orange,
 /area/site53/uez/engineerdirector)
 "xeB" = (
