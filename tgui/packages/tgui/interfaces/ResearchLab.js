@@ -132,7 +132,7 @@ export const ResearchLab = (props, context) => {
             ) : (
               nextSteps.map((step, i) => (
                 <Box key={i} mb={0.5}>
-                  <Box inline style={{ color: step.kind === 'breach' ? '#cc2222' : C.text }}>{step.text}</Box>
+                  <Box inline style={{ color: step.kind === 'breach' ? '#cc2222' : step.kind === 'cross_interaction' ? C.amber : C.text }}>{step.text}</Box>
                   {step.designation ? (
                     <Button
                       ml={0.5}
@@ -166,6 +166,9 @@ export const ResearchLab = (props, context) => {
             <Tabs.Tab selected={tab === 'progress'} onClick={() => setTab('progress')}>
               PROGRESSION
             </Tabs.Tab>
+            <Tabs.Tab selected={tab === 'interactions'} onClick={() => setTab('interactions')}>
+              INTERACTIONS
+            </Tabs.Tab>
           </Tabs>
           <Box mt={1}>
             {tab === 'tree' && <TreeTab />}
@@ -174,6 +177,7 @@ export const ResearchLab = (props, context) => {
             {tab === 'log' && <LogTab />}
             {tab === 'scps' && <ScpsTab />}
             {tab === 'progress' && <ProgressionTab />}
+            {tab === 'interactions' && <InteractionsTab />}
           </Box>
         </Box>
       </Window.Content>
@@ -1064,5 +1068,54 @@ const ScpsTab = (props, context) => {
         )}
       </Panel>
     </Box>
+  );
+};
+
+const InteractionsTab = (props, context) => {
+  const { data } = useBackend(context);
+  const interactions = Array.isArray(data.interactions) ? data.interactions : [];
+  const discovered_count = data.discovered_count || 0;
+  const total_count = data.total_count || 0;
+
+  return (
+    <Panel title={'CROSS-ANOMALY INTERACTION REGISTRY - ' + discovered_count + '/' + total_count + ' DISCOVERED'}>
+      <Box style={{ color: C.dim, fontSize: '10px', marginBottom: '6px' }}>
+        Raise research on both anomalies to the required tiers, then scan them or run a Cross-Anomaly Trial to discover undocumented pairings.
+      </Box>
+      {interactions.length === 0 ? (
+        <Box style={{ color: C.dim }}>No cross-anomaly interactions registered.</Box>
+      ) : (
+        interactions.map((I) => (
+          <Box
+            key={I.id}
+            mb={1}
+            p={0.5}
+            style={{ border: '1px solid ' + C.border }}>
+            <Box bold>
+              <span style={{ color: I.discovered ? '#44ff44' : '#cc4444' }}>
+                {I.discovered ? 'DISCOVERED' : 'UNKNOWN'}
+              </span>
+              {' '}{I.name}
+              {I.discovered ? (' — SCP-' + I.scp1 + ' × SCP-' + I.scp2) : ''}
+              {' '}
+              <span style={{ color: C.dim }}>(Tier {I.tier})</span>
+            </Box>
+            {I.discovered ? (
+              <>
+                <Box mt={0.5} style={{ color: C.text, fontSize: '10px' }}>{I.description}</Box>
+                <Box mt={0.5} style={{ color: C.dim, fontSize: '9px' }}>
+                  Triggers: {I.trigger_count} | Req. research: L{I.req1}/L{I.req2}
+                  {I.discovered_by ? (' | Found by: ' + I.discovered_by) : ''}
+                </Box>
+              </>
+            ) : (
+              <Box mt={0.5} style={{ color: C.dim, fontSize: '9px' }}>
+                Undocumented interaction. Raise research on both anomalies to discover.
+              </Box>
+            )}
+          </Box>
+        ))
+      )}
+    </Panel>
   );
 };

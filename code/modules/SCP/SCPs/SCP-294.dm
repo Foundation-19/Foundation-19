@@ -126,6 +126,11 @@
 				chosen_reagent = possible
 				break
 
+	if(chosen_reagent == /datum/reagent/scp500 && SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+		var/atom/panacea = find_scp_atom("500")
+		if(panacea)
+			SSscp_cross_interactions.trigger_cross_interaction("294_500", src, panacea)
+
 	if(!chosen_reagent || (chosen_reagent in blacklist))
 		balloon_alert(user, "OUT OF RANGE")
 		playsound(src, 'sounds/machines/cb_button_fail.ogg', 35, TRUE)

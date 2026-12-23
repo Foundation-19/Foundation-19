@@ -268,6 +268,28 @@
 		sound_to(hearer, sound(null))
 	update_icon()
 
+// Cross-anomaly influences: stagger the rampage for a short time.
+/mob/living/scp096/proc/stagger_for(duration = 5 SECONDS)
+	if(current_state == STATE_096_IDLE)
+		return FALSE
+	current_state = STATE_096_STAGGERED
+	stagger_counter = max(stagger_counter, world.time + duration)
+	return TRUE
+
+// SCP-999's soothing presence: screaming collapses into docility, otherwise
+// the chase is interrupted as the rage loses its edge.
+/mob/living/scp096/proc/soothe_rage()
+	if(current_state == STATE_096_IDLE)
+		return FALSE
+	if(current_state == STATE_096_SCREAMING)
+		return_to_docile(TRUE)
+		return TRUE
+	if(current_state == STATE_096_STAGGERED)
+		return FALSE
+	current_state = STATE_096_STAGGERED
+	stagger_counter = max(stagger_counter, world.time + 8 SECONDS)
+	return TRUE
+
 /mob/living/scp096/proc/OpenDoor(obj/machinery/door/A)
 	if(!istype(A))
 		return

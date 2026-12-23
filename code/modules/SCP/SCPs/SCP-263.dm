@@ -193,6 +193,10 @@
 	update_icon()
 	if(question_callback_fail)
 		deltimer(question_callback_fail)
+	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+		var/atom/paper = find_scp_atom("012")
+		if(paper)
+			SSscp_cross_interactions.trigger_cross_interaction("263_quiz_012", src, paper)
 
 	if(question_count < 3)
 		current_scp263_1.say(pick("Correct!", "Yes, thats right!", "Well done!", "Nicely done!", "I knew you could do it!", "These questions are no match for you!"))

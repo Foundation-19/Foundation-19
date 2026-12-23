@@ -726,3 +726,105 @@
 	qdel(hunter)
 	pass("SCP-939 AI only hunts heard prey and refuses to smash windows.")
 	return 1
+
+/datum/unit_test/scp_cross_interactions
+	name = "SCP cross-interactions: registry coverage, research gating and 294/500 hook"
+
+/datum/unit_test/scp_cross_interactions/start_test()
+	var/datum/controller/subsystem/scp_cross_interactions/S = SSscp_cross_interactions
+	TEST_ASSERT(S && S.setup_complete, "Cross-interaction subsystem is missing or not initialized.")
+	TEST_ASSERT(length(S.interactions) >= 70, "Expected at least 70 registered cross-interactions, found [length(S.interactions)].")
+	var/list/expected = list(
+		"914_refine_500", "914_refine_113", "914_refine_513", "914_refine_427",
+		"500_cure_008", "500_cure_049_touch", "500_cure_513_stalked", "500_cure_013",
+		"427_heal_008_infection", "5000_suit_035", "3349_liquid_008", "216_vault_500",
+		"263_quiz_012", "682_999", "682_076", "682_096", "073_076", "073_096",
+		"076_079", "939_079", "247_1507", "082_1507", "1128_1507", "999_966",
+		"999_1048", "178_966", "714_035", "079_263", "079_2427-3", "049_sense_610_flesh",
+		"610_3199", "294_500", "105_966", "408_173", "458_082", "458_999",
+		"420-J_999", "079_1981", "106_1499", "399_914", "078_999", "912_076",
+		"912_035", "1102_079",
+	)
+	for(var/id in expected)
+		TEST_ASSERT(S.interactions[id], "Cross-interaction '[id]' is not registered.")
+
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for cross-interaction test.")
+	var/obj/machinery/scp294/machine = new /obj/machinery/scp294(T)
+	var/obj/item/reagent_containers/pill/scp500/pill = new /obj/item/reagent_containers/pill/scp500(T)
+	TEST_ASSERT(machine && pill, "Failed to create test atoms for cross-interaction test.")
+	var/list/found294 = find_scp_atoms("294")
+	var/list/found500 = find_scp_atoms("500")
+	TEST_ASSERT(machine in found294, "find_scp_atoms did not include the test SCP-294.")
+	TEST_ASSERT(pill in found500, "find_scp_atoms did not include the test SCP-500.")
+
+	var/datum/cross_scp_interaction/I = S.interactions["294_500"]
+	TEST_ASSERT(I, "SCP-294/SCP-500 interaction datum missing.")
+	var/old_discovered = I.discovered
+	var/old_last = I.last_trigger_time
+	var/old_count = I.trigger_count
+	I.discovered = FALSE
+	I.last_trigger_time = world.time - I.cooldown - 1
+	I.trigger_count = 0
+	TEST_ASSERT(!S.trigger_cross_interaction("294_500", machine, pill), "Undiscovered interaction should not trigger.")
+
+	I.discovered = FALSE
+	var/list/masked_data = scp_database_full_data(null, null, "overview")
+	var/masked_ok = FALSE
+	if(islist(masked_data["interactions"]))
+		for(var/list/entry in masked_data["interactions"])
+			if(entry["id"] == "294_500")
+				masked_ok = entry["scp1"] == "?" && entry["scp2"] == "?" && entry["name"] != I.name
+				break
+	TEST_ASSERT(masked_ok, "Undiscovered interactions should be masked in console data.")
+
+	I.discovered = FALSE
+	var/datum/scp_research/r294 = GLOB.scp_research_tracker.get_research("294")
+	var/datum/scp_research/r500 = GLOB.scp_research_tracker.get_research("500")
+	TEST_ASSERT(r294 && r500, "Research datums for SCP-294/SCP-500 missing.")
+	var/old_l294 = r294.research_level
+	var/old_l500 = r500.research_level
+	r294.research_level = SCP_RESEARCH_FULL
+	r500.research_level = SCP_RESEARCH_FULL
+	var/found_lead = FALSE
+	for(var/list/step in scp_research_build_next_steps(null))
+		if(step["kind"] == "cross_interaction")
+			found_lead = TRUE
+			break
+	TEST_ASSERT(found_lead, "Next steps should surface ready cross-interaction leads.")
+
+	I.discovered = TRUE
+	I.last_trigger_time = world.time - I.cooldown - 1
+	TEST_ASSERT(S.trigger_cross_interaction("294_500", machine, pill), "Discovered interaction with sufficient research should trigger.")
+	TEST_ASSERT(I.trigger_count == 1, "Trigger count should increment on a successful interaction.")
+	TEST_ASSERT(!(/datum/reagent/scp500 in machine.blacklist), "SCP-294 should synthesize SCP-500 after the interaction.")
+	TEST_ASSERT(!S.trigger_cross_interaction("294_500", machine, pill), "Cooldown should block an immediate re-trigger.")
+
+	var/obj/structure/scp078/sign = new /obj/structure/scp078(T)
+	var/mob/living/scp999/slime = new /mob/living/scp999(T)
+	TEST_ASSERT(sign && slime, "Failed to create SCP-078/SCP-999 test atoms.")
+	var/datum/cross_scp_interaction/I_sign = S.interactions["078_999"]
+	TEST_ASSERT(I_sign, "SCP-078/SCP-999 interaction datum missing.")
+	var/old_disc_sign = I_sign.discovered
+	var/old_last_sign = I_sign.last_trigger_time
+	var/old_count_sign = I_sign.trigger_count
+	I_sign.discovered = FALSE
+	I_sign.last_trigger_time = world.time - I_sign.cooldown - 1
+	I_sign.trigger_count = 0
+	TEST_ASSERT(S.trigger_cross_interaction("078_999", sign, slime, TRUE), "Forced SCP-078/SCP-999 interaction should execute.")
+	TEST_ASSERT(I_sign.trigger_count == 1, "Forced interaction should record a trigger.")
+	I_sign.discovered = old_disc_sign
+	I_sign.last_trigger_time = old_last_sign
+	I_sign.trigger_count = old_count_sign
+	qdel(sign)
+	qdel(slime)
+
+	I.discovered = old_discovered
+	I.last_trigger_time = old_last
+	I.trigger_count = old_count
+	r294.research_level = old_l294
+	r500.research_level = old_l500
+	qdel(machine)
+	qdel(pill)
+	pass("Cross-interaction registry coverage, research gating, masking and event hook work.")
+	return 1

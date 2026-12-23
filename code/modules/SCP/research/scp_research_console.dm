@@ -400,6 +400,25 @@
 			steps += list(list("kind" = "test", "designation" = research.designation, "text" = "SCP-[research.designation] has no ready procedure - check cooldowns, tier or required equipment ([research.get_tier_name()] tier)."))
 		if(length(steps) >= 6)
 			break
+	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+		var/list/cross_leads = list()
+		for(var/interaction_id in SSscp_cross_interactions.interactions)
+			var/datum/cross_scp_interaction/I = SSscp_cross_interactions.interactions[interaction_id]
+			if(!I || I.discovered)
+				continue
+			if(get_scp_research_level_cross(I.scp_id_1) < I.research_required_scp1)
+				continue
+			if(get_scp_research_level_cross(I.scp_id_2) < I.research_required_scp2)
+				continue
+			cross_leads[I.scp_id_1] = (cross_leads[I.scp_id_1] || 0) + 1
+			cross_leads[I.scp_id_2] = (cross_leads[I.scp_id_2] || 0) + 1
+		var/cross_added = 0
+		for(var/lead_desg in cross_leads)
+			if(cross_added >= 2)
+				break
+			var/lead_count = cross_leads[lead_desg]
+			steps += list(list("kind" = "cross_interaction", "designation" = lead_desg, "text" = "SCP-[lead_desg] has [lead_count] undocumented cross-anomaly interaction lead[lead_count == 1 ? "" : "s"] - scan its paired anomalies or run a Cross-Anomaly Trial."))
+			cross_added++
 	if(SSscp_experiments)
 		for(var/datum/scp_experiment_run/run in SSscp_experiments.runs)
 			if(!run.definition)
@@ -547,13 +566,13 @@
 				discovered_count++
 			interaction_list += list(list(
 				"id" = I.interaction_id,
-				"name" = I.name,
-				"description" = I.discovered ? I.description : "",
-				"scp1" = I.scp_id_1,
-				"scp2" = I.scp_id_2,
+				"name" = I.discovered ? I.name : "Undocumented Interaction",
+				"description" = I.discovered ? I.description : "Undocumented interaction. Raise research on both anomalies to discover.",
+				"scp1" = I.discovered ? I.scp_id_1 : "?",
+				"scp2" = I.discovered ? I.scp_id_2 : "?",
 				"tier" = I.tier,
 				"discovered" = I.discovered,
-				"discovered_by" = I.discovered_by,
+				"discovered_by" = I.discovered ? I.discovered_by : null,
 				"trigger_count" = I.trigger_count,
 				"req1" = I.research_required_scp1,
 				"req2" = I.research_required_scp2,

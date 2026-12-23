@@ -136,6 +136,15 @@
 	if(world.time >= awakening_timer)
 		enter_active()
 
+// Cross-anomaly influence (SCP-079): push the sarcophagus cycle toward waking.
+/mob/living/scp076/proc/accelerate_awakening(seconds = 30 SECONDS)
+	if(current_state == SCP076_STATE_DORMANT)
+		begin_awakening()
+	if(current_state == SCP076_STATE_AWAKENING)
+		awakening_timer = max(world.time, awakening_timer - seconds)
+		return TRUE
+	return FALSE
+
 /mob/living/scp076/proc/enter_active()
 	current_state = SCP076_STATE_ACTIVE
 	SetParalysis(0)

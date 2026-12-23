@@ -1283,7 +1283,10 @@ const InteractionsTab = (props, context) => {
               <span style={{ color: I.discovered ? '#7ec97e' : '#a04040' }}>
                 {I.discovered ? '● DISCOVERED' : '○ UNKNOWN'}
               </span>
-              {' '}{I.name} — SCP-{I.scp1} × SCP-{I.scp2}{' '}
+              {' '}{I.name}
+              {I.discovered ? (
+                <span>{' — SCP-'}{I.scp1}{' × SCP-'}{I.scp2}</span>
+              ) : null}{' '}
               <span style={{ color: '#9a9ab0' }}>(Tier {I.tier})</span>
             </Box>
             {I.discovered ? (

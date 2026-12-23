@@ -60,6 +60,8 @@
 	var/obj/item/paper/my_journal
 	var/mob/living/carbon/human/scp049_ai_cure_target = null
 	var/next_servant_command = 0
+	/// Timed suppression of the cure compulsion from cross-anomaly influences.
+	var/compulsion_suppressed_until = 0
 
 /mob/living/carbon/human/scp049/Initialize(mapload, new_species = "SCP-049")
 	. = ..()
@@ -628,6 +630,8 @@
 	return world.time > last_interaction_time + patience_limit
 
 /mob/living/carbon/human/scp049/proc/scp049_is_valid_cure_target(mob/living/carbon/human/target)
+	if(world.time < compulsion_suppressed_until)
+		return FALSE
 	if(!istype(target) || target == src)
 		return FALSE
 	if(target.SCP || isspecies(target, SPECIES_SCP049_1) || isspecies(target, SPECIES_DIONA) || target.isSynthetic())

@@ -90,7 +90,7 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	register_interaction("151_mirror_035", "Reflected Possession", "SCP-151's water reflections amplify SCP-035's telepathic range.", "151", "035", 3, 3, 3, 2, 6, 180 SECONDS)
 	register_interaction("347_stealth_035", "Invisible Manipulator", "SCP-347's invisibility allows SCP-035 to spread its influence through an unseen agent.", "347", "035", 3, 3, 3, 2, 8, 180 SECONDS)
 	register_interaction("066_eric_035", "Eric's Interference", "SCP-066 repeatedly says 'Eric' near SCP-035, disrupting its telepathic influence.", "066", "035", 2, 2, 3, 3, 5, 90 SECONDS)
-	register_interaction("5000_suit_035", "Mind Shield", "SCP-5000's suit technology provides complete immunity to SCP-035's telepathic influence when worn.", "5000", "035", 4, 5, 4, 0, 2, 120 SECONDS)
+	register_interaction("5000_suit_035", "Mind Shield", "SCP-5000's suit technology provides complete immunity to SCP-035's telepathic influence when worn.", "5000", "035", 4, 5, 4, 0, 8, 120 SECONDS)
 
 	// --- 914 refinement pairs (item SCPs near the clockwork mechanism) ---
 	register_interaction("914_refine_500", "Miracle Refinement", "SCP-914 on Fine setting applied to SCP-500 creates an enhanced variant with doubled efficacy.", "914", "500", 2, 3, 2, 0, 3, 60 SECONDS)
@@ -138,6 +138,20 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	register_interaction("049_sense_610_flesh", "Flesh Recognition", "SCP-049 senses SCP-610's flesh as a distorted Pestilence, focusing its attention on the infested.", "049", "610", 2, 2, 2, 4, 8, 120 SECONDS)
 	register_interaction("610_3199", "Flesh Brood", "SCP-610's infestation spreads more readily around SCP-3199's reproductive cycle.", "610", "3199", 4, 3, 3, 2, 6, 240 SECONDS)
 	register_interaction("294_500", "Panacea on Demand", "With SCP-500 on site, SCP-294 can occasionally synthesize a dose of its panacea.", "294", "500", 3, 3, 2, 2, 3, 300 SECONDS)
+
+	// --- Discovery batch 2: remaining site anomalies ---
+	register_interaction("105_966", "Snapshot of Nothing", "SCP-105's anomalous photographs capture SCP-966's shimmering outline, breaking its stealth for a time.", "105", "966", 3, 2, 3, 2, 6, 180 SECONDS)
+	register_interaction("408_173", "Winged Curtain", "SCP-408's swarm of butterflies clouds SCP-173 from onlookers, letting the sculpture move unobserved.", "408", "173", 2, 2, 2, 3, 5, 150 SECONDS)
+	register_interaction("458_082", "Comfort Food", "SCP-458 produces a fresh pizza perfectly attuned to SCP-082's appetite, sating its hunger.", "458", "082", 1, 1, 2, 4, 5, 120 SECONDS)
+	register_interaction("458_999", "Pizza Party", "SCP-458's endless pizza combines with SCP-999's aura to comfort and mildly heal nearby personnel.", "458", "999", 1, 1, 2, 4, 5, 150 SECONDS)
+	register_interaction("420-J_999", "Contact High", "SCP-420-J's fragrant smoke curls around SCP-999, amplifying its calming aura.", "420-J", "999", 1, 1, 2, 4, 4, 180 SECONDS)
+	register_interaction("079_1981", "Broadcast Override", "SCP-079 hijacks SCP-1981's broadcast feed, accelerating its own learning while disorienting viewers.", "079", "1981", 3, 3, 3, 2, 6, 240 SECONDS)
+	register_interaction("106_1499", "Beyond the Veil", "SCP-1499's gas mask swallows its wearer into another dimension, breaking SCP-106's pursuit.", "106", "1499", 3, 3, 3, 0, 6, 240 SECONDS)
+	register_interaction("399_914", "Clockwork Alchemy", "SCP-399's atomic manipulation near SCP-914 smooths its clockwork, slightly improving refinement efficiency.", "399", "914", 2, 2, 2, 2, 4, 240 SECONDS)
+	register_interaction("078_999", "Silenced Taunts", "SCP-999's calming presence blunts SCP-078's reckless compulsion in nearby personnel.", "078", "999", 2, 2, 2, 3, 5, 150 SECONDS)
+	register_interaction("912_076", "Worthy Armor", "SCP-076 recognizes SCP-912's sentient SWAT armor as a worthy opponent and grants it his respect.", "912", "076", 3, 2, 3, 3, 6, 240 SECONDS)
+	register_interaction("912_035", "Disciplined Mind", "SCP-912's trained law-enforcement psyche shrugs off SCP-035's telepathic whispers.", "912", "035", 3, 2, 3, 2, 6, 180 SECONDS)
+	register_interaction("1102_079", "Phantom Annex", "SCP-079's signal bleeds through SCP-1102's impossible case, turning the anomaly into extra processing space.", "1102", "079", 3, 2, 3, 2, 5, 240 SECONDS)
 
 /datum/controller/subsystem/scp_cross_interactions/proc/register_interaction(id, name, desc, scp1, scp2, tier, req1, req2, prob, range_req, cooldown_time)
 	var/datum/cross_scp_interaction/I = new(id, name, desc, scp1, scp2, tier, req1, req2, prob, range_req, cooldown_time)
@@ -225,12 +239,14 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 		var/datum/cross_scp_interaction/I = interactions[interaction_id]
 		if(I.discovered)
 			continue
+		if(!check_research_requirement(I))
+			continue
 		var/level1 = get_scp_research_level_cross(I.scp_id_1)
 		var/level2 = get_scp_research_level_cross(I.scp_id_2)
 		var/discovery_chance = 0
-		if(I.scp_id_1 == scp_designation && level1 >= I.research_required_scp1)
+		if(I.scp_id_1 == scp_designation)
 			discovery_chance = 10 + (level1 * 5)
-		else if(I.scp_id_2 == scp_designation && level2 >= I.research_required_scp2)
+		else if(I.scp_id_2 == scp_designation)
 			discovery_chance = 10 + (level2 * 5)
 		if(discovery_chance > 0 && prob(discovery_chance))
 			discover_interaction(interaction_id, researcher_ckey)
@@ -270,7 +286,7 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 		return FALSE
 	if(!forced && !I.discovered)
 		return FALSE
-	if(world.time - I.last_trigger_time < I.cooldown)
+	if(!forced && world.time - I.last_trigger_time < I.cooldown)
 		return FALSE
 	if(!forced && I.range_required > 0 && get_dist(scp1, scp2) > I.range_required)
 		return FALSE
@@ -282,10 +298,10 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	var/datum/cross_scp_interaction/I = interactions[interaction_id]
 	if(!I)
 		return FALSE
-	I.trigger_count++
-	I.last_trigger_time = world.time
 	var/result = execute_interaction_impl(interaction_id, scp1, scp2)
 	if(result)
+		I.trigger_count++
+		I.last_trigger_time = world.time
 		hook_scp_cross_interaction(I.scp_id_1, I.scp_id_2, interaction_id, I.name)
 	return result
 
@@ -421,6 +437,30 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 			return interact_610_3199(scp1, scp2)
 		if("294_500")
 			return interact_294_500(scp1, scp2)
+		if("105_966")
+			return interact_105_966(scp1, scp2)
+		if("408_173")
+			return interact_408_173(scp1, scp2)
+		if("458_082")
+			return interact_458_082(scp1, scp2)
+		if("458_999")
+			return interact_458_999(scp1, scp2)
+		if("420-J_999")
+			return interact_420_J_999(scp1, scp2)
+		if("079_1981")
+			return interact_079_1981(scp1, scp2)
+		if("106_1499")
+			return interact_106_1499(scp1, scp2)
+		if("399_914")
+			return interact_399_914(scp1, scp2)
+		if("078_999")
+			return interact_078_999(scp1, scp2)
+		if("912_076")
+			return interact_912_076(scp1, scp2)
+		if("912_035")
+			return interact_912_035(scp1, scp2)
+		if("1102_079")
+			return interact_1102_079(scp1, scp2)
 	return FALSE
 
 // ---------------------------------------------------------------------------

@@ -7,6 +7,8 @@
 
 	var/contained = FALSE
 	var/obj/structure/scp_soundproof_locker/containing_locker
+	/// Refined by SCP-914 on Rough: memetic properties destroyed.
+	var/memetic_disabled = FALSE
 
 	//Config
 
@@ -58,6 +60,8 @@
 //Mechanics
 
 /obj/item/scp513/proc/ring(mob/living/user)
+	if(memetic_disabled)
+		return
 	visible_message(SPAN_DANGER(SPAN_ITALIC("\The [src] rings, sending chills to your very bone.")))
 	playsound(src, pick('sounds/scp/513/Bell1.ogg', 'sounds/scp/513/Bell2.ogg'), 50, TRUE)
 	if(containing_locker && containing_locker.soundproof)
@@ -74,6 +78,8 @@
 						to_chat(sec, SPAN_DANGER("<b>CONTAINMENT ALERT:</b> SCP-513 has been rung outside containment!"))
 
 /obj/item/scp513/proc/effect(mob/living/carbon/human/H)
+	if(memetic_disabled)
+		return
 	if(wearing_scp_acoustic_dampener(H))
 		return
 	if(!H.humanStageHandler.getStage("513_victim"))
@@ -111,6 +117,9 @@
 	return ..()
 
 /obj/item/scp513/Process()
+	if(memetic_disabled)
+		STOP_PROCESSING(SSobj, src)
+		return
 	SCP.meme_comp.activate_memetic_effects()
 
 // SCP 513-1
