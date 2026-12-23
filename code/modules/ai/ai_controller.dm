@@ -51,6 +51,9 @@ SUBSYSTEM_DEF(ai_controllers)
 	var/next_path_attempt = 0
 	var/path_retry_delay = 3
 	var/turf/last_blocked_turf
+	var/mob/living/last_attacker
+	var/last_attacked_at = 0
+	var/next_ally_alert = 0
 
 /datum/ai_controller/New(mob/living/new_pawn)
 	pawn = new_pawn
@@ -224,12 +227,65 @@ SUBSYSTEM_DEF(ai_controllers)
 		return
 	if(hostile.faction == pawn.faction)
 		return
+	last_attacker = hostile
+	last_attacked_at = world.time
 	set_blackboard_key(AI_BB_TARGET, hostile)
 	set_blackboard_key(AI_BB_TARGET_FORGET, world.time + 10 SECONDS)
 	set_blackboard_key(AI_BB_LAST_SEEN, get_turf(hostile))
 	if(pawn.Adjacent(hostile) || pawn.can_see(hostile))
 		pawn.face_atom(hostile)
+	alert_allies(hostile)
 	wake()
+
+/datum/ai_controller/proc/alert_allies(mob/living/target)
+	if(!pawn || QDELETED(pawn) || !target || QDELETED(target))
+		return
+	if(world.time < next_ally_alert)
+		return
+	next_ally_alert = world.time + 5 SECONDS
+	var/datum/scp/own_scp = pawn.SCP
+	for(var/mob/living/ally in range(9, pawn))
+		if(ally == pawn || QDELETED(ally) || ally.stat == DEAD)
+			continue
+		var/datum/ai_controller/ally_ai = ally.ai_controller
+		if(!ally_ai || QDELETED(ally_ai) || ally_ai.get_blackboard_value(AI_BB_TARGET))
+			continue
+		if(own_scp)
+			if(!ally.SCP || !ally.SCP.designation || ally.SCP.designation != own_scp.designation)
+				continue
+		else
+			if(ally.SCP || !istype(ally, /mob/living/simple_animal/hostile) || ally.faction != pawn.faction)
+				continue
+		ally_ai.set_blackboard_key(AI_BB_TARGET, target)
+		ally_ai.set_blackboard_key(AI_BB_TARGET_FORGET, world.time + 10 SECONDS)
+		ally_ai.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
+		ally_ai.wake()
+
+/datum/ai_controller/proc/find_heard_target(max_range = 14)
+	if(!pawn || QDELETED(pawn))
+		return null
+	var/turf/pawn_turf = get_turf(pawn)
+	if(!pawn_turf)
+		return null
+	var/mob/living/best
+	var/best_score = -INFINITY
+	for(var/mob/living/potential in range(max_range, pawn))
+		if(potential == pawn || QDELETED(potential) || potential.stat == DEAD || potential.SCP)
+			continue
+		if(potential.faction == pawn.faction || potential.noise_level <= 0)
+			continue
+		if(!potential.is_heard_from(pawn_turf))
+			continue
+		if(!pawn.is_valid_ai_target(potential))
+			continue
+		var/distance = get_dist(pawn, potential)
+		var/score = potential.noise_level * 3 - distance
+		if(potential == last_attacker && (world.time - last_attacked_at) <= 15 SECONDS)
+			score += 20
+		if(score > best_score)
+			best_score = score
+			best = potential
+	return best
 
 /datum/ai_controller/proc/process()
 	if(!pawn || QDELETED(pawn) || pawn.stat == DEAD)
@@ -470,6 +526,8 @@ SUBSYSTEM_DEF(ai_controllers)
 	var/datum/bt_node/action/acquire_target/spot_threat = new
 	spot_threat.range = threat_range
 	spot_threat.require_los = TRUE
+	spot_threat.hearing_range = 0
+	spot_threat.can_alert_allies = FALSE
 	flee_sequence.add_child(spot_threat)
 	flee_sequence.add_child(new /datum/bt_node/action/move_away_from_key)
 	root.add_child(flee_sequence)

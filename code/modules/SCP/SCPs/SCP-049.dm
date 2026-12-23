@@ -690,6 +690,10 @@
 		var/score = max_range - get_dist(src, H)
 		if(H.stat != DEAD)
 			score += 10
+		if(can_touch_bare_skin(H))
+			score += 15
+		if(H.health && H.maxHealth && H.health <= H.maxHealth * 0.5)
+			score += 5
 		if(score > best_score)
 			best_score = score
 			best = H
@@ -783,10 +787,17 @@
 	if(world.time < next_scan)
 		return BT_FAILURE
 	next_scan = world.time + scan_interval
+	var/mob/living/carbon/human/previous_target = controller.get_blackboard_value(AI_BB_TARGET)
 	target = doctor.scp049_find_cure_target(15)
+	if(!target)
+		var/mob/living/heard = controller.find_heard_target(15)
+		if(ishuman(heard))
+			target = heard
 	if(target)
 		controller.set_blackboard_key(AI_BB_TARGET, target)
 		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
+		if(previous_target != target)
+			controller.alert_allies(target)
 		return BT_SUCCESS
 	controller.clear_blackboard_key(AI_BB_TARGET)
 	return BT_FAILURE

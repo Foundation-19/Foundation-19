@@ -452,12 +452,13 @@
 		target = null
 	if(world.time >= next_scan)
 		next_scan = world.time + scan_interval
+		var/mob/living/previous_target = controller.get_blackboard_value(AI_BB_TARGET)
 		target = null
 		if(beast.threat_system)
 			beast.threat_system.process_threats()
 			target = beast.threat_system.get_primary_target()
+		var/scan = beast.ai_aggressive() ? 12 : (beast.ai_escalated() ? 9 : (beast.area_attack_range + 3))
 		if(!target)
-			var/scan = beast.ai_aggressive() ? 12 : (beast.ai_escalated() ? 9 : (beast.area_attack_range + 3))
 			var/best_dist = scan + 1
 			for(var/mob/living/carbon/human/H in view(scan, beast))
 				if(H == beast || H.stat == DEAD || H.SCP)
@@ -466,7 +467,11 @@
 				if(d < best_dist)
 					best_dist = d
 					target = H
+		if(!target)
+			target = controller.find_heard_target(scan)
 		controller.set_blackboard_key(AI_BB_TARGET, target)
+		if(target && target != previous_target)
+			controller.alert_allies(target)
 	return target ? BT_SUCCESS : BT_FAILURE
 
 /datum/bt_node/action/scp682_melee/tick(datum/ai_controller/controller)

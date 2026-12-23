@@ -121,6 +121,8 @@
 	var/retention = 4 SECONDS
 	var/require_los = FALSE
 	var/require_dark_target = FALSE
+	var/hearing_range = 12
+	var/can_alert_allies = TRUE
 	var/scan_interval = 2
 	var/next_scan = 0
 
@@ -154,7 +156,7 @@
 		var/mob/living/simple_animal/hostile/hostile_pawn = pawn
 		attack_same = hostile_pawn.attack_same
 	var/mob/living/best
-	var/best_dist = range + 1
+	var/best_score = -INFINITY
 	for(var/mob/living/potential in view(range, pawn))
 		if(potential == pawn || potential.stat == DEAD)
 			continue
@@ -169,15 +171,31 @@
 		if(!pawn.is_valid_ai_target(potential))
 			continue
 		var/distance = get_dist(pawn, potential)
-		if(distance < best_dist)
-			best_dist = distance
+		var/score = max(0, range - distance) * 4
+		if(pawn.can_see(potential))
+			score += 15
+		if(controller.last_attacker == potential && (world.time - controller.last_attacked_at) <= 15 SECONDS)
+			score += 35
+		if(ishuman(potential))
+			var/mob/living/carbon/human/potential_human = potential
+			if(potential_human.get_active_hand())
+				score += 8
+			if(potential_human.health && potential_human.maxHealth && potential_human.health <= potential_human.maxHealth * 0.5)
+				score += 6
+		if(score > best_score)
+			best_score = score
 			best = potential
+	if(!best && hearing_range > 0)
+		best = controller.find_heard_target(hearing_range)
 	if(best)
 		controller.set_blackboard_key(key, best)
 		controller.set_blackboard_key(forget_key, world.time + retention)
 		controller.set_blackboard_key(last_seen_key, get_turf(best))
-		if(best != existing && pawn.say_list && length(pawn.say_list.say_got_target))
-			pawn.ISay(pick(pawn.say_list.say_got_target))
+		if(best != existing)
+			if(can_alert_allies)
+				controller.alert_allies(best)
+			if(pawn.say_list && length(pawn.say_list.say_got_target))
+				pawn.ISay(pick(pawn.say_list.say_got_target))
 		return BT_SUCCESS
 	if(existing && pawn.say_list && length(pawn.say_list.say_stand_down))
 		pawn.ISay(pick(pawn.say_list.say_stand_down))

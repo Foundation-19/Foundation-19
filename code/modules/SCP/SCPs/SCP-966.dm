@@ -244,6 +244,10 @@
 		AI.next_scan = world.time + 4
 		AI.drowsy_target = insomnia.ai_find_drowsy_target()
 		AI.stalk_target = insomnia.ai_find_stalk_target()
+		if(!AI.drowsy_target && !AI.stalk_target)
+			var/mob/living/heard = controller.find_heard_target(12)
+			if(ishuman(heard))
+				AI.stalk_target = heard
 	if(AI.drowsy_target && (!QDELETED(AI.drowsy_target) && AI.drowsy_target.stat != DEAD))
 		controller.set_blackboard_key(AI_BB_TARGET, AI.drowsy_target)
 		insomnia.ai_attack_drowsy(AI.drowsy_target)
