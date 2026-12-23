@@ -399,15 +399,34 @@ SUBSYSTEM_DEF(scp_experiments)
 		GLOB.scp_research_director.add_research_log("EXPERIMENT", "[key_name(user)] began '[experiment.name]' on SCP-[designation].")
 	return TRUE
 
-/proc/abort_scp_experiment(designation, mob/user)
+/proc/abort_scp_experiment(designation, mob/user, force = FALSE)
 	for(var/datum/scp_experiment_run/run in SSscp_experiments.runs.Copy())
 		if(run.designation != designation)
 			continue
-		if(user && run.researcher != user)
+		if(user && !force && run.researcher != user)
 			continue
 		run.abort("cancelled by operator")
 		return TRUE
 	return FALSE
+
+/proc/scp_experiment_active_data(designation = null)
+	ensure_scp_experiments()
+	var/list/active = list()
+	if(!SSscp_experiments)
+		return active
+	for(var/datum/scp_experiment_run/run in SSscp_experiments.runs)
+		if(designation && run.designation != designation)
+			continue
+		active += list(list(
+			"id" = run.definition ? run.definition.id : "unknown",
+			"name" = run.definition ? run.definition.name : "Unknown",
+			"designation" = run.designation,
+			"progress" = run.progress(),
+			"step" = run.current_step,
+			"steps" = run.definition ? run.definition.steps : 1,
+			"researcher" = run.researcher ? run.researcher.real_name : "Unknown",
+		))
+	return active
 
 /proc/scp_experiment_data(mob/user, designation)
 	ensure_scp_experiments()
@@ -415,6 +434,10 @@ SUBSYSTEM_DEF(scp_experiments)
 	var/datum/scp_research/research = GLOB.scp_research_tracker ? GLOB.scp_research_tracker.get_research(designation) : null
 	for(var/datum/scp_experiment/experiment in scp_experiments_for(designation))
 		var/list/reasons = experiment.get_reasons(research, designation, user)
+		var/subject_ready = !experiment.subject_required
+		if(experiment.subject_required)
+			var/datum/dclass_request/subject_request = get_open_dclass_request(designation)
+			subject_ready = !!(subject_request && subject_request.status == DCLASS_REQUEST_ARRIVED)
 		experiments += list(list(
 			"id" = experiment.id,
 			"name" = experiment.name,
@@ -424,24 +447,19 @@ SUBSYSTEM_DEF(scp_experiments)
 			"duration" = round(experiment.duration / 10),
 			"required_tier" = SCP_RESEARCH_TIER_NAME(experiment.required_tier),
 			"subject_required" = experiment.subject_required,
+			"subject_ready" = subject_ready,
 			"requires_scanner" = (experiment.requires_tool == /obj/item/device/scp_anomaly_scanner),
+			"scanner_ready" = !!(!experiment.requires_tool || scp_researcher_has_tool(user, experiment.requires_tool)),
 			"requires_second_scp" = experiment.second_scp_required,
+			"second_scp_ready" = !!(!experiment.second_scp_required || scp_second_scp_in_range(designation, experiment.second_scp_range)),
 			"can_start" = !length(reasons),
 			"reasons" = reasons,
 		))
 	var/list/active = list()
-	if(SSscp_experiments)
-		for(var/datum/scp_experiment_run/run in SSscp_experiments.runs)
-			if(run.designation != designation)
-				continue
-			active += list(list(
-				"id" = run.definition ? run.definition.id : "unknown",
-				"name" = run.definition ? run.definition.name : "Unknown",
-				"progress" = run.progress(),
-				"step" = run.current_step,
-				"steps" = run.definition ? run.definition.steps : 1,
-				"researcher" = run.researcher ? run.researcher.real_name : "Unknown",
-			))
+	for(var/list/run_data in scp_experiment_active_data(designation))
+		var/list/entry = run_data.Copy()
+		entry -= "designation"
+		active += list(entry)
 	return list("experiments" = experiments, "active" = active)
 
 /datum/scp_experiment/scp173_blink_audit

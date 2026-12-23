@@ -828,3 +828,110 @@
 	qdel(pill)
 	pass("Cross-interaction registry coverage, research gating, masking and event hook work.")
 	return 1
+
+/datum/unit_test/scp_research_ui_data
+	name = "SCP research UI data: readiness flags, active runs, team permissions and template rewards"
+
+/datum/unit_test/scp_research_ui_data/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP research UI data test.")
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D, "Research director missing.")
+	D.reset_round_state()
+
+	var/mob/living/simple_animal/hostile/scp017/voidling = new /mob/living/simple_animal/hostile/scp017(T)
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research, "SCP-017 research datum missing.")
+
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_ui_leader"
+	var/mob/living/carbon/human/outsider = new /mob/living/carbon/human(T)
+	outsider.ckey = "ut_research_ui_outsider"
+
+	var/list/data = scp_database_full_data(researcher, "017", "detail")
+	TEST_ASSERT(islist(data["active_experiments_all"]), "UI data should include active_experiments_all.")
+	TEST_ASSERT(islist(data["countermeasure_designations"]) && ("096" in data["countermeasure_designations"]), "UI data should include countermeasure designations.")
+	TEST_ASSERT(islist(data["experiments"]) && length(data["experiments"]), "UI data should include experiments.")
+
+	var/scanner_flag_checked = FALSE
+	var/subject_flag_checked = FALSE
+	for(var/list/procedure in data["experiments"])
+		var/p_id = procedure["id"]
+		var/p_subject = procedure["subject_ready"]
+		var/p_scanner = procedure["scanner_ready"]
+		var/p_second = procedure["second_scp_ready"]
+		TEST_ASSERT(!isnull(p_subject) && !isnull(p_scanner) && !isnull(p_second), "Experiment entry '[p_id]' readiness: subject=[p_subject] scanner=[p_scanner] second=[p_second].")
+		if(procedure["id"] == "instrumented_assay")
+			scanner_flag_checked = TRUE
+			TEST_ASSERT(procedure["requires_scanner"] && !procedure["scanner_ready"], "Scanner readiness should be false without a scanner in hand.")
+		if(procedure["id"] == "controlled_exposure")
+			subject_flag_checked = TRUE
+			TEST_ASSERT(procedure["subject_required"] && !procedure["subject_ready"], "Subject readiness should be false without an arrived Class-D.")
+	TEST_ASSERT(scanner_flag_checked && subject_flag_checked, "Expected generic procedures missing from UI experiment data.")
+
+	var/obj/item/device/scp_anomaly_scanner/scanner = new /obj/item/device/scp_anomaly_scanner(researcher)
+	researcher.put_in_active_hand(scanner)
+	var/list/with_scanner = scp_experiment_data(researcher, "017")
+	for(var/list/procedure in with_scanner["experiments"])
+		if(procedure["id"] == "instrumented_assay")
+			TEST_ASSERT(procedure["scanner_ready"], "Scanner readiness should be true while holding a scanner.")
+			break
+
+	var/list/web_nodes = data["director"]["tech_nodes"]
+	var/found_blocked_ids = FALSE
+	for(var/list/node in web_nodes)
+		if(islist(node["missing_prereqs"]) && length(node["missing_prereqs"]))
+			TEST_ASSERT(islist(node["missing_prereq_ids"]) && length(node["missing_prereq_ids"]) == length(node["missing_prereqs"]), "Blocked web nodes should expose missing prerequisite ids.")
+			found_blocked_ids = TRUE
+			break
+	TEST_ASSERT(found_blocked_ids, "Expected at least one blocked web node with missing prerequisites.")
+
+	var/list/templates = data["director"]["project_templates"]
+	var/cm_template_ok = FALSE
+	var/plain_template_ok = FALSE
+	for(var/list/template in templates)
+		if(template["id"] == "countermeasure_trial")
+			cm_template_ok = template["reward_unlock_cm_node"] == TRUE
+		if(template["id"] == "containment_reinforcement")
+			plain_template_ok = template["reward_unlock_cm_node"] == FALSE
+	TEST_ASSERT(cm_template_ok && plain_template_ok, "Template data should expose reward_unlock_cm_node flags.")
+
+	var/old_level = research.research_level
+	research.research_level = SCP_RESEARCH_BASIC
+	TEST_ASSERT(start_scp_experiment("field_interaction", researcher, "017"), "Test procedure should start.")
+	var/list/active = scp_experiment_active_data()
+	var/found_run = FALSE
+	for(var/list/run in active)
+		if(run["designation"] == "017" && run["id"] == "field_interaction")
+			found_run = TRUE
+			break
+	TEST_ASSERT(found_run, "scp_experiment_active_data should report the running procedure with its designation.")
+	TEST_ASSERT(scp_research_handle_action("PRG_abort_experiment", list("designation" = "017"), outsider, null, T, TRUE), "Manager abort by designation should be handled.")
+	TEST_ASSERT(!SSscp_experiments.is_running_for_designation("017"), "Manager abort should stop another researcher's procedure.")
+	research.research_level = old_level
+
+	var/datum/scp_research_team/team = D.create_team("UI Data Team", researcher)
+	TEST_ASSERT(team, "Team creation failed.")
+	TEST_ASSERT(D.request_team_join(team, outsider), "Join request failed.")
+	TEST_ASSERT(!D.approve_join(team, outsider.ckey, outsider), "Non-leader should not approve join requests.")
+	TEST_ASSERT(outsider.ckey in team.join_requests, "Failed approval should leave the join request pending.")
+	TEST_ASSERT(!D.deny_join(team, outsider.ckey, outsider), "Non-leader should not deny join requests.")
+	TEST_ASSERT(outsider.ckey in team.join_requests, "Failed denial should leave the join request pending.")
+	TEST_ASSERT(D.approve_join(team, outsider.ckey, researcher), "Team leader should approve join requests.")
+	var/out_ckey = outsider.ckey
+	var/members_text = jointext(team.members, ",")
+	var/requests_text = jointext(team.join_requests, ",")
+	var/team_dump = "leader=[team.leader_ckey] members=[members_text] requests=[requests_text]"
+	TEST_ASSERT(out_ckey in team.members, "Approved member '[out_ckey]' missing from team membership ([team_dump]).")
+	TEST_ASSERT(!(out_ckey in team.join_requests), "Approved member '[out_ckey]' still in pending requests ([team_dump]).")
+	TEST_ASSERT(!D.request_team_join(team, outsider), "Existing members should not be able to request join again.")
+
+	D.reset_round_state()
+	SSresearcher_progression.profiles -= researcher.ckey
+	SSresearcher_progression.profiles -= outsider.ckey
+	qdel(scanner)
+	qdel(outsider)
+	qdel(researcher)
+	qdel(voidling)
+	pass("Research UI data exposes readiness flags, active runs, template rewards and hardened team permissions.")
+	return 1

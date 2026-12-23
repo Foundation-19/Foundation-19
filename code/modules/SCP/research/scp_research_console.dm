@@ -48,6 +48,8 @@
 /obj/machinery/scp_research_console/tgui_data(mob/user)
 	var/list/data = scp_database_full_data(user, selected_scp, current_tab)
 	data["PC_device_theme"] = "scp_terminal"
+	data["can_manage"] = allowed(user)
+	data["is_admin"] = check_rights(R_ADMIN, 0, user)
 	return data
 
 /obj/machinery/scp_research_console/tgui_act(act, params, datum/tgui/ui, datum/tgui_state/state)
@@ -178,12 +180,13 @@
 			start_scp_experiment(params["experiment_id"], user, selected_scp)
 			return TRUE
 		if("PRG_abort_experiment")
-			if(!selected_scp)
+			var/abort_desg = params["designation"] || selected_scp
+			if(!abort_desg)
 				return TRUE
 			if(!can_manage)
 				to_chat(user, SPAN_WARNING("Access denied. Level 3 science clearance required."))
 				return TRUE
-			abort_scp_experiment(selected_scp, user)
+			abort_scp_experiment(abort_desg, user, TRUE)
 			return TRUE
 		if("PRG_unlock_node")
 			if(!can_manage)
@@ -216,7 +219,7 @@
 			if(!template)
 				to_chat(user, SPAN_WARNING("Unknown project template."))
 				return TRUE
-			var/target_scp = selected_scp || params["designation"]
+			var/target_scp = params["designation"] || selected_scp
 			if(template.requires_target && !target_scp)
 				to_chat(user, SPAN_WARNING(template.target_hint || "Select an anomaly first."))
 				return TRUE
@@ -287,7 +290,11 @@
 			var/ckey_name = params["ckey"]
 			for(var/datum/scp_research_team/team in GLOB.scp_research_director.teams)
 				if(team.id == team_id)
-					GLOB.scp_research_director.approve_join(team, ckey_name, user)
+					if(!GLOB.scp_research_director.can_manage_team(team, user))
+						to_chat(user, SPAN_WARNING("Only the team leader can approve join requests."))
+						return TRUE
+					if(GLOB.scp_research_director.approve_join(team, ckey_name, user))
+						to_chat(user, SPAN_NOTICE("[ckey_name] approved into [team.name]."))
 					return TRUE
 			return TRUE
 		if("PRG_deny_join")
@@ -295,7 +302,11 @@
 			var/ckey_name = params["ckey"]
 			for(var/datum/scp_research_team/team in GLOB.scp_research_director.teams)
 				if(team.id == team_id)
-					GLOB.scp_research_director.deny_join(team, ckey_name)
+					if(!GLOB.scp_research_director.can_manage_team(team, user))
+						to_chat(user, SPAN_WARNING("Only the team leader can deny join requests."))
+						return TRUE
+					if(GLOB.scp_research_director.deny_join(team, ckey_name, user))
+						to_chat(user, SPAN_NOTICE("[ckey_name] denied entry to [team.name]."))
 					return TRUE
 			return TRUE
 		if("PRG_invite_member")
@@ -483,6 +494,10 @@
 	for(var/datum/dclass_request/R in GLOB.dclass_requests)
 		if(R.status == DCLASS_REQUEST_OPEN || R.status == DCLASS_REQUEST_ARRIVED)
 			data["dclass_requests"] += list(R.get_data())
+	data["active_experiments_all"] = scp_experiment_active_data()
+	data["countermeasure_designations"] = list()
+	for(var/desg in GLOB.scp_countermeasure_registry)
+		data["countermeasure_designations"] += desg
 	data["codex_entry"] = user?.ckey && SSscp_codex?.manager ? SSscp_codex.manager.get_entry_display(user.ckey, selected_scp) : null
 	data["codex_progress"] = user?.ckey && SSscp_codex?.manager ? SSscp_codex.manager.get_player_progress(user.ckey) : null
 	if(selected_scp)
@@ -537,9 +552,12 @@
 					if(!unlockable && entry["state"] != "hidden_insight")
 						var/list/missing = node.get_missing_prerequisites(D.tech_tree)
 						var/list/missing_names = list()
+						var/list/missing_ids = list()
 						for(var/list/m in missing)
 							missing_names += m["name"]
+							missing_ids += m["id"]
 						entry["missing_prereqs"] = missing_names
+						entry["missing_prereq_ids"] = missing_ids
 						if(scp_database_site_shortfall(node, D) > 0)
 							entry["points_shortfall"] = scp_database_site_shortfall(node, D)
 						if(node.cm_scp_designation)

@@ -21,6 +21,8 @@
 		data[key] = full[key]
 	if(SSresearcher_progression && user?.ckey)
 		data["progression"] = SSresearcher_progression.get_ui_data(user.ckey)
+	data["can_manage"] = program_has_access(user, 1, ACCESS_SCIENCE_LVL3)
+	data["is_admin"] = check_rights(R_ADMIN, 0, user)
 	return data
 
 /datum/computer_file/program/research_laboratory/tgui_act(act, params, datum/tgui/ui, datum/tgui_state/state)

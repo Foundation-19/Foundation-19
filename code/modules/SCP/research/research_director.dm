@@ -381,6 +381,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 			"required_points" = template.required_points,
 			"requires_target" = template.requires_target,
 			"target_hint" = template.target_hint,
+			"reward_unlock_cm_node" = template.reward_unlock_cm_node,
 			"reward_text" = template.get_reward_text(),
 		))
 	return out
@@ -409,18 +410,24 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 /datum/scp_research_director/proc/approve_join(datum/scp_research_team/team, ckey, mob/approver)
 	if(!team || !(ckey in team.join_requests))
 		return FALSE
-	if(team.leader_ckey && approver && approver.ckey != team.leader_ckey && !check_rights(R_ADMIN, 0, approver))
-		to_chat(approver, SPAN_WARNING("Only the team leader can approve join requests."))
+	if(!can_manage_team(team, approver))
+		if(approver)
+			to_chat(approver, SPAN_WARNING("Only the team leader can approve join requests."))
 		return FALSE
 	team.join_requests -= ckey
 	team.members += ckey
 	add_research_log("TEAM", "[ckey] joined [team.name].")
 	return TRUE
 
-/datum/scp_research_director/proc/deny_join(datum/scp_research_team/team, ckey)
+/datum/scp_research_director/proc/deny_join(datum/scp_research_team/team, ckey, mob/denier)
 	if(!team || !(ckey in team.join_requests))
 		return FALSE
+	if(!can_manage_team(team, denier))
+		if(denier)
+			to_chat(denier, SPAN_WARNING("Only the team leader can deny join requests."))
+		return FALSE
 	team.join_requests -= ckey
+	add_research_log("TEAM", "[ckey]'s request to join [team.name] was denied.")
 	return TRUE
 
 /datum/scp_research_director/proc/remove_member(datum/scp_research_team/team, ckey)

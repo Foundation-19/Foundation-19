@@ -20,6 +20,8 @@
 		var/list/extra = scp_database_full_data(user, selected_scp, current_tab)
 		for(var/key in extra)
 			data[key] = extra[key]
+		data["can_manage"] = program_has_access(user, 1, ACCESS_SCIENCE_LVL3)
+		data["is_admin"] = check_rights(R_ADMIN, 0, user)
 	catch(var/exception/e)
 		log_world("SCP database tgui_data error: [e]")
 		if(!data)
@@ -32,6 +34,10 @@
 		data["active_breaches"] = list()
 		data["total_breaches"] = 0
 		data["dclass_requests"] = list()
+		data["active_experiments_all"] = list()
+		data["countermeasure_designations"] = list()
+		data["can_manage"] = FALSE
+		data["is_admin"] = FALSE
 	return data
 
 /datum/computer_file/program/scp_database/tgui_act(act, params, datum/tgui/ui, datum/tgui_state/state)
