@@ -62,14 +62,10 @@
 			if(smoker?.need_breathe())
 				var/obj/item/organ/internal/lungs/lungs = smoker.internal_organs_by_name[BP_LUNGS]
 				var/inhaled_share = min(soak_dose / soaked.total_volume, 1) * 0.4
-				var/list/inhaled_acids = list()
 				if(lungs)
 					for(var/datum/reagent/acid/acid in soaked.reagent_list)
-						inhaled_acids[acid.type] = acid.volume * inhaled_share
-						lungs.take_internal_damage(inhaled_acids[acid.type] * acid.acid_power)
+						lungs.take_internal_damage(acid.volume * inhaled_share * acid.acid_power) // Lungs first, then the blood burns the limbs
 				smoker.ingest(soaked, smoker.reagents, soak_dose, 0.4) // Tasted, but goes through the lungs into the blood
-				for(var/acid_type in inhaled_acids)
-					smoker.reagents.remove_reagent(acid_type, inhaled_acids[acid_type]) // Spent on the lungs, so it doesn't burn the limbs too
 			else
 				soaked.remove_any(soak_dose)
 
