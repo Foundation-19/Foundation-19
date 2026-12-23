@@ -98,7 +98,7 @@
 	allowed_magazines = /obj/item/ammo_magazine/pistol/throwback
 	accuracy_power = 5
 	one_hand_penalty = 2
-	fire_delay = 5
+	fire_delay = 7
 	caliber = CALIBER_PISTOL_ANTIQUE
 	origin_tech = list(TECH_COMBAT = 2, TECH_MATERIAL = 2)
 	var/base_icon = "pistol1"
