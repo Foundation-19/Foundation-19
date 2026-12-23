@@ -40,7 +40,7 @@
 
 /datum/job/captain/post_equip_rank(mob/person, alt_title)
 	var/sound/announce_sound = (GAME_STATE <= RUNLEVEL_SETUP)? null : sound('sounds/misc/notice3.ogg', volume=20)
-	captain_announcement.Announce("Attention All Staff Members: [person.real_name] is the [alt_title || title] on duty!", new_sound = announce_sound)
+	captain_announcement.Announce("Attention, site personnel: [person.real_name] ([alt_title || title]) is now released from cryogenic stasis.", new_sound = announce_sound)
 	..()
 
 var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
