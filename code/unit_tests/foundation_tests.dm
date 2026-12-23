@@ -1327,3 +1327,214 @@
 	TEST_ASSERT(found_914, "SCP-914 calibration procedure should appear for SCP-914.")
 	pass("Signature procedure coverage batch 2 validates.")
 	return 1
+
+/datum/unit_test/scp_research_phase11
+	name = "SCP research phase 11: scranton anchor, fabrication/insight buffs, extra goals and events"
+
+/datum/unit_test/scp_research_phase11/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	var/datum/scp_tech_tree/tree = D.tech_tree
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for research phase 11 test.")
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase11"
+
+	TEST_ASSERT(ispath(/obj/item/device/scp_scranton_anchor), "Scranton reality anchor type missing.")
+	var/obj/item/device/scp_scranton_anchor/anchor = new /obj/item/device/scp_scranton_anchor(T)
+	TEST_ASSERT(anchor.afterattack(T, researcher, TRUE), "Scranton anchor should deploy on a floor.")
+	TEST_ASSERT(anchor.deployed && area_has_active_scranton_anchor(get_area(T)), "Deployed scranton anchor should register in its area.")
+	anchor.attack_self(researcher)
+	TEST_ASSERT(!anchor.deployed, "Scranton anchor should fold back up.")
+	qdel(anchor)
+
+	var/datum/scp_tech_node/scranton_node = tree.get_node("scranton_prototype")
+	var/added_scranton = FALSE
+	if(scranton_node && !scranton_node.unlocked)
+		tree.unlocked_nodes[scranton_node.node_id] = scranton_node
+		added_scranton = TRUE
+	TEST_ASSERT(tree.get_catalog_items()[/obj/item/device/scp_scranton_anchor], "Scranton anchor should unlock in the research catalog.")
+	if(added_scranton)
+		tree.unlocked_nodes.Remove(scranton_node.node_id)
+
+	// Fabrication discount buff and insight progress buff.
+	D.active_buffs = list()
+	var/base_fab_cost = D.get_fabrication_cost("catalog", null)
+	D.add_site_buff("ut_fab", "Test Fabrication Discount", "fabrication_discount", 0.25, 5 MINUTES)
+	TEST_ASSERT(D.get_fabrication_cost("catalog", null) < base_fab_cost, "Fabrication discount buff should reduce fabrication cost.")
+	TEST_ASSERT(findtext(D.get_active_buffs_data()[1]["display"], "fabrication discount"), "Buff display should describe fabrication discounts.")
+	D.active_buffs = list()
+	D.add_site_buff("ut_insight", "Test Insight Seminar", "insight_progress", 0.25, 5 MINUTES)
+	TEST_ASSERT(D.get_buff_bonus("insight_progress") == 0.25, "Insight progress buff should be tracked.")
+	D.active_buffs = list()
+
+	// New station goals.
+	SSstation_goals.register_goal_types()
+	var/has_project_goal = FALSE
+	var/has_insight_goal = FALSE
+	for(var/datum/station_goal/goal in SSstation_goals.goal_pool)
+		if(goal.id == "project_delivery")
+			has_project_goal = TRUE
+		if(goal.id == "insight_discovery")
+			has_insight_goal = TRUE
+	TEST_ASSERT(has_project_goal && has_insight_goal, "New research station goals are not registered.")
+	var/datum/station_goal/project_delivery/pgoal = new
+	var/datum/scp_research_project/fake_project = new
+	fake_project.status = "completed"
+	D.projects += fake_project
+	pgoal.poll(SSstation_goals)
+	TEST_ASSERT(pgoal.progress >= 1, "Project Delivery goal should track completed projects.")
+	D.projects -= fake_project
+	var/datum/station_goal/insight_discovery/igoal = new
+	igoal.on_start(SSstation_goals)
+	var/datum/scp_tech_node/insight_node = tree.get_node("insight_breach_forensics")
+	var/added_insight = FALSE
+	if(insight_node && !insight_node.unlocked)
+		tree.unlocked_nodes[insight_node.node_id] = insight_node
+		added_insight = TRUE
+	igoal.poll(SSstation_goals)
+	TEST_ASSERT(igoal.progress >= 1, "Insight Discovery goal should track newly unlocked insight nodes.")
+	if(added_insight)
+		tree.unlocked_nodes.Remove(insight_node.node_id)
+
+	// New foundation events.
+	var/datum/foundation_event/surplus_event = null
+	var/datum/foundation_event/seminar_event = null
+	for(var/datum/foundation_event/event in SSfoundation_events.available_events)
+		if(event.id == "equipment_surplus")
+			surplus_event = event
+		if(event.id == "insight_seminar")
+			seminar_event = event
+	TEST_ASSERT(surplus_event && seminar_event, "New research foundation events are not registered.")
+	D.active_buffs = list()
+	surplus_event.on_start()
+	TEST_ASSERT(D.get_buff_bonus("fabrication_discount") >= 0.25, "Equipment Surplus event should add a fabrication discount buff.")
+	D.active_buffs = list()
+	seminar_event.on_start()
+	TEST_ASSERT(D.get_buff_bonus("insight_progress") >= 0.25, "Insight Seminar event should add an insight progress buff.")
+	D.active_buffs = list()
+
+	SSresearcher_progression.profiles -= researcher.ckey
+	qdel(researcher)
+	pass("Scranton anchor, buff hooks, station goals and events validate.")
+	return 1
+
+/datum/unit_test/scp_research_phase12
+	name = "SCP research phase 12: project milestone rewards"
+
+/datum/unit_test/scp_research_phase12/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D, "Research director missing.")
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for research phase 12 test.")
+	D.reset_round_state()
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase12"
+	var/datum/researcher_profile/profile = SSresearcher_progression.get_profile(researcher.ckey)
+	profile.xp = 0
+	profile.round_active = FALSE
+	var/mob/living/simple_animal/hostile/scp017/voidling = new /mob/living/simple_animal/hostile/scp017(T)
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research, "SCP-017 research datum missing.")
+
+	var/datum/scp_research_project/project = D.create_project("Milestone Test Project", "Milestone validation.", list("017"), 100, researcher, null, null)
+	TEST_ASSERT(project, "Project creation failed.")
+	if(!(researcher.ckey in project.contributors))
+		project.contributors += researcher.ckey
+	D.approve_project(project, researcher)
+
+	var/xp_before = profile.xp
+	project.contributed_points = 30
+	D.check_project_milestones(project)
+	TEST_ASSERT((25 in project.milestones_reached) && !(50 in project.milestones_reached), "25% milestone should be recorded at 30% progress.")
+	TEST_ASSERT(profile.xp == xp_before + project.milestone_xp, "25% milestone should award milestone XP.")
+	project.contributed_points = 60
+	D.check_project_milestones(project)
+	TEST_ASSERT((50 in project.milestones_reached) && !(75 in project.milestones_reached), "50% milestone should be recorded at 60% progress.")
+	project.contributed_points = 80
+	D.check_project_milestones(project)
+	TEST_ASSERT((75 in project.milestones_reached), "75% milestone should be recorded at 80% progress.")
+	var/xp_after_three = profile.xp
+	D.check_project_milestones(project)
+	TEST_ASSERT(profile.xp == xp_after_three, "Milestone rewards should not duplicate on re-check.")
+	var/list/pdata = project.get_data()
+	TEST_ASSERT(islist(pdata["milestones_reached"]) && length(pdata["milestones_reached"]) == 3, "Project UI data should expose reached milestones.")
+	TEST_ASSERT(findtext(project.get_reward_text(), "milestone"), "Project reward text should mention milestones.")
+
+	D.reset_round_state()
+	SSresearcher_progression.profiles -= researcher.ckey
+	qdel(voidling)
+	qdel(researcher)
+	pass("Project milestone rewards validate.")
+	return 1
+
+/datum/unit_test/scp_research_phase13
+	name = "SCP research phase 13: project anti-stacking limits and duplicate guards"
+
+/datum/unit_test/scp_research_phase13/start_test()
+	var/datum/scp_research_director/D = GLOB.scp_research_director
+	TEST_ASSERT(D, "Research director missing.")
+	D.reset_round_state()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for research phase 13 test.")
+	var/mob/living/carbon/human/researcher = new /mob/living/carbon/human(T)
+	researcher.ckey = "ut_research_phase13"
+	TEST_ASSERT(D.get_max_active_projects() >= 1 && D.get_max_open_projects() >= D.get_max_active_projects(), "Project caps should be sensible.")
+
+	// Duplicate target guard.
+	var/datum/scp_research_project/p1 = D.create_project("Targeted Project A", "Test", list("017"), 100, researcher, null, null)
+	TEST_ASSERT(p1, "First targeted project should be created.")
+	var/datum/scp_research_project/p1_dup = D.create_project("Targeted Project B", "Test", list("017"), 100, researcher, null, null)
+	TEST_ASSERT(!p1_dup, "Duplicate targeted project on same open SCP should be rejected.")
+	TEST_ASSERT(D.last_project_error && findtext(D.last_project_error, "SCP-017"), "Duplicate target rejection should report the conflicting SCP.")
+
+	// Duplicate template guard.
+	D.reset_round_state()
+	var/datum/scp_research_project/t1 = D.create_project_from_template("containment_reinforcement", researcher)
+	TEST_ASSERT(t1, "First template project should be created (error: [D.last_project_error]).")
+	var/datum/scp_research_project/t2 = D.create_project_from_template("containment_reinforcement", researcher)
+	TEST_ASSERT(!t2, "Duplicate template project should be rejected while an instance exists.")
+	TEST_ASSERT(D.last_project_error, "Duplicate template rejection should set an error message.")
+
+	// Active project cap.
+	D.reset_round_state()
+	var/list/created = list()
+	var/list/cap_targets = list("017", "096", "173", "682", "999")
+	for(var/i in 1 to D.get_max_active_projects())
+		var/desg = cap_targets[i]
+		var/datum/scp_research_project/p = D.create_project("Cap Project [i]", "Test", list(desg), 100, researcher, null, null)
+		TEST_ASSERT(p, "Project [i] should be created under open cap.")
+		created += p
+	for(var/datum/scp_research_project/proj in created)
+		TEST_ASSERT(D.approve_project(proj, researcher), "Project '[proj.title]' should approve within active cap.")
+	TEST_ASSERT(D.get_active_project_count() == D.get_max_active_projects(), "Active project count should match the cap.")
+	var/datum/scp_research_project/over = D.create_project("Over Cap Project", "Test", list("182"), 100, researcher, null, null)
+	TEST_ASSERT(over, "Could not create over-cap proposed project for test.")
+	if(over)
+		TEST_ASSERT(!D.approve_project(over, researcher), "Approving beyond the active project cap should fail.")
+		TEST_ASSERT(D.last_project_error && findtext(D.last_project_error, "limit"), "Over-cap rejection should report the active project limit.")
+
+	// Only one active project credits a point award (targeted beats any-SCP).
+	D.reset_round_state()
+	var/datum/scp_research_project/targeted = D.create_project("Credit Target", "Test", list("017"), 500, researcher, null, null)
+	if(!(researcher.ckey in targeted.contributors))
+		targeted.contributors += researcher.ckey
+	D.approve_project(targeted, researcher)
+	var/datum/scp_research_project/anyproj = new
+	anyproj.id = 9999
+	anyproj.title = "Any SCP Overlap"
+	anyproj.required_points = 500
+	anyproj.status = "active"
+	D.projects += anyproj
+	var/mob/living/simple_animal/hostile/scp017/voidling = new /mob/living/simple_animal/hostile/scp017(T)
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research("017")
+	TEST_ASSERT(research, "SCP-017 research datum missing.")
+	D.on_points_earned(research, 10, "phase13_test", researcher)
+	TEST_ASSERT(targeted.contributed_points > 0, "Targeted project should receive the point award.")
+	TEST_ASSERT(anyproj.contributed_points == 0, "Overlapping any-SCP project should not also receive the same point award.")
+
+	D.reset_round_state()
+	SSresearcher_progression.profiles -= researcher.ckey
+	qdel(voidling)
+	qdel(researcher)
+	pass("Project anti-stacking limits and duplicate guards validate.")
+	return 1

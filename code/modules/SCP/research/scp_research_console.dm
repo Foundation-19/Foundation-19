@@ -204,6 +204,14 @@
 			GLOB.scp_research_director.try_unlock_node(params["node_id"], user)
 			return TRUE
 		if("PRG_create_project")
+			if(GLOB.scp_research_director)
+				var/list/check_targets = list()
+				if(selected_scp)
+					check_targets += selected_scp
+				var/create_error = GLOB.scp_research_director.validate_new_project(null, check_targets, null)
+				if(create_error)
+					to_chat(user, SPAN_WARNING(create_error))
+					return TRUE
 			var/title = tgui_input_text(user, "Project title:", "New Research Project", "SCP Study", MAX_NAME_LEN)
 			if(!title)
 				return TRUE
@@ -237,10 +245,13 @@
 				return TRUE
 			var/datum/scp_research_project/project = GLOB.scp_research_director.create_project_from_template(template_id, user, target_scp, params["team_id"])
 			if(!project)
-				to_chat(user, SPAN_WARNING("Unable to create project from template."))
+				to_chat(user, SPAN_WARNING(GLOB.scp_research_director.last_project_error || "Unable to create project from template."))
 				return TRUE
-			if(can_manage && GLOB.scp_research_director.approve_project(project, user))
-				to_chat(user, SPAN_NOTICE("Project '[project.title]' launched and approved. Contributors are credited automatically."))
+			if(can_manage)
+				if(GLOB.scp_research_director.approve_project(project, user))
+					to_chat(user, SPAN_NOTICE("Project '[project.title]' launched and approved. Contributors are credited automatically."))
+				else
+					to_chat(user, SPAN_WARNING(GLOB.scp_research_director.last_project_error || "Project filed for approval, but could not be approved yet."))
 			else
 				to_chat(user, SPAN_NOTICE("Project '[project.title]' filed for approval. Join it to receive contributor credit."))
 			return TRUE
@@ -269,6 +280,8 @@
 			var/datum/scp_research_project/project = scp_find_project_by_id(params["project_id"])
 			if(project && GLOB.scp_research_director.approve_project(project, user))
 				to_chat(user, SPAN_NOTICE("Project '[project.title]' approved. Staff may now contribute research points."))
+			else if(GLOB.scp_research_director && GLOB.scp_research_director.last_project_error)
+				to_chat(user, SPAN_WARNING(GLOB.scp_research_director.last_project_error))
 			return TRUE
 		if("PRG_revoke_project")
 			if(!can_manage)
@@ -585,6 +598,10 @@
 			web_computed += list(entry)
 		director_data["tech_nodes"] = web_computed
 		director_data["projects"] = D.get_projects_data()
+		director_data["project_active_count"] = D.get_active_project_count()
+		director_data["project_active_cap"] = D.get_max_active_projects()
+		director_data["project_open_count"] = D.get_open_project_count()
+		director_data["project_open_cap"] = D.get_max_open_projects()
 		director_data["teams"] = D.get_teams_data()
 		director_data["research_log"] = D.research_log
 		director_data["achievements"] = D.achievements

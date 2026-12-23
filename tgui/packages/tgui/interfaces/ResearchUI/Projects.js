@@ -181,7 +181,9 @@ export const ProjectsPanel = (props, context) => {
 
       <ResearchPanel
         title="Research Projects"
-        subtitle={sortedProjects.length + ' shown / ' + projects.length + ' total'}
+        subtitle={sortedProjects.length + ' shown / ' + projects.length + ' total - '
+          + (director.project_active_count || 0) + '/' + (director.project_active_cap || 3) + ' active - '
+          + (director.project_open_count || 0) + '/' + (director.project_open_cap || 5) + ' open'}
         actions={<FilterChips options={filters} value={statusFilter} onChange={setStatusFilter} />}>
         {projects.length === 0 ? (
           <EmptyState
@@ -229,6 +231,20 @@ export const ProjectsPanel = (props, context) => {
                       max={Math.max(project.required_points || 0, 1)}
                       tone="info"
                       label={(project.contributed_points || 0) + ' / ' + (project.required_points || 0) + ' pts'} />
+                  </div>
+                  <div className="ru-row ru-row--tight" style={{ marginBottom: '4px' }}>
+                    {[25, 50, 75].map((milestone) => {
+                      const reached = project.status === 'completed'
+                        || (project.milestones_reached || []).indexOf(milestone) >= 0;
+                      return (
+                        <StatusChip
+                          key={milestone}
+                          label={milestone + '% milestone'}
+                          tone={reached ? 'good' : 'neutral'}
+                          size="tiny"
+                          icon={reached ? 'check' : 'circle'} />
+                      );
+                    })}
                   </div>
                   <div style={{ color: C.green, fontSize: '9px', marginBottom: '4px' }}>
                     <span style={{ color: C.faint }}>REWARD: </span>{project.reward_text}

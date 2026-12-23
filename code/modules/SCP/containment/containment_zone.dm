@@ -84,6 +84,8 @@ GLOBAL_LIST_EMPTY(containment_zones)
 			continue
 		if(L.on)
 			new_integrity += 1
+	if(area_has_active_scranton_anchor(zone_area))
+		new_integrity += 10
 	integrity = clamp(new_integrity, max(floor, 0), 100)
 	if(integrity < alert_threshold && linked_scp && linked_scp.research)
 		SEND_SIGNAL(linked_scp, COMSIG_CONTAINMENT_WARNING, src, integrity)

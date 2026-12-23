@@ -199,6 +199,8 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/security_screening(),
 		new /datum/foundation_event/research_funding_grant(),
 		new /datum/foundation_event/research_symposium(),
+		new /datum/foundation_event/equipment_surplus(),
+		new /datum/foundation_event/insight_seminar(),
 	)
 	lane_events = list()
 	for(var/lane in get_lane_keys())
@@ -2072,3 +2074,29 @@ SUBSYSTEM_DEF(foundation_events)
 	SSfoundation_events.announce("FOUNDATION EVENT: Research Symposium active. Collaborative research output is boosted for the duration.", "RESEARCH DIVISION")
 	if(GLOB.scp_research_director)
 		GLOB.scp_research_director.add_site_buff("event_research_symposium", "Research Symposium", "research_multiplier", 0.10, 10 MINUTES)
+
+/datum/foundation_event/equipment_surplus
+	id = "equipment_surplus"
+	name = "Equipment Surplus"
+	description = "A fabrication surplus lowers research fabrication costs for the duration."
+	duration = 10 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 5
+
+/datum/foundation_event/equipment_surplus/on_start()
+	SSfoundation_events.announce("FOUNDATION EVENT: Equipment surplus authorized. Research fabrication costs are reduced for the duration.", "RESEARCH DIVISION")
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.add_site_buff("event_equipment_surplus", "Equipment Surplus", "fabrication_discount", 0.25, 10 MINUTES)
+
+/datum/foundation_event/insight_seminar
+	id = "insight_seminar"
+	name = "Insight Seminar"
+	description = "A focused theory seminar accelerates insight research progress for the duration."
+	duration = 10 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MINOR
+	weight = 5
+
+/datum/foundation_event/insight_seminar/on_start()
+	SSfoundation_events.announce("FOUNDATION EVENT: Insight Seminar active. Insight research progress is accelerated for the duration.", "RESEARCH DIVISION")
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.add_site_buff("event_insight_seminar", "Insight Seminar", "insight_progress", 0.25, 10 MINUTES)

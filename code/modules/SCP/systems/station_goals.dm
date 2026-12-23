@@ -17,6 +17,8 @@ SUBSYSTEM_DEF(station_goals)
 		new /datum/station_goal/kinetic_barrier,
 		new /datum/station_goal/cross_anomaly_archive,
 		new /datum/station_goal/research_tech_initiative,
+		new /datum/station_goal/project_delivery,
+		new /datum/station_goal/insight_discovery,
 	)
 
 /datum/controller/subsystem/station_goals/proc/ensure_goal()
@@ -257,6 +259,68 @@ SUBSYSTEM_DEF(station_goals)
 	set_progress(SS, max(0, delta))
 
 /datum/station_goal/research_tech_initiative/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/project_delivery
+	id = "project_delivery"
+	name = "Research Project Delivery"
+	description = "Complete several authorized site research projects this shift."
+	department = "Science"
+	target = 2
+	reward_text = "Research project delivery targets met; the science division's output is recognized."
+
+/datum/station_goal/project_delivery/get_progress_hint()
+	return "Complete [target] research projects this shift."
+
+/datum/station_goal/project_delivery/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director)
+		return
+	var/completed = 0
+	for(var/datum/scp_research_project/project in GLOB.scp_research_director.projects)
+		if(project && project.status == "completed")
+			completed++
+	set_progress(SS, completed)
+
+/datum/station_goal/project_delivery/on_complete(datum/controller/subsystem/station_goals/SS)
+	if(SSfacility_morale)
+		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
+	if(SSdepartment_reputation)
+		SSdepartment_reputation.adjust_reputation("Science", 15, "station_goal_[id]")
+
+/datum/station_goal/insight_discovery
+	id = "insight_discovery"
+	name = "Insight Discovery Initiative"
+	description = "Expand understanding of anomalous phenomena by unlocking new insight nodes in the Research Web."
+	department = "Science"
+	target = 2
+	reward_text = "The insight discovery initiative is complete; anomalous phenomena are better understood."
+	var/starting_insights = 0
+
+/datum/station_goal/insight_discovery/get_progress_hint()
+	return "Unlock [target] new insight nodes in the Research Web this shift."
+
+/datum/station_goal/insight_discovery/on_start(datum/controller/subsystem/station_goals/SS)
+	starting_insights = 0
+	if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
+		for(var/node_id in GLOB.scp_research_director.tech_tree.unlocked_nodes)
+			var/datum/scp_tech_node/node = GLOB.scp_research_director.tech_tree.unlocked_nodes[node_id]
+			if(node && node.node_type == TECH_TYPE_INSIGHT)
+				starting_insights++
+
+/datum/station_goal/insight_discovery/poll(datum/controller/subsystem/station_goals/SS)
+	if(!GLOB.scp_research_director || !GLOB.scp_research_director.tech_tree)
+		return
+	var/current = 0
+	for(var/node_id in GLOB.scp_research_director.tech_tree.unlocked_nodes)
+		var/datum/scp_tech_node/node = GLOB.scp_research_director.tech_tree.unlocked_nodes[node_id]
+		if(node && node.node_type == TECH_TYPE_INSIGHT)
+			current++
+	set_progress(SS, max(0, current - starting_insights))
+
+/datum/station_goal/insight_discovery/on_complete(datum/controller/subsystem/station_goals/SS)
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("station_goal_[id]", 8, "all", 10 MINUTES, 0)
 	if(SSdepartment_reputation)

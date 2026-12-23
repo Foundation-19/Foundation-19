@@ -35,6 +35,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 
 	var/next_team_id = 1
 	var/next_project_id = 1
+	var/last_project_error = null
 	var/last_save = 0
 
 /datum/scp_research_director/New()
@@ -87,26 +88,33 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/morale_mult = SSfacility_morale ? SSfacility_morale.get_research_mult_gentle() : 1
 	var/credited = round(amount * get_research_multiplier_total() * rating_mult * morale_mult * research_boost_multiplier, 1)
 	site_research_points += credited
-	// Credit projects targeting this SCP.
+	// Credit at most one active project per point award: targeted projects first, then any-SCP projects.
+	var/datum/scp_research_project/credit_project = null
 	for(var/datum/scp_research_project/project in projects)
-		if(project.status != PROJECT_ACTIVE)
-			continue
-		if(project.scp_targets.len && !(research.designation in project.scp_targets))
-			continue
+		if(project.status == PROJECT_ACTIVE && length(project.scp_targets) && (research.designation in project.scp_targets))
+			credit_project = project
+			break
+	if(!credit_project)
+		for(var/datum/scp_research_project/project in projects)
+			if(project.status == PROJECT_ACTIVE && !length(project.scp_targets))
+				credit_project = project
+				break
+	if(credit_project)
 		var/project_credit = credited
 		var/project_rate = clamp(get_tech_effect("project_rate"), 0, 1)
 		if(project_rate > 0)
 			project_credit = round(credited * (1 + project_rate), 1)
 		if(actor?.ckey && SSresearcher_progression)
 			project_credit = round(project_credit * SSresearcher_progression.get_project_credit_mult(actor.ckey), 1)
-		project.contributed_points += project_credit
+		credit_project.contributed_points += project_credit
 		if(actor?.ckey)
-			project.contributor_credit[actor.ckey] = (project.contributor_credit[actor.ckey] || 0) + project_credit
-			if(!(actor.ckey in project.contributors))
-				project.contributors += actor.ckey
-		project.contribution_log += list(list("source" = source, "amount" = credited, "by" = actor ? actor.ckey : null, "time" = station_time_timestamp()))
-		if(project.contributed_points >= project.required_points)
-			complete_project(project)
+			credit_project.contributor_credit[actor.ckey] = (credit_project.contributor_credit[actor.ckey] || 0) + project_credit
+			if(!(actor.ckey in credit_project.contributors))
+				credit_project.contributors += actor.ckey
+		credit_project.contribution_log += list(list("source" = source, "amount" = credited, "by" = actor ? actor.ckey : null, "time" = station_time_timestamp()))
+		check_project_milestones(credit_project)
+		if(credit_project.contributed_points >= credit_project.required_points)
+			complete_project(credit_project)
 	add_research_log("POINTS", "SCP-[research.designation] gained [amount] points from [source] (site pool +[credited]).")
 	return credited
 
@@ -158,7 +166,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 
 /datum/scp_research_director/proc/get_fabrication_discount(kind, mob/user = null)
 	var/effect_key = kind == "countermeasure" ? "countermeasure_cost" : "fabrication_cost"
-	var/discount = get_tech_effect(effect_key)
+	var/discount = get_tech_effect(effect_key) + get_buff_bonus("fabrication_discount")
 	if(user && user.ckey && SSresearcher_progression)
 		discount += SSresearcher_progression.get_fabrication_discount_bonus(user.ckey)
 	return clamp(discount, 0, 0.85)
@@ -259,6 +267,10 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 				amount_text = "+[amount]% containment floor"
 			if("dclass_duration")
 				amount_text = "+[round(amount * 100)]% D-Class request window"
+			if("fabrication_discount")
+				amount_text = "+[round(amount * 100)]% fabrication discount"
+			if("insight_progress")
+				amount_text = "+[round(amount * 100)]% insight progress"
 		var/seconds_left = max(0, round((buff["expires_at"] - world.time) / 10))
 		out += list(list("id" = buff_id, "name" = buff["name"], "stat" = buff["stat"], "amount" = amount, "seconds_left" = seconds_left, "display" = "[buff["name"]]: [amount_text] ([seconds_left]s left)"))
 	return out
@@ -314,6 +326,61 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 // Research projects
 // ---------------------------------------------------------------------------
 
+/datum/scp_research_director/proc/get_max_active_projects()
+	return 3
+
+/datum/scp_research_director/proc/get_max_open_projects()
+	return 5
+
+/datum/scp_research_director/proc/get_active_project_count()
+	var/count = 0
+	for(var/datum/scp_research_project/project in projects)
+		if(project && project.status == PROJECT_ACTIVE)
+			count++
+	return count
+
+/datum/scp_research_director/proc/get_open_project_count()
+	var/count = 0
+	for(var/datum/scp_research_project/project in projects)
+		if(project && (project.status == PROJECT_PROPOSED || project.status == PROJECT_ACTIVE))
+			count++
+	return count
+
+/datum/scp_research_director/proc/targets_match(list/a, list/b)
+	var/list/aa = a ? a.Copy() : list()
+	var/list/bb = b ? b.Copy() : list()
+	if(length(aa) != length(bb))
+		return FALSE
+	aa = sortTim(aa, GLOBAL_PROC_REF(cmp_text_asc))
+	bb = sortTim(bb, GLOBAL_PROC_REF(cmp_text_asc))
+	for(var/i in 1 to length(aa))
+		if("[aa[i]]" != "[bb[i]]")
+			return FALSE
+	return TRUE
+
+/datum/scp_research_director/proc/validate_new_project(template_id, list/targets, datum/scp_research_project/exclude_project = null)
+	last_project_error = null
+	var/list/target_list = targets ? targets : list()
+	for(var/datum/scp_research_project/existing in projects)
+		if(!existing || existing == exclude_project)
+			continue
+		if(template_id && existing.template_id == template_id && existing.status != PROJECT_REVOKED && targets_match(existing.scp_targets, target_list))
+			last_project_error = "An instance of this project template is already [existing.status] for this target."
+			return last_project_error
+		if(existing.status != PROJECT_PROPOSED && existing.status != PROJECT_ACTIVE)
+			continue
+		if(!length(target_list) || !length(existing.scp_targets))
+			last_project_error = "Another open research project already exists; finish or revoke it before starting a new one."
+			return last_project_error
+		for(var/desg in target_list)
+			if(desg in existing.scp_targets)
+				last_project_error = "SCP-[desg] already has an open research project."
+				return last_project_error
+	if(!exclude_project && get_open_project_count() >= get_max_open_projects())
+		last_project_error = "Too many open research projects ([get_open_project_count()]/[get_max_open_projects()])."
+		return last_project_error
+	return null
+
 /datum/scp_research_director/proc/create_project(title, description, list/scp_targets, required_points, mob/proposer, template_id = null, team_id = null)
 	if(!title || !required_points)
 		return null
@@ -322,6 +389,9 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	project.title = title
 	project.description = description
 	project.scp_targets = scp_targets ? scp_targets.Copy() : list()
+	if(validate_new_project(template_id, project.scp_targets, null))
+		qdel(project)
+		return null
 	project.required_points = required_points
 	project.proposed_by = proposer ? strip_html_properly(key_name(proposer)) : "system"
 	project.proposed_by_ckey = proposer ? proposer.ckey : null
@@ -365,6 +435,12 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 /datum/scp_research_director/proc/approve_project(datum/scp_research_project/project, mob/approver)
 	if(!project || project.status != PROJECT_PROPOSED)
 		return FALSE
+	last_project_error = validate_new_project(project.template_id, project.scp_targets, project)
+	if(last_project_error)
+		return FALSE
+	if(get_active_project_count() >= get_max_active_projects())
+		last_project_error = "Active project limit reached ([get_active_project_count()]/[get_max_active_projects()]). Revoke or complete an active project first."
+		return FALSE
 	project.status = PROJECT_ACTIVE
 	project.approved_by = approver ? strip_html_properly(key_name(approver)) : "system"
 	project.approval_time = world.time
@@ -379,7 +455,30 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	record_safety_violation("revoked_project")
 	return TRUE
 
+/datum/scp_research_director/proc/check_project_milestones(datum/scp_research_project/project)
+	if(!project || project.required_points <= 0)
+		return
+	var/pct = project.required_points > 0 ? (project.contributed_points * 100) / project.required_points : 0
+	for(var/milestone in list(25, 50, 75))
+		if(pct < milestone || (milestone in project.milestones_reached))
+			continue
+		project.milestones_reached += milestone
+		add_research_log("PROJECT", "Project '[project.title]' reached [milestone]% completion milestone.")
+		if(project.milestone_xp > 0 && SSresearcher_progression)
+			for(var/ckey in project.contributors)
+				if(!ckey)
+					continue
+				var/datum/researcher_profile/profile = SSresearcher_progression.get_profile(ckey)
+				if(!profile)
+					continue
+				SSresearcher_progression.award_xp(profile, project.milestone_xp, "project_milestone:[project.id]:[milestone]")
+				var/client/C = GLOB.ckey_directory[ckey]
+				if(C?.mob)
+					to_chat(C.mob, SPAN_NOTICE("<b>Research Project:</b> '[project.title]' reached [milestone]% completion (+[project.milestone_xp] XP)."))
+
 /datum/scp_research_director/proc/complete_project(datum/scp_research_project/project)
+	if(!project || project.status != PROJECT_ACTIVE)
+		return
 	project.status = PROJECT_COMPLETED
 	project.completion_time = world.time
 	// Completing a project pays out a breakthrough bonus to the site pool.
@@ -648,6 +747,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/insight_bonus = clamp(get_tech_effect("insight_progress"), 0, 0.75)
 	if(discoverer?.ckey && SSresearcher_progression)
 		insight_bonus += SSresearcher_progression.get_insight_progress_bonus(discoverer.ckey)
+	insight_bonus += clamp(get_buff_bonus("insight_progress"), 0, 1)
 	if(insight_bonus > 0)
 		target = max(1, round(target * (1 - clamp(insight_bonus, 0, 0.85))))
 	if(tech_tree.record_insight_progress(trigger_id, current, target))
@@ -825,6 +925,8 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 	var/reward_unlock_cm_node = FALSE
 	var/reward_scp_points = 0
 	var/reward_bonus_points = 0
+	var/milestone_xp = 10
+	var/list/milestones_reached = list()
 	var/list/contributors = list()  // ckeys of researchers who joined
 	var/list/contributor_credit = list() // ckey -> credited site points
 	var/list/contribution_log = list()
@@ -851,6 +953,7 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		parts += "+[reward_scp_points] SCP points to targeted anomaly"
 	if(reward_bonus_points > 0)
 		parts += "+[reward_bonus_points] bonus site points"
+	parts += "milestone bonuses at 25/50/75%"
 	parts += "breakthrough site pool bonus"
 	return jointext(parts, "; ")
 
@@ -880,6 +983,8 @@ GLOBAL_DATUM_INIT(scp_research_director, /datum/scp_research_director, new)
 		"contributors" = contributor_names,
 		"contributors_raw" = contributors,
 		"contributor_credit" = credit_rows,
+		"milestones_reached" = milestones_reached,
+		"milestone_xp" = milestone_xp,
 	)
 
 
@@ -982,6 +1087,7 @@ GLOBAL_LIST_EMPTY(scp_project_templates)
 		parts += "+[reward_scp_points] SCP points to targeted anomaly"
 	if(reward_bonus_points > 0)
 		parts += "+[reward_bonus_points] bonus site points"
+	parts += "milestone bonuses at 25/50/75%"
 	parts += "breakthrough site pool bonus"
 	return jointext(parts, "; ")
 

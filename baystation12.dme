@@ -3489,6 +3489,7 @@
 #include "code\modules\SCP\research\researcher_progression.dm"
 #include "code\modules\SCP\research\equipment\anomaly_scanner.dm"
 #include "code\modules\SCP\research\equipment\containment_meter.dm"
+#include "code\modules\SCP\research\equipment\scranton_anchor.dm"
 #include "code\modules\SCP\research\equipment\fire_retardant_sprinkler.dm"
 #include "code\modules\SCP\research\equipment\scp_tablet.dm"
 #include "code\modules\SCP\research\programs\research_laboratory.dm"
