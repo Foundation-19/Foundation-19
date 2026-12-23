@@ -42,6 +42,11 @@
 	var/atom/movable/screen/fov/fov_mask/fov_mask
 	var/usefov = 1
 
+/mob/living/carbon/human/ssd_check()
+	if(SCP)
+		return FALSE
+	return ..()
+
 /mob/living/carbon/human/Life()
 	set invisibility = 0
 	set background = BACKGROUND_ENABLED

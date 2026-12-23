@@ -57,6 +57,9 @@
 	var/scp106_ai_phase_busy = FALSE
 	var/scp106_ai_pocket_busy = FALSE
 	var/scp106_ai_corrode_busy = FALSE
+	var/scp106_ai_range = 30
+	var/scp106_escape_direction = 0
+	var/next_escape_try = 0
 
 
 /mob/living/carbon/human/scp106/Initialize(mapload, new_species = "SCP-106")
@@ -472,7 +475,37 @@
 	pixel_x = 0
 	pixel_y = 0
 
-/mob/living/carbon/human/scp106/proc/wall_unphase()
+/mob/living/carbon/human/scp106/proc/scp106_find_wall_exit(turf/wall_turf, preferred_dir = dir)
+	if(!wall_turf)
+		return null
+	var/turf/preferred = preferred_dir ? get_step(wall_turf, preferred_dir) : null
+	if(preferred && isfloor(preferred) && !preferred.density)
+		var/preferred_blocked = FALSE
+		for(var/atom/movable/AM in preferred)
+			if(AM.density)
+				preferred_blocked = TRUE
+				break
+		if(!preferred_blocked)
+			return preferred
+	var/turf/fallback = null
+	for(var/d in GLOB.alldirs)
+		var/turf/candidate = get_step(wall_turf, d)
+		if(!candidate || candidate.density || !isfloor(candidate))
+			continue
+		var/blocked = FALSE
+		for(var/atom/movable/AM in candidate)
+			if(AM.density)
+				blocked = TRUE
+				break
+		if(blocked)
+			continue
+		if(!fallback)
+			fallback = candidate
+		if(d == dir)
+			return candidate
+	return fallback
+
+/mob/living/carbon/human/scp106/proc/wall_unphase(unphase_time = 8 SECONDS)
 	set name = "Leave wall"
 	set category = "SCP"
 	set desc = "Leave the wall to reappear in that location."
@@ -480,23 +513,29 @@
 	if(!phasing)
 		return
 
-	var/turf/exit = get_turf(WallEye)
-	if(!exit?.is_phasable())
+	var/turf/wall_turf = get_turf(WallEye)
+	if(!wall_turf?.is_phasable())
+		return
+	var/turf/exit = scp106_find_wall_exit(wall_turf)
+	if(!exit)
+		exit = pick_turf_in_range(wall_turf, 5, list(GLOBAL_PROC_REF(isfloor)))
+	if(!exit)
 		return
 
-	var/old_color = exit.color
-	playsound(exit, pick('sounds/scp/106/wall_decay.ogg'), 35, FALSE)
-	animate(exit, color = "#555555", time = 5 SECONDS)
+	var/old_color = wall_turf.color
+	playsound(wall_turf, pick('sounds/scp/106/wall_decay.ogg'), 35, FALSE)
+	animate(wall_turf, color = "#555555", time = 5 SECONDS)
 
-	if(!do_after(src, 8 SECONDS, WallEye, bonus_percentage = 25))
-		animate(exit, color = old_color, time = 2 SECONDS)
+	if(!do_after(src, unphase_time, WallEye, bonus_percentage = 25))
+		animate(wall_turf, color = old_color, time = 2 SECONDS)
 		return
 
 	forceMove(exit)
+	dir = get_dir(wall_turf, exit)
 	WallEye.release(src)
 	WallEye.forceMove(src)
 	phasing = FALSE
-	animate(exit, color = old_color, time = (30 SECONDS))
+	animate(wall_turf, color = old_color, time = (30 SECONDS))
 
 // Spooky sounds
 /mob/living/carbon/human/scp106/proc/audible_breathe()
@@ -825,7 +864,7 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 		return
 	sense_cooldown = world.time + 15 SECONDS
 	var/list/found = list()
-	for(var/mob/living/carbon/human/H in range(15, src))
+	for(var/mob/living/carbon/human/H in range(scp106_ai_range, src))
 		if(H == src || H.stat == DEAD || H.SCP)
 			continue
 		found += "[H.real_name] ([get_dist(src, H)] tiles)"
@@ -867,15 +906,20 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 /mob/living/carbon/human/scp106/proc/scp106_ai_is_busy()
 	return scp106_ai_phase_busy || scp106_ai_pocket_busy || scp106_ai_corrode_busy
 
-/mob/living/carbon/human/scp106/proc/scp106_find_prey(max_range = 15)
+/mob/living/carbon/human/scp106/proc/scp106_find_prey(max_range = 30)
 	var/mob/living/carbon/human/best
-	var/best_dist = max_range + 1
+	var/best_score = -INFINITY
 	for(var/mob/living/carbon/human/H in range(max_range, src))
 		if(!is_valid_ai_target(H))
 			continue
 		var/dist = get_dist(src, H)
-		if(dist < best_dist)
-			best_dist = dist
+		var/score = max_range - dist
+		if(H.health && H.maxHealth && H.health <= H.maxHealth * 0.5)
+			score += 5
+		if(H.stat != CONSCIOUS)
+			score += 10
+		if(score > best_score)
+			best_score = score
 			best = H
 	return best
 
@@ -932,6 +976,26 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human/scp106, scp106_ai_run_wall_phase))
 	return TRUE
 
+/mob/living/carbon/human/scp106/proc/scp106_begin_escape_phase(direction)
+	if(phasing || scp106_ai_phase_busy || !WallEye || !direction)
+		return FALSE
+	var/turf/step_turf = get_step(src, direction)
+	if(!step_turf?.is_phasable())
+		return FALSE
+	dir = direction
+	scp106_ai_phase_busy = TRUE
+	INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human/scp106, scp106_ai_run_wall_phase))
+	return TRUE
+
+/mob/living/carbon/human/scp106/proc/scp106_phase_step_direction(direction)
+	if(!phasing || !WallEye || !direction)
+		return FALSE
+	var/turf/next = get_step(WallEye, direction)
+	if(!next || !next.is_phasable())
+		return FALSE
+	WallEye.EyeMove(direction)
+	return TRUE
+
 /mob/living/carbon/human/scp106/proc/scp106_ai_run_wall_phase()
 	wall_phase()
 	scp106_ai_phase_busy = FALSE
@@ -939,15 +1003,17 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 /mob/living/carbon/human/scp106/proc/scp106_end_phase()
 	if(!phasing || scp106_ai_phase_busy)
 		return FALSE
-	var/turf/exit = get_turf(WallEye)
-	if(!exit || !exit.is_phasable())
+	var/turf/wall_turf = get_turf(WallEye)
+	if(!wall_turf || !wall_turf.is_phasable())
+		return FALSE
+	if(!scp106_find_wall_exit(wall_turf))
 		return FALSE
 	scp106_ai_phase_busy = TRUE
 	INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human/scp106, scp106_ai_run_wall_unphase))
 	return TRUE
 
 /mob/living/carbon/human/scp106/proc/scp106_ai_run_wall_unphase()
-	wall_unphase()
+	wall_unphase(3 SECONDS)
 	scp106_ai_phase_busy = FALSE
 
 /mob/living/carbon/human/scp106/proc/scp106_phase_step(atom/target)
@@ -1014,6 +1080,9 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 		return BT_RUNNING
 	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
 	if(!istype(target) || QDELETED(target) || target.z != oldman.z || !oldman.is_valid_ai_target(target))
+		if(oldman.scp106_escape_direction && oldman.scp106_phase_step_direction(oldman.scp106_escape_direction))
+			return BT_RUNNING
+		oldman.scp106_escape_direction = 0
 		oldman.scp106_end_phase()
 		return BT_RUNNING
 	if(get_dist(get_turf(oldman), target) <= 2)
@@ -1054,7 +1123,7 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	if(!istype(oldman))
 		return BT_FAILURE
 	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
-	if(istype(target) && !QDELETED(target) && target.z == oldman.z && get_dist(oldman, target) <= 16 && oldman.is_valid_ai_target(target))
+	if(istype(target) && !QDELETED(target) && target.z == oldman.z && get_dist(oldman, target) <= oldman.scp106_ai_range + 2 && oldman.is_valid_ai_target(target))
 		controller.set_blackboard_key(AI_BB_LAST_SEEN, get_turf(target))
 		return BT_SUCCESS
 	if(target && (QDELETED(target) || !oldman.is_valid_ai_target(target)))
@@ -1063,9 +1132,9 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 		return BT_FAILURE
 	next_scan = world.time + scan_interval
 	var/mob/living/carbon/human/previous_target = controller.get_blackboard_value(AI_BB_TARGET)
-	target = oldman.scp106_find_prey(15)
+	target = oldman.scp106_find_prey(oldman.scp106_ai_range)
 	if(!target)
-		var/mob/living/heard = controller.find_heard_target(15)
+		var/mob/living/heard = controller.find_heard_target(oldman.scp106_ai_range)
 		if(ishuman(heard))
 			target = heard
 	if(target)
@@ -1076,6 +1145,46 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 		return BT_SUCCESS
 	controller.clear_blackboard_key(AI_BB_TARGET)
 	return BT_FAILURE
+
+/datum/bt_node/action/scp106_escape_think
+/datum/bt_node/action/scp106_escape_think/tick(datum/ai_controller/controller)
+	var/mob/living/carbon/human/scp106/oldman = controller.get_pawn()
+	if(!istype(oldman) || oldman.stat == DEAD)
+		return BT_FAILURE
+	if(controller.get_blackboard_value(AI_BB_TARGET) || oldman.scp106_in_pocket_dimension())
+		return BT_FAILURE
+	if(oldman.phasing || oldman.scp106_ai_is_busy())
+		return BT_RUNNING
+	if(oldman.spawn_area && get_area(oldman) != oldman.spawn_area)
+		oldman.scp106_escape_direction = 0
+		return BT_FAILURE
+	if(!scp_can_autonomously_breach(oldman))
+		oldman.scp106_escape_direction = 0
+		return BT_FAILURE
+	if(!oldman.scp106_escape_direction && world.time < oldman.next_escape_try)
+		return BT_FAILURE
+	if(!oldman.scp106_escape_direction)
+		oldman.scp106_escape_direction = pick(GLOB.alldirs)
+	var/direction = oldman.scp106_escape_direction
+	var/turf/next = get_step(oldman, direction)
+	if(!next)
+		oldman.scp106_escape_direction = 0
+		oldman.next_escape_try = world.time + 5
+		return BT_FAILURE
+	if(next.is_phasable())
+		if(oldman.scp106_begin_escape_phase(direction))
+			return BT_RUNNING
+		oldman.scp106_escape_direction = 0
+		oldman.next_escape_try = world.time + 5
+		return BT_FAILURE
+	for(var/obj/O in next)
+		if(oldman.scp106_can_corrode(O) && oldman.scp106_corrode_object(O))
+			return BT_RUNNING
+	var/move_result = controller.move_to_turf(next)
+	if(move_result == MOVEMENT_FAILED)
+		oldman.scp106_escape_direction = 0
+		oldman.next_escape_try = world.time + 5
+	return BT_RUNNING
 
 /datum/bt_node/action/scp106_skill_think
 /datum/bt_node/action/scp106_skill_think/tick(datum/ai_controller/controller)
@@ -1116,7 +1225,8 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	return BT_RUNNING
 
 /datum/ai_controller/scp106
-	var/target_range = 15
+	var/target_range = 30
+	path_max_distance = 45
 	var/list/last_skill_scores = list()
 	var/last_skill_used = null
 	var/next_skill_time = 0
@@ -1195,6 +1305,7 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	hunt_sequence.add_child(hunt_action)
 	root.add_child(hunt_sequence)
 	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/scp106_escape_think)
 	idle.add_child(new /datum/bt_node/action/scp106_skill_think)
 	idle.add_child(new /datum/bt_node/action/wander)
 	root.add_child(idle)

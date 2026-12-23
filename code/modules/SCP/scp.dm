@@ -213,6 +213,15 @@
 		research = GLOB.scp_research_tracker.get_research(A.SCP.designation)
 	return research && research.containment_status == SCP_BREACHED
 
+/proc/scp_has_nearby_reacting_player(mob/living/scp_mob, react_range = 15)
+	if(!scp_mob)
+		return FALSE
+	for(var/mob/living/carbon/human/H in range(react_range, scp_mob))
+		if(H == scp_mob || !H.client || H.stat == DEAD || H.SCP)
+			continue
+		return TRUE
+	return FALSE
+
 /proc/scp_can_run_autonomous_ai(mob/living/M)
 	if(!istype(M) || !M.SCP)
 		return TRUE
@@ -223,9 +232,9 @@
 	if(M.SCP.classification == SCP_SAFE)
 		return M.SCP.has_minimum_players()
 	if(scp_lowpop_suppression_active())
-		return FALSE
+		return scp_has_nearby_reacting_player(M)
 	if(!M.SCP.has_minimum_players())
-		return FALSE
+		return scp_has_nearby_reacting_player(M)
 	var/datum/storyteller_policy/policy = SSintensity_director ? SSintensity_director.policy : null
 	if(policy && !policy.allow_automatic_containment_threats)
 		return FALSE
