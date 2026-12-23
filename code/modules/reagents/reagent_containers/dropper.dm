@@ -68,6 +68,15 @@
 
 			return
 
+		else if(istype(target, /obj/item/clothing/mask/smokable/cigarette))
+			// Cigarettes aren't open containers, so fill them directly; at most 5 units per cigarette
+			var/space = min(target.reagents.get_free_space(), 5 - target.reagents.total_volume)
+			if(space <= 0)
+				to_chat(user, SPAN_NOTICE("[target] can't soak up any more."))
+				return
+			trans = reagents.trans_to_obj(target, min(amount_per_transfer_from_this, space))
+			to_chat(user, SPAN_NOTICE("You transfer [trans] units of the solution."))
+
 		else
 			trans = reagents.splash(target, amount_per_transfer_from_this, max_spill=0) //sprinkling reagents on generic non-mobs. Droppers are very precise
 			to_chat(user, SPAN_NOTICE("You transfer [trans] units of the solution."))
