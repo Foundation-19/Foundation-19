@@ -62,10 +62,18 @@
 	// Share of the hit that armor stopped, worked out even when armor soaked all of the damage so the hit's effects scale too.
 	// on_hit() takes it as a percentage (0 to 100), like every other caller of on_hit() and the melee code.
 	. = get_blocked_ratio(def_zone, P.damage_type, flags, P.armor_penetration, P.damage)
+	var/wear = P.nodamage ? 0 : P.get_armor_wear() // read before on_hit(), that can change or delete the round
 	P.on_hit(src, . * 100, def_zone)
+	// last on purpose, this hit's damage, stun and pain all met the armor in the same condition
+	if(wear)
+		wear_armor(def_zone, wear)
 
 	if(ai_holder && P.firer)
 		ai_holder.react_to_attack(P.firer)
+
+// wears down whatever protects the zone, only humans have gear that wears
+/mob/living/proc/wear_armor(def_zone, amount)
+	return
 
 // For visuals and blood splatters etc
 /mob/living/proc/bullet_impact_visuals(obj/item/projectile/P, def_zone, damage)
