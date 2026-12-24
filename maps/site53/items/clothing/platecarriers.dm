@@ -62,7 +62,7 @@
 	item_state = "mtf_vest"
 	body_parts_covered = UPPER_TORSO|ARMS
 	cold_protection = UPPER_TORSO|ARMS
-	armor = list(melee = 60, bullet = 70, laser = 50, energy = 30, bomb = 15, bio = 90, rad = 10)
+	armor = list(melee = 40, bullet = 60, laser = 40, energy = 30, bomb = 15, bio = 70, rad = 10)
 
 /obj/item/clothing/suit/armor/mtf/heavy
 	name = "heavy task force armored vest"
@@ -71,7 +71,7 @@
 	item_state = "mtf_heavyvest"
 	body_parts_covered = UPPER_TORSO|LOWER_TORSO|ARMS
 	cold_protection = UPPER_TORSO|LOWER_TORSO|ARMS
-	armor = list(melee = 70, bullet = 90, laser = 60, energy = 40, bomb = 25, bio = 90, rad = 10)
+	armor = list(melee = 50, bullet = 70, laser = 50, energy = 30, bomb = 25, bio = 70, rad = 10)
 
 /obj/item/clothing/head/helmet/mtf
 	name = "task force armored helmet"

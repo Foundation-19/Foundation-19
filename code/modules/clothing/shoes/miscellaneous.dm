@@ -72,7 +72,7 @@
 	desc = "Some very long boots that go up to the knees, mainly for airtight suits, they are incredibly resistant and tough, mainly used by Mobile Task Forces."
 	icon_state = "mtf_boots"
 	force = 10
-	armor = list(melee = 60, bullet = 70, laser = 40, energy = 30, bomb = 10, bio = 90, rad = 0)
+	armor = list(melee = 20, bullet = 30, laser = 20, energy = 10, bomb = 10, bio = 70, rad = 0)
 	item_flags = ITEM_FLAG_NOSLIP | ITEM_FLAG_THICKMATERIAL
 	siemens_coefficient = 0.6
 

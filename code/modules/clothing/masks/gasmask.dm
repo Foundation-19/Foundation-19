@@ -310,4 +310,4 @@
 	flags_inv = HIDEEARS|HIDEFACE|BLOCKHAIR
 	body_parts_covered = HEAD|FACE|EYES
 	cold_protection = HEAD
-	armor = list(melee = 20, bullet = 30, bio = 90, rad = 10)
+	armor = list(melee = 10, bullet = 20, bio = 70, rad = 10)

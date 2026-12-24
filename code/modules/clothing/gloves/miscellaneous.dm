@@ -198,7 +198,7 @@
 	item_state = "mtf_gloves"
 	icon_state = "mtf_gloves"
 	force = 10
-	armor = list(melee = 50, bullet = 60, laser = 30, energy = 20, bomb = 10, bio = 90, rad = 0)
+	armor = list(melee = 20, bullet = 30, laser = 20, energy = 10, bomb = 10, bio = 70, rad = 0)
 
 /obj/item/clothing/gloves/thick/duty
 	desc = "These brown duty gloves are made from a durable synthetic."
