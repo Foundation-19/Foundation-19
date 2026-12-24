@@ -63,6 +63,8 @@
 	var/armor_type = /datum/extension/armor
 	var/list/armor
 	var/armor_degradation_speed //How fast armor will degrade, multiplier to blocked damage to get armor damage value.
+	var/armor_integrity = 0 // wear this takes before it breaks, 0 for armor that never wears out
+	var/armor_material = ARMOR_MATERIAL_METAL // which impact sounds it makes, only read when armor_integrity is set
 	var/list/allowed = null //suit storage stuff.
 	var/obj/item/device/uplink/hidden_uplink = null // All items can have an uplink hidden inside, just remember to add the triggers.
 	var/zoomdevicename = null //name used for message when binoculars/scope is used
@@ -113,7 +115,11 @@
 	if(islist(armor))
 		for(var/type in armor)
 			if(armor[type]) // Don't set it if it gives no armor anyway, which is many items.
-				set_extension(src, armor_type, armor, armor_degradation_speed)
+				if(armor_integrity)
+					set_extension(src, /datum/extension/armor/ablative/integrity, armor)
+					AddElement(/datum/element/armor_impact, armor_material)
+				else
+					set_extension(src, armor_type, armor, armor_degradation_speed)
 				break
 
 /obj/item/Destroy()
