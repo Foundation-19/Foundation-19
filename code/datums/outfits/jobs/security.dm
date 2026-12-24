@@ -26,7 +26,7 @@
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/zcseclvl4hcz
 	l_ear = /obj/item/device/radio/headset/heads/cos
-	suit = /obj/item/clothing/suit/armor/pcarrier/scp/tactical
+	suit = /obj/item/clothing/suit/armor/pcarrier/scp/command
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
 	backpack_contents = list(/obj/item/clothing/head/beret/sec = 1, /obj/item/device/radio = 1)
@@ -59,7 +59,7 @@
 	shoes = /obj/item/clothing/shoes/dutyboots
 	id_type = /obj/item/card/id/zcseclvl4ez
 	l_ear = /obj/item/device/radio/headset/heads/cos
-	suit = /obj/item/clothing/suit/armor/pcarrier/scp/medium
+	suit = /obj/item/clothing/suit/armor/pcarrier/scp/command
 	l_pocket = /obj/item/handcuffs
 	r_pocket = /obj/item/melee/telebaton
 	backpack_contents = list(/obj/item/clothing/head/beret/sec/corporate/hos = 1)
