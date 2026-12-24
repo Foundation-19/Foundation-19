@@ -61,7 +61,7 @@
 		if(1.0)
 			for(var/atom/movable/AM in contents)
 				AM.dropInto(loc)
-				AM.ex_act(severity++)
+				AM.ex_act(severity + 1)
 
 			qdel(src)
 			return
@@ -69,7 +69,7 @@
 			if(prob(50))
 				for(var/atom/movable/AM in contents)
 					AM.dropInto(loc)
-					AM.ex_act(severity++)
+					AM.ex_act(severity + 1)
 
 				qdel(src)
 				return
