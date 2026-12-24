@@ -20,6 +20,11 @@
 /datum/robot_component/New(mob/living/silicon/robot/R)
 	src.owner = R
 
+/datum/robot_component/Destroy()
+	owner = null
+	wrapped = null
+	return ..()
+
 /datum/robot_component/proc/accepts_component(obj/item/thing)
 	. = istype(thing, external_type)
 
@@ -115,6 +120,10 @@
 	max_damage = 50
 	var/obj/item/cell/stored_cell = null
 
+/datum/robot_component/cell/Destroy()
+	stored_cell = null
+	return ..()
+
 /datum/robot_component/cell/destroy()
 	..()
 	stored_cell = owner.cell
@@ -159,6 +168,10 @@
 /datum/robot_component/camera/New(mob/living/silicon/robot/R)
 	..()
 	camera = R.camera
+
+/datum/robot_component/camera/Destroy()
+	camera = null
+	return ..()
 
 /datum/robot_component/camera/update_power_state()
 	..()

@@ -69,6 +69,8 @@
 	QDEL_NULL(idcard)
 	for(var/datum/alarm_handler/AH as anything in SSalarm.handlers)
 		AH.unregister_alarm(src)
+	for(var/image/hud_image in hud_list)
+		hud_image.loc = null
 	return ..()
 
 /mob/living/silicon/fully_replace_character_name(new_name)
