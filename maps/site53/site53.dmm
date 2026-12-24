@@ -1203,24 +1203,9 @@
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/medical/morgue)
 "alZ" = (
-/obj/structure/table/reinforced,
-/obj/machinery/button/blast_door{
-	dir = 4;
-	id_tag = "ULCZ Checkpoint Lockdown Lower";
-	name = "LCZ Southern Entrance Checkpoint Lockdown Control";
-	req_access = list("ACCESS_SECURITY_LEVEL1")
-	},
-/obj/structure/window/reinforced{
-	dir = 1
-	},
-/obj/structure/window/reinforced{
-	dir = 0
-	},
-/obj/structure/window/reinforced{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/monotile,
-/area/site53/lowertrams/brownline)
+/obj/effect/floor_decal/corner/b_green/border,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "amc" = (
 /obj/structure/table/standard,
 /obj/structure/window/reinforced{
@@ -13751,11 +13736,24 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/controlroom)
 "cDJ" = (
-/obj/effect/floor_decal/corner/b_green/border{
-	dir = 4
+/obj/structure/table/reinforced,
+/obj/machinery/button/blast_door{
+	dir = 4;
+	id_tag = "ULCZ Checkpoint Lockdown Lower";
+	name = "LCZ Southern Entrance Checkpoint Lockdown Control";
+	req_access = list("ACCESS_SECURITY_LEVEL1")
 	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
+/obj/structure/window/reinforced{
+	dir = 1
+	},
+/obj/structure/window/reinforced{
+	dir = 0
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/brownline)
 "cDM" = (
 /obj/machinery/light{
 	dir = 4
@@ -28456,6 +28454,11 @@
 	},
 /obj/machinery/status_display{
 	pixel_x = 32
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "UHCZ Western Lockdown";
+	name = "UHCZ Western Lockdown";
+	req_access = list("ACCESS_SECURITY_LEVEL3")
 	},
 /turf/simulated/floor/tiled/vertical,
 /area/site53/uhcz/scp106containment)
@@ -43338,18 +43341,6 @@
 	},
 /turf/simulated/floor/carpet/red,
 /area/site53/uez/equipmentroom)
-"ibs" = (
-/obj/structure/table/rack,
-/obj/effect/floor_decal/corner/red/mono,
-/obj/item/clothing/accessory/armorplate/medium,
-/obj/item/clothing/accessory/armorplate/medium,
-/obj/item/clothing/accessory/armorplate/medium,
-/obj/item/clothing/accessory/armorplate/medium,
-/obj/item/clothing/accessory/armorplate/medium,
-/obj/item/clothing/accessory/armorplate/medium,
-/obj/item/clothing/accessory/armorplate/medium,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/lhcz/hczguardgear)
 "ibt" = (
 /obj/effect/floor_decal/corner/green/border{
 	dir = 1
@@ -59710,6 +59701,10 @@
 	},
 /turf/simulated/floor/plating,
 /area/site53/llcz/mining/miningops)
+"ldR" = (
+/obj/effect/paint_stripe/brown,
+/turf/simulated/wall/titanium,
+/area/space)
 "ldT" = (
 /obj/effect/floor_decal/corner/research/border{
 	dir = 1
@@ -69001,12 +68996,6 @@
 /obj/item/folder/red,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
-"mRY" = (
-/obj/effect/floor_decal/corner/b_green/border{
-	dir = 1
-	},
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "mSa" = (
 /obj/structure/filingcabinet,
 /obj/effect/floor_decal/corner/beige/border,
@@ -76651,9 +76640,6 @@
 /obj/machinery/reagent_temperature,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/researchanddevelopment)
-"osJ" = (
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "osQ" = (
 /obj/effect/paint_stripe/gray,
 /obj/effect/paint_stripe/red,
@@ -77035,9 +77021,17 @@
 /turf/simulated/floor/tiled,
 /area/site53/uhcz/scp247observation)
 "owF" = (
-/obj/effect/paint_stripe/brown,
-/turf/simulated/wall/titanium,
-/area/space)
+/obj/structure/table/rack,
+/obj/effect/floor_decal/corner/red/mono,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/lhcz/hczguardgear)
 "owH" = (
 /obj/structure/flora/pottedplant/floorleaf,
 /obj/effect/floor_decal/corner/b_green/diagonal,
@@ -80578,6 +80572,12 @@
 	initial_gas = list("oxygen"=21.8366,"nitrogen"=82.1472)
 	},
 /area/site53/ulcz/maintenance)
+"peT" = (
+/obj/effect/floor_decal/corner/b_green/border{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "peY" = (
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /obj/machinery/photocopier{
@@ -93556,6 +93556,9 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
+"rvZ" = (
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "rwc" = (
 /obj/effect/floor_decal/corner/red/border,
 /obj/machinery/status_display{
@@ -93951,6 +93954,12 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/equipmentroom)
+"rzD" = (
+/obj/effect/floor_decal/corner/b_green/border{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/dark/monotile,
+/area/site53/llcz/entrance_checkpoint)
 "rzE" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/supply,
 /obj/machinery/door/airlock/engineering{
@@ -118646,10 +118655,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/roboticsupr)
-"weq" = (
-/obj/effect/floor_decal/corner/b_green/border,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "wev" = (
 /obj/structure/cable{
 	d1 = 2;
@@ -210699,10 +210704,10 @@ gqd
 gqd
 gqd
 qId
-mRY
-osJ
-osJ
-weq
+rzD
+rvZ
+rvZ
+alZ
 kYI
 gXR
 nwr
@@ -210956,10 +210961,10 @@ tog
 gqd
 mpg
 qId
-mRY
-osJ
+rzD
+rvZ
 iTj
-weq
+alZ
 jHf
 cxl
 kCO
@@ -211213,10 +211218,10 @@ jQd
 gqd
 mpg
 qId
-mRY
-osJ
-osJ
-weq
+rzD
+rvZ
+rvZ
+alZ
 aey
 gXR
 nwr
@@ -211471,8 +211476,8 @@ gqd
 mpg
 qId
 xFo
-cDJ
-cDJ
+peT
+peT
 mYi
 qId
 nOS
@@ -217635,8 +217640,8 @@ mpg
 mpg
 mpg
 mpg
-owF
-owF
+ldR
+ldR
 ceE
 qId
 jzj
@@ -217893,7 +217898,7 @@ pMw
 pMw
 pMw
 pMw
-alZ
+cDJ
 ceE
 qId
 eCP
@@ -239509,7 +239514,7 @@ wcs
 rav
 mpj
 rav
-ibs
+owF
 voI
 lpA
 rav
