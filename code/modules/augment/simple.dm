@@ -16,8 +16,16 @@
 		UnregisterSignal(holding, COMSIG_DROPPED_ITEM)
 		if(holding.loc == src)
 			qdel(holding)
+		else
+			holding.canremove = 1 // still deployed; without this it can never be put down
 		holding = null
 	return ..()
+
+// removed() calls this while the owner and the limb are still set
+/obj/item/organ/internal/augment/active/simple/onRemove()
+	if(holding)
+		retract()
+	..()
 
 /obj/item/organ/internal/augment/active/simple/proc/holding_dropped()
 

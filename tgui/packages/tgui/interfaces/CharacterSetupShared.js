@@ -159,3 +159,38 @@ export const PriorityButtons = ({ job, level, act }) => (
     </TermButton>
   </Box>
 );
+
+/* type, colour and side choices of one selected piece of gear */
+export const GearTweaks = ({ gear, act }) => {
+  if (!gear.selected || !gear.tweaks) return null;
+  return gear.tweaks.map((tweak, ti) => (
+    <Box key={ti} style={{ marginBottom: '4px', marginLeft: '16px' }}>
+      {tweak.options ? (
+        <Box>
+          <Box style={{ fontSize: '10px', color: C.textDim, marginBottom: '2px' }}>
+            {/color$/.test(tweak.tweak_type || '') ? (
+              <Box inline
+                width="10px"
+                height="10px"
+                style={{ background: tweak.current, border: '1px solid #555', marginRight: '4px', verticalAlign: 'middle' }} />
+            ) : null}
+            {tweak.contents}
+          </Box>
+          <Dropdown
+            width="100%"
+            displayText={tweak.current || 'SELECT'}
+            options={tweak.options.map((o) => ({ value: o.name, displayText: o.name }))}
+            onSelected={(val) => act('gear_tweak', { gear_ref: gear.ref, tweak_ref: tweak.ref, selected_path: val })}
+          />
+        </Box>
+      ) : (
+        <Box style={{ fontSize: '10px', color: C.textDim }}>
+          <Button
+            content={tweak.contents}
+            onClick={() => act('gear_tweak', { gear_ref: gear.ref, tweak_ref: tweak.ref })}
+            style={{ fontSize: '10px', padding: '0 4px' }} />
+        </Box>
+      )}
+    </Box>
+  ));
+};
