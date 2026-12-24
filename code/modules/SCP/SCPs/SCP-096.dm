@@ -320,11 +320,11 @@
 				return
 			//Pick the first living target
 			for(var/mob/living/carbon/human/Ptarget in targets)
-				if(Ptarget && Ptarget.stat != DEAD)
+				if(!QDELETED(Ptarget) && Ptarget.stat != DEAD)
 					target = Ptarget
 					break
 			//All targets dead -> calm down
-			if(!target || target.stat == DEAD)
+			if(QDELETED(target) || target.stat == DEAD)
 				return_to_docile()
 				return
 			//If we havent found a path for any of our targets, we notify admins and switch ourselves to the first target in our list. Path code will also use byond's inherent pathfinding for this life call.

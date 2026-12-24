@@ -1280,7 +1280,7 @@
 		var/isRemoteObserve = 0
 		if(z_eye && client.eye == z_eye && !is_physically_disabled())
 			isRemoteObserve = 1
-		else if((mRemote in mutations) && remoteview_target)
+		else if((mRemote in mutations) && !QDELETED(remoteview_target))
 			if(remoteview_target.stat == CONSCIOUS)
 				isRemoteObserve = 1
 		if(!isRemoteObserve && client && !client.adminobs)

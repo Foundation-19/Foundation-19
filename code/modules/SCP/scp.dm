@@ -162,8 +162,7 @@
 	// A ghost possessing an SCP becomes a round participant.
 	if(!possessor?.ckey)
 		return
-	if(!(possessor in GLOB.round_player_list))
-		GLOB.round_player_list += possessor
+	GLOB.round_player_list |= weakref(possessor)
 
 /// Generic takeover announcement, fired by every possession flow once the
 /// ckey transfer succeeds. Facility staff learn the anomaly just woke up.

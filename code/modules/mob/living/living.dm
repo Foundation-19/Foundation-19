@@ -915,6 +915,12 @@ default behaviour is:
 		aimed.Cut()
 	QDEL_NULL(psi)
 	QDEL_NULL(say_list)
+	QDEL_NULL(mood_datum)
+	for(var/datum/status_effect/effect as anything in status_effects)
+		if(effect.on_remove_on_mob_delete)
+			qdel(effect)
+		else
+			effect.be_replaced()
 
 	if(auras)
 		for(var/a in auras)
