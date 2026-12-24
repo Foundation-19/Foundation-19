@@ -724,6 +724,8 @@
 	movement_keys = list()
 	var/list/communication_hotkeys = list()
 	for(var/key in D.key_bindings)
+		if(!D.hotkeys && SSinput.is_printable(key))
+			continue
 		for(var/kb_name in D.key_bindings[key])
 			switch(kb_name)
 				if("North")
@@ -735,16 +737,16 @@
 				if("South")
 					movement_keys[key] = SOUTH
 				if("Say")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=.say")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = ".say"))
 					communication_hotkeys += key
 				if("OOC")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=ooc")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = "ooc"))
 					communication_hotkeys += key
 				if("LOOC")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=looc")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = "looc"))
 					communication_hotkeys += key
 				if("Me")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=.me")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = ".me"))
 					communication_hotkeys += key
 		calculate_move_dir()
 	// winget() does not work for F1 and F2
