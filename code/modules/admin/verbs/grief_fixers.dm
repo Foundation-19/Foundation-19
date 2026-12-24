@@ -17,7 +17,8 @@
 		if(!F.zone || !F.zone.air || !F.zone.air.gas || !F.zone.air.temperature)
 		//all required variables should be in place
 			continue
-		F.zone.air.gas = F.initial_gas.Copy()
+		var/list/starting_gas = F.get_initial_gas()
+		F.zone.air.gas = starting_gas.Copy()
 		F.zone.air.temperature = F.temperature
 		SSair.mark_zone_update(F.zone)
 		changed_zones.Add(F.zone)
