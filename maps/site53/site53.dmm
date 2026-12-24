@@ -857,6 +857,9 @@
 /obj/structure/filingcabinet/golden{
 	pixel_x = 10
 	},
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
 "aiB" = (
@@ -68554,9 +68557,6 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uhcz/scp8containment)
 "mNw" = (
-/obj/machinery/light{
-	dir = 4
-	},
 /obj/machinery/button/blast_door{
 	id_tag = "GCIO";
 	name = "Guard Commander Inner Office";
@@ -94476,13 +94476,6 @@
 	departmentType = 5;
 	pixel_x = 32;
 	name = "Guard Commander Requests Console"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "GCIO";
-	name = "Guard Commander Inner Office";
-	dir = 4;
-	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
-	pixel_x = 25
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
