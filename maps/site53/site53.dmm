@@ -94459,15 +94459,13 @@
 /area/site53/reswing/roboticsupr)
 "rEg" = (
 /obj/effect/floor_decal/corner/red/diagonal,
-/obj/structure/flora/pottedplant/minitree{
-	layer = 2.1
-	},
 /obj/machinery/button/blast_door{
 	id_tag = "UHCZ Checkpoint Access";
 	name = "HCZ Security Center Bypass Control";
 	req_access = list("ACCESS_SECURITY_LEVEL2");
 	pixel_y = 25
 	},
+/obj/structure/flora/pottedplant/minitree,
 /turf/simulated/floor/tiled/dark,
 /area/site53/uhcz/securitypost)
 "rEm" = (
