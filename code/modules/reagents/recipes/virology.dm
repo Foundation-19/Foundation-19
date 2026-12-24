@@ -58,13 +58,14 @@
 	result_amount = 1
 	var/level_min = 1
 	var/level_max = 2
+	var/include_non_natural_symptoms = FALSE
 
 /datum/chemical_reaction/mix_virus/on_reaction(datum/reagents/holder, created_volume)
 	var/datum/reagent/blood/B = locate(/datum/reagent/blood) in holder.reagent_list
 	if(B?.data)
 		var/datum/disease/advance/AD = locate(/datum/disease/advance) in B.data["viruses"]
 		if(AD)
-			AD.Evolve(level_min, level_max)
+			AD.Evolve(level_min, level_max, FALSE, include_non_natural_symptoms)
 		else
 			var/datum/disease/D = locate(/datum/disease) in B.data["viruses"]
 			if(D)
@@ -109,6 +110,12 @@
 	required_reagents = list(/datum/reagent/uranium/uranium_virus_food/stable = 1)
 	level_min = 8
 	level_max = 8
+
+/datum/chemical_reaction/mix_virus/mix_virus_adminordrazine
+	required_reagents = list(/datum/reagent/adminordrazine = 1)
+	level_min = 10
+	level_max = 10
+	include_non_natural_symptoms = TRUE
 
 /datum/chemical_reaction/mix_virus/rem_virus
 	required_reagents = list(/datum/reagent/medicine/stimulant/synaptizine = 1)
