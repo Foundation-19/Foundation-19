@@ -17311,12 +17311,6 @@
 /obj/structure/railing/mapped,
 /turf/simulated/floor,
 /area/site53/engineering/atmosext)
-"dla" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "dlq" = (
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
@@ -57729,14 +57723,6 @@
 /obj/item/reagent_containers/food/drinks/flask/barflask,
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
-"kLl" = (
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "kLn" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
@@ -60305,7 +60291,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/monotile/white,
+/turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp106containment)
 "ljq" = (
 /obj/structure/railing/mapped{
@@ -79119,7 +79105,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/monotile/white,
+/turf/simulated/floor/tiled/corner,
 /area/site53/uhcz/scp106containment)
 "oRo" = (
 /obj/structure/table/rack,
@@ -91809,10 +91795,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
-"rhk" = (
-/obj/effect/paint_stripe/red,
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "rhp" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -129122,17 +129104,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/logistics/logistics)
-"ydN" = (
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "ydO" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -244836,7 +244807,7 @@ aQq
 ieQ
 ieQ
 ieQ
-rhk
+ieQ
 ieQ
 ieQ
 ieQ
@@ -245093,7 +245064,7 @@ mJM
 mJM
 mJM
 sVF
-ydN
+mJM
 oRk
 nWk
 mWz
@@ -245350,7 +245321,7 @@ cSd
 cSd
 cSd
 cSd
-kLl
+cSd
 ljl
 lwH
 teS
@@ -245607,7 +245578,7 @@ tpg
 tpg
 tpg
 tpg
-dla
+tpg
 aZv
 pWk
 hNz
