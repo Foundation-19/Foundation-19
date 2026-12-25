@@ -590,6 +590,7 @@
 	TEST_ASSERT(project.team_id == team.id, "Project should auto-link to the creator's team.")
 	TEST_ASSERT(project.proposed_by_ckey == researcher.ckey && (researcher.ckey in project.contributors), "Project proposer should be recorded as contributor.")
 	TEST_ASSERT(D.approve_project(project, researcher), "Project approval failed.")
+	project.milestones_reached = list(25, 50, 75)
 	var/pool_before = D.site_research_points
 	project.contributed_points = project.required_points - 5
 	D.on_points_earned(research, 10, "phase3_test", researcher)

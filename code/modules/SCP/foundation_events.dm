@@ -472,8 +472,6 @@ SUBSYSTEM_DEF(foundation_events)
 /datum/controller/subsystem/foundation_events/proc/is_event_allowed_for_policy(datum/foundation_event/event, datum/storyteller_policy/policy)
 	if(!event)
 		return FALSE
-	if(event.containment_threat && (scp_lowpop_suppression_active() || get_scp_autonomous_threat_cap() <= 0))
-		return FALSE
 	if(!policy)
 		return TRUE
 	if(event.containment_threat && !policy.allow_automatic_containment_threats)
@@ -485,6 +483,8 @@ SUBSYSTEM_DEF(foundation_events)
 	var/datum/storyteller_policy/policy = get_current_policy()
 	for(var/datum/foundation_event/event in lane_events[lane])
 		if(!event || !event.is_eligible() || event.weight <= 0)
+			continue
+		if(event.containment_threat && (scp_lowpop_suppression_active() || get_scp_autonomous_threat_cap() <= 0))
 			continue
 		if(!is_event_allowed_for_policy(event, policy))
 			continue
