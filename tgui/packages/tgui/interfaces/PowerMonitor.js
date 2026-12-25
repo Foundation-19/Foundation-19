@@ -1,4 +1,4 @@
-import { map, sortBy } from 'common/collections';
+import { filter, map, sortBy } from 'common/collections';
 import { flow } from 'common/fp';
 import { toFixed } from 'common/math';
 import { pureComponentHooks } from 'common/react';
@@ -20,6 +20,23 @@ import {
 import { Window } from '../layouts';
 
 const PEAK_DRAW = 500000;
+const APC_ON = 3;
+
+const areaHasProblems = (area) => {
+  const channelProblem = (status) => Number(status) < APC_ON;
+  if (
+    channelProblem(area.eqp) ||
+    channelProblem(area.lgt) ||
+    channelProblem(area.env)
+  ) {
+    return true;
+  }
+  const charge = Number(area.charge) || 0;
+  if (area.charging === 0 && charge < 100) {
+    return true;
+  }
+  return charge <= 25;
+};
 
 export const powerRank = (str) => {
   const unit = String(str.split(' ')[1]).toLowerCase();
@@ -109,6 +126,7 @@ export const PowerMonitorFocus = (props, context) => {
         (area) => -powerRank(area.load),
         (area) => -parseFloat(area.load),
       ),
+    sortByField === 'problems' && filter((area) => areaHasProblems(area)),
     sortByField === 'problems' &&
       sortBy(
         (area) => area.eqp,
@@ -275,16 +293,33 @@ export const AreaCharge = (props) => {
 
 AreaCharge.defaultHooks = pureComponentHooks;
 
+const areaChannelLabels = [
+  'Off (manual)',
+  'Off (temporary)',
+  'Off (automatic)',
+  'On (manual)',
+  'On (automatic)',
+];
+
 const AreaStatusColorBox = (props) => {
   const { status } = props;
-  const power = Boolean(status & 2);
-  const mode = Boolean(status & 1);
-  const tooltipText = (power ? 'On' : 'Off') + ` [${mode ? 'auto' : 'manual'}]`;
+  const code = Number(status);
+  const power = code >= APC_ON;
+  const content =
+    code === 4
+      ? undefined
+      : code === 3
+        ? 'M'
+        : code === 2
+          ? 'A'
+          : code === 1
+            ? 'T'
+            : 'M';
   return (
     <ColorBox
       color={power ? 'good' : 'bad'}
-      content={mode ? undefined : 'M'}
-      title={tooltipText}
+      content={content}
+      title={areaChannelLabels[code] || 'Unknown'}
     />
   );
 };
