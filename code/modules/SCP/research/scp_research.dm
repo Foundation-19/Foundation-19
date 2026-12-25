@@ -197,7 +197,7 @@ GLOBAL_DATUM_INIT(scp_research_tracker, /datum/scp_research_tracker, new)
 		if(GLOB.scp_research_director && (world.time - last_breach_time) < 5 MINUTES)
 			GLOB.scp_research_director.observe_event("breach_psychology", designation, null)
 		SEND_SIGNAL(parent, COMSIG_CONTAINMENT_RECONTAINED, src, parent)
-		hook_scp_recontained(designation, parent)
+		hook_scp_recontained(designation, parent?.parent)
 		update_containment_rating()
 
 /datum/scp_research/proc/update_containment_rating()
