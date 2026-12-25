@@ -3,11 +3,11 @@
 	category = /datum/gear/augment
 	denied_roles = list(/datum/job/classd)
 
-// the augment type this pick spawns with the given tweak choices
+// the augment type this pick spawns with the given tweak choices; a choice not saved yet counts as its default
 /datum/gear/augment/proc/get_augment_type(list/metadata)
 	var/datum/gear_data/gear_data = new(path)
 	for(var/datum/gear_tweak/tweak in gear_tweaks)
-		tweak.tweak_gear_data(metadata && metadata["[tweak]"], gear_data)
+		tweak.tweak_gear_data((metadata && metadata["[tweak]"]) || tweak.get_default(), gear_data)
 	return gear_data.path
 
 // every augment type this pick can spawn; more than one when it has a type or side choice
@@ -109,7 +109,7 @@
 /datum/gear/augment/engineering_toolset
 	display_name = "engineering toolset (prosthetic hand)"
 	cost = 6
-	path = /obj/item/organ/internal/augment/active/polytool/engineer/left
+	path = /obj/item/organ/internal/augment/active/polytool/engineer
 	whitelist_department_flags = ENG | SCI
 
 /datum/gear/augment/engineering_toolset/New()
@@ -122,7 +122,7 @@
 /datum/gear/augment/surgical_toolset
 	display_name = "surgical toolset (prosthetic hand)"
 	cost = 6
-	path = /obj/item/organ/internal/augment/active/polytool/surgical/left
+	path = /obj/item/organ/internal/augment/active/polytool/surgical
 	whitelist_department_flags = MED | SCI
 
 /datum/gear/augment/surgical_toolset/New()
@@ -136,7 +136,7 @@
 	display_name = "integrated circuit frame (prosthetic arm)"
 	description = "A DIY modular assembly, courtesy of Xion Industrial. Circuitry not included; use an augment assembly on the arm to load it."
 	cost = 4
-	path = /obj/item/organ/internal/augment/active/simple/circuit/left
+	path = /obj/item/organ/internal/augment/active/simple/circuit
 
 /datum/gear/augment/circuit_frame/New()
 	..()
