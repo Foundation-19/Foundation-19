@@ -921,6 +921,7 @@ default behaviour is:
 	QDEL_NULL(psi)
 	QDEL_NULL(say_list)
 	QDEL_NULL(mood_datum)
+	QDEL_NULL_LIST(diseases)
 	for(var/datum/status_effect/effect as anything in status_effects)
 		if(effect.on_remove_on_mob_delete)
 			qdel(effect)
