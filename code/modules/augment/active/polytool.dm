@@ -13,9 +13,22 @@
 		var/obj/item/I = new path (src)
 		I.canremove = FALSE
 		items += I
+
 /obj/item/organ/internal/augment/active/polytool/Destroy()
+	for(var/obj/item/I in items)
+		if(I.loc != src) // still deployed; let it be put down instead of deleting it out of the hand
+			UnregisterSignal(I, COMSIG_DROPPED_ITEM)
+			I.canremove = 1
+			items -= I
 	QDEL_NULL_LIST(items)
 	. = ..()
+
+// removed() calls this while the owner is still set
+/obj/item/organ/internal/augment/active/polytool/onRemove()
+	for(var/obj/item/I in items)
+		if(owner && I.loc == owner)
+			owner.drop_from_inventory(I, src)
+	..()
 
 /obj/item/organ/internal/augment/active/polytool/proc/holding_dropped(obj/item/I)
 
@@ -23,6 +36,7 @@
 
 	if(I.loc != src) //something went wrong and is no longer attached/ it broke
 		I.canremove = 1
+		items -= I
 
 /obj/item/organ/internal/augment/active/polytool/activate()
 	if(!can_activate())
@@ -41,7 +55,7 @@
 			if(!owner.drop_from_inventory(I, src))
 				to_chat(owner, "\the [I] fails to retract.")
 				return
-			items += I
+			items |= I
 			owner.visible_message(
 				SPAN_WARNING("[owner] retracts \his [I] into [limb]."),
 				SPAN_NOTICE("You retract your [I] into [limb].")
@@ -53,7 +67,6 @@
 		if(!item || !(src in owner.internal_organs))
 			return
 		if(owner.equip_to_slot_if_possible(item, slot))
-			items -= item
 			//Keep track of it, make sure it returns
 			RegisterSignal(item, COMSIG_DROPPED_ITEM, TYPE_PROC_REF(/obj/item/organ/internal/augment/active/simple, holding_dropped))
 			owner.visible_message(

@@ -30,3 +30,11 @@
 		return
 
 	..()
+
+/obj/item/organ/internal/augment/active/simple/circuit/left
+	organ_tag = BP_AUGMENT_L_ARM
+	allowed_organs = null
+
+/obj/item/organ/internal/augment/active/simple/circuit/right
+	organ_tag = BP_AUGMENT_R_ARM
+	allowed_organs = null

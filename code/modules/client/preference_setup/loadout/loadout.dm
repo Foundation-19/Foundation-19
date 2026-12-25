@@ -90,6 +90,7 @@ var/list/gear_datums = list()
 	if(pref.gear_list.len < config.loadout_slots)
 		pref.gear_list.len = config.loadout_slots
 
+	var/list/valid_gear = valid_gear_choices() // built once; every gear entry is checked against it
 	for(var/index = 1 to config.loadout_slots)
 		var/list/gears = pref.gear_list[index]
 
@@ -102,7 +103,7 @@ var/list/gear_datums = list()
 			for(var/gear_name in gears)
 				if(!gear_datums[gear_name])
 					gears -= gear_name
-				else if(!(gear_name in valid_gear_choices()))
+				else if(!(gear_name in valid_gear))
 					gears -= gear_name
 				else
 					var/datum/gear/G = gear_datums[gear_name]
@@ -113,21 +114,105 @@ var/list/gear_datums = list()
 		else
 			pref.gear_list[index] = list()
 
-/datum/category_item/player_setup_item/loadout/get_setup_data(mob/user)
-	var/list/data = list()
+// slot number and points of the open loadout; the equip and augment tabs both show them
+/datum/category_item/player_setup_item/loadout/proc/get_slot_data()
 	var/total_cost = 0
-	var/list/gears = pref.gear_list[pref.gear_slot]
-	for(var/i = 1; i <= gears.len; i++)
-		var/datum/gear/G = gear_datums[gears[i]]
+	for(var/gear_name in pref.gear_list[pref.gear_slot])
+		var/datum/gear/G = gear_datums[gear_name]
 		if(G)
 			total_cost += G.cost
+	return list(
+		"gear_slot" = pref.gear_slot,
+		"total_cost" = total_cost,
+		"max_gear_cost" = config.max_gear_cost,
+		"max_slots" = config.loadout_slots
+	)
 
-	data["gear_slot"] = pref.gear_slot
-	data["total_cost"] = total_cost
-	data["max_gear_cost"] = config.max_gear_cost
-	data["max_slots"] = config.loadout_slots
+// everything the panel shows about one piece of gear
+/datum/category_item/player_setup_item/loadout/proc/get_gear_entry(datum/gear/G)
+	var/selected = (G.display_name in pref.gear_list[pref.gear_slot])
+	var/list/gear_entry = list(
+		"name" = G.display_name,
+		"cost" = G.cost,
+		"ref" = "\ref[G]",
+		"selected" = selected,
+		"description" = G.get_description(get_gear_metadata(G, 1))
+	)
+	// Per-gear accessory options (color/path/reagents/etc tweaks) for the TGUI.
+	// Only exposed for selected gear: get_tweak_metadata() creates metadata
+	// entries for unselected gear, which would mark them as selected.
+	if(selected && LAZYLEN(G.gear_tweaks))
+		var/list/tweaks_out = list()
+		for(var/datum/gear_tweak/tweak in G.gear_tweaks)
+			var/list/tweak_data = list(
+				"ref" = "\ref[tweak]",
+				"contents" = tweak.get_contents(get_tweak_metadata(G, tweak)),
+				"tweak_type" = "[tweak.type]",
+			)
+			// Path tweaks: expose named options for a dropdown.
+			if(istype(tweak, /datum/gear_tweak/path))
+				var/datum/gear_tweak/path/PT = tweak
+				var/list/options_list = list()
+				for(var/path_name in PT.valid_paths)
+					options_list += list(list("name" = path_name, "value" = path_name))
+				tweak_data["options"] = options_list
+				var/current = get_tweak_metadata(G, tweak)
+				// get_default() returns the type path, not the display name.
+				if(!(current in PT.valid_paths))
+					for(var/path_name in PT.valid_paths)
+						if(PT.valid_paths[path_name] == current)
+							current = path_name
+							break
+				tweak_data["current"] = current
+			// Color tweaks: expose the valid color list for a swatch picker.
+			if(istype(tweak, /datum/gear_tweak/color))
+				var/datum/gear_tweak/color/CT = tweak
+				if(LAZYLEN(CT.valid_colors))
+					var/list/color_list = list()
+					for(var/color_value in CT.valid_colors)
+						color_list += list(list("name" = color_value, "value" = color_value))
+					tweak_data["options"] = color_list
+					tweak_data["current"] = get_tweak_metadata(G, tweak)
+			// Reagent tweaks: expose the reagent + Random/None list.
+			if(istype(tweak, /datum/gear_tweak/reagents))
+				var/datum/gear_tweak/reagents/RT = tweak
+				var/list/reagent_list = list()
+				for(var/reagent_name in RT.valid_reagents + list("Random", "None"))
+					reagent_list += list(list("name" = reagent_name, "value" = reagent_name))
+				tweak_data["options"] = reagent_list
+				tweak_data["current"] = get_tweak_metadata(G, tweak)
+			// Tablet tweak: sub-options are exposed one at a time by the
+			// legacy input chain -- fall back to a "choose" button.
+			tweaks_out += list(tweak_data)
+		gear_entry["tweaks"] = tweaks_out
+	// Job restriction summary: which jobs can use this gear.
+	if(LAZYLEN(G.allowed_roles) || LAZYLEN(G.denied_roles) || G.whitelist_department_flags || G.blacklist_department_flags)
+		var/list/restrictions = list()
+		for(var/job_title in SSjobs.distinct_job_titles)
+			var/datum/job/J = SSjobs.titles_to_datums[job_title]
+			if(!J)
+				continue
+			if(G.whitelist_department_flags)
+				if(J.department_flag & G.whitelist_department_flags)
+					if(!(J.type in G.denied_roles))
+						restrictions |= J.title
+			else if(G.blacklist_department_flags)
+				if(!(J.department_flag & G.blacklist_department_flags) || (J.type in G.allowed_roles))
+					restrictions |= J.title
+			else if(G.allowed_roles)
+				if((J.type in G.allowed_roles) && !(J.type in G.denied_roles))
+					restrictions |= J.title
+			else if(G.denied_roles)
+				if(!(J.type in G.denied_roles))
+					restrictions |= J.title
+		gear_entry["allowed_jobs"] = sortList(restrictions)
+	return gear_entry
+
+/datum/category_item/player_setup_item/loadout/get_setup_data(mob/user)
+	var/list/data = get_slot_data()
 	data["hide_unavailable"] = hide_unavailable_gear
 
+	var/list/valid_gear = valid_gear_choices() // built once; every gear entry is checked against it
 	var/list/categories = list()
 	for(var/category in loadout_categories)
 		var/datum/loadout_category/LC = loadout_categories[category]
@@ -136,88 +221,13 @@ var/list/gear_datums = list()
 			if(gear in pref.gear_list[pref.gear_slot])
 				var/datum/gear/G = LC.gear[gear]
 				cat_cost += G.cost
+		if(category == /datum/gear/augment::sort_category) // these have their own tab; only their cost shows here
+			data["augment_cost"] = cat_cost
+			continue
 		var/list/gear_entries = list()
 		for(var/gear_name in LC.gear)
-			var/datum/gear/G = LC.gear[gear_name]
-			if(!(gear_name in valid_gear_choices()))
-				continue
-			var/selected = (G.display_name in pref.gear_list[pref.gear_slot])
-			var/list/gear_entry = list(
-				"name" = G.display_name,
-				"cost" = G.cost,
-				"ref" = "\ref[G]",
-				"selected" = selected,
-				"description" = G.get_description(get_gear_metadata(G, 1))
-			)
-			// Per-gear accessory options (color/path/reagents/etc tweaks) for the TGUI.
-			// Only exposed for selected gear: get_tweak_metadata() creates metadata
-			// entries for unselected gear, which would mark them as selected.
-			if(selected && LAZYLEN(G.gear_tweaks))
-				var/list/tweaks_out = list()
-				for(var/datum/gear_tweak/tweak in G.gear_tweaks)
-					var/list/tweak_data = list(
-						"ref" = "\ref[tweak]",
-						"contents" = tweak.get_contents(get_tweak_metadata(G, tweak)),
-						"tweak_type" = "[tweak.type]",
-					)
-					// Path tweaks: expose named options for a dropdown.
-					if(istype(tweak, /datum/gear_tweak/path))
-						var/datum/gear_tweak/path/PT = tweak
-						var/list/options_list = list()
-						for(var/path_name in PT.valid_paths)
-							options_list += list(list("name" = path_name, "value" = path_name))
-						tweak_data["options"] = options_list
-						var/current = get_tweak_metadata(G, tweak)
-						// get_default() returns the type path, not the display name.
-						if(!(current in PT.valid_paths))
-							for(var/path_name in PT.valid_paths)
-								if(PT.valid_paths[path_name] == current)
-									current = path_name
-									break
-						tweak_data["current"] = current
-					// Color tweaks: expose the valid color list for a swatch picker.
-					if(istype(tweak, /datum/gear_tweak/color))
-						var/datum/gear_tweak/color/CT = tweak
-						if(LAZYLEN(CT.valid_colors))
-							var/list/color_list = list()
-							for(var/color_value in CT.valid_colors)
-								color_list += list(list("name" = color_value, "value" = color_value))
-							tweak_data["options"] = color_list
-							tweak_data["current"] = get_tweak_metadata(G, tweak)
-					// Reagent tweaks: expose the reagent + Random/None list.
-					if(istype(tweak, /datum/gear_tweak/reagents))
-						var/datum/gear_tweak/reagents/RT = tweak
-						var/list/reagent_list = list()
-						for(var/reagent_name in RT.valid_reagents + list("Random", "None"))
-							reagent_list += list(list("name" = reagent_name, "value" = reagent_name))
-						tweak_data["options"] = reagent_list
-						tweak_data["current"] = get_tweak_metadata(G, tweak)
-					// Tablet tweak: sub-options are exposed one at a time by the
-					// legacy input chain -- fall back to a "choose" button.
-					tweaks_out += list(tweak_data)
-				gear_entry["tweaks"] = tweaks_out
-			// Job restriction summary: which jobs can use this gear.
-			if(LAZYLEN(G.allowed_roles) || LAZYLEN(G.denied_roles) || G.whitelist_department_flags || G.blacklist_department_flags)
-				var/list/restrictions = list()
-				for(var/job_title in SSjobs.distinct_job_titles)
-					var/datum/job/J = SSjobs.titles_to_datums[job_title]
-					if(!J)
-						continue
-					if(G.whitelist_department_flags)
-						if(J.department_flag & G.whitelist_department_flags)
-							if(!(J.type in G.denied_roles))
-								restrictions["[J.title]"] = TRUE
-					else if(G.blacklist_department_flags)
-						if(!(J.department_flag & G.blacklist_department_flags) || (J.type in G.allowed_roles))
-							restrictions["[J.title]"] = TRUE
-					else if(G.allowed_roles)
-						if((J.type in G.allowed_roles) && !(J.type in G.denied_roles))
-							restrictions["[J.title]"] = TRUE
-					else if(G.denied_roles)
-						if(!(J.type in G.denied_roles))
-							restrictions["[J.title]"] = TRUE
-				gear_entry["allowed_jobs"] = sortList(restrictions)
-			gear_entries += list(gear_entry)
+			if(gear_name in valid_gear)
+				gear_entries += list(get_gear_entry(LC.gear[gear_name]))
 		categories += list(list("name" = category, "cost" = cat_cost, "gear" = gear_entries))
 	data["categories"] = categories
 	data["current_tab"] = current_tab
@@ -245,6 +255,8 @@ var/list/gear_datums = list()
 		var/datum/gear_tweak/tweak = locate(params["tweak_ref"])
 		if(!tweak || !istype(gear) || !(tweak in gear.gear_tweaks) || gear_datums[gear.display_name] != gear)
 			return FALSE
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot])) // saving a choice would add the gear without the points check
+			return FALSE
 		if(istype(tweak, /datum/gear_tweak/path) && params["selected_path"])
 			// Dropdown path selection: apply the chosen path name directly.
 			var/datum/gear_tweak/path/PT = tweak
@@ -252,12 +264,23 @@ var/list/gear_datums = list()
 				set_tweak_metadata(gear, tweak, params["selected_path"])
 				return TRUE
 			return FALSE
-		// Color/reagent dropdowns: same shape, single-value list options.
-		if((istype(tweak, /datum/gear_tweak/color) || istype(tweak, /datum/gear_tweak/reagents)) && params["selected_path"])
-			set_tweak_metadata(gear, tweak, params["selected_path"])
-			return TRUE
+		// Color/reagent dropdowns: same shape, but only the listed options are accepted.
+		if(istype(tweak, /datum/gear_tweak/color) && params["selected_path"])
+			var/datum/gear_tweak/color/CT = tweak
+			if(params["selected_path"] in CT.valid_colors)
+				set_tweak_metadata(gear, tweak, params["selected_path"])
+				return TRUE
+			return FALSE
+		if(istype(tweak, /datum/gear_tweak/reagents) && params["selected_path"])
+			var/datum/gear_tweak/reagents/RT = tweak
+			if(params["selected_path"] in (RT.valid_reagents + list("Random", "None")))
+				set_tweak_metadata(gear, tweak, params["selected_path"])
+				return TRUE
+			return FALSE
 		var/metadata = tweak.get_metadata(user, get_tweak_metadata(gear, tweak))
 		if(!metadata || !CanUseTopic(user))
+			return FALSE
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot])) // dropped, or another slot opened, while the prompt was up
 			return FALSE
 		set_tweak_metadata(gear, tweak, metadata)
 		return TRUE
@@ -515,8 +538,12 @@ var/list/gear_datums = list()
 		var/datum/gear_tweak/tweak = locate(href_list["tweak"])
 		if(!tweak || !istype(gear) || !(tweak in gear.gear_tweaks) || gear_datums[gear.display_name] != gear)
 			return TOPIC_NOACTION
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot]))
+			return TOPIC_NOACTION
 		var/metadata = tweak.get_metadata(user, get_tweak_metadata(gear, tweak))
 		if(!metadata || !CanUseTopic(user))
+			return TOPIC_NOACTION
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot]))
 			return TOPIC_NOACTION
 		set_tweak_metadata(gear, tweak, metadata)
 		return TOPIC_REFRESH_UPDATE_PREVIEW
@@ -614,7 +641,8 @@ var/list/gear_datums = list()
 	return item
 
 /datum/gear/proc/spawn_in_storage_or_drop(mob/living/carbon/human/H, metadata)
-	var/obj/item/item = spawn_item(H, H, metadata)
+	// augments are made outside the mob; inside it they'd be filed into a limb before the checks below
+	var/obj/item/item = spawn_item(H, ispath(path, /obj/item/organ/internal/augment) ? null : H, metadata)
 	item.add_fingerprint(H)
 
 	// Roundstart augments require special handling in order to properly install

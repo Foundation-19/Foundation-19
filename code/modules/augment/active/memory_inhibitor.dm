@@ -1,6 +1,6 @@
 /obj/item/organ/internal/augment/active/memory_inhibitor
 	name = "class H amnestic implant"
-	allowed_organs = list(BP_AUGMENT_HEAD)
+	organ_tag = BP_AUGMENT_HEAD
 	icon_state = "memory_inhibitor"
 	desc = "An implant that allows one to have control over their memories, allowing you to set a timer and remove any memories developed within it. This is most popular with the SCP foundation."
 	action_button_name = "Activate Class H Amnestic Implant"

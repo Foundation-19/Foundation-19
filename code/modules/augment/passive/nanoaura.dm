@@ -10,7 +10,7 @@
 
 /obj/item/organ/internal/augment/active/nanounit
 	name = "Nanite MCU"
-	allowed_organs = list(BP_AUGMENT_CHEST_ACTIVE)
+	organ_tag = BP_AUGMENT_CHEST_ACTIVE
 	icon_state = "armor-chest"
 	desc = "Nanomachines, son."
 	action_button_name = "Toggle Nanomachines"
