@@ -255,6 +255,8 @@ var/list/gear_datums = list()
 		var/datum/gear_tweak/tweak = locate(params["tweak_ref"])
 		if(!tweak || !istype(gear) || !(tweak in gear.gear_tweaks) || gear_datums[gear.display_name] != gear)
 			return FALSE
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot])) // saving a choice would add the gear without the points check
+			return FALSE
 		if(istype(tweak, /datum/gear_tweak/path) && params["selected_path"])
 			// Dropdown path selection: apply the chosen path name directly.
 			var/datum/gear_tweak/path/PT = tweak
@@ -262,12 +264,23 @@ var/list/gear_datums = list()
 				set_tweak_metadata(gear, tweak, params["selected_path"])
 				return TRUE
 			return FALSE
-		// Color/reagent dropdowns: same shape, single-value list options.
-		if((istype(tweak, /datum/gear_tweak/color) || istype(tweak, /datum/gear_tweak/reagents)) && params["selected_path"])
-			set_tweak_metadata(gear, tweak, params["selected_path"])
-			return TRUE
+		// Color/reagent dropdowns: same shape, but only the listed options are accepted.
+		if(istype(tweak, /datum/gear_tweak/color) && params["selected_path"])
+			var/datum/gear_tweak/color/CT = tweak
+			if(params["selected_path"] in CT.valid_colors)
+				set_tweak_metadata(gear, tweak, params["selected_path"])
+				return TRUE
+			return FALSE
+		if(istype(tweak, /datum/gear_tweak/reagents) && params["selected_path"])
+			var/datum/gear_tweak/reagents/RT = tweak
+			if(params["selected_path"] in (RT.valid_reagents + list("Random", "None")))
+				set_tweak_metadata(gear, tweak, params["selected_path"])
+				return TRUE
+			return FALSE
 		var/metadata = tweak.get_metadata(user, get_tweak_metadata(gear, tweak))
 		if(!metadata || !CanUseTopic(user))
+			return FALSE
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot])) // dropped, or another slot opened, while the prompt was up
 			return FALSE
 		set_tweak_metadata(gear, tweak, metadata)
 		return TRUE
@@ -525,8 +538,12 @@ var/list/gear_datums = list()
 		var/datum/gear_tweak/tweak = locate(href_list["tweak"])
 		if(!tweak || !istype(gear) || !(tweak in gear.gear_tweaks) || gear_datums[gear.display_name] != gear)
 			return TOPIC_NOACTION
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot]))
+			return TOPIC_NOACTION
 		var/metadata = tweak.get_metadata(user, get_tweak_metadata(gear, tweak))
 		if(!metadata || !CanUseTopic(user))
+			return TOPIC_NOACTION
+		if(!(gear.display_name in pref.gear_list[pref.gear_slot]))
 			return TOPIC_NOACTION
 		set_tweak_metadata(gear, tweak, metadata)
 		return TOPIC_REFRESH_UPDATE_PREVIEW
