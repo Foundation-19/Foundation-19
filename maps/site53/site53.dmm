@@ -863,6 +863,9 @@
 /obj/structure/filingcabinet/golden{
 	pixel_x = 10
 	},
+/obj/machinery/light{
+	dir = 4
+	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
 "aiB" = (
@@ -1210,7 +1213,6 @@
 /area/site53/medical/morgue)
 "alZ" = (
 /obj/effect/floor_decal/corner/b_green/border,
-/obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "amc" = (
@@ -5683,6 +5685,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/lcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "beq" = (
@@ -6179,6 +6182,7 @@
 /obj/item/clothing/mask/gas/security,
 /obj/machinery/light,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/checkequip)
 "bjs" = (
@@ -8809,6 +8813,7 @@
 	},
 /obj/item/clothing/mask/gas/security,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e5,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/checkequip)
 "bIh" = (
@@ -9649,6 +9654,7 @@
 "bOY" = (
 /obj/structure/closet/secure_closet/guard/zone_commander/hcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/junofficer/o2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uhcz/commanderoffice)
 "bPa" = (
@@ -13759,21 +13765,24 @@
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/controlroom)
 "cDJ" = (
-/obj/effect/floor_decal/corner/b_green/border{
-	dir = 4
+/obj/structure/table/reinforced,
+/obj/machinery/button/blast_door{
+	dir = 4;
+	id_tag = "ULCZ Checkpoint Lockdown Lower";
+	name = "LCZ Southern Entrance Checkpoint Lockdown Control";
+	req_access = list("ACCESS_SECURITY_LEVEL1")
 	},
-/obj/structure/closet/secure_closet{
-	icon_closed = "sec";
-	icon_locked = "sec1";
-	icon_off = "secoff";
-	icon_opened = "secopen";
-	icon_state = "sec1";
-	name = "division locker"
+/obj/structure/window/reinforced{
+	dir = 1
 	},
-/obj/effect/decal/cleanable/dirt,
-/obj/item/clothing/under/rank/security/lcz/recontain,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
+/obj/structure/window/reinforced{
+	dir = 0
+	},
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/monotile,
+/area/site53/lowertrams/brownline)
 "cDM" = (
 /obj/machinery/light{
 	dir = 4
@@ -13980,6 +13989,7 @@
 	dir = 1
 	},
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "cFX" = (
@@ -15890,6 +15900,7 @@
 	},
 /obj/effect/floor_decal/corner/red/mono,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e3,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/hczguardgear)
 "cXk" = (
@@ -17329,12 +17340,6 @@
 /obj/structure/railing/mapped,
 /turf/simulated/floor,
 /area/site53/engineering/atmosext)
-"dla" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 4
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "dlq" = (
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/gocrepoffice)
@@ -20386,6 +20391,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/lcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "dNX" = (
@@ -22830,18 +22836,6 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/lowernukeladders)
-"elo" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/scrubbers,
-/obj/machinery/atmospherics/pipe/simple/hidden/supply,
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/effect/floor_decal/corner/brown/mono,
-/obj/structure/flora/pottedplant/floorleaf,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/lowertrams/brownline)
 "elp" = (
 /obj/effect/floor_decal/corner/black/border{
 	dir = 5
@@ -25424,6 +25418,7 @@
 /obj/structure/closet/secure_closet/cadet/ez,
 /obj/item/clothing/mask/gas/security,
 /obj/effect/floor_decal/corner/red/mono,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/probequipmentroom)
 "eMh" = (
@@ -28482,6 +28477,11 @@
 	},
 /obj/machinery/status_display{
 	pixel_x = 32
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "UHCZ Western Lockdown";
+	name = "UHCZ Western Lockdown";
+	req_access = list("ACCESS_SECURITY_LEVEL3")
 	},
 /turf/simulated/floor/tiled/vertical,
 /area/site53/uhcz/scp106containment)
@@ -32449,6 +32449,7 @@
 "gaW" = (
 /obj/structure/closet/secure_closet/guard/ez/sergeant,
 /obj/item/clothing/mask/gas/security,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/carpet/red,
 /area/site53/uez/equipmentroom)
 "gaY" = (
@@ -43375,15 +43376,6 @@
 	},
 /turf/simulated/floor/carpet/red,
 /area/site53/uez/equipmentroom)
-"ibs" = (
-/obj/effect/floor_decal/corner/b_green/border{
-	dir = 1
-	},
-/obj/structure/table/reinforced,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/device/flashlight/flare/glowstick,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "ibt" = (
 /obj/effect/floor_decal/corner/green/border{
 	dir = 1
@@ -47487,6 +47479,11 @@
 /obj/item/device/radio,
 /obj/item/device/radio,
 /obj/item/device/radio,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/armory)
 "iRu" = (
@@ -47763,7 +47760,6 @@
 /obj/effect/floor_decal/industrial/outline{
 	color = "#57967f"
 	},
-/obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "iTk" = (
@@ -49528,6 +49524,7 @@
 	},
 /obj/effect/floor_decal/corner/red/mono,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e3,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/hczguardgear)
 "jlx" = (
@@ -50313,15 +50310,12 @@
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 10
 	},
-/obj/structure/table/rack,
 /obj/machinery/button/blast_door{
 	dir = 1;
 	id_tag = "LCZ RU";
 	name = "Decommissioned Division Armory Shutters Control";
 	pixel_y = -25
 	},
-/obj/effect/spider/stickyweb,
-/obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "jtC" = (
@@ -53296,11 +53290,6 @@
 /obj/structure/bed/chair,
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/upper_surface/serverfarmcontrol)
-"jVe" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/cigbutt/cigarbutt,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "jVi" = (
 /obj/structure/closet/crate/bin,
 /obj/item/storage/pill_bottle/happy,
@@ -54643,6 +54632,7 @@
 /obj/machinery/camera/network/lcz{
 	dir = 4
 	},
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "khS" = (
@@ -57787,14 +57777,6 @@
 /obj/item/reagent_containers/food/drinks/flask/barflask,
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/reppanicbunker)
-"kLl" = (
-/obj/structure/cable/cyan{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "kLn" = (
 /obj/effect/floor_decal/corner/red/border{
 	dir = 4
@@ -59760,11 +59742,9 @@
 /turf/simulated/floor/plating,
 /area/site53/llcz/mining/miningops)
 "ldR" = (
-/obj/effect/floor_decal/corner/b_green/border,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/cigbutt/spitwad,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
+/obj/effect/paint_stripe/brown,
+/turf/simulated/wall/titanium,
+/area/space)
 "ldT" = (
 /obj/effect/floor_decal/corner/research/border{
 	dir = 1
@@ -60365,7 +60345,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/monotile/white,
+/turf/simulated/floor/tiled/horizontal,
 /area/site53/uhcz/scp106containment)
 "ljq" = (
 /obj/structure/railing/mapped{
@@ -66298,6 +66278,7 @@
 /obj/structure/closet/secure_closet/guard/hcz,
 /obj/effect/floor_decal/corner/red/mono,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e3,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/hczguardgear)
 "mrt" = (
@@ -68631,9 +68612,6 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uhcz/scp8containment)
 "mNw" = (
-/obj/machinery/light{
-	dir = 4
-	},
 /obj/machinery/button/blast_door{
 	id_tag = "GCIO";
 	name = "Guard Commander Inner Office";
@@ -68797,15 +68775,6 @@
 	},
 /turf/simulated/floor/tiled/techfloor,
 /area/site53/surface/bunker)
-"mPe" = (
-/obj/effect/floor_decal/corner/b_green/border{
-	dir = 8
-	},
-/obj/structure/table/rack,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/grenade/chem_grenade/metalfoam,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "mPf" = (
 /obj/machinery/atmospherics/unary/vent_pump/on{
 	dir = 8
@@ -69082,14 +69051,6 @@
 /obj/item/folder/red,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
-"mRY" = (
-/obj/effect/floor_decal/corner/b_green/border{
-	dir = 1
-	},
-/obj/effect/spider/stickyweb,
-/obj/effect/decal/cleanable/dirt,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "mSa" = (
 /obj/structure/filingcabinet,
 /obj/effect/floor_decal/corner/beige/border,
@@ -69764,16 +69725,6 @@
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 6
 	},
-/obj/structure/closet/secure_closet{
-	icon_closed = "sec";
-	icon_locked = "sec1";
-	icon_off = "secoff";
-	icon_opened = "secopen";
-	icon_state = "sec1";
-	name = "division locker"
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/semki,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "mYk" = (
@@ -73830,6 +73781,7 @@
 	dir = 1
 	},
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/checkequip)
 "nNx" = (
@@ -74701,6 +74653,7 @@
 /obj/item/ammo_magazine/scp/p90_mag/rubber,
 /obj/item/clothing/mask/gas/security,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/checkequip)
 "nWK" = (
@@ -74948,6 +74901,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/lcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "nZd" = (
@@ -76741,12 +76695,6 @@
 /obj/machinery/reagent_temperature,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/researchanddevelopment)
-"osJ" = (
-/obj/structure/table/reinforced,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/proteinbar,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "osQ" = (
 /obj/effect/paint_stripe/gray,
 /obj/effect/paint_stripe/red,
@@ -77128,10 +77076,17 @@
 /turf/simulated/floor/tiled,
 /area/site53/uhcz/scp247observation)
 "owF" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/cigbutt/lollibutt,
+/obj/structure/table/rack,
+/obj/effect/floor_decal/corner/red/mono,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
+/area/site53/lhcz/hczguardgear)
 "owH" = (
 /obj/structure/flora/pottedplant/floorleaf,
 /obj/effect/floor_decal/corner/b_green/diagonal,
@@ -79222,7 +79177,7 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/turf/simulated/floor/tiled/monotile/white,
+/turf/simulated/floor/tiled/corner,
 /area/site53/uhcz/scp106containment)
 "oRo" = (
 /obj/structure/table/rack,
@@ -80676,18 +80631,6 @@
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 4
 	},
-/obj/structure/closet/secure_closet{
-	icon_closed = "sec";
-	icon_locked = "sec1";
-	icon_off = "secoff";
-	icon_opened = "secopen";
-	icon_state = "sec1";
-	name = "division locker"
-	},
-/obj/effect/spider/stickyweb,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/snack_bowl,
-/obj/item/trash/sosjerky,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "peY" = (
@@ -85934,6 +85877,7 @@
 	dir = 8
 	},
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/securitypost)
 "qbP" = (
@@ -87714,6 +87658,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/lcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "qsS" = (
@@ -91945,10 +91890,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/engineering/primaryhallway)
-"rhk" = (
-/obj/effect/paint_stripe/red,
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "rhp" = (
 /obj/structure/cable/green{
 	d1 = 4;
@@ -93690,7 +93631,6 @@
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/uez/bridge)
 "rvZ" = (
-/obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "rwc" = (
@@ -94092,11 +94032,6 @@
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 1
 	},
-/obj/machinery/recharger/wallcharger{
-	pixel_y = 23
-	},
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/ash,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "rzE" = (
@@ -94598,13 +94533,13 @@
 /area/site53/reswing/roboticsupr)
 "rEg" = (
 /obj/effect/floor_decal/corner/red/diagonal,
-/obj/structure/flora/pottedplant/minitree,
 /obj/machinery/button/blast_door{
 	id_tag = "UHCZ Checkpoint Access";
 	name = "HCZ Security Center Bypass Control";
 	req_access = list("ACCESS_SECURITY_LEVEL2");
 	pixel_y = 25
 	},
+/obj/structure/flora/pottedplant/minitree,
 /turf/simulated/floor/tiled/dark,
 /area/site53/uhcz/securitypost)
 "rEm" = (
@@ -94613,13 +94548,6 @@
 	departmentType = 5;
 	pixel_x = 32;
 	name = "Guard Commander Requests Console"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "GCIO";
-	name = "Guard Commander Inner Office";
-	dir = 4;
-	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
-	pixel_x = 25
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/guardcommander)
@@ -104279,6 +104207,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/hcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/corner,
 /area/site53/uhcz/securitypost)
 "try" = (
@@ -106224,6 +106153,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/hcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uhcz/securitypost)
 "tJM" = (
@@ -106663,8 +106593,6 @@
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 9
 	},
-/obj/effect/decal/cleanable/cobweb,
-/obj/effect/decal/cleanable/dirt,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "tOM" = (
@@ -108900,6 +108828,7 @@
 "uiH" = (
 /obj/structure/closet/secure_closet/guard/hcz/sergeant,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e6,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/carpet/red,
 /area/site53/lhcz/hczguardgear)
 "uiI" = (
@@ -109813,6 +109742,7 @@
 	},
 /obj/item/clothing/mask/gas/security,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e5,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/checkequip)
 "uqL" = (
@@ -116633,6 +116563,7 @@
 /obj/machinery/light,
 /obj/effect/floor_decal/corner/red/mono,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e3,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/hczguardgear)
 "vIk" = (
@@ -118174,7 +118105,6 @@
 /obj/item/clothing/ears/earmuffs,
 /obj/item/clothing/ears/earmuffs,
 /obj/item/clothing/ears/earmuffs,
-/obj/item/clothing/ears/earmuffs,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/divisions)
 "vXw" = (
@@ -118804,12 +118734,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/roboticsupr)
-"weq" = (
-/obj/effect/floor_decal/corner/b_green/border,
-/obj/effect/decal/cleanable/dirt,
-/obj/effect/decal/cleanable/ash,
-/turf/simulated/floor/tiled/dark/monotile,
-/area/site53/llcz/entrance_checkpoint)
 "wev" = (
 /obj/structure/cable{
 	d1 = 2;
@@ -120574,6 +120498,7 @@
 /obj/effect/floor_decal/corner/red/mono,
 /obj/structure/closet/secure_closet/guard/ez,
 /obj/item/clothing/mask/gas/security,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uez/equipmentroom)
 "wvc" = (
@@ -122923,6 +122848,14 @@
 /obj/effect/floor_decal/spline/fancy/black{
 	dir = 1
 	},
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark,
 /area/site53/llcz/checkequip)
 "wTr" = (
@@ -123192,7 +123125,7 @@
 /obj/effect/floor_decal/corner/red/border{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/horizontal,
+/turf/simulated/floor/tiled/vertical,
 /area/site53/lowertrams/hub)
 "wVn" = (
 /obj/structure/cable{
@@ -124271,7 +124204,7 @@
 /obj/effect/landmark{
 	name = "Observer-Start"
 	},
-/turf/simulated/floor/tiled/techmaint,
+/turf/simulated/floor/tiled/monotile,
 /area/site53/lowertrams/hub)
 "xfJ" = (
 /obj/effect/floor_decal/corner/blue/border,
@@ -124396,6 +124329,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/hcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 4
 	},
@@ -124894,6 +124828,7 @@
 	},
 /obj/structure/closet/secure_closet/cadet/hcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/corner{
 	dir = 8
 	},
@@ -125510,9 +125445,6 @@
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 8
 	},
-/obj/structure/table/rack,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/trash/pistachios,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "xqV" = (
@@ -126955,17 +126887,6 @@
 /obj/effect/floor_decal/corner/b_green/border{
 	dir = 5
 	},
-/obj/structure/closet/secure_closet{
-	icon_closed = "sec";
-	icon_locked = "sec1";
-	icon_off = "secoff";
-	icon_opened = "secopen";
-	icon_state = "sec1";
-	name = "division locker"
-	},
-/obj/effect/spider/stickyweb,
-/obj/effect/decal/cleanable/dirt,
-/obj/item/device/radio/headset/headset_sec_lcz/recontain,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/llcz/entrance_checkpoint)
 "xFp" = (
@@ -129298,17 +129219,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/logistics/logistics)
-"ydN" = (
-/obj/structure/cable/green{
-	d1 = 1;
-	d2 = 2;
-	icon_state = "1-2"
-	},
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/monotile/white,
-/area/site53/uhcz/scp106containment)
 "ydO" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -129944,6 +129854,7 @@
 "yjK" = (
 /obj/structure/closet/secure_closet/cadet/hcz,
 /obj/item/clothing/accessory/solgov/rank/fleet/enlisted/e2,
+/obj/item/clothing/accessory/armorplate/medium,
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/uhcz/securitypost)
 "yjM" = (
@@ -210611,7 +210522,7 @@ tFg
 gqd
 qId
 tOI
-mPe
+xqG
 xqG
 jtv
 qId
@@ -210868,9 +210779,9 @@ gqd
 gqd
 qId
 rzD
-owF
 rvZ
-ldR
+rvZ
+alZ
 kYI
 gXR
 nwr
@@ -211124,8 +211035,8 @@ tog
 gqd
 mpg
 qId
-ibs
-osJ
+rzD
+rvZ
 iTj
 alZ
 jHf
@@ -211381,10 +211292,10 @@ jQd
 gqd
 mpg
 qId
-mRY
+rzD
 rvZ
-jVe
-weq
+rvZ
+alZ
 aey
 gXR
 nwr
@@ -211640,7 +211551,7 @@ mpg
 qId
 xFo
 peT
-cDJ
+peT
 mYi
 qId
 nOS
@@ -217803,8 +217714,8 @@ mpg
 mpg
 mpg
 mpg
-mpg
-mpg
+ldR
+ldR
 ceE
 qId
 jzj
@@ -218061,7 +217972,7 @@ pMw
 pMw
 pMw
 pMw
-pMw
+cDJ
 ceE
 qId
 eCP
@@ -218318,7 +218229,7 @@ nMI
 nMI
 qAS
 xeB
-elo
+nMI
 uQq
 qId
 uIN
@@ -239677,7 +239588,7 @@ wcs
 rav
 mpj
 rav
-voI
+owF
 voI
 lpA
 rav
@@ -245011,7 +244922,7 @@ aQq
 ieQ
 ieQ
 ieQ
-rhk
+ieQ
 ieQ
 ieQ
 ieQ
@@ -245268,7 +245179,7 @@ mJM
 mJM
 mJM
 sVF
-ydN
+mJM
 oRk
 nWk
 mWz
@@ -245525,7 +245436,7 @@ cSd
 cSd
 cSd
 cSd
-kLl
+cSd
 ljl
 lwH
 teS
@@ -245782,7 +245693,7 @@ tpg
 tpg
 tpg
 tpg
-dla
+tpg
 aZv
 pWk
 hNz
