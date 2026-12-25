@@ -360,13 +360,14 @@
 
 /obj/item/stock_parts/computer/storage/hard_drive/biomedical_containment
 	name = "biomedical containment hard drive"
-	desc = "A drive preloaded with Foundation biomedical software: Quarantine Control and Pathogen Research."
+	desc = "A drive preloaded with Foundation biomedical software: Medical Triage, Quarantine Control and Pathogen Research."
 	icon_state = "hdd_advanced"
 	max_capacity = 256
 	origin_tech = list(TECH_DATA = 3, TECH_BIO = 3)
 
 /obj/item/stock_parts/computer/storage/hard_drive/biomedical_containment/install_default_programs()
 	..()
+	store_file(new/datum/computer_file/program/scp_triage(src))
 	store_file(new/datum/computer_file/program/quarantine_control(src))
 	store_file(new/datum/computer_file/program/pathogen_research(src))
 

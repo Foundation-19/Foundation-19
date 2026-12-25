@@ -3394,6 +3394,7 @@
 #include "code\modules\SCP\systems\security_checkpoints.dm"
 #include "code\modules\SCP\systems\zone_ventilation.dm"
 #include "code\modules\SCP\systems\containment_integrity.dm"
+#include "code\modules\SCP\systems\scp_medical_triage.dm"
 #include "code\modules\SCP\systems\scp087_systems.dm"
 #include "code\modules\SCP\SCPs\SCP-087.dm"
 #include "code\modules\SCP\SCPs\SCP-1471.dm"

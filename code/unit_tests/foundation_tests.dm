@@ -3117,3 +3117,95 @@
 	state.set_security_level(green, TRUE)
 	pass("Zone lighting responds to security code changes.")
 	return 1
+
+/datum/unit_test/scp_medical_triage
+	name = "SCP medical triage, quarantine and psychology workflows"
+
+/datum/unit_test/scp_medical_triage/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for medical triage test.")
+	var/datum/controller/subsystem/scp_triage/TR = SSscp_triage
+	TEST_ASSERT(TR, "Medical triage subsystem missing.")
+	if(!TR)
+		return 0
+	TR.reset_round_state()
+	var/mob/living/carbon/human/doctor = new /mob/living/carbon/human(T)
+	doctor.ckey = "uttriagedoc"
+	doctor.real_name = "Dr Triage"
+	doctor.name = "Dr Triage"
+	var/mob/living/carbon/human/patient = new /mob/living/carbon/human(T)
+	patient.ckey = "uttriagepat"
+	patient.real_name = "Patient One"
+	patient.name = "Patient One"
+	patient.adjustBruteLoss(40)
+	var/case_id = TR.report_patient(patient, "physical_trauma", 4, "Unit test", doctor)
+	TEST_ASSERT(case_id, "Reporting a patient should create a triage case.")
+	TEST_ASSERT(length(TR.triage_queue) == 1, "Reported patient should enter the triage queue.")
+	TEST_ASSERT(TR.report_patient(patient, "physical_trauma", 4, "Unit test", doctor) == case_id, "Duplicate patient report should return the existing case.")
+	TEST_ASSERT(length(TR.triage_queue) == 1, "Duplicate report should not queue the patient twice.")
+	TEST_ASSERT(TR.triage_patient(case_id, 4, doctor), "Triage should move the patient to active cases.")
+	TEST_ASSERT(length(TR.active_cases) == 1 && TR.total_patients_triaged == 1, "Triage should increment active and total counters.")
+	TEST_ASSERT(TR.diagnose_patient(case_id, "Blunt trauma", "standard", doctor), "Diagnosis should set the treatment plan.")
+	var/brute_before = patient.getBruteLoss()
+	TEST_ASSERT(TR.treat_patient(case_id, doctor), "Treatment should complete the case.")
+	TEST_ASSERT(patient.getBruteLoss() < brute_before, "Standard treatment should reduce brute damage.")
+	TEST_ASSERT(length(TR.treatment_log) == 1 && !length(TR.active_cases), "Completed case should move to the treatment log.")
+	var/list/stats = TR.get_doctor_stats(doctor.ckey)
+	TEST_ASSERT(stats && stats["total_treated"] == 1, "Treating a case should update doctor statistics.")
+	TEST_ASSERT(TR.total_research_contributions > 0, "Treating a patient should contribute medical research.")
+
+	var/mob/living/carbon/human/patient2 = new /mob/living/carbon/human(T)
+	patient2.ckey = "uttriagepat2"
+	patient2.real_name = "Patient Two"
+	patient2.name = "Patient Two"
+	patient2.adjustToxLoss(30)
+	var/case2 = TR.report_patient(patient2, "toxin_exposure", 3, "Unit test", doctor)
+	TEST_ASSERT(case2 && TR.triage_patient(case2, 3, doctor), "Second patient should report and triage.")
+	TEST_ASSERT(TR.diagnose_patient(case2, "Toxin exposure", "decontamination", doctor), "Decontamination diagnosis should be accepted.")
+	var/tox_before = patient2.getToxLoss()
+	TEST_ASSERT(TR.perform_decontamination(case2, doctor), "Decontamination procedure should run.")
+	TEST_ASSERT(patient2.getToxLoss() < tox_before, "Decontamination should reduce toxin damage.")
+	TEST_ASSERT(TR.treat_patient(case2, doctor), "Decontamination case should complete.")
+	TEST_ASSERT(TR.total_decontaminations == 1, "Decontamination counter should increment.")
+
+	var/case3 = TR.report_patient(patient2, "quarantine_risk", 3, "Unit test", doctor)
+	TEST_ASSERT(case3 && case3 != case2, "New report should create a new case after the prior case completed.")
+	TEST_ASSERT(TR.triage_patient(case3, 3, doctor), "Quarantine patient should triage.")
+	TEST_ASSERT(TR.diagnose_patient(case3, "Observation", "quarantine", doctor), "Quarantine diagnosis should be accepted.")
+	TEST_ASSERT(TR.quarantine_patient(case3, 60, doctor), "Quarantine action should move the patient to quarantine.")
+	TEST_ASSERT(length(TR.quarantine_list) == 1 && TR.total_quarantines == 1, "Quarantine list and counter should update.")
+	TEST_ASSERT(TR.release_from_quarantine(case3, doctor), "Releasing from quarantine should complete the case.")
+	TEST_ASSERT(!length(TR.quarantine_list) && length(TR.treatment_log) >= 3, "Released case should leave quarantine and enter the log.")
+
+	if(patient.sanity)
+		patient.sanity.sanity_level = 40
+	var/eval_id = TR.start_evaluation(patient, doctor, "Routine")
+	TEST_ASSERT(eval_id && TR.pending_evals == 1, "Starting a psychological evaluation should queue it.")
+	var/record_id = TR.record_exposure(patient, "SCP-096", "memetic", "Auditory distress")
+	TEST_ASSERT(record_id, "Recording an SCP exposure should create a record.")
+	TEST_ASSERT(TR.complete_evaluation(eval_id, "Moderate distress", "Counseling", "Class-B", doctor), "Completing an evaluation should succeed.")
+	TEST_ASSERT(TR.completed_evals == 1 && TR.pending_evals == 0 && TR.amnestics_recommended == 1, "Evaluation completion counters should update.")
+	var/list/eval_entry = null
+	for(var/list/E in TR.evaluations)
+		if(E["eval_id"] == eval_id)
+			eval_entry = E
+			break
+	TEST_ASSERT(eval_entry && eval_entry["sanity_score"] == 40 && eval_entry["exposure_level"] > 0, "Evaluation should snapshot sanity and exposure state.")
+	var/list/assessment = TR.assess_sanity(patient)
+	TEST_ASSERT(assessment["exposure"] > 0, "Assessment should report untreated SCP exposure.")
+	TEST_ASSERT(TR.treat_exposure(record_id, "Amnestics"), "Treating an exposure record should succeed.")
+	TEST_ASSERT(!TR.treat_exposure(record_id, "Amnestics"), "Treated exposure records should not be treated twice.")
+	if(patient.sanity)
+		patient.sanity.sanity_level = 20
+	var/sanity_before = patient.sanity ? patient.sanity.sanity_level : 0
+	TEST_ASSERT(TR.conduct_counseling(patient, doctor), "Counseling should run.")
+	TEST_ASSERT(!patient.sanity || patient.sanity.sanity_level > sanity_before, "Counseling should restore sanity.")
+	TEST_ASSERT(TR.counseling_sessions == 1, "Counseling counter should increment.")
+
+	TR.reset_round_state()
+	TEST_ASSERT(!length(TR.triage_queue) && !length(TR.treatment_log) && TR.completed_evals == 0, "Reset should clear round triage state.")
+	qdel(doctor)
+	qdel(patient)
+	qdel(patient2)
+	pass("Medical triage, quarantine and psychology workflows validate.")
+	return 1
