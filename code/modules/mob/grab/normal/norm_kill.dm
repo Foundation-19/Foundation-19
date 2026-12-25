@@ -14,6 +14,7 @@
 	same_tile = 1
 	force_danger = 1
 	restrains = 1
+	can_grab_self = 0
 
 	downgrade_on_action = 1
 	downgrade_on_move = 1

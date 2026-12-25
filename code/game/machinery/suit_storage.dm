@@ -386,6 +386,12 @@
 	occupant = null
 	update_icon()
 
+/obj/machinery/suit_storage_unit/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		occupant = null
+		update_icon()
+
 /obj/machinery/suit_storage_unit/verb/get_out()
 	set name = "Eject Suit Storage Unit"
 	set category = "Object"

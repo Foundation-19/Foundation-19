@@ -238,6 +238,7 @@ var/list/ai_verbs_default = list(
 	eyeobj.possess(src)
 
 /mob/living/silicon/ai/Destroy()
+	disconnect_shell()
 	for(var/robot in connected_robots)
 		var/mob/living/silicon/robot/S = robot
 		S.connected_ai = null
