@@ -441,6 +441,35 @@
 /obj/item/projectile/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
 	return TRUE
 
+/obj/item/projectile/can_fall(anchor_bypass = FALSE, turf/location_override = loc)
+	if(!fired || hitscan)
+		return FALSE
+	var/turf/below = location_override ? GetBelow(location_override) : GetBelow(src)
+	if(!below || isspaceturf(below))
+		return FALSE
+	return TRUE
+
+/obj/item/projectile/handle_fall(turf/landing)
+	forceMove(landing)
+	handle_fall_effect(landing)
+
+/obj/item/projectile/handle_fall_effect(turf/landing)
+	if(!isturf(landing))
+		return
+	if(istype(landing, /turf/simulated/open))
+		fall()
+		return
+	bumped = 0
+	for(var/mob/living/M in landing)
+		if(M == firer)
+			continue
+		if(Bump(M))
+			return
+	for(var/obj/O in landing)
+		if(O.density && !(O in permutated))
+			if(Bump(O))
+				return
+
 /obj/item/projectile/proc/before_move()
 	return
 
