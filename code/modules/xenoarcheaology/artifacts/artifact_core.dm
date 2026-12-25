@@ -2042,7 +2042,7 @@ GLOBAL_LIST_EMPTY(anomalous_artifacts)
 					else
 						density /= rv
 				if(prob(6))
-					density = 666
+					density = TRUE
 				if(prob(20))
 					consistency *= rand(2, 6)
 				if(prob(33))

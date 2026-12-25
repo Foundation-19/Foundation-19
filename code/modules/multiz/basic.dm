@@ -81,7 +81,7 @@ var/list/z_levels = list()// Each bit re... haha just kidding this is a list of 
 	icon_state = "gripper"
 	var/obj/structure/hoist/source_hoist
 	can_buckle = 1
-	anchored = 1
+	anchored = TRUE
 
 /obj/effect/hoist_hook/attack_hand(mob/living/user)
 	return
@@ -104,7 +104,7 @@ var/list/z_levels = list()// Each bit re... haha just kidding this is a list of 
 	hoistee = AM
 	if(ismob(AM))
 		source_hook.buckle_mob(AM)
-	AM.anchored = 1
+	AM.anchored = TRUE
 	source_hook.layer = AM.layer + 0.1
 
 /obj/effect/hoist_hook/MouseDrop(atom/dest)
@@ -144,8 +144,8 @@ var/list/z_levels = list()// Each bit re... haha just kidding this is a list of 
 	icon = 'icons/obj/objects.dmi'
 	icon_state = "floor_magnet"
 	var/broken = 0
-	density = 1
-	anchored = 1
+	density = TRUE
+	anchored = TRUE
 	name = "hoist"
 	desc = "A manual hoist, uses a clamp and pulley to hoist things."
 	var/atom/movable/hoistee
@@ -180,7 +180,7 @@ var/list/z_levels = list()// Each bit re... haha just kidding this is a list of 
 	if(ismob(hoistee))
 		source_hook.unbuckle_mob()
 	else
-		hoistee.anchored = 0
+		hoistee.anchored = FALSE
 	hoistee = null
 	layer = NORMAL_LAYER
 

@@ -9,8 +9,8 @@ BASELINE_PATH = "tools/define_sanity/baseline.txt"
 
 EXCLUDED_FILES = [
     "code/__datastructures/*.dm",
-    "code/__DEFINES/*.dm",
-    "code/__HELPERS/*.dm",
+    "code/__defines/*.dm",
+    "code/_helpers/*.dm",
     "code/_global_vars/*.dm",
     "code/world.dm",
     "code/hub.dm",
@@ -26,7 +26,7 @@ def scan():
     errors = []
     for code_file in glob.glob(PARENT_DIRECTORY, recursive=True):
         path = os.path.relpath(code_file).replace("\\", "/")
-        if any(fnmatch.fnmatch(path, exempt) for exempt in EXCLUDED_FILES):
+        if any(fnmatch.fnmatch(path.lower(), exempt.lower()) for exempt in EXCLUDED_FILES):
             continue
         if os.path.basename(path).startswith("_"):
             continue

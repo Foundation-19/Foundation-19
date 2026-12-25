@@ -2413,6 +2413,10 @@
 		SSscp_objectives.active_objectives.Remove(O)
 		qdel(O)
 	TEST_ASSERT(!scp_get_objective(null), "Null SCP datum should have no objective.")
+	TEST_ASSERT(artie.verbs.Find(/mob/proc/scp_objective_status), "SCP mobs should have the SCP Objective verb.")
+	var/mob/living/carbon/human/non_scp = new /mob/living/carbon/human(T)
+	TEST_ASSERT(!non_scp.verbs.Find(/mob/proc/scp_objective_status), "Non-SCP mobs should not have the SCP Objective verb.")
+	qdel(non_scp)
 
 	var/datum/zone_lighting_controller/C = new /datum/zone_lighting_controller("testzone")
 	TEST_ASSERT(C.get_default_color() == "#fffee0", "Unknown zone should use the default light color.")
@@ -3094,6 +3098,7 @@
 		state.set_security_level(green, TRUE)
 	state.set_security_level(red, TRUE)
 	TEST_ASSERT(C.target_color == "#8b0000" && C.target_brightness <= 0.35, "Red alert signal should apply emergency zone lighting.")
+	TEST_ASSERT(C.current_color == "#8b0000" && C.current_brightness <= 0.35, "Red alert lighting should apply immediately without waiting for a processing tick.")
 	TEST_ASSERT(facility.target_color == "#8b0000" && facility.target_brightness <= 0.35, "Red alert signal should apply emergency lighting to unzoned facility areas.")
 	state.set_security_level(yellow, TRUE)
 	TEST_ASSERT(C.target_color == C.get_default_color() && C.target_brightness < C.get_default_brightness(), "Yellow alert signal should dim zone lighting.")

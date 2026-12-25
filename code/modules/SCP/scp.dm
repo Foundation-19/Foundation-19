@@ -61,6 +61,7 @@
 		if(LAZYLEN(name))
 			pMob.fully_replace_character_name(name)
 		pMob.status_flags |= NO_ANTAG // Not +=: most SCPs already have NO_ANTAG, and adding it twice cleared it and set NOTARGET.
+		pMob.verbs |= /mob/proc/scp_objective_status
 
 	if(metaFlags & SCP_DISABLED)
 		log_and_message_staff("Disabled SCP-[designation] spawned and subsequently deleted! Do not spawn disabled SCPs!", location = get_turf(parent))
@@ -89,6 +90,9 @@
 	if(parent)
 		GLOB.SCP_list -= parent
 		UnregisterSignal(parent, COMSIG_ATOM_EXAMINED)
+		if(ismob(parent))
+			var/mob/pMob = parent
+			pMob.verbs -= /mob/proc/scp_objective_status
 	if(research)
 		QDEL_NULL(research)
 	if(containment_zone)

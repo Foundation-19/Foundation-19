@@ -9,7 +9,8 @@ GLOBAL_LIST_EMPTY(zone_lighting_controllers)
 	if(!A)
 		return ""
 	var/t = "[A.type]"
-	if(findtext(t, "/area/site53/") || findtext(t, "/area/chapel") || findtext(t, "/area/quartermaster/") || findtext(t, "/area/vacant/"))
+	var/prefix = "/" + "area/"
+	if(findtext(t, "[prefix]site53/") || findtext(t, "[prefix]chapel") || findtext(t, "[prefix]quartermaster/") || findtext(t, "[prefix]vacant/"))
 		return "facility"
 	return ""
 
@@ -112,8 +113,22 @@ GLOBAL_LIST_EMPTY(zone_lighting_controllers)
 	if(breach_mode)
 		return FALSE
 	var/list/profile = get_security_light_profile(tag)
-	set_color(profile["color"], profile["brightness"], profile["range"])
+	snap_color(profile["color"], profile["brightness"], profile["range"])
 	return TRUE
+
+/datum/zone_lighting_controller/proc/snap_color(new_color, new_brightness = null, new_range = null)
+	if(!new_color)
+		return
+	target_color = new_color
+	if(!isnull(new_brightness))
+		target_brightness = new_brightness
+	if(!isnull(new_range))
+		target_range = new_range
+	current_color = target_color
+	current_brightness = target_brightness
+	current_range = target_range
+	transition_steps_left = 0
+	apply_color_to_lights()
 
 /datum/zone_lighting_controller/proc/set_color(new_color, new_brightness = null, new_range = null)
 	if(!new_color)

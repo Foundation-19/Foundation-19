@@ -281,13 +281,13 @@ var/datum/robolimb/basic_robolimb
 
 /mob/living/carbon/human/proc/refresh_modular_limb_verbs()
 	if(length(get_modular_limbs(TRUE, /obj/item/organ/external/proc/can_attach_modular_limb_here)))
-		verbs |= .proc/attach_limb_verb
+		verbs |= /mob/living/carbon/human/proc/attach_limb_verb
 	else
-		verbs -= .proc/attach_limb_verb
+		verbs -= /mob/living/carbon/human/proc/attach_limb_verb
 	if(length(get_modular_limbs(TRUE, /obj/item/organ/external/proc/can_remove_modular_limb)))
-		verbs |= .proc/detach_limb_verb
+		verbs |= /mob/living/carbon/human/proc/detach_limb_verb
 	else
-		verbs -= .proc/detach_limb_verb
+		verbs -= /mob/living/carbon/human/proc/detach_limb_verb
 
 /mob/living/carbon/human/proc/check_can_attach_modular_limb(obj/item/organ/external/E)
 	if(get_active_hand() != E)

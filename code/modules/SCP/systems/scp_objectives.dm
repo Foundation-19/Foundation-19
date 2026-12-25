@@ -89,12 +89,11 @@ GLOBAL_LIST_EMPTY(scp_objective_by_scp)
 		to_chat(A, SPAN_NOTICE("<b>SCP Objective:</b> [O.name] - [O.description] (Use the SCP Objective verb to review.)"))
 	return O
 
-/mob/verb/scp_objective_status()
+/mob/proc/scp_objective_status()
 	set name = "SCP Objective"
 	set category = "SCP"
 	set desc = "Review your current SCP objective."
 	if(!SCP)
-		to_chat(src, SPAN_WARNING("You are not an SCP."))
 		return
 	var/datum/scp_objective/O = scp_get_objective(SCP)
 	if(!O)
