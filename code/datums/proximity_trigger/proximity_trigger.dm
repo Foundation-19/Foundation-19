@@ -84,7 +84,7 @@ var/const/PROXIMITY_EXCLUDE_HOLDER_TURF = 1 // When acquiring turfs to monitor, 
 		return
 
 	for(var/t in (turfs_in_range - new_turfs))
-		RegisterSignal(t, COMSIG_SET_OPACITY, TYPE_PROC_REF(/datum/proximity_trigger, on_turf_visibility_changed), TRUE)
+		UnregisterSignal(t, COMSIG_SET_OPACITY)
 	for(var/t in (new_turfs - turfs_in_range))
 		RegisterSignal(t, COMSIG_SET_OPACITY, TYPE_PROC_REF(/datum/proximity_trigger, on_turf_visibility_changed), TRUE)
 
@@ -142,13 +142,15 @@ var/const/PROXIMITY_EXCLUDE_HOLDER_TURF = 1 // When acquiring turfs to monitor, 
 		return
 
 	for(var/T in dview(range_, center))
-		if(T in turfs_in_range)
+		if(turfs_in_range[T])
 			. += T
 
 /datum/proximity_trigger/proc/acquire_relevant_turfs()
 	. = turf_selection.get_turfs(holder, range_)
 	if(proximity_flags & PROXIMITY_EXCLUDE_HOLDER_TURF)
 		. -= get_turf(holder)
+	for(var/T in .)
+		.[T] = TRUE // get_seen_turfs() looks turfs up by key
 
 
 /obj/item/proxy_debug
