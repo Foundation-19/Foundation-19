@@ -190,6 +190,11 @@
 #define V_INSL_IMPERFECT 	1
 #define V_INSL_PERFECT 		2
 
+//Telekill shielding levels (SCP-148)
+#define TELEKILL_SHIELD_NONE    0
+#define TELEKILL_SHIELD_PARTIAL 1
+#define TELEKILL_SHIELD_FULL    2
+
 #define ANIMAL_SPAWN_DELAY	round(config.respawn_delay / 6)
 #define DRONE_SPAWN_DELAY	round(config.respawn_delay / 3)
 #define SCP_SPAWN_DELAY		round(config.respawn_delay / 3)

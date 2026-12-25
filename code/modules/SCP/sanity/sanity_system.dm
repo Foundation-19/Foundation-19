@@ -519,6 +519,8 @@
 	if(sanity_level < 65 && hallucination_level > 40 && world.time > hallucination_cooldown)
 		if(owner.stat == CONSCIOUS)
 			owner.adjust_hallucination(20 SECONDS, hallucination_level / 10)
+			if(owner.client && prob(35))
+				spawn_crew_apparition(owner, pick(list("watcher", "walker", "chatter")), rand(20, 35) SECONDS)
 			hallucination_cooldown = world.time + 30 SECONDS
 
 /datum/sanity/proc/update_insanity_effects()

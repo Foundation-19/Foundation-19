@@ -305,6 +305,11 @@ GLOBAL_DATUM_INIT(foundation_chronicle_panel, /datum/foundation_chronicle_panel,
 		"Storyteller policy: [policy_name]",
 	)))
 
+	if(SSstory_arcs && SSstory_arcs.manager)
+		var/list/story_lines = SSstory_arcs.manager.get_chronicle_lines()
+		if(length(story_lines))
+			sections += list(list("title" = "Narrative Arcs", "lines" = story_lines))
+
 	var/list/personnel = list()
 	personnel += "Personnel present at round end: [length(GLOB.player_list)]"
 	if(dead_humans)

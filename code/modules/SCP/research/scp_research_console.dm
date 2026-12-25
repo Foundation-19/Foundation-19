@@ -45,6 +45,17 @@
 	tgui_interact(user)
 	return TRUE
 
+/obj/machinery/scp_research_console/attackby(obj/item/I, mob/user)
+	if(istype(I, /obj/item/scp_sample_vial))
+		if(!allowed(user))
+			to_chat(user, SPAN_WARNING("Access denied."))
+			return TRUE
+		var/obj/item/scp_sample_vial/vial = I
+		if(!vial.analyze(user))
+			to_chat(user, SPAN_NOTICE("This sample has already been analyzed."))
+		return TRUE
+	return ..()
+
 /obj/machinery/scp_research_console/tgui_data(mob/user)
 	var/list/data = scp_database_full_data(user, selected_scp, current_tab)
 	data["PC_device_theme"] = "scp_terminal"

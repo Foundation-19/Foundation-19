@@ -205,6 +205,7 @@ SUBSYSTEM_DEF(foundation_events)
 		new /datum/foundation_event/containment_audit(),
 		new /datum/foundation_event/research_exchange(),
 		new /datum/foundation_event/equipment_shortage(),
+		new /datum/foundation_event/dclass_riot(),
 	)
 	lane_events = list()
 	for(var/lane in get_lane_keys())
@@ -699,6 +700,74 @@ SUBSYSTEM_DEF(foundation_events)
 /datum/foundation_event/proc/set_custom_value(key, value)
 	return FALSE
 
+/datum/foundation_event/proc/get_custom_field_descriptor(key)
+	for(var/list/field in get_custom_fields())
+		if(field["key"] == key)
+			return field
+	return null
+
+/datum/foundation_event/proc/apply_custom_value(key, value)
+	var/list/field = get_custom_field_descriptor(key)
+	if(!field)
+		return FALSE
+	var/field_type = field["type"] || "number"
+	var/coerced = value
+	switch(field_type)
+		if("number")
+			var/num_value
+			if(isnum(value))
+				num_value = value
+			else
+				num_value = text2num("[value]")
+			if(isnull(num_value))
+				return FALSE
+			coerced = num_value
+		if("bool")
+			if(isnum(value))
+				coerced = (value != 0)
+			else if(istext(value))
+				coerced = (lowertext(trim(value)) in list("1", "true", "yes", "on"))
+			else
+				coerced = FALSE
+		if("select")
+			var/list/options = field["options"]
+			if(!islist(options) || !length(options))
+				return FALSE
+			var/selected = "[value]"
+			var/matched = FALSE
+			for(var/option in options)
+				if(islist(option))
+					var/option_value = option["value"]
+					if("[option_value]" == selected)
+						selected = option_value
+						matched = TRUE
+						break
+				else if("[option]" == selected)
+					matched = TRUE
+					break
+			if(!matched)
+				return FALSE
+			coerced = selected
+		if("string")
+			coerced = value == null ? "" : "[value]"
+			var/max_length = field["max_length"] || 128
+			coerced = copytext(coerced, 1, max_length + 1)
+		if("list")
+			if(islist(value))
+				var/list/value_list = value
+				coerced = value_list.Copy()
+			else
+				var/list/parts = list()
+				var/raw_text = value == null ? "" : "[value]"
+				for(var/part in splittext(raw_text, ","))
+					var/trimmed = trim(part)
+					if(length(trimmed))
+						parts += trimmed
+				coerced = parts
+		else
+			return FALSE
+	return set_custom_value(key, coerced)
+
 /datum/foundation_event/proc/is_eligible()
 	if(!enabled || active)
 		return FALSE
@@ -889,8 +958,14 @@ SUBSYSTEM_DEF(foundation_events)
 
 /datum/foundation_event/memetic_outbreak/on_start()
 	SSfoundation_events.announce("PRIORITY ALERT: MEMETIC SIGNAL DETECTED. Personnel avoid audio transmission equipment.", "MEMETIC SENSOR ARRAY")
+	hook_story_arc_corruption("memetic")
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
 		if(QDELETED(H) || !H.client || H.stat == DEAD)
+			continue
+		var/telekill_level = H.get_telekill_shield_level()
+		if(telekill_level >= TELEKILL_SHIELD_FULL)
+			continue
+		if(telekill_level == TELEKILL_SHIELD_PARTIAL && prob(50))
 			continue
 		H.adjust_hallucination(30 SECONDS, 4)
 		if(H.sanity)
@@ -909,8 +984,14 @@ SUBSYSTEM_DEF(foundation_events)
 
 /datum/foundation_event/cognitohazard_broadcast/on_start()
 	SSfoundation_events.announce("PRIORITY ALERT: COGNITOHAZARD BROADCAST DETECTED. Personnel avoid exposed screens.", "COGNITOHAZARD MONITORING")
+	hook_story_arc_corruption("cognitohazard")
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
 		if(QDELETED(H) || !H.client || H.stat == DEAD || !H.sanity)
+			continue
+		var/telekill_level = H.get_telekill_shield_level()
+		if(telekill_level >= TELEKILL_SHIELD_FULL)
+			continue
+		if(telekill_level == TELEKILL_SHIELD_PARTIAL && prob(50))
 			continue
 		H.sanity.add_trauma(TRAUMA_SCP_EXPOSURE, 10)
 		H.sanity.adjust_sanity(-5, "cognitohazard_broadcast")
@@ -938,6 +1019,7 @@ SUBSYSTEM_DEF(foundation_events)
 
 /datum/foundation_event/pathogen_release/on_start()
 	SSfoundation_events.announce("BIOLOGICAL ALERT: Engineered pathogen release detected. Medical personnel initiate BSL-4 response.", "MEDICAL DIVISION")
+	hook_story_arc_outbreak()
 	var/list/candidates = list()
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
 		if(!QDELETED(H) && H.client && H.stat != DEAD)
@@ -1059,6 +1141,7 @@ SUBSYSTEM_DEF(foundation_events)
 		return
 	if(group)
 		GLOB.goi_manager.adjust_relation(group, -3)
+	hook_story_arc_goi_raid()
 
 /datum/foundation_event/anomalous_fauna_incursion
 	id = "anomalous_fauna_incursion"
@@ -1528,7 +1611,7 @@ SUBSYSTEM_DEF(foundation_events)
 			if(!event || !event.customizable)
 				return TRUE
 			var/custom_key = params["key"]
-			if(event.set_custom_value(custom_key, get_num_param(params, "value", 0)))
+			if(event.apply_custom_value(custom_key, params["value"]))
 				update_admin_ui()
 			return TRUE
 		if("schedule_event")
@@ -2002,15 +2085,33 @@ SUBSYSTEM_DEF(foundation_events)
 	customizable = TRUE
 	preferred_departments = list(METRIC_DEPT_SECURITY, METRIC_DEPT_COMMAND)
 	var/screened_count = 1
+	var/screening_scope = "non_security"
+	var/anonymous = FALSE
 	var/list/participants = list()
 	var/list/screen_targets = list()
 
 /datum/foundation_event/security_screening/get_custom_fields()
-	return list(list("key" = "screened_count", "label" = "Screened", "value" = screened_count, "min" = 1, "max" = 4, "step" = 1))
+	return list(
+		list("key" = "screened_count", "label" = "Screened", "value" = screened_count, "min" = 1, "max" = 4, "step" = 1),
+		list("key" = "screening_scope", "label" = "Scope", "type" = "select", "value" = screening_scope, "options" = list("non_security", "all")),
+		list("key" = "anonymous", "label" = "Anonymous", "type" = "bool", "value" = anonymous),
+	)
 
 /datum/foundation_event/security_screening/set_custom_value(key, value)
 	if(key == "screened_count")
 		screened_count = clamp(round(value), 1, 4)
+		return TRUE
+	if(key == "screening_scope")
+		var/choice = "[value]"
+		if(!(choice in list("non_security", "all")))
+			return FALSE
+		screening_scope = choice
+		return TRUE
+	if(key == "anonymous")
+		if(isnum(value))
+			anonymous = (value != 0)
+		else
+			anonymous = (lowertext(trim("[value]")) in list("1", "true", "yes", "on"))
 		return TRUE
 	return FALSE
 
@@ -2020,7 +2121,7 @@ SUBSYSTEM_DEF(foundation_events)
 	var/list/candidates = list()
 	for(var/mob/living/carbon/human/H in humans)
 		var/datum/job/J = H.mind?.assigned_job
-		if(J && (J.department_flag & SEC))
+		if(screening_scope == "non_security" && J && (J.department_flag & SEC))
 			continue
 		candidates += H
 	if(!length(candidates))
@@ -2034,7 +2135,8 @@ SUBSYSTEM_DEF(foundation_events)
 		names += H.real_name
 		to_chat(H, SPAN_NOTICE("An external oversight body has requested your screening. Security will be in contact shortly."))
 	participants = SSfoundation_events.get_security_in_zones(zones)
-	SSfoundation_events.announce("SECURITY ADVISEMENT: External oversight has requested screening of [english_list(names)]. Security coordinate with Command.", "SECURITY DIVISION")
+	var/screening_text = anonymous ? "selected personnel" : english_list(names)
+	SSfoundation_events.announce("SECURITY ADVISEMENT: External oversight has requested screening of [screening_text]. Security coordinate with Command.", "SECURITY DIVISION")
 
 /datum/foundation_event/security_screening/on_end()
 	if(length(participants))
@@ -2051,18 +2153,28 @@ SUBSYSTEM_DEF(foundation_events)
 	weight = 6
 	customizable = TRUE
 	var/grant_points = 120
+	var/grant_source = "Foundation Research Grants Board"
 
 /datum/foundation_event/research_funding_grant/get_custom_fields()
-	return list(list("key" = "grant_points", "label" = "Grant Points", "value" = grant_points, "min" = 25, "max" = 300, "step" = 25))
+	return list(
+		list("key" = "grant_points", "label" = "Grant Points", "value" = grant_points, "min" = 25, "max" = 300, "step" = 25),
+		list("key" = "grant_source", "label" = "Grant Source", "type" = "string", "value" = grant_source, "max_length" = 64),
+	)
 
 /datum/foundation_event/research_funding_grant/set_custom_value(key, value)
 	if(key == "grant_points")
 		grant_points = clamp(round(value), 25, 300)
 		return TRUE
+	if(key == "grant_source")
+		var/new_source = trim("[value]")
+		if(!length(new_source))
+			new_source = "Foundation Research Grants Board"
+		grant_source = copytext(new_source, 1, 65)
+		return TRUE
 	return FALSE
 
 /datum/foundation_event/research_funding_grant/on_start()
-	SSfoundation_events.announce("FOUNDATION EVENT: Research funding grant received. Site research pool increased by [grant_points] points.", "RESEARCH DIVISION")
+	SSfoundation_events.announce("FOUNDATION EVENT: Research funding grant received from [grant_source]. Site research pool increased by [grant_points] points.", "RESEARCH DIVISION")
 	if(GLOB.scp_research_director)
 		GLOB.scp_research_director.award_pool_points(grant_points, "grant:[id]", "BONUS")
 
@@ -2174,3 +2286,34 @@ SUBSYSTEM_DEF(foundation_events)
 	SSfoundation_events.announce("FOUNDATION EVENT: Equipment shortage reported. Research fabrication discounts are reduced for the duration.", "RESEARCH DIVISION")
 	if(GLOB.scp_research_director)
 		GLOB.scp_research_director.add_site_buff("event_equipment_shortage", "Equipment Shortage", "fabrication_penalty", 0.25, 10 MINUTES)
+
+/datum/foundation_event/dclass_riot
+	id = "dclass_riot"
+	name = "D-Class Riot"
+	description = "Unrest among Class-D personnel over living conditions and testing demands. Security must negotiate or suppress the disturbance."
+	duration = 15 MINUTES
+	lane = FOUNDATION_EVENT_LANE_MAJOR
+	weight = 8
+	minimum_population = 10
+	containment_threat = FALSE
+
+/datum/foundation_event/dclass_riot/can_start()
+	if(!SSdclass_riot)
+		return FALSE
+	if(SSdclass_riot.current_riot && SSdclass_riot.current_riot.riot_active)
+		return FALSE
+	if(!SSdclass_riot.can_start_riot())
+		return FALSE
+	return TRUE
+
+/datum/foundation_event/dclass_riot/on_start()
+	if(!SSdclass_riot)
+		return
+	SSdclass_riot.start_riot(TRUE)
+
+/datum/foundation_event/dclass_riot/on_end()
+	if(!SSdclass_riot)
+		return
+	var/datum/dclass_riot/R = SSdclass_riot.current_riot
+	if(R && R.riot_active && R.stage <= DCLASS_RIOT_STAGE_PROTEST)
+		R.end_riot(FALSE, "event_timeout")

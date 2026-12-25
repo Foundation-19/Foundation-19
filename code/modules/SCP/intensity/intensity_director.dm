@@ -18,6 +18,7 @@ SUBSYSTEM_DEF(intensity_director)
 	var/breach_contribution = 0
 	var/casualty_contribution = 0
 	var/security_contribution = 0
+	var/riot_contribution = 0
 	var/time_contribution = 0
 
 	var/total_casualties_this_round = 0
@@ -89,11 +90,15 @@ SUBSYSTEM_DEF(intensity_director)
 	var/current_index = security_state.all_security_levels.Find(security_state.current_security_level.type) - 1
 	security_contribution = clamp(current_index * 3, 0, 10)
 
+	riot_contribution = 0
+	if(SSdclass_riot?.current_riot?.riot_active)
+		riot_contribution = min(SSdclass_riot.current_riot.stage * 2, 8)
+
 	var/round_minutes = (world.time - round_start_time) / (1 MINUTES)
 	var/time_pressure_multiplier = policy ? policy.time_pressure_multiplier : 1
 	time_contribution = clamp((round_minutes - INTENSITY_GRACE_MINUTES) * 0.8 * time_pressure_multiplier, 0, 80)
 
-	intensity_score = clamp(breach_contribution + casualty_contribution + security_contribution + time_contribution, 0, 100)
+	intensity_score = clamp(breach_contribution + casualty_contribution + security_contribution + riot_contribution + time_contribution, 0, 100)
 
 /datum/controller/subsystem/intensity_director/proc/apply_anti_frustration()
 	// Casualty massacre damping: if over a third dead, don't pile more events.
@@ -162,7 +167,7 @@ SUBSYSTEM_DEF(intensity_director)
 	if(!forced && scp_lowpop_suppression_active())
 		var/list/filtered = list()
 		for(var/choice in options)
-			if(choice in list("single_breach", "multi_warning", "stress_escalation", "agitation", "catastrophe"))
+			if(choice in list("single_breach", "multi_warning", "stress_escalation", "agitation", "catastrophe", "dclass_riot"))
 				continue
 			filtered += choice
 		options = filtered
@@ -219,9 +224,9 @@ SUBSYSTEM_DEF(intensity_director)
 /datum/controller/subsystem/intensity_director/proc/default_event_options(tier)
 	switch(tier)
 		if(INTENSITY_TENSION)
-			return list("flicker", "false_alarm", "agitation")
+			return list("flicker", "false_alarm", "agitation", "dclass_riot")
 		if(INTENSITY_ESCALATION)
-			return list("power_fluctuation", "stress_escalation", "single_breach", "anomaly", "fauna", "anomalous_item")
+			return list("power_fluctuation", "stress_escalation", "single_breach", "anomaly", "fauna", "anomalous_item", "dclass_riot")
 		if(INTENSITY_CRISIS)
 			return list("multi_warning", "lockdown_drill", "anomaly", "fauna", "anomalous_item", "stress_escalation", "single_breach")
 		if(INTENSITY_CATASTROPHE)
@@ -318,6 +323,10 @@ SUBSYSTEM_DEF(intensity_director)
 			priority_announcement.Announce("Site lockdown drill initiated. All personnel to emergency stations.", "Site Director")
 			flick_lights_random_zone()
 			return TRUE
+		if("dclass_riot")
+			if(SSdclass_riot && SSdclass_riot.trigger_riot_check(TRUE))
+				return TRUE
+			return FALSE
 		if("anomaly")
 			return spawn_random_anomaly()
 		if("fauna")

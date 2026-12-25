@@ -3,7 +3,9 @@ import { useBackend } from '../backend';
 import {
   Box,
   Button,
+  Dropdown,
   Flex,
+  Input,
   LabeledList,
   NumberInput,
   Section,
@@ -15,10 +17,13 @@ import { Window } from '../layouts';
 type CustomFieldData = {
   key: string;
   label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
+  type?: string;
+  value: number | string | boolean | string[];
+  min?: number;
+  max?: number;
+  step?: number;
+  max_length?: number;
+  options?: any[];
 };
 
 type FoundationEventData = {
@@ -823,28 +828,107 @@ export class EventController extends Component {
                     {Array.isArray(event.custom_fields) &&
                     event.custom_fields.length > 0 ? (
                       <Box mt={0.5} ml={4}>
-                        {event.custom_fields.map((field) => (
-                          <Box inline mr={1} key={field.key}>
-                            <Box inline color="label" mr={0.5}>
-                              {field.label}:
+                        {event.custom_fields.map((field) => {
+                          const fieldType = field.type || 'number';
+                          let fieldInput;
+                          if (fieldType === 'bool') {
+                            fieldInput = (
+                              <Button.Checkbox
+                                checked={!!field.value}
+                                onClick={() =>
+                                  act('set_event_custom', {
+                                    id: event.id,
+                                    key: field.key,
+                                    value: field.value ? 0 : 1,
+                                  })
+                                }
+                              />
+                            );
+                          } else if (fieldType === 'select') {
+                            const options = Array.isArray(field.options)
+                              ? field.options.map((option) =>
+                                  typeof option === 'string'
+                                    ? option
+                                    : {
+                                        displayText:
+                                          option.displayText ||
+                                          option.label ||
+                                          option.value,
+                                        value: option.value,
+                                      }
+                                )
+                              : [];
+                            fieldInput = (
+                              <Dropdown
+                                width="130px"
+                                selected={
+                                  field.value === undefined ||
+                                  field.value === null
+                                    ? ''
+                                    : String(field.value)
+                                }
+                                options={options}
+                                onSelected={(value) =>
+                                  act('set_event_custom', {
+                                    id: event.id,
+                                    key: field.key,
+                                    value,
+                                  })
+                                }
+                              />
+                            );
+                          } else if (
+                            fieldType === 'string' ||
+                            fieldType === 'list'
+                          ) {
+                            const displayValue = Array.isArray(field.value)
+                              ? field.value.join(', ')
+                              : field.value === undefined ||
+                                  field.value === null
+                                ? ''
+                                : String(field.value);
+                            fieldInput = (
+                              <Input
+                                width="130px"
+                                value={displayValue}
+                                maxLength={field.max_length || 128}
+                                onChange={(e, value) =>
+                                  act('set_event_custom', {
+                                    id: event.id,
+                                    key: field.key,
+                                    value,
+                                  })
+                                }
+                              />
+                            );
+                          } else {
+                            fieldInput = (
+                              <NumberInput
+                                value={field.value}
+                                minValue={field.min}
+                                maxValue={field.max}
+                                step={field.step}
+                                stepPixelSize={3}
+                                width="50px"
+                                onChange={(e, value) =>
+                                  act('set_event_custom', {
+                                    id: event.id,
+                                    key: field.key,
+                                    value,
+                                  })
+                                }
+                              />
+                            );
+                          }
+                          return (
+                            <Box inline mr={1} key={field.key}>
+                              <Box inline color="label" mr={0.5}>
+                                {field.label}:
+                              </Box>
+                              {fieldInput}
                             </Box>
-                            <NumberInput
-                              value={field.value}
-                              minValue={field.min}
-                              maxValue={field.max}
-                              step={field.step}
-                              stepPixelSize={3}
-                              width="50px"
-                              onChange={(e, value) =>
-                                act('set_event_custom', {
-                                  id: event.id,
-                                  key: field.key,
-                                  value,
-                                })
-                              }
-                            />
-                          </Box>
-                        ))}
+                          );
+                        })}
                       </Box>
                     ) : null}
                   </Box>

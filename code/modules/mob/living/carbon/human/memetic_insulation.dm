@@ -112,6 +112,13 @@ Made by TheDarkElites
 	if(visual_insulation_calculated == V_INSL_PERFECT)
 		return FALSE
 
+	if(visual_memetic)
+		var/telekill_level = get_telekill_shield_level()
+		if(telekill_level >= TELEKILL_SHIELD_FULL)
+			return FALSE
+		if(telekill_level == TELEKILL_SHIELD_PARTIAL && prob(50))
+			return FALSE
+
 	return TRUE
 
 /mob/living/carbon/human/proc/can_identify(atom/movable/origin, visual_memetic = 0) //Like can_see but takes into account distance, nearsightedness, and other factors. Meant to be used for if you can actually decipher what an object is or read it rather than just see it. visual_memetic is same as in can_see.
