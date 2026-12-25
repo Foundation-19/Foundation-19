@@ -8,6 +8,29 @@
 		"Crisis",
 	)
 
+/datum/vote/difficulty/can_be_initiated(mob/by_who, forced = FALSE)
+	. = ..()
+	if(!.)
+		return FALSE
+	if(forced || (by_who && check_rights(R_ADMIN|R_MOD, FALSE, by_who)))
+		return TRUE
+	if(SSintensity_director && SSintensity_director.difficulty_vote_started)
+		if(by_who)
+			to_chat(by_who, SPAN_WARNING("The difficulty for this shift has already been set. Only admins can start another difficulty vote."))
+		return FALSE
+	if(GAME_STATE <= RUNLEVEL_SETUP)
+		return TRUE
+	if(SSintensity_director && SSintensity_director.round_start_time && world.time <= SSintensity_director.round_start_time + 1 MINUTE)
+		return TRUE
+	if(by_who)
+		to_chat(by_who, SPAN_WARNING("The difficulty vote can only be called at the start of the round. Only admins can start one later in the round."))
+	return FALSE
+
+/datum/vote/difficulty/initiate_vote(initiator, duration)
+	. = ..()
+	if(SSintensity_director)
+		SSintensity_director.difficulty_vote_started = TRUE
+
 /datum/vote/difficulty/finalize_vote(winning_option)
 	. = ..()
 	var/policy_type
