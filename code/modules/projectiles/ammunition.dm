@@ -371,3 +371,122 @@
 
 	magazine_icondata_keys["[M.type]"] = icon_keys
 	magazine_icondata_states["[M.type]"] = ammo_states
+
+/obj/item/ammo_magazine/smart
+	name = "smart magazine"
+	desc = "A Hephaestus Industries brand Smart Magazine. It uses advanced matter manipulation technology to create bullets from energy."
+	icon_state = "smartmag-empty"
+	max_ammo = 5
+	mag_type = MAGAZINE
+	caliber = null
+	ammo_type = null
+	initial_ammo = 0
+	var/production_time = 6 SECONDS
+	var/last_production_time = 0
+	var/charge_per_bullet = 100
+	var/obj/item/gun/holding_gun = null
+	var/obj/item/cell/device/attached_cell = null
+	var/emagged = FALSE
+
+/obj/item/ammo_magazine/smart/Initialize()
+	. = ..()
+	START_PROCESSING(SSprocessing, src)
+	return .
+
+/obj/item/ammo_magazine/smart/Destroy()
+	STOP_PROCESSING(SSprocessing, src)
+	attached_cell = null
+	holding_gun = null
+	return ..()
+
+/obj/item/ammo_magazine/smart/Process()
+	if(!holding_gun && istype(loc, /obj/item/gun))
+		holding_gun = loc
+	if(!caliber || !ammo_type || !attached_cell)
+		return
+	if(length(stored_ammo) >= max_ammo)
+		last_production_time = world.time
+		return
+	if(holding_gun && world.time < holding_gun.next_fire_time)
+		return
+	if(world.time > last_production_time + production_time)
+		last_production_time = world.time
+		if(attached_cell.checked_use(charge_per_bullet))
+			var/obj/item/ammo_casing/C = new ammo_type(src)
+			stored_ammo.Insert(1, C)
+			update_icon()
+
+/obj/item/ammo_magazine/smart/on_update_icon()
+	icon_state = attached_cell ? "smartmag-filled" : "smartmag-empty"
+
+/obj/item/ammo_magazine/smart/examine(mob/user, distance, infix, suffix)
+	. = ..()
+	if(attached_cell)
+		. += SPAN_NOTICE("\The [src] is loaded with a [attached_cell.name]. It is [round(attached_cell.percent())]% charged.")
+	else
+		. += SPAN_WARNING("\The [src] does not appear to have a power source installed.")
+
+/obj/item/ammo_magazine/smart/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/cell/device))
+		if(attached_cell)
+			to_chat(user, SPAN_NOTICE("\The [src] already has a [attached_cell.name] attached."))
+			return TRUE
+		to_chat(user, SPAN_NOTICE("You begin inserting \the [I] into \the [src]."))
+		if(do_after(user, 25, target = src))
+			if(!user.unEquip(I, src))
+				return TRUE
+			I.forceMove(src)
+			attached_cell = I
+			update_icon()
+		return TRUE
+	if(istype(I, /obj/item/ammo_magazine) || istype(I, /obj/item/ammo_casing))
+		scan_ammo(I, user)
+		return TRUE
+	return ..()
+
+/obj/item/ammo_magazine/smart/afterattack(atom/target, mob/living/user, proximity_flag, click_parameters)
+	if(loc == user)
+		scan_ammo(target, user)
+	return ..()
+
+/obj/item/ammo_magazine/smart/emp_act(severity)
+	..()
+	if(attached_cell)
+		attached_cell.emp_act(severity)
+
+/obj/item/ammo_magazine/smart/get_cell()
+	return attached_cell
+
+/obj/item/ammo_magazine/smart/emag_act(remaining_charges, mob/user, emag_source)
+	if(!emagged)
+		emagged = TRUE
+		to_chat(user, SPAN_NOTICE("You overload \the [src]'s security measures causing widespread destabilisation."))
+		return TRUE
+	return FALSE
+
+/obj/item/ammo_magazine/smart/proc/scan_ammo(atom/target, mob/user)
+	if(!istype(target))
+		return
+	var/new_caliber = caliber
+	var/new_ammo_type = ammo_type
+	if(istype(target, /obj/item/ammo_magazine))
+		var/obj/item/ammo_magazine/M = target
+		if(!new_caliber)
+			new_caliber = M.caliber
+		if(new_caliber && new_caliber != M.caliber)
+			return
+		if(!new_ammo_type)
+			new_ammo_type = M.ammo_type
+	else if(istype(target, /obj/item/ammo_casing))
+		var/obj/item/ammo_casing/C = target
+		if(!new_caliber)
+			new_caliber = C.caliber
+		if(new_caliber && new_caliber != C.caliber)
+			return
+		new_ammo_type = C.type
+	else
+		return
+	if(new_caliber != caliber || new_ammo_type != ammo_type)
+		caliber = new_caliber
+		ammo_type = new_ammo_type
+		to_chat(user, SPAN_NOTICE("You scan \the [target] with \the [src], copying its ammunition data."))
