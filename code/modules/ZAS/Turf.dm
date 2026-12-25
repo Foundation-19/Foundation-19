@@ -242,8 +242,9 @@
 	//Create gas mixture to hold data for passing
 	var/datum/gas_mixture/GM = new
 
-	if(initial_gas)
-		GM.gas = initial_gas.Copy()
+	var/list/starting_gas = get_initial_gas()
+	if(starting_gas)
+		GM.gas = starting_gas.Copy()
 	GM.temperature = temperature
 	GM.update_values()
 
@@ -282,11 +283,19 @@
 			make_air()
 		return air
 
+// turfs on the standard mix all get the same list; Copy() it before changing anything
+/turf/proc/get_initial_gas()
+	var/static/list/standard_airmix = list(GAS_OXYGEN = MOLES_O2STANDARD, GAS_NITROGEN = MOLES_N2STANDARD)
+	if(initial_gas == GAS_STANDARD_AIRMIX)
+		return standard_airmix
+	return initial_gas
+
 /turf/proc/make_air()
 	air = new/datum/gas_mixture
 	air.temperature = temperature
-	if(initial_gas)
-		air.gas = initial_gas.Copy()
+	var/list/starting_gas = get_initial_gas()
+	if(starting_gas)
+		air.gas = starting_gas.Copy()
 	air.update_values()
 
 /turf/simulated/proc/c_copy_air()

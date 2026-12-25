@@ -412,17 +412,16 @@ Total Unsimulated Turfs: [world.maxx*world.maxy*world.maxz - simulated_turf_coun
 		return edge
 
 /datum/controller/subsystem/air/proc/has_same_air(turf/A, turf/B)
-	if(A.initial_gas)
-		if(!B.initial_gas)
+	var/list/A_gas = A.get_initial_gas()
+	var/list/B_gas = B.get_initial_gas()
+	if(A_gas != B_gas) // turfs on the standard mix share one list, so there's nothing to compare
+		if(!A_gas || !B_gas)
 			return 0
-		for(var/g in A.initial_gas)
-			if(A.initial_gas[g] != B.initial_gas[g])
+		for(var/g in A_gas)
+			if(A_gas[g] != B_gas[g])
 				return 0
-	if(B.initial_gas)
-		if(!A.initial_gas)
-			return 0
-		for(var/g in B.initial_gas)
-			if(A.initial_gas[g] != B.initial_gas[g])
+		for(var/g in B_gas)
+			if(A_gas[g] != B_gas[g])
 				return 0
 	if(A.temperature != B.temperature)
 		return 0

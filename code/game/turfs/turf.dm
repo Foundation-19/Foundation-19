@@ -8,7 +8,7 @@
 
 	var/holy = 0
 
-	// Initial air contents (in moles)
+	/// starting air in moles; its own list or GAS_STANDARD_AIRMIX. read it with get_initial_gas()
 	var/list/initial_gas
 
 	//Properties for airtight tiles (/wall)

@@ -11,6 +11,8 @@
 #define MOLES_O2ATMOS           (MOLES_O2STANDARD*50)
 #define MOLES_N2ATMOS           (MOLES_N2STANDARD*50)
 
+#define GAS_STANDARD_AIRMIX "STANDARD_AIRMIX" // not a gas; a turf's initial_gas set to this uses the shared standard mix.
+
 // These are for when a mob breathes poisonous air.
 #define MIN_TOXIN_DAMAGE 1
 #define MAX_TOXIN_DAMAGE 10
