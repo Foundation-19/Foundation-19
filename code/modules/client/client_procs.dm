@@ -232,6 +232,8 @@
 	if(holder)
 		add_admin_verbs()
 		admin_memo_show()
+	if(SSmentor)
+		SSmentor.on_client_login(src)
 
 	// Forcibly enable hardware-accelerated graphics, as we need them for the lighting overlays.
 	// (but turn them off first, since sometimes BYOND doesn't turn them on properly otherwise)
@@ -295,6 +297,8 @@
 //DISCONNECT//
 //////////////
 /client/Del()
+	if(SSmentor)
+		SSmentor.on_client_logout(src)
 	ticket_panels -= src
 	if(src && watched_variables_window)
 		STOP_PROCESSING(SSprocessing, watched_variables_window)
@@ -339,19 +343,27 @@
 	stoplag(2 SECONDS)
 	if(!src)
 		return
-	var/datum/asset/simple/tgui_v26 = get_asset_datum(/datum/asset/simple/tgui_v26)
-	tgui_v26.send(src)
+	var/datum/asset/simple/tgui_v70 = get_asset_datum(/datum/asset/simple/tgui_v70)
+	tgui_v70.send(src)
 	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
 	tgui_panel.send(src)
 
 /// compiles a full list of verbs and sends it to the browser
 /client/proc/init_verbs()
+	if(QDELETED(src))
+		return
 	var/list/verblist = list()
-	var/list/verbstoprocess = verbs.Copy()
+	var/list/verbstoprocess = list()
+	if(islist(verbs))
+		verbstoprocess += verbs
 	if(mob)
-		verbstoprocess += mob.verbs
+		if(islist(mob.verbs))
+			verbstoprocess += mob.verbs
 		for(var/atom/movable/thing as anything in mob.contents)
-			verbstoprocess += thing.verbs
+			if(islist(thing.verbs))
+				verbstoprocess += thing.verbs
+	if(!islist(panel_tabs))
+		panel_tabs = list()
 	panel_tabs.Cut() // panel_tabs get reset in init_verbs on JS side anyway
 	for(var/procpath/verb_to_init as anything in verbstoprocess)
 		if(!verb_to_init)
@@ -362,7 +374,8 @@
 			continue
 		panel_tabs |= verb_to_init.category
 		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
-	src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
+	if(src.stat_panel)
+		src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
 
 /client/proc/check_panel_loaded()
 	if(stat_panel.is_ready())
