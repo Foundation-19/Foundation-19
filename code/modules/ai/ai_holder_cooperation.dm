@@ -22,7 +22,7 @@
 
 /datum/ai_holder/Destroy()
 	if (faction_friends.len) //This list is shared amongst the faction
-		faction_friends -= src
+		faction_friends -= holder
 	return ..()
 
 // Handles everything about that list.
@@ -30,7 +30,7 @@
 /datum/ai_holder/proc/build_faction_friends()
 	if (faction_friends.len) // Already have a list.
 		// Assume we're moving to a new faction.
-		faction_friends -= src   // Get us out of the current list shared by everyone else.
+		faction_friends -= holder   // Get us out of the current list shared by everyone else.
 		faction_friends = list() // Then make our list empty and unshared in case we become a loner.
 
 	// Find another AI-controlled mob in the same faction if possible.
