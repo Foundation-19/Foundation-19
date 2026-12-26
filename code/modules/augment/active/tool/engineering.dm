@@ -13,6 +13,14 @@
 		/obj/item/device/multitool/finger
 	)
 
+/obj/item/organ/internal/augment/active/polytool/engineer/left
+	organ_tag = BP_AUGMENT_L_HAND
+	allowed_organs = null
+
+/obj/item/organ/internal/augment/active/polytool/engineer/right
+	organ_tag = BP_AUGMENT_R_HAND
+	allowed_organs = null
+
 /obj/item/weldingtool/finger
 	name = "digital welder"
 	desc = "A precise, high quality welding tool."

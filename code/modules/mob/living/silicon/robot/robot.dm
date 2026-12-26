@@ -228,6 +228,8 @@ GLOBAL_LIST_EMPTY(available_ai_shells)
 	connected_ai = null
 	QDEL_NULL(module)
 	QDEL_NULL(wires)
+	QDEL_NULL(spark_system)
+	QDEL_LIST_ASSOC_VAL(components)
 	. = ..()
 
 /mob/living/silicon/robot/proc/set_module_sprites(list/new_sprites)

@@ -25,8 +25,8 @@
 /obj/item/organ/internal/Destroy()
 	if(owner)
 		owner.internal_organs.Remove(src)
-		owner.internal_organs_by_name[organ_tag] = null
-		owner.internal_organs_by_name -= organ_tag
+		if(owner.internal_organs_by_name[organ_tag] == src) // another organ can hold this slot
+			owner.internal_organs_by_name -= organ_tag
 		while(null in owner.internal_organs)
 			owner.internal_organs -= null
 		var/obj/item/organ/external/E = owner.organs_by_name[parent_organ]
@@ -48,8 +48,8 @@
 
 /obj/item/organ/internal/removed(mob/living/user, drop_organ=1, detach=1)
 	if(owner)
-		owner.internal_organs_by_name[organ_tag] = null
-		owner.internal_organs_by_name -= organ_tag
+		if(owner.internal_organs_by_name[organ_tag] == src) // another organ can hold this slot
+			owner.internal_organs_by_name -= organ_tag
 		owner.internal_organs_by_name -= null
 		owner.internal_organs -= src
 		owner.pain_cache = null // its damage no longer hurts the limb it sat in~
@@ -95,8 +95,8 @@
 /obj/item/organ/internal/remove_rejuv()
 	if(owner)
 		owner.internal_organs -= src
-		owner.internal_organs_by_name[organ_tag] = null
-		owner.internal_organs_by_name -= organ_tag
+		if(owner.internal_organs_by_name[organ_tag] == src) // another organ can hold this slot
+			owner.internal_organs_by_name -= organ_tag
 		while(null in owner.internal_organs)
 			owner.internal_organs -= null
 		var/obj/item/organ/external/E = owner.organs_by_name[parent_organ]

@@ -266,6 +266,8 @@
 #define BP_AUGMENT_CHEST_ARMOUR  "chest armor augment"
 #define BP_AUGMENT_CHEST_ACTIVE  "active chest augment"
 #define BP_AUGMENT_HEAD          "head augment"
+#define BP_AUGMENT_HEAD_MINOR    "minor head augment"
+#define BP_AUGMENT_EYES          "eye augment"
 
 //Augment flags
 #define AUGMENTATION_MECHANIC 1

@@ -12,3 +12,11 @@
 		/obj/item/scalpel,
 		/obj/item/surgicaldrill
 	)
+
+/obj/item/organ/internal/augment/active/polytool/surgical/left
+	organ_tag = BP_AUGMENT_L_HAND
+	allowed_organs = null
+
+/obj/item/organ/internal/augment/active/polytool/surgical/right
+	organ_tag = BP_AUGMENT_R_HAND
+	allowed_organs = null

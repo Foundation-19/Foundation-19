@@ -65,6 +65,7 @@
 	var/list/break_chance_table = list(100)
 	var/breakability = 2
 
+	/// Whether you can hold yourself in this state, checked when starting a grab and when upgrading into it.
 	var/can_grab_self = 1
 
 	// The names of different intents for use in attack logs
@@ -97,6 +98,11 @@
 
 /datum/grab/proc/upgrade(obj/item/grab/G)
 	if(!upgrab)
+		return
+
+	// neck and kill restrain the victim; on yourself that makes your own hands let go on the next tick
+	if(G.assailant == G.affecting && !upgrab.can_grab_self)
+		to_chat(G.assailant, SPAN_WARNING("You can't grab yourself any tighter!"))
 		return
 
 	if (can_upgrade(G))

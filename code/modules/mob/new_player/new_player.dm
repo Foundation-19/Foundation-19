@@ -265,8 +265,7 @@
 		AnnounceCyborg(character, job.title, "has been downloaded to the empty core in \the [character.loc.loc]")
 		SSticker.mode.handle_latejoin(character)
 		// AIC late joiner counts as a round participant.
-		if(!(character in GLOB.round_player_list))
-			GLOB.round_player_list += character
+		GLOB.round_player_list |= weakref(character)
 
 		qdel(C)
 		qdel(src)
@@ -275,8 +274,7 @@
 	SSticker.mode.handle_latejoin(character)
 	GLOB.universe.OnPlayerLatejoin(character)
 	// Late joiner counts as a round participant for population checks.
-	if(!(character in GLOB.round_player_list))
-		GLOB.round_player_list += character
+	GLOB.round_player_list |= weakref(character)
 	spawnpoint.after_join(character)
 	character.client.init_verbs()
 	if(job.create_record)
@@ -365,8 +363,7 @@
 	new_character.client.init_verbs()
 	// Record as an actual round participant (population checks, e.g. the
 	// SCP spawn menu, count joined players -- not lobby connections).
-	if(!(new_character in GLOB.round_player_list))
-		GLOB.round_player_list += new_character
+	GLOB.round_player_list |= weakref(new_character)
 	return new_character
 
 /mob/new_player/proc/ViewManifest()

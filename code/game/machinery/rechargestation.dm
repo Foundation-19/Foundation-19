@@ -248,6 +248,12 @@
 		return H.internal_organs_by_name["cell"]
 	return 0
 
+/obj/machinery/recharge_station/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		occupant = null
+		update_icon()
+
 /obj/machinery/recharge_station/proc/go_out()
 	if(!occupant)
 		return

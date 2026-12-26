@@ -223,8 +223,7 @@
 		H.adjustBruteLoss(rand(1, 20))
 		H.adjustBruteLoss(rand(1, 20))
 		H.adjustBruteLoss(rand(1, 20))
-	if(!(H in GLOB.round_player_list))
-		GLOB.round_player_list += H
+	GLOB.round_player_list |= weakref(H)
 	qdel(src)
 
 /obj/structure/ghost_pod/ghost_activated/swarm_drone

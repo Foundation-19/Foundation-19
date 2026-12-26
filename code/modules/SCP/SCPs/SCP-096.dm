@@ -382,10 +382,10 @@
 				return_to_docile()
 				return
 			for(var/mob/living/carbon/human/Ptarget in targets)
-				if(Ptarget && Ptarget.stat != DEAD)
+				if(!QDELETED(Ptarget) && Ptarget.stat != DEAD)
 					target = Ptarget
 					break
-			if(!target || target.stat == DEAD)
+			if(QDELETED(target) || target.stat == DEAD)
 				return_to_docile()
 				return
 			var/turf/target_turf = get_turf(target)

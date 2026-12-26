@@ -110,7 +110,7 @@
 	START_PROCESSING(SSprocessing, src)
 
 /obj/effect/scp1471_entity/Process()
-	if(!target || target.stat == DEAD)
+	if(QDELETED(target) || target.stat == DEAD)
 		qdel(src)
 		return
 	stalk_duration++
