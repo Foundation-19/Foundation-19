@@ -337,13 +337,32 @@
 
 // .357
 /obj/item/ammo_magazine/box/a357
-	name = "ammunition box (357)"
-	icon_state = "357"
+	name = "ammunition box (.357 Magnum)"
+	desc = "A black box of ammunition cartridges with yellow on the top, it says .357 Magnum on the box, also saying it has 60 cartridges. Branded by Sellier & Bellot in fancy golden lettering."
+	icon_state = "box_357"
 	origin_tech = list(TECH_COMBAT = 2)
-	caliber = ".357"
+	caliber = CALIBER_357
 	matter = list(DEFAULT_WALL_MATERIAL = 2250)
 	ammo_type = /obj/item/ammo_casing/pistol/a357
 	max_ammo = 60
+
+/obj/item/ammo_magazine/box/a357/rubber
+	name = "ammunition box (.357 Magnum Rubber)"
+	desc = "A black box of ammunition cartridges with yellow on the top and a blue stripe, it says .357 Magnum Rubber on the box, also saying it has 60 cartridges. Branded by Sellier & Bellot in fancy golden lettering."
+	icon_state = "box_357r"
+	ammo_type = /obj/item/ammo_casing/pistol/a357/rubber
+
+/obj/item/ammo_magazine/box/a357/ap
+	name = "ammunition box (.357 Magnum Armor-Piercing)"
+	desc = "A black box of ammunition cartridges with yellow on the top and a white stripe, it says .357 Magnum Armor-Piercing on the box, also saying it has 60 cartridges. Branded by Sellier & Bellot in fancy golden lettering."
+	icon_state = "box_357ap"
+	ammo_type = /obj/item/ammo_casing/pistol/a357/ap
+
+/obj/item/ammo_magazine/box/a357/hp
+	name = "ammunition box (.357 Magnum Hollow-Point)"
+	desc = "A black box of ammunition cartridges with yellow on the top and a red stripe, it says .357 Magnum Hollow-Point on the box, also saying it has 60 cartridges. Branded by Sellier & Bellot in fancy golden lettering."
+	icon_state = "box_357hp"
+	ammo_type = /obj/item/ammo_casing/pistol/a357/hp
 
 // .454
 /obj/item/ammo_magazine/box/a454

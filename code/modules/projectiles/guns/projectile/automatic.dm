@@ -456,6 +456,7 @@
 
 	firemodes = list(
 		list(mode_name="semi auto", burst=1, fire_delay=null, burst_accuracy=null, dispersion=null),
+		list(mode_name="3-round burst", burst=3, fire_delay=null, use_launcher=null, burst_accuracy=list(0,-1,-1), dispersion=list(0.0, 0.3, 0.6)),
 		)
 
 /obj/item/gun/projectile/automatic/peregrine16/update_icon()

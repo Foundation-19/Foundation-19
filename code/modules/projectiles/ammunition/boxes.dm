@@ -32,6 +32,15 @@
 	ammo_type = /obj/item/ammo_casing/revolver/medium
 	matter = list(MATERIAL_STEEL = 1440)
 
+/obj/item/ammo_magazine/speedloader/a357
+	name = "speed loader (.357 Magnum)"
+	desc = "A speed loader for specific revolvers."
+	icon_state = "357"
+	max_ammo = 6
+	caliber = CALIBER_357
+	ammo_type = /obj/item/ammo_casing/revolver/a357
+	matter = list(MATERIAL_STEEL = 1820)
+
 /obj/item/ammo_magazine/speedloader/heavy
 	name = "speed loader (.454 Casull)"
 	desc = "A speed loader for heavy revolvers."

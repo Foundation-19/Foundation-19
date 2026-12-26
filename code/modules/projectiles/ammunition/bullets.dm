@@ -561,3 +561,29 @@
 	desc = "A 5.7x28mm NATO bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
 	projectile_type = /obj/item/projectile/bullet/a57/rubber
 	icon_state = "pistol-brass-rubber"
+
+/obj/item/ammo_casing/revolver/a357
+	name = ".357 Magnum bullet casing"
+	desc = "A .357 Magnum bullet casing."
+	caliber = CALIBER_357
+	projectile_type = /obj/item/projectile/bullet/revolver/a357
+	icon_state = "magnum-brass"
+	spent_icon = "magnum-brass-empty"
+
+/obj/item/ammo_casing/revolver/a357/ap
+	name = ".357 Magnum armor-piercing bullet casing"
+	desc = "A .357 Magnum bullet casing. This one fires an armor-piercing projectile."
+	projectile_type = /obj/item/projectile/bullet/revolver/a357/ap
+	icon_state = "magnum-brass-ap"
+
+/obj/item/ammo_casing/revolver/a357/hp
+	name = ".357 Magnum hollow-point bullet casing"
+	desc = "A .357 Magnum bullet casing. This one fires a hollow-point projectile. Very lethal to unarmored opponents."
+	projectile_type = /obj/item/projectile/bullet/revolver/a357/hp
+	icon_state = "magnum-brass-hollow"
+
+/obj/item/ammo_casing/revolver/a357/rubber
+	name = ".357 Magnum rubber bullet casing"
+	desc = "A .357 Magnum bullet casing. This less than lethal round sure hurts to get shot by, but causes little physical harm."
+	projectile_type = /obj/item/projectile/bullet/revolver/a357/hp
+	icon_state = "magnum-brass-rubber"

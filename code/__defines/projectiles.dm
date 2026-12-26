@@ -5,3 +5,4 @@
 #define CALIBER_10MM "10x25mm"
 #define CALIBER_556 "5.56x45mm NATO"
 #define CALIBER_57 "5.7x28mm NATO"
+#define CALIBER_357 ".357 Magnum"

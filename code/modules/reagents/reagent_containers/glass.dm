@@ -256,6 +256,11 @@
 	matter = list(MATERIAL_GLASS = 5000, MATERIAL_PLASTIC = 2500)
 	volume = 120
 
+/obj/item/reagent_containers/glass/beaker/insulated/large/napalm/New()
+	..()
+	reagents.add_reagent(/datum/reagent/napalm, 120)
+	update_icon()
+
 /obj/item/reagent_containers/glass/beaker/cryoxadone/New()
 	..()
 	reagents.add_reagent(/datum/reagent/medicine/cryogenic/cryoxadone, 30)

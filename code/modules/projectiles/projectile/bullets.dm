@@ -293,6 +293,31 @@
 	armor_penetration = 33
 	anomaly_damage_mult = 1.5
 
+/obj/item/projectile/bullet/revolver/a357
+	name = ".357 Magnum bullet"
+	damage = 60
+	armor_penetration = 0
+	distance_falloff = 3
+
+/obj/item/projectile/bullet/revolver/a357/ap
+	name = ".357 Magnum armor-piercing bullet"
+	damage = 50
+	armor_penetration = 15
+
+/obj/item/projectile/bullet/revolver/a357/hp
+	name = ".357 Magnum hollow-point bullet"
+	damage = 70
+	penetration_modifier = 0
+	armor_penetration = -10
+
+/obj/item/projectile/bullet/revolver/a357/rubber
+	name = ".357 Magnum rubber bullet"
+	damage_flags = DAM_BULLET // blunt: stopped by bullet armor, never cuts or pierces
+	damage = 25
+	armor_penetration = 0 // like every rubber round, rather than the revolver's
+	agony = 40
+	embed = FALSE
+
 //4mm. Tiny, very low damage, does not embed, but has very high penetration. Only to be used for the experimental SMG.
 /obj/item/projectile/bullet/flechette
 	fire_sound = 'sounds/weapons/gunshot/smg.ogg'

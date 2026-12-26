@@ -114,3 +114,15 @@
 	icon_state = "revolver"
 	desc += " Someone snipped off the barrel's toy mark. How dastardly."
 	return 1
+
+/obj/item/gun/projectile/revolver/fmr357
+	name = "FMR-357"
+	desc = "A specialized revolver reserved for Foundation Special Forces personnel and high-ranking officials. The FMR-357 is a premium sidearm built around \
+		a durable construction and refined mechanical design, offering a dependable alternative to standard Foundation pistols. Its limited production and \
+		restricted distribution make it an uncommon sight outside elite security detachments and senior administrative circles. Chambered in .357 Magnum."
+	icon = 'icons/obj/gun.dmi'
+	icon_state = "fmr357"
+	max_shells = 7
+	fire_delay = 3.5
+	caliber = CALIBER_357
+	ammo_type = /obj/item/ammo_casing/revolver/a357
