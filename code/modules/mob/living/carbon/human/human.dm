@@ -69,7 +69,10 @@
 	LAZYCLEARLIST(blink_causers)
 	for(var/organ in organs)
 		qdel(organ)
+	QDEL_NULL(vessel)
 	QDEL_NULL(sanity)
+	for(var/image/hud_image in hud_list)
+		hud_image.loc = null
 	return ..()
 
 /mob/living/carbon/human/get_ingested_reagents()

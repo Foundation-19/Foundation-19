@@ -273,6 +273,12 @@
 	else
 		..()
 
+/obj/machinery/sleeper/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		set_occupant(null)
+		toggle_filter() // shuts itself off with nobody inside
+
 /obj/machinery/sleeper/proc/set_occupant(mob/living/carbon/occupant)
 	src.occupant = occupant
 	update_icon()

@@ -11,8 +11,23 @@
 		crash_with("[src] destroyed with elements in its progressbars_recipient list")
 		progressbars_recipient = null
 	QDEL_NULL(hud_used)
+	QDEL_NULL(mob_panel)
+	QDEL_NULL(ability_master)
 	QDEL_LIST_ASSOC_VAL(effects_planemasters)
 	QDEL_NULL_LIST(click_handlers)
+	for(var/datum/action/action in actions)
+		action.Remove(src)
+	for(var/category in alerts)
+		clear_alert(category, TRUE)
+	// free whatever we were pulling or sitting on; else it stays taken until we are collected
+	if(pulling)
+		if(pulling.pulledby == src)
+			pulling.pulledby = null
+		pulling = null
+	if(buckled)
+		if(buckled.buckled_mob == src)
+			buckled.buckled_mob = null
+		buckled = null
 	if(istype(skillset))
 		QDEL_NULL(skillset)
 	for(var/obj/item/grab/G in grabbed_by)
@@ -25,11 +40,14 @@
 			if(!istype(screenobj) || !screenobj.globalscreen)
 				qdel(screenobj)
 		client.screen = list()
-	if(mind && mind.current == src)
-		spellremove(src)
+	if(mind)
+		mind.handle_mob_deletion(src)
 	ghostize()
-	..()
-	return QDEL_HINT_HARDDEL
+	teleop = null // ghostize() reads this to spot an aghosted admin's body
+	. = ..()
+	if(client)
+		return QDEL_HINT_HARDDEL // observers don't get ghosted; don't leave their player in nullspace for minutes
+	key = null // BYOND never collects a mob that still has a key
 
 /mob/proc/remove_screen_obj_references()
 	hands = null

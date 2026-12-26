@@ -61,7 +61,7 @@
 				. += get_chunk(x, y, T.z)
 
 	if(full_update)
-		eye.visibleChunks.Cut()
+		remove_eye(eye) // a bare Cut() leaves the eye in each chunk's seenby; add_eye() would list it twice
 
 	var/list/remove = eye.visibleChunks - .
 	var/list/add = . - eye.visibleChunks

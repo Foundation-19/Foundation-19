@@ -44,7 +44,6 @@
 	var/datum/job/assigned_job
 
 	var/list/datum/objective/objectives = list()
-	var/list/datum/objective/special_verbs = list()
 
 	var/has_been_rev = 0//Tracks if this mind has been a rev or not
 
@@ -69,8 +68,20 @@
 
 /datum/mind/Destroy()
 	QDEL_NULL_LIST(memories)
+	for(var/datum/objective/objective in objectives)
+		if(objective.owner == src) // team objectives are shared with other minds
+			qdel(objective)
+	objectives = null
+	QDEL_NULL(changeling)
 	SSticker.minds -= src
 	. = ..()
+
+/datum/mind/proc/handle_mob_deletion(mob/deleted_mob)
+	if(current == deleted_mob)
+		deleted_mob.spellremove()
+		current = null
+	if(original == deleted_mob)
+		original = null
 
 /datum/mind/proc/transfer_to(mob/living/new_character)
 	if(!new_character)
@@ -460,7 +471,6 @@
 	changeling =      null
 	initial_account = null
 	objectives =      list()
-	special_verbs =   list()
 	has_been_rev =    0
 	rev_cooldown =    0
 	brigged_since =   -1

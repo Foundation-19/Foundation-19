@@ -107,6 +107,14 @@
 	update_icon()
 	SetName(initial(name))
 
+/obj/machinery/bodyscanner/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		occupant = null
+		update_use_power(POWER_USE_IDLE)
+		update_icon()
+		SetName(initial(name))
+
 /obj/machinery/bodyscanner/state_transition(decl/machine_construction/default/new_state)
 	. = ..()
 	if(istype(new_state))

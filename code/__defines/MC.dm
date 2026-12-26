@@ -121,6 +121,7 @@ if(Datum.is_processing) {\
 #define SUBSYSTEM_DEF(X) GLOBAL_REAL(SS##X, /datum/controller/subsystem/##X);\
 /datum/controller/subsystem/##X/New(){\
 	NEW_SS_GLOBAL(SS##X);\
+	_internal_name = "SS" + #X;\
 	PreInit();\
 }\
 /datum/controller/subsystem/##X
@@ -128,6 +129,7 @@ if(Datum.is_processing) {\
 #define PROCESSING_SUBSYSTEM_DEF(X) GLOBAL_REAL(SS##X, /datum/controller/subsystem/processing/##X);\
 /datum/controller/subsystem/processing/##X/New(){\
 	NEW_SS_GLOBAL(SS##X);\
+	_internal_name = "SS" + #X;\
 	PreInit();\
 }\
 /datum/controller/subsystem/processing/##X/Recover() {\

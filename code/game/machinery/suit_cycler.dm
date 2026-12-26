@@ -366,6 +366,11 @@
 
 	return
 
+/obj/machinery/suit_cycler/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		occupant = null
+
 /obj/machinery/suit_cycler/proc/apply_paintjob()
 	if(!target_species || !target_modification)
 		return
