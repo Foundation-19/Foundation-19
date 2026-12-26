@@ -93,6 +93,7 @@
  * Has all the main side effects of being drunk, scaling up as they get more drunk.
  */
 /datum/status_effect/inebriated/drunk
+	scan_name = "alcohol intoxication"
 	alert_type = /atom/movable/screen/alert/status_effect/drunk
 
 /datum/status_effect/inebriated/drunk/on_apply()

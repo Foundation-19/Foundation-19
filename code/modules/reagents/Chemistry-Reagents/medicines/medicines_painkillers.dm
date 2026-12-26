@@ -86,6 +86,31 @@
 
 
 
+/datum/reagent/medicine/painkiller/lidocaine
+	name = "Lidocaine"
+	description = "A local anaesthetic. Injected into a limb, it numbs that limb completely; a little adrenaline makes it last longer. Swallowed, it's only a weak painkiller."
+	taste_description = "numbness"
+	color = "#d8e6f0"
+	overdose = REAGENTS_OVERDOSE * 0.5
+	value = 3
+	target_painkiller_strength = 20
+
+/datum/reagent/medicine/painkiller/lidocaine/overdose(mob/living/carbon/M, alien) // too much of it slows the heart
+	M.add_chemical_effect(CE_PULSE, -1)
+	M.add_chemical_effect(CE_BREATHLOSS, 0.4)
+	M.adjust_jitter(2 SECONDS)
+
+// how long the lidocaine in the next amount units would numb the limb they're injected into
+/datum/reagents/proc/get_numbing_time(amount)
+	if(!total_volume)
+		return 0
+
+	var/injected_lidocaine = get_reagent_amount(/datum/reagent/medicine/painkiller/lidocaine) * clamp(amount / total_volume, 0, 1)
+	var/numbing_time = injected_lidocaine * (1 MINUTE)
+	if(has_reagent(/datum/reagent/medicine/adrenaline))
+		numbing_time *= 1.5
+	return round(numbing_time)
+
 /datum/reagent/medicine/painkiller/tramadol
 	name = "Tramadol"
 	description = "A simple, yet effective painkiller. Don't mix with alcohol."

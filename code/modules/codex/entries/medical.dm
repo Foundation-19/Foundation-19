@@ -58,6 +58,25 @@
 	If you open a bag by mistake, closing the bag with no occupant will not use up the bag, and you can pick it back up.<br>\
 	You can use a health analyzer to scan the occupant's vitals without opening the bag by clicking the occupied bag with the analyzer."
 
+/datum/codex_entry/ambu_bag
+	associated_paths = list(/obj/item/bag_valve_mask)
+	entry_text = "Breathes for a patient who can't. Click them on help intent to start squeezing, and click again to stop. Their mouth has to be uncovered.<br>\
+	While the heart is stopped it only helps together with CPR or an auto-compressor; it then slows brain damage more than either does alone. \
+	Hold it in your other hand while starting CPR to do both yourself.<br>\
+	Attach a small gas tank for better air, or an anaesthetic mix to put someone under. Without a tank it uses room air. \
+	Chemicals poured into it go in with each squeeze. Use it in hand to take the tank off or empty it.<br>"
+
+/datum/codex_entry/iv_catheter
+	associated_paths = list(/obj/item/iv_catheter)
+	entry_text = "Aim at an arm and click the patient to put it in. After that, IV lines plug into it without a needle, and syringes aimed at that arm work five times faster and don't need any training.<br>\
+	Walking away from an IV, or taking it off without Basic <span codexlink='medicine (skill)'>Medicine</span>, rips it out. The newer it is, the worse it bleeds. \
+	Tape or gauze keeps it in. Rolled down sleeves hide it.<br>"
+
+/datum/codex_entry/tourniquet
+	associated_paths = list(/obj/item/tourniquet)
+	entry_text = "Aim at an arm or a leg to tighten it on. It cuts bleeding from that limb by four fifths, stops most cut arteries until surgery, and makes veins easier to find. \
+	On a leg it slows walking. The limb starts to hurt after ten minutes. Take it off with 'Remove Catheter or Tourniquet' in the Object tab.<br>"
+
 /datum/codex_entry/autopump
 	associated_paths = list(/obj/item/auto_cpr/)
 	entry_text = "This automatic pump will help a patient whose heart is stopped, much like CPR, when put in the patient's suit slot.<br>\

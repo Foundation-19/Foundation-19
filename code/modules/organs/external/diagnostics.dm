@@ -88,6 +88,12 @@
 		. += "Dislocated"
 	if(splinted)
 		. += "Splinted"
+	if(tourniquet)
+		. += "Tourniquet applied"
+	if(catheter)
+		. += "[capitalize(catheter.name)] in place"
+	if(is_numb())
+		. += "Numbed"
 	if(status & ORGAN_BLEEDING)
 		. += "Bleeding"
 	if(status & ORGAN_BROKEN)

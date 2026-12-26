@@ -331,13 +331,20 @@
 	var/blood_volume = get_blood_circulation()
 	if(blood_carries_oxygen())
 		if(is_asystole()) // Heart is missing or isn't beating and we're not breathing (hardcrit)
-			return min(blood_volume, BLOOD_VOLUME_SURVIVE)
+			// an ambu bag only helps while something else keeps the blood moving
+			if(blood_volume <= BLOOD_VOLUME_SURVIVE || !is_being_bagged())
+				return min(blood_volume, BLOOD_VOLUME_SURVIVE)
+			return clamp(get_oxygenated_volume(blood_volume * 1.25), BLOOD_VOLUME_SURVIVE, BLOOD_VOLUME_BAD)
 
 		if(!need_breathe())
 			return blood_volume
 	else
 		blood_volume = 100
 
+	return min(get_oxygenated_volume(blood_volume), 100)
+
+// how much of this blood still carries oxygen, after suffocation and dexalin
+/mob/living/carbon/human/proc/get_oxygenated_volume(blood_volume)
 	var/blood_volume_mod = max(0, 1 - getOxyLoss()/(species.total_health/2))
 	var/oxygenated_mult = 0
 	if(chem_effects[CE_OXYGENATED] == 1) // Dexalin.
@@ -345,5 +352,9 @@
 	else if(chem_effects[CE_OXYGENATED] >= 2) // Dexplus.
 		oxygenated_mult = 0.8
 	blood_volume_mod = blood_volume_mod + oxygenated_mult - (blood_volume_mod * oxygenated_mult)
-	blood_volume = blood_volume * blood_volume_mod
-	return min(blood_volume, 100)
+	return blood_volume * blood_volume_mod
+
+// whether an ambu bag got air into them in the last ten seconds
+/mob/living/carbon/human/proc/is_being_bagged()
+	var/obj/item/organ/internal/lungs/lungs = internal_organs_by_name[species.breathing_organ]
+	return lungs?.last_bag_breath && lungs.last_bag_breath > world.time - 10 SECONDS

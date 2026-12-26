@@ -6,6 +6,7 @@
 /// A status effect used for adding confusion to a mob.
 /datum/status_effect/confusion
 	id = "confusion"
+	scan_name = "confusion"
 	alert_type = null
 	remove_on_fullheal = TRUE
 

@@ -28,6 +28,10 @@
 	var/SA_sleep_min = 5
 	var/breathing = 0
 	var/last_successful_breath
+	/// Ambu bag being squeezed for these lungs right now.
+	var/obj/item/bag_valve_mask/ventilator
+	/// World time of the last good breath from an ambu bag.
+	var/last_bag_breath
 	var/breath_fail_ratio // How badly they failed a breath. Higher is worse.
 
 /obj/item/organ/internal/lungs/proc/can_drown()

@@ -257,6 +257,8 @@
 			"Compressions" = image('icons/hud/radial/cpr.dmi', "cpr"),
 			"Mouth-to-Mouth" = image('icons/hud/radial/cpr.dmi', "cpr_o2")
 		)
+		if(istype(medic.get_inactive_hand(), /obj/item/bag_valve_mask))
+			options["Ambu Bag"] = image('icons/obj/emergency_medicine.dmi', "valvemask")
 		cpr_mode = show_radial_menu(medic, src, options, require_near = TRUE)
 		if(!cpr_mode)
 			return
@@ -266,6 +268,12 @@
 	var/give_breaths = (cpr_mode == "Mouth-to-Mouth")
 	if(give_breaths && !can_get_rescue_breath(medic))
 		return
+	var/obj/item/bag_valve_mask/bag
+	if(cpr_mode == "Ambu Bag")
+		bag = medic.get_inactive_hand()
+		if(!istype(bag) || !bag.can_ventilate(src, medic))
+			return
+		bag.log_contents(src, medic)
 
 	cpr_performer = medic
 	medic.visible_message(SPAN_NOTICE("\The [medic] is trying to perform CPR on \the [src]."))
@@ -276,7 +284,9 @@
 			break
 		if(cpr_performer != medic || !medic.Adjacent(src)) // do_after() lets the patient be dragged off
 			break
-		do_chest_compression(medic)
+		if(bag && (medic.get_inactive_hand() != bag || !bag.can_ventilate(src, medic)))
+			break
+		do_chest_compression(medic, bag)
 		if(give_breaths)
 			if(!can_get_rescue_breath(medic)) // a mask went on since the last breath
 				break
@@ -287,10 +297,14 @@
 	if(!QDELETED(medic))
 		to_chat(medic, SPAN_NOTICE("You stop performing CPR on \the [src]."))
 
-/mob/living/carbon/human/proc/do_chest_compression(mob/living/carbon/human/medic)
+/mob/living/carbon/human/proc/do_chest_compression(mob/living/carbon/human/medic, obj/item/bag_valve_mask/bag)
 	var/pumping_skill = max(medic.get_skill_value(SKILL_MEDICAL), medic.get_skill_value(SKILL_ANATOMY))
 
-	medic.visible_message(SPAN_NOTICE("\The [medic] performs CPR on \the [src]!"))
+	if(bag)
+		var/gasp = bag.give_breath(src) ? " (\The [src] gasps!)" : ""
+		medic.visible_message(SPAN_NOTICE("\The [medic] compresses \the [bag] and gives \the [src] CPR![gasp]"), SPAN_NOTICE("You compress \the [bag] and give \the [src] CPR![gasp]"))
+	else
+		medic.visible_message(SPAN_NOTICE("\The [medic] performs CPR on \the [src]!"))
 	medic.do_attack_animation(src)
 	var/resting_pixel_y = pixel_y
 	animate(src, pixel_y = resting_pixel_y + 4, time = 2)
@@ -315,17 +329,21 @@
 	if(!medic.check_has_mouth())
 		to_chat(medic, SPAN_WARNING("You don't have a mouth, you cannot do mouth-to-mouth resuscitation!"))
 		return FALSE
-	if(!check_has_mouth())
-		to_chat(medic, SPAN_WARNING("They don't have a mouth, you cannot do mouth-to-mouth resuscitation!"))
-		return FALSE
 	if((medic.head && (medic.head.body_parts_covered & FACE)) || (medic.wear_mask && (medic.wear_mask.body_parts_covered & FACE)))
 		to_chat(medic, SPAN_WARNING("You need to remove your mouth covering for mouth-to-mouth resuscitation!"))
 		return FALSE
-	if((head && (head.body_parts_covered & FACE)) || (wear_mask && (wear_mask.body_parts_covered & FACE)))
-		to_chat(medic, SPAN_WARNING("You need to remove \the [src]'s mouth covering for mouth-to-mouth resuscitation!"))
-		return FALSE
 	if(!medic.internal_organs_by_name[medic.species.breathing_organ])
 		to_chat(medic, SPAN_DANGER("You need lungs for mouth-to-mouth resuscitation!"))
+		return FALSE
+	return can_reach_airway(medic)
+
+// whether there's a bare mouth to breathe into, whether that's by mouth or with an ambu bag
+/mob/living/carbon/human/proc/can_reach_airway(mob/user)
+	if(!check_has_mouth())
+		to_chat(user, SPAN_WARNING("\The [src] has no mouth to breathe into!"))
+		return FALSE
+	if((head && (head.body_parts_covered & FACE)) || (wear_mask && (wear_mask.body_parts_covered & FACE)))
+		to_chat(user, SPAN_WARNING("You need to remove \the [src]'s mouth covering first!"))
 		return FALSE
 	return TRUE
 

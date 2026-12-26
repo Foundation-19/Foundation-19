@@ -73,6 +73,12 @@
 	var/cavity = 0
 	var/atom/movable/applied_pressure
 	var/atom/movable/splinted
+	/// Catheter or IV needle in this limb's vein.
+	var/obj/item/iv_catheter/catheter
+	/// Tourniquet tightened on this limb.
+	var/obj/item/tourniquet/tourniquet
+	/// World time until which local anaesthetic keeps this limb from hurting.
+	var/numb_until = 0
 
 	// HUD element variable, see organ_icon.dm get_damage_hud_image()
 	var/image/hud_damage_image
@@ -137,6 +143,8 @@
 	if(splinted && splinted.loc == src)
 		qdel(splinted)
 	splinted = null
+	QDEL_NULL(catheter)
+	QDEL_NULL(tourniquet)
 
 	if(owner)
 		if(limb_flags & ORGAN_FLAG_CAN_GRASP) owner.grasp_limbs -= src
@@ -1122,6 +1130,29 @@ Note that amputating the affected organ does in fact remove the infection from t
 	owner?.pain_cache = null
 	return 1
 
+// a tourniquet on an arm or leg covers its hand or foot too
+/obj/item/organ/external/proc/is_under_tourniquet()
+	return tourniquet || parent?.tourniquet
+
+/obj/item/organ/external/proc/is_numb()
+	return numb_until > world.time
+
+// local anaesthetic; more of it lasts longer, up to ten minutes at once
+/obj/item/organ/external/proc/numb(duration)
+	if(duration <= 0 || !can_feel_pain())
+		return
+	if(!is_numb() && owner)
+		to_chat(owner, SPAN_NOTICE("Your [name] goes numb."))
+	numb_until = min(max(numb_until, world.time) + duration, world.time + 10 MINUTES)
+	owner?.pain_cache = null // the limb stops counting toward pain right away
+	addtimer(CALLBACK(src, PROC_REF(numbness_ends)), numb_until - world.time, TIMER_UNIQUE | TIMER_OVERRIDE)
+
+/obj/item/organ/external/proc/numbness_ends()
+	if(!owner)
+		return
+	owner.pain_cache = null // and starts counting again
+	to_chat(owner, SPAN_NOTICE("You can feel your [name] again."))
+
 /obj/item/organ/external/proc/apply_splint(atom/movable/splint)
 	if(!splinted)
 		splinted = splint
@@ -1160,6 +1191,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 	name = "robotic [initial(name)]"
 	dislocated = -1
 	remove_splint()
+	QDEL_NULL(catheter) // no veins or blood left to use them on
+	tourniquet?.take_off()
 	update_icon(1)
 	unmutate()
 
@@ -1276,6 +1309,8 @@ Note that amputating the affected organ does in fact remove the infection from t
 		victim.refresh_modular_limb_verbs()
 
 	remove_splint()
+	QDEL_NULL(catheter)
+	tourniquet?.take_off()
 	for(var/atom/movable/implant in implants)
 		//large items and non-item objs fall to the floor, everything else stays
 		var/obj/item/I = implant
@@ -1450,3 +1485,6 @@ Note that amputating the affected organ does in fact remove the infection from t
 		. += max_delay * 3/8
 	else if(BP_IS_ROBOTIC(src))
 		. += max_delay * CLAMP01(damage/max_damage)
+
+	if(tourniquet) // the strap is stiff and the leg goes numb below it
+		. += max_delay/8

@@ -1,9 +1,13 @@
 // A list of types that will not attempt to perform surgery if the user is on help intent.
 GLOBAL_LIST_INIT(surgery_tool_exceptions, list(
 	/obj/item/auto_cpr,
+	/obj/item/bag_valve_mask,
+	/obj/item/iv_catheter,
+	/obj/item/tourniquet,
 	/obj/item/device/scanner/health,
 	/obj/item/shockpaddles,
 	/obj/item/reagent_containers/hypospray,
+	/obj/item/reagent_containers/pill,
 	/obj/item/modular_computer,
 	/obj/item/reagent_containers/syringe,
 	/obj/item/reagent_containers/borghypo

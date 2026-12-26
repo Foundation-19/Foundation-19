@@ -161,6 +161,8 @@
 		var/obj/item/organ/external/o = get_organ(organ)
 		if(o && o.splinted && o.splinted.loc == o)
 			msg += "<span class='warning'>[p_they()] [p_have()] \a [o.splinted] on [p_their()] [o.name]!</span>\n"
+		if(o?.tourniquet)
+			msg += "<span class='warning'>[p_they(TRUE)] [p_have()] \a [o.tourniquet] on [p_their()] [o.name]!</span>\n"
 
 	if(mSmallsize in mutations)
 		msg += "[p_they(TRUE)] [p_are()] small halfling!\n"
@@ -243,6 +245,9 @@
 				var/wounddesc = E.get_wounds_desc()
 				if(wounddesc != "nothing")
 					wound_flavor_text[E.name] += "[p_they(TRUE)] [p_have()] [wounddesc] on [p_their()] [E.name].<br>"
+		if(E.catheter && (!hidden || user == src)) // rolled down sleeves hide it
+			var/obj/iv_source = E.catheter.iv_source
+			wound_flavor_text[E.name] += "[p_they(TRUE)] [p_have()] \a [E.catheter] [E.catheter.taped ? "taped down " : ""]in [p_their()] [E.name][iv_source ? ", hooked up to \the [iv_source]" : ""].<br>"
 		if(!hidden || distance <=1)
 			if(E.dislocated > 0)
 				wound_flavor_text[E.name] += "[p_their(TRUE)] [E.joint] is dislocated!<br>"

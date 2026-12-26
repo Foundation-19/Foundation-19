@@ -1,5 +1,6 @@
 /datum/status_effect/spasms
 	id = "spasms"
+	scan_name = "muscle spasms"
 	status_type = STATUS_EFFECT_MULTIPLE
 	alert_type = null
 

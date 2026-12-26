@@ -246,7 +246,7 @@
 
 // Pain/halloss
 /obj/item/organ/external/proc/get_pain()
-	if(!can_feel_pain()) // already false for robotic limbs~
+	if(!can_feel_pain() || is_numb()) // the first is already false for robotic limbs~
 		return 0
 	var/lasting_pain = 0
 	if(is_broken())
@@ -274,6 +274,8 @@
 	if(!can_feel_pain())
 		pain = 0
 		return
+	if(is_numb())
+		return 0
 	var/last_pain = pain
 	if(owner)
 		amount -= (owner.chem_effects[CE_PAINKILLER]/3)

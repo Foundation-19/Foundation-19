@@ -1,5 +1,6 @@
 /datum/status_effect/silenced
 	id = "silent"
+	scan_name = "loss of speech"
 	alert_type = null
 	remove_on_fullheal = TRUE
 

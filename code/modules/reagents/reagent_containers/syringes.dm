@@ -4,6 +4,8 @@
 #define SYRINGE_DRAW 0
 #define SYRINGE_INJECT 1
 #define SYRINGE_BROKEN 2
+// a catheter port needs no needle or vein, so it takes a fifth of the time
+#define IV_PORT_TIME_MULT 0.2
 
 /obj/item/reagent_containers/syringe
 	name = "syringe"
@@ -158,7 +160,8 @@
 			else
 				to_chat(user, SPAN_NOTICE("You start trying to take a blood sample from yourself."))
 
-			if(prob(user.skill_fail_chance(SKILL_MEDICAL, 60, SKILL_BASIC)))
+			var/obj/item/iv_catheter/port = T.get_iv_port(user)
+			if(!port && prob(user.skill_fail_chance(SKILL_MEDICAL, 60, SKILL_BASIC)))
 				to_chat(user, SPAN_WARNING("You miss the vein!"))
 				var/target_zone = check_zone(user.zone_sel.selecting)
 				T.apply_damage(3, BRUTE, target_zone, damage_flags=DAM_SHARP)
@@ -167,7 +170,7 @@
 			user.setClickCooldown(CLICK_CD_QUICK)
 			user.do_attack_animation(target)
 
-			if(!user.do_skilled(time, SKILL_MEDICAL, target))
+			if(!user.do_skilled(port ? time * IV_PORT_TIME_MULT : time, SKILL_MEDICAL, target))
 				return
 
 			if (!reagents)
@@ -178,7 +181,7 @@
 			for(var/mob/O in viewers(4, user))
 				O.show_message(SPAN_NOTICE("[user] takes a blood sample from [target]."), 1)
 
-			if(ishuman(target))
+			if(ishuman(target) && !port)
 				var/mob/living/carbon/human/H = target
 				H.custom_pain(SPAN_WARNING("The needle stings a bit."), 2, TRUE, H.get_organ(user.zone_sel.selecting))
 
@@ -200,7 +203,8 @@
 		update_icon()
 
 /obj/item/reagent_containers/syringe/proc/injectReagents(atom/target, mob/user)
-	if(ismob(target) && !user.skill_check(SKILL_MEDICAL, SKILL_BASIC))
+	var/mob/living/patient = target
+	if(ismob(target) && !user.skill_check(SKILL_MEDICAL, SKILL_BASIC) && !(istype(patient) && patient.get_iv_port(user))) // no needle needed for a port
 		to_chat(user, SPAN_DANGER("You fumble with the syringe and snap the needle!"))
 		syringestab(target, user)
 		return
@@ -259,21 +263,23 @@
 		if(!user.do_skilled(INJECTION_PORT_DELAY, SKILL_MEDICAL, trackTarget))
 			return
 
+	var/obj/item/iv_catheter/port = target.get_iv_port(user)
 	if(target != user)
-		user.visible_message(SPAN_WARNING("\The [user] is trying to inject \the [target] with [visible_name]!"))
+		user.visible_message(SPAN_WARNING("\The [user] is trying to inject \the [target] with [visible_name][port ? " through \the [port]" : ""]!"))
 	else
 		to_chat(user, SPAN_NOTICE("You begin injecting yourself with [visible_name]."))
 
 	user.setClickCooldown(CLICK_CD_QUICK)
 	user.do_attack_animation(trackTarget)
 
-	if(!user.do_skilled(time, SKILL_MEDICAL, trackTarget))
+	if(!user.do_skilled(port ? time * IV_PORT_TIME_MULT : time, SKILL_MEDICAL, trackTarget))
 		return
 
 	if(target != user && target != trackTarget && target.loc != trackTarget)
 		return
 	if (reagents.should_admin_log())
 		admin_inject_log(user, target, src, reagents.get_reagents(), amount_per_transfer_from_this)
+	var/numb_time = port ? 0 : reagents.get_numbing_time(amount_per_transfer_from_this)
 	var/trans = reagents.trans_to_mob(target, amount_per_transfer_from_this, CHEM_BLOOD)
 
 	if(target != user)
@@ -281,9 +287,11 @@
 	else
 		to_chat(user, SPAN_NOTICE("You inject yourself with [trans] units of the solution. \The [src] now contains [src.reagents.total_volume] units."))
 
-	if(ishuman(target))
+	if(ishuman(target) && !port)
 		var/mob/living/carbon/human/T = target
-		T.custom_pain(SPAN_WARNING("The needle stings a bit."), 2, TRUE, T.get_organ(user.zone_sel.selecting))
+		var/obj/item/organ/external/limb = T.get_organ(check_zone(user.zone_sel.selecting))
+		T.custom_pain(SPAN_WARNING("The needle stings a bit."), 2, TRUE, limb)
+		limb?.numb(numb_time)
 
 	if(reagents.total_volume <= 0 && mode == SYRINGE_INJECT)
 		mode = SYRINGE_DRAW

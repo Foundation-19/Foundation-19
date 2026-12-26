@@ -37,8 +37,8 @@
 		to_chat(G.assailant, SPAN_WARNING("You need to be grabbing their torso or head for this!"))
 		return FALSE
 	var/obj/item/clothing/C = G.affecting.head
-	if(istype(C)) //hardsuit helmets etc
-		if((C.max_pressure_protection) && C.armor["melee"] > 20)
+	if(istype(C)) // only sealed helmets reach down over the neck; a hard hat doesn't
+		if((C.item_flags & ITEM_FLAG_AIRTIGHT) && C.max_pressure_protection && C.armor["melee"] > 20)
 			to_chat(G.assailant, SPAN_WARNING("\The [C] is in the way!"))
 			return FALSE
 	return TRUE

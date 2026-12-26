@@ -15,11 +15,12 @@
 	amount_per_transfer_from_this = REM
 	atom_flags = ATOM_FLAG_OPEN_CONTAINER
 
-	var/mob/living/carbon/human/attached
+	/// What the line is plugged into; null while nobody is hooked up.
+	var/obj/item/iv_catheter/catheter
 
 /obj/item/reagent_containers/ivbag/Destroy()
 	STOP_PROCESSING(SSobj,src)
-	attached = null
+	catheter?.disconnect_iv()
 	. = ..()
 
 /obj/item/reagent_containers/ivbag/on_reagent_change()
@@ -37,7 +38,7 @@
 		filling.color = reagents.get_color()
 		add_overlay(filling)
 	add_overlay(image('icons/obj/bloodpack.dmi', "top"))
-	if(attached)
+	if(catheter)
 		add_overlay(image('icons/obj/bloodpack.dmi', "dongle"))
 
 /obj/item/reagent_containers/ivbag/MouseDrop(over_object, src_location, over_location)
@@ -45,36 +46,43 @@
 		return
 	if(!ismob(loc))
 		return
-	if(attached)
-		visible_message("\The [attached] is taken off \the [src]")
-		attached = null
+	if(catheter)
+		catheter.detach_iv(usr)
 	else if(ishuman(over_object))
-		if(do_IV_hookup(over_object, usr, src))
-			attached = over_object
-			START_PROCESSING(SSobj,src)
+		hook_up_iv(over_object, usr)
+
+/obj/item/reagent_containers/ivbag/can_connect_iv(mob/living/carbon/human/target)
+	return ..() && !catheter && ismob(loc)
+
+/obj/item/reagent_containers/ivbag/on_iv_connected(obj/item/iv_catheter/new_catheter)
+	catheter = new_catheter
 	update_icon()
+	START_PROCESSING(SSobj, src)
+
+/obj/item/reagent_containers/ivbag/on_iv_disconnected(obj/item/iv_catheter/old_catheter)
+	catheter = null
+	STOP_PROCESSING(SSobj, src)
+	if(!QDELETED(src))
+		update_icon()
 
 /obj/item/reagent_containers/ivbag/Process()
-	if(!ismob(loc))
+	var/mob/living/carbon/human/patient = catheter?.get_patient()
+	if(!patient)
 		return PROCESS_KILL
 
-	if(attached)
-		if(!loc.Adjacent(attached))
-			attached = null
-			visible_message("\The [attached] detaches from \the [src]")
-			update_icon()
-			return PROCESS_KILL
-	else
+	var/atom/holder = ismob(loc) ? loc : src
+	if(holder != patient && !holder.Adjacent(patient))
+		catheter.pull_iv()
 		return PROCESS_KILL
 
 	var/mob/M = loc
-	if(M.l_hand != src && M.r_hand != src)
+	if(!istype(M) || (M.l_hand != src && M.r_hand != src)) // it only runs while someone holds it up
 		return
 
 	if(!reagents.total_volume)
 		return
 
-	reagents.trans_to_mob(attached, amount_per_transfer_from_this, CHEM_BLOOD)
+	reagents.trans_to_mob(patient, amount_per_transfer_from_this, CHEM_BLOOD)
 	update_icon()
 
 /obj/item/reagent_containers/ivbag/nanoblood/New()

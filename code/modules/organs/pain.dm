@@ -10,7 +10,7 @@
 // power decides how much painkillers will stop the message
 // force means it ignores anti-spam timer
 /mob/living/carbon/proc/custom_pain(message, power, force, obj/item/organ/external/affecting, nohalloss)
-	if(!message || stat || !can_feel_pain() || chem_effects[CE_PAINKILLER] > power)
+	if(!message || stat || !can_feel_pain() || chem_effects[CE_PAINKILLER] > power || affecting?.is_numb())
 		return 0
 
 	power -= chem_effects[CE_PAINKILLER]/2	//Take the edge off.
