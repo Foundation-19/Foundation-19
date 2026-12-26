@@ -8,6 +8,15 @@
 		"Crisis",
 	)
 
+/datum/vote/difficulty/create_vote(mob/vote_creator)
+	. = ..()
+	var/player_count = length(GLOB.clients)
+	if(player_count < 25)
+		choices -= "Elevated"
+	if(player_count < 30)
+		choices -= "Crisis"
+	return .
+
 /datum/vote/difficulty/can_be_initiated(mob/by_who, forced = FALSE)
 	. = ..()
 	if(!.)

@@ -1,6 +1,9 @@
 // Areas.dm
 
-
+// Daedalus spook level thresholds, ported for Foundation-19.
+#define SPOOK_LEVEL_WEAK_POWERS 10
+#define SPOOK_LEVEL_MEDIUM_POWERS 30
+#define SPOOK_LEVEL_DESTRUCTIVE_POWERS 70
 
 // ===
 /area
@@ -9,6 +12,8 @@
 	var/area_flags
 	/// Summed beauty of decorative atoms (see /datum/element/beauty); drives a mood modifier.
 	var/total_beauty = 0
+	/// Accumulated paranormal activity from spook_factor components.
+	var/spook_level = 0
 
 /area/New()
 	icon_state = ""
@@ -60,6 +65,24 @@
 
 /area/proc/get_contents()
 	return contents
+
+/area/proc/adjust_spook_level(adj)
+	if(!isnum(adj))
+		return
+	var/old = spook_level
+	spook_level += adj
+	SEND_SIGNAL(src, AREA_SPOOK_LEVEL_CHANGED, old)
+
+/area/proc/get_spook_level_string()
+	if(spook_level >= SPOOK_LEVEL_DESTRUCTIVE_POWERS)
+		return "catastrophic"
+	if(spook_level >= SPOOK_LEVEL_MEDIUM_POWERS)
+		return "severe"
+	if(spook_level >= SPOOK_LEVEL_WEAK_POWERS)
+		return "elevated"
+	if(spook_level > 0)
+		return "unsettling"
+	return "calm"
 
 /area/proc/get_cameras()
 	var/list/cameras = list()
@@ -367,3 +390,7 @@ var/list/mob/living/forced_ambiance_list = new
  */
 /area/drop_location()
 	CRASH("Bad op: area/drop_location() called")
+
+#undef SPOOK_LEVEL_WEAK_POWERS
+#undef SPOOK_LEVEL_MEDIUM_POWERS
+#undef SPOOK_LEVEL_DESTRUCTIVE_POWERS

@@ -332,3 +332,156 @@
 		files.RefreshResearch()
 		sync_message = "Sync complete."
 	update_categories()
+
+// Ectoscopic sniffer, ported from Daedalus for Foundation-19.
+/obj/machinery/ecto_sniffer
+	name = "ectoscopic sniffer"
+	desc = "A highly sensitive parascientific instrument calibrated to detect the slightest whiff of ectoplasm."
+	icon = 'icons/obj/machines/research.dmi'
+	icon_state = "server"
+	density = FALSE
+	anchored = FALSE
+	pass_flags = PASS_FLAG_TABLE
+	wires = /datum/wires/ecto_sniffer
+	idle_power_usage = 2
+	active_power_usage = 20
+	base_type = /obj/machinery/ecto_sniffer
+	machine_name = "ectoscopic sniffer"
+	machine_desc = "A parapsychological sensor that lets ghosts request a positronic brain shell."
+
+	var/on = TRUE
+	var/sensor_enabled = TRUE
+	var/list/ectoplasmic_residues = list()
+	var/list/spook_level_strings = list(
+		"moderate",
+		"regular",
+		"okay",
+		"somewhat irregular",
+		"weird",
+		"offputting",
+		"ungodly",
+		"off the charts",
+		"earth-shattering",
+		"station-shaking",
+		"low",
+		"medium",
+		"high",
+		"hair-raising",
+		"help",
+		"IT COMES"
+	)
+
+/obj/machinery/ecto_sniffer/Initialize(mapload)
+	. = ..()
+	update_icon()
+
+/obj/machinery/ecto_sniffer/attack_ghost(mob/user)
+	if(!istype(user, /mob/observer/ghost))
+		return ..()
+	if(inoperable() || !on || !sensor_enabled)
+		return TRUE
+	if(user.ckey && (user.ckey in ectoplasmic_residues))
+		return TRUE
+	activate(user)
+	return TRUE
+
+/obj/machinery/ecto_sniffer/proc/activate(mob/activator)
+	flick("server-on", src)
+	playsound(loc, 'sounds/machines/beepalert.ogg', 75)
+	use_power_oneoff(active_power_usage)
+	var/area/sniffer_area = get_area(src)
+	var/spook_level_text = sniffer_area ? sniffer_area.get_spook_level_string() : pick(spook_level_strings)
+	audible_message(SPAN_NOTICE("\The [src] reports [spook_level_text] levels of paranormal activity!"))
+	if(activator && activator.ckey)
+		if(!(activator.ckey in ectoplasmic_residues))
+			ectoplasmic_residues += activator.ckey
+		addtimer(CALLBACK(src, PROC_REF(clear_residue), activator.ckey), 15 SECONDS)
+		if(istype(activator, /mob/observer/ghost))
+			request_positronic_role(activator)
+
+/obj/machinery/ecto_sniffer/proc/request_positronic_role(mob/observer/ghost/ghost)
+	if(!istype(ghost) || !ghost.ckey)
+		return FALSE
+	var/turf/T = get_turf(src)
+	if(!T)
+		return FALSE
+	var/obj/item/organ/internal/posibrain/brain = new(T)
+	if(!brain.brainmob)
+		brain.init(null)
+	if(!brain.brainmob)
+		qdel(brain)
+		return FALSE
+	brain.brainmob.add_language(LANGUAGE_EAL)
+	brain.PickName()
+	brain.UpdateNames()
+	var/datum/ghosttrap/ecto_positronic/trap = get_ghost_trap("ecto-sniffer positronic personality")
+	if(!istype(trap) || !trap.transfer_personality(ghost, brain.brainmob))
+		qdel(brain)
+		return FALSE
+	return TRUE
+
+/obj/machinery/ecto_sniffer/physical_attack_hand(mob/user)
+	if(!user || panel_open)
+		return FALSE
+	add_fingerprint(user)
+	on = !on
+	balloon_alert(user, "sniffer turned [on ? "on" : "off"]")
+	update_icon()
+	return TRUE
+
+/obj/machinery/ecto_sniffer/attackby(obj/item/I, mob/user)
+	if(isWrench(I))
+		playsound(loc, 'sounds/items/Ratchet.ogg', 50, TRUE)
+		anchored = !anchored
+		if(user)
+			balloon_alert(user, "sniffer [anchored ? "anchored" : "unanchored"]")
+		return TRUE
+	if(isScrewdriver(I))
+		playsound(loc, 'sounds/items/Screwdriver.ogg', 50, TRUE)
+		panel_open = !panel_open
+		if(user)
+			balloon_alert(user, "maintenance panel [panel_open ? "opened" : "closed"]")
+		update_icon()
+		return TRUE
+	if(isCrowbar(I) && panel_open)
+		playsound(loc, 'sounds/items/Crowbar.ogg', 50, TRUE)
+		if(user)
+			to_chat(user, SPAN_NOTICE("You pry \the [src]'s casing apart."))
+		new /obj/item/stack/material/steel(loc, 2)
+		qdel(src)
+		return TRUE
+	return ..()
+
+/obj/machinery/ecto_sniffer/on_update_icon()
+	if(panel_open)
+		icon_state = "integrated_open"
+	else if(operable() && on)
+		icon_state = "server-on"
+	else
+		icon_state = "server-off"
+
+/obj/machinery/ecto_sniffer/Destroy()
+	ectoplasmic_residues = null
+	return ..()
+
+/obj/machinery/ecto_sniffer/examine(mob/user)
+	. = ..()
+	to_chat(user, SPAN_INFO("Any active ghost can leave a layer of ectoplasm on the ectoscopic sniffer, causing a small, audible blip, indicating they wish to enter the world as a positronic personality."))
+
+/obj/machinery/ecto_sniffer/proc/clear_residue(ghost_ckey)
+	if(!ectoplasmic_residues)
+		return
+	ectoplasmic_residues -= ghost_ckey
+	var/mob/observer/ghost/ghost = null
+	for(var/mob/observer/ghost/G in GLOB.player_list)
+		if(G.ckey == ghost_ckey)
+			ghost = G
+			break
+	if(!ghost && GLOB.ghost_mob_list)
+		for(var/mob/observer/ghost/G in GLOB.ghost_mob_list)
+			if(G.ckey == ghost_ckey)
+				ghost = G
+				break
+	if(!ghost || isliving(ghost))
+		return
+	to_chat(ghost, "[ghost_follow_link(src, ghost)] [SPAN_NOTICE("The coating of ectoplasmic residue you left on [src]'s sensors has decayed.")]")

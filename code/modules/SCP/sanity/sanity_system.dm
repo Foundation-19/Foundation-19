@@ -514,6 +514,12 @@
 	hallucination_level = max(0, hallucination_level - relief)
 
 /datum/sanity/proc/update_hallucinations()
+	if(owner && !QDELETED(owner))
+		if(sanity_level < 65 && hallucination_level > 40)
+			if(!owner.get_particle_holder("sanity_aura"))
+				owner.update_particles(new /particles/fx/sanity_aura, "sanity_aura")
+		else
+			owner.clear_specific_particles("sanity_aura")
 	// High hallucination pressure bleeds into F19's native hallucination system
 	// only while sanity is actually low.
 	if(sanity_level < 65 && hallucination_level > 40 && world.time > hallucination_cooldown)

@@ -177,6 +177,8 @@
 		H.Stun(1)
 		H.visible_message(SPAN_WARNING("\The [H] staggers from the blow!"), SPAN_DANGER("The blow staggers you!"))
 	var/dealt = damage * blocked_mult(blocked)
+	if(dealt > 5)
+		particle_burst(get_turf(L), /particles/fx/impact_blood, 1 SECOND)
 	if(H.species.headshot_brain_mult && dealt > 0 && check_zone(def_zone) == BP_HEAD) // zombies and SCP-049-2: aim for the head
 		var/obj/item/organ/internal/brain/brain = H.internal_organs_by_name[BP_BRAIN]
 		if(brain && !(brain.status & ORGAN_DEAD))
@@ -194,11 +196,21 @@
 /// Flash and ping where a physical round strikes a wall, window or machine, placed at the click point as IS12-Warfare does
 /obj/item/projectile/proc/impact_effects(atom/A, ping = TRUE)
 	var/turf/T = get_turf(A)
-	if(!T || !kinetic || damage <= 0)
+	if(!T || damage <= 0)
 		return
-	new /obj/effect/temp_visual/bullet_impact(T, clamp(p_x - 16 + rand(-6, 6), -12, 12), clamp(p_y - 16 + rand(-6, 6), -12, 12))
-	if(ping)
-		playsound(T, pick(SOUNDS_BULLET_METAL), silenced ? 10 : vol_by_damage() * 0.5, TRUE)
+	if(kinetic)
+		new /obj/effect/temp_visual/bullet_impact(T, clamp(p_x - 16 + rand(-6, 6), -12, 12), clamp(p_y - 16 + rand(-6, 6), -12, 12))
+		particle_burst(A, /particles/fx/impact_dust, 1.2 SECONDS)
+		if(damage >= 15)
+			particle_burst(A, /particles/fx/impact_smoke, 1.5 SECONDS)
+		if(damage >= 5)
+			particle_burst(A, /particles/fx/impact_sparks, 1 SECOND)
+		if(ping)
+			playsound(T, pick(SOUNDS_BULLET_METAL), silenced ? 10 : vol_by_damage() * 0.5, TRUE)
+	else if(damage_type == BURN || (damage_flags & DAM_LASER))
+		particle_burst(A, /particles/fx/impact_energy, 1 SECOND)
+		if(damage >= 20)
+			particle_burst(T, /particles/fx/impact_sparks, 0.8 SECONDS)
 
 /// Dent or bullet hole from a round, scorch from a laser. A wall keeps at most three, on one mark object, so firefights don't pile up objects.
 /obj/item/projectile/proc/leave_mark(turf/T)

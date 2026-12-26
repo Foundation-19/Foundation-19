@@ -287,7 +287,10 @@ default behaviour is:
 /mob/living/proc/adjustBruteLoss(amount)
 	if (status_flags & GODMODE)
 		return
+	var/old_health = health
 	health = Clamp(health - amount, 0, maxHealth)
+	if(health > old_health && prob(35))
+		particle_burst(src, /particles/fx/healing, 1 SECOND)
 
 /mob/living/proc/setBruteLoss(amount)
 	adjustBruteLoss(amount - getBruteLoss())

@@ -225,3 +225,108 @@
 
 /obj/item/reagent_containers/food/snacks/checker/king/red
 	piece_color ="red"
+
+//Spirit board
+
+/obj/structure/spirit_board
+	name = "spirit board"
+	desc = "A wooden board with letters etched into it, used in seances."
+	icon = 'icons/obj/objects.dmi'
+	icon_state = "spirit_board"
+	density = TRUE
+	anchored = FALSE
+	var/virgin = TRUE
+	var/next_use = 0
+	var/planchette = "A"
+	var/lastuser = null
+
+/obj/structure/spirit_board/examine(mob/user)
+	. = ..()
+	to_chat(user, SPAN_NOTICE("The planchette is sitting at \"[planchette]\"."))
+
+/obj/structure/spirit_board/attack_hand(mob/user)
+	. = ..()
+	if(.)
+		return
+	if(user.a_intent == I_GRAB)
+		return
+	spirit_board_pick_letter(user)
+
+/obj/structure/spirit_board/attack_ghost(mob/observer/ghost/user)
+	spirit_board_pick_letter(user)
+	return ..()
+
+/obj/structure/spirit_board/proc/get_planchette_choices()
+	return list("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "YES", "NO", "GOODBYE")
+
+/obj/structure/spirit_board/proc/notify_board_ghosts()
+	var/area/board_area = get_area(src)
+	var/area_name = board_area ? "[board_area]" : "the area"
+	for(var/mob/observer/ghost/G in GLOB.ghost_mob_list)
+		if(!G)
+			continue
+		to_chat(G, SPAN_NOTICE("Someone has begun playing with \a [name] in [area_name]! [ghost_follow_link(src, G)]"))
+
+/obj/structure/spirit_board/proc/spirit_board_pick_letter(mob/M)
+	if(!spirit_board_checks(M))
+		return FALSE
+	if(virgin)
+		virgin = FALSE
+		notify_board_ghosts()
+
+	var/list/choices = get_planchette_choices()
+	var/choice = tgui_input_list(M, "Choose the letter.", "Seance!", choices, planchette)
+	if(isnull(choice))
+		return FALSE
+	if(!Adjacent(M) || next_use > world.time)
+		return FALSE
+	return move_planchette(M, choice)
+
+/obj/structure/spirit_board/proc/move_planchette(mob/M, new_planchette)
+	if(!M || !new_planchette)
+		return FALSE
+	var/list/choices = get_planchette_choices()
+	if(!(new_planchette in choices))
+		return FALSE
+	if(!Adjacent(M) || next_use > world.time)
+		return FALSE
+	planchette = new_planchette
+	log_game("[key_name(M)] moved the planchette on \a [src] at [get_area(src)] to \"[planchette]\".")
+	next_use = world.time + rand(30, 50)
+	lastuser = M.ckey
+	var/msg = SPAN_NOTICE("The planchette slowly moves... and stops at the letter \"[planchette]\".")
+	visible_message(msg, msg)
+	return TRUE
+
+/obj/structure/spirit_board/proc/spirit_board_checks(mob/M)
+	if(!M)
+		return FALSE
+	if(!Adjacent(M))
+		return FALSE
+
+	var/bonus = 0
+	if(M.ckey == lastuser)
+		bonus = 10
+	if(next_use + bonus > world.time)
+		return FALSE
+
+	var/turf/T = get_turf(src)
+	if(!T)
+		return FALSE
+	if(!is_dark(T, 0.2))
+		to_chat(M, SPAN_WARNING("It's too bright here to use \the [src.name]!"))
+		return FALSE
+
+	var/users_in_range = 0
+	for(var/mob/living/L in orange(1, src))
+		if(L.ckey && L.client)
+			if(L.client.is_afk(300) || L.incapacitated())
+				to_chat(M, SPAN_WARNING("[L] doesn't seem to be paying attention..."))
+			else
+				users_in_range++
+
+	if(users_in_range < 2)
+		to_chat(M, SPAN_WARNING("There aren't enough people to use \the [src.name]!"))
+		return FALSE
+
+	return TRUE

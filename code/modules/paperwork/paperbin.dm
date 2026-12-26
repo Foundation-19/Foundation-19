@@ -145,3 +145,178 @@
 		icon_state = "paper_bin1"
 	if(bin_pen)
 		add_overlay(mutable_appearance(bin_pen.icon, bin_pen.icon_state))
+
+/*
+ * Ticket machine
+ */
+
+GLOBAL_LIST_EMPTY(ticket_machines)
+
+/obj/machinery/ticket_machine
+	name = "ticket machine"
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "paper_bin2"
+	desc = "A marvel of bureaucratic engineering encased in an efficient plastic shell. It can be refilled with a hand labeler refill roll and linked to buttons with a multitool."
+	density = FALSE
+	maptext_height = 26
+	maptext_width = 32
+	maptext_x = 7
+	maptext_y = 10
+	layer = ABOVE_OBJ_LAYER
+	var/ticket_number = 0
+	var/current_number = 0
+	var/max_number = 100
+	var/cooldown = 5 SECONDS
+	var/ready = TRUE
+	id_tag = "ticket_machine_default"
+
+/obj/machinery/ticket_machine/Initialize(mapload)
+	. = ..()
+	GLOB.ticket_machines += src
+	update_icon()
+
+/obj/machinery/ticket_machine/Destroy()
+	GLOB.ticket_machines -= src
+	return ..()
+
+/obj/machinery/ticket_machine/on_update_icon()
+	if(ticket_number <= 49)
+		icon_state = "paper_bin2"
+	else if(ticket_number <= 99)
+		icon_state = "paper_bin1"
+	else
+		icon_state = "paper_bin0"
+	handle_maptext()
+	return ..()
+
+/obj/machinery/ticket_machine/proc/handle_maptext()
+	switch(current_number)
+		if(0 to 9)
+			maptext_x = 13
+		if(10 to 99)
+			maptext_x = 10
+		if(100)
+			maptext_x = 8
+	maptext = MAPTEXT(current_number)
+
+/obj/machinery/ticket_machine/proc/increment()
+	if(current_number > ticket_number)
+		return FALSE
+	if(current_number < ticket_number)
+		current_number++
+		playsound(src, 'sounds/machines/ding.ogg', 50, FALSE)
+		audible_message(SPAN_NOTICE("<b>\The [src]</b> announces, \"Now serving ticket #[current_number]!\""))
+		update_icon()
+		return TRUE
+	return FALSE
+
+/obj/machinery/ticket_machine/proc/reset_cooldown()
+	ready = TRUE
+
+/obj/machinery/ticket_machine/proc/dispense_ticket(mob/living/user)
+	if(!ready)
+		if(user)
+			to_chat(user, SPAN_WARNING("You press the button, but nothing happens..."))
+		return null
+	if(ticket_number >= max_number)
+		if(user)
+			to_chat(user, SPAN_WARNING("Ticket supply depleted, please refill this unit with a hand labeller refill cartridge!"))
+		return null
+	playsound(src, 'sounds/machines/chime.ogg', 60, FALSE)
+	ticket_number++
+	if(user)
+		to_chat(user, SPAN_NOTICE("You take a ticket from [src], looks like you're ticket number #[ticket_number]..."))
+	var/turf/drop_loc = get_turf(src)
+	var/obj/item/ticket_machine_ticket/theirticket = new /obj/item/ticket_machine_ticket(drop_loc)
+	theirticket.name = "Ticket #[ticket_number]"
+	theirticket.maptext = MAPTEXT(ticket_number)
+	theirticket.saved_maptext = MAPTEXT(ticket_number)
+	if(user)
+		user.put_in_hands(theirticket)
+	update_icon()
+	if(emagged)
+		ready = FALSE
+		addtimer(CALLBACK(src, PROC_REF(reset_cooldown)), cooldown)
+		theirticket.fire_act()
+		if(user)
+			if(!QDELETED(theirticket) && (theirticket in user.contents))
+				user.drop_from_inventory(theirticket)
+			user.adjust_fire_stacks(1)
+			user.IgniteMob()
+	return theirticket
+
+/obj/machinery/ticket_machine/interface_interact(mob/user)
+	dispense_ticket(user)
+	return TRUE
+
+/obj/machinery/ticket_machine/attack_hand(mob/user)
+	if(!user)
+		return interface_interact(null)
+	if(stat & BROKEN)
+		return
+	if(user.stat || user.incapacitated())
+		return
+	if(!Adjacent(user) && !user.contains(src))
+		return
+	return interface_interact(user)
+
+/obj/machinery/ticket_machine/emag_act(remaining_charges, mob/user, emag_source)
+	if(emagged)
+		return EMAG_NO_ACT
+	if(user)
+		to_chat(user, SPAN_WARNING("You overload [src]'s bureaucratic logic circuitry to its MAXIMUM setting."))
+	ticket_number = rand(0, max_number)
+	current_number = ticket_number
+	emagged = TRUE
+	update_icon()
+	return TRUE
+
+/obj/machinery/ticket_machine/attackby(obj/item/I, mob/user)
+	if(istype(I, /obj/item/device/multitool))
+		var/obj/item/device/multitool/M = I
+		M.set_buffer(src)
+		if(user)
+			to_chat(user, SPAN_NOTICE("You store linkage information in [I]'s buffer."))
+		return TRUE
+	if(istype(I, /obj/item/hand_labeler_refill))
+		if(ticket_number < max_number && user)
+			var/confirm = tgui_alert(user, "[src] still has [max_number - ticket_number] ticket[max_number - ticket_number == 1 ? null : "s"] left, are you sure you want to refill it?", "Tactical Refill", list("Refill", "Cancel"))
+			if(confirm != "Refill")
+				return TRUE
+		if(user)
+			to_chat(user, SPAN_NOTICE("You start to refill [src]'s ticket holder."))
+		if(do_after(user, 3 SECONDS, src, bonus_percentage = 25))
+			if(user)
+				to_chat(user, SPAN_NOTICE("You insert [I] into [src] as it whirs nondescriptly."))
+			qdel(I)
+			ticket_number = 0
+			current_number = 0
+			update_icon()
+		return TRUE
+	return ..()
+
+/obj/item/ticket_machine_ticket
+	name = "Ticket"
+	desc = "A ticket which shows your place in the Head of Personnel's line. Made from Nanotrasen patented NanoPaper(R). Though solid, its form seems to shimmer slightly. Feels (and burns) just like the real thing."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "paper"
+	maptext_x = 7
+	maptext_y = 10
+	w_class = ITEM_SIZE_TINY
+	var/saved_maptext = null
+
+/obj/item/ticket_machine_ticket/attack_hand(mob/user)
+	if(user)
+		. = ..()
+	maptext = saved_maptext
+
+/obj/item/ticket_machine_ticket/attackby(obj/item/P, mob/user)
+	if(burn_paper_product_attackby_check(P, user))
+		return TRUE
+	return ..()
+
+/obj/item/ticket_machine_ticket/fire_act(datum/gas_mixture/air, exposed_temperature, exposed_volume)
+	var/turf/ash_loc = get_turf(src)
+	if(ash_loc)
+		new /obj/effect/decal/cleanable/ash(ash_loc)
+	qdel(src)

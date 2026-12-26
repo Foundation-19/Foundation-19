@@ -38,6 +38,12 @@
 			return TRUE
 	return FALSE
 
+/datum/nano_module/crew_monitor/get_host_z()
+	var/obj/item/sensor_device/device = nano_host()
+	if(istype(device))
+		return device.get_current_z()
+	return ..()
+
 /datum/nano_module/crew_monitor/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
 	if(..()) return 1
 

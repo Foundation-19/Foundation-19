@@ -630,38 +630,319 @@ var/global/datum/contagion_tracker/contagion_tracker = new
 /obj/machinery/autoclave
 	name = "Autoclave Sterilizer"
 	desc = "A high-pressure steam sterilizer. Insert contaminated items for decontamination."
+	icon = 'icons/obj/machines/autoclave.dmi'
+	icon_state = "autoclave"
 	density = TRUE
 	anchored = TRUE
+	obj_flags = OBJ_FLAG_ANCHORABLE
+	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_NO_REACT
+	idle_power_usage = 10
+	active_power_usage = 500
 	var/processing = FALSE
 	var/process_time = 200
 	var/list/stored_items = list()
+	var/sanitize_time = 30 SECONDS
+	var/obj/item/occupant
+	var/state_open = FALSE
+	var/work_timer_id
+	var/cycles_completed = 0
+	var/water_per_cycle = 20
+	var/datum/looping_sound/microwave/soundloop
 
-/obj/machinery/autoclave/attackby(obj/item/I, mob/user)
-	if(processing)
-		to_chat(user, SPAN_WARNING("[src] is currently processing."))
-		return
-	I.forceMove(src)
-	stored_items += I
-	to_chat(user, SPAN_NOTICE("You insert [I] into [src]."))
+/obj/machinery/autoclave/Initialize(mapload)
+	. = ..()
+	create_reagents(120)
+	if(reagents)
+		reagents.add_reagent(/datum/reagent/water, 120)
+	soundloop = new(src)
+	update_icon()
+
+/obj/machinery/autoclave/Destroy()
+	if(work_timer_id)
+		deltimer(work_timer_id)
+		work_timer_id = null
+	if(occupant)
+		occupant.dropInto(loc)
+		occupant = null
+	for(var/obj/item/I in stored_items)
+		if(I && !QDELETED(I) && I.loc == src)
+			I.dropInto(loc)
+	stored_items.Cut()
+	QDEL_NULL(soundloop)
+	return ..()
+
+/obj/machinery/autoclave/examine(mob/user)
+	. = ..()
+	if(occupant)
+		to_chat(user, SPAN_INFO("There is \a [occupant] inside."))
+	if(reagents)
+		to_chat(user, SPAN_INFO("It holds [round(reagents.get_reagent_amount(/datum/reagent/water))] units of water."))
+
+/obj/machinery/autoclave/on_update_icon()
+	cut_overlays()
+	icon = initial(icon)
+	if(state_open)
+		add_overlay(image(icon, "door-open"))
+	else
+		if(occupant)
+			var/mutable_appearance/content_copy = new(occupant)
+			content_copy.layer = FLOAT_LAYER
+			content_copy.pixel_x = 0
+			content_copy.pixel_y = 0
+			content_copy.appearance_flags |= KEEP_TOGETHER
+			add_overlay(content_copy)
+		add_overlay(image(icon, "door-closed"))
+	if(stat & (NOPOWER | BROKEN))
+		add_overlay(image(icon, "lights-off"))
+	else if(work_timer_id)
+		add_overlay(image(icon, "lights-green"))
+	else
+		add_overlay(image(icon, "lights-red"))
+
+/obj/machinery/autoclave/power_change()
+	. = ..()
+	if((stat & (NOPOWER | BROKEN)) && work_timer_id)
+		abort_cycle()
 
 /obj/machinery/autoclave/attack_hand(mob/user)
-	. = ..()
-	if(processing)
-		to_chat(user, SPAN_WARNING("[src] is currently processing. Wait for it to finish."))
+	if(!user)
+		return FALSE
+	if(!CanPhysicallyInteract(user))
+		return FALSE
+	if(work_timer_id || processing)
+		to_chat(user, SPAN_WARNING("\The [src] is locked while a cycle is running."))
+		return TRUE
+	add_fingerprint(user)
+	if(state_open)
+		close_chamber()
+		user.visible_message(SPAN_NOTICE("[user] closes \the [src]."), SPAN_NOTICE("You close \the [src]."))
+	else
+		open_chamber()
+		user.visible_message(SPAN_NOTICE("[user] opens \the [src]."), SPAN_NOTICE("You open \the [src]."))
+	return TRUE
+
+/obj/machinery/autoclave/attackby(obj/item/I, mob/user)
+	if(!I)
+		return ..()
+	if(work_timer_id || processing)
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [src] is locked while a cycle is running."))
+		return TRUE
+	if(istype(I, /obj/item/reagent_containers) && I.reagents && I.reagents.total_volume > 0 && reagents)
+		var/to_transfer = min(I.reagents.get_reagent_amount(/datum/reagent/water), reagents.get_free_space())
+		if(to_transfer > 0)
+			var/transferred = I.reagents.trans_type_to(src, /datum/reagent/water, to_transfer)
+			if(transferred > 0)
+				if(user)
+					to_chat(user, SPAN_NOTICE("You fill \the [src] with [transferred] units of water."))
+				return TRUE
+	if(occupant)
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [src] already contains \the [occupant]."))
+		return TRUE
+	if(insert_item(I, user))
+		return TRUE
+	return ..()
+
+/obj/machinery/autoclave/interface_interact(mob/user)
+	if(!user || !user.client)
+		return FALSE
+	var/list/options = list(
+		"Start cycle",
+		"Eject contents",
+		state_open ? "Close chamber" : "Open chamber",
+		"Check reagents"
+	)
+	var/choice = tgui_input_list(user, "Autoclave controls", name, options)
+	if(!choice)
+		return FALSE
+	switch(choice)
+		if("Start cycle")
+			try_start()
+		if("Eject contents")
+			try_eject(user)
+		if("Close chamber")
+			close_chamber()
+		if("Open chamber")
+			open_chamber()
+		if("Check reagents")
+			var/water = reagents ? round(reagents.get_reagent_amount(/datum/reagent/water)) : 0
+			to_chat(user, SPAN_NOTICE("\The [src] contains [water] units of water."))
+	return TRUE
+
+/obj/machinery/autoclave/verb/start_cycle()
+	set name = "Start Sterilization Cycle"
+	set category = "Object"
+	set src in oview(1)
+	if(!CanPhysicallyInteract(usr))
 		return
-	if(!length(stored_items))
-		to_chat(user, SPAN_NOTICE("[src] is empty."))
+	try_start()
+
+/obj/machinery/autoclave/verb/eject_contents()
+	set name = "Eject Autoclave Contents"
+	set category = "Object"
+	set src in oview(1)
+	if(!CanPhysicallyInteract(usr))
 		return
+	try_eject(usr)
+
+/obj/machinery/autoclave/verb/toggle_chamber()
+	set name = "Toggle Autoclave Chamber"
+	set category = "Object"
+	set src in oview(1)
+	if(!CanPhysicallyInteract(usr))
+		return
+	if(work_timer_id || processing)
+		to_chat(usr, SPAN_WARNING("\The [src] is locked while a cycle is running."))
+		return
+	if(state_open)
+		close_chamber()
+	else
+		open_chamber()
+
+/obj/machinery/autoclave/proc/open_chamber()
+	if(work_timer_id || processing)
+		return FALSE
+	state_open = TRUE
+	update_icon()
+	return TRUE
+
+/obj/machinery/autoclave/proc/close_chamber()
+	if(work_timer_id || processing)
+		return FALSE
+	state_open = FALSE
+	update_icon()
+	return TRUE
+
+/obj/machinery/autoclave/proc/insert_item(obj/item/I, mob/user)
+	if(!I || QDELETED(I) || work_timer_id || processing || occupant)
+		return FALSE
+	if(user)
+		if(!user.unEquip(I, src))
+			return FALSE
+	else
+		I.forceMove(src)
+	occupant = I
+	if(!(I in stored_items))
+		stored_items += I
+	state_open = FALSE
+	if(user)
+		user.visible_message(SPAN_NOTICE("[user] places \the [I] into \the [src]."), SPAN_NOTICE("You place \the [I] into \the [src]."))
+	update_icon()
+	return TRUE
+
+/obj/machinery/autoclave/proc/try_eject(mob/user)
+	if(work_timer_id || processing)
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [src] is locked while a cycle is running."))
+		return FALSE
+	if(!occupant)
+		if(length(stored_items))
+			var/obj/item/legacy_item = stored_items[length(stored_items)]
+			stored_items -= legacy_item
+			if(legacy_item && !QDELETED(legacy_item))
+				legacy_item.dropInto(loc)
+				if(user)
+					user.visible_message(SPAN_NOTICE("[user] removes \the [legacy_item] from \the [src]."), SPAN_NOTICE("You remove \the [legacy_item] from \the [src]."))
+				update_icon()
+				return TRUE
+		if(user)
+			to_chat(user, SPAN_NOTICE("\The [src] is empty."))
+		return FALSE
+	var/obj/item/I = occupant
+	occupant = null
+	stored_items -= I
+	I.dropInto(loc)
+	if(user)
+		user.visible_message(SPAN_NOTICE("[user] removes \the [I] from \the [src]."), SPAN_NOTICE("You remove \the [I] from \the [src]."))
+	update_icon()
+	return TRUE
+
+/obj/machinery/autoclave/proc/try_start()
+	if(work_timer_id || processing || !occupant)
+		return FALSE
+	if(stat & (NOPOWER | BROKEN))
+		return FALSE
+	if(!reagents || !reagents.has_reagent(/datum/reagent/water, water_per_cycle))
+		visible_message(SPAN_WARNING("\The [src] lacks enough water to run a cycle."))
+		return FALSE
+	state_open = FALSE
 	processing = TRUE
-	visible_message(SPAN_NOTICE("[src] begins sterilization cycle."))
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/machinery/autoclave, finish_sterilization)), process_time, TIMER_UNIQUE | TIMER_OVERRIDE)
+	if(soundloop)
+		soundloop.start()
+	work_timer_id = addtimer(CALLBACK(src, PROC_REF(finish_cycle)), sanitize_time, TIMER_STOPPABLE)
+	update_use_power(POWER_USE_ACTIVE)
+	update_icon()
+	return TRUE
+
+/obj/machinery/autoclave/proc/finish_cycle()
+	var/timer = work_timer_id
+	work_timer_id = null
+	processing = FALSE
+	if(timer)
+		deltimer(timer)
+	if(!(stat & (NOPOWER | BROKEN)) && (occupant || length(stored_items)))
+		sanitize()
+	if(soundloop)
+		soundloop.stop()
+	update_use_power(POWER_USE_IDLE)
+	update_icon()
+	return TRUE
+
+/obj/machinery/autoclave/proc/abort_cycle()
+	var/timer = work_timer_id
+	work_timer_id = null
+	processing = FALSE
+	if(timer)
+		deltimer(timer)
+	if(soundloop)
+		soundloop.stop()
+	update_use_power(POWER_USE_IDLE)
+	update_icon()
+	return TRUE
+
+/obj/machinery/autoclave/proc/sanitize()
+	if(!occupant && !length(stored_items))
+		return FALSE
+	if(reagents)
+		reagents.remove_reagent(/datum/reagent/water, water_per_cycle)
+	var/list/items_to_clean = stored_items.Copy()
+	if(occupant && !(occupant in items_to_clean))
+		items_to_clean += occupant
+	for(var/obj/item/I in items_to_clean)
+		if(!I || QDELETED(I))
+			continue
+		I.clean()
+		I.decontaminate()
+	cycles_completed += 1
+	return TRUE
 
 /obj/machinery/autoclave/proc/finish_sterilization()
+	var/timer = work_timer_id
+	work_timer_id = null
 	processing = FALSE
-	for(var/obj/item/I in stored_items)
-		I.forceMove(get_turf(src))
+	if(timer)
+		deltimer(timer)
+	if(soundloop)
+		soundloop.stop()
+	var/list/items_to_eject = stored_items.Copy()
+	if(occupant && !(occupant in items_to_eject))
+		items_to_eject += occupant
+	if(length(items_to_eject))
+		if(reagents)
+			reagents.remove_reagent(/datum/reagent/water, water_per_cycle)
+		for(var/obj/item/I in items_to_eject)
+			if(!I || QDELETED(I))
+				continue
+			I.clean()
+			I.decontaminate()
+			I.forceMove(get_turf(src))
 	stored_items.Cut()
+	occupant = null
+	update_use_power(POWER_USE_IDLE)
+	update_icon()
 	visible_message(SPAN_NOTICE("[src] finishes sterilization. Items are decontaminated."))
+	return TRUE
 
 
 /datum/computer_file/program/quarantine_control

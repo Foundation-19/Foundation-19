@@ -762,5 +762,42 @@
 		pass("All doors are on appropriate turfs")
 	return TRUE
 
+/datum/unit_test/random_map_maze_integration
+	name = "Random map maze integration and map-placed maze markers"
+
+/datum/unit_test/random_map_maze_integration/start_test()
+	var/datum/random_map/maze/base = new(null, 1, 1, 1, 9, 9, 1, 1, 1)
+	TEST_ASSERT(base && length(base.map), "Base random_map maze did not generate a map.")
+	var/has_floor = FALSE
+	var/has_wall = FALSE
+	for(var/value in base.map)
+		if(value == FLOOR_CHAR)
+			has_floor = TRUE
+		else if(value == WALL_CHAR)
+			has_wall = TRUE
+	TEST_ASSERT(has_floor && has_wall, "Base random_map maze should contain carved floors and walls.")
+
+	var/datum/random_map/maze/blockwise/blockwise = new(null, 1, 1, 1, 9, 9, 1, 1, 1)
+	TEST_ASSERT(blockwise && length(blockwise.map), "Blockwise random_map maze did not generate a map.")
+	blockwise.wall_type = /turf/simulated/wall
+	blockwise.floor_type = /turf/simulated/floor/plating
+	TEST_ASSERT(blockwise.get_appropriate_path(WALL_CHAR) == /turf/simulated/wall, "Blockwise maze should map walls to its wall_type.")
+	TEST_ASSERT(blockwise.get_appropriate_path(FLOOR_CHAR) == /turf/simulated/floor/plating, "Blockwise maze should map floors to its floor_type.")
+
+	var/datum/random_map/maze/windowed/windowed = new(null, 1, 1, 1, 9, 9, 1, 1, 1)
+	TEST_ASSERT(windowed && length(windowed.map), "Windowed random_map maze did not generate a map.")
+	TEST_ASSERT(isnull(windowed.get_appropriate_path(WALL_CHAR)), "Windowed maze should preserve existing wall turfs.")
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for windowed maze helper test.")
+	windowed.get_additional_spawns(WALL_CHAR, T)
+	var/window_count = 0
+	for(var/obj/structure/window/reinforced/crescent/W in T)
+		window_count++
+		qdel(W)
+	TEST_ASSERT(window_count == 4, "Windowed maze should spawn four crescent windows on a wall cell.")
+	TEST_ASSERT(isfile('icons/effects/mapping_helpers.dmi'), "Mazegen marker icon asset should exist.")
+	pass("Random map maze integration validates.")
+	return 1
+
 #undef SUCCESS
 #undef FAILURE

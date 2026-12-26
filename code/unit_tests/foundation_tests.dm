@@ -3209,3 +3209,825 @@
 	qdel(patient2)
 	pass("Medical triage, quarantine and psychology workflows validate.")
 	return 1
+
+/obj/item/mapping_helper_test_item
+	name = "mapping helper test item"
+	var/element_test_value
+
+/datum/component/mapping_helper_test
+	var/value
+
+/datum/component/mapping_helper_test/Initialize(new_value)
+	value = new_value
+
+/datum/element/mapping_helper_test
+	var/value
+
+/datum/element/mapping_helper_test/Attach(datum/target, new_value)
+	. = ..()
+	if(. == ELEMENT_INCOMPATIBLE)
+		return
+	if(istype(target, /obj/item/mapping_helper_test_item))
+		var/obj/item/mapping_helper_test_item/test_item = target
+		test_item.element_test_value = new_value
+
+/obj/mapping_helper/atom_injector/obj_flag/test
+	target_type = /obj/item/mapping_helper_test_item
+	inject_flags = OBJ_FLAG_CONDUCTIBLE
+
+/obj/mapping_helper/atom_injector/component_injector/test
+	target_type = /obj/item/mapping_helper_test_item
+	component_type = /datum/component/mapping_helper_test
+	component_args = list("injected")
+
+/obj/mapping_helper/atom_injector/element_injector/test
+	target_type = /obj/item/mapping_helper_test_item
+	element_type = /datum/element/mapping_helper_test
+	element_args = list("example")
+
+/obj/mapping_helper/atom_injector/trait_injector/test
+	target_type = /obj/item/mapping_helper_test_item
+	trait_name = TRAIT_PACIFISM
+
+/datum/unit_test/mapping_smart_cable_and_atom_injector
+	name = "Mapping smart cables and atom injectors"
+
+/datum/unit_test/mapping_smart_cable_and_atom_injector/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for mapping helper test.")
+	var/turf/T2 = null
+	var/direction_to_T2 = 0
+	for(var/cardinal in GLOB.cardinal)
+		var/turf/adjacent = get_step(T, cardinal)
+		if(adjacent && adjacent.z == T.z)
+			T2 = adjacent
+			direction_to_T2 = cardinal
+			break
+	TEST_ASSERT(T2, "No adjacent turf for smart cable test.")
+
+	SSatoms.map_loader_begin()
+	var/obj/structure/cable/smart_cable/A = new /obj/structure/cable/smart_cable/color/yellow(T)
+	var/obj/structure/cable/smart_cable/B = new /obj/structure/cable/smart_cable/color/yellow(T2)
+	SSatoms.map_loader_stop()
+	SSatoms.InitAtom(A, list(TRUE))
+	SSatoms.created_atoms -= A
+	SSatoms.InitAtom(B, list(TRUE))
+	SSatoms.created_atoms -= B
+	TEST_ASSERT(A.d1 == 0 && A.d2 == direction_to_T2, "Smart cable should create a knot toward its only neighbor.")
+	TEST_ASSERT(B.d1 == 0 && B.d2 == turn(direction_to_T2, 180), "Adjacent smart cable should point back toward its neighbor.")
+	TEST_ASSERT(A.powernet && A.powernet == B.powernet, "Adjacent smart cables should share a powernet.")
+	qdel(A)
+	qdel(B)
+
+	SSatoms.map_loader_begin()
+	var/obj/structure/cable/smart_cable/C = new /obj/structure/cable/smart_cable/color/yellow(T)
+	var/obj/structure/cable/smart_cable/D = new /obj/structure/cable/smart_cable/color_connector/red(T2)
+	SSatoms.map_loader_stop()
+	SSatoms.InitAtom(C, list(TRUE))
+	SSatoms.created_atoms -= C
+	SSatoms.InitAtom(D, list(TRUE))
+	SSatoms.created_atoms -= D
+	TEST_ASSERT(C.d1 == 0 && C.d2 == direction_to_T2, "Color smart cable should connect to a differently colored connector.")
+	TEST_ASSERT(D.d1 == 0 && D.d2 == turn(direction_to_T2, 180), "Color connector should connect to a differently colored smart cable.")
+	qdel(C)
+	qdel(D)
+
+	var/obj/item/mapping_helper_test_item/target = new /obj/item/mapping_helper_test_item(T)
+	new /obj/mapping_helper/atom_injector/obj_flag/test(T)
+	TEST_ASSERT(target.obj_flags & OBJ_FLAG_CONDUCTIBLE, "Obj flag injector should set obj_flags.")
+	new /obj/mapping_helper/atom_injector/component_injector/test(T)
+	var/datum/component/mapping_helper_test/component = target.GetExactComponent(/datum/component/mapping_helper_test)
+	TEST_ASSERT(component && component.value == "injected", "Component injector should add a configured component.")
+	new /obj/mapping_helper/atom_injector/element_injector/test(T)
+	TEST_ASSERT(target.element_test_value == "example", "Element injector should attach a configured element.")
+	new /obj/mapping_helper/atom_injector/trait_injector/test(T)
+	TEST_ASSERT(HAS_TRAIT_FROM(target, TRAIT_PACIFISM, MAPPING_HELPER_TRAIT), "Trait injector should add the configured trait from the mapping helper source.")
+	qdel(target)
+
+	pass("Mapping smart cables and atom injectors validate.")
+	return 1
+
+/obj/mapping_helper/airlock/cyclelink_helper_multi/test
+	cycle_id = "TEST_CYCLE"
+
+/obj/mapping_helper/button/test
+	id = "TEST_BUTTON_ID"
+
+/obj/mapping_helper/button_control/airlock/open/test
+	master_tag = "TEST_AIRLOCK_CONTROL_ID"
+
+/obj/mapping_helper/airlock/external/test
+	master_tag = "TEST_EXTERNAL_AIRLOCK"
+
+/obj/mapping_helper/airlock_cycler/test
+	cycle_id = "TEST_RING"
+
+/obj/mapping_helper/large_tank/test
+	master_tag = "TEST_LARGE_TANK"
+
+/obj/mapping_helper/mining_conveyor/test
+	master_tag = "TEST_CONVEYOR"
+
+/obj/mapping_helper/access_spawn/test
+	access_list = list(ACCESS_SECURITY)
+	one_of_access = list(ACCESS_MEDICAL, ACCESS_SCIENCE_LVL1)
+
+/obj/mapping_helper/access_spawn/test_clear
+	clear_access = TRUE
+
+/datum/unit_test/mapping_aurora_and_goon_helpers
+	name = "Mapping helpers: Daedalus, Goon and Aurora integration"
+
+/datum/unit_test/mapping_aurora_and_goon_helpers/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for mapping helper test.")
+	var/turf/T2 = null
+	for(var/cardinal in GLOB.cardinal)
+		var/turf/adjacent = get_step(T, cardinal)
+		if(adjacent && adjacent.z == T.z)
+			T2 = adjacent
+			break
+	TEST_ASSERT(T2, "No adjacent turf for mapping helper test.")
+
+	var/obj/machinery/door/airlock/door = new /obj/machinery/door/airlock(T)
+	var/obj/machinery/door/airlock/door2 = new /obj/machinery/door/airlock(T2)
+	var/area/our_area = get_area(T)
+	var/initial_lightswitch = our_area.lightswitch
+	if(isnull(initial_lightswitch))
+		initial_lightswitch = TRUE
+
+	new /obj/mapping_helper/airlock/locked(T)
+	TEST_ASSERT(door.locked, "Airlock lock helper should lock the airlock.")
+	door.locked = FALSE
+	door.update_icon()
+	new /obj/mapping_helper/airlock/autoname(T)
+	TEST_ASSERT(door.name == our_area.name, "Airlock autoname helper should name the airlock after its area.")
+	new /obj/mapping_helper/airlock/cutaiwire(T)
+	TEST_ASSERT(door.wires && door.wires.is_cut(WIRE_AI_CONTROL), "Airlock cut-ai-wire helper should cut the AI control wire.")
+	door2.closeOtherId = "TEST_CYCLE"
+	new /obj/mapping_helper/airlock/cyclelink_helper_multi/test(T)
+	TEST_ASSERT(door.closeOtherId == door2.closeOtherId, "Cyclelink multi helper should set closeOtherId.")
+	TEST_ASSERT(door.closeOther == door2, "Cyclelink multi helper should link the other airlock.")
+	new /obj/mapping_helper/paint_wall/medical(T)
+	TEST_ASSERT(door.door_color == COLOR_PALE_BLUE_GRAY && door.stripe_color == COLOR_WHITE, "Paint wall helper should paint airlocks.")
+	new /obj/mapping_helper/access_spawn/forensics(T)
+	TEST_ASSERT(ACCESS_FORENSICS_LOCKERS in door.req_access, "Access spawn helper should add forensics access.")
+	var/obj/mapping_helper/windoor/windoor_helper = new /obj/mapping_helper/windoor(T)
+	TEST_ASSERT(!windoor_helper || QDELETED(windoor_helper), "Windoor helper should remove itself after running.")
+	new /obj/mapping_helper/lightsout(T)
+	TEST_ASSERT(!our_area.lightswitch, "Lights-out helper should disable the area lightswitch.")
+	our_area.set_lightswitch(initial_lightswitch)
+
+	door.closeOtherId = null
+	door.closeOther = null
+	door2.closeOtherId = null
+	door2.closeOther = null
+	new /obj/mapping_helper/button/test(T)
+	TEST_ASSERT(door.id_tag == "TEST_BUTTON_ID", "Button helper should set id_tag on target machinery.")
+	qdel(door)
+	qdel(door2)
+
+	door = new /obj/machinery/door/airlock(T)
+	door2 = new /obj/machinery/door/airlock(T2)
+	new /obj/mapping_helper/airlock_cycler/test(T)
+	new /obj/mapping_helper/airlock_cycler/test(T2)
+	TEST_ASSERT(door.closeOtherId == "TEST_RING" && door2.closeOtherId == "TEST_RING", "Airlock cycler should set closeOtherId on both airlocks.")
+	TEST_ASSERT(door.closeOther == door2 && door2.closeOther == door, "Airlock cycler should link both airlocks.")
+
+	new /obj/mapping_helper/access_spawn/test(T)
+	TEST_ASSERT(ACCESS_SECURITY in door.req_access, "Access spawn helper should add required access.")
+	var/found_or = FALSE
+	for(var/entry in door.req_access)
+		if(islist(entry) && (ACCESS_MEDICAL in entry) && (ACCESS_SCIENCE_LVL1 in entry))
+			found_or = TRUE
+	TEST_ASSERT(found_or, "Access spawn helper should add nested OR access requirements.")
+	new /obj/mapping_helper/access_spawn/test_clear(T)
+	TEST_ASSERT(!length(door.req_access), "Access spawn helper should clear access with clear_access.")
+
+	new /obj/mapping_helper/paint_wall/fill/red(T)
+	TEST_ASSERT(door.door_color == COLOR_RED_GRAY, "Airlock fill paint helper should paint the airlock fill color.")
+	new /obj/mapping_helper/paint_wall/stripe/gold(T)
+	TEST_ASSERT(door.stripe_color == COLOR_GOLD, "Airlock stripe paint helper should paint the airlock stripe color.")
+
+	var/obj/machinery/button/alternate/door/control_button = new /obj/machinery/button/alternate/door(T)
+	new /obj/mapping_helper/button_control/airlock/open/test(T)
+	TEST_ASSERT(control_button.id_tag == "TEST_AIRLOCK_CONTROL_ID", "Button control helper should set the button tag.")
+	TEST_ASSERT(door.id_tag == "TEST_AIRLOCK_CONTROL_ID", "Button control helper should set the airlock tag.")
+	qdel(control_button)
+
+	var/obj/effect/map_effect/perma_light/light = new /obj/effect/map_effect/perma_light(T)
+	TEST_ASSERT(light.light_outer_range == 3 && light.light_max_bright == 1, "Perma light should configure lighting.")
+	var/obj/mapping_helper/mark_good/marker = new /obj/mapping_helper/mark_good(T)
+	TEST_ASSERT(!marker || QDELETED(marker), "Mark helper should remove itself after running.")
+	qdel(light)
+	qdel(door)
+	qdel(door2)
+
+	door = new /obj/machinery/door/airlock(T)
+	var/obj/machinery/airlock_sensor/sensor = new /obj/machinery/airlock_sensor(T)
+	new /obj/mapping_helper/airlock_role/interior(T)
+	new /obj/mapping_helper/airlock/external/test(T)
+	var/found_external = FALSE
+	for(var/entry in door.req_access)
+		if(entry == ACCESS_EXTERNAL_AIRLOCKS || (islist(entry) && (ACCESS_EXTERNAL_AIRLOCKS in entry)))
+			found_external = TRUE
+	TEST_ASSERT(found_external, "External airlock helper should apply external airlock access.")
+	TEST_ASSERT(door.id_tag == "TEST_EXTERNAL_AIRLOCK_door_interior", "External airlock helper should apply the interior role to the door tag.")
+	TEST_ASSERT(sensor.id_tag == "TEST_EXTERNAL_AIRLOCK_sensor_interior", "External airlock helper should apply the interior role to the sensor tag.")
+	TEST_ASSERT(sensor.master_tag == "TEST_EXTERNAL_AIRLOCK", "External airlock helper should configure the sensor master tag.")
+	qdel(door)
+	qdel(sensor)
+
+	var/obj/machinery/conveyor/conveyor = new /obj/machinery/conveyor(T2)
+	var/obj/machinery/conveyor_switch/conveyor_switch = new /obj/machinery/conveyor_switch(T2)
+	new /obj/mapping_helper/mining_conveyor/test(T2)
+	TEST_ASSERT(conveyor.id == "TEST_CONVEYOR", "Mining conveyor helper should set conveyor id.")
+	TEST_ASSERT(conveyor_switch.id == "TEST_CONVEYOR", "Mining conveyor helper should set switch id.")
+	TEST_ASSERT(conveyor in conveyor_switch.conveyors, "Mining conveyor helper should link the switch to the conveyor.")
+	qdel(conveyor)
+	qdel(conveyor_switch)
+
+	var/obj/machinery/computer/air_control/control = new /obj/machinery/computer/air_control(T2)
+	var/obj/machinery/air_sensor/tank_sensor = new /obj/machinery/air_sensor(T2)
+	new /obj/mapping_helper/large_tank/test(T2)
+	TEST_ASSERT(control.sensor_tag == "TEST_LARGE_TANK_sensor", "Large tank helper should set the sensor tag.")
+	TEST_ASSERT(control.input_tag == "TEST_LARGE_TANK_sensor_injector", "Large tank helper should set the injector tag.")
+	TEST_ASSERT(control.output_tag == "TEST_LARGE_TANK_sensor_pump", "Large tank helper should set the pump tag.")
+	TEST_ASSERT(tank_sensor.id_tag == "TEST_LARGE_TANK_sensor", "Large tank helper should tag the air sensor.")
+	qdel(control)
+	qdel(tank_sensor)
+
+	new /obj/mapping_helper/landing_zone_border(T2)
+	TEST_ASSERT(GLOB.landing_zone_borders[T2], "Landing zone border helper should register its turf.")
+	TEST_ASSERT(check_collision(get_area(T2), list(T2)), "Landing zone border turf should count as a collision.")
+	GLOB.landing_zone_borders -= T2
+
+	pass("Mapping Daedalus, Goon and Aurora helpers validate.")
+	return 1
+
+/datum/unit_test/particle_fx_holder_and_hooks
+	name = "Particle FX holder API and hooks"
+
+/datum/unit_test/particle_fx_holder_and_hooks/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for particle FX test.")
+	var/particles/embers = new /particles/fx/embers
+	var/obj/item/target = new /obj/item(T)
+	var/obj/effect/particle_holder/holder = target.update_particles(embers, "test_embers")
+	TEST_ASSERT(holder, "update_particles should create a particle holder.")
+	TEST_ASSERT(holder.parent == target, "Particle holder should reference its parent.")
+	TEST_ASSERT(holder in target.vis_contents, "Particle holder should be attached to parent vis_contents.")
+	TEST_ASSERT(target.get_particles("test_embers") == embers, "get_particles should return the particles datum.")
+	var/particles/steam = new /particles/fx/steam_leak
+	var/obj/effect/particle_holder/again = target.update_particles(steam, "test_embers")
+	TEST_ASSERT(again == holder, "update_particles should reuse the existing holder for a key.")
+	TEST_ASSERT(target.get_particles("test_embers") == steam && holder.particles == steam, "update_particles should replace the particles instance.")
+	target.clear_specific_particles("test_embers")
+	TEST_ASSERT(QDELETED(holder), "clear_specific_particles should delete the holder.")
+	TEST_ASSERT(!target.get_particle_holder("test_embers"), "Cleared particle key should be removed.")
+	TEST_ASSERT(!(holder in target.vis_contents), "Destroyed holder should detach from vis_contents.")
+	var/obj/effect/particle_holder/burst = particle_burst(target, /particles/fx/spark, 1 SECOND)
+	TEST_ASSERT(burst && burst.parent == target, "particle_burst should create an attached temporary holder.")
+	TEST_ASSERT(burst in target.vis_contents, "particle_burst holder should be visible in parent vis_contents.")
+	qdel(burst)
+	var/obj/effect/temp_visual/shockwave/wave = new /obj/effect/temp_visual/shockwave(T, 2)
+	TEST_ASSERT(wave.duration == 10, "Shockwave should scale its duration with radius.")
+	qdel(wave)
+	var/obj/item/weldingtool/welder = new /obj/item/weldingtool(T)
+	welder.setWelding(TRUE)
+	TEST_ASSERT(welder.get_particle_holder("welding"), "Welding tool should attach welding particles when turned on.")
+	welder.setWelding(FALSE)
+	TEST_ASSERT(!welder.get_particle_holder("welding"), "Welding tool should clear welding particles when turned off.")
+	qdel(welder)
+	var/obj/machinery/atmospherics/pipe/simple/pipe = new /obj/machinery/atmospherics/pipe/simple(T)
+	pipe.set_leaking(TRUE)
+	TEST_ASSERT(pipe.get_particle_holder("steam_leak"), "Leaking pipes should attach steam particles.")
+	pipe.set_leaking(FALSE)
+	TEST_ASSERT(!pipe.get_particle_holder("steam_leak"), "Repaired pipes should clear steam particles.")
+	qdel(pipe)
+	var/obj/effect/fake_fire/fire = new /obj/effect/fake_fire(T)
+	TEST_ASSERT(fire.get_particle_holder("fire_embers") && fire.get_particle_holder("fire_smoke"), "Fake fire should attach embers and smoke particles.")
+	qdel(fire)
+	qdel(target)
+	pass("Particle holder API, bursts and hooks validate.")
+	return 1
+
+/datum/unit_test/daedalus_spooky_and_ecto
+	name = "FOUNDATION: spooky area levels, spook components, ghost abilities and ecto sniffer"
+
+/datum/unit_test/daedalus_spooky_and_ecto/proc/make_test_ghost(turf/T, test_ckey)
+	var/mob/observer/ghost/G = new /mob/observer/ghost(T)
+	G.forceMove(T)
+	G.ckey = test_ckey
+	return G
+
+/datum/unit_test/daedalus_spooky_and_ecto/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for spooky system test.")
+	var/area/A = get_area(T)
+	TEST_ASSERT(A, "No area for spooky system test.")
+	var/old_spook = A.spook_level
+
+	// Area spook level adjustment and string helpers.
+	A.adjust_spook_level(-A.spook_level)
+	TEST_ASSERT_EQUAL(A.spook_level, 0, "Resetting spook_level should clear it.")
+	TEST_ASSERT_EQUAL(A.get_spook_level_string(), "calm", "Zero spook level should be calm.")
+	A.adjust_spook_level(5)
+	TEST_ASSERT_EQUAL(A.spook_level, 5, "adjust_spook_level should add to spook_level.")
+	TEST_ASSERT_EQUAL(A.get_spook_level_string(), "unsettling", "Low spook level should be unsettling.")
+	A.adjust_spook_level(5)
+	TEST_ASSERT_EQUAL(A.get_spook_level_string(), "elevated", "Weak spook threshold should be elevated.")
+	A.adjust_spook_level(20)
+	TEST_ASSERT_EQUAL(A.get_spook_level_string(), "severe", "Medium spook threshold should be severe.")
+	A.adjust_spook_level(40)
+	TEST_ASSERT_EQUAL(A.get_spook_level_string(), "catastrophic", "Destructive spook threshold should be catastrophic.")
+	A.adjust_spook_level(-70)
+	TEST_ASSERT_EQUAL(A.spook_level, 0, "adjust_spook_level should subtract from spook_level.")
+
+	// Spook factor component attach, duplicate inheritance and deletion.
+	var/obj/item/paper/spook_paper = new /obj/item/paper(T)
+	var/datum/component/spook_factor/factor = spook_paper.AddComponent(/datum/component/spook_factor, 4)
+	TEST_ASSERT(istype(factor, /datum/component/spook_factor), "spook_factor component should attach to a movable.")
+	TEST_ASSERT_EQUAL(A.spook_level, 4, "spook_factor should raise its area spook level.")
+	var/datum/component/spook_factor/factor_again = spook_paper.AddComponent(/datum/component/spook_factor, 7)
+	TEST_ASSERT(factor_again == factor, "Duplicate spook_factor should reuse the existing component.")
+	TEST_ASSERT_EQUAL(A.spook_level, 7, "Duplicate spook_factor should update its contribution.")
+	qdel(spook_paper)
+	TEST_ASSERT_EQUAL(A.spook_level, 0, "Deleting a spook_factor parent should remove its contribution.")
+
+	// Ghost abilities via existing spooky helpers/verbs without a client.
+	var/mob/observer/ghost/G = make_test_ghost(T, "ut_spooky_ability_ghost")
+	TEST_ASSERT(G.spooky_ready("ut_test"), "Fresh spooky cooldown key should be ready.")
+	G.spooky_use("ut_test", 10 SECONDS)
+	TEST_ASSERT(!G.spooky_ready("ut_test"), "spooky_use should block immediate reuse.")
+	G.spooky_cooldowns["ut_test"] = 0
+	TEST_ASSERT(G.spooky_ready("ut_test"), "Expired spooky cooldown should be ready again.")
+
+	TEST_ASSERT(G.spooky_activate_ghost_light(), "Ghastly Light should activate.")
+	TEST_ASSERT_EQUAL(G.light_color, "#7bfc6a", "Ghastly Light should color the ghost's light.")
+	TEST_ASSERT(G.light_outer_range > 0, "Ghastly Light should enable ghost lighting.")
+	TEST_ASSERT(G.spooky_cooldowns["ghost_light"] > world.time, "Ghastly Light should start its cooldown.")
+	G.spooky_disable_light()
+	TEST_ASSERT_EQUAL(G.light_outer_range, 0, "Ghastly Light cleanup should turn the light off.")
+
+	var/obj/structure/window/basic/resonance_window = new /obj/structure/window/basic(T)
+	TEST_ASSERT(G.spooky_resonance_target(resonance_window), "Resonance should shatter a normal window.")
+	TEST_ASSERT(QDELETED(resonance_window), "Resonanced window should be destroyed.")
+	TEST_ASSERT(G.spooky_cooldowns["resonance"] > world.time, "Resonance should start its cooldown.")
+	G.spooky_cooldowns["resonance"] = 0
+	var/obj/structure/table/glass/test_glass_table = new /obj/structure/table/glass(T)
+	TEST_ASSERT(G.spooky_resonance_target(test_glass_table), "Resonance should shatter a glass table.")
+	TEST_ASSERT(QDELETED(test_glass_table), "Resonanced glass table should be destroyed.")
+	G.spooky_cooldowns["resonance"] = 0
+	var/obj/structure/window/reinforced/reinforced_window = new /obj/structure/window/reinforced(T)
+	TEST_ASSERT(!G.spooky_resonance_target(reinforced_window), "Resonance should reject reinforced windows.")
+	TEST_ASSERT(!QDELETED(reinforced_window), "Reinforced window should survive Resonance.")
+	qdel(reinforced_window)
+	qdel(G)
+
+	// Ecto sniffer wires, ghost activation and positronic role request path.
+	var/obj/machinery/ecto_sniffer/sniffer = new /obj/machinery/ecto_sniffer(T)
+	sniffer.stat &= ~(NOPOWER | BROKEN)
+	sniffer.on = TRUE
+	TEST_ASSERT(istype(sniffer.wires, /datum/wires/ecto_sniffer), "Ecto sniffer should initialize Foundation wires.")
+	var/datum/wires/ecto_sniffer/ecto_wires = sniffer.wires
+	ecto_wires.cut(WIRE_ECTO_SNIFFER_ACTIVATE)
+	TEST_ASSERT(!sniffer.sensor_enabled, "Cutting the activation wire should disable the ecto sensor.")
+	ecto_wires.cut(WIRE_ECTO_SNIFFER_ACTIVATE)
+	TEST_ASSERT(sniffer.sensor_enabled, "Mending the activation wire should re-enable the ecto sensor.")
+	TEST_ASSERT("server-on" in icon_states('icons/obj/machines/research.dmi'), "Ecto sniffer icon state should exist.")
+
+	var/mob/observer/ghost/ecto_ghost = make_test_ghost(T, "utectoghost")
+	sniffer.attack_ghost(ecto_ghost)
+	TEST_ASSERT("utectoghost" in sniffer.ectoplasmic_residues, "Ghost activation should leave ectoplasmic residue.")
+	var/obj/item/organ/internal/posibrain/ecto_brain = null
+	for(var/obj/item/organ/internal/posibrain/candidate in T)
+		if(candidate.brainmob && candidate.brainmob.ckey == "utectoghost")
+			ecto_brain = candidate
+			break
+	TEST_ASSERT(istype(ecto_brain, /obj/item/organ/internal/posibrain), "Ecto sniffer should create a positronic brain shell.")
+	TEST_ASSERT(istype(ecto_brain.brainmob, /mob/living/silicon/sil_brainmob), "Positronic shell should contain a real Foundation sil_brainmob.")
+	TEST_ASSERT_EQUAL(ecto_brain.brainmob.ckey, "utectoghost", "Activating ghost should enter the positronic personality role.")
+	TEST_ASSERT(istype(get_ghost_trap("ecto-sniffer positronic personality"), /datum/ghosttrap/ecto_positronic), "Ecto positronic ghost trap should be registered.")
+	sniffer.clear_residue("utectoghost")
+	TEST_ASSERT(!("utectoghost" in sniffer.ectoplasmic_residues), "Residue should clear via clear_residue.")
+	if(ecto_brain && !QDELETED(ecto_brain))
+		if(ecto_brain.brainmob)
+			ecto_brain.brainmob.key = null
+		qdel(ecto_brain)
+	qdel(ecto_ghost)
+	qdel(sniffer)
+
+	A.adjust_spook_level(old_spook - A.spook_level)
+	pass("Area spook levels, spook factor, ghost abilities and ecto sniffer role request work.")
+	return 1
+
+
+/*
+ * Unit test
+ */
+
+/datum/unit_test/daedalus_paperwork_library
+	name = "DAEDALUS: paperwork and library ports"
+
+/datum/unit_test/daedalus_paperwork_library/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf available for daedalus paperwork/library test.")
+
+	var/obj/item/papercutter/cutter = new /obj/item/papercutter(T)
+	TEST_ASSERT(cutter.storedcutter, "Paper cutter did not initialize with a cutter blade.")
+	var/obj/item/paper/cut_sheet = new /obj/item/paper(T)
+	cutter.attackby(cut_sheet, null)
+	TEST_ASSERT(cutter.storedpaper == cut_sheet, "Paper was not stored in the paper cutter.")
+	var/slips_before = 0
+	for(var/obj/item/paperslip/existing_slip in T)
+		slips_before++
+	cutter.attack_hand(null)
+	var/slips_after = 0
+	for(var/obj/item/paperslip/new_slip in T)
+		slips_after++
+	TEST_ASSERT(isnull(cutter.storedpaper), "Paper cutter did not clear stored paper after cutting.")
+	TEST_ASSERT(slips_after >= slips_before + 2, "Paper cutter did not produce two paper slips.")
+
+	var/obj/item/paper/plane_paper = new /obj/item/paper(T)
+	var/obj/item/paperplane/plane = plane_paper.make_plane(null, null, /obj/item/paperplane)
+	TEST_ASSERT(istype(plane, /obj/item/paperplane), "Paper did not fold into a paper plane.")
+	TEST_ASSERT(plane.internalPaper == plane_paper, "Paper plane did not retain its internal paper.")
+	TEST_ASSERT(plane_paper.loc == plane, "Internal paper was not moved into the paper plane.")
+
+	var/obj/machinery/ticket_machine/ticket_machine = new /obj/machinery/ticket_machine(T)
+	var/obj/machinery/button/ticket_machine/ticket_button = new /obj/machinery/button/ticket_machine(T)
+	TEST_ASSERT(ticket_machine.id_tag == ticket_button.id_tag, "Ticket button and machine default id_tags do not match.")
+	TEST_ASSERT(ticket_button.get_linked_machine() == ticket_machine, "Ticket button did not link to the ticket machine.")
+	var/obj/item/ticket_machine_ticket/ticket = ticket_machine.dispense_ticket(null)
+	TEST_ASSERT(istype(ticket, /obj/item/ticket_machine_ticket), "Ticket machine did not dispense a ticket.")
+	TEST_ASSERT(ticket_machine.ticket_number == 1, "Ticket machine did not increment its dispensed ticket number.")
+	ticket_button.activate(null)
+	TEST_ASSERT(ticket_machine.current_number == 1, "Ticket button did not increment the current ticket number.")
+
+	var/obj/item/barcodescanner/scanner = new /obj/item/barcodescanner(T)
+	TEST_ASSERT(scanner.mode == 0, "Barcode scanner did not start in mode 0.")
+	scanner.attack_self(null)
+	TEST_ASSERT(scanner.mode == 1, "Barcode scanner attack_self did not cycle its mode.")
+	var/obj/machinery/libraryscanner/library_scanner = new /obj/machinery/libraryscanner(T)
+	scanner.resolve_attackby(library_scanner, null)
+	TEST_ASSERT(scanner.computer_ref && scanner.computer_ref.resolve() == library_scanner, "Barcode scanner did not associate with a library scanner.")
+	var/obj/item/book/test_book = new /obj/item/book(T)
+	test_book.title = "Test Book"
+	test_book.author = "Test Author"
+	test_book.dat = "Test Content"
+	scanner.mode = 3
+	scanner.scan_book(test_book, null)
+	TEST_ASSERT(scanner.book_data && scanner.book_data.title == "Test Book", "Barcode scanner did not buffer the scanned book.")
+	TEST_ASSERT(library_scanner.inventory && length(library_scanner.inventory) >= 1, "Barcode scanner mode 3 did not add the book to general inventory.")
+
+	var/obj/structure/bookcase/bookcase = new /obj/structure/bookcase(T)
+	var/obj/item/book/book_to_shelve = new /obj/item/book(T)
+	TEST_ASSERT(bookcase.shelve_book(book_to_shelve, null), "Bookcase refused to store a book.")
+	TEST_ASSERT(book_to_shelve.loc == bookcase, "Book was not moved into the bookcase.")
+	var/obj/item/book/book_retrieved = bookcase.retrieve_book(null, book_to_shelve)
+	TEST_ASSERT(book_retrieved == book_to_shelve, "Bookcase did not retrieve the stored book.")
+	TEST_ASSERT(book_to_shelve.loc != bookcase, "Retrieved book is still inside the bookcase.")
+
+	var/list/spawned_random_books = create_random_books(1, T)
+	TEST_ASSERT(islist(spawned_random_books) && length(spawned_random_books) >= 1, "Random book creation did not spawn a book.")
+
+	var/obj/item/paper/fluff/sop/sop = new /obj/item/paper/fluff/sop(T)
+	TEST_ASSERT(length(sop.info) > 0, "Premade SOP paper was created without content.")
+	var/obj/item/paper/employment_contract/contract = new /obj/item/paper/employment_contract(T, "Test Employee")
+	TEST_ASSERT(contract.employee_name == "Test Employee", "Employment contract did not record the employee name.")
+	TEST_ASSERT(findtext(contract.info, "Test Employee") != 0, "Employment contract content is missing the employee name.")
+	var/obj/item/folder/documents/document_folder = new /obj/item/folder/documents(T)
+	var/obj/item/documents/nanotrasen/found_docs = locate() in document_folder
+	TEST_ASSERT(istype(found_docs), "Premade documents folder did not contain secret documents.")
+	var/obj/item/folder/blue/blue_folder = new /obj/item/folder/blue(T)
+	TEST_ASSERT(blue_folder.bg_color == "#355e9f", "Premade blue folder did not receive its background color.")
+
+	pass("Paperwork and library ports passed all core behavior checks.")
+	return 1
+
+/datum/unit_test/daedalus_qol_structures
+	name = "DAEDALUS: QOL structures (mirror, dresser, spirit board)"
+
+/datum/unit_test/daedalus_qol_structures/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf available for daedalus QOL structures test.")
+
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
+	TEST_ASSERT(istype(H) && H.species, "Failed to create a human for structure tests.")
+	if(H.gender != MALE)
+		H.change_gender(MALE)
+
+	// Mirror creation, grooming, reset, breaking and repair.
+	var/obj/structure/mirror/mirror = new /obj/structure/mirror(T)
+	TEST_ASSERT(istype(mirror), "Mirror did not create.")
+	TEST_ASSERT_EQUAL(mirror.get_max_health(), 200, "Mirror max health should be set.")
+	TEST_ASSERT(!mirror.broken, "New mirror should not start broken.")
+
+	var/list/valid_hair = H.generate_valid_hairstyles()
+	TEST_ASSERT(length(valid_hair) > 1, "Human should have multiple valid hairstyles.")
+	var/selected_hair = null
+	for(var/hair_name in valid_hair)
+		if(hair_name != H.h_style)
+			selected_hair = hair_name
+			break
+	TEST_ASSERT(selected_hair, "Could not find an alternate hairstyle.")
+	TEST_ASSERT(mirror.apply_hairstyle(H, selected_hair), "Mirror failed to apply hairstyle.")
+	TEST_ASSERT_EQUAL(H.h_style, selected_hair, "Hairstyle was not applied to the human.")
+
+	var/list/valid_facial = H.generate_valid_facial_hairstyles()
+	TEST_ASSERT(length(valid_facial) > 1, "Human should have multiple valid facial hairstyles.")
+	var/selected_facial = null
+	for(var/facial_name in valid_facial)
+		if(facial_name != H.f_style)
+			selected_facial = facial_name
+			break
+	TEST_ASSERT(selected_facial, "Could not find an alternate facial hairstyle.")
+	TEST_ASSERT(mirror.apply_facial_hairstyle(H, selected_facial), "Mirror failed to apply facial hairstyle.")
+	TEST_ASSERT_EQUAL(H.f_style, selected_facial, "Facial hairstyle was not applied to the human.")
+
+	TEST_ASSERT(mirror.reset_grooming(H), "Mirror failed to reset grooming.")
+	TEST_ASSERT_EQUAL(H.h_style, "Bald", "Reset grooming should restore bald hair.")
+	TEST_ASSERT_EQUAL(H.f_style, "Shaved", "Reset grooming should restore shaved facial hair.")
+
+	mirror.kill_health()
+	TEST_ASSERT(mirror.broken, "Mirror should break when its health reaches zero.")
+	TEST_ASSERT_EQUAL(mirror.icon_state, "mirror_broke", "Broken mirror should use the broken icon state.")
+	TEST_ASSERT(mirror.repair_mirror(H), "Mirror should be repairable.")
+	TEST_ASSERT(!mirror.broken, "Repaired mirror should not be broken.")
+	TEST_ASSERT_EQUAL(mirror.get_current_health(), 200, "Repaired mirror should be restored to full health.")
+
+	// Magic mirror hook, race list and color helpers.
+	var/obj/structure/mirror/magic/magic_mirror = new /obj/structure/mirror/magic(T)
+	TEST_ASSERT(magic_mirror.magic_mirror, "Magic mirror subtype should enable the magic_mirror hook.")
+	TEST_ASSERT(length(magic_mirror.selectable_races), "Magic mirror should populate selectable races.")
+	TEST_ASSERT("Human" in magic_mirror.selectable_races, "Magic mirror should include the Human species.")
+	TEST_ASSERT(magic_mirror.set_hair_color(H, "#123456"), "Magic mirror hair color hook should apply a color.")
+	TEST_ASSERT_EQUAL(H.r_hair, 18, "Hair red channel should match the chosen color.")
+	TEST_ASSERT_EQUAL(H.g_hair, 52, "Hair green channel should match the chosen color.")
+	TEST_ASSERT_EQUAL(H.b_hair, 86, "Hair blue channel should match the chosen color.")
+	TEST_ASSERT(magic_mirror.set_facial_hair_color(H, "#654321"), "Magic mirror facial hair color hook should apply a color.")
+	TEST_ASSERT_EQUAL(H.r_facial, 101, "Facial hair red channel should match the chosen color.")
+	TEST_ASSERT_EQUAL(H.g_facial, 67, "Facial hair green channel should match the chosen color.")
+	TEST_ASSERT_EQUAL(H.b_facial, 33, "Facial hair blue channel should match the chosen color.")
+	TEST_ASSERT(magic_mirror.set_eye_color(H, "#ABCDEF"), "Magic mirror eye color hook should apply a color.")
+	TEST_ASSERT_EQUAL(H.r_eyes, 171, "Eye red channel should match the chosen color.")
+	TEST_ASSERT_EQUAL(H.g_eyes, 205, "Eye green channel should match the chosen color.")
+	TEST_ASSERT_EQUAL(H.b_eyes, 239, "Eye blue channel should match the chosen color.")
+
+	// Dresser creation, wardrobe TGUI data and underwear mechanics.
+	var/obj/structure/dresser/dresser = new /obj/structure/dresser(T)
+	TEST_ASSERT(istype(dresser), "Dresser did not create.")
+	TEST_ASSERT(istype(dresser, /obj/structure/undies_wardrobe), "Dresser should inherit the underwear wardrobe system.")
+	TEST_ASSERT(dresser.human_who_can_use_underwear(H), "Dresser should reuse wardrobe usability checks.")
+
+	var/list/dresser_data = dresser.tgui_data(H)
+	TEST_ASSERT(islist(dresser_data), "Dresser TGUI data should be a list.")
+	var/list/category_names = list()
+	if(islist(dresser_data["categories"]))
+		for(var/list/category_entry in dresser_data["categories"])
+			TEST_ASSERT(category_entry["name"], "Dresser category entry should have a name.")
+			category_names += category_entry["name"]
+	TEST_ASSERT(length(category_names) > 0, "Dresser TGUI data should expose underwear categories.")
+	TEST_ASSERT("Remove all underwear" in category_names, "Dresser TGUI data should include the remove-all category.")
+
+	var/datum/category_item/underwear/selected_uw = null
+	var/datum/category_group/underwear/selected_group = null
+	if(GLOB.underwear)
+		for(var/datum/category_group/underwear/UWC in GLOB.underwear.categories)
+			for(var/datum/category_item/underwear/UWI in UWC.items)
+				if(UWI.underwear_type)
+					selected_uw = UWI
+					selected_group = UWC
+					break
+			if(selected_uw)
+				break
+	TEST_ASSERT(selected_uw && selected_group, "Could not find a wearable underwear category entry.")
+	TEST_ASSERT(selected_group.name in category_names, "Dresser TGUI categories should include the selected underwear category.")
+
+	var/obj/item/underwear/direct_worn = selected_uw.create_underwear(H, list())
+	TEST_ASSERT(istype(direct_worn, /obj/item/underwear), "Underwear datum failed to create an item.")
+	TEST_ASSERT(direct_worn.ForceEquipUnderwear(H), "Foundation underwear equip failed.")
+	TEST_ASSERT(direct_worn in H.worn_underwear, "Foundation underwear equip did not add the item to worn underwear.")
+	TEST_ASSERT_EQUAL(direct_worn.loc, H, "Equipped underwear should be inside the human.")
+	TEST_ASSERT(direct_worn.RemoveUnderwear(H, H), "Foundation underwear removal failed.")
+	TEST_ASSERT(!(direct_worn in H.worn_underwear), "Removed underwear should no longer be worn.")
+	if(!QDELETED(direct_worn))
+		qdel(direct_worn)
+
+	var/obj/item/underwear/worn = dresser.change_worn_underwear(H, selected_uw, list(), H)
+	TEST_ASSERT(istype(worn, /obj/item/underwear), "Dresser failed to create underwear through the wardrobe system.")
+	TEST_ASSERT(worn in H.worn_underwear, "Dresser did not equip underwear onto the human.")
+	TEST_ASSERT_EQUAL(worn.loc, H, "Equipped underwear should be inside the human.")
+	TEST_ASSERT(dresser.remove_worn_underwear_type(H, selected_uw.underwear_type, H), "Dresser failed to remove underwear by type.")
+	TEST_ASSERT(!(worn in H.worn_underwear), "Removed underwear should no longer be worn.")
+	if(!QDELETED(worn))
+		qdel(worn)
+
+	var/datum/category_item/underwear/none_entry = null
+	for(var/datum/category_item/underwear/UWI in selected_group.items)
+		if(!UWI.underwear_type)
+			none_entry = UWI
+			break
+	TEST_ASSERT(none_entry, "Underwear category should include a None option.")
+
+	var/obj/item/underwear/final_worn = dresser.change_worn_underwear(H, selected_uw, list(), H)
+	TEST_ASSERT(istype(final_worn), "Dresser failed to apply final underwear item.")
+	TEST_ASSERT(isnull(dresser.change_worn_underwear(H, none_entry, list(), H)), "Selecting None should remove underwear without creating a new item.")
+	TEST_ASSERT_EQUAL(length(H.worn_underwear), 0, "Human should have no worn underwear after selecting None.")
+	if(!QDELETED(final_worn))
+		qdel(final_worn)
+
+	var/obj/item/underwear/removed_worn = dresser.change_worn_underwear(H, selected_uw, list(), H)
+	TEST_ASSERT(istype(removed_worn), "Dresser failed to apply underwear before remove-all check.")
+	TEST_ASSERT(dresser.remove_all_worn_underwear(H, H), "Dresser failed to remove all underwear.")
+	TEST_ASSERT_EQUAL(length(H.worn_underwear), 0, "Human should have no worn underwear after remove-all.")
+	if(!QDELETED(removed_worn))
+		qdel(removed_worn)
+
+	// Spirit board creation, ghost interaction and planchette handling.
+	var/obj/structure/spirit_board/board = new /obj/structure/spirit_board(T)
+	TEST_ASSERT(istype(board), "Spirit board did not create.")
+	TEST_ASSERT_EQUAL(board.planchette, "A", "Spirit board planchette should start at A.")
+	TEST_ASSERT(board.virgin, "Fresh spirit board should be virgin.")
+	TEST_ASSERT("GOODBYE" in board.get_planchette_choices(), "Spirit board planchette choices should include extended replies.")
+
+	var/mob/observer/ghost/G = new /mob/observer/ghost(T)
+	G.forceMove(T)
+	G.ckey = "utdaedalusqolghost"
+	TEST_ASSERT(!board.spirit_board_checks(G), "Spirit board checks should fail without nearby living participants.")
+	TEST_ASSERT(board.move_planchette(G, "M"), "Spirit board should let an adjacent ghost move the planchette.")
+	TEST_ASSERT_EQUAL(board.planchette, "M", "Spirit board planchette should move to the selected letter.")
+	TEST_ASSERT_EQUAL(board.lastuser, "utdaedalusqolghost", "Spirit board should record the moving ghost ckey.")
+	TEST_ASSERT(board.next_use > world.time, "Spirit board should start its cooldown after a move.")
+	TEST_ASSERT(!board.move_planchette(G, "Q"), "Spirit board should reject moves during cooldown.")
+	TEST_ASSERT_EQUAL(board.planchette, "M", "Rejected cooldown move should not change the planchette.")
+	board.next_use = 0
+	TEST_ASSERT(!board.move_planchette(G, "INVALID"), "Spirit board should reject invalid planchette targets.")
+	TEST_ASSERT_EQUAL(board.planchette, "M", "Invalid target should not change the planchette.")
+	TEST_ASSERT(board.move_planchette(G, "GOODBYE"), "Spirit board should accept extended planchette targets.")
+	TEST_ASSERT_EQUAL(board.planchette, "GOODBYE", "Spirit board should update to extended planchette target.")
+
+	qdel(G)
+	qdel(board)
+	qdel(dresser)
+	qdel(magic_mirror)
+	qdel(mirror)
+	QDEL_IN(H, 1)
+
+	pass("Mirror, dresser and spirit board QOL structures passed all core behavior checks.")
+	return 1
+
+/datum/unit_test/daedalus_devices_vending
+	name = "FOUNDATION: slot machine, roulette, autoclave, custom vendor and handheld monitor"
+
+/datum/unit_test/daedalus_devices_vending/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf available for devices and vending test.")
+
+	var/datum/money_account/vendor_house = new /datum/money_account(ACCOUNT_TYPE_PERSONAL)
+	vendor_house.account_name = "Vendor Test Account"
+	vendor_house.owner_name = "Test Owner"
+	vendor_house.account_number = 700001
+	vendor_house.money = 1000
+	var/datum/money_account/customer = new /datum/money_account(ACCOUNT_TYPE_PERSONAL)
+	customer.account_name = "Customer Test Account"
+	customer.owner_name = "Test Customer"
+	customer.account_number = 700002
+	customer.money = 1000
+
+	var/obj/machinery/vending/custom/vendor = new /obj/machinery/vending/custom(T)
+	TEST_ASSERT(istype(vendor), "Custom vendor did not create.")
+	TEST_ASSERT(vendor.link_account(vendor_house, null), "Custom vendor failed to link to an account.")
+	TEST_ASSERT(vendor.linked_account == vendor_house, "Custom vendor did not retain linked account.")
+	TEST_ASSERT(vendor.get_vendor_account() == vendor_house, "Custom vendor did not expose its linked account.")
+	TEST_ASSERT(vendor.set_vendor_identity("Test Vendor", "A test vendor", "Buy test goods!"), "Custom vendor identity configuration failed.")
+	TEST_ASSERT_EQUAL(vendor.name, "Test Vendor", "Custom vendor name was not updated.")
+	TEST_ASSERT_EQUAL(vendor.desc, "A test vendor", "Custom vendor description was not updated.")
+	TEST_ASSERT(length(vendor.slogan_list) == 1 && vendor.slogan_list[1] == "Buy test goods!", "Custom vendor slogan was not updated.")
+	var/obj/item/pen/test_widget = new /obj/item/pen(T)
+	test_widget.SetName("Test Widget")
+	var/datum/stored_items/vending_products/record = vendor.stock_item(test_widget, null, 25)
+	TEST_ASSERT(record, "Custom vendor failed to stock an item.")
+	TEST_ASSERT_EQUAL(record.get_amount(), 1, "Custom vendor stock count should be one after stocking.")
+	TEST_ASSERT_EQUAL(record.price, 25, "Custom vendor stock price should match supplied price.")
+	TEST_ASSERT(test_widget.loc == vendor, "Stocked item was not moved into the custom vendor.")
+	TEST_ASSERT(vendor.set_record_price(record, 30, null), "Custom vendor failed to update product price.")
+	TEST_ASSERT_EQUAL(record.price, 30, "Custom vendor product price was not updated.")
+	TEST_ASSERT(vendor.set_record_price(record, 25, null), "Custom vendor failed to restore product price.")
+	vendor.currently_vending = record
+	TEST_ASSERT(vendor.charge_account(customer), "Custom vendor failed to charge the customer account.")
+	TEST_ASSERT_EQUAL(customer.money, 975, "Customer account should be debited by the item price.")
+	TEST_ASSERT_EQUAL(vendor_house.money, 1025, "Vendor owner account should be credited by the item price.")
+	TEST_ASSERT(vendor.vend(record, null), "Custom vendor failed to deliver the purchased item.")
+	TEST_ASSERT_EQUAL(record.get_amount(), 0, "Custom vendor stock count should be zero after vending.")
+	TEST_ASSERT(test_widget.loc == T, "Vended item was not delivered to the vendor drop turf.")
+	TEST_ASSERT(isnull(vendor.currently_vending), "Custom vendor should clear currently_vending after vending.")
+
+	var/obj/machinery/computer/slot_machine/slot = new /obj/machinery/computer/slot_machine(T)
+	TEST_ASSERT(istype(slot), "Slot machine did not create.")
+	slot.stat &= ~(NOPOWER | BROKEN)
+	slot.balance = 10
+	slot.money = 1000
+	var/plays_before = slot.plays
+	TEST_ASSERT(slot.spin(null), "Slot machine spin did not start.")
+	TEST_ASSERT_EQUAL(slot.balance, 5, "Slot machine should deduct the spin price.")
+	TEST_ASSERT_EQUAL(slot.plays, plays_before + 1, "Slot machine should increment plays after a spin.")
+	TEST_ASSERT(slot.working, "Slot machine should be working after a spin starts.")
+	var/slot_symbol = "<font color='orange'>&</font>"
+	for(var/list/reel in slot.reels)
+		reel[1] = slot_symbol
+		reel[2] = slot_symbol
+		reel[3] = slot_symbol
+	var/payout_before = 0
+	for(var/obj/item/spacecash/bundle/existing_cash in T)
+		payout_before += existing_cash.worth
+	TEST_ASSERT(slot.finish_spin(null, "Test Tester"), "Slot machine finish_spin failed.")
+	TEST_ASSERT(!slot.working, "Slot machine should stop working after finish_spin.")
+	var/payout_after = 0
+	for(var/obj/item/spacecash/bundle/new_cash in T)
+		payout_after += new_cash.worth
+	TEST_ASSERT(payout_after >= payout_before + 1000, "Slot machine did not pay out the big winner prize.")
+	TEST_ASSERT_EQUAL(slot.money, 5, "Slot machine prize pool should decrease by the prize amount.")
+
+	var/obj/machinery/roulette/roulette = new /obj/machinery/roulette(T)
+	TEST_ASSERT(istype(roulette), "Roulette table did not create.")
+	TEST_ASSERT(roulette.link_house_account(vendor_house, null, "Test Roulette"), "Roulette table failed to link an owner account.")
+	TEST_ASSERT(roulette.house_account == vendor_house, "Roulette table did not retain owner account.")
+	TEST_ASSERT(roulette.check_win("17", 17), "Roulette single-number win check failed.")
+	TEST_ASSERT(!roulette.check_win("17", 18), "Roulette single-number loss check failed.")
+	TEST_ASSERT(roulette.check_win("red", 1), "Roulette red win check failed.")
+	TEST_ASSERT(roulette.check_win("black", 2), "Roulette black win check failed.")
+	TEST_ASSERT(roulette.check_win("s1-18", 18), "Roulette low range win check failed.")
+	TEST_ASSERT(roulette.check_win("s19-36", 19), "Roulette high range win check failed.")
+	TEST_ASSERT(roulette.check_win("odd", 3), "Roulette odd win check failed.")
+	TEST_ASSERT(roulette.check_win("even", 4), "Roulette even win check failed.")
+	TEST_ASSERT(roulette.play_bet(null, customer, "17", 10, 17), "Roulette winning bet failed to resolve.")
+	TEST_ASSERT(roulette.last_win, "Roulette winning bet should set last_win.")
+	TEST_ASSERT_EQUAL(roulette.last_spin, 17, "Roulette should record the rolled number.")
+	TEST_ASSERT_EQUAL(customer.money, 965, "Roulette player should lose the bet amount from their account.")
+	TEST_ASSERT_EQUAL(vendor_house.money, 675, "Roulette owner account should receive the bet and pay the prize.")
+	TEST_ASSERT_EQUAL(roulette.last_payout, 360, "Roulette winner should be paid 36x the single-number bet.")
+	TEST_ASSERT(roulette.play_bet(null, customer, "17", 10, 18), "Roulette losing bet failed to resolve.")
+	TEST_ASSERT(!roulette.last_win, "Roulette losing bet should clear last_win.")
+	TEST_ASSERT_EQUAL(customer.money, 955, "Roulette player should lose the losing bet amount.")
+	TEST_ASSERT_EQUAL(vendor_house.money, 685, "Roulette owner should keep the losing bet.")
+
+	var/obj/machinery/autoclave/autoclave = new /obj/machinery/autoclave(T)
+	TEST_ASSERT(istype(autoclave), "Autoclave did not create.")
+	TEST_ASSERT(autoclave.reagents && autoclave.reagents.has_reagent(/datum/reagent/water, 20), "Autoclave did not initialize with water.")
+	autoclave.stat &= ~(NOPOWER | BROKEN)
+	var/obj/item/pen/contaminated = new /obj/item/pen(T)
+	contaminated.germ_level = 100
+	contaminated.blood_DNA = list("test")
+	TEST_ASSERT(autoclave.insert_item(contaminated, null), "Autoclave failed to accept an item.")
+	TEST_ASSERT(autoclave.occupant == contaminated, "Autoclave did not record inserted occupant.")
+	TEST_ASSERT(contaminated in autoclave.stored_items, "Autoclave did not retain the item in its legacy stored_items list.")
+	TEST_ASSERT(contaminated.loc == autoclave, "Autoclave did not move item inside.")
+	TEST_ASSERT(autoclave.try_start(), "Autoclave failed to start a cycle.")
+	TEST_ASSERT(autoclave.work_timer_id, "Autoclave should have an active cycle timer.")
+	TEST_ASSERT(autoclave.processing, "Autoclave should mark itself processing during a cycle.")
+	TEST_ASSERT_EQUAL(autoclave.use_power, POWER_USE_ACTIVE, "Autoclave should use active power during a cycle.")
+	TEST_ASSERT(autoclave.finish_cycle(), "Autoclave failed to finish a cycle.")
+	TEST_ASSERT(isnull(autoclave.work_timer_id), "Autoclave should clear its cycle timer after finishing.")
+	TEST_ASSERT(!autoclave.processing, "Autoclave should clear processing after finishing.")
+	TEST_ASSERT_EQUAL(autoclave.use_power, POWER_USE_IDLE, "Autoclave should return to idle power after a cycle.")
+	TEST_ASSERT_EQUAL(autoclave.cycles_completed, 1, "Autoclave should count completed cycles.")
+	TEST_ASSERT_EQUAL(contaminated.germ_level, 0, "Autoclave should sanitize germs from the occupant.")
+	TEST_ASSERT(isnull(contaminated.blood_DNA), "Autoclave should clean blood evidence from the occupant.")
+	TEST_ASSERT(autoclave.reagents.get_reagent_amount(/datum/reagent/water) < 120, "Autoclave should consume water during a cycle.")
+	TEST_ASSERT(autoclave.try_eject(null), "Autoclave failed to eject its occupant.")
+	TEST_ASSERT(isnull(autoclave.occupant), "Autoclave should clear its occupant after ejection.")
+	TEST_ASSERT(contaminated.loc == T, "Autoclave ejection should place the item on the turf.")
+
+	var/obj/item/sensor_device/sensor = new /obj/item/sensor_device(T)
+	TEST_ASSERT(istype(sensor), "Handheld crew monitor did not create.")
+	TEST_ASSERT(istype(sensor.crew_monitor, /datum/nano_module/crew_monitor), "Handheld crew monitor did not create its monitoring module.")
+	var/mob/living/carbon/human/crew_member = new /mob/living/carbon/human(T)
+	TEST_ASSERT(crew_member, "Could not create a crew member for monitor test.")
+	crew_member.equip_to_slot_or_del(new /obj/item/clothing/under/color/orange(crew_member), slot_w_uniform)
+	TEST_ASSERT(crew_member.w_uniform, "Crew member test uniform was not equipped.")
+	if(crew_repository.cache_data)
+		crew_repository.cache_data.Cut()
+	if(crew_repository.cache_data_alert)
+		crew_repository.cache_data_alert.Cut()
+	var/list/crew_data = sensor.get_crew_data(T.z)
+	TEST_ASSERT(islist(crew_data) && length(crew_data) >= 1, "Handheld crew monitor returned no crew sensor data.")
+	var/found_member = FALSE
+	for(var/list/member in crew_data)
+		if(member["sensor_type"] == SUIT_SENSOR_TRACKING && member["x"] == T.x && member["y"] == T.y && member["z"] == T.z)
+			found_member = TRUE
+			break
+	TEST_ASSERT(found_member, "Handheld crew monitor did not report the tracking-sensor crew member.")
+	TEST_ASSERT_EQUAL(sensor.get_current_z(), T.z, "Handheld crew monitor should determine its current z-level.")
+	TEST_ASSERT_EQUAL(sensor.crew_monitor.get_host_z(), T.z, "Crew monitor module should resolve the handheld device z-level.")
+
+	QDEL_IN(crew_member, 1)
+	qdel(sensor)
+	qdel(autoclave)
+	qdel(roulette)
+	qdel(slot)
+	qdel(vendor)
+
+	pass("Slot machine, roulette, autoclave, custom vendor and handheld crew monitor passed all core behavior checks.")
+	return 1
