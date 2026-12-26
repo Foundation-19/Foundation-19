@@ -60,6 +60,7 @@
 	var/scp106_ai_range = 30
 	var/scp106_escape_direction = 0
 	var/next_escape_try = 0
+	var/turf/last_phase_origin = null
 
 
 /mob/living/carbon/human/scp106/Initialize(mapload, new_species = "SCP-106")
@@ -440,6 +441,7 @@
 	var/turf/step_turf = get_step(src, dir)
 	if(!step_turf?.is_phasable())
 		return
+	last_phase_origin = get_turf(src)
 
 	var/old_layer = layer
 	var/old_color = step_turf.color
@@ -475,35 +477,31 @@
 	pixel_x = 0
 	pixel_y = 0
 
-/mob/living/carbon/human/scp106/proc/scp106_find_wall_exit(turf/wall_turf, preferred_dir = dir)
+/mob/living/carbon/human/scp106/proc/scp106_find_wall_exit(turf/wall_turf, preferred_dir = dir, max_range = 6)
 	if(!wall_turf)
 		return null
-	var/turf/preferred = preferred_dir ? get_step(wall_turf, preferred_dir) : null
-	if(preferred && isfloor(preferred) && !preferred.density)
-		var/preferred_blocked = FALSE
-		for(var/atom/movable/AM in preferred)
-			if(AM.density)
-				preferred_blocked = TRUE
-				break
-		if(!preferred_blocked)
-			return preferred
-	var/turf/fallback = null
-	for(var/d in GLOB.alldirs)
-		var/turf/candidate = get_step(wall_turf, d)
-		if(!candidate || candidate.density || !isfloor(candidate))
-			continue
-		var/blocked = FALSE
-		for(var/atom/movable/AM in candidate)
-			if(AM.density)
-				blocked = TRUE
-				break
-		if(blocked)
-			continue
-		if(!fallback)
-			fallback = candidate
-		if(d == dir)
-			return candidate
-	return fallback
+	for(var/range_step = 1 to max_range)
+		var/list/candidates = list()
+		for(var/turf/candidate in trange(range_step, wall_turf))
+			if(get_dist(candidate, wall_turf) != range_step)
+				continue
+			if(candidate.density || !isfloor(candidate))
+				continue
+			var/blocked = FALSE
+			for(var/atom/movable/AM in candidate)
+				if(AM.density)
+					blocked = TRUE
+					break
+			if(blocked)
+				continue
+			candidates += candidate
+		if(length(candidates))
+			if(preferred_dir)
+				for(var/turf/candidate in candidates)
+					if(get_dir(wall_turf, candidate) == preferred_dir)
+						return candidate
+			return pick(candidates)
+	return null
 
 /mob/living/carbon/human/scp106/proc/wall_unphase(unphase_time = 8 SECONDS)
 	set name = "Leave wall"
@@ -516,9 +514,13 @@
 	var/turf/wall_turf = get_turf(WallEye)
 	if(!wall_turf?.is_phasable())
 		return
-	var/turf/exit = scp106_find_wall_exit(wall_turf)
+	var/turf/exit = scp106_find_wall_exit(wall_turf, dir, 10)
 	if(!exit)
-		exit = pick_turf_in_range(wall_turf, 5, list(GLOBAL_PROC_REF(isfloor)))
+		exit = pick_turf_in_range(wall_turf, 10, list(GLOBAL_PROC_REF(isfloor)))
+	if(!exit && last_phase_origin && !QDELETED(last_phase_origin))
+		exit = last_phase_origin
+	if(!exit && spawn_turf && !QDELETED(spawn_turf))
+		exit = spawn_turf
 	if(!exit)
 		return
 
@@ -1006,8 +1008,6 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	var/turf/wall_turf = get_turf(WallEye)
 	if(!wall_turf || !wall_turf.is_phasable())
 		return FALSE
-	if(!scp106_find_wall_exit(wall_turf))
-		return FALSE
 	scp106_ai_phase_busy = TRUE
 	INVOKE_ASYNC(src, TYPE_PROC_REF(/mob/living/carbon/human/scp106, scp106_ai_run_wall_unphase))
 	return TRUE
@@ -1151,10 +1151,10 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	var/mob/living/carbon/human/scp106/oldman = controller.get_pawn()
 	if(!istype(oldman) || oldman.stat == DEAD)
 		return BT_FAILURE
+	if(oldman.phasing || oldman.scp106_ai_is_busy())
+		return BT_SUCCESS
 	if(controller.get_blackboard_value(AI_BB_TARGET) || oldman.scp106_in_pocket_dimension())
 		return BT_FAILURE
-	if(oldman.phasing || oldman.scp106_ai_is_busy())
-		return BT_RUNNING
 	if(oldman.spawn_area && get_area(oldman) != oldman.spawn_area)
 		oldman.scp106_escape_direction = 0
 		return BT_FAILURE
@@ -1173,7 +1173,7 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 		return BT_FAILURE
 	if(next.is_phasable())
 		if(oldman.scp106_begin_escape_phase(direction))
-			return BT_RUNNING
+			return BT_SUCCESS
 		oldman.scp106_escape_direction = 0
 		oldman.next_escape_try = world.time + 5
 		return BT_FAILURE
