@@ -90,5 +90,5 @@
 	if(severity == 1.0 || (severity < 3.0 && prob(50)))
 		for (var/obj/item/ore/O in contents)
 			O.dropInto(loc)
-			O.ex_act(severity++)
+			O.ex_act(severity + 1)
 		qdel(src)

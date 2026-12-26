@@ -69,7 +69,10 @@
 	LAZYCLEARLIST(blink_causers)
 	for(var/organ in organs)
 		qdel(organ)
+	QDEL_NULL(vessel)
 	QDEL_NULL(sanity)
+	for(var/image/hud_image in hud_list)
+		hud_image.loc = null
 	return ..()
 
 /mob/living/carbon/human/get_ingested_reagents()
@@ -1742,6 +1745,15 @@
 	var/blood_result = get_blood_circulation()
 	return "[Floor((120+rand(-5,5))*(blood_result/100))]/[Floor((80+rand(-5,5))*(blood_result/100))]"
 
+/mob/living/carbon/human/proc/get_blood_pressure_status()
+	if(status_flags & FAKEDEATH)
+		return "NORMAL"
+	if(get_blood_circulation() < 83)
+		return "HYPOTENSIVE"
+	if(get_blood_volume() > 117)
+		return "HYPERTENSIVE"
+	return "NORMAL"
+
 //Point at which you dun breathe no more. Separate from asystole crit, which is heart-related.
 /mob/living/carbon/human/nervous_system_failure()
 	return getBrainLoss() >= maxHealth * 0.75
@@ -1875,9 +1887,15 @@
 
 /mob/living/carbon/human/get_exp_list(minutes)
 	. = ..()
+	if(!mind)
+		return
 
 	var/list/valid_jobs = SSjobs.job_lists_by_map_name[GLOB.using_map.full_name]
+	if(!valid_jobs)
+		return
 	valid_jobs = valid_jobs["jobs"]
+	if(!islist(valid_jobs))
+		return
 
 	if(mind.role_alt_title && istype(mind.assigned_job, /datum/job/goirep)) //We track alt titles for goi rep as they are different reps/jobs and not just renames
 		.[mind.role_alt_title] = minutes

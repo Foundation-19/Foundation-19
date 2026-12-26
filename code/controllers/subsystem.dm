@@ -5,6 +5,9 @@
 	var/wait = 20                        //time to wait (in deciseconds) between each call to fire(). Must be a positive integer.
 	var/priority = SS_PRIORITY_DEFAULT //When mutiple subsystems need to run in the same tick, higher priority subsystems will run first and be given a higher share of the tick before MC_TICK_CHECK triggers a sleep
 
+	/// Global var name of this subsystem as text ("SSobj"); START_PROCESSING writes the same text to is_processing
+	var/_internal_name
+
 	var/flags = 0                        //see MC.dm in __DEFINES Most flags must be set on world start to take full effect. (You can also restart the mc to force them to process again)
 	// Similar to can_fire, but intended explicitly for subsystems that are asleep. Using this var instead of can_fire
 	//	 allows admins to disable subsystems without them re-enabling themselves.

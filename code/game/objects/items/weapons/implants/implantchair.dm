@@ -100,6 +100,12 @@
 	return
 
 
+/obj/machinery/implantchair/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		occupant = null
+		icon_state = "implantchair"
+
 /obj/machinery/implantchair/proc/put_mob(mob/living/carbon/M as mob)
 	if(!iscarbon(M))
 		to_chat(usr, SPAN_WARNING("\The [src] cannot hold this!"))

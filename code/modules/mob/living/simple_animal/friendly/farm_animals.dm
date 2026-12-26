@@ -120,6 +120,10 @@
 	udder = new(50, src)
 	. = ..()
 
+/mob/living/simple_animal/friendly/cow/Destroy()
+	QDEL_NULL(udder)
+	. = ..()
+
 /mob/living/simple_animal/friendly/cow/attackby(obj/item/O as obj, mob/user as mob)
 	var/obj/item/reagent_containers/glass/G = O
 	if(stat == CONSCIOUS && istype(G) && G.is_open_container())
@@ -183,6 +187,10 @@
 
 /mob/living/simple_animal/friendly/sheep/Initialize()
 	udder = new(50, src)
+	. = ..()
+
+/mob/living/simple_animal/friendly/sheep/Destroy()
+	QDEL_NULL(udder)
 	. = ..()
 
 /mob/living/simple_animal/friendly/sheep/attackby(obj/item/O as obj, mob/user as mob)

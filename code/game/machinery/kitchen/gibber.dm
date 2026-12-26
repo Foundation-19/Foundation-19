@@ -210,7 +210,7 @@
 		occupant = null
 		return
 	occupant.gib()
-	qdel(occupant)
+	QDEL_NULL(occupant)
 
 	playsound(loc, 'sounds/effects/splat.ogg', 50, 1)
 	for (var/obj/thing in (contents - component_parts))

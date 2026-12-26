@@ -43,19 +43,32 @@
 	if(reagents?.total_volume || soaked?.total_volume) // check if it has any reagents at all
 		var/smoke_loc = loc
 		var/puff = ++smoke_effect >= 4 || manual
+		var/soak_dose = puff ? max(soaked?.total_volume * 0.05, 0.125) : 0 // Tapers off as it empties; the floor keeps doses big enough to metabolize
+		var/mob/living/carbon/human/smoker
 		if(ishuman(loc))
 			var/mob/living/carbon/human/C = loc
 			smoke_loc = C.loc
 			if((src == C.wear_mask || manual) && C.check_has_mouth()) // if it's in the human/monkey mouth, transfer reagents to the mob
-				if(reagents?.total_volume)
-					reagents.trans_to_mob(C, smoke_amount * amount, CHEM_INGEST, 0.2)
-				if(puff && soaked?.total_volume && C.need_breathe())
-					C.ingest(soaked, C.reagents, REM, 0.4) // Tasted, but goes through the lungs into the blood; dosed per puff like an e-cig
+				smoker = C
 				add_trace_DNA(C)
+
+		if(smoker)
+			if(reagents?.total_volume)
+				reagents.trans_to_mob(smoker, smoke_amount * amount, CHEM_INGEST, 0.2)
 		else // else just remove some of the reagents
 			reagents?.remove_any(smoke_amount * amount)
-			if(puff)
-				soaked?.remove_any(REM)
+
+		if(puff && soaked?.total_volume)
+			if(smoker?.need_breathe())
+				var/obj/item/organ/internal/lungs/lungs = smoker.internal_organs_by_name[BP_LUNGS]
+				var/inhaled_share = min(soak_dose / soaked.total_volume, 1) * 0.4
+				if(lungs)
+					for(var/datum/reagent/acid/acid in soaked.reagent_list)
+						lungs.take_internal_damage(acid.volume * inhaled_share * acid.acid_power) // Lungs first, then the blood burns the limbs
+				smoker.ingest(soaked, smoker.reagents, soak_dose, 0.4) // Tasted, but goes through the lungs into the blood
+			else
+				soaked.remove_any(soak_dose)
+
 
 		if(puff)
 			smoke_effect = 0
@@ -211,6 +224,16 @@
 /obj/item/clothing/mask/smokable/cigarette/Destroy()
 	QDEL_NULL(soaked)
 	return ..()
+
+/obj/item/clothing/mask/smokable/cigarette/examine(mob/user)
+	. = ..()
+	var/unburnt = smoketime / initial(smoketime)
+	if(unburnt <= 0.2)
+		to_chat(user, SPAN_NOTICE("It's smoked down to the roach."))
+	else if(unburnt <= 0.5)
+		to_chat(user, SPAN_NOTICE("It's half-smoked."))
+	else if(unburnt < 1)
+		to_chat(user, SPAN_NOTICE("It's partially smoked."))
 
 /obj/item/clothing/mask/smokable/cigarette/light(flavor_text = "[usr] lights the [name].")
 	..()
@@ -412,7 +435,7 @@
 	throw_speed = 0.5
 	item_state = "cigaroff"
 	smoketime = 1500
-	chem_volume = 15
+	chem_volume = 20
 	matchmes = "<span class='notice'>USER lights their NAME with their FLAME.</span>"
 	lightermes = "<span class='notice'>USER manages to offend their NAME by lighting it with FLAME.</span>"
 	zippomes = "<span class=\"rose\">With a flick of their wrist, USER lights their NAME with their FLAME.</span>"

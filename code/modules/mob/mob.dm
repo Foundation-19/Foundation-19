@@ -11,8 +11,23 @@
 		crash_with("[src] destroyed with elements in its progressbars_recipient list")
 		progressbars_recipient = null
 	QDEL_NULL(hud_used)
+	QDEL_NULL(mob_panel)
+	QDEL_NULL(ability_master)
 	QDEL_LIST_ASSOC_VAL(effects_planemasters)
 	QDEL_NULL_LIST(click_handlers)
+	for(var/datum/action/action in actions)
+		action.Remove(src)
+	for(var/category in alerts)
+		clear_alert(category, TRUE)
+	// free whatever we were pulling or sitting on; else it stays taken until we are collected
+	if(pulling)
+		if(pulling.pulledby == src)
+			pulling.pulledby = null
+		pulling = null
+	if(buckled)
+		if(buckled.buckled_mob == src)
+			buckled.buckled_mob = null
+		buckled = null
 	if(istype(skillset))
 		QDEL_NULL(skillset)
 	for(var/obj/item/grab/G in grabbed_by)
@@ -25,11 +40,14 @@
 			if(!istype(screenobj) || !screenobj.globalscreen)
 				qdel(screenobj)
 		client.screen = list()
-	if(mind && mind.current == src)
-		spellremove(src)
+	if(mind)
+		mind.handle_mob_deletion(src)
 	ghostize()
-	..()
-	return QDEL_HINT_HARDDEL
+	teleop = null // ghostize() reads this to spot an aghosted admin's body
+	. = ..()
+	if(client)
+		return QDEL_HINT_HARDDEL // observers don't get ghosted; don't leave their player in nullspace for minutes
+	key = null // BYOND never collects a mob that still has a key
 
 /mob/proc/remove_screen_obj_references()
 	hands = null
@@ -234,6 +252,7 @@
 			exclude_objs -= O
 			continue
 		O.show_message(message, AUDIBLE_MESSAGE, deaf_message, VISIBLE_MESSAGE)
+	broadcast_multiz_audible(src, message, deaf_message, hearing_distance, checkghosts, exclude_objs, exclude_mobs)
 
 /mob/proc/add_ghost_track(message, mob/observer/ghost/M)
 	ASSERT(istype(M))
@@ -326,11 +345,17 @@
 	if((sdisabilities & DEAFENED) || ear_deaf || incapacitated(INCAPACITATION_KNOCKOUT) || HAS_TRAIT(src, TRAIT_DEAF))
 		return FALSE
 	if(origin)
+		var/turf/T = get_turf(src)
+		var/turf/O = get_turf(origin)
+		if(!T || !O)
+			return FALSE
+		if(T.z != O.z)
+			return can_hear_through_openspace(src, origin, 7)
 		if(isturf(origin.loc))
-			if(!(origin in hear(7, get_turf(src))))
+			if(!(origin in hear(7, T)))
 				return FALSE
 		else
-			if(!(get_turf(origin) in hear(7,get_turf(src))))
+			if(!(O in hear(7, T)))
 				return FALSE
 	return TRUE
 
@@ -1279,7 +1304,7 @@
 
 	client.mouse_pointer_icon = initial(client.mouse_pointer_icon)
 
-	if(examine_cursor_icon && client.keys_held["Shift"])
+	if(examine_cursor_icon && client.keys_held && client.keys_held["Shift"])
 		client.mouse_pointer_icon = examine_cursor_icon
 
 /mob/keybind_face_direction(direction)

@@ -248,10 +248,24 @@
 		brainmob.SetName(H.real_name)
 		brainmob.real_name = H.real_name
 		brainmob.dna = H.dna.Clone()
-		brainmob.timeofhostdeath = H.timeofdeath
 
-	if(H.mind)
-		H.mind.transfer_to(brainmob)
+	brainmob.timeofhostdeath = H.timeofdeath
+	if(H.stat == DEAD)
+		// the host already died; dying again in here would restart the respawn timer
+		brainmob.timeofdeath = H.timeofdeath
+		brainmob.set_stat(DEAD)
+		brainmob.switch_from_living_to_dead_mob_list()
+	else
+		brainmob.set_stat(CONSCIOUS)
+		brainmob.switch_from_dead_to_living_mob_list()
+
+	var/datum/mind/host_mind = H.mind
+	if(host_mind)
+		var/was_active = host_mind.active
+		if(!H.key)
+			host_mind.active = FALSE // the player already ghosted; move the mind but leave their ghost alone
+		host_mind.transfer_to(brainmob)
+		host_mind.active = was_active
 
 	to_chat(brainmob, SPAN_NOTICE("You feel slightly disoriented. That's normal when you're just \a [initial(src.name)]."))
 	callHook("debrain", list(brainmob))
