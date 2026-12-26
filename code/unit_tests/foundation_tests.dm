@@ -1942,6 +1942,14 @@
 	TEST_ASSERT(oldman_ai.get_blackboard_value(AI_BB_TARGET) == victim, "SCP-106 AI should acquire a nearby human target.")
 	TEST_ASSERT(oldman_ai.last_skill_used == "strike", "SCP-106 AI should strike an adjacent target.")
 	TEST_ASSERT(victim.weakened > 0 || !victim.loc || istype(get_area(victim), oldman.pocket_dimension_area_type), "SCP-106 strike should weaken or warp its target.")
+	oldman_ai.next_process = 0
+	oldman_ai.next_skill_time = 0
+	oldman_ai.process()
+	TEST_ASSERT(istype(get_area(victim), oldman.pocket_dimension_area_type), "SCP-106 AI should warp weakened prey into its pocket dimension on a later tick.")
+	TEST_ASSERT(oldman_ai.last_skill_used == "strike", "SCP-106 AI should keep striking after the chase tick.")
+	oldman_ai.next_process = 0
+	oldman_ai.next_skill_time = 0
+	oldman_ai.process()
 	TEST_ASSERT(oldman.scp106_ai_range >= 25, "SCP-106 should sense prey across its containment complex.")
 	var/turf/far_turf = locate(T.x + 20 <= world.maxx ? T.x + 20 : T.x - 20, T.y, T.z)
 	if(!far_turf)

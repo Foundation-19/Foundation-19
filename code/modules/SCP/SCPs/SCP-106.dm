@@ -1202,13 +1202,18 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 /datum/bt_node/action/scp106_hunt
 /datum/bt_node/action/scp106_hunt/tick(datum/ai_controller/controller)
 	var/mob/living/carbon/human/scp106/oldman = controller.get_pawn()
-	if(!istype(oldman))
+	var/datum/ai_controller/scp106/oldman_ai = controller
+	if(!istype(oldman) || !istype(oldman_ai))
 		return BT_FAILURE
 	if(oldman.phasing || oldman.scp106_ai_is_busy())
 		return BT_RUNNING
 	var/mob/living/carbon/human/target = controller.get_blackboard_value(AI_BB_TARGET)
 	if(!istype(target) || QDELETED(target) || target.z != oldman.z || !oldman.is_valid_ai_target(target))
 		return BT_FAILURE
+	if(world.time >= oldman_ai.next_skill_time)
+		oldman_ai.next_skill_time = world.time + 10
+		if(oldman_ai.execute_best_skill(oldman))
+			return BT_SUCCESS
 	if(oldman.Adjacent(target))
 		return BT_RUNNING
 	if(controller.follow_path(target))
@@ -1299,10 +1304,7 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	root.add_child(pocket_sequence)
 	var/datum/bt_node/sequence/hunt_sequence = new
 	hunt_sequence.add_child(new /datum/bt_node/action/scp106_acquire_prey)
-	var/datum/bt_node/selector/hunt_action = new
-	hunt_action.add_child(new /datum/bt_node/action/scp106_skill_think)
-	hunt_action.add_child(new /datum/bt_node/action/scp106_hunt)
-	hunt_sequence.add_child(hunt_action)
+	hunt_sequence.add_child(new /datum/bt_node/action/scp106_hunt)
 	root.add_child(hunt_sequence)
 	var/datum/bt_node/selector/idle = new
 	idle.add_child(new /datum/bt_node/action/scp106_escape_think)
