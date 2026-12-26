@@ -470,32 +470,38 @@
 				</table>
 			</center></td></tr>
 	*/
-	if(skill_level >= SKILL_BASIC)
-		dat += "<tr><th colspan='3'><center>Internal Organs</center></th></tr>"
-		for(var/list/I in scan["internal_organs"])
-			var/row = list()
-			var/inflamed = I["inflamed"] || FALSE
-			row += "<tr><td><span[inflamed ? " class='bad'" : ""]>[I["name"]]</span></td>"
-			if(I["is_broken"])
-				row += "<td><span class='bad'>Severe</span></td>"
-			else if(I["is_bruised"])
-				row += "<td><span class='average'>Moderate</span></td>"
-			else if(I["is_damaged"])
-				row += "<td><span class='mild'>Minor</span></td>"
-			else
-				row += "<td>None</td>"
-			row += "<td>"
-			row += SPAN_BAD("[english_list(I["scan_results"], nothing_text="&nbsp;")]")
-			row += "</td></tr>"
+	// anyone can read which organs are there; how bad it is and why takes training
+	dat += "<tr><th colspan='3'><center>Internal Organs</center></th></tr>"
+	for(var/list/I in scan["internal_organs"])
+		var/row = list()
+		var/inflamed = skill_level >= SKILL_BASIC && I["inflamed"]
+		row += "<tr><td><span[inflamed ? " class='bad'" : ""]>[I["name"]]</span></td>"
+		if(skill_level < SKILL_BASIC)
+			row += (I["is_broken"] || I["is_bruised"] || I["is_damaged"]) ? "<td><span class='bad'>Damaged</span></td>" : "<td>None</td>"
+			row += "<td>&nbsp;</td></tr>"
 			subdat += jointext(row, null)
+			continue
 
-		dat += subdat
+		if(I["is_broken"])
+			row += "<td><span class='bad'>Severe</span></td>"
+		else if(I["is_bruised"])
+			row += "<td><span class='average'>Moderate</span></td>"
+		else if(I["is_damaged"])
+			row += "<td><span class='mild'>Minor</span></td>"
+		else
+			row += "<td>None</td>"
+		row += "<td>"
+		row += SPAN_BAD("[english_list(I["scan_results"], nothing_text="&nbsp;")]")
+		row += "</td></tr>"
+		subdat += jointext(row, null)
 
-		if(length(scan["parasites"]))
-			dat += "<tr><th colspan='3'><center>Parasites and Growths</center></th></tr>"
-			for(var/list/parasite in scan["parasites"])
-				var/treatment = parasite["drug_resistant"] ? "Drug resistant, remove surgically" : "Antiparasitic or surgery"
-				dat += "<tr><td>[capitalize(parasite["name"])]</td><td><span class='bad'>Stage [parasite["stage"]]/[parasite["max_stage"]]</span></td><td>In the [parasite["location"]]. [treatment]</td></tr>"
+	dat += subdat
+
+	if(skill_level >= SKILL_BASIC && length(scan["parasites"]))
+		dat += "<tr><th colspan='3'><center>Parasites and Growths</center></th></tr>"
+		for(var/list/parasite in scan["parasites"])
+			var/treatment = parasite["drug_resistant"] ? "Drug resistant, remove surgically" : "Antiparasitic or surgery"
+			dat += "<tr><td>[capitalize(parasite["name"])]</td><td><span class='bad'>Stage [parasite["stage"]]/[parasite["max_stage"]]</span></td><td>In the [parasite["location"]]. [treatment]</td></tr>"
 
 	for(var/organ_name in scan["missing_organs"])
 		if(organ_name != "appendix")

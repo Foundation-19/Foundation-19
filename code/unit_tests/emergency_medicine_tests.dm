@@ -148,7 +148,7 @@
 	check(leg.get_pain() && patient.getHalLoss() == old_pain, "the pain did not come back afterwards")
 
 /datum/unit_test/emergency_medicine/body_scan
-	name = "MEDICAL: Body scans list parasites and conditions in a steady order"
+	name = "MEDICAL: Body scans list organs, parasites and conditions in a steady order"
 
 /datum/unit_test/emergency_medicine/body_scan/run_checks(turf/test_turf)
 	var/mob/living/carbon/human/patient = spawn_patient(test_turf)
@@ -162,8 +162,18 @@
 	for(var/list/organ in scan["internal_organs"])
 		check(organ["name"] != "bundle of heart flukes", "the parasite is still listed as an organ")
 
+	var/list/organ_names = list()
+	for(var/obj/item/organ/internal/organ in patient.internal_organs)
+		if(!istype(organ, /obj/item/organ/internal/parasite))
+			organ_names += organ.name
+	check(length(organ_names) >= length(patient.species.has_organ), "the patient is missing organs")
+	check(length(scan["internal_organs"]) == length(organ_names), "[length(organ_names)] organs but [length(scan["internal_organs"])] in the scan")
+
 	for(var/skill_level in SKILL_MIN to SKILL_MAX)
-		check(display_medical_data(scan, skill_level) == display_medical_data(scan, skill_level), "the report changes between refreshes at skill level [skill_level]")
+		var/report = display_medical_data(scan, skill_level)
+		check(report == display_medical_data(scan, skill_level), "the report changes between refreshes at skill level [skill_level]")
+		for(var/organ_name in organ_names)
+			check(findtext(report, ">[organ_name]<"), "the [organ_name] is not in the report at skill level [skill_level]")
 	check(findtext(display_medical_data(scan, SKILL_TRAINED), "Bundle of heart flukes"), "the report does not show the parasite")
 	check(!holds_datums(scan), "the scan holds on to live objects")
 
