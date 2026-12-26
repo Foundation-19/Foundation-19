@@ -56,3 +56,11 @@
 /obj/item/organ/internal/augment/boost/muscle/Destroy()
 	. = ..()
 	other = null //If somehow onRemove didn't handle it
+
+/obj/item/organ/internal/augment/boost/muscle/left
+	organ_tag = BP_AUGMENT_L_LEG
+	allowed_organs = null
+
+/obj/item/organ/internal/augment/boost/muscle/right
+	organ_tag = BP_AUGMENT_R_LEG
+	allowed_organs = null

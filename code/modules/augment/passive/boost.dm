@@ -9,7 +9,7 @@
 	var/debuffing = 0 //if we applied a debuff
 	var/id //Unique Id assigned on new
 	icon_state = "booster"
-	allowed_organs = list(BP_AUGMENT_HEAD)
+	organ_tag = BP_AUGMENT_HEAD
 
 /obj/item/organ/internal/augment/boost/Initialize()
 	. = ..()

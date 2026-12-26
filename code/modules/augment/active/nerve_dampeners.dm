@@ -1,6 +1,6 @@
 /obj/item/organ/internal/augment/active/nerve_dampeners
 	name = "nerve dampeners"
-	allowed_organs = list(BP_AUGMENT_CHEST_ACTIVE)
+	organ_tag = BP_AUGMENT_CHEST_ACTIVE
 	icon_state = "muscule"
 	desc = "Each activation of this augment provides a strong painkilling effect for around thirty seconds, but will be followed by a powerful comedown. Excessive short-term use may cause brain damage."
 	augment_flags = AUGMENTATION_ORGANIC
