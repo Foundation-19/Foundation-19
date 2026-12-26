@@ -570,6 +570,19 @@
 	desc = "It's a case, for building small electronics with. This one is designed to go inside a cybernetic augment."
 	circuit_flags = IC_FLAG_CAN_FIRE
 
+// loads an installed circuit frame through the arm; a frame from the loadout would stay empty until surgery otherwise
+/obj/item/device/electronic_assembly/augment/afterattack(mob/living/carbon/human/target, mob/user, proximity)
+	if(proximity && istype(target))
+		var/obj/item/organ/external/limb = target.get_organ(user.zone_sel?.selecting)
+		if(limb)
+			var/obj/item/organ/internal/augment/active/simple/circuit/frame = locate(/obj/item/organ/internal/augment/active/simple/circuit) in limb.internal_organs
+			if(frame && !frame.holding)
+				frame.attackby(src, user)
+				if(frame.holding == src)
+					to_chat(user, SPAN_NOTICE("You slot \the [src] into \the [frame]."))
+				return
+	return ..()
+
 /obj/item/device/electronic_assembly/medium
 	name = "electronic mechanism"
 	icon_state = "setup_medium"
