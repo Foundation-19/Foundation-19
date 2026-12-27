@@ -1982,6 +1982,368 @@
 	pass("SCP-106 AI runtime acquires targets and uses skills.")
 	return 1
 
+/datum/state_machine_test_holder
+	var/advance = FALSE
+
+/decl/state/unit_test/idle
+	transitions = list(/decl/state_transition/unit_test_to_run)
+
+/decl/state/unit_test/run
+	transitions = list(/decl/state_transition/unit_test_to_idle)
+
+/decl/state_transition/unit_test_to_run
+	target = /decl/state/unit_test/run
+
+/decl/state_transition/unit_test_to_run/is_open(datum/holder)
+	var/datum/state_machine_test_holder/H = holder
+	return istype(H) && H.advance
+
+/decl/state_transition/unit_test_to_idle
+	target = /decl/state/unit_test/idle
+
+/decl/state_transition/unit_test_to_idle/is_open(datum/holder)
+	var/datum/state_machine_test_holder/H = holder
+	return istype(H) && !H.advance
+
+/datum/state_machine/unit_test_machine
+	current_state = /decl/state/unit_test/idle
+
+/obj/random/unit_test_spawnlist
+	spawnlist = list(/obj/item/crowbar)
+
+/datum/unit_test/aurora_utilities_and_tools
+	name = "Aurora state machine, tips, compass waypoints, random spawnlist, slides, exercise and damage menu"
+
+/datum/unit_test/aurora_utilities_and_tools/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for Aurora utilities test.")
+
+	var/datum/state_machine_test_holder/holder = new()
+	TEST_ASSERT(!holder.has_state_machine, "Fresh datum should not have a state machine.")
+	var/datum/state_machine/unit_test_machine/machine = add_state_machine(holder, /datum/state_machine/unit_test_machine)
+	TEST_ASSERT(machine && holder.has_state_machine, "State machine should register on its holder.")
+	TEST_ASSERT(get_state_machine(holder, /datum/state_machine/unit_test_machine) == machine, "State machine lookup should return the cached machine.")
+	TEST_ASSERT(istype(machine.current_state, /decl/state/unit_test/idle), "State machine should start in its initial state.")
+	holder.advance = TRUE
+	machine.evaluate()
+	TEST_ASSERT(istype(machine.current_state, /decl/state/unit_test/run), "Open state transition should move the machine to the run state.")
+	holder.advance = FALSE
+	machine.evaluate()
+	TEST_ASSERT(istype(machine.current_state, /decl/state/unit_test/idle), "Closing transition should return the machine to the idle state.")
+	machine.set_state(/decl/state/unit_test/run)
+	TEST_ASSERT(istype(machine.current_state, /decl/state/unit_test/run), "set_state should force the requested state.")
+	machine.reset()
+	TEST_ASSERT(istype(machine.current_state, /decl/state/unit_test/idle), "reset should return to the initial state.")
+	TEST_ASSERT(remove_state_machine(holder, /datum/state_machine/unit_test_machine), "State machine removal should succeed.")
+	TEST_ASSERT(!holder.has_state_machine && !get_state_machine(holder, /datum/state_machine/unit_test_machine), "Holder should no longer report a state machine.")
+	qdel(machine)
+
+	populate_tip_list()
+	TEST_ASSERT(length(GLOB.tips_by_category) >= 5, "Tip categories should be populated.")
+	var/tip_text = get_random_tip()
+	TEST_ASSERT(istext(tip_text) && length(tip_text), "Random tip should return text.")
+
+	var/mob/living/simple_animal/bee/compass_owner = new /mob/living/simple_animal/bee(T)
+	var/obj/compass_holder/compass = new(null)
+	compass.owner = compass_owner
+	compass.set_waypoint("alpha", "Alpha", T.x + 5, T.y, T.z, "#ff0000")
+	TEST_ASSERT(compass.compass_waypoints && compass.compass_waypoints["alpha"], "Compass waypoint should be recorded.")
+	TEST_ASSERT(compass.compass_waypoint_markers && length(compass.compass_waypoint_markers) == 1, "Visible waypoint should add a marker overlay.")
+	compass.hide_waypoint("alpha")
+	TEST_ASSERT(!compass.compass_waypoint_markers, "Hidden waypoint should remove its marker overlay.")
+	compass.show_waypoint("alpha")
+	TEST_ASSERT(compass.compass_waypoint_markers && length(compass.compass_waypoint_markers) == 1, "Shown waypoint should restore its marker overlay.")
+	compass.clear_waypoint("alpha")
+	TEST_ASSERT(!compass.compass_waypoints || !compass.compass_waypoints["alpha"], "Cleared waypoint should be removed.")
+	qdel(compass)
+	qdel(compass_owner)
+
+	var/obj/random/unit_test_spawnlist/spawner = new /obj/random/unit_test_spawnlist(T)
+	TEST_ASSERT(spawner.spawnlist && length(spawner.spawnlist) == 1, "Random spawnlist test spawner should define its spawnlist.")
+	TEST_ASSERT(pickweight(spawner.spawnlist) == /obj/item/crowbar, "pickweight should return the only entry in a flat spawnlist.")
+	#ifdef UNIT_TEST
+	TEST_ASSERT(istype(GLOB.unit_test_last_obj_random_creation, /obj/item/crowbar), "Random spawnlist spawner should create its listed item.")
+	qdel(GLOB.unit_test_last_obj_random_creation)
+	GLOB.unit_test_last_obj_random_creation = null
+	#endif
+	var/list/pick_choices = list(/obj/item/pen = 1, /obj/item/crowbar = 1)
+	var/first_pick = pick_area_consistent(pick_choices, get_area(T), "unit_test_consistent")
+	var/second_pick = pick_area_consistent(pick_choices, get_area(T), "unit_test_consistent")
+	TEST_ASSERT(first_pick == second_pick, "Area-consistent picks should be identical within the same area.")
+	GLOB.consistent_pick_cache.Cut()
+
+	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
+	var/obj/item/forensics/slide/slide = new /obj/item/forensics/slide(T)
+	var/obj/item/forensics/swab/swab = new /obj/item/forensics/swab(T)
+	swab.used = TRUE
+	swab.gunshot_residue_sample = list("test residue")
+	slide.attackby(swab, tester)
+	TEST_ASSERT(slide.has_swab == swab && slide.icon_state == "slideswab", "Microscope slide should accept and display a swab sample.")
+	slide.attack_self(tester)
+	TEST_ASSERT(!slide.has_swab && slide.icon_state == "slide", "Microscope slide should eject its sample when used in hand.")
+	var/obj/item/sample/fibers/fibers = new /obj/item/sample/fibers(T)
+	fibers.evidence = list("fiber evidence")
+	fibers.object = "test surface"
+	slide.attackby(fibers, tester)
+	TEST_ASSERT(slide.has_sample == fibers && slide.icon_state == "slidefiber", "Microscope slide should accept and display a fiber sample.")
+	slide.attack_self(tester)
+	TEST_ASSERT(!slide.has_sample, "Microscope slide should eject its fiber sample.")
+	qdel(slide)
+	qdel(fibers)
+	qdel(swab)
+
+	tester.resting = TRUE
+	TEST_ASSERT(tester.has_stamina_for_pushup(), "Human with full stamina should be able to do pushups.")
+	TEST_ASSERT(tester.calculate_stamina_loss_per_pushup(FALSE) >= 2, "Pushup stamina loss should be positive.")
+	TEST_ASSERT(tester.calculate_stamina_loss_per_pushup(TRUE) <= tester.calculate_stamina_loss_per_pushup(FALSE), "Knee pushups should cost no more stamina than regular pushups.")
+
+	var/datum/damage_menu/menu = new(tester)
+	TEST_ASSERT(menu.target_human.resolve() == tester, "Damage menu should track its target human.")
+	TEST_ASSERT(istype(GLOB.pp_actions["damage_menu"], /datum/player_action/damage_menu), "Damage menu player action should be registered.")
+	qdel(menu)
+	QDEL_IN(tester, 1)
+
+	pass("Aurora utilities and tools validate.")
+	return 1
+
+/datum/unit_test/aurora_beekeeping_and_halloween
+	name = "Aurora beekeeping completion and Halloween content"
+
+/datum/unit_test/aurora_beekeeping_and_halloween/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for beekeeping and Halloween test.")
+
+	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
+	var/obj/machinery/beehive/hive = new /obj/machinery/beehive(T)
+	hive.bee_count = 50
+	hive.smoked = 0
+	hive.closed = FALSE
+	hive.release_bees(0.1, 5)
+	var/mob/living/simple_animal/bee/swarm = locate() in range(2, T)
+	TEST_ASSERT(istype(swarm), "Beehive release_bees should spawn a bee swarm.")
+	TEST_ASSERT(swarm.feral == 5 && swarm.strength > 0, "Released swarm should be angry with positive strength.")
+
+	var/obj/item/bee_net/net = new /obj/item/bee_net(T)
+	swarm.feral = 0
+	swarm.strength = 2
+	swarm.target_mob = null
+	net.capture_bees(swarm, null)
+	TEST_ASSERT(net.caught_bees == 2, "Bee net should capture docile bees.")
+	TEST_ASSERT(QDELETED(swarm), "Fully captured bee swarm should be deleted.")
+	hive.bee_count = 10
+	net.deposit_bees(hive, tester)
+	TEST_ASSERT(hive.bee_count == 12 && net.caught_bees == 0, "Bee net should deposit captured bees into an open hive.")
+	qdel(net)
+	qdel(hive)
+
+	var/obj/item/clothing/suit/dog_costume/onesie = new(T)
+	TEST_ASSERT(onesie.icon_state == "dog_costume", "Halloween costume should use its costume icon state.")
+	var/obj/item/clothing/head/dark_witch_hat/witch_hat = new(T)
+	TEST_ASSERT(witch_hat.icon_state == "dark_witch_hat", "Halloween hat should use its costume icon state.")
+	var/obj/item/clothing/suit/storage/target_costume/target_suit = new(T)
+	TEST_ASSERT(target_suit.pockets, "Halloween storage costume should initialize its pockets.")
+	var/obj/item/clothing/accessory/ice_fairy_wings/wings = new(T)
+	TEST_ASSERT(wings.icon_state == "ice_fairy_wings", "Halloween accessory should initialize.")
+	var/obj/item/flame/candle/waxcandles/candles = new(T)
+	TEST_ASSERT(candles.lit, "Halloween candle pile should start lit.")
+	var/obj/structure/sign/halloween/sign = new(T)
+	TEST_ASSERT(sign.icon_state == "halloween", "Halloween banner should initialize.")
+	qdel(onesie)
+	qdel(witch_hat)
+	qdel(target_suit)
+	qdel(wings)
+	qdel(candles)
+	qdel(sign)
+	QDEL_IN(tester, 1)
+
+	pass("Beekeeping completion and Halloween content validate.")
+	return 1
+
+/datum/unit_test/aurora_small_items_bundle
+	name = "Aurora small-item cherry-pick: hearing aid, clothes dyer and gumball machine"
+
+/datum/unit_test/aurora_small_items_bundle/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for small items bundle test.")
+	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
+
+	var/obj/item/hearing_aid/aid = new /obj/item/hearing_aid(T)
+	TEST_ASSERT(aid.icon_state == "hearing_aid" && aid.icon_override, "Hearing aid should initialize with worn overlays.")
+	var/obj/item/storage/hearing_aid_case/case = new /obj/item/storage/hearing_aid_case(T)
+	TEST_ASSERT(length(case.contents) == 2, "Hearing aid case should start with a pair of hearing aids.")
+	qdel(aid)
+	qdel(case)
+
+	var/obj/item/clothing/suit/apron/apron = new /obj/item/clothing/suit/apron(T)
+	var/obj/item/device/clothes_dyer/dyer = new /obj/item/device/clothes_dyer(T)
+	dyer.selected_color = "#ff0000"
+	dyer.afterattack(apron, tester, TRUE, null)
+	TEST_ASSERT(apron.color == "#ff0000", "Clothes dyer should recolor clothing.")
+	qdel(apron)
+	qdel(dyer)
+
+	var/obj/machinery/gumballmachine/gumball = new /obj/machinery/gumballmachine(T)
+	TEST_ASSERT(gumball.icon_state == "gumball_100", "Gumball machine should start full.")
+	gumball.stat &= ~NOPOWER
+	var/obj/item/spacecash/bundle/cash = new /obj/item/spacecash/bundle(T)
+	cash.worth = 5
+	gumball.attackby(cash, tester)
+	TEST_ASSERT(gumball.amountleft == 19, "Gumball machine should dispense one candy per payment.")
+	TEST_ASSERT(locate(/obj/item/clothing/mask/chewable/candy/gum) in T, "Gumball machine should spawn a gumball.")
+	TEST_ASSERT(istype(locate(/obj/item/spacecash/bundle) in T, /obj/item/spacecash/bundle), "Gumball machine should return change.")
+	for(var/obj/item/clothing/mask/chewable/candy/gum/gum in T)
+		qdel(gum)
+	for(var/obj/item/spacecash/bundle/bundle in T)
+		qdel(bundle)
+	qdel(gumball)
+	QDEL_IN(tester, 1)
+
+	pass("Hearing aid, clothes dyer and gumball machine validate.")
+	return 1
+
+/datum/unit_test/aurora_chat_audio_helpers
+	name = "A5 chat/audio helpers: emoji, pointing, chatter, 3D sound and ATC pipeline"
+
+/datum/unit_test/aurora_chat_audio_helpers/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for A5 chat/audio test.")
+	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
+
+	var/parsed_emoji = emoji_parse("Hello :ai: world", tester)
+	TEST_ASSERT(findtext(parsed_emoji, "<img") && findtext(parsed_emoji, "Hello"), "emoji_parse should convert known :emoji: tokens into chat icons.")
+	TEST_ASSERT(emoji_parse(":notanemoji:", tester) == ":notanemoji:", "emoji_parse should leave unknown colon tokens intact.")
+	TEST_ASSERT(findtext(emoji_sanitize("hi :ai: :not:"), ":ai:"), "emoji_sanitize should keep only valid emoji tokens.")
+
+	var/obj/item/pen/hand_item = new(tester)
+	var/obj/effect/decal/point/point_visual = tester.point_at(T)
+	TEST_ASSERT(istype(point_visual, /obj/effect/decal/point), "point_at should create a pointing arrow.")
+	TEST_ASSERT(tester.point_at(hand_item) == FALSE, "point_at should use a thought bubble for contained atoms instead of an arrow.")
+	qdel(point_visual)
+	qdel(hand_item)
+
+	TEST_ASSERT(chatter_get_delay_multiplier("griffin") == 0.05 SECONDS, "chatter should provide phoneme-specific pacing.")
+	TEST_ASSERT(fexists("sounds/runtime/chatter/griffin_1.ogg"), "Chatter phoneme sound assets should exist.")
+
+	var/datum/threed_sound/threed = new /datum/threed_sound(T, sound('sounds/effects/spray.ogg'), list(), FALSE, 40, 4, 2 SECONDS)
+	TEST_ASSERT(threed && istype(threed.token, /datum/sound_token), "threed_sound should create a Foundation sound token.")
+	threed.set_sound_range(5)
+	TEST_ASSERT(threed.token && threed.token.range == 5, "threed_sound should update its sound range.")
+	qdel(threed)
+
+	TEST_ASSERT(SSatc_chatter, "ATC chatter subsystem should initialize.")
+	var/list/atc_lines = SSatc_chatter.build_conversation()
+	TEST_ASSERT(islist(atc_lines) && length(atc_lines) == 3, "ATC chatter should build a three-line exchange.")
+	TEST_ASSERT(atc_lines[1]["message"] && atc_lines[2]["message"] && atc_lines[3]["message"], "ATC chatter lines should contain messages.")
+	TEST_ASSERT(length(SSatc_chatter.get_organizations()) >= 5, "ATC chatter should have Foundation organization traffic sources.")
+	var/datum/atc_conversation/convo = new()
+	TEST_ASSERT(convo.atc_name && convo.vessel_name && convo.vessel_prefix, "Supply-dock ATC conversation should initialize vessel and station names.")
+	qdel(convo)
+	QDEL_IN(tester, 1)
+
+	pass("Emoji parsing, pointing, chatter, 3D sound and ATC helpers validate.")
+	return 1
+
+/datum/unit_test/aurora_forensics_additions
+	name = "A6 forensics: fibers, hiddenprints, legacy sync, scanner output and clean act"
+
+/datum/unit_test/aurora_forensics_additions/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for forensics test.")
+	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
+	tester.real_name = "Test Subject"
+	tester.key = "TesterKey"
+	tester.ckey = "tester"
+
+	var/obj/item/pen/evidence = new(T)
+	var/datum/forensic_holder/holder = evidence.ensure_forensic_holder()
+	holder.add_fiber("Material from a test suit.")
+	holder.add_fiber_list(list("Fibers from a test uniform."))
+	holder.add_hiddenprint(tester)
+	holder.add_hiddenprint_list(list("legacy hidden entry"))
+	TEST_ASSERT(LAZYLEN(holder.fibers) == 2, "forensic_holder should store fibers.")
+	TEST_ASSERT(LAZYLEN(holder.hiddenprints) >= 2, "forensic_holder should store hiddenprints.")
+
+	evidence.suit_fibers = list("fiber from legacy suit_fibers")
+	evidence.fingerprintshidden = list("hidden legacy print")
+	evidence.fingerprints = list("legacyprint"="legacyprint")
+	evidence.blood_DNA = list("legacydna"="legacy donor")
+	TEST_ASSERT(evidence.sync_legacy_forensics(), "sync_legacy_forensics should import legacy detective evidence.")
+	TEST_ASSERT(LAZYLEN(evidence.forensic_holder.fibers) >= 3, "Legacy fibers should sync into forensic_holder.")
+	TEST_ASSERT(LAZYLEN(evidence.forensic_holder.hiddenprints) >= 3, "Legacy hiddenprints should sync into forensic_holder.")
+	TEST_ASSERT(LAZYLEN(evidence.forensic_holder.fingerprints) >= 1, "Legacy fingerprints should sync into forensic_holder.")
+	TEST_ASSERT(LAZYLEN(evidence.forensic_holder.dna_samples) >= 1, "Legacy blood DNA should sync into forensic_holder.")
+
+	var/obj/item/scp_scanner/experimental/scanner = new(T)
+	scanner.scan_forensic(evidence, tester)
+	TEST_ASSERT(findtext(scanner.last_scan_result, "Fibers"), "Experimental scanner output should list fibers.")
+	TEST_ASSERT(findtext(scanner.last_scan_result, "Concealed trace signatures"), "Non-admin scanner output should hide hiddenprint details.")
+	qdel(scanner)
+
+	evidence.fingerprints = list("print"="print")
+	evidence.suit_fibers = list("cleanable fiber")
+	evidence.forensic_holder.add_fingerprint(tester)
+	evidence.forensic_holder.add_fiber("cleanable holder fiber")
+	evidence.clean()
+	TEST_ASSERT(isnull(evidence.fingerprints), "Cleaning should wipe legacy fingerprints.")
+	TEST_ASSERT(isnull(evidence.suit_fibers), "Cleaning should wipe legacy fibers.")
+	TEST_ASSERT(isnull(evidence.forensic_holder.fibers), "Cleaning should wipe forensic_holder fibers.")
+	TEST_ASSERT(isnull(evidence.forensic_holder.fingerprints), "Cleaning should wipe forensic_holder fingerprints.")
+	TEST_ASSERT(LAZYLEN(evidence.forensic_holder.hiddenprints) >= 3, "Cleaning should preserve admin hiddenprints.")
+	qdel(evidence)
+	QDEL_IN(tester, 1)
+
+	pass("A6 fibers, hiddenprints, legacy sync, scanner output and clean act validate.")
+	return 1
+
+/datum/unit_test/scp106_container_escape
+	name = "SCP-106 breaks out of lockers, body bags, stasis bags and the crematorium"
+
+/datum/unit_test/scp106_container_escape/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for SCP-106 container escape test.")
+	var/mob/living/carbon/human/scp106/oldman = new /mob/living/carbon/human/scp106(T)
+
+	var/obj/structure/closet/locker = new /obj/structure/closet(T)
+	locker.locked = TRUE
+	locker.welded = TRUE
+	locker.opened = FALSE
+	oldman.forceMove(locker)
+	TEST_ASSERT(oldman.loc == locker, "SCP-106 should be inside the test locker.")
+	TEST_ASSERT(oldman.process_resist(), "SCP-106 should be able to resist inside a locker.")
+	TEST_ASSERT(oldman.loc != locker, "SCP-106 should break out of a locked and welded locker.")
+	qdel(locker)
+
+	var/obj/structure/closet/body_bag/bag = new /obj/structure/closet/body_bag(T)
+	oldman.forceMove(bag)
+	TEST_ASSERT(oldman.loc == bag, "SCP-106 should be inside the test body bag.")
+	TEST_ASSERT(bag.mob_breakout(oldman), "SCP-106 should break out of a body bag.")
+	TEST_ASSERT(oldman.loc != bag, "SCP-106 should no longer be inside the body bag.")
+	qdel(bag)
+
+	var/obj/structure/closet/body_bag/cryobag/stasis_bag = new /obj/structure/closet/body_bag/cryobag(T)
+	oldman.forceMove(stasis_bag)
+	TEST_ASSERT(oldman.loc == stasis_bag, "SCP-106 should be inside the test stasis bag.")
+	TEST_ASSERT(stasis_bag.mob_breakout(oldman), "SCP-106 should break out of a stasis bag.")
+	TEST_ASSERT(oldman.loc != stasis_bag, "SCP-106 should no longer be inside the stasis bag.")
+	qdel(stasis_bag)
+
+	var/obj/structure/crematorium/crematorium = new /obj/structure/crematorium(T)
+	oldman.forceMove(crematorium)
+	TEST_ASSERT(oldman.loc == crematorium, "SCP-106 should be inside the test crematorium.")
+	crematorium.cremate(null)
+	TEST_ASSERT(oldman.loc != crematorium, "SCP-106 should escape the crematorium instead of being cremated.")
+	TEST_ASSERT(crematorium.cremating == FALSE && crematorium.locked == FALSE, "The crematorium should unlock after SCP-106 forces his way out.")
+	TEST_ASSERT(oldman.stat != DEAD, "SCP-106 should survive the crematorium attempt.")
+	oldman.forceMove(crematorium)
+	crematorium.locked = TRUE
+	crematorium.relaymove(oldman)
+	TEST_ASSERT(oldman.loc != crematorium, "SCP-106 should break out of a locked crematorium by moving.")
+	qdel(crematorium)
+	QDEL_IN(oldman, 1)
+
+	pass("SCP-106 breaks out of lockers, body bags, stasis bags and the crematorium.")
+	return 1
+
 /datum/foundation_event/typed_field_test
 	id = "typed_field_test"
 	name = "Typed field test"

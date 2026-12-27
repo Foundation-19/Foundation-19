@@ -279,3 +279,81 @@ GLOBAL_DATUM_INIT(sound_player, /decl/sound_player, new)
 /obj/sound_test/New()
 	..()
 	GLOB.sound_player.PlayLoopingSound(src, /obj/sound_test, sound, 50, 3)
+
+// 3D sound helper adapted from tgstation (AGPLv3), backed by Foundation sound tokens.
+/datum/threed_sound
+	var/atom/parent
+	var/sound/our_sound
+	var/sound_path
+	var/can_add_new_listeners = TRUE
+	var/list/mob/listeners = list()
+	var/volume = 50
+	var/sound_range = 7
+	var/sound_length = 5 SECONDS
+	var/deletion_timer
+	var/datum/sound_token/token
+
+/datum/threed_sound/New(atom/new_parent, sound/new_sound, list/current_listeners, can_add_new_listeners = FALSE, volume = 50, sound_range = 7, sound_length = 5 SECONDS, channel, preference_volume, preference_signal, falloff_exponent = 1, falloff_distance = 7, pressure_affected = TRUE)
+	if(!ismovable(new_parent) && !isturf(new_parent))
+		stack_trace("[type] created on non-turf or non-movable: [new_parent ? "[new_parent] ([new_parent.type])" : "null"]")
+		qdel(src)
+		return
+	parent = new_parent
+	our_sound = istype(new_sound, /sound) ? new_sound : sound(new_sound)
+	src.can_add_new_listeners = can_add_new_listeners
+	src.volume = volume
+	src.sound_range = sound_range
+	src.sound_length = sound_length
+	if(isnull(our_sound.environment) || !isnum(our_sound.environment) || our_sound.environment < 0)
+		our_sound.environment = 0
+	our_sound.volume = volume
+	if(channel)
+		our_sound.channel = channel
+	if(current_listeners)
+		for(var/mob/listener in current_listeners)
+			if(istype(listener) && listener.client)
+				listeners |= listener
+	token = GLOB.sound_player.PlaySoundDatum(parent, "\ref[src]", our_sound, src.sound_range, FALSE)
+	if(sound_length)
+		deletion_timer = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(qdel), src), sound_length, TIMER_STOPPABLE)
+
+/datum/threed_sound/Destroy()
+	if(deletion_timer)
+		deltimer(deletion_timer)
+		deletion_timer = null
+	QDEL_NULL(token)
+	parent = null
+	our_sound = null
+	listeners = null
+	return ..()
+
+/datum/threed_sound/proc/selfdelete()
+	qdel(src)
+
+/datum/threed_sound/proc/set_sound_range(new_range)
+	sound_range = new_range
+	if(token)
+		token.range = new_range
+
+/datum/threed_sound/proc/set_new_environment(new_env)
+	if(!our_sound || our_sound.environment == new_env)
+		return
+	our_sound.environment = new_env
+	if(token)
+		token.PrivUpdateListeners()
+
+/datum/threed_sound/proc/unlisten_all()
+	if(token)
+		token.Stop()
+		token = null
+	listeners = null
+
+/datum/threed_sound/proc/update_all()
+	if(token)
+		token.PrivUpdateListeners()
+
+/datum/threed_sound/proc/start_music()
+	return
+
+/datum/threed_sound/proc/get_active_listeners()
+	return token ? token.listeners : list()

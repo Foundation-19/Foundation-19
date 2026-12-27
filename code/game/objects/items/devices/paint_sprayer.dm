@@ -372,3 +372,31 @@
 
 #undef AIRLOCK_REGION_PAINT
 #undef AIRLOCK_REGION_STRIPE
+
+// Clothes dyer (adapted from Aurora.3)
+/obj/item/device/clothes_dyer
+	name = "clothes dyer"
+	desc = "This is a device designed to rapidly dye clothes to new colors. Naysayers say it isn't great for the fabric, but what do they know?"
+	icon = 'icons/obj/device.dmi'
+	icon_state = "paint_sprayer"
+	item_state = "paint_sprayer"
+	var/selected_color = "#FFFFFF"
+
+/obj/item/device/clothes_dyer/attack_self(mob/user)
+	var/new_color = input(user, "Please select dye color.", "Dye Color", selected_color) as color|null
+	if(!new_color)
+		return
+	selected_color = new_color
+	to_chat(user, SPAN_NOTICE("You adjust the color of the clothes dyer to <span style='color:[selected_color]'>[selected_color]</span>."))
+
+/obj/item/device/clothes_dyer/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	if(!proximity_flag)
+		return
+	if(!istype(target, /obj/item/clothing))
+		return
+	var/obj/item/clothing/target_clothing = target
+	playsound(get_turf(target), 'sounds/effects/spray3.ogg', 30, TRUE, -6)
+	target_clothing.color = selected_color
+	target_clothing.update_icon()
+	target_clothing.update_clothing_icon()
+	to_chat(user, SPAN_NOTICE("You dye the clothing."))

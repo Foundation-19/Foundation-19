@@ -1813,3 +1813,109 @@
 		status_error = 1
 		return FALSE
 	return ..()
+
+// Gumball machine (adapted from Aurora.3, CC BY-SA 3.0 assets)
+/obj/machinery/gumballmachine
+	name = "gumball machine"
+	desc = "A lithe device with a glass globe on top, which can be operated to dispense various candies."
+	icon = 'icons/obj/vending.dmi'
+	icon_state = "gumball_100"
+	anchored = TRUE
+	density = TRUE
+	idle_power_usage = 10
+	use_power = POWER_USE_IDLE
+	var/typeofcandy = "gumballs"
+	var/initialicon = "gumball"
+	var/amountleft = 20
+	var/max_amount = 20
+	var/vendingtype = /obj/item/clothing/mask/chewable/candy/gum
+	var/gumprice = 1
+	var/is_broken = FALSE
+
+/obj/machinery/gumballmachine/Initialize()
+	. = ..()
+	update_icon()
+
+/obj/machinery/gumballmachine/on_update_icon()
+	if(is_broken)
+		icon_state = "[initialicon]_broken"
+		return
+	var/percent = max_amount > 0 ? round(amountleft * 100 / max_amount) : 0
+	switch(percent)
+		if(76 to 100)
+			icon_state = "[initialicon]_100"
+		if(51 to 75)
+			icon_state = "[initialicon]_75"
+		if(26 to 50)
+			icon_state = "[initialicon]_50"
+		if(1 to 25)
+			icon_state = "[initialicon]_25"
+		else
+			icon_state = "[initialicon]_empty"
+
+/obj/machinery/gumballmachine/power_change()
+	. = ..()
+	update_icon()
+
+/obj/machinery/gumballmachine/attackby(obj/item/attacking_item, mob/living/user)
+	if(istype(attacking_item, /obj/item/spacecash))
+		if(is_broken)
+			to_chat(user, SPAN_WARNING("\The [src] is broken."))
+			return TRUE
+		if(stat & NOPOWER)
+			to_chat(user, SPAN_WARNING("\The [src] has no power!"))
+			return TRUE
+		if(amountleft <= 0)
+			to_chat(user, SPAN_WARNING("There's no more [typeofcandy] left!"))
+			return TRUE
+		var/obj/item/spacecash/cash = attacking_item
+		if(cash.worth < gumprice)
+			to_chat(user, SPAN_WARNING("You don't think this is enough to buy what you want from this."))
+			return TRUE
+		visible_message(SPAN_INFO("\The [user] inserts some cash into \the [src]."))
+		var/changeleftover = cash.worth - gumprice
+		user.drop_from_inventory(cash)
+		buygumball()
+		if(changeleftover > 0)
+			var/obj/item/spacecash/bundle/change_bundle = new(get_turf(src))
+			change_bundle.worth = changeleftover
+			change_bundle.update_icon()
+		qdel(cash)
+		return TRUE
+	if(istype(attacking_item, /obj/item) && user.a_intent == I_HURT)
+		if(is_broken)
+			return TRUE
+		if(prob(25))
+			smashgumball()
+		else
+			visible_message(SPAN_WARNING("\The [user] bashes \the [src] with \the [attacking_item]."))
+		return TRUE
+
+/obj/machinery/gumballmachine/proc/buygumball()
+	playsound(src.loc, 'sounds/machines/vending_machine.ogg', 50, 0, -4)
+	new vendingtype(src.loc)
+	amountleft = max(0, amountleft - 1)
+	update_icon()
+
+/obj/machinery/gumballmachine/proc/smashgumball()
+	playsound(get_turf(src), 'sounds/effects/Glassbr1.ogg', 75, 1)
+	if(amountleft)
+		var/amount_left_inside = amountleft
+		for(var/i = 1 to amount_left_inside)
+			new vendingtype(src.loc)
+		visible_message("\The [src] shatters and [typeofcandy] fall out on the floor.", blind_message = "You hear glass shatter!")
+	stat |= BROKEN
+	anchored = FALSE
+	is_broken = TRUE
+	amountleft = 0
+	update_icon()
+
+/obj/machinery/gumballmachine/sucker
+	name = "sucker machine"
+	icon_state = "sucker_100"
+	typeofcandy = "sucker"
+	initialicon = "sucker"
+	amountleft = 25
+	max_amount = 25
+	vendingtype = /obj/item/clothing/mask/chewable/candy/lolli
+	gumprice = 2

@@ -31,6 +31,7 @@ var/list/admin_verbs_admin = list(
 	/client/proc/goi_reset_operations,
 	/client/proc/goi_force_asset,
 	/client/proc/spawn_pocket_dimension,
+	/client/proc/toggle_atc_squelch,
 	/client/proc/admin_minimap,
 	/client/proc/invisimin,				//allows our mob to go invisible/visible,
 //	/datum/admins/proc/show_traitor_panel,	//interface which shows a mob's mind, -Removed due to rare practical use. Moved to debug verbs ~Errorage,

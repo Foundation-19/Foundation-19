@@ -836,6 +836,8 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && scp106_break_out_of_containers())
+		return
 	if(istype(get_area(src), pocket_dimension_area_type))
 		adjustBruteLoss(-pocket_heal_rate)
 		adjustFireLoss(-pocket_heal_rate)
@@ -848,6 +850,21 @@ GLOBAL_LIST_EMPTY(femur_breakers)
 	var/turf/my_turf = get_turf(src)
 	if(my_turf && my_turf.get_lumcount() > 0.6)
 		adjustBruteLoss(0.5)
+
+/mob/living/carbon/human/scp106/process_resist()
+	if(scp106_break_out_of_containers())
+		return TRUE
+	return ..()
+
+/mob/living/carbon/human/scp106/proc/scp106_break_out_of_containers()
+	if(istype(loc, /obj/structure/crematorium))
+		var/obj/structure/crematorium/crematorium = loc
+		return crematorium.scp106_escape(src)
+	if(istype(loc, /obj/structure/closet))
+		var/obj/structure/closet/container = loc
+		container.mob_breakout(src)
+		return TRUE
+	return FALSE
 
 /mob/living/carbon/human/scp106/proc/leave_corrosion_residue()
 	var/turf/T = get_turf(src)
