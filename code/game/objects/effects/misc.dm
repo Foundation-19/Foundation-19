@@ -128,7 +128,6 @@
 		G.adjust_gas(GAS_OXYGEN,((pressure*P.volume)/(R_IDEAL_GAS_EQUATION*temperature)))
 	return INITIALIZE_HINT_QDEL
 
-// Map effects ported from Aurora.3 and adapted to Foundation-19.
 
 /obj/effect/map_effect
 	anchored = TRUE

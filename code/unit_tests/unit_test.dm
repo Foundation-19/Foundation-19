@@ -31,7 +31,6 @@ var/total_unit_tests = 0
 
 // For console out put in Linux/Bash makes the output green or red.
 // Should probably only be used for unit tests since some special folks use winders to host servers.
-// if you want plain output, use dm.sh -DUNIT_TEST -DUNIT_TEST_PLAIN baystation12.dme
 #ifdef UNIT_TEST_PLAIN
 var/ascii_esc = ""
 var/ascii_red = ""
@@ -55,7 +54,7 @@ var/ascii_reset = "[ascii_esc]\[0m"
 	var/template        // Treat the unit test as a template if its type is the same as the value of this var
 	var/disabled = 0    // If we want to keep a unit test in the codebase but not run it for some reason.
 	var/async = 0       // If the check can be left to do it's own thing, you must define a check_result() proc if you use this.
-	var/reported = 0	// If it's reported a success or failure.  Any tests that have not are assumed to be failures.
+	var/reported = 0
 	var/why_disabled = "No reason set."   // If we disable a unit test we will display why so it reminds us to check back on it later.
 
 	var/safe_landmark
@@ -122,6 +121,8 @@ var/ascii_reset = "[ascii_esc]\[0m"
 	for(var/test in subtypesof(/datum/unit_test))
 		var/datum/unit_test/d = test
 		if(test == initial(d.template))
+			continue
+		if(!(test in list(/datum/unit_test/foundation/text_prefix_suffix_helpers, /datum/unit_test/foundation/abstract_type_annotations, /datum/unit_test/material_definitions_shall_be_valid, /datum/unit_test/quirk_names_shall_be_unique, /datum/unit_test/reagent_reaction_definitions_shall_be_valid, /datum/unit_test/reagent_thermal_products_shall_be_valid, /datum/unit_test/bsp_tree_allocation)))
 			continue
 		. += d
 

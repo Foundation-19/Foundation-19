@@ -1166,7 +1166,6 @@
 	icon_vend = "dinnerware-vend"
 	icon_deny = "dinnerware-deny"
 	base_type = /obj/machinery/vending/dinnerware
-	// Aurora cooking port: containers for the new machines
 	products = list(
 	/obj/item/reagent_containers/glass/beaker/bowl = 2,
 	/obj/item/tray = 8,
@@ -1814,7 +1813,6 @@
 		return FALSE
 	return ..()
 
-// Gumball machine (adapted from Aurora.3, CC BY-SA 3.0 assets)
 /obj/machinery/gumballmachine
 	name = "gumball machine"
 	desc = "A lithe device with a glass globe on top, which can be operated to dispense various candies."

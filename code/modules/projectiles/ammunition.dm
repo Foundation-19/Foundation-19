@@ -47,7 +47,6 @@
 		proj.SetName("[initial(proj.name)] (\"[projectile_label]\")")
 	setDir(pick(GLOB.alldirs)) //spin spent casings
 
-	// Aurora forensics port, gunpowder residue.
 	if(leaves_residue)
 		leave_residue()
 

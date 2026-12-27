@@ -83,7 +83,6 @@
 		var/obj/structure/window/reinforced/crescent/W = new window_type(T)
 		W.setDir(D)
 
-// Map-placed maze generator markers adapted from the Aurora.3/Daedalus maze system.
 // Generation is delegated to /datum/random_map/maze instead of duplicating the maze algorithm.
 /obj/effect/mazegen
 	desc = "You should not be seeing this!"

@@ -171,7 +171,6 @@ var/list/ghost_traps
 		return
 	P.UpdateNames()
 
-// Daedalus ecto-sniffer positronic personality, ported for Foundation-19.
 /datum/ghosttrap/ecto_positronic
 	parent_type = /datum/ghosttrap/positronic
 	object = "ecto-sniffer positronic personality"

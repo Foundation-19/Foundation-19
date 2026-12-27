@@ -14,7 +14,7 @@
 		"on read" = IC_PINTYPE_PULSE_OUT
 	)
 
-/obj/item/integrated_circuit/input/card_reader/old // adds compatibility for old TG blueprints
+/obj/item/integrated_circuit/input/card_reader/old
 	name = "card reader"
 	spawn_flags = 0
 

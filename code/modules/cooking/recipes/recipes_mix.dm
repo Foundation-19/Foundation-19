@@ -58,7 +58,7 @@
 /datum/cooking_recipe/validsalad/make_food(obj/container as obj)
 	. = ..(container)
 
-/datum/cooking_recipe/potato_salad //ported from tg
+/datum/cooking_recipe/potato_salad
 	fruit = list("potato" = 2, "onion" = 1)
 	items = list(
 		/obj/item/reagent_containers/food/snacks/boiledegg,
@@ -68,7 +68,7 @@
 	result = /obj/item/reagent_containers/food/snacks/salad/potato_salad
 	reagent_mix = RECIPE_REAGENT_REPLACE //Simplify end product
 
-/datum/cooking_recipe/caesar_salad //ported from tg with a changed recipe
+/datum/cooking_recipe/caesar_salad
 	fruit = list("cabbage" = 1, "garlic" = 1)
 	items = list(
 		/obj/item/reagent_containers/food/snacks/fish,
@@ -78,7 +78,7 @@
 	result = /obj/item/reagent_containers/food/snacks/salad/caesar_salad
 	reagent_mix = RECIPE_REAGENT_REPLACE //Simplify end product
 
-/datum/cooking_recipe/citrus_delight //ported from tg
+/datum/cooking_recipe/citrus_delight
 	fruit = list("orange" = 1, "lemon" = 1, "lime" = 1)
 	result = /obj/item/reagent_containers/food/snacks/salad/citrus_delight
 	reagent_mix = RECIPE_REAGENT_REPLACE //Simplify end product

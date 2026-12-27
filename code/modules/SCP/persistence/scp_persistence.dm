@@ -120,7 +120,6 @@ SUBSYSTEM_DEF(scp_persistence)
 	var/area/A = get_area(O)
 	var/in_containment = FALSE
 	if(A)
-		// reuse F19 zone sub-area matching when a zone exists
 		var/datum/containment_zone/CZ = A.get_containment_zone()
 		if(CZ && CZ.linked_scp && CZ.linked_scp.parent == O)
 			in_containment = TRUE

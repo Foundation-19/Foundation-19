@@ -132,7 +132,6 @@
 		else
 			containment_cell_type = "standard"
 
-// F19: designation straight off the SCP datum.
 /datum/scp_containment_system/proc/get_scp_id()
 	if(!owner?.SCP)
 		return ""
@@ -298,6 +297,5 @@
 		if(CONTAINMENT_STATE_BREACHED)
 			return "Breached"
 
-// F19 mob datum hook moved to scp_containment_mob.dm (parsed before
 // scp.dm uses it).
 

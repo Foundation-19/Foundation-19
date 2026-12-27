@@ -49,7 +49,6 @@
 	else
 		to_chat(user, "The hailer is fried. You can't even fit the sequencer into the input slot.")
 
-// Hearing aids (adapted from Aurora.3, CC BY-SA 3.0 assets)
 /obj/item/hearing_aid
 	name = "grey hearing aid"
 	desc = "A device that allows the naturally deaf to hear, to an extent."
@@ -102,3 +101,39 @@
 
 /obj/item/storage/hearing_aid_case/skrell
 	startswith = list(/obj/item/hearing_aid/skrell = 2)
+
+/obj/item/device/speech_pro
+	name = "Speech Pro"
+	desc = "This device can output a variety of phrases for easy communication."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "voice0"
+	item_state = "flashbang"
+	w_class = ITEM_SIZE_SMALL
+	slot_flags = SLOT_BELT
+	var/use_cooldown = 0
+	var/list/phrases = list(
+		"Hello.",
+		"Goodbye.",
+		"Help!",
+		"What?",
+		"Thank you.",
+		"Sorry.",
+		"Good job.",
+		"Please wait.",
+		"Yes.",
+		"No.",
+		"Follow me.",
+		"Stay close."
+	)
+	var/list/say_verbs = list("squawks", "beeps", "boops", "says", "screeches")
+
+/obj/item/device/speech_pro/attack_self(mob/living/user)
+	if(world.time < use_cooldown)
+		to_chat(user, SPAN_WARNING("\The [src] needs a moment to recharge."))
+		return
+	var/phrase = tgui_input_list(user, "Select phrase", "Speech Pro", phrases)
+	if(!phrase)
+		return
+	use_cooldown = world.time + 1 SECOND
+	playsound(src, 'sounds/machines/quiet_beep.ogg', 30, TRUE)
+	visible_message(SPAN_NOTICE("\The [src] [pick(say_verbs)], \"[phrase]\""))

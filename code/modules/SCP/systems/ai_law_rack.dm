@@ -1,4 +1,3 @@
-// Clean-room physical AI law rack for Foundation-19.
 
 /obj/machinery/lawrack
 	name = "AI law rack"

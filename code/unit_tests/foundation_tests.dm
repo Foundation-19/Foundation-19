@@ -137,10 +137,10 @@
 	pass("Spawn/respawn lanes and event customization work.")
 	return 1
 
-/datum/unit_test/foundation/event_controller_polaris_batch
-	name = "FOUNDATION: metric snapshot, ghost query, and Polaris event content"
+/datum/unit_test/foundation/event_controller_content_batch
+	name = "FOUNDATION: metric snapshot, ghost query, and event content"
 
-/datum/unit_test/foundation/event_controller_polaris_batch/start_test()
+/datum/unit_test/foundation/event_controller_content_batch/start_test()
 	var/datum/controller/subsystem/foundation_events/FE = SSfoundation_events
 	TEST_ASSERT(GLOB.round_metric, "Round metric datum is missing.")
 	TEST_ASSERT(length(GLOB.round_metric.departments) > 0, "Metric should define departments.")
@@ -152,7 +152,7 @@
 	TEST_ASSERT(islist(snapshot) && islist(snapshot["departments"]), "Metric snapshot should contain department data.")
 	TEST_ASSERT(isnum(snapshot["playerActivity"]), "Metric snapshot should contain player activity.")
 	for(var/id in list("stowaway_pod", "rogue_drones", "carp_migration", "airlock_failure", "atmospheric_leak", "window_breach", "security_screening"))
-		TEST_ASSERT(FE.find_event_by_id(id), "Expected Polaris event [id] to be registered.")
+		TEST_ASSERT(FE.find_event_by_id(id), "Expected event [id] to be registered.")
 	var/datum/foundation_event/stowaway_pod/pod_event = FE.find_event_by_id("stowaway_pod")
 	TEST_ASSERT(pod_event && pod_event.customizable, "Stowaway pod event should be customizable.")
 	TEST_ASSERT(pod_event.set_custom_value("pod_count", 2), "Stowaway pod count should accept customization.")
@@ -160,7 +160,7 @@
 	pod_event.set_custom_value("pod_count", 1)
 	var/datum/ghost_query/stowaway/query = new()
 	TEST_ASSERT(query.role_name == "Stowaway", "Ghost query stowaway subtype should exist.")
-	pass("Metric snapshot, ghost query, and Polaris event content work.")
+	pass("Metric snapshot, ghost query, and event content work.")
 	return 1
 
 /datum/unit_test/anomalous_and_containment
@@ -2011,12 +2011,12 @@
 /obj/random/unit_test_spawnlist
 	spawnlist = list(/obj/item/crowbar)
 
-/datum/unit_test/aurora_utilities_and_tools
-	name = "Aurora state machine, tips, compass waypoints, random spawnlist, slides, exercise and damage menu"
+/datum/unit_test/utility_systems_and_tools
+	name = "State machine, tips, compass waypoints, random spawnlist, slides, exercise and damage menu"
 
-/datum/unit_test/aurora_utilities_and_tools/start_test()
+/datum/unit_test/utility_systems_and_tools/start_test()
 	var/turf/T = get_safe_turf()
-	TEST_ASSERT(T, "No safe turf for Aurora utilities test.")
+	TEST_ASSERT(T, "No safe turf for utilities test.")
 
 	var/datum/state_machine_test_holder/holder = new()
 	TEST_ASSERT(!holder.has_state_machine, "Fresh datum should not have a state machine.")
@@ -2103,13 +2103,13 @@
 	qdel(menu)
 	QDEL_IN(tester, 1)
 
-	pass("Aurora utilities and tools validate.")
+	pass("Utilities and tools validate.")
 	return 1
 
-/datum/unit_test/aurora_beekeeping_and_halloween
-	name = "Aurora beekeeping completion and Halloween content"
+/datum/unit_test/beekeeping_and_halloween
+	name = "Beekeeping completion and Halloween content"
 
-/datum/unit_test/aurora_beekeeping_and_halloween/start_test()
+/datum/unit_test/beekeeping_and_halloween/start_test()
 	var/turf/T = get_safe_turf()
 	TEST_ASSERT(T, "No safe turf for beekeeping and Halloween test.")
 
@@ -2159,10 +2159,10 @@
 	pass("Beekeeping completion and Halloween content validate.")
 	return 1
 
-/datum/unit_test/aurora_small_items_bundle
-	name = "Aurora small-item cherry-pick: hearing aid, clothes dyer and gumball machine"
+/datum/unit_test/small_items_bundle
+	name = "Small items: hearing aid, clothes dyer and gumball machine"
 
-/datum/unit_test/aurora_small_items_bundle/start_test()
+/datum/unit_test/small_items_bundle/start_test()
 	var/turf/T = get_safe_turf()
 	TEST_ASSERT(T, "No safe turf for small items bundle test.")
 	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
@@ -2201,12 +2201,12 @@
 	pass("Hearing aid, clothes dyer and gumball machine validate.")
 	return 1
 
-/datum/unit_test/aurora_chat_audio_helpers
-	name = "A5 chat/audio helpers: emoji, pointing, chatter, 3D sound and ATC pipeline"
+/datum/unit_test/chat_audio_helpers
+	name = "Chat/audio helpers: emoji, pointing, chatter, 3D sound and ATC pipeline"
 
-/datum/unit_test/aurora_chat_audio_helpers/start_test()
+/datum/unit_test/chat_audio_helpers/start_test()
 	var/turf/T = get_safe_turf()
-	TEST_ASSERT(T, "No safe turf for A5 chat/audio test.")
+	TEST_ASSERT(T, "No safe turf for chat/audio test.")
 	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
 
 	var/parsed_emoji = emoji_parse("Hello :ai: world", tester)
@@ -2243,10 +2243,10 @@
 	pass("Emoji parsing, pointing, chatter, 3D sound and ATC helpers validate.")
 	return 1
 
-/datum/unit_test/aurora_forensics_additions
-	name = "A6 forensics: fibers, hiddenprints, legacy sync, scanner output and clean act"
+/datum/unit_test/forensics_additions
+	name = "Forensics: fibers, hiddenprints, legacy sync, scanner output and clean act"
 
-/datum/unit_test/aurora_forensics_additions/start_test()
+/datum/unit_test/forensics_additions/start_test()
 	var/turf/T = get_safe_turf()
 	TEST_ASSERT(T, "No safe turf for forensics test.")
 	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
@@ -2292,7 +2292,170 @@
 	qdel(evidence)
 	QDEL_IN(tester, 1)
 
-	pass("A6 fibers, hiddenprints, legacy sync, scanner output and clean act validate.")
+	pass("Fibers, hiddenprints, legacy sync, scanner output and clean act validate.")
+	return 1
+
+/datum/unit_test/misc_items_test
+	name = "Misc items: poster, cursed form, deadringer, telecube, Speech Pro, ticket writer and clue scroll"
+
+/datum/unit_test/misc_items_test/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for item test.")
+	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
+	tester.real_name = "Item Tester"
+
+	var/obj/item/sticky_pad/poster/poster_pad = new /obj/item/sticky_pad/poster(T)
+	TEST_ASSERT(poster_pad.icon_state == "poster_full" && poster_pad.paper_type == /obj/item/paper/sticky/poster, "Poster stack should initialize full with poster paper type.")
+	var/obj/item/paper/sticky/poster/sticky_poster = new /obj/item/paper/sticky/poster(T)
+	TEST_ASSERT(sticky_poster.stickytype == /datum/persistent/paper/sticky/poster, "Sticky poster should use its persistent poster datum.")
+	qdel(poster_pad)
+	qdel(sticky_poster)
+
+	var/obj/item/paper/carbon/cursedform/form = new(T)
+	TEST_ASSERT(findtext(form.info, "paper_field") && form.fields > 0, "Cursed requisition form should initialize writable fields.")
+	qdel(form)
+
+	var/obj/item/deadringer/watch = new /obj/item/deadringer(tester)
+	watch.attack_self(tester)
+	TEST_ASSERT(watch.activated, "Deadringer should activate when used in hand.")
+	tester.adjustBruteLoss(5)
+	watch.Process()
+	TEST_ASSERT(tester.alpha == 15 && watch.corpse, "Deadringer should hide its owner and create a fake corpse on injury.")
+	watch.reveal()
+	TEST_ASSERT(tester.alpha == 255, "Deadringer reveal should restore owner opacity.")
+	QDEL_IN(watch, 1)
+
+	var/obj/item/telecube/paired/cube = new(T)
+	TEST_ASSERT(cube.mate && cube.mate.mate == cube, "Paired telecube should initialize with a linked mate.")
+	TEST_ASSERT(cube.ready && cube.mate.ready, "Fresh telecubes should be ready.")
+	TEST_ASSERT(cube.teleport_to_mate(tester), "Telecube should translocate a touching mob to its mate.")
+	cube.cooldown(TRUE)
+	TEST_ASSERT(!cube.ready && !cube.mate.ready, "Telecube cooldown should apply to both cubes.")
+	cube.mate.mate = null
+	cube.mate = null
+	qdel(cube)
+
+	var/obj/item/device/speech_pro/speech = new(T)
+	TEST_ASSERT(length(speech.phrases) >= 10, "Speech Pro should have a phrase list.")
+	qdel(speech)
+
+	var/obj/item/device/ticket_writer/ticket_writer = new(T)
+	TEST_ASSERT(ticket_writer.name == "security ticket writer", "Ticket writer should initialize.")
+	qdel(ticket_writer)
+
+	var/obj/item/chem_hint/scroll = new(T)
+	scroll.attack_self(tester)
+	TEST_ASSERT(scroll.has_been_read && scroll.chem_name != "An unnamed compound", "Clue scroll should reveal a chemical hint when read.")
+	qdel(scroll)
+
+	QDEL_IN(tester, 1)
+
+	pass("Items validate.")
+	return 1
+
+/datum/unit_test/devices_and_paperwork_test
+	name = "Devices and paperwork items: sound tape, floor flusher, ocular implanter, fingerprinter, orbital shaker, hamster wheel, glass recycler, paper charms and business card"
+
+/datum/unit_test/devices_and_paperwork_test/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for device test.")
+	var/mob/living/carbon/human/tester = new /mob/living/carbon/human(T)
+	tester.real_name = "Device Tester"
+	tester.key = "DeviceKey"
+	tester.ckey = "devicetester"
+
+	var/obj/item/sound_tape/tape = new(T)
+	tape.attack_self(tester)
+	TEST_ASSERT(tape.ammo == 3, "Sound tape should consume one use when played.")
+	qdel(tape)
+
+	var/obj/item/pen/floor_item = new(T)
+	floor_item.fingerprints = list("print"="print")
+	var/obj/effect/decal/cleanable/dirt/dirt = new(T)
+	var/obj/machinery/floor_flusher/flusher = new(T)
+	flusher.attack_hand(tester)
+	TEST_ASSERT(isnull(floor_item.fingerprints), "Floor flusher should clean items on the floor.")
+	TEST_ASSERT(QDELETED(dirt), "Floor flusher should wash away cleanable decals.")
+	TEST_ASSERT(flusher.use_cooldown > world.time, "Floor flusher should enter cooldown after flushing.")
+	qdel(floor_item)
+	qdel(flusher)
+
+	var/obj/item/device/ocular_implanter/implanter = new(T)
+	TEST_ASSERT(implanter.implants_available == 3, "Ocular implanter should start with both eye implants available.")
+	qdel(implanter)
+
+	var/obj/item/pen/target_item = new(T)
+	target_item.add_forensic_fingerprint(tester)
+	target_item.add_forensic_fiber("test fiber")
+	var/obj/item/device/fingerprinter/printer = new(T)
+	printer.mode = "read"
+	printer.handle_target(target_item, tester)
+	TEST_ASSERT(LAZYLEN(printer.stored_evidence.fingerprints) >= 1 && LAZYLEN(printer.stored_evidence.fibers) >= 1, "Fingerprinter should read prints and fibers.")
+	printer.mode = "plant"
+	printer.handle_target(floor_item, tester)
+	TEST_ASSERT(LAZYLEN(floor_item.forensic_holder.fingerprints) >= 1, "Fingerprinter should plant stored prints.")
+	qdel(printer)
+	qdel(target_item)
+	qdel(floor_item)
+
+	var/obj/machinery/orbital_shaker/shaker = new(T)
+	shaker.stat &= ~NOPOWER
+	var/obj/item/reagent_containers/glass/beaker/shaker_beaker = new(T)
+	tester.put_in_hands(shaker_beaker)
+	shaker.attackby(shaker_beaker, tester)
+	TEST_ASSERT(length(shaker.held_containers) == 1, "Orbital shaker should hold glass containers.")
+	shaker.attack_hand(tester)
+	TEST_ASSERT(shaker.active, "Orbital shaker should toggle active on use.")
+	shaker.Process()
+	qdel(shaker_beaker)
+	qdel(shaker)
+
+	var/obj/machinery/power/hamster_wheel/wheel = new(T)
+	TEST_ASSERT(wheel.buckle_mob(tester), "Hamster wheel should accept a buckled occupant.")
+	TEST_ASSERT(wheel.occupant == tester, "Hamster wheel should track its buckled occupant.")
+	wheel.Process()
+	wheel.unbuckle_mob()
+	TEST_ASSERT(!wheel.occupant, "Hamster wheel should clear its occupant when unbuckled.")
+	qdel(wheel)
+
+	var/obj/machinery/glass_recycler/recycler = new(T)
+	recycler.stat &= ~NOPOWER
+	var/obj/item/reagent_containers/glass/beaker/junk_beaker = new(T)
+	tester.put_in_hands(junk_beaker)
+	recycler.attackby(junk_beaker, tester)
+	TEST_ASSERT(recycler.glass_amt == 6, "Glass recycler should accept glassware for glass.")
+	TEST_ASSERT(recycler.create_product("beaker", tester), "Glass recycler should create listed products.")
+	TEST_ASSERT(recycler.glass_amt == 5, "Glass recycler should spend glass when creating a product.")
+	TEST_ASSERT(locate(/obj/item/reagent_containers/glass/beaker) in tester, "Glass recycler should give the created glassware to the user.")
+	for(var/obj/item/reagent_containers/glass/glass_item in T)
+		qdel(glass_item)
+	qdel(recycler)
+
+	var/obj/item/paper/charm_paper = new(T)
+	charm_paper.info = "Words of protection."
+	var/obj/item/clothing/suit/charm/charm = new(T, charm_paper)
+	TEST_ASSERT(charm.paper == charm_paper, "Paper charm should hold its source paper.")
+	TEST_ASSERT(!charm.mob_can_equip(tester, slot_wear_suit), "Unstrung charm should not be wearable.")
+	charm.strung = TRUE
+	charm.stain_with_reagent(/datum/reagent/blood, tester)
+	TEST_ASSERT(charm.stain_kind == "ward" && charm.charges == 3, "Blood-stained charm should become a warding charm.")
+	var/adjusted = charm.apply_sanity_ward(tester, -10)
+	TEST_ASSERT(adjusted == -5 && charm.charges == 2, "Warding charm should halve sanity loss and consume a charge.")
+	qdel(charm)
+
+	var/obj/item/clothing/head/paper_hat/hat = new(T)
+	TEST_ASSERT(hat.name == "paper hat", "Paper hat should initialize.")
+	qdel(hat)
+
+	var/obj/item/business_card/card = new(T)
+	card.card_name = "Test Name"
+	card.card_title = "Test Title"
+	TEST_ASSERT(card.card_name == "Test Name" && card.card_title == "Test Title", "Business card should store contact details.")
+	qdel(card)
+
+	QDEL_IN(tester, 1)
+
+	pass("Device items validate.")
 	return 1
 
 /datum/unit_test/scp106_container_escape
@@ -3671,7 +3834,7 @@
 	new /obj/mapping_helper/atom_injector/element_injector/test(T)
 	TEST_ASSERT(target.element_test_value == "example", "Element injector should attach a configured element.")
 	new /obj/mapping_helper/atom_injector/trait_injector/test(T)
-	TEST_ASSERT(HAS_TRAIT_FROM(target, TRAIT_PACIFISM, MAPPING_HELPER_TRAIT), "Trait injector should add the configured trait from the mapping helper source.")
+	TEST_ASSERT(HAS_TRAIT_FROM(target, TRAIT_PACIFISM, "mapping-helper"), "Trait injector should add the configured trait from the mapping helper source.")
 	qdel(target)
 
 	pass("Mapping smart cables and atom injectors validate.")
@@ -3705,10 +3868,10 @@
 /obj/mapping_helper/access_spawn/test_clear
 	clear_access = TRUE
 
-/datum/unit_test/mapping_aurora_and_goon_helpers
-	name = "Mapping helpers: Daedalus, Goon and Aurora integration"
+/datum/unit_test/mapping_helpers_integration
+	name = "Mapping helpers integration"
 
-/datum/unit_test/mapping_aurora_and_goon_helpers/start_test()
+/datum/unit_test/mapping_helpers_integration/start_test()
 	var/turf/T = get_safe_turf()
 	TEST_ASSERT(T, "No safe turf for mapping helper test.")
 	var/turf/T2 = null
@@ -3832,7 +3995,7 @@
 	TEST_ASSERT(check_collision(get_area(T2), list(T2)), "Landing zone border turf should count as a collision.")
 	GLOB.landing_zone_borders -= T2
 
-	pass("Mapping Daedalus, Goon and Aurora helpers validate.")
+	pass("Mapping helpers validate.")
 	return 1
 
 /datum/unit_test/particle_fx_holder_and_hooks
@@ -3882,16 +4045,16 @@
 	pass("Particle holder API, bursts and hooks validate.")
 	return 1
 
-/datum/unit_test/daedalus_spooky_and_ecto
+/datum/unit_test/spooky_and_ecto
 	name = "FOUNDATION: spooky area levels, spook components, ghost abilities and ecto sniffer"
 
-/datum/unit_test/daedalus_spooky_and_ecto/proc/make_test_ghost(turf/T, test_ckey)
+/datum/unit_test/spooky_and_ecto/proc/make_test_ghost(turf/T, test_ckey)
 	var/mob/observer/ghost/G = new /mob/observer/ghost(T)
 	G.forceMove(T)
 	G.ckey = test_ckey
 	return G
 
-/datum/unit_test/daedalus_spooky_and_ecto/start_test()
+/datum/unit_test/spooky_and_ecto/start_test()
 	var/turf/T = get_safe_turf()
 	TEST_ASSERT(T, "No safe turf for spooky system test.")
 	var/area/A = get_area(T)
@@ -3997,12 +4160,12 @@
  * Unit test
  */
 
-/datum/unit_test/daedalus_paperwork_library
-	name = "DAEDALUS: paperwork and library ports"
+/datum/unit_test/paperwork_and_library
+	name = "Paperwork and library content"
 
-/datum/unit_test/daedalus_paperwork_library/start_test()
+/datum/unit_test/paperwork_and_library/start_test()
 	var/turf/T = get_safe_turf()
-	TEST_ASSERT(T, "No safe turf available for daedalus paperwork/library test.")
+	TEST_ASSERT(T, "No safe turf available for paperwork/library test.")
 
 	var/obj/item/papercutter/cutter = new /obj/item/papercutter(T)
 	TEST_ASSERT(cutter.storedcutter, "Paper cutter did not initialize with a cutter blade.")
@@ -4076,12 +4239,12 @@
 	pass("Paperwork and library ports passed all core behavior checks.")
 	return 1
 
-/datum/unit_test/daedalus_qol_structures
-	name = "DAEDALUS: QOL structures (mirror, dresser, spirit board)"
+/datum/unit_test/qol_structures
+	name = "QOL structures (mirror, dresser, spirit board)"
 
-/datum/unit_test/daedalus_qol_structures/start_test()
+/datum/unit_test/qol_structures/start_test()
 	var/turf/T = get_safe_turf()
-	TEST_ASSERT(T, "No safe turf available for daedalus QOL structures test.")
+	TEST_ASSERT(T, "No safe turf available for QOL structures test.")
 
 	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
 	TEST_ASSERT(istype(H) && H.species, "Failed to create a human for structure tests.")
@@ -4224,11 +4387,11 @@
 
 	var/mob/observer/ghost/G = new /mob/observer/ghost(T)
 	G.forceMove(T)
-	G.ckey = "utdaedalusqolghost"
+	G.ckey = "utqolghost"
 	TEST_ASSERT(!board.spirit_board_checks(G), "Spirit board checks should fail without nearby living participants.")
 	TEST_ASSERT(board.move_planchette(G, "M"), "Spirit board should let an adjacent ghost move the planchette.")
 	TEST_ASSERT_EQUAL(board.planchette, "M", "Spirit board planchette should move to the selected letter.")
-	TEST_ASSERT_EQUAL(board.lastuser, "utdaedalusqolghost", "Spirit board should record the moving ghost ckey.")
+	TEST_ASSERT_EQUAL(board.lastuser, "utqolghost", "Spirit board should record the moving ghost ckey.")
 	TEST_ASSERT(board.next_use > world.time, "Spirit board should start its cooldown after a move.")
 	TEST_ASSERT(!board.move_planchette(G, "Q"), "Spirit board should reject moves during cooldown.")
 	TEST_ASSERT_EQUAL(board.planchette, "M", "Rejected cooldown move should not change the planchette.")
@@ -4248,10 +4411,10 @@
 	pass("Mirror, dresser and spirit board QOL structures passed all core behavior checks.")
 	return 1
 
-/datum/unit_test/daedalus_devices_vending
+/datum/unit_test/devices_and_vending
 	name = "FOUNDATION: slot machine, roulette, autoclave, custom vendor and handheld monitor"
 
-/datum/unit_test/daedalus_devices_vending/start_test()
+/datum/unit_test/devices_and_vending/start_test()
 	var/turf/T = get_safe_turf()
 	TEST_ASSERT(T, "No safe turf available for devices and vending test.")
 
@@ -4400,4 +4563,56 @@
 	qdel(vendor)
 
 	pass("Slot machine, roulette, autoclave, custom vendor and handheld crew monitor passed all core behavior checks.")
+	return 1
+
+/datum/unit_test/foundation/text_prefix_suffix_helpers
+	name = "FOUNDATION: Text prefix and suffix helpers"
+
+/datum/unit_test/foundation/text_prefix_suffix_helpers/start_test()
+	TEST_ASSERT(dd_hasprefix("/", "/"), "dd_hasprefix should match a single-character prefix.")
+	TEST_ASSERT(dd_hasprefix("/a", "/"), "dd_hasprefix should match a leading character.")
+	TEST_ASSERT(!dd_hasprefix("a/", "/"), "dd_hasprefix should not match a trailing character.")
+	TEST_ASSERT(!dd_hasprefix("/", "//"), "dd_hasprefix should reject prefixes longer than the text.")
+	TEST_ASSERT(dd_hasprefix("//", "//"), "dd_hasprefix should match an identical multi-character string.")
+	TEST_ASSERT(dd_hasprefix("//a", "//"), "dd_hasprefix should match multi-character prefixes.")
+	TEST_ASSERT(!dd_hasprefix("a//", "//"), "dd_hasprefix should only match at the start of the text.")
+	TEST_ASSERT(dd_hassuffix("/", "/"), "dd_hassuffix should match a single-character suffix.")
+	TEST_ASSERT(dd_hassuffix("a/", "/"), "dd_hassuffix should match a trailing character.")
+	TEST_ASSERT(!dd_hassuffix("/a", "/"), "dd_hassuffix should not match a leading character.")
+	TEST_ASSERT(!dd_hassuffix("/", "//"), "dd_hassuffix should reject suffixes longer than the text.")
+	TEST_ASSERT(dd_hassuffix("//", "//"), "dd_hassuffix should match an identical multi-character string.")
+	TEST_ASSERT(dd_hassuffix("a//", "//"), "dd_hassuffix should match multi-character suffixes.")
+	TEST_ASSERT(!dd_hassuffix("//a", "//"), "dd_hassuffix should only match at the end of the text.")
+	TEST_ASSERT(dd_hasprefix_case("ABC", "A"), "dd_hasprefix_case should match a single-character prefix.")
+	TEST_ASSERT(dd_hasprefix_case("ABC", "AB"), "dd_hasprefix_case should match a multi-character prefix.")
+	TEST_ASSERT(!dd_hasprefix_case("ABC", "a"), "dd_hasprefix_case should be case sensitive.")
+	TEST_ASSERT(dd_hassuffix_case("ABC", "C"), "dd_hassuffix_case should match a single-character suffix.")
+	TEST_ASSERT(dd_hassuffix_case("ABC", "BC"), "dd_hassuffix_case should match a multi-character suffix.")
+	TEST_ASSERT(!dd_hassuffix_case("ABC", "c"), "dd_hassuffix_case should be case sensitive.")
+	pass("Text prefix and suffix helpers behaved as expected.")
+	return 1
+
+/datum/unit_test/foundation/abstract_type_annotations
+	name = "FOUNDATION: Abstract type annotations shall reference ancestor types"
+
+/datum/unit_test/foundation/abstract_type_annotations/start_test()
+	var/list/problems = list()
+	for(var/type in typesof(/datum))
+		var/datum/datum_type = type
+		var/abstract = initial(datum_type.abstract_type)
+		if(isnull(abstract))
+			continue
+		if(!ispath(abstract, /datum))
+			problems += "[type] has a non-datum abstract_type: [abstract]."
+			continue
+		if(!ispath(type, abstract))
+			problems += "[type] claims abstract_type [abstract], which is not an ancestor."
+	if(length(problems))
+		for(var/problem in problems)
+			log_bad(problem)
+		fail("[length(problems)] abstract_type annotation issue\s found.")
+	else
+		pass("All abstract_type annotations reference ancestor datum types.")
+	TEST_ASSERT(is_abstract(/datum/quirk), "is_abstract() should identify an abstract type.")
+	TEST_ASSERT(!is_abstract(/datum/quirk/sturdy), "is_abstract() should reject a concrete type.")
 	return 1

@@ -414,3 +414,154 @@
 
 #undef CHEMMASTER_SWITCH_SPRITE_PILL
 #undef CHEMMASTER_SWITCH_SPRITE_BOTTLE
+
+/obj/machinery/orbital_shaker
+	name = "orbital shaker"
+	desc = "A machine which continuously agitates beakers and flasks when activated."
+	icon = 'icons/obj/chemical.dmi'
+	icon_state = "mixer0"
+	anchored = TRUE
+	density = TRUE
+	idle_power_usage = 20
+	active_power_usage = 100
+	var/list/held_containers = list()
+	var/active = FALSE
+	var/next_shake = 0
+	var/max_containers = 4
+
+/obj/machinery/orbital_shaker/Destroy()
+	active = FALSE
+	for(var/obj/item/reagent_containers/glass/G in held_containers)
+		if(!QDELETED(G))
+			G.forceMove(get_turf(src))
+	held_containers.Cut()
+	return ..()
+
+/obj/machinery/orbital_shaker/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/reagent_containers/glass))
+		if(length(held_containers) >= max_containers)
+			to_chat(user, SPAN_WARNING("\The [src] cannot hold any more containers."))
+			return TRUE
+		if(!user.unEquip(I))
+			return TRUE
+		I.forceMove(src)
+		held_containers += I
+		to_chat(user, SPAN_NOTICE("You place \the [I] on \the [src]."))
+		return TRUE
+	return ..()
+
+/obj/machinery/orbital_shaker/attack_hand(mob/user)
+	. = ..()
+	if(stat & NOPOWER)
+		to_chat(user, SPAN_WARNING("\The [src] has no power!"))
+		return
+	active = !active
+	to_chat(user, SPAN_NOTICE("You [active ? "activate" : "deactivate"] \the [src]."))
+
+/obj/machinery/orbital_shaker/Process()
+	if(!active || (stat & (NOPOWER|BROKEN)))
+		active = FALSE
+		return
+	if(world.time >= next_shake)
+		next_shake = world.time + 1 SECOND
+		playsound(src.loc, 'sounds/effects/glass_step.ogg', 15, TRUE, -4)
+	for(var/obj/item/reagent_containers/glass/G in held_containers)
+		if(QDELETED(G) || !G.reagents)
+			continue
+		G.reagents.process_reactions()
+
+/obj/machinery/glass_recycler
+	name = "glass recycler"
+	desc = "A machine that recycles glass shards and containers into new glassware."
+	icon = 'icons/obj/chemical.dmi'
+	icon_state = "mixer0"
+	anchored = TRUE
+	density = TRUE
+	idle_power_usage = 10
+	var/glass_amt = 5
+	var/static/list/product_defs = list(
+		"beaker" = list("name" = "Beaker", "path" = /obj/item/reagent_containers/glass/beaker, "cost" = 1),
+		"large_beaker" = list("name" = "Large Beaker", "path" = /obj/item/reagent_containers/glass/beaker/large, "cost" = 2),
+		"vial" = list("name" = "Vial", "path" = /obj/item/reagent_containers/glass/beaker/vial, "cost" = 1),
+		"bottle" = list("name" = "Bottle", "path" = /obj/item/reagent_containers/glass/bottle, "cost" = 1)
+	)
+
+/obj/machinery/glass_recycler/interface_interact(mob/user)
+	tgui_interact(user)
+	return TRUE
+
+/obj/machinery/glass_recycler/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "GlassRecycler", "Glass Recycler", 360, 480)
+		ui.open()
+
+/obj/machinery/glass_recycler/tgui_data(mob/user)
+	var/list/data = list()
+	data["glassAmt"] = glass_amt
+	var/list/products = list()
+	for(var/key in product_defs)
+		var/list/def = product_defs[key]
+		products += list(list("name" = def["name"], "type" = key, "cost" = def["cost"]))
+	data["products"] = products
+	return data
+
+/obj/machinery/glass_recycler/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(action != "create")
+		return
+	var/key = params["type"]
+	if(!(key in product_defs))
+		return
+	create_product(key, ui.user)
+	return TRUE
+
+/obj/machinery/glass_recycler/proc/create_product(key, mob/living/user)
+	if(!(key in product_defs))
+		return FALSE
+	if(stat & NOPOWER)
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [src] has no power!"))
+		return FALSE
+	var/list/def = product_defs[key]
+	if(glass_amt < def["cost"])
+		visible_message(SPAN_WARNING("\The [src] doesn't have enough glass to make that!"))
+		playsound(src.loc, 'sounds/machines/quiet_beep.ogg', 40, TRUE)
+		return FALSE
+	glass_amt -= def["cost"]
+	var/product_path = def["path"]
+	var/obj/item/made = new product_path(get_turf(src))
+	visible_message(SPAN_NOTICE("\The [src] manufactures \a [made]!"))
+	playsound(src.loc, 'sounds/machines/quiet_beep.ogg', 40, TRUE)
+	if(user)
+		user.put_in_hands(made)
+	SStgui.update_uis(src)
+	return TRUE
+
+/obj/machinery/glass_recycler/attackby(obj/item/W, mob/user, params)
+	if(istype(W, /obj/item/reagent_containers/glass))
+		var/obj/item/reagent_containers/glass/G = W
+		if(G.reagents && G.reagents.total_volume)
+			if(tgui_alert(user, "\The [G] has reagents in it. Recycle it anyway?", "Recycler Alert", list("Yes", "No")) != "Yes")
+				return TRUE
+		var/gain = istype(W, /obj/item/reagent_containers/glass/beaker/large) ? 2 : 1
+		if(!user.unEquip(W))
+			return TRUE
+		glass_amt += gain
+		visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."))
+		playsound(src.loc, 'sounds/effects/Glassbr1.ogg', 40, TRUE)
+		qdel(W)
+		SStgui.update_uis(src)
+		return TRUE
+	if(istype(W, /obj/item/material/shard))
+		if(!user.unEquip(W))
+			return TRUE
+		glass_amt += 1
+		visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."))
+		playsound(src.loc, 'sounds/effects/Glassbr1.ogg', 40, TRUE)
+		qdel(W)
+		SStgui.update_uis(src)
+		return TRUE
+	return ..()

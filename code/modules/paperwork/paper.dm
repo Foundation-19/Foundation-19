@@ -1600,3 +1600,211 @@
 
 #undef PAPER_META
 #undef PAPER_META_BAD
+
+/obj/item/chem_hint
+	name = "clue scroll"
+	desc = "A scroll containing a hint for a chemical recipe."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "paper"
+	w_class = ITEM_SIZE_SMALL
+	throwforce = 0
+	var/chem_name = "An unnamed compound"
+	var/hint_text = "The writing is too faint to make out."
+	var/has_been_read = FALSE
+
+/obj/item/chem_hint/Initialize(mapload)
+	. = ..()
+	var/static/list/hints = list(
+		list("name" = "Thermite", "hint" = "An iron heart and an aluminium companion, ground fine and mixed with a volatile oxidizer, burn hot enough to cut steel."),
+		list("name" = "Luminol", "hint" = "Hydrazine, carbon, and a pinch of something that glows in the dark will make blood reveal itself under blue light."),
+		list("name" = "Chloral Hydrate", "hint" = "Chlorine and ethanol meet under cold conditions to produce a long, quiet sleep."),
+		list("name" = "Napalm", "hint" = "Petroleum, welding fuel, and a thickening agent make a sticky flame that refuses to let go."),
+		list("name" = "Mindbreaker Toxin", "hint" = "Silicon, hydrogen, and a touch of something bitter loosen the mind and the tongue."),
+		list("name" = "Smoke Powder", "hint" = "Aluminium and phosphorus are the heart of a compact cloud that obscures and irritates."),
+		list("name" = "Space Lube", "hint" = "A slippery silicone cocktail: mix it well and watch the floor become a hazard.")
+	)
+	var/list/chosen = pick(hints)
+	chem_name = chosen["name"]
+	hint_text = chosen["hint"]
+
+/obj/item/chem_hint/attack_self(mob/living/user)
+	if(!istype(user))
+		return
+	if(has_been_read)
+		to_chat(user, SPAN_WARNING("The writing is all smudged up. You can't read anything on the scroll."))
+		return
+	has_been_read = TRUE
+	to_chat(user, SPAN_NOTICE("You read the scroll:<br><div style='border: 3px solid #cf9f5f; font-size: 120%; color: #4f2f0f; text-align: center; background: #ffffdf;'><div style='font-size: 120%; color: #4f2f0f; text-align: center; background: #dfcf9f; padding: 4px;'>[chem_name]</div><div style='padding: 5px;'>[hint_text]</div></div>"))
+	addtimer(CALLBACK(src, PROC_REF(expire)), 5 SECONDS)
+
+/obj/item/chem_hint/proc/expire()
+	visible_message(SPAN_WARNING("The clue scroll self-destructs!"))
+	playsound(src, 'sounds/effects/bamf.ogg', 50, TRUE)
+	qdel(src)
+
+/obj/item/clothing/head/paper_hat
+	name = "paper hat"
+	desc = "A folded paper hat. Neat."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "paper"
+	item_state = "paper"
+	w_class = ITEM_SIZE_TINY
+	body_parts_covered = HEAD
+	flags_inv = 0
+
+/obj/item/paper/verb/fold_paper_hat()
+	set name = "Fold into paper hat"
+	set category = "Object"
+	set src in usr
+	var/mob/living/user = usr
+	if(!user || user.incapacitated())
+		return
+	var/turf/drop_loc = get_turf(src)
+	if(user.get_active_hand() == src || user.get_inactive_hand() == src || (src in user.contents))
+		user.drop_from_inventory(src)
+	if(!drop_loc)
+		drop_loc = get_turf(user)
+	var/obj/item/clothing/head/paper_hat/hat = new /obj/item/clothing/head/paper_hat(drop_loc)
+	if(user.Adjacent(hat))
+		user.put_in_hands(hat)
+	to_chat(user, SPAN_NOTICE("You fold the paper into a hat! Neat."))
+	qdel(src)
+
+/obj/item/clothing/suit/charm
+	name = "paper charm"
+	desc = "A little folded paper charm with something written on the inside."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "paper"
+	item_state = "paper"
+	w_class = ITEM_SIZE_SMALL
+	body_parts_covered = UPPER_TORSO
+	var/obj/item/paper/paper = null
+	var/stain_reagent = null
+	var/stain_kind = "none"
+	var/charges = 0
+	var/strung = FALSE
+
+/obj/item/clothing/suit/charm/Initialize(mapload, obj/item/paper/new_paper)
+	. = ..()
+	if(new_paper)
+		paper = new_paper
+		paper.forceMove(src)
+		SetName("paper charm ([new_paper.name])")
+
+/obj/item/clothing/suit/charm/Destroy()
+	QDEL_NULL(paper)
+	return ..()
+
+/obj/item/clothing/suit/charm/mob_can_equip(mob/M, slot, disable_warning = 0)
+	if(!strung)
+		if(!disable_warning)
+			to_chat(M, SPAN_WARNING("\The [src] needs to be strung with cable coil before it can be worn."))
+		return FALSE
+	return ..()
+
+/obj/item/clothing/suit/charm/attack_self(mob/living/user)
+	if(paper)
+		paper.tgui_interact(user)
+	else
+		to_chat(user, SPAN_NOTICE("\The [src] is blank inside."))
+
+/obj/item/clothing/suit/charm/attackby(obj/item/W, mob/user, params)
+	if(istype(W, /obj/item/stack/cable_coil) && !strung)
+		var/obj/item/stack/cable_coil/cable = W
+		if(!cable.use(2))
+			to_chat(user, SPAN_WARNING("You need at least 2 lengths of cable to string the charm."))
+			return TRUE
+		strung = TRUE
+		to_chat(user, SPAN_NOTICE("You thread the charm onto a string."))
+		return TRUE
+	if(istype(W, /obj/item/reagent_containers) && !stain_reagent)
+		var/obj/item/reagent_containers/container = W
+		if(container.reagents && container.reagents.total_volume && length(container.reagents.reagent_list))
+			var/datum/reagent/first_reagent = container.reagents.reagent_list[1]
+			stain_with_reagent(first_reagent.type, user)
+			return TRUE
+	return ..()
+
+/obj/item/clothing/suit/charm/proc/stain_with_reagent(reagent_type, mob/user)
+	if(stain_reagent || !reagent_type)
+		return FALSE
+	stain_reagent = reagent_type
+	if(reagent_type == /datum/reagent/blood)
+		stain_kind = "ward"
+		charges = 3
+		to_chat(user, SPAN_NOTICE("The paper drinks in the blood and hardens into a warding charm."))
+	else if(reagent_type == /datum/reagent/water/holywater)
+		stain_kind = "calm"
+		to_chat(user, SPAN_NOTICE("The paper softens with holy water, radiating a calming presence."))
+	else
+		stain_kind = "stained"
+		to_chat(user, SPAN_NOTICE("The paper takes on a faint stain."))
+	return TRUE
+
+/obj/item/clothing/suit/charm/proc/apply_sanity_ward(mob/living/carbon/human/L, amount)
+	if(amount >= 0 || !stain_reagent)
+		return amount
+	if(stain_kind == "ward" && charges > 0)
+		charges--
+		L.visible_message(SPAN_NOTICE("\The [src] smoulders as it wards off a surge of dread!"), SPAN_NOTICE("Your [src] smoulders as it wards off a surge of dread!"))
+		if(charges <= 0)
+			L.drop_from_inventory(src)
+			var/turf/T = get_turf(L)
+			if(T)
+				new /obj/effect/decal/cleanable/ash(T)
+			qdel(src)
+		return amount * 0.5
+	if(stain_kind == "calm")
+		return amount * 0.75
+	return amount
+
+/obj/item/paper/verb/fold_paper_charm()
+	set name = "Fold into paper charm"
+	set category = "Object"
+	set src in usr
+	var/mob/living/user = usr
+	if(!user || user.incapacitated())
+		return
+	if(!length(info))
+		to_chat(user, SPAN_WARNING("You must inscribe this paper with words of faith and protection first!"))
+		return
+	var/turf/drop_loc = get_turf(src)
+	if(user.get_active_hand() == src || user.get_inactive_hand() == src || (src in user.contents))
+		user.drop_from_inventory(src)
+	if(!drop_loc)
+		drop_loc = get_turf(user)
+	var/obj/item/clothing/suit/charm/charm = new /obj/item/clothing/suit/charm(drop_loc, src)
+	if(user.Adjacent(charm))
+		user.put_in_hands(charm)
+	to_chat(user, SPAN_NOTICE("You carefully fold the paper into a charm. By your faith it has power."))
+
+/obj/item/business_card
+	name = "business card"
+	desc = "A stiff card printed with contact details."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "paper"
+	item_state = "paper"
+	w_class = ITEM_SIZE_TINY
+	var/card_name = "Unnamed"
+	var/card_title = "Assistant"
+	var/card_contact = ""
+
+/obj/item/business_card/attack_self(mob/living/user)
+	var/new_name = tgui_input_text(user, "Name on card:", "Business Card", card_name, MAX_NAME_LEN)
+	if(isnull(new_name))
+		return
+	card_name = copytext(sanitize(new_name), 1, MAX_NAME_LEN)
+	var/new_title = tgui_input_text(user, "Title on card:", "Business Card", card_title, MAX_NAME_LEN)
+	if(isnull(new_title))
+		return
+	card_title = copytext(sanitize(new_title), 1, MAX_NAME_LEN)
+	var/new_contact = tgui_input_text(user, "Contact details:", "Business Card", card_contact, MAX_MESSAGE_LEN)
+	if(isnull(new_contact))
+		return
+	card_contact = copytext(sanitize(new_contact), 1, MAX_MESSAGE_LEN)
+	to_chat(user, SPAN_NOTICE("You update \the [src]."))
+
+/obj/item/business_card/examine(mob/user, distance)
+	. = ..()
+	if(distance <= 1)
+		to_chat(user, SPAN_NOTICE("<b>[card_name]</b><br>[card_title][card_contact ? "<br>[card_contact]" : ""]"))

@@ -43,7 +43,6 @@
 		if(WIRE_CAM_ALARM)
 			CD.announce_tampering()
 
-// Ectoscopic sniffer wires, ported from Daedalus for Foundation-19.
 /datum/wires/ecto_sniffer
 	proper_name = "Ectoscopic Sniffer"
 	randomize = TRUE

@@ -11,7 +11,6 @@ SUBSYSTEM_DEF(cuisine)
 		/obj/item/tray/baking
 	)
 	var/list/microwave_accepts_items = list(/obj/item/reagent_containers/food)
-	// Instance cache for the Aurora-style /datum/cooking_recipe system
 	var/list/cooking_recipes = list()
 
 /datum/controller/subsystem/cuisine/Initialize()

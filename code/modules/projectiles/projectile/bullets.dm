@@ -405,11 +405,9 @@
 
 //////////////////////////Bullets////////////////
 
-// Shot sounds from PR #1167 ("Big Gun Rework") are matched by calibre below.
 // fire_sound lives on the projectile, so every gun that fires that ammo shares it.
 // 5.45x39mm plays SFX_RIFLE_545_SHOT, which holds both the AK-12's and the AK-74's shot, since both rifles fire it.
 // Suppressed shots come from the gun's sil_sound: 'vector45_shoot_sil.ogg' is the default and the FN FAL uses 'sa58/sa58_shoot_sil.ogg'.
-// Nothing uses these PR #1167 shot sounds yet, because no projectile is unique to their gun:
 //   'sounds/weapons/guns/m4a1/shoot.ogg'               (alternate M4A1 shot; 5.56 uses m4_adar_shoot.ogg)
 //   'sounds/weapons/guns/mp5/mp5_shoot.ogg', 'sounds/weapons/guns/mp5/shoot.ogg'   (MP5 fires 9mm, shared with the pistols)
 //   'sounds/weapons/guns/saiga12/shoot.ogg'            (Saiga-12 fires the same shells as every shotgun)

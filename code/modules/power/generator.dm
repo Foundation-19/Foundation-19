@@ -244,3 +244,43 @@
 		return
 
 	src.setDir(turn(src.dir, -90))
+
+/obj/machinery/power/hamster_wheel
+	name = "kinetic generator"
+	desc = "A large wheel used to generate power when someone is buckled in and runs."
+	icon = 'icons/obj/power.dmi'
+	icon_state = "teg-assembled"
+	anchored = TRUE
+	density = TRUE
+	can_buckle = TRUE
+	buckle_lying = FALSE
+	use_power = POWER_USE_OFF
+	var/mob/living/carbon/human/occupant = null
+	var/watts_gen = 1500
+	var/next_sound = 0
+
+/obj/machinery/power/hamster_wheel/New()
+	..()
+	spawn(1)
+		connect_to_network()
+
+/obj/machinery/power/hamster_wheel/Destroy()
+	occupant = null
+	disconnect_from_network()
+	. = ..()
+
+/obj/machinery/power/hamster_wheel/post_buckle_mob(mob/living/M)
+	..()
+	if(M == buckled_mob)
+		occupant = M
+	else
+		occupant = null
+
+/obj/machinery/power/hamster_wheel/Process()
+	if(!occupant || occupant != buckled_mob || occupant.stat == DEAD)
+		occupant = null
+		return
+	add_avail(watts_gen)
+	if(world.time >= next_sound)
+		next_sound = world.time + 2 SECONDS
+		playsound(src.loc, 'sounds/effects/woodhit.ogg', 25, TRUE)

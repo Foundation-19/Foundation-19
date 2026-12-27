@@ -280,7 +280,6 @@ GLOBAL_DATUM_INIT(sound_player, /decl/sound_player, new)
 	..()
 	GLOB.sound_player.PlayLoopingSound(src, /obj/sound_test, sound, 50, 3)
 
-// 3D sound helper adapted from tgstation (AGPLv3), backed by Foundation sound tokens.
 /datum/threed_sound
 	var/atom/parent
 	var/sound/our_sound

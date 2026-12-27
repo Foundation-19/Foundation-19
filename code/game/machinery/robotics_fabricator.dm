@@ -333,7 +333,6 @@
 		sync_message = "Sync complete."
 	update_categories()
 
-// Ectoscopic sniffer, ported from Daedalus for Foundation-19.
 /obj/machinery/ecto_sniffer
 	name = "ectoscopic sniffer"
 	desc = "A highly sensitive parascientific instrument calibrated to detect the slightest whiff of ectoplasm."

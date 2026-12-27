@@ -1,6 +1,5 @@
 // Areas.dm
 
-// Daedalus spook level thresholds, ported for Foundation-19.
 #define SPOOK_LEVEL_WEAK_POWERS 10
 #define SPOOK_LEVEL_MEDIUM_POWERS 30
 #define SPOOK_LEVEL_DESTRUCTIVE_POWERS 70

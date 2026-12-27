@@ -355,7 +355,6 @@
 
 
 	natural_weapon = /obj/item/natural_weapon/claws
-	// TG melee 18-28 converted: averaged force 23 on claws
 
 	faction = "scp610"
 
@@ -421,7 +420,6 @@
 
 
 	natural_weapon = /obj/item/natural_weapon/claws
-	// TG melee 25-40 converted: averaged force 32 on claws
 
 	faction = "scp610"
 
@@ -486,7 +484,6 @@
 
 
 	natural_weapon = /obj/item/natural_weapon/claws
-	// TG melee 10-18 converted: averaged force 14 on claws
 
 	faction = "scp610"
 

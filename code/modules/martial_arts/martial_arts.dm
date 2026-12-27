@@ -1,5 +1,4 @@
 /*
- * Lean martial-arts framework (adapted from Aurora.3, rebuilt on our
  * human_attackhand contract). A learned art sets primary_martial_art; the
  * attack handler offers each intent to the art before normal unarmed combat.
  *

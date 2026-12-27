@@ -594,3 +594,39 @@
 /obj/structure/hygiene/faucet/examine(mob/user)
 	. = ..()
 	to_chat(user, "It is turned [open ? "on" : "off"]")
+
+/obj/machinery/floor_flusher
+	name = "floor flusher"
+	desc = "A floor-mounted flush drain. Activating it washes blood, grime and loose filth away."
+	icon = 'icons/obj/watercloset.dmi'
+	icon_state = "puddle"
+	anchored = TRUE
+	density = FALSE
+	layer = BELOW_OBJ_LAYER
+	var/use_cooldown = 0
+	var/flush_radius = 1
+
+/obj/machinery/floor_flusher/attack_hand(mob/user)
+	. = ..()
+	if(world.time < use_cooldown)
+		to_chat(user, SPAN_WARNING("\The [src] is still draining."))
+		return
+	use_cooldown = world.time + 15 SECONDS
+	var/turf/center = get_turf(src)
+	if(!center)
+		return
+	visible_message(SPAN_NOTICE("\The [src] gurgles and flushes the floor clean."))
+	playsound(src, 'sounds/effects/spray.ogg', 50, TRUE)
+	for(var/turf/T in range(flush_radius, center))
+		for(var/obj/effect/decal/cleanable/C in T)
+			C.clean()
+		for(var/atom/movable/AM in T)
+			if(!QDELETED(AM))
+				AM.clean()
+		if(istype(T, /turf/simulated))
+			var/turf/simulated/S = T
+			S.remove_cleanables(FALSE)
+		T.clean()
+		if(istype(T, /turf/simulated))
+			var/turf/simulated/S2 = T
+			S2.add_fluid(5, /datum/reagent/water)

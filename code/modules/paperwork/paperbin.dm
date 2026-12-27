@@ -320,3 +320,44 @@ GLOBAL_LIST_EMPTY(ticket_machines)
 	if(ash_loc)
 		new /obj/effect/decal/cleanable/ash(ash_loc)
 	qdel(src)
+
+/obj/item/device/ticket_writer
+	name = "security ticket writer"
+	desc = "A device used to issue citations from the security department."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "paper"
+	w_class = ITEM_SIZE_SMALL
+	slot_flags = SLOT_BELT
+	var/use_cooldown = 0
+
+/obj/item/device/ticket_writer/attack_self(mob/living/user)
+	if(world.time < use_cooldown)
+		to_chat(user, SPAN_WARNING("\The [src] is still printing."))
+		return
+	if(!ishuman(user))
+		to_chat(user, SPAN_WARNING("Only human crew can operate \the [src]."))
+		return
+	var/mob/living/carbon/human/H = user
+	var/obj/item/card/id/I = H.GetIdCard()
+	if(!I || !(ACCESS_SECURITY in I.access))
+		to_chat(H, SPAN_ALERT("Insufficient access."))
+		return
+	var/ticket_target = tgui_input_text(H, "Ticket recipient:", "Ticket Writer")
+	ticket_target = copytext(sanitize(ticket_target), 1, MAX_NAME_LEN)
+	if(!ticket_target)
+		return
+	var/ticket_reason = tgui_input_text(H, "Ticket reason:", "Ticket Writer")
+	ticket_reason = copytext(sanitize(ticket_reason), 1, MAX_MESSAGE_LEN)
+	if(!ticket_reason || !H.is_holding(src))
+		return
+	use_cooldown = world.time + 2 SECONDS
+	playsound(src, 'sounds/machines/quiet_beep.ogg', 50, TRUE)
+	var/issuer = I.registered_name ? I.registered_name : H.real_name
+	var/issuer_job = I.assignment ? I.assignment : (I.rank ? I.rank : "Security")
+	var/obj/item/paper/citation = new /obj/item/paper(get_turf(H))
+	citation.SetName("Security Citation - [ticket_target]")
+	citation.info = "<center><b><font size=\"4\">SECURITY CITATION</font></b></center><br><br><b>Issued by:</b> [issuer] ([issuer_job])<br><b>Recipient:</b> [ticket_target]<br><b>Reason:</b> [ticket_reason]<br><br><i>Report to Security to resolve this citation.</i>"
+	citation.updateinfolinks()
+	citation.update_icon()
+	H.put_in_hands(citation)
+	H.visible_message(SPAN_NOTICE("\The [H] writes a citation for [ticket_target] with \the [src]."), SPAN_NOTICE("You write a citation for [ticket_target]."))

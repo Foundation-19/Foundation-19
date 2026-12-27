@@ -799,5 +799,76 @@
 	pass("Random map maze integration validates.")
 	return 1
 
+/datum/unit_test/bsp_tree_allocation
+	name = "MAP: BSP tree allocation covers its region without overlap"
+
+/datum/unit_test/bsp_tree_allocation/start_test()
+	var/list/problems = list()
+	problems += check_allocation(new /datum/bsp_tree(1, 1, 64, 64, 7, 7))
+	problems += check_allocation(new /datum/bsp_tree(5, 5, 80, 80, 24, 24))
+	problems += check_allocation(new /datum/bsp_tree(1, 1, 32, 48, 16, 16))
+	problems += check_allocation(new /datum/bsp_tree(1, 1, 5, 5, 1, 1))
+	problems += check_allocation(new /datum/bsp_tree/maze(1, 1, 64, 64, 7, 7))
+	problems += check_allocation(new /datum/bsp_tree/maze(3, 4, 80, 80, 20, 20))
+
+	var/datum/bsp_tree/invalid_width = new /datum/bsp_tree(1, 1, 0, 10, 1, 1)
+	TEST_ASSERT(isnull(invalid_width.root), "A BSP tree with zero width should not allocate a root.")
+	TEST_ASSERT(isnull(invalid_width.leaves), "A BSP tree with zero width should not allocate leaves.")
+	var/datum/bsp_tree/invalid_minimum = new /datum/bsp_tree(1, 1, 10, 10, 0, 1)
+	TEST_ASSERT(isnull(invalid_minimum.root), "A BSP tree with an invalid minimum size should not allocate a root.")
+
+	if(length(problems))
+		for(var/problem in problems)
+			log_bad(problem)
+		fail("[length(problems)] BSP tree allocation issue\s found.")
+	else
+		pass("BSP tree allocation covers its region without overlap.")
+	return 1
+
+/datum/unit_test/bsp_tree_allocation/proc/check_allocation(datum/bsp_tree/tree)
+	. = list()
+	var/datum/bsp_node/root = tree.root
+	if(isnull(root))
+		if(tree.leaves)
+			. += "[tree.type] allocated leaves without a root."
+		return
+	if(!length(tree.leaves))
+		. += "[tree.type] allocated a root without any leaves."
+		return
+
+	var/list/grid = list()
+	for(var/grid_y in 1 to root.y + root.height)
+		var/list/row = list()
+		for(var/grid_x in 1 to root.x + root.width)
+			row += 0
+		grid += list(row)
+
+	for(var/datum/bsp_node/leaf in tree.leaves)
+		if(leaf.width < tree.min_width)
+			. += "[tree.type] leaf [leaf.x],[leaf.y] is narrower ([leaf.width]) than the minimum ([tree.min_width])."
+		if(leaf.height < tree.min_height)
+			. += "[tree.type] leaf [leaf.x],[leaf.y] is shorter ([leaf.height]) than the minimum ([tree.min_height])."
+		for(var/leaf_y in leaf.y to leaf.y + leaf.height - 1)
+			for(var/leaf_x in leaf.x to leaf.x + leaf.width - 1)
+				if(leaf_x < root.x || leaf_x >= root.x + root.width || leaf_y < root.y || leaf_y >= root.y + root.height)
+					. += "[tree.type] leaf [leaf.x],[leaf.y] extends outside the root region at [leaf_x],[leaf_y]."
+					continue
+				if(grid[leaf_y][leaf_x])
+					. += "[tree.type] leaves overlap at [leaf_x],[leaf_y]."
+				else
+					grid[leaf_y][leaf_x] = 1
+		if(leaf.parent && leaf == leaf.parent.left)
+			if(!tree.are_nodes_adjacent(leaf.parent.left, leaf.parent.right))
+				. += "[tree.type] sibling leaves at [leaf.parent.left.x],[leaf.parent.left.y] are not adjacent."
+
+	var/list/recomputed_leaves = tree.get_leaves(root)
+	if(length(recomputed_leaves) != length(tree.leaves))
+		. += "[tree.type] get_leaves() returned [length(recomputed_leaves)] leaves, expected [length(tree.leaves)]."
+
+	for(var/cover_y in root.y to root.y + root.height - 1)
+		for(var/cover_x in root.x to root.x + root.width - 1)
+			if(!grid[cover_y][cover_x])
+				. += "[tree.type] region cell [cover_x],[cover_y] is not covered by any leaf."
+
 #undef SUCCESS
 #undef FAILURE

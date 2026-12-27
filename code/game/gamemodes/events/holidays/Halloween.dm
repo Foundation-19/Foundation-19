@@ -1,6 +1,3 @@
-// Halloween costumes and props (adapted from Aurora.3, CC BY-SA 3.0 assets).
-// Sprites: icons/holidays/halloween/costumes.dmi and props.dmi
-
 //Main suit parts
 /obj/item/clothing/suit/dog_costume
 	name = "dog onesie"

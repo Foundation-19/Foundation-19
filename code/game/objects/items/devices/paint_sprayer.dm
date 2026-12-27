@@ -373,7 +373,6 @@
 #undef AIRLOCK_REGION_PAINT
 #undef AIRLOCK_REGION_STRIPE
 
-// Clothes dyer (adapted from Aurora.3)
 /obj/item/device/clothes_dyer
 	name = "clothes dyer"
 	desc = "This is a device designed to rapidly dye clothes to new colors. Naysayers say it isn't great for the fabric, but what do they know?"

@@ -139,7 +139,6 @@
 				else if(dir_offset & SOUTH)
 					pixel_y -= 32
 
-// Adhesive poster stacks and sticky posters adapted from Polaris (CC BY-SA 3.0 assets).
 /obj/item/sticky_pad/poster
 	name = "adhesive poster stack"
 	desc = "A stack of A3 papers with adhesive strips for attaching to walls."

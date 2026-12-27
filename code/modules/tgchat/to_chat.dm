@@ -97,7 +97,6 @@
 	if(avoid_highlighting) message["avoidHighlighting"] = avoid_highlighting
 	SSchat.queue(target, message)
 
-// Chat emoji parsing adapted from tgstation (AGPLv3).
 /proc/emoji_parse(text, atom/target = null)
 	if(!text)
 		return text

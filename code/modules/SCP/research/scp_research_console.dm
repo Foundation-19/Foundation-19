@@ -39,7 +39,6 @@
 		ui = new(user, src, "SCPDatabase", "SCP Research Console")
 		ui.open()
 
-// F19 machinery base does not auto-connect clicks to tgui; machines must
 // bridge attack_hand -> interface_interact -> tgui_interact themselves.
 /obj/machinery/scp_research_console/interface_interact(mob/user)
 	tgui_interact(user)

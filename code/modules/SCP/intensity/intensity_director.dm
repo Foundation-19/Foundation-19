@@ -233,7 +233,6 @@ SUBSYSTEM_DEF(intensity_director)
 			return list("catastrophe")
 	return list("calm")
 
-// ---- Event implementations (F19-native) ----
 
 /datum/controller/subsystem/intensity_director/proc/trigger_calm_event()
 	var/list/candidates = list()

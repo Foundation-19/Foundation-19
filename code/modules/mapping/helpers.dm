@@ -1,4 +1,3 @@
-// Clean-room mapping helper objects for Foundation maps.
 
 #define MAPPING_HELPER_TRAIT "mapping-helper"
 
@@ -963,12 +962,12 @@ GLOBAL_LIST_EMPTY(landing_zone_borders)
 	wall_paint = COLOR_PALE_BLUE_GRAY
 	stripe_paint = COLOR_WHITE
 
-/obj/mapping_helper/paint_wall/daedalus
+/obj/mapping_helper/paint_wall/engineering
 	name = "engineering wall paint"
 	wall_paint = COLOR_GRAY
 	stripe_paint = COLOR_BLUE_GRAY
 
-/obj/mapping_helper/paint_wall/priapus
+/obj/mapping_helper/paint_wall/science
 	name = "science wall paint"
 	wall_paint = COLOR_PURPLE_GRAY
 	stripe_paint = COLOR_SILVER
@@ -2132,3 +2131,4 @@ GLOBAL_LIST_EMPTY(landing_zone_borders)
 #undef SENSOR_TAG
 #undef OUTER_DOOR_TAG
 #undef INNER_DOOR_TAG
+#undef MAPPING_HELPER_TRAIT

@@ -170,7 +170,6 @@ var/const/FALLOFF_SOUNDS = 0.5
 
 	sound_to(usr, sound(null))
 
-// Phoneme chatter speech pacing adapted from tgstation (AGPLv3).
 /proc/chatter(message, phomeme, atom/speaker)
 	if(!message || !phomeme || !speaker)
 		return
