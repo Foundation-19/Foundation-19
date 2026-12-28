@@ -442,7 +442,7 @@
 	icon = 'icons/holidays/halloween/costumes.dmi'
 	icon_state = "maid_hat"
 	item_state = "maid_hat"
-// Accessory ⑨
+// Accessory 9
 /obj/item/clothing/accessory/ice_fairy_wings
 	name = "ice fairy wings"
 	desc = "A set of translucent ice crystal wings. Ice cold."

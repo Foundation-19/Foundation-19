@@ -472,3 +472,16 @@
 	cost = 40
 	containertype = /obj/structure/closet/crate
 	containername = "clothing booth crate"
+
+/decl/hierarchy/supply_pack/nonessent/painting_supplies
+	name = "Art - Gallery Supplies"
+	contains = list(/obj/item/paint_palette = 2,
+					/obj/item/canvas = 2,
+					/obj/item/canvas/nineteen_nineteen = 2,
+					/obj/item/canvas/twentythree_nineteen = 1,
+					/obj/item/canvas/twentythree_twentythree = 1,
+					/obj/item/canvas/twentyfour_twentyfour = 1,
+					/obj/structure/easel = 1)
+	cost = 15
+	containertype = /obj/structure/closet/crate
+	containername = "gallery supplies crate"

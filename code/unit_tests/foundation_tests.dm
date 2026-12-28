@@ -6137,3 +6137,148 @@
 			qdel(contained_scp)
 	pass("Contained SCPs do not trigger or strand breach lighting.")
 	return 1
+
+/datum/unit_test/foundation/painting_gallery
+	name = "FOUNDATION: Canvas painting, gallery frames, and persistent paintings"
+
+/datum/unit_test/foundation/painting_gallery/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for painting test.")
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
+	H.ckey = "utpainter"
+	H.real_name = "Test Painter"
+	H.name = "Test Painter"
+	var/obj/item/paint_palette/palette = new /obj/item/paint_palette(T)
+	H.put_in_active_hand(palette)
+	TEST_ASSERT(H.get_active_hand() == palette, "Palette should be held in the active hand.")
+	var/obj/item/canvas/canvas = new /obj/item/canvas(T)
+	TEST_ASSERT_EQUAL(canvas.width, 11, "Default canvas should be 11x11.")
+	TEST_ASSERT(canvas.painting_metadata && canvas.painting_metadata.title == "Untitled Artwork", "New canvas should start with default metadata.")
+	var/datum/tgui/mock_ui = new(H, canvas, "Canvas")
+	TEST_ASSERT(canvas.tgui_data(H)["paint_tool_color"] == palette.current_color, "Canvas data should report the held palette color.")
+	TEST_ASSERT(canvas.tgui_act("paint", list("data" = list(list("x" = 1, "y" = 1))), mock_ui, GLOB.default_tgui_state), "Painting an intersection should succeed.")
+	TEST_ASSERT_EQUAL(canvas.grid[1][1], palette.current_color, "Painting should write the tool color into the grid.")
+	TEST_ASSERT_EQUAL(canvas.painting_metadata.medium, "Oil on canvas", "Palette painting should set the oil medium.")
+	TEST_ASSERT(canvas.used, "Painting should mark the canvas as used.")
+	TEST_ASSERT(canvas.tgui_act("select_color", list("selected_color" = "#ff0000"), mock_ui, GLOB.default_tgui_state), "Selecting a palette color should succeed.")
+	TEST_ASSERT_EQUAL(palette.current_color, "#ff0000", "Palette color selection should update the tool color.")
+	TEST_ASSERT(canvas.tgui_act("paint", list("data" = list(list("x" = 11, "y" = 11))), mock_ui, GLOB.default_tgui_state), "Painting a second intersection should succeed.")
+	TEST_ASSERT_EQUAL(canvas.grid[11][11], "#ff0000", "Second stroke should use the selected color.")
+	TEST_ASSERT(islist(canvas.tgui_data(H)["paint_tool_palette"]) && length(canvas.tgui_data(H)["paint_tool_palette"]) == length(palette.colors), "Canvas data should expose palette colors.")
+	qdel(mock_ui)
+
+	var/obj/structure/sign/painting/library/frame = new(T)
+	var/obj/structure/sign/painting/library/loaded_frame = new(T)
+	frame.persistence_id = "unittest_gallery"
+	loaded_frame.persistence_id = "unittest_gallery"
+	var/obj/item/canvas/saved_canvas = new(T)
+	saved_canvas.finalized = TRUE
+	saved_canvas.painting_metadata.title = "Unit Test Painting"
+	saved_canvas.painting_metadata.creator_name = "Test Painter"
+	saved_canvas.painting_metadata.creation_date = time2text(world.realtime)
+	saved_canvas.painting_metadata.creation_round_id = game_id
+	saved_canvas.grid[1][1] = "#102030"
+	saved_canvas.grid[2][2] = "#405060"
+	saved_canvas.used = TRUE
+	saved_canvas.generate_proper_overlay()
+	TEST_ASSERT(saved_canvas.icon_generated && saved_canvas.generated_icon, "Finalized canvas should generate an icon overlay.")
+	TEST_ASSERT(frame.frame_canvas(H, saved_canvas), "Gallery frame should accept a finalized canvas.")
+	TEST_ASSERT(frame.current_canvas == saved_canvas && saved_canvas.loc == frame, "Framed canvas should be stored in the frame.")
+	frame.save_persistent()
+	var/datum/painting/test_painting = saved_canvas.painting_metadata
+	TEST_ASSERT(test_painting.md5, "Saved painting should have an md5 identifier.")
+	TEST_ASSERT(test_painting in SSpersistent_paintings.paintings, "Saved painting should be tracked by the gallery subsystem.")
+	var/png_path = "data/paintings/images/[test_painting.md5].png"
+	TEST_ASSERT(fexists(png_path), "Saving a gallery painting should write its png file.")
+	TEST_ASSERT(loaded_frame.load_persistent(), "Gallery frame should load a saved painting with matching persistence tag.")
+	TEST_ASSERT(loaded_frame.current_canvas, "Loaded frame should contain a canvas.")
+	if(loaded_frame.current_canvas)
+		TEST_ASSERT(loaded_frame.current_canvas.painting_metadata.title == "Unit Test Painting", "Loaded painting should restore its title metadata.")
+		TEST_ASSERT_EQUAL(loaded_frame.current_canvas.grid[1][1], saved_canvas.grid[1][1], "Loaded painting should restore its grid pixels.")
+		TEST_ASSERT(loaded_frame.current_canvas.generated_icon, "Loaded canvas should have a generated icon.")
+		qdel(loaded_frame.current_canvas)
+	var/datum/paintings_manager/manager = new(H)
+	var/list/admin_data = manager.tgui_data(H)
+	TEST_ASSERT(islist(admin_data["paintings"]) && length(admin_data["paintings"]) >= 1, "Painting admin panel should expose saved paintings.")
+	qdel(manager)
+
+	var/test_md5 = test_painting.md5
+	qdel(frame)
+	qdel(loaded_frame)
+	SSpersistent_paintings.paintings -= test_painting
+	SSpersistent_paintings.deleted_paintings_md5s |= test_md5
+	SSpersistent_paintings.save_to_file()
+	SSpersistent_paintings.deleted_paintings_md5s -= test_md5
+	SSpersistent_paintings.cache_paintings()
+	if(fexists(png_path))
+		fdel(file(png_path))
+	if(fexists("data/paintings/images/temp_painting.png"))
+		fdel(file("data/paintings/images/temp_painting.png"))
+	qdel(saved_canvas)
+	qdel(canvas)
+	qdel(palette)
+	QDEL_IN(H, 1)
+	pass("Canvas painting, gallery frames, and persistent paintings work.")
+	return 1
+
+/datum/unit_test/foundation/restaurant_venue
+	name = "FOUNDATION: Restaurant venue robots, seating, orders, and payment"
+
+/datum/unit_test/foundation/restaurant_venue/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for restaurant test.")
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
+	H.ckey = "utdiner"
+	H.real_name = "Diner Tester"
+	H.name = "Diner Tester"
+	var/obj/machinery/restaurant_portal/restaurant/portal = new(T)
+	TEST_ASSERT(portal.linked_venue && portal.linked_venue.restaurant_portal == portal, "Restaurant portal should link to the restaurant venue.")
+	var/datum/venue/restaurant/venue = portal.linked_venue
+	TEST_ASSERT(venue && length(venue.customer_types), "Restaurant venue should define customer types.")
+	var/obj/item/holosign_creator/robot_seat/restaurant/placer = new(T)
+	TEST_ASSERT(placer.holosign_type == /obj/structure/holosign/robot_seat/restaurant, "Restaurant seating placer should create restaurant seats.")
+	var/obj/structure/holosign/robot_seat/restaurant/seat = new(T, placer)
+	TEST_ASSERT(seat.linked_venue == venue, "Restaurant seat should link to the restaurant venue.")
+	TEST_ASSERT(length(venue.linked_seats) == 1, "Restaurant seat should register with the venue.")
+	venue.open()
+	TEST_ASSERT(venue.open, "Venue should open.")
+	var/mob/living/simple_animal/robot_customer/customer = venue.create_new_customer()
+	TEST_ASSERT(customer, "Venue should create a robot customer.")
+	TEST_ASSERT(customer.attending_venue == venue && customer.customer_info, "Customer should be bound to the venue and customer type.")
+	TEST_ASSERT(customer.wanted_item, "Customer should place an order.")
+	TEST_ASSERT(customer.my_seat == seat, "Customer should claim an available seat.")
+	TEST_ASSERT(venue.linked_seats[seat] == customer, "Seat should be occupied by the customer.")
+	TEST_ASSERT(customer.order_price > 0, "Customer order should have a price.")
+	var/ordered_price = customer.order_price
+	var/obj/item/pen/wrong_item = new(T)
+	TEST_ASSERT(customer.attackby(wrong_item, H), "Customer should handle being offered a wrong item.")
+	TEST_ASSERT(!QDELETED(wrong_item), "Wrong items should not be consumed.")
+	TEST_ASSERT(venue.customers_served == 0, "Wrong items should not count as served.")
+	qdel(wrong_item)
+	var/obj/item/reagent_containers/food/snacks/ordered_food = new customer.wanted_item(T)
+	TEST_ASSERT(ordered_food, "Ordered food should instantiate.")
+	TEST_ASSERT(customer.attackby(ordered_food, H), "Customer should accept its ordered food.")
+	TEST_ASSERT(QDELETED(ordered_food), "Ordered food should be consumed.")
+	TEST_ASSERT(venue.customers_served == 1, "Fulfilling an order should increment customers served.")
+	TEST_ASSERT(venue.total_income == ordered_price, "Fulfilling an order should add its price to venue income.")
+	TEST_ASSERT(QDELETED(customer), "A served customer should leave.")
+	TEST_ASSERT(venue.linked_seats[seat] == null, "Served customer should free its seat.")
+	var/cash_found = 0
+	for(var/obj/item/spacecash/bundle/payment in T)
+		cash_found += payment.worth
+		qdel(payment)
+	TEST_ASSERT(cash_found == ordered_price, "Served order should pay out cash on the customer's turf.")
+	var/mob/living/simple_animal/robot_customer/impatient = venue.create_new_customer()
+	TEST_ASSERT(impatient, "Venue should create a second robot customer.")
+	impatient.patience_deadline = world.time - 1
+	impatient.Life()
+	TEST_ASSERT(QDELETED(impatient), "An impatient customer should leave without an order.")
+	TEST_ASSERT(venue.linked_seats[seat] == null, "Impatient customer should free its seat.")
+	venue.close()
+	TEST_ASSERT(!venue.open, "Venue should close.")
+	qdel(seat)
+	qdel(portal)
+	qdel(placer)
+	QDEL_IN(H, 1)
+	pass("Restaurant venue robots, seating, orders, and payment work.")
+	return 1

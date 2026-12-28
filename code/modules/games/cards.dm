@@ -1876,7 +1876,7 @@
 	density = TRUE
 
 /obj/structure/dueling_table/no_collide
-	density = 0
+	density = FALSE
 
 /obj/structure/dueling_table/no_collide/above_layer
 	layer = ABOVE_HUMAN_LAYER
