@@ -17010,6 +17010,9 @@
 	d2 = 4;
 	icon_state = "0-4"
 	},
+/obj/machinery/power_sensor{
+	name_tag = "#PRIMARY POWER GRID#"
+	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/engine_smes)
 "dhL" = (
@@ -20619,13 +20622,6 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/lhcz/hczguardgear)
 "dQc" = (
-/obj/machinery/button/blast_door{
-	id_tag = "GCIO";
-	name = "Guard Commander Inner Office";
-	dir = 4;
-	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
-	pixel_x = -25
-	},
 /obj/machinery/light{
 	dir = 8
 	},
@@ -41308,6 +41304,9 @@
 	d2 = 8;
 	icon_state = "0-8"
 	},
+/obj/machinery/power_sensor{
+	name_tag = "#HEAVY CONTAINMENT ZONE SENSOR#"
+	},
 /turf/simulated/floor,
 /area/site53/lhcz/maintenance)
 "hHq" = (
@@ -53597,6 +53596,9 @@
 	icon_state = "1-8"
 	},
 /obj/effect/floor_decal/industrial/warning/corner,
+/obj/machinery/power_sensor{
+	name_tag = "#AUX GENERATOR PRODUCTION GRID#"
+	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/engine_smes)
 "jXu" = (
@@ -60411,9 +60413,6 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "ljT" = (
-/obj/machinery/power/smes/buildable/preset/ds90/substation_full{
-	RCon_tag = "Upper Light Containment Substation"
-	},
 /obj/structure/cable/green{
 	d2 = 4;
 	icon_state = "0-4"
@@ -60421,6 +60420,9 @@
 /obj/structure/cable/green{
 	d2 = 8;
 	icon_state = "0-8"
+	},
+/obj/machinery/power/breakerbox/activated{
+	RCon_tag = "Upper Light Containment Bypass"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
@@ -69823,16 +69825,6 @@
 	},
 /turf/simulated/floor/tiled/dark/vertical,
 /area/site53/uez/probequipmentroom)
-"mZC" = (
-/obj/machinery/atmospherics/pipe/simple/hidden/cyan,
-/obj/structure/cable/cyan{
-	icon_state = "1-2"
-	},
-/obj/machinery/power_sensor{
-	name_tag = "#PRIMARY POWER GRID#"
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/site53/engineering/controlroom)
 "mZI" = (
 /obj/structure/flora/grass/green,
 /turf/simulated/floor/exoplanet/snow,
@@ -73608,6 +73600,9 @@
 	d2 = 8;
 	icon_state = "4-8"
 	},
+/obj/machinery/power/terminal{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
 "nLD" = (
@@ -76045,6 +76040,7 @@
 /obj/machinery/light{
 	dir = 4
 	},
+/obj/machinery/papershredder,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "okS" = (
@@ -79762,9 +79758,6 @@
 /obj/structure/cable{
 	d2 = 4;
 	icon_state = "0-4"
-	},
-/obj/machinery/power/terminal{
-	dir = 1
 	},
 /obj/structure/cable/green{
 	d2 = 8;
@@ -94939,6 +94932,9 @@
 	d2 = 4;
 	icon_state = "2-4"
 	},
+/obj/machinery/power_sensor{
+	name_tag = "#LIGHT CONTAINMENT ZONE SENSOR#"
+	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
 "rHQ" = (
@@ -98306,8 +98302,8 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
 "snL" = (
-/obj/machinery/power/breakerbox/activated{
-	RCon_tag = "Upper Light Containment Bypass"
+/obj/machinery/power/smes/buildable/preset/ds90/substation_full{
+	RCon_tag = "Upper Light Containment Substation"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
@@ -120845,6 +120841,13 @@
 /obj/structure/table/woodentable_reinforced/ebony,
 /obj/machinery/photocopier{
 	pixel_y = 4
+	},
+/obj/machinery/button/blast_door{
+	id_tag = "GCIO";
+	name = "Guard Commander Inner Office";
+	dir = 4;
+	req_access = list("ACCESS_SECURITY_LEVEL5","ACCESS_ADMIN_LEVEL4");
+	pixel_x = -25
 	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
@@ -182482,7 +182485,7 @@ aTT
 aTT
 aTT
 aTT
-cji
+aTT
 aTT
 aTT
 aTT
@@ -212268,7 +212271,7 @@ tze
 pQg
 jcO
 bov
-mZC
+sGC
 sGC
 eBs
 iAu
