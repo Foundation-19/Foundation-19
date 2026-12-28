@@ -5209,3 +5209,56 @@
 	QDEL_IN(faller, 1)
 	pass("Fall landing onto a mob resolves on the lower level without swapping across z-levels.")
 	return 1
+
+/datum/unit_test/zcopy_mimic_light_plane
+	name = "Z-mimic: mimicked light fixtures do not render above the upper z-level lighting plane"
+
+/datum/unit_test/zcopy_mimic_light_plane/start_test()
+	var/turf/simulated/open/open_t
+	var/turf/floor_t
+	for(var/turf/simulated/open/candidate in world)
+		var/turf/below = GetBelow(candidate)
+		if(!below || below.density || !isfloor(below))
+			continue
+		if(get_area(below) != get_area(candidate))
+			continue
+		if(locate(/obj/structure/stairs, below))
+			continue
+		var/blocked = FALSE
+		for(var/atom/A in below)
+			if(A.density)
+				blocked = TRUE
+				break
+		if(blocked)
+			continue
+		open_t = candidate
+		floor_t = below
+		break
+	if(!open_t || !floor_t)
+		skip("No usable open/floor pair available for z-mimic light test.")
+		return TRUE
+
+	var/obj/machinery/light/lamp = new(floor_t)
+	lamp.on = TRUE
+	lamp.update_icon(0)
+	TEST_ASSERT(length(lamp.overlays) == 1, "Test light fixture should have one lit overlay.")
+	var/image/source_overlay = lamp.overlays[1]
+	TEST_ASSERT(source_overlay.plane == EFFECTS_ABOVE_LIGHTING_PLANE, "A lit fixture overlay should sit above the lighting plane on its own z-level.")
+
+	open_t.update_mimic()
+	SSzcopy.fire(FALSE, TRUE)
+	var/atom/movable/openspace/overlay/mimic = lamp.bound_overlay
+	TEST_ASSERT(mimic, "A light fixture under open space should receive a z-mimic overlay.")
+	var/expected_plane = OPENTURF_MAX_PLANE - mimic.depth
+	TEST_ASSERT(mimic.plane == expected_plane, "The mimic overlay should render on its depth plane.")
+	TEST_ASSERT(length(mimic.overlays) == 1, "The mimic overlay should keep the fixture's lit overlay.")
+	var/image/copied_overlay = mimic.overlays[1]
+	TEST_ASSERT(copied_overlay.plane == expected_plane, "Copied fixture overlays should be rebased onto the mimic depth plane instead of rendering above the upper lighting.")
+	TEST_ASSERT(copied_overlay.layer > mimic.layer, "Rebased fixture overlays should draw above the mimicked fixture sprite.")
+	TEST_ASSERT(source_overlay.plane == EFFECTS_ABOVE_LIGHTING_PLANE, "Rebasing the mimic copy should not modify the source fixture overlay.")
+
+	qdel(lamp)
+	open_t.update_mimic()
+	SSzcopy.fire(FALSE, TRUE)
+	pass("Mimicked light fixture overlays are rebased onto the z-copy depth plane.")
+	return 1
