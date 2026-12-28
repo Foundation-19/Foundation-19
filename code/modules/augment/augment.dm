@@ -5,16 +5,19 @@
 	//By default these fit on both flesh and robotic organs and are robotic
 	status = ORGAN_ROBOTIC
 	var/augment_flags = AUGMENTATION_MECHANIC | AUGMENTATION_ORGANIC
-	var/list/allowed_organs = list(BP_AUGMENT_R_ARM, BP_AUGMENT_L_ARM)
+	/// slots a screwdriver can pick between; augments with one fixed slot set organ_tag instead
+	var/list/allowed_organs
 	default_action_type = /datum/action/item_action/organ/augment
 	var/descriptor = ""
 	var/known = TRUE // Whether or not this augment displays on body scanners
 	var/discoverable = FALSE // Whether or not this augment will be discovered when checking a body part for wounds
 
 /obj/item/organ/internal/augment/Initialize()
-	. = ..()
-	organ_tag = pick(allowed_organs)
+	// the parent files this organ into parent_organ, so the slot has to be known first
+	if(length(allowed_organs))
+		organ_tag = pick(allowed_organs)
 	update_parent_organ()
+	. = ..()
 
 //General expectation is onInstall and onRemoved are overwritten to add effects to augmentee
 /obj/item/organ/internal/augment/replaced(mob/living/carbon/human/target)
@@ -35,9 +38,12 @@
 	return
 
 /obj/item/organ/internal/augment/attackby(obj/item/W as obj, mob/user as mob)
-	if(isScrewdriver(W) && allowed_organs.len > 1)
+	if(isScrewdriver(W) && length(allowed_organs) > 1)
 		//Here we can adjust location for implants that allow multiple slots
-		organ_tag = input(user, "Adjust installation parameters") as null|anything in allowed_organs
+		var/new_tag = input(user, "Adjust installation parameters") as null|anything in allowed_organs
+		if(!new_tag || QDELETED(src) || owner) // cancelled, or installed while the menu was open
+			return
+		organ_tag = new_tag
 		update_parent_organ()
 		playsound(src.loc, 'sounds/items/Screwdriver.ogg', 50, 1)
 		return
@@ -69,6 +75,12 @@
 	else if(organ_tag == BP_AUGMENT_HEAD)
 		parent_organ = BP_HEAD
 		descriptor = "head"
+	else if(organ_tag == BP_AUGMENT_HEAD_MINOR)
+		parent_organ = BP_HEAD
+		descriptor = "head, beside any major implant"
+	else if(organ_tag == BP_AUGMENT_EYES)
+		parent_organ = BP_HEAD
+		descriptor = "head, behind the eyes"
 	else if(organ_tag == BP_AUGMENT_CHEST_ACTIVE || organ_tag == BP_AUGMENT_CHEST_ARMOUR)
 		parent_organ = BP_CHEST
 		descriptor = "chest"
