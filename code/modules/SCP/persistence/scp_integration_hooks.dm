@@ -94,12 +94,20 @@ var/list/scp_breach_cooldown = list()
 		return FALSE
 	if(scp_atom && scp_atom.SCP && !scp_atom.SCP.is_alertable_containment())
 		return FALSE
+	if(scp_atom && istype(scp_atom, /mob/living/scp))
+		var/mob/living/scp/base_scp = scp_atom
+		base_scp.breached = FALSE
+		base_scp.containment_status = "contained"
+		if(base_scp.containment_integrity < 50)
+			base_scp.containment_integrity = 50
 	if(SSscp_persistence && SSscp_persistence.manager)
 		var/datum/scp_instance/instance = SSscp_persistence.manager.get_instance(designation)
 		if(instance)
 			instance.mark_recontained()
 			SSscp_persistence.manager.calculate_global_metrics()
 			SSscp_persistence.manager.save_scp_data()
+	if(SScontainment_integrity)
+		SScontainment_integrity.reset_generic_pressure(designation)
 	log_game("SCP Recontained: [designation]")
 	if(scp_atom)
 		var/zone_tag = scp_zone_of(get_area(scp_atom))
@@ -123,14 +131,6 @@ var/list/scp_breach_cooldown = list()
 		scp_mob.scp_clear_agitation()
 		if(scp_mob.ai_holder)
 			scp_mob.ai_holder.go_home()
-	if(istype(scp_atom, /mob/living/scp))
-		var/mob/living/scp/base_scp = scp_atom
-		base_scp.breached = FALSE
-		base_scp.containment_status = "contained"
-		if(base_scp.containment_integrity < 50)
-			base_scp.containment_integrity = 50
-	if(SScontainment_integrity)
-		SScontainment_integrity.reset_generic_pressure(designation)
 	hook_story_arc_recontained(designation, scp_atom)
 	goi_notify("scp_recontained", list("designation" = designation))
 	return TRUE
@@ -191,6 +191,12 @@ var/list/scp_breach_cooldown = list()
 	scp_award_research(scp_id, 15, "recontainment")
 	if(SSfacility_morale)
 		SSfacility_morale.add_morale_modifier("recontainment_[scp_id]", 8, "all", 3 MINUTES, 0)
+	if(GLOB.scp_research_tracker)
+		var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(scp_id)
+		if(research && research.parent && research.parent.parent)
+			var/zone_tag = scp_zone_of(get_area(research.parent.parent))
+			if(zone_tag)
+				conditional_restore_zone_lighting(zone_tag)
 	goi_notify("scp_recontainment", list("designation" = scp_id, "participants" = participants))
 	return TRUE
 

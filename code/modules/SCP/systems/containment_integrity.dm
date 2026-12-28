@@ -74,7 +74,7 @@ SUBSYSTEM_DEF(containment_integrity)
 			if(drain > 0)
 				S.reduce_containment_integrity(get_upgrade_reduced_damage(designation, drain))
 			if(S.containment_integrity <= 0)
-				if(scp_can_autonomously_breach(S))
+				if(!scp_atom_in_containment_zone(S) && scp_can_autonomously_breach(S))
 					S.breach_containment()
 				else
 					S.containment_integrity = 1
@@ -84,7 +84,7 @@ SUBSYSTEM_DEF(containment_integrity)
 					priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(S.containment_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
 				if(prob(10))
 					generate_maintenance_task(designation, "low_integrity")
-				if(scp_can_autonomously_breach(S))
+				if(!scp_atom_in_containment_zone(S) && scp_can_autonomously_breach(S))
 					S.attempt_containment_breach()
 			else
 				ST["critical"] = FALSE
@@ -113,9 +113,12 @@ SUBSYSTEM_DEF(containment_integrity)
 				if(!ST["critical"])
 					ST["critical"] = TRUE
 					priority_announcement.Announce("CONTAINMENT INTEGRITY CRITICAL: SCP-[designation] containment integrity at [round(generic_integrity)]%. Immediate maintenance required.", "CONTAINMENT ALERT")
-				if((generic_integrity <= 0 || prob(5 * scp_alert_breach_chance_mult())) && scp_can_autonomously_breach(A))
+				if(!scp_atom_in_containment_zone(A) && (generic_integrity <= 0 || prob(5 * scp_alert_breach_chance_mult())) && scp_can_autonomously_breach(A))
 					ST["generic_breached"] = TRUE
-					hook_scp_breach(designation, A)
+					if(A.SCP.research)
+						A.SCP.research.set_containment_status(SCP_BREACHED)
+					else
+						hook_scp_breach(designation, A)
 					if(isliving(A))
 						var/mob/living/human_scp = A
 						human_scp.scp_set_agitated(2 MINUTES)

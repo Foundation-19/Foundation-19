@@ -1917,3 +1917,163 @@
 	max_amount = 25
 	vendingtype = /obj/item/clothing/mask/chewable/candy/lolli
 	gumprice = 2
+
+/**********************Clothing Booth**************************/
+
+/datum/clothingbooth_outfit
+	var/name = "Outfit"
+	var/desc = "A set of clothing."
+	var/price = 25
+	var/list/items = list()
+
+/datum/clothingbooth_outfit/security
+	name = "Security Officer"
+	desc = "Standard security uniform and boots."
+	price = 30
+	items = list(
+		/obj/item/clothing/under/rank/security,
+		/obj/item/clothing/shoes/black,
+		/obj/item/clothing/gloves/thick
+	)
+
+/datum/clothingbooth_outfit/scientist
+	name = "Research Scientist"
+	desc = "A junior researcher's uniform, shoes and safety glasses."
+	price = 30
+	items = list(
+		/obj/item/clothing/under/rank/scientist_new/junior,
+		/obj/item/clothing/shoes/black,
+		/obj/item/clothing/glasses/science
+	)
+
+/datum/clothingbooth_outfit/medical
+	name = "Medical Doctor"
+	desc = "A medical uniform, latex gloves and shoes."
+	price = 30
+	items = list(
+		/obj/item/clothing/under/rank/medical,
+		/obj/item/clothing/gloves/latex,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/engineer
+	name = "Maintenance Engineer"
+	desc = "An engineering uniform, hardhat and insulated gloves."
+	price = 35
+	items = list(
+		/obj/item/clothing/under/rank/engineer,
+		/obj/item/clothing/head/hardhat,
+		/obj/item/clothing/gloves/insulated,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/cargo
+	name = "Supply Cargo"
+	desc = "A cargo uniform, work gloves and shoes."
+	price = 25
+	items = list(
+		/obj/item/clothing/under/rank/cargo,
+		/obj/item/clothing/gloves/thick,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/chaplain
+	name = "Chaplain"
+	desc = "A plain chaplain's uniform and shoes."
+	price = 25
+	items = list(
+		/obj/item/clothing/under/rank/chaplain,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/janitor
+	name = "Janitor"
+	desc = "A janitor's uniform, latex gloves and shoes."
+	price = 25
+	items = list(
+		/obj/item/clothing/under/rank/janitor,
+		/obj/item/clothing/gloves/latex,
+		/obj/item/clothing/shoes/black
+	)
+
+/obj/machinery/clothingbooth
+	name = "clothing booth"
+	desc = "A self-service booth that dispenses complete outfits for a small fee."
+	icon = 'icons/obj/vending.dmi'
+	icon_state = "uniform"
+	anchored = TRUE
+	density = TRUE
+	var/credits = 0
+	var/everything_is_free = FALSE
+	var/list/outfits = list()
+
+/obj/machinery/clothingbooth/Initialize()
+	. = ..()
+	for(var/outfit_type in subtypesof(/datum/clothingbooth_outfit))
+		if(outfit_type == /datum/clothingbooth_outfit)
+			continue
+		outfits += new outfit_type()
+
+/obj/machinery/clothingbooth/examine(mob/user, distance)
+	. = ..()
+	to_chat(user, SPAN_NOTICE("It holds [credits] credits and offers [length(outfits)] outfits. Insert cash to add credits."))
+	if(everything_is_free)
+		to_chat(user, SPAN_NOTICE("The booth is currently set to dispense outfits for free."))
+	return .
+
+/obj/machinery/clothingbooth/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/spacecash/bundle))
+		var/obj/item/spacecash/cash = I
+		if(cash.worth <= 0)
+			to_chat(user, SPAN_WARNING("\The [I] isn't worth anything."))
+			return TRUE
+		credits += cash.worth
+		to_chat(user, SPAN_NOTICE("You insert \the [I] into \the [src]. It holds [credits] credits."))
+		visible_message(SPAN_NOTICE("\The [user] inserts some credits into \the [src]."))
+		qdel(cash)
+		return TRUE
+	return ..()
+
+/obj/machinery/clothingbooth/emag_act(remaining_charges, mob/user, emag_source)
+	if(!everything_is_free)
+		everything_is_free = TRUE
+		if(user)
+			to_chat(user, SPAN_NOTICE("You short out \the [src]'s payment system."))
+		return 1
+	return 0
+
+/obj/machinery/clothingbooth/attack_hand(mob/user)
+	if(!user || user.is_physically_disabled())
+		return
+	open_menu(user)
+
+/obj/machinery/clothingbooth/proc/open_menu(mob/user)
+	var/list/choices = list()
+	for(var/datum/clothingbooth_outfit/outfit in outfits)
+		choices += "[outfit.name] ([everything_is_free ? "free" : "[outfit.price] credits"])"
+	var/selection = tgui_input_list(user, "Select an outfit. Booth credits: [credits][everything_is_free ? " (free mode)" : ""]", "Clothing Booth", choices)
+	if(!selection)
+		return
+	for(var/datum/clothingbooth_outfit/outfit in outfits)
+		if(selection == "[outfit.name] ([everything_is_free ? "free" : "[outfit.price] credits"])"){
+			purchase_outfit(outfit, user)
+			return
+		}
+
+/obj/machinery/clothingbooth/proc/purchase_outfit(datum/clothingbooth_outfit/outfit, mob/user)
+	if(!outfit)
+		return FALSE
+	if(!everything_is_free)
+		if(credits < outfit.price)
+			to_chat(user, SPAN_WARNING("\The [src] chimes: insufficient credits ([credits]/[outfit.price])."))
+			return FALSE
+		credits -= outfit.price
+	var/turf/T = get_turf(src)
+	if(!T)
+		return FALSE
+	for(var/item_path in outfit.items)
+		if(ispath(item_path, /obj/item))
+			new item_path(T)
+	to_chat(user, SPAN_NOTICE("\The [src] dispenses \the [outfit.name] outfit."))
+	visible_message(SPAN_NOTICE("\The [src] dispenses an outfit for \the [user]."))
+	return TRUE

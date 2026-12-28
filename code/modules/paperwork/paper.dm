@@ -1808,3 +1808,7 @@
 	. = ..()
 	if(distance <= 1)
 		to_chat(user, SPAN_NOTICE("<b>[card_name]</b><br>[card_title][card_contact ? "<br>[card_contact]" : ""]"))
+
+/obj/item/paper/yachtdice
+	name = "yacht dice sheet"
+	info = "<center><b>YACHT DICE SCORECARD</b></center><br>Aces (sum of aces): \[field\]<br>Twos (sum of twos): \[field\]<br>Threes (sum of threes): \[field\]<br>Fours (sum of fours): \[field\]<br>Fives (sum of fives): \[field\]<br>Sixes (sum of sixes): \[field\]<br>Bonus over 63 (35): \[field\]<br>Upper Total: \[field\]<br><br>Three of a Kind (sum of all): \[field\]<br>Four of a Kind (sum of all): \[field\]<br>Full House (25): \[field\]<br>Small Straight (30): \[field\]<br>Large Straight (40): \[field\]<br>Yacht (50): \[field\]<br>Chance (sum of all): \[field\]<br>Lower Total: \[field\]<br><br>Grand Total: \[field\]"

@@ -630,3 +630,574 @@
 		if(istype(T, /turf/simulated))
 			var/turf/simulated/S2 = T
 			S2.add_fluid(5, /datum/reagent/water)
+
+/**********************Aquarium**************************/
+
+/obj/item/fish
+	name = "generic looking aquarium fish"
+	desc = "A small fish."
+	icon = 'icons/obj/aquarium.dmi'
+	icon_state = "fish_greyscale"
+	w_class = ITEM_SIZE_TINY
+	var/required_fluid_type = AQUARIUM_FLUID_FRESHWATER
+	var/required_temperature_min = MIN_AQUARIUM_TEMP
+	var/required_temperature_max = MAX_AQUARIUM_TEMP
+	var/food = /datum/reagent/nutriment
+	var/feeding_frequency = 5 MINUTES
+	var/last_feeding = 0
+	var/status = FISH_ALIVE
+	var/health = 100
+	var/show_in_catalog = TRUE
+	var/available_in_random_cases = TRUE
+	var/random_case_rarity = FISH_RARITY_BASIC
+	var/stable_population = 1
+	var/last_breeding = 0
+	var/breeding_timeout = 2 MINUTES
+	var/in_stasis = FALSE
+
+/obj/item/fish/Initialize()
+	. = ..()
+	if(!last_feeding)
+		last_feeding = world.time
+	if(!last_breeding)
+		last_breeding = world.time
+	if(!pixel_x)
+		pixel_x = rand(-8, 8)
+	if(!pixel_y)
+		pixel_y = rand(-4, 4)
+	START_PROCESSING(SSobj, src)
+
+/obj/item/fish/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/fish/proc/enter_stasis()
+	in_stasis = TRUE
+	STOP_PROCESSING(SSobj, src)
+
+/obj/item/fish/proc/exit_stasis()
+	in_stasis = FALSE
+	if(status != FISH_DEAD)
+		START_PROCESSING(SSobj, src)
+
+/obj/item/fish/proc/on_feeding()
+	last_feeding = world.time
+
+/obj/item/fish/proc/proper_environment()
+	var/obj/structure/aquarium/aquarium = loc
+	if(!istype(aquarium))
+		return FALSE
+	if(required_fluid_type != AQUARIUM_FLUID_ANADROMOUS)
+		if(aquarium.fluid_type != required_fluid_type)
+			return FALSE
+	else if(aquarium.fluid_type != AQUARIUM_FLUID_SALTWATER && aquarium.fluid_type != AQUARIUM_FLUID_FRESHWATER)
+		return FALSE
+	if(aquarium.fluid_temp < required_temperature_min || aquarium.fluid_temp > required_temperature_max)
+		return FALSE
+	return TRUE
+
+/obj/item/fish/proc/adjust_health(amt)
+	health = clamp(amt, 0, initial(health))
+	if(health <= 0)
+		set_status(FISH_DEAD)
+
+/obj/item/fish/proc/set_status(new_status)
+	if(new_status == FISH_DEAD)
+		status = FISH_DEAD
+		STOP_PROCESSING(SSobj, src)
+		if(istype(loc, /obj/structure/aquarium))
+			loc.visible_message(SPAN_NOTICE("\The [name] dies."))
+		else
+			visible_message(SPAN_NOTICE("\The [name] dies."))
+	else if(new_status == FISH_ALIVE)
+		status = FISH_ALIVE
+		health = initial(health)
+		if(!in_stasis)
+			START_PROCESSING(SSobj, src)
+
+/obj/item/fish/proc/ready_to_reproduce()
+	var/obj/structure/aquarium/aquarium = loc
+	if(!istype(aquarium))
+		return FALSE
+	return aquarium.allow_breeding && health >= initial(health) && stable_population > 1 && world.time - last_breeding >= breeding_timeout
+
+/obj/item/fish/proc/try_to_reproduce()
+	var/obj/structure/aquarium/aquarium = loc
+	if(!istype(aquarium))
+		return
+	var/fish_count = 0
+	var/obj/item/fish/second_fish
+	for(var/obj/item/fish/other in aquarium.contents)
+		if(other.type != type)
+			continue
+		fish_count++
+		if(other != src && other.ready_to_reproduce())
+			second_fish = other
+	if(fish_count >= stable_population || length(aquarium.contents) >= 20)
+		return
+	if(second_fish)
+		new type(loc)
+		last_breeding = world.time
+		second_fish.last_breeding = world.time
+		loc.visible_message(SPAN_NOTICE("New fish appear in \the [loc]."))
+
+/obj/item/fish/Process()
+	if(in_stasis || status != FISH_ALIVE)
+		return
+	var/health_change = 0
+	if(!proper_environment())
+		health_change -= 3
+	if(last_feeding && world.time - last_feeding >= feeding_frequency)
+		health_change -= 0.5
+	else
+		health_change += 0.5
+	adjust_health(health + health_change)
+	if(ready_to_reproduce())
+		try_to_reproduce()
+
+/proc/random_fish_type(case_fish_only = TRUE, required_fluid = null)
+	var/list/chance_table = list()
+	for(var/_fish_type in subtypesof(/obj/item/fish))
+		if(_fish_type == /obj/item/fish)
+			continue
+		var/obj/item/fish/fish = _fish_type
+		if(required_fluid && initial(fish.required_fluid_type) != required_fluid && initial(fish.required_fluid_type) != AQUARIUM_FLUID_ANADROMOUS)
+			continue
+		if(initial(fish.available_in_random_cases) || !case_fish_only)
+			chance_table[fish] = initial(fish.random_case_rarity)
+	if(!length(chance_table))
+		return null
+	return pickweight(chance_table)
+
+/obj/item/fish/goldfish
+	name = "goldfish"
+	desc = "Despite common belief, goldfish do not have three-second memories. They can actually remember things that happened up to three months ago."
+	icon_state = "goldfish"
+	stable_population = 3
+
+/obj/item/fish/angelfish
+	name = "angelfish"
+	desc = "Young Angelfish often live in groups, while adults prefer solitary life. They become territorial and aggressive toward other fish when they reach adulthood."
+	icon_state = "angelfish"
+	stable_population = 3
+
+/obj/item/fish/guppy
+	name = "guppy"
+	desc = "Guppy is also known as rainbow fish because of the brightly colored body and fins."
+	icon_state = "guppy"
+	stable_population = 6
+
+/obj/item/fish/plasmatetra
+	name = "plasma tetra"
+	desc = "Due to their small size, tetras are prey to many predators in their watery world, including eels, crustaceans, and invertebrates."
+	icon_state = "plastetra"
+	stable_population = 3
+
+/obj/item/fish/catfish
+	name = "cory catfish"
+	desc = "A catfish has about 100,000 taste buds, and their bodies are covered with them to help detect chemicals present in the water and also to respond to touch."
+	icon_state = "catfish"
+	stable_population = 3
+
+/obj/item/fish/clownfish
+	name = "clownfish"
+	desc = "Clownfish catch prey by swimming onto the reef, attracting larger fish, and luring them back to the anemone. The anemone will sting and eat the larger fish, leaving the remains for the clownfish."
+	icon_state = "clownfish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 4
+
+/obj/item/fish/cardinal
+	name = "cardinalfish"
+	desc = "Cardinalfish are often found near sea urchins, where the fish hide when threatened."
+	icon_state = "cardinalfish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 4
+
+/obj/item/fish/greenchromis
+	name = "green chromis"
+	desc = "The Chromis can vary in color from blue to green depending on the lighting and distance from the lights."
+	icon_state = "greenchromis"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 5
+
+/obj/item/fish/firefish
+	name = "firefish goby"
+	desc = "To communicate in the wild, the firefish uses its dorsal fin to alert others of potential danger."
+	icon_state = "firefish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 3
+
+/obj/item/fish/pufferfish
+	name = "pufferfish"
+	desc = "One Pufferfish contains enough toxins in its liver to kill 30 people."
+	icon_state = "pufferfish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 3
+
+/obj/item/fish/lanternfish
+	name = "lanternfish"
+	desc = "Typically found in areas below 6600 feet below the surface of the ocean, they live in complete darkness."
+	icon_state = "lanternfish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	random_case_rarity = FISH_RARITY_VERY_RARE
+	stable_population = 3
+
+/obj/item/fish/dwarf_moonfish
+	name = "dwarf moonfish"
+	desc = "Ordinarily in the wild, the Zagoskian moonfish is around the size of a tuna, however through selective breeding a smaller breed suitable for being kept as an aquarium pet has been created."
+	icon_state = "dwarf_moonfish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 2
+
+/obj/item/fish/gunner_jellyfish
+	name = "gunner jellyfish"
+	desc = "So called due to their resemblance to an artillery shell, the gunner jellyfish is native to Jitarai, where it is enjoyed as a delicacy."
+	icon_state = "gunner_jellyfish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 4
+
+/obj/item/fish/needlefish
+	name = "needlefish"
+	desc = "A tiny, transparent fish which resides in large schools in the oceans of Jitarai. A common food for other, larger fish."
+	icon_state = "needlefish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 12
+
+/obj/item/fish/armorfish
+	name = "armorfish"
+	desc = "A small shellfish native to Jitarai's oceans, known for its exceptionally hard shell. Consumed similarly to prawns."
+	icon_state = "armorfish"
+	required_fluid_type = AQUARIUM_FLUID_SALTWATER
+	stable_population = 10
+
+/obj/item/fish/donkfish
+	name = "donk co. company patent donkfish"
+	desc = "A lab-grown donkfish. Its invention was an accident for the most part, as it was intended to be consumed in donk pockets. Unfortunately, it tastes horrible, so it has now become a pseudo-mascot."
+	icon_state = "donkfish"
+	random_case_rarity = FISH_RARITY_VERY_RARE
+	required_fluid_type = AQUARIUM_FLUID_FRESHWATER
+	stable_population = 4
+
+/obj/item/fish/emulsijack
+	name = "toxic emulsijack"
+	desc = "Ah, the terrifying emulsijack. Created in a laboratory, this slimey, scaleless fish emits an invisible toxin that emulsifies other fish for it to feed on. Its only real use is for completely ruining a tank."
+	icon_state = "emulsijack"
+	random_case_rarity = FISH_RARITY_GOOD_LUCK_FINDING_THIS
+	required_fluid_type = AQUARIUM_FLUID_ANADROMOUS
+	stable_population = 3
+
+/obj/item/fish/emulsijack/Process()
+	var/emulsified = FALSE
+	var/obj/structure/aquarium/aquarium = loc
+	if(istype(aquarium))
+		for(var/obj/item/fish/victim in aquarium.contents)
+			if(istype(victim, /obj/item/fish/emulsijack))
+				continue
+			victim.adjust_health(victim.health - 3)
+			emulsified = TRUE
+	if(emulsified)
+		adjust_health(health + 3)
+		last_feeding = world.time
+	return ..()
+
+/obj/item/fish/ratfish
+	name = "ratfish"
+	desc = "A rat exposed to the murky waters of maintenance too long. Any higher power, if it revealed itself, would state that the ratfish's continued existence is extremely unwelcome."
+	icon_state = "ratfish"
+	random_case_rarity = FISH_RARITY_RARE
+	required_fluid_type = AQUARIUM_FLUID_FRESHWATER
+	stable_population = 10
+
+/obj/item/fish_feed
+	name = "fish feed can"
+	desc = "Autogenerates nutritious fish feed based on the sample inside."
+	icon = 'icons/obj/aquarium.dmi'
+	icon_state = "fish_feed"
+	w_class = ITEM_SIZE_TINY
+
+/obj/item/fish_feed/attack_self(mob/user)
+	to_chat(user, SPAN_NOTICE("You shake \the [src], producing a small amount of fish feed."))
+
+/obj/item/aquarium_prop
+	name = "generic aquarium prop"
+	desc = "A decoration for an aquarium."
+	icon = 'icons/obj/aquarium.dmi'
+	w_class = ITEM_SIZE_TINY
+	var/layer_mode = AQUARIUM_LAYER_MODE_BOTTOM
+
+/obj/item/aquarium_prop/rocks
+	name = "rocks"
+	desc = "A small pile of smooth aquarium rocks."
+	icon_state = "rocks"
+
+/obj/item/aquarium_prop/seaweed_top
+	name = "dense seaweeds"
+	desc = "Tall swaying seaweeds."
+	icon_state = "seaweeds_front"
+	layer_mode = AQUARIUM_LAYER_MODE_TOP
+
+/obj/item/aquarium_prop/seaweed
+	name = "seaweeds"
+	desc = "A patch of green seaweeds."
+	icon_state = "seaweeds_back"
+
+/obj/item/aquarium_prop/rockfloor
+	name = "rock floor"
+	desc = "A rocky floor piece for an aquarium."
+	icon_state = "rockfloor"
+
+/obj/item/aquarium_prop/treasure
+	name = "tiny treasure chest"
+	desc = "A tiny sunken treasure chest."
+	icon_state = "treasure"
+
+/obj/item/storage/box/aquarium_props
+	name = "aquarium props box"
+	desc = "All you need to make your aquarium look good."
+	startswith = list(/obj/item/aquarium_prop/rocks = 1, /obj/item/aquarium_prop/seaweed_top = 1, /obj/item/aquarium_prop/seaweed = 1, /obj/item/aquarium_prop/rockfloor = 1, /obj/item/aquarium_prop/treasure = 1)
+
+/obj/item/aquarium_kit
+	name = "DIY aquarium construction kit"
+	desc = "Everything you need to build your own aquarium. Use it in hand to build an aquarium."
+	icon = 'icons/obj/aquarium.dmi'
+	icon_state = "construction_kit"
+	w_class = ITEM_SIZE_TINY
+
+/obj/item/aquarium_kit/attack_self(mob/user)
+	if(!user)
+		return
+	var/turf/T = get_turf(src)
+	if(!T || T.density)
+		to_chat(user, SPAN_WARNING("You need an open turf to build the aquarium."))
+		return
+	new /obj/structure/aquarium(T)
+	user.visible_message(SPAN_NOTICE("\The [user] assembles \the [src] into an aquarium."), SPAN_NOTICE("You assemble \the [src] into an aquarium."))
+	qdel(src)
+	return TRUE
+
+/obj/item/storage/fish_case
+	name = "stasis fish case"
+	desc = "A small case keeping any fish inside in stasis."
+	icon = 'icons/obj/storage.dmi'
+	icon_state = "box"
+	w_class = ITEM_SIZE_SMALL
+	var/obj/item/fish/contained_fish
+
+/obj/item/storage/fish_case/Destroy()
+	if(contained_fish)
+		contained_fish.exit_stasis()
+		contained_fish.forceMove(get_turf(src))
+		contained_fish = null
+	return ..()
+
+/obj/item/storage/fish_case/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/fish))
+		if(contained_fish)
+			to_chat(user, SPAN_WARNING("\The [src] already holds a fish."))
+			return TRUE
+		user.drop_from_inventory(I, src)
+		contained_fish = I
+		contained_fish.enter_stasis()
+		to_chat(user, SPAN_NOTICE("You place \the [I] into \the [src]."))
+		return TRUE
+	return ..()
+
+/obj/item/storage/fish_case/attack_self(mob/user)
+	if(contained_fish)
+		var/obj/item/fish/released = contained_fish
+		contained_fish = null
+		released.exit_stasis()
+		user.put_in_hands(released) || released.forceMove(get_turf(src))
+		user.visible_message(SPAN_NOTICE("\The [user] releases \the [released] from \the [src]."), SPAN_NOTICE("You release \the [released] from \the [src]."))
+		return TRUE
+	to_chat(user, SPAN_NOTICE("\The [src] is empty."))
+	return TRUE
+
+/obj/item/storage/fish_case/random
+	name = "random fish case"
+
+/obj/item/storage/fish_case/random/Initialize()
+	. = ..()
+	var/fish_type = random_fish_type(TRUE)
+	if(fish_type)
+		var/obj/item/fish/F = new fish_type(src)
+		contained_fish = F
+		F.enter_stasis()
+
+/obj/item/storage/fish_case/random/freshwater
+	name = "freshwater fish case"
+
+/obj/item/storage/fish_case/random/freshwater/Initialize()
+	. = ..()
+	var/fish_type = random_fish_type(TRUE, AQUARIUM_FLUID_FRESHWATER)
+	if(fish_type)
+		var/obj/item/fish/F = new fish_type(src)
+		contained_fish = F
+		F.enter_stasis()
+
+/obj/item/storage/fish_case/random/saltwater
+	name = "saltwater fish case"
+
+/obj/item/storage/fish_case/random/saltwater/Initialize()
+	. = ..()
+	var/fish_type = random_fish_type(TRUE, AQUARIUM_FLUID_SALTWATER)
+	if(fish_type)
+		var/obj/item/fish/F = new fish_type(src)
+		contained_fish = F
+		F.enter_stasis()
+
+/obj/item/book/fish_catalog
+	name = "Fish Encyclopedia"
+	desc = "Indexes all fish known to mankind (and related species)."
+	icon = 'icons/obj/library.dmi'
+	icon_state = "book"
+
+/obj/item/book/fish_catalog/attack_self(mob/user)
+	var/html = "<html><body><h2>Fish Encyclopedia</h2><table border='1' cellpadding='4'><tr><th>Fish</th><th>Water</th><th>Temperature</th><th>Description</th></tr>"
+	for(var/_fish_type in subtypesof(/obj/item/fish))
+		if(_fish_type == /obj/item/fish)
+			continue
+		var/obj/item/fish/fish = _fish_type
+		if(!initial(fish.show_in_catalog))
+			continue
+		html += "<tr><td>[initial(fish.name)]</td><td>[initial(fish.required_fluid_type)]</td><td>[initial(fish.required_temperature_min)] - [initial(fish.required_temperature_max)] K</td><td>[initial(fish.desc)]</td></tr>"
+	html += "</table></body></html>"
+	show_browser(user, html, "window=fishcatalog;size=700x500")
+	return TRUE
+
+/obj/structure/aquarium
+	name = "aquarium"
+	desc = "A glass aquarium tank."
+	density = TRUE
+	anchored = TRUE
+	icon = 'icons/obj/aquarium.dmi'
+	icon_state = "aquarium_base"
+	var/fluid_type = AQUARIUM_FLUID_FRESHWATER
+	var/fluid_temp = DEFAULT_AQUARIUM_TEMP
+	var/min_fluid_temp = MIN_AQUARIUM_TEMP
+	var/max_fluid_temp = MAX_AQUARIUM_TEMP
+	var/allow_breeding = FALSE
+	var/panel_open = TRUE
+	var/list/fluid_types = list(AQUARIUM_FLUID_SALTWATER, AQUARIUM_FLUID_FRESHWATER, AQUARIUM_FLUID_SULPHWATEVER, AQUARIUM_FLUID_AIR)
+
+/obj/structure/aquarium/Initialize()
+	. = ..()
+	update_icon()
+
+/obj/structure/aquarium/Destroy()
+	var/turf/T = get_turf(src)
+	for(var/atom/movable/AM in contents)
+		AM.forceMove(T)
+	return ..()
+
+/obj/structure/aquarium/on_update_icon()
+	cut_overlays()
+	for(var/obj/item/aquarium_prop/prop in contents)
+		if(prop.layer_mode == AQUARIUM_LAYER_MODE_BOTTOM)
+			var/image/I = image(prop.icon, prop.icon_state, pixel_x = prop.pixel_x, pixel_y = prop.pixel_y)
+			add_overlay(I)
+	for(var/obj/item/fish/fish in contents)
+		var/image/F = image(fish.icon, fish.icon_state, pixel_x = fish.pixel_x, pixel_y = fish.pixel_y)
+		add_overlay(F)
+	for(var/obj/item/aquarium_prop/prop in contents)
+		if(prop.layer_mode == AQUARIUM_LAYER_MODE_TOP)
+			var/image/I = image(prop.icon, prop.icon_state, pixel_x = prop.pixel_x, pixel_y = prop.pixel_y)
+			add_overlay(I)
+	if(panel_open)
+		add_overlay("panel")
+	add_overlay("aquarium_glass")
+
+/obj/structure/aquarium/examine(mob/user, distance)
+	. = ..()
+	var/fish_count = 0
+	for(var/obj/item/fish/fish in contents)
+		fish_count++
+	to_chat(user, SPAN_NOTICE("It is filled with [fluid_type] at [fluid_temp] K and contains [fish_count] fish. Alt-click to [panel_open ? "close" : "open"] the control panel."))
+	return .
+
+/obj/structure/aquarium/AltClick(mob/user)
+	if(!user || !user.Adjacent(src))
+		return ..()
+	panel_open = !panel_open
+	update_icon()
+	return TRUE
+
+/obj/structure/aquarium/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/fish))
+		if(length(contents) >= 12)
+			to_chat(user, SPAN_WARNING("\The [src] is full!"))
+			return TRUE
+		user.drop_from_inventory(I, src)
+		if(!I.pixel_x)
+			I.pixel_x = rand(-8, 8)
+		if(!I.pixel_y)
+			I.pixel_y = rand(-4, 4)
+		to_chat(user, SPAN_NOTICE("You place \the [I] into \the [src]."))
+		update_icon()
+		return TRUE
+	if(istype(I, /obj/item/aquarium_prop))
+		user.drop_from_inventory(I, src)
+		I.pixel_x = rand(-8, 8)
+		I.pixel_y = rand(-4, 4)
+		to_chat(user, SPAN_NOTICE("You place \the [I] into \the [src]."))
+		update_icon()
+		return TRUE
+	if(istype(I, /obj/item/fish_feed))
+		for(var/obj/item/fish/F in contents)
+			F.on_feeding()
+		visible_message(SPAN_NOTICE("\The [user] feeds the fish in \the [src]."))
+		return TRUE
+	return ..()
+
+/obj/structure/aquarium/attack_hand(mob/user)
+	if(panel_open)
+		open_menu(user)
+	else
+		to_chat(user, SPAN_NOTICE("The control panel is closed. Alt-click \the [src] to open it."))
+	return TRUE
+
+/obj/structure/aquarium/proc/open_menu(mob/user)
+	var/choice = tgui_input_list(user, "Aquarium ([fluid_type], [fluid_temp] K)", "Aquarium Controls", list("Change fluid", "Set temperature", "Toggle breeding", "Remove contents"))
+	if(!choice)
+		return
+	switch(choice)
+		if("Change fluid")
+			var/new_fluid = tgui_input_list(user, "Choose the aquarium fluid.", "Aquarium Fluid", fluid_types, fluid_type)
+			if(new_fluid in fluid_types)
+				fluid_type = new_fluid
+				visible_message(SPAN_NOTICE("\The [user] fills \the [src] with [fluid_type]."))
+				update_icon()
+		if("Set temperature")
+			var/input = tgui_input_text(user, "Set temperature in Kelvin ([min_fluid_temp] - [max_fluid_temp] K).", "Aquarium Temperature", "[fluid_temp]", 6)
+			var/value = text2num(input)
+			if(isnum(value))
+				fluid_temp = clamp(value, min_fluid_temp, max_fluid_temp)
+				to_chat(user, SPAN_NOTICE("You set \the [src]'s heater to [fluid_temp] K."))
+		if("Toggle breeding")
+			allow_breeding = !allow_breeding
+			to_chat(user, SPAN_NOTICE("You [allow_breeding ? "enable" : "disable"] fish breeding in \the [src]."))
+		if("Remove contents")
+			var/list/options = list()
+			for(var/atom/movable/AM in contents)
+				options += AM
+			if(!length(options))
+				to_chat(user, SPAN_NOTICE("\The [src] is empty."))
+				return
+			var/atom/movable/picked = tgui_input_list(user, "Remove what?", "Aquarium Contents", options)
+			if(picked && (picked in contents))
+				if(isitem(picked))
+					if(!user.put_in_hands(picked))
+						picked.forceMove(get_turf(src))
+				else
+					picked.forceMove(get_turf(src))
+				to_chat(user, SPAN_NOTICE("You remove \the [picked] from \the [src]."))
+				update_icon()
+
+/obj/structure/aquarium/prefilled/Initialize()
+	. = ..()
+	new /obj/item/aquarium_prop/rocks(src)
+	new /obj/item/aquarium_prop/seaweed(src)
+	new /obj/item/fish/goldfish(src)
+	new /obj/item/fish/angelfish(src)
+	new /obj/item/fish/guppy(src)
+	update_icon()

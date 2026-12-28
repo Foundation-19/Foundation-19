@@ -330,3 +330,180 @@
 		return FALSE
 
 	return TRUE
+
+//Small games: dartboard and lawn darts
+
+/obj/item/dart
+	name = "throwing dart"
+	desc = "A slim throwing dart with a sharp point and bright flights."
+	icon = 'icons/obj/small_games.dmi'
+	icon_state = "dart"
+	item_state = "pen"
+	w_class = ITEM_SIZE_TINY
+	force = 3
+	throwforce = 5
+	throw_speed = 4
+	throw_range = 7
+	sharp = TRUE
+	attack_verb = list("pricked", "poked", "stuck")
+
+/obj/item/dart/throw_impact(atom/hit_atom, datum/thrownthing/TT)
+	. = ..()
+	if(istype(hit_atom, /obj/structure/dartboard))
+		var/obj/structure/dartboard/board = hit_atom
+		board.score_dart(src)
+
+/obj/structure/dartboard
+	name = "dartboard"
+	desc = "A traditional bristle dartboard mounted on a wooden backboard."
+	icon = 'icons/obj/small_games.dmi'
+	icon_state = "dartboard"
+	anchored = TRUE
+	density = TRUE
+	var/last_score = 0
+	var/total_score = 0
+	var/bullseyes = 0
+	var/darts_thrown = 0
+
+/obj/structure/dartboard/examine(mob/user, distance)
+	. = ..()
+	to_chat(user, SPAN_NOTICE("It has been hit by [darts_thrown] dart\s. Last score: [last_score]. Total: [total_score]. Bullseyes: [bullseyes]."))
+	return .
+
+/obj/structure/dartboard/proc/score_dart(obj/item/dart/D, mob/user)
+	darts_thrown++
+	var/score = rand(1, 60)
+	var/bullseye = prob(10)
+	if(bullseye)
+		score = 50
+		bullseyes++
+	last_score = score
+	total_score += score
+	playsound(src, 'sounds/machines/ping.ogg', 50, 1)
+	visible_message(SPAN_NOTICE("The dart thunks into \the [src] for [score] point\s[bullseye ? " - bullseye!" : "!"]"))
+	if(user)
+		to_chat(user, SPAN_NOTICE("You score [score] point\s[bullseye ? " with a bullseye" : ""]."))
+	return score
+
+/obj/structure/dartboard/attackby(obj/item/W, mob/user, params)
+	if(istype(W, /obj/item/dart))
+		var/obj/item/dart/D = W
+		score_dart(D, user)
+		user.drop_from_inventory(D, get_turf(src))
+		return TRUE
+	return ..()
+
+//Small games: go board and stones
+
+/obj/item/gostone
+	name = "go stone"
+	desc = "A smooth playing stone for the game of go."
+	icon = 'icons/obj/small_games.dmi'
+	icon_state = "stone_black"
+	w_class = ITEM_SIZE_TINY
+	var/stone_color = "black"
+
+/obj/item/gostone/black
+	name = "black go stone"
+	desc = "A smooth black playing stone for the game of go."
+	icon_state = "stone_black"
+	stone_color = "black"
+
+/obj/item/gostone/white
+	name = "white go stone"
+	desc = "A smooth white playing stone for the game of go."
+	icon_state = "stone_white"
+	stone_color = "white"
+
+/obj/item/goboard
+	name = "go board"
+	desc = "A wooden grid board for playing go."
+	icon = 'icons/obj/small_games.dmi'
+	icon_state = "goboard"
+	w_class = ITEM_SIZE_NORMAL
+	var/board_size = 19
+	var/list/stones = list()
+
+/obj/item/goboard/examine(mob/user, distance)
+	. = ..()
+	to_chat(user, SPAN_NOTICE("There are [length(stones)] stone\s on the board."))
+	return .
+
+/obj/item/goboard/attack_self(mob/user)
+	interact(user)
+	return TRUE
+
+/obj/item/goboard/ShiftClick(mob/user)
+	interact(user)
+	return TRUE
+
+/obj/item/goboard/proc/place_stone(index, color)
+	if(!index || !color)
+		return FALSE
+	stones["[index]"] = color
+	return TRUE
+
+/obj/item/goboard/proc/remove_stone(index)
+	var/key = "[index]"
+	if(!stones[key])
+		return null
+	var/color = stones[key]
+	stones -= key
+	return color
+
+/obj/item/goboard/interact(mob/user)
+	if(!user || user.is_physically_disabled() || (!isAI(user) && !user.Adjacent(src)))
+		close_browser(user, "window=goboard")
+		return
+	var/html = "<html><head><style>table{border-collapse:collapse;background:#d9a441;margin:0 auto}td{width:24px;height:24px;border:1px solid #5b3a1a;padding:0;text-align:center}td a{display:block;width:24px;height:24px;line-height:24px;text-decoration:none;color:#222}.b,.w{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:middle}.b{background:#111;border:1px solid #000}.w{background:#f5f5f5;border:1px solid #555}h3{text-align:center;font-family:sans-serif}</style></head><body>"
+	html += "<h3>Go Board</h3><table>"
+	for(var/y in 1 to board_size)
+		html += "<tr>"
+		for(var/x in 1 to board_size)
+			var/index = (y - 1) * board_size + x
+			var/stone = stones["[index]"]
+			html += "<td><a href='byond://?src=[REF(src)];cell=[index]'>"
+			if(stone == "black")
+				html += "<span class='b'></span>"
+			else if(stone == "white")
+				html += "<span class='w'></span>"
+			else
+				html += "&nbsp;"
+			html += "</a></td>"
+		html += "</tr>"
+	html += "</table><p style='text-align:center;font-family:sans-serif'>Click an empty intersection with a go stone in your active hand to place it, or click a stone to take it back.</p></body></html>"
+	show_browser(user, html, "window=goboard;size=560x600")
+
+/obj/item/goboard/Topic(href, href_list)
+	if(..())
+		return 1
+	if(!usr)
+		return
+	if(!usr.Adjacent(src))
+		close_browser(usr, "window=goboard")
+		return
+	if(href_list["cell"])
+		var/index = text2num(href_list["cell"])
+		if(!index)
+			return
+		var/existing = remove_stone(index)
+		if(existing)
+			var/obj/item/gostone/stone
+			if(existing == "white")
+				stone = new /obj/item/gostone/white(usr.loc)
+			else
+				stone = new /obj/item/gostone/black(usr.loc)
+			if(!usr.put_in_hands(stone))
+				stone.forceMove(get_turf(usr))
+			to_chat(usr, SPAN_NOTICE("You remove the [existing] stone from the board."))
+		else
+			var/obj/item/active = usr.get_active_hand()
+			if(istype(active, /obj/item/gostone))
+				var/obj/item/gostone/held = active
+				var/placed_color = held.stone_color
+				place_stone(index, placed_color)
+				qdel(held)
+				to_chat(usr, SPAN_NOTICE("You place a [placed_color] stone on the board."))
+			else
+				to_chat(usr, SPAN_WARNING("You need a go stone in your active hand."))
+		interact(usr)

@@ -176,3 +176,9 @@
 
 /obj/effect/temp_visual/slash/proc/FadeOut()
 	animate(src, alpha = 0, time = 5)
+
+/obj/effect/temp_visual/kinetic_blast
+	name = "kinetic explosion"
+	icon = 'icons/obj/projectiles.dmi'
+	icon_state = "kinetic_blast"
+	duration = 4

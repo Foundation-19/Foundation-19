@@ -5262,3 +5262,878 @@
 	SSzcopy.fire(FALSE, TRUE)
 	pass("Mimicked light fixture overlays are rebased onto the z-copy depth plane.")
 	return 1
+
+/datum/unit_test/foundation/custom_ka_modular_accelerator
+	name = "FOUNDATION: Modular kinetic accelerator assembly, firing and mining"
+
+/datum/unit_test/foundation/custom_ka_modular_accelerator/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for kinetic accelerator test.")
+
+	var/tx = T.x
+	var/ty = T.y
+	var/tz = T.z
+	var/orig_type = T.type
+	var/turf/simulated/mineral/rock = T.ChangeTurf(/turf/simulated/mineral)
+	TEST_ASSERT(istype(rock), "Mineral turf should be created for the kinetic mining test.")
+	var/initial_rock_health = rock.rock_health
+	TEST_ASSERT(initial_rock_health >= 10 && initial_rock_health <= 20, "Mineral turf should roll rock health between 10 and 20.")
+	var/obj/item/projectile/kinetic/blast = new /obj/item/projectile/kinetic(rock)
+	blast.mineral_damage = 5
+	blast.strike_thing(rock)
+	TEST_ASSERT_EQUAL(rock.rock_health, initial_rock_health - 5, "A kinetic blast should reduce rock health by its mining damage.")
+	for(var/obj/effect/temp_visual/kinetic_blast/temp in range(1, rock))
+		qdel(temp)
+	qdel(blast)
+	rock.kinetic_hit(rock.rock_health)
+	var/turf/mined_turf = locate(tx, ty, tz)
+	TEST_ASSERT(istype(mined_turf, /turf/simulated/floor/asteroid), "Depleted rock should be turned into asteroid floor.")
+	mined_turf.ChangeTurf(orig_type)
+	var/turf/base = locate(tx, ty, tz)
+	TEST_ASSERT(istype(base), "Test turf should exist after restoring the original turf type.")
+
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(base)
+	TEST_ASSERT(user, "Kinetic accelerator test human did not create.")
+
+	var/obj/item/gun/custom_ka/frame01/prebuilt/ka = new(base)
+	TEST_ASSERT(istype(ka.installed_cell, /obj/item/custom_ka_upgrade/cells/cell01), "Class E accelerator should install a pump cell.")
+	TEST_ASSERT(istype(ka.installed_barrel, /obj/item/custom_ka_upgrade/barrels/barrel01), "Class E accelerator should install a standard barrel.")
+	TEST_ASSERT(istype(ka.installed_upgrade_chip, /obj/item/custom_ka_upgrade/upgrade_chips/focusing), "Class E accelerator should install a focusing chip.")
+	TEST_ASSERT_EQUAL(ka.damage_increase, 25, "Class E accelerator damage total should match its installed parts.")
+	TEST_ASSERT_EQUAL(ka.range_increase, 3, "Class E accelerator range total should match its installed parts.")
+	TEST_ASSERT_EQUAL(ka.cost_increase, 1, "Class E accelerator shot cost should match its installed parts.")
+	TEST_ASSERT_EQUAL(ka.aoe_increase, 1, "Class E accelerator blast radius should be at least 1.")
+	TEST_ASSERT_EQUAL(ka.name, "custom kinetic accelerator", "Assembled accelerator should be named custom kinetic accelerator.")
+	TEST_ASSERT(findtext(ka.official_name, "pump-recharging"), "Official designation should include the cell build name.")
+	TEST_ASSERT(findtext(ka.official_name, "Standard"), "Official designation should include the barrel build name.")
+	TEST_ASSERT(findtext(ka.official_name, "compact"), "Official designation should include the frame build name.")
+
+	ka.installed_cell.stored_charge = ka.installed_cell.cell_increase
+	TEST_ASSERT_EQUAL(ka.get_ammo(), 4, "A full pump cell should provide four shots.")
+	var/obj/item/projectile/kinetic/shot = ka.consume_next_projectile()
+	TEST_ASSERT(istype(shot, /obj/item/projectile/kinetic), "Accelerator should produce a kinetic projectile.")
+	TEST_ASSERT_EQUAL(ka.installed_cell.stored_charge, 3, "Firing should consume one charge.")
+	TEST_ASSERT_EQUAL(shot.range, 3, "Projectile range should match the accelerator range.")
+	TEST_ASSERT_EQUAL(shot.aoe, 1, "Projectile blast radius should match the accelerator blast radius.")
+	TEST_ASSERT_EQUAL(shot.mineral_damage, 25, "Projectile mining damage should match the accelerator damage.")
+	TEST_ASSERT(shot.base_damage == 25 || shot.base_damage == 5, "Projectile base damage should match the accelerator damage or be reduced by atmosphere.")
+	qdel(shot)
+
+	var/obj/item/gun/custom_ka/frame01/fresh = new(base)
+	var/obj/item/custom_ka_upgrade/cells/cell01/test_cell = new(base)
+	fresh.attackby(test_cell, user)
+	TEST_ASSERT(fresh.installed_cell == test_cell, "A power cell should install into an empty frame.")
+	TEST_ASSERT(test_cell.loc == fresh, "An installed cell should be stored inside the accelerator.")
+	TEST_ASSERT_EQUAL(fresh.get_ammo(), 0, "A drained pump cell should have no shots ready.")
+	test_cell.pump_delay = 0
+	test_cell.attack_self(user)
+	TEST_ASSERT_EQUAL(test_cell.stored_charge, 1, "Pumping a pump cell should restore one charge.")
+	TEST_ASSERT_EQUAL(fresh.get_ammo(), 1, "A single pumped charge should be reported as one shot.")
+	var/obj/item/custom_ka_upgrade/barrels/barrel01/test_barrel = new(base)
+	fresh.attackby(test_barrel, user)
+	TEST_ASSERT(fresh.installed_barrel == test_barrel, "A barrel should install into a charged frame.")
+	var/obj/item/custom_ka_upgrade/upgrade_chips/damage/test_chip = new(base)
+	fresh.attackby(test_chip, user)
+	TEST_ASSERT(fresh.installed_upgrade_chip == test_chip, "An upgrade chip should install into an assembled accelerator.")
+	var/obj/item/wrench/test_wrench = new(base)
+	fresh.attackby(test_wrench, user)
+	TEST_ASSERT(isnull(fresh.installed_upgrade_chip), "A wrench should remove the upgrade chip first.")
+	TEST_ASSERT_EQUAL(test_chip.loc, base, "A removed chip should drop on the user's turf.")
+	fresh.attackby(test_wrench, user)
+	TEST_ASSERT(isnull(fresh.installed_barrel), "A wrench should remove the barrel after the chip.")
+	fresh.attackby(test_wrench, user)
+	TEST_ASSERT(isnull(fresh.installed_cell), "A wrench should remove the cell last.")
+
+	var/obj/item/custom_ka_upgrade/cells/loader/test_loader = new(base)
+	var/obj/item/stack/material/phoron/test_sheet = new(base)
+	test_sheet.amount = 3
+	TEST_ASSERT(test_loader.attackby(test_sheet, user), "A phoron sheet should be accepted by a phoron loading cell.")
+	TEST_ASSERT_EQUAL(test_loader.stored_charge, 100, "A phoron sheet should add its charge to the loading cell.")
+	TEST_ASSERT_EQUAL(test_sheet.amount, 2, "The loading cell should consume one sheet.")
+	var/obj/item/stack/material/uranium/wrong_sheet = new(base)
+	TEST_ASSERT(!test_loader.attackby(wrong_sheet, user), "A loading cell should reject the wrong material.")
+	qdel(wrong_sheet)
+	qdel(test_sheet)
+	qdel(test_loader)
+
+	var/obj/item/custom_ka_upgrade/cells/cell04/recharge_cell = new(base)
+	recharge_cell.on_update(null)
+	TEST_ASSERT_EQUAL(recharge_cell.stored_charge, 3, "A uranium charging cell should recharge over time.")
+	qdel(recharge_cell)
+
+	var/obj/item/gun/custom_ka/frame04/illegal/illegal_ka = new(base)
+	TEST_ASSERT(istype(illegal_ka.installed_cell, /obj/item/custom_ka_upgrade/cells/illegal), "Illegal accelerator should install an illegal cell.")
+	TEST_ASSERT(istype(illegal_ka.installed_barrel, /obj/item/custom_ka_upgrade/barrels/illegal), "Illegal accelerator should install a laser barrel.")
+	TEST_ASSERT(illegal_ka.installed_barrel.projectile_type == /obj/item/projectile/beam/midlaser, "Laser barrel should fire a laser beam projectile.")
+	illegal_ka.emp_act(1)
+	TEST_ASSERT(illegal_ka.is_emped, "EMP should mark an accelerator as disrupted.")
+	illegal_ka.emag_act(1, user)
+	TEST_ASSERT(illegal_ka.is_emagged, "Emagging should override accelerator safeties.")
+
+	var/obj/item/kinetic_analyzer/analyzer = new(base)
+	analyzer.afterattack(ka, user, TRUE)
+	TEST_ASSERT(!QDELETED(analyzer), "A kinetic analyzer should survive scanning an accelerator.")
+	qdel(analyzer)
+
+	qdel(ka)
+	qdel(illegal_ka)
+	qdel(fresh)
+	qdel(test_cell)
+	qdel(test_barrel)
+	qdel(test_chip)
+	qdel(test_wrench)
+	QDEL_IN(user, 1)
+	pass("Modular kinetic accelerator assembly, firing and mining passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/gun_ux_bundle
+	name = "FOUNDATION: Firing pins, suppressor, ammo display, ammo piles and gun HUD actions"
+
+/datum/unit_test/foundation/gun_ux_bundle/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for gun UX test.")
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	TEST_ASSERT(user, "Gun UX test human did not create.")
+
+	var/obj/item/gun/energy/egun = new(T)
+	TEST_ASSERT(egun.needspin && istype(egun.pin, /obj/item/firing_pin), "Energy guns should spawn with an electronic firing pin.")
+	TEST_ASSERT(egun.pin.pin_auth(user), "A default electronic firing pin should authorize the user.")
+	TEST_ASSERT(egun.get_ammo() > 0, "Energy guns should report remaining shots.")
+	var/obj/item/firing_pin/base_pin = egun.pin
+	egun.pin = null
+	qdel(base_pin)
+
+	var/obj/item/firing_pin/dna/dpin = new(T)
+	user.put_in_hands(dpin)
+	TEST_ASSERT(egun.try_insert_pin(dpin, user), "A firing pin should insert into an empty pin slot.")
+	TEST_ASSERT(egun.pin == dpin, "Inserted DNA pin should be installed in the gun.")
+	TEST_ASSERT(!dpin.pin_auth(null), "An unlinked DNA pin should reject authorization.")
+	dpin.auth_fail(user)
+	TEST_ASSERT(dpin.pin_auth(user), "A DNA pin should DNA-link to the first user that fails authorization.")
+	dpin.emag_act(1, user)
+	TEST_ASSERT(dpin.emagged, "Emagging a firing pin should set its emagged flag.")
+
+	var/obj/item/firing_pin/clown/cpin = new(T)
+	user.put_in_hands(cpin)
+	egun.attackby(cpin, user)
+	TEST_ASSERT(egun.pin == cpin, "A force-replace pin should replace an installed firing pin.")
+	TEST_ASSERT(cpin.loc == egun, "The replacement pin should be stored in the gun.")
+	qdel(dpin)
+
+	var/obj/item/ammo_display/display = new(T)
+	user.put_in_hands(display)
+	egun.attackby(display, user)
+	TEST_ASSERT(egun.ammo_display == display, "An ammo display should attach to a compatible gun.")
+	TEST_ASSERT(display.loc == egun, "An attached ammo display should be stored in the gun.")
+	egun.detach_ammo_display(user)
+	TEST_ASSERT(isnull(egun.ammo_display), "Detaching an ammo display should clear the gun's display.")
+	user.drop_from_inventory(display)
+
+	var/datum/firemode/test_mode = new /datum/firemode()
+	test_mode.name = "stun"
+	TEST_ASSERT_EQUAL(egun.get_firemode_action_icon(test_mode), "mode_stun", "Stun firemodes should map to the stun HUD icon.")
+	test_mode.name = "full auto"
+	TEST_ASSERT_EQUAL(egun.get_firemode_action_icon(test_mode), "mode_auto", "Full auto firemodes should map to the auto HUD icon.")
+	test_mode.name = "3-round bursts"
+	TEST_ASSERT_EQUAL(egun.get_firemode_action_icon(test_mode), "mode_burst", "Burst firemodes should map to the burst HUD icon.")
+	qdel(test_mode)
+	TEST_ASSERT(!egun.get_scope_action(), "Guns without a scope should not report a scope HUD action.")
+
+	var/obj/item/suppressor/supp = new(T)
+	user.put_in_hands(supp)
+	egun.attackby(supp, user)
+	TEST_ASSERT(isnull(egun.suppressor), "Guns that do not support suppressors should reject them.")
+	user.drop_from_inventory(supp)
+
+	var/obj/item/gun/projectile/pgun = new(T)
+	TEST_ASSERT(pgun.needspin && istype(pgun.pin, /obj/item/firing_pin), "Projectile guns should spawn with an electronic firing pin.")
+	TEST_ASSERT(pgun.can_suppress, "Projectile guns should support suppressors.")
+	user.put_in_hands(supp)
+	pgun.attackby(supp, user)
+	TEST_ASSERT(pgun.suppressor == supp, "A suppressor should attach to a compatible gun.")
+	TEST_ASSERT(pgun.silenced, "An attached suppressor should silence the gun.")
+	TEST_ASSERT_EQUAL(supp.loc, pgun, "An attached suppressor should be stored in the gun.")
+	pgun.detach_suppressor(user)
+	TEST_ASSERT(isnull(pgun.suppressor), "Detaching a suppressor should clear the gun's suppressor.")
+	TEST_ASSERT(!pgun.silenced, "Detaching a suppressor should restore the gun's unsilenced state.")
+	pgun.silenced = TRUE
+	pgun.attackby(supp, user)
+	pgun.detach_suppressor(user)
+	TEST_ASSERT(pgun.silenced, "Detaching a suppressor should restore a gun's original silenced state.")
+	pgun.silenced = FALSE
+	user.drop_from_inventory(supp)
+
+	var/obj/item/ammo_pile/shotgun_pellet/pile = new(T)
+	TEST_ASSERT_EQUAL(length(pile.ammo), 5, "An ammo pile subtype should start with a full stack of rounds.")
+	TEST_ASSERT(pile.ammo_type == /obj/item/ammo_casing/shotgun/pellet, "A shotgun pellet pile should hold pellet shells.")
+	TEST_ASSERT(findtext(pile.name, "12g"), "An ammo pile should be named after its caliber.")
+	var/obj/item/ammo_casing/shotgun/pellet/next_round = pile.get_next_ammo()
+	TEST_ASSERT(istype(next_round, /obj/item/ammo_casing/shotgun/pellet), "An ammo pile should return its stored casing type.")
+	pile.remove_ammo(T)
+	TEST_ASSERT_EQUAL(length(pile.ammo), 4, "Removing a round should shrink the pile.")
+	qdel(next_round)
+	var/obj/item/ammo_casing/shotgun/pellet/extra_round = new(T)
+	TEST_ASSERT(pile.attackby(extra_round, user), "A compatible live casing should be accepted by a live ammo pile.")
+	TEST_ASSERT_EQUAL(length(pile.ammo), 5, "Adding a compatible casing should grow the pile.")
+	pile.remove_ammo(T)
+	var/obj/item/ammo_casing/shotgun/pellet/rounded = pile.ammo[1]
+	pile.remove_ammo(T)
+	qdel(rounded)
+	var/obj/item/ammo_casing/shotgun/pellet/spent_round = new(T)
+	spent_round.is_spent = TRUE
+	pile.attackby(spent_round, user)
+	TEST_ASSERT_EQUAL(length(pile.ammo), 3, "Spent casings should not be added to a pile of live rounds.")
+	qdel(spent_round)
+	qdel(pile)
+
+	qdel(egun)
+	qdel(pgun)
+	qdel(supp)
+	qdel(display)
+	qdel(cpin)
+	QDEL_IN(user, 1)
+	pass("Firing pins, suppressors, ammo displays, ammo piles and gun HUD actions passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/modular_laser_prototype
+	name = "FOUNDATION: Modular laser assembly, prototype stats and disassembly"
+
+/datum/unit_test/foundation/modular_laser_prototype/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for modular laser test.")
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	TEST_ASSERT(user, "Modular laser test human did not create.")
+
+	var/obj/item/laser_assembly/assembly = new(T)
+	assembly.ready_to_craft = TRUE
+	var/obj/item/laser_components/capacitor/cap = new(T)
+	user.put_in_hands(cap)
+	TEST_ASSERT(assembly.attackby(cap, user), "A capacitor should install into an empty assembly.")
+	TEST_ASSERT_EQUAL(assembly.stage, 2, "Installing a capacitor should advance the assembly to stage 2.")
+	TEST_ASSERT(assembly.capacitor == cap && cap.loc == assembly, "The capacitor should be stored in the assembly.")
+	var/obj/item/laser_components/focusing_lens/lens = new(T)
+	user.put_in_hands(lens)
+	TEST_ASSERT(assembly.attackby(lens, user), "A focusing lens should install at stage 2.")
+	TEST_ASSERT_EQUAL(assembly.stage, 3, "Installing a focusing lens should advance the assembly to stage 3.")
+	var/obj/item/laser_components/modulator/mod = new(T)
+	user.put_in_hands(mod)
+	TEST_ASSERT(assembly.attackby(mod, user), "A modulator should complete the assembly.")
+	TEST_ASSERT(QDELETED(assembly), "Completing the assembly should consume the assembly item.")
+	var/obj/item/gun/energy/laser/prototype/proto = locate(/obj/item/gun/energy/laser/prototype) in T
+	TEST_ASSERT(proto, "Completing an assembly should create a laser prototype.")
+	TEST_ASSERT(proto.capacitor == cap && proto.focusing_lens == lens && proto.modulator == mod, "The prototype should hold its assembled components.")
+	TEST_ASSERT_EQUAL(proto.projectile_type, /obj/item/projectile/beam, "A standard modulator should fire the standard beam projectile.")
+	TEST_ASSERT_EQUAL(proto.get_ammo(), 5, "A standard capacitor should provide five shots.")
+	TEST_ASSERT_EQUAL(proto.w_class, ITEM_SIZE_SMALL, "A small assembly should produce a small prototype.")
+	TEST_ASSERT_EQUAL(proto.fire_delay, 5, "A standard capacitor should determine the fire delay.")
+	TEST_ASSERT_EQUAL(proto.accuracy, 1, "A standard focusing lens should contribute its accuracy.")
+	var/obj/item/projectile/shot = proto.consume_next_projectile()
+	TEST_ASSERT(istype(shot, /obj/item/projectile/beam), "The prototype should produce a beam projectile.")
+	TEST_ASSERT_EQUAL(shot.damage, 10, "The prototype projectile damage should match the capacitor and modulator stats.")
+	TEST_ASSERT_EQUAL(proto.get_ammo(), 4, "Firing should consume one shot from the prototype power supply.")
+	qdel(shot)
+
+	var/obj/item/screwdriver/disassembler = new(T)
+	user.put_in_hands(disassembler)
+	proto.attackby(disassembler, user)
+	TEST_ASSERT(QDELETED(proto), "Using a screwdriver on a prototype should disassemble it.")
+	var/obj/item/laser_assembly/disassembled = locate(/obj/item/laser_assembly) in T
+	TEST_ASSERT(disassembled, "Disassembling a small prototype should produce a small assembly.")
+	TEST_ASSERT(cap.loc == T && lens.loc == T && mod.loc == T, "Disassembling should drop the prototype components.")
+	user.drop_from_inventory(disassembler)
+	qdel(disassembler)
+	qdel(disassembled)
+	qdel(cap)
+	qdel(lens)
+	qdel(mod)
+
+	var/obj/item/laser_assembly/medium/assembly2 = new(T)
+	assembly2.ready_to_craft = TRUE
+	var/obj/item/laser_components/modifier/scope/scope_mod = new(T)
+	user.put_in_hands(scope_mod)
+	TEST_ASSERT(assembly2.attackby(scope_mod, user), "A modifier should install into an assembly.")
+	TEST_ASSERT(length(assembly2.gun_mods) == 1, "The assembly should track installed modifiers.")
+	var/obj/item/laser_components/capacitor/reinforced/cap2 = new(T)
+	user.put_in_hands(cap2)
+	assembly2.attackby(cap2, user)
+	var/obj/item/laser_components/focusing_lens/sniper/lens2 = new(T)
+	user.put_in_hands(lens2)
+	assembly2.attackby(lens2, user)
+	var/obj/item/laser_components/modulator/taser/mod2 = new(T)
+	user.put_in_hands(mod2)
+	assembly2.attackby(mod2, user)
+	var/obj/item/gun/energy/laser/prototype/proto2 = locate(/obj/item/gun/energy/laser/prototype) in T
+	TEST_ASSERT(proto2, "The medium assembly should create a laser prototype.")
+	TEST_ASSERT_EQUAL(proto2.origin_chassis, 2, "The prototype should remember its medium chassis.")
+	TEST_ASSERT_EQUAL(proto2.item_state, "medium_3", "A medium prototype should use the medium sprite state.")
+	TEST_ASSERT_EQUAL(proto2.projectile_type, /obj/item/projectile/beam/stun, "A TASER modulator should fire the stun beam projectile.")
+	TEST_ASSERT_EQUAL(proto2.zoomdevicename, "proto-scope", "A telescopic sight modifier should add a scope.")
+	TEST_ASSERT_EQUAL(proto2.scope_zoom, 2, "A telescopic sight modifier should enable zoom.")
+	TEST_ASSERT(/obj/item/gun/proc/scope in proto2.verbs, "A telescopic sight modifier should grant the scope verb.")
+	TEST_ASSERT_EQUAL(length(proto2.gun_mods), 1, "The prototype should retain its installed modifier.")
+	TEST_ASSERT(proto2.gun_mods[1] == scope_mod && scope_mod.loc == proto2, "The prototype should hold the scope modifier.")
+	TEST_ASSERT_EQUAL(proto2.w_class, ITEM_SIZE_NORMAL, "A medium assembly should produce a normal-sized prototype.")
+	TEST_ASSERT_EQUAL(proto2.get_ammo(), 5, "A reinforced capacitor should provide five shots through the TASER modulator.")
+	qdel(proto2)
+	qdel(cap2)
+	qdel(lens2)
+	qdel(mod2)
+	qdel(scope_mod)
+	QDEL_IN(user, 1)
+	pass("Modular laser assembly, prototype stats and disassembly passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/xenoarch_predefined_artifact
+	name = "FOUNDATION: Predefined xenoarchaeology artifact statue"
+
+/datum/unit_test/foundation/xenoarch_predefined_artifact/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for predefined artifact test.")
+	var/obj/machinery/artifact/predefined/hungry_statue/statue = new(T)
+	TEST_ASSERT(statue, "Predefined hungry statue did not create.")
+	TEST_ASSERT_EQUAL(statue.icon_num, 14, "The hungry statue should use predefined artifact icon number 14.")
+	TEST_ASSERT_EQUAL(statue.icon_state, "ano140", "The hungry statue should start with the inactive statue icon.")
+	TEST_ASSERT("ano140" in icon_states(statue.icon), "The xenoarchaeology icon file should contain ano140.")
+	TEST_ASSERT("ano141" in icon_states(statue.icon), "The xenoarchaeology icon file should contain ano141.")
+	TEST_ASSERT(istype(statue.my_effect, /datum/artifact_effect/animate_anomaly), "The hungry statue should have the animate anomaly primary effect.")
+	TEST_ASSERT(istype(statue.secondary_effect, /datum/artifact_effect/vampire), "The hungry statue should have the vampire secondary effect.")
+	TEST_ASSERT(statue.my_effect.trigger, "The hungry statue primary effect should have a trigger.")
+	TEST_ASSERT(statue.secondary_effect.trigger, "The hungry statue secondary effect should have a trigger.")
+	TEST_ASSERT_EQUAL(statue.icon_num, 14, "Predefined artifact icon number should not be randomized.")
+	var/obj/machinery/artifact/predefined/plain_artifact = new(T)
+	TEST_ASSERT(plain_artifact, "Predefined artifact base type did not create.")
+	TEST_ASSERT(istype(plain_artifact.my_effect, /datum/artifact_effect), "A plain predefined artifact should still roll a random effect.")
+	qdel(plain_artifact)
+	qdel(statue)
+	pass("Predefined xenoarchaeology artifact statue passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/battle_monsters_card_game
+	name = "FOUNDATION: Battle Monsters collectible card game"
+
+/datum/unit_test/foundation/battle_monsters_card_game/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for Battle Monsters test.")
+	TEST_ASSERT(SSbattle_monsters, "Battle Monsters subsystem should exist.")
+	TEST_ASSERT(length(SSbattle_monsters.monster_elements) > 0, "Battle Monsters element pool should be populated.")
+	TEST_ASSERT(length(SSbattle_monsters.monster_roots) > 0, "Battle Monsters monster pool should be populated.")
+	TEST_ASSERT(length(SSbattle_monsters.monster_titles) > 0, "Battle Monsters title pool should be populated.")
+	TEST_ASSERT(length(SSbattle_monsters.traps) > 0, "Battle Monsters trap pool should be populated.")
+	TEST_ASSERT(length(SSbattle_monsters.spells) > 0, "Battle Monsters spell pool should be populated.")
+
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	TEST_ASSERT(user, "Battle Monsters test human did not create.")
+
+	var/obj/item/battle_monsters/card/card = SSbattle_monsters.CreateCard("fire,human_male,no_title", T)
+	TEST_ASSERT(istype(card), "Creating a monster card should return a Battle Monsters card.")
+	TEST_ASSERT(card.prefix_datum && card.prefix_datum.id == "fire", "A monster card should use its requested element.")
+	TEST_ASSERT(card.root_datum && card.root_datum.id == "human_male", "A monster card should use its requested monster.")
+	TEST_ASSERT(card.suffix_datum && card.suffix_datum.id == "no_title", "A monster card should use its requested title.")
+	TEST_ASSERT(card.facedown && card.icon_state == "back", "A new card should start face down.")
+	TEST_ASSERT("back" in icon_states(card.icon), "The card icon file should contain the card back state.")
+	TEST_ASSERT("front_r_1" in icon_states(card.icon), "The card icon file should contain the front card frame state.")
+	card.flip_card(user)
+	TEST_ASSERT(!card.facedown, "Flipping a card should reveal it.")
+	TEST_ASSERT(findtext(card.icon_state, "front_r_"), "A revealed card should use a front frame icon state.")
+	var/formatted = SSbattle_monsters.FormatMonsterText(SSbattle_monsters.GetMonsterFormatting(), card.prefix_datum, card.root_datum, card.suffix_datum)
+	TEST_ASSERT(findtext(formatted, "ATK:") && findtext(formatted, "DEF:"), "Formatted monster card text should include attack and defense stats.")
+
+	var/obj/item/battle_monsters/card/spell_card = SSbattle_monsters.CreateCard("spell_type,draw3,no_title", T)
+	TEST_ASSERT(istype(spell_card), "Creating a spell card should return a Battle Monsters card.")
+	TEST_ASSERT(spell_card.spell_datum && spell_card.spell_datum.id == "draw3", "A spell card should use its requested spell.")
+	qdel(spell_card)
+	var/obj/item/battle_monsters/card/trap_card = SSbattle_monsters.CreateCard("trap_type,slip,no_title", T)
+	TEST_ASSERT(istype(trap_card), "Creating a trap card should return a Battle Monsters card.")
+	TEST_ASSERT(trap_card.trap_datum && trap_card.trap_datum.id == "slip", "A trap card should use its requested trap.")
+	qdel(trap_card)
+
+	var/obj/item/battle_monsters/wrapped/basic/pack = new(T)
+	user.put_in_hands(pack)
+	pack.attack_self(user)
+	TEST_ASSERT(QDELETED(pack), "Unwrapping a booster pack should consume the pack.")
+	var/obj/item/battle_monsters/deck/deck = user.get_active_hand()
+	TEST_ASSERT(istype(deck, /obj/item/battle_monsters/deck), "Unwrapping a booster pack should place a deck in the user's hand.")
+	TEST_ASSERT_EQUAL(length(deck.stored_card_names), 7, "A basic booster pack should generate seven cards.")
+	user.drop_from_inventory(deck)
+	deck.take_card(user)
+	var/obj/item/battle_monsters/card/drawn = user.get_active_hand()
+	TEST_ASSERT(istype(drawn, /obj/item/battle_monsters/card), "Drawing a card from a deck should place a card in a free hand.")
+	TEST_ASSERT_EQUAL(length(deck.stored_card_names), 6, "Drawing a card should remove it from the deck.")
+	qdel(drawn)
+	qdel(deck)
+
+	user.drop_from_inventory(card)
+	var/obj/item/battle_monsters/card/second_card = SSbattle_monsters.CreateCard("fire,human_male,no_title", T)
+	card.attackby(second_card, user)
+	TEST_ASSERT(QDELETED(card) && QDELETED(second_card), "Combining two cards should consume the cards into a hand.")
+	var/obj/item/battle_monsters/deck/hand_deck = locate(/obj/item/battle_monsters/deck) in T
+	TEST_ASSERT(hand_deck, "Combining two cards should create a deck at their location.")
+	TEST_ASSERT_EQUAL(length(hand_deck.stored_card_names), 2, "A hand made from two cards should hold two cards.")
+	qdel(hand_deck)
+
+	var/obj/structure/dueling_table/table = new(T)
+	var/obj/item/battle_monsters/card/played_card = SSbattle_monsters.CreateCard("fire,human_male,no_title", T)
+	TEST_ASSERT(table.attackby(played_card, user, "icon-x=16;icon-y=16"), "A dueling table should accept a card played onto it.")
+	TEST_ASSERT_EQUAL(played_card.loc, T, "A card played on a dueling table should be placed on its turf.")
+	TEST_ASSERT_EQUAL(played_card.layer, table.layer + 0.1, "A card played on a dueling table should render over the table.")
+	TEST_ASSERT_EQUAL(played_card.pixel_x, 2, "A card played on a dueling table should snap to the clicked grid.")
+	qdel(played_card)
+	qdel(table)
+	QDEL_IN(user, 1)
+	pass("Battle Monsters collectible card game passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/fishing_rods_nets_and_water
+	name = "FOUNDATION: Fishing rods, nets and fishable water turfs"
+
+/datum/unit_test/foundation/fishing_rods_nets_and_water/start_test()
+	var/turf/original_turf = get_safe_turf()
+	TEST_ASSERT(original_turf, "No safe turf for fishing test.")
+	var/tx = original_turf.x
+	var/ty = original_turf.y
+	var/tz = original_turf.z
+	var/orig_type = original_turf.type
+	var/turf/simulated/floor/beach/water/water = original_turf.ChangeTurf(/turf/simulated/floor/beach/water)
+	TEST_ASSERT(istype(water), "Could not create a water turf for the fishing test.")
+
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(water)
+	TEST_ASSERT(user, "Fishing test human did not create.")
+
+	var/obj/item/material/fishing_rod/rod = new(water)
+	TEST_ASSERT(rod, "Fishing rod did not create.")
+	TEST_ASSERT(rod.strung, "A crude fishing rod should start strung.")
+	TEST_ASSERT_EQUAL(rod.icon_state, "fishing_rod", "A crude fishing rod should use its rod icon state.")
+	TEST_ASSERT("fishing_rod_string" in icon_states(rod.icon), "The weapon icon file should contain the fishing rod string state.")
+
+	var/obj/item/wirecutters/cutters = new(water)
+	rod.attackby(cutters, user)
+	TEST_ASSERT(!rod.strung, "Wirecutters should cut a fishing rod string.")
+	user.drop_from_inventory(cutters)
+	qdel(cutters)
+
+	user.put_in_hands(rod)
+	var/obj/item/reagent_containers/food/snacks/bait = new(water)
+	rod.attackby(bait, user)
+	TEST_ASSERT(rod.Bait == bait && bait.loc == rod, "Food bait should be attached to the fishing rod.")
+	TEST_ASSERT(rod.toolspeed <= 0.75, "Attaching food bait should speed up fishing.")
+	rod.consume_bait()
+	TEST_ASSERT(isnull(rod.Bait) && QDELETED(bait), "Consuming bait should delete it and clear the rod's bait.")
+
+	rod.strung = TRUE
+	water.fishing = new /datum/fishing_water()
+	water.fishing.min_fishing_time = 0
+	water.fishing.max_fishing_time = 0
+	water.fishing.fishing_loot = list("rare" = 1)
+	water.fishing.rare_fish_list = list(/mob/living/simple_animal/aquatic/fish/carp = 1)
+	TEST_ASSERT(water.attackby(rod, user), "Casting a fishing rod on water should be accepted.")
+	var/mob/living/simple_animal/aquatic/fish/carp/caught_carp = locate(/mob/living/simple_animal/aquatic/fish/carp) in water
+	TEST_ASSERT(caught_carp, "Fishing with a prepared rare fish list should spawn a carp.")
+	TEST_ASSERT(!rod.cast && !water.fishing.being_fished, "A completed cast should clear the rod and water busy flags.")
+	TEST_ASSERT(water.fishing.last_fished > 0, "A successful fishing attempt should set the fishing cooldown timestamp.")
+
+	var/obj/item/material/fishing_net/net = new(water)
+	var/mob/living/simple_animal/aquatic/fish/net_fish = new(water)
+	net.afterattack(net_fish, user, TRUE)
+	TEST_ASSERT_EQUAL(net_fish.loc, net, "A fishing net should capture an accepted fish mob.")
+	TEST_ASSERT_EQUAL(net.icon_state, "net_full", "A filled fishing net should use its full icon state.")
+	TEST_ASSERT_EQUAL(net.reach, 1, "A filled fishing net should have reduced reach.")
+	TEST_ASSERT_EQUAL(net.slowdown, 1, "A filled fishing net should be heavier.")
+	net.attack_self(user)
+	TEST_ASSERT_EQUAL(net_fish.loc, water, "Activating a filled fishing net should release its catch.")
+	TEST_ASSERT_EQUAL(net.icon_state, "net", "An emptied fishing net should return to its empty icon state.")
+	TEST_ASSERT_EQUAL(net.reach, 2, "An emptied fishing net should restore its reach.")
+	TEST_ASSERT_EQUAL(net.slowdown, 0.5, "An emptied fishing net should restore its weight.")
+
+	var/turf/unsimulated_beach = locate(tx, ty, tz)
+	if(unsimulated_beach)
+		unsimulated_beach.ChangeTurf(orig_type)
+	qdel(net_fish)
+	qdel(caught_carp)
+	qdel(net)
+	qdel(rod)
+	QDEL_IN(user, 1)
+	pass("Fishing rods, nets and fishable water turfs passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/barber_tools_and_wig
+	name = "FOUNDATION: Barber scissors, razor blade and wig"
+
+/datum/unit_test/foundation/barber_tools_and_wig/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for barber test.")
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	var/mob/living/carbon/human/target = new /mob/living/carbon/human(T)
+	TEST_ASSERT(user && target, "Barber test humans did not create.")
+
+	var/list/hair_styles = target.generate_valid_hairstyles()
+	TEST_ASSERT(length(hair_styles), "The target should have valid hairstyles.")
+	var/new_hair = null
+	for(var/hair_style in hair_styles)
+		if(hair_style != target.h_style)
+			new_hair = hair_style
+			break
+	TEST_ASSERT(new_hair, "The target should have an alternative hairstyle.")
+
+	var/obj/item/scissors/scissors = new(T)
+	TEST_ASSERT(scissors, "Scissors did not create.")
+	TEST_ASSERT(scissors.apply_haircut(target, user, new_hair), "Scissors should cut the target's hair.")
+	TEST_ASSERT_EQUAL(target.h_style, new_hair, "The target's hair should change to the chosen style.")
+	TEST_ASSERT(scissors.apply_haircut(target, user, "Definitely Not A Hairstyle") == FALSE, "Invalid hairstyles should be rejected.")
+	TEST_ASSERT_EQUAL(scissors.icon_state, "scissors", "Scissors should use the scissors sprite.")
+
+	var/obj/item/clothing/head/helmet/hat = new(T)
+	target.head = hat
+	hat.forceMove(target)
+	var/old_hair = target.h_style
+	TEST_ASSERT(scissors.apply_haircut(target, user, target.h_style) == FALSE, "Headgear covering hair should block haircuts.")
+	TEST_ASSERT_EQUAL(target.h_style, old_hair, "Blocked haircuts should not change hair.")
+	target.head = null
+	qdel(hat)
+
+	var/list/facial_styles = target.generate_valid_facial_hairstyles()
+	TEST_ASSERT(length(facial_styles), "The target should have valid facial hairstyles.")
+	var/new_facial = null
+	for(var/f_style in facial_styles)
+		if(f_style != target.f_style)
+			new_facial = f_style
+			break
+	TEST_ASSERT(new_facial, "The target should have an alternative facial hairstyle.")
+	var/obj/item/razor_blade/razor = new(T)
+	TEST_ASSERT(razor, "Razor blade did not create.")
+	TEST_ASSERT(razor.apply_shave(target, user, new_facial), "A razor should shave the target's facial hair.")
+	TEST_ASSERT_EQUAL(target.f_style, new_facial, "The target's facial hair should change to the chosen style.")
+	TEST_ASSERT(razor.apply_shave(target, user, "Definitely Not A Facial Style") == FALSE, "Invalid facial hairstyles should be rejected.")
+	qdel(razor)
+
+	var/obj/item/clothing/head/wig/wig = new(T)
+	var/current_hair = target.h_style
+	var/alt_hair = null
+	for(var/hair_style in hair_styles)
+		if(hair_style != current_hair)
+			alt_hair = hair_style
+			break
+	TEST_ASSERT(alt_hair, "The target should have another alternative hairstyle for wig testing.")
+	wig.wig_style = alt_hair
+	wig.equipped(target, slot_head)
+	TEST_ASSERT_EQUAL(target.h_style, alt_hair, "Wearing a wig should apply its stored hairstyle.")
+	wig.dropped(target)
+	TEST_ASSERT_EQUAL(target.h_style, current_hair, "Removing a wig should restore the previous hairstyle.")
+
+	qdel(wig)
+	qdel(scissors)
+	QDEL_IN(user, 1)
+	QDEL_IN(target, 1)
+	pass("Barber scissors, razor blade and wig passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/dartboard_lawn_darts
+	name = "FOUNDATION: Dartboard and lawn darts"
+
+/datum/unit_test/foundation/dartboard_lawn_darts/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for dartboard test.")
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	var/obj/structure/dartboard/board = new(T)
+	TEST_ASSERT(istype(board), "Dartboard did not create.")
+	TEST_ASSERT("dartboard" in icon_states(board.icon), "The small games icon file should contain the dartboard state.")
+	var/obj/item/dart/dart = new(T)
+	TEST_ASSERT("dart" in icon_states(dart.icon), "The small games icon file should contain the dart state.")
+	TEST_ASSERT(board.attackby(dart, user), "A dartboard should accept a thrown dart.")
+	TEST_ASSERT_EQUAL(board.darts_thrown, 1, "Scoring a dart should count one thrown dart.")
+	TEST_ASSERT(board.last_score >= 1 && board.last_score <= 60, "A dart score should be between 1 and 60.")
+	TEST_ASSERT_EQUAL(board.total_score, board.last_score, "The first dart should set the total score.")
+	TEST_ASSERT_EQUAL(dart.loc, T, "The dart should drop on the dartboard's turf after scoring.")
+	var/first_total = board.total_score
+	board.score_dart(dart, user)
+	TEST_ASSERT_EQUAL(board.darts_thrown, 2, "Scoring a second dart should increment the dart count.")
+	TEST_ASSERT_EQUAL(board.total_score, first_total + board.last_score, "Scoring a second dart should add to the total score.")
+	var/obj/item/storage/box/darts/box = new(T)
+	TEST_ASSERT(istype(box), "Lawn darts box did not create.")
+	TEST_ASSERT_EQUAL(length(box.contents), 3, "A lawn darts box should contain three darts.")
+	TEST_ASSERT(locate(/obj/item/dart) in box, "A lawn darts box should hold dart items.")
+	qdel(box)
+	qdel(dart)
+	qdel(board)
+	QDEL_IN(user, 1)
+	pass("Dartboard and lawn darts passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/go_board_and_yacht_dice
+	name = "FOUNDATION: Go board, go stones and yacht dice sheet"
+
+/datum/unit_test/foundation/go_board_and_yacht_dice/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for go board test.")
+	var/obj/item/goboard/board = new(T)
+	TEST_ASSERT(istype(board), "Go board did not create.")
+	TEST_ASSERT("goboard" in icon_states(board.icon), "The small games icon file should contain the go board state.")
+	TEST_ASSERT("stone_black" in icon_states(board.icon), "The small games icon file should contain the black stone state.")
+	TEST_ASSERT("stone_white" in icon_states(board.icon), "The small games icon file should contain the white stone state.")
+
+	TEST_ASSERT(board.place_stone(1, "black"), "Placing a black stone on the go board should succeed.")
+	TEST_ASSERT_EQUAL(board.stones["1"], "black", "The placed stone should be recorded at its intersection.")
+	TEST_ASSERT_EQUAL(board.remove_stone(1), "black", "Removing a stone should return its color.")
+	TEST_ASSERT(!board.stones["1"], "Removed stones should be cleared from the board.")
+	board.place_stone(2, "white")
+	board.place_stone(3, "black")
+	TEST_ASSERT_EQUAL(length(board.stones), 2, "The go board should track multiple placed stones.")
+
+	var/obj/item/gostone/black/black_stone = new(T)
+	var/obj/item/gostone/white/white_stone = new(T)
+	TEST_ASSERT_EQUAL(black_stone.stone_color, "black", "Black stones should report the black color.")
+	TEST_ASSERT_EQUAL(white_stone.stone_color, "white", "White stones should report the white color.")
+	TEST_ASSERT_EQUAL(black_stone.icon_state, "stone_black", "Black stones should use the black stone sprite.")
+	TEST_ASSERT_EQUAL(white_stone.icon_state, "stone_white", "White stones should use the white stone sprite.")
+
+	var/obj/item/storage/box/gostones/box = new(T)
+	TEST_ASSERT(locate(/obj/item/gostone/black) in box, "The go stone box should contain black stones.")
+	TEST_ASSERT(locate(/obj/item/gostone/white) in box, "The go stone box should contain white stones.")
+
+	var/obj/item/paper/yachtdice/sheet = new(T)
+	TEST_ASSERT(istype(sheet), "Yacht dice sheet did not create.")
+	TEST_ASSERT(length(sheet.info) > 0, "The yacht dice sheet should start with scorecard content.")
+	TEST_ASSERT(sheet.fields > 0, "The yacht dice sheet should have writable score fields.")
+	TEST_ASSERT(findtext(sheet.info, "Yacht"), "The yacht dice sheet should include a Yacht category.")
+
+	qdel(sheet)
+	qdel(box)
+	qdel(black_stone)
+	qdel(white_stone)
+	qdel(board)
+	pass("Go board, go stones and yacht dice sheet passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/aquarium_fishkeeping
+	name = "FOUNDATION: Aquarium and fishkeeping"
+
+/datum/unit_test/foundation/aquarium_fishkeeping/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for aquarium test.")
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	TEST_ASSERT(user, "Aquarium test human did not create.")
+
+	var/obj/structure/aquarium/aquarium = new(T)
+	TEST_ASSERT(istype(aquarium), "Aquarium did not create.")
+	TEST_ASSERT("aquarium_base" in icon_states(aquarium.icon), "Aquarium icon file should contain the base state.")
+	TEST_ASSERT("aquarium_glass" in icon_states(aquarium.icon), "Aquarium icon file should contain the glass state.")
+
+	var/obj/item/fish/goldfish/fish = new(T)
+	TEST_ASSERT(istype(fish), "Goldfish did not create.")
+	TEST_ASSERT("goldfish" in icon_states(fish.icon), "Aquarium icon file should contain the goldfish state.")
+	TEST_ASSERT_EQUAL(fish.required_fluid_type, AQUARIUM_FLUID_FRESHWATER, "Goldfish should require freshwater.")
+	TEST_ASSERT_EQUAL(fish.stable_population, 3, "Goldfish should have a stable population of three.")
+	TEST_ASSERT(aquarium.attackby(fish, user), "An aquarium should accept a fish.")
+	TEST_ASSERT_EQUAL(fish.loc, aquarium, "An inserted fish should be stored in the aquarium.")
+	TEST_ASSERT(fish.proper_environment(), "A goldfish should be comfortable in default aquarium conditions.")
+
+	var/obj/item/fish_feed/feed = new(T)
+	fish.last_feeding = 0
+	TEST_ASSERT(aquarium.attackby(feed, user), "An aquarium should accept fish feed.")
+	TEST_ASSERT(fish.last_feeding > 0, "Feeding an aquarium should update the fish feeding timestamp.")
+
+	var/obj/item/fish/goldfish/second_fish = new(T)
+	aquarium.attackby(second_fish, user)
+	fish.last_feeding = world.time
+	second_fish.last_feeding = world.time
+	fish.last_breeding = world.time - fish.breeding_timeout - 1
+	second_fish.last_breeding = world.time - second_fish.breeding_timeout - 1
+	fish.health = initial(fish.health)
+	second_fish.health = initial(second_fish.health)
+	aquarium.allow_breeding = TRUE
+	fish.try_to_reproduce()
+	var/goldfish_count = 0
+	for(var/obj/item/fish/goldfish/existing in aquarium.contents)
+		goldfish_count++
+	TEST_ASSERT(goldfish_count >= 3, "Breeding two goldfish in a breeding aquarium should create a new goldfish.")
+
+	aquarium.fluid_type = AQUARIUM_FLUID_SALTWATER
+	TEST_ASSERT(!fish.proper_environment(), "A goldfish should not tolerate saltwater.")
+	fish.adjust_health(0)
+	TEST_ASSERT_EQUAL(fish.status, FISH_DEAD, "A fish reduced to zero health should die.")
+	aquarium.fluid_type = AQUARIUM_FLUID_FRESHWATER
+
+	var/obj/item/fish/goldfish/cased_fish = new(T)
+	var/obj/item/storage/fish_case/case = new(T)
+	TEST_ASSERT(case.attackby(cased_fish, user), "A fish case should accept a fish.")
+	TEST_ASSERT(case.contained_fish == cased_fish && cased_fish.in_stasis, "A fish inside a stasis case should be held in stasis.")
+	TEST_ASSERT_EQUAL(cased_fish.loc, case, "A cased fish should be stored in the case.")
+	case.attack_self(user)
+	TEST_ASSERT(isnull(case.contained_fish) && !cased_fish.in_stasis, "Releasing a fish case should remove the fish from stasis.")
+	TEST_ASSERT(cased_fish.loc != case, "Releasing a fish case should remove the fish from the case.")
+
+	var/obj/item/storage/fish_case/random/freshwater/random_case = new(T)
+	TEST_ASSERT(random_case.contained_fish, "A random freshwater fish case should contain a fish.")
+	TEST_ASSERT(random_case.contained_fish.in_stasis, "A random fish case should hold its fish in stasis.")
+	TEST_ASSERT(random_case.contained_fish.required_fluid_type == AQUARIUM_FLUID_FRESHWATER || random_case.contained_fish.required_fluid_type == AQUARIUM_FLUID_ANADROMOUS, "A freshwater fish case should contain a freshwater-compatible fish.")
+
+	var/obj/item/aquarium_kit/kit = new(T)
+	var/aquarium_count_before = 0
+	for(var/obj/structure/aquarium/A in T)
+		aquarium_count_before++
+	kit.attack_self(user)
+	var/aquarium_count_after = 0
+	for(var/obj/structure/aquarium/A in T)
+		aquarium_count_after++
+	TEST_ASSERT_EQUAL(aquarium_count_after, aquarium_count_before + 1, "Using an aquarium kit should build a new aquarium.")
+	TEST_ASSERT(QDELETED(kit), "Using an aquarium kit should consume it.")
+
+	var/obj/item/book/fish_catalog/catalog = new(T)
+	TEST_ASSERT(istype(catalog), "Fish catalog did not create.")
+
+	qdel(catalog)
+	qdel(random_case)
+	qdel(case)
+	qdel(cased_fish)
+	qdel(feed)
+	qdel(second_fish)
+	qdel(fish)
+	for(var/obj/structure/aquarium/A in T)
+		qdel(A)
+	QDEL_IN(user, 1)
+	pass("Aquarium and fishkeeping passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/clothing_booth
+	name = "FOUNDATION: Clothing booth outfits and payment"
+
+/datum/unit_test/foundation/clothing_booth/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for clothing booth test.")
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	var/obj/machinery/clothingbooth/booth = new(T)
+	TEST_ASSERT(istype(booth), "Clothing booth did not create.")
+	TEST_ASSERT(length(booth.outfits) >= 7, "Clothing booth should populate its outfit catalogue.")
+	var/datum/clothingbooth_outfit/security/security_outfit = null
+	for(var/datum/clothingbooth_outfit/outfit in booth.outfits)
+		if(istype(outfit, /datum/clothingbooth_outfit/security))
+			security_outfit = outfit
+			break
+	TEST_ASSERT(security_outfit, "Clothing booth should include a security outfit.")
+
+	var/obj/item/spacecash/bundle/c10/cash = new(T)
+	cash.worth = 25
+	TEST_ASSERT(booth.attackby(cash, user), "A clothing booth should accept cash.")
+	TEST_ASSERT_EQUAL(booth.credits, 25, "Inserting cash should add its worth to the booth credits.")
+	TEST_ASSERT(QDELETED(cash), "Inserted cash should be consumed.")
+
+	booth.everything_is_free = FALSE
+	booth.credits = 0
+	TEST_ASSERT(booth.purchase_outfit(security_outfit, user) == FALSE, "A booth without enough credits should not dispense an outfit.")
+	TEST_ASSERT_EQUAL(booth.credits, 0, "Failed purchases should not alter credits.")
+
+	var/uniforms_before = 0
+	for(var/obj/item/clothing/under/rank/security/uniform in T)
+		uniforms_before++
+	booth.credits = security_outfit.price
+	TEST_ASSERT(booth.purchase_outfit(security_outfit, user), "A booth with enough credits should dispense an outfit.")
+	TEST_ASSERT_EQUAL(booth.credits, 0, "A successful purchase should deduct the outfit price.")
+	var/uniforms_after = 0
+	for(var/obj/item/clothing/under/rank/security/uniform in T)
+		uniforms_after++
+	TEST_ASSERT_EQUAL(uniforms_after, uniforms_before + 1, "Purchasing an outfit should spawn its clothing items on the booth turf.")
+
+	booth.emag_act(1, user)
+	TEST_ASSERT(booth.everything_is_free, "Emagging a clothing booth should enable free dispensing.")
+	booth.credits = 0
+	TEST_ASSERT(booth.purchase_outfit(security_outfit, user), "A free-mode booth should dispense outfits without credits.")
+
+	for(var/obj/item/clothing/under/rank/security/uniform in T)
+		qdel(uniform)
+	for(var/obj/item/clothing/gloves/thick/gloves in T)
+		qdel(gloves)
+	for(var/obj/item/clothing/shoes/black/shoes in T)
+		qdel(shoes)
+	qdel(booth)
+	QDEL_IN(user, 1)
+	pass("Clothing booth outfits and payment passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/material_statues
+	name = "FOUNDATION: Material and decorative statues"
+
+/datum/unit_test/foundation/material_statues/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for material statue test.")
+	var/obj/structure/statue/base_statue = new(T)
+	TEST_ASSERT_EQUAL(base_statue.icon_state, "human_male", "The base statue should retain its map-compatible icon state.")
+	qdel(base_statue)
+	var/area/statue_area = get_area(T)
+	var/beauty_before = statue_area.total_beauty
+
+	var/obj/structure/statue/gold/hos/gold_statue = new(T)
+	TEST_ASSERT(istype(gold_statue), "Gold marshal statue did not create.")
+	TEST_ASSERT_EQUAL(gold_statue.icon_state, "hos", "Gold marshal statue should use its designated icon state.")
+	TEST_ASSERT("hos" in icon_states(gold_statue.icon), "Statue icon file should contain the hos state.")
+	TEST_ASSERT("nuke" in icon_states(gold_statue.icon), "Statue icon file should contain the nuke state.")
+	TEST_ASSERT("marx" in icon_states(gold_statue.icon), "Statue icon file should contain the marx state.")
+	TEST_ASSERT(statue_area.total_beauty >= beauty_before + gold_statue.impressiveness, "Statues should contribute area beauty through the beauty element.")
+
+	var/obj/structure/statue/sandstone/venus/venus = new(T)
+	TEST_ASSERT(istype(venus), "Large venus statue did not create.")
+	TEST_ASSERT_EQUAL(venus.icon_state, "venus", "Venus statue should use the venus icon state.")
+	TEST_ASSERT("venus" in icon_states('icons/obj/statuelarge.dmi'), "Large statue icon file should contain the venus state.")
+
+	var/obj/structure/statue/elder_atmosian/elder = new(T)
+	TEST_ASSERT(istype(elder), "Elder Atmosian statue did not create.")
+	TEST_ASSERT_EQUAL(elder.impressiveness, 100, "Elder Atmosian statue should have a high impressiveness value.")
+
+	qdel(elder)
+	qdel(venus)
+	qdel(gold_statue)
+	pass("Material and decorative statues passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/scp_containment_lighting_recovery
+	name = "FOUNDATION: Contained SCPs do not trigger or strand breach lighting"
+
+/datum/unit_test/foundation/scp_containment_lighting_recovery/start_test()
+	if(!GLOB.zone_lighting_controllers || !length(GLOB.zone_lighting_controllers))
+		init_zone_lighting_controllers()
+	var/datum/zone_lighting_controller/C = get_zone_lighting_controller("testzone")
+	TEST_ASSERT(C, "Test zone lighting controller should exist.")
+	C.breach_mode = FALSE
+	C.breach_phase = 1
+	C.current_color = C.get_default_color()
+	C.current_brightness = C.get_default_brightness()
+	C.current_range = C.get_default_range()
+	C.target_color = C.current_color
+	C.target_brightness = C.current_brightness
+	C.target_range = C.current_range
+	trigger_zone_breach_lighting("testzone")
+	TEST_ASSERT(C.breach_mode && C.target_color == "#8b0000", "Breach lighting should enter breach mode.")
+	C.next_breach_check = 0
+	C.Process()
+	TEST_ASSERT(!C.breach_mode, "Breach lighting should restore when its zone has no active breach.")
+	var/list/expected_profile = C.get_security_light_profile(scp_current_security_tag())
+	TEST_ASSERT(C.target_color == expected_profile["color"], "Restored lighting should use the current security profile.")
+
+	var/area/zone_area
+	for(var/area/area_candidate in world)
+		if(istype(area_candidate, /area/site53/uhcz/scp1507containment))
+			zone_area = area_candidate
+			break
+	TEST_ASSERT(zone_area, "SCP-1507 containment area should exist on the map.")
+	if(zone_area)
+		var/turf/zone_turf
+		for(var/turf/candidate_turf in zone_area.contents)
+			if(!candidate_turf.density)
+				zone_turf = candidate_turf
+				break
+		TEST_ASSERT(zone_turf, "SCP-1507 containment area should contain a floor turf.")
+		if(zone_turf)
+			var/mob/living/simple_animal/hostile/retaliate/scp1507/contained_scp = new(zone_turf)
+			TEST_ASSERT(contained_scp.scp_containment_system, "Contained test SCP should have a containment system.")
+			var/datum/scp_containment_system/CS = contained_scp.scp_containment_system
+			TEST_ASSERT(CS.in_containment(), "SCP placed in its containment area should count as contained.")
+			var/datum/zone_lighting_controller/hcz = get_zone_lighting_controller(SCP_ZONE_HCZ)
+			hcz.breach_mode = FALSE
+			CS.containment_integrity = 0
+			CS.containment_state = CONTAINMENT_STATE_CRITICAL
+			CS.progress_containment()
+			TEST_ASSERT(CS.containment_state != CONTAINMENT_STATE_BREACHED, "A contained SCP should not enter the breached state from observation drain.")
+			TEST_ASSERT(CS.containment_integrity > 0, "A contained SCP should begin recovering containment integrity.")
+			TEST_ASSERT(!hcz.breach_mode, "A contained SCP should not trigger zone breach lighting.")
+			TEST_ASSERT(!contained_scp.SCP.research || contained_scp.SCP.research.containment_status != SCP_BREACHED, "A contained SCP should not be marked breached in research records.")
+			qdel(contained_scp)
+	pass("Contained SCPs do not trigger or strand breach lighting.")
+	return 1

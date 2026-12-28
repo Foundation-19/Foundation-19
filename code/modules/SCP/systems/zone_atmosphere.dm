@@ -28,6 +28,8 @@ GLOBAL_LIST_EMPTY(zone_lighting_controllers)
 	var/breach_phase = 1
 	var/sequence_interval = 15 SECONDS
 	var/next_sequence_step = 0
+	var/breach_check_interval = 5 SECONDS
+	var/next_breach_check = 0
 
 /datum/zone_lighting_controller/New(zone)
 	zone_id = zone
@@ -184,6 +186,10 @@ GLOBAL_LIST_EMPTY(zone_lighting_controllers)
 /datum/zone_lighting_controller/Process()
 	if(!active)
 		return PROCESS_KILL
+	if(breach_mode && world.time >= next_breach_check)
+		next_breach_check = world.time + breach_check_interval
+		if(!scp_zone_has_active_breach(zone_id))
+			restore_zone_lighting(zone_id)
 	if(breach_mode && world.time >= next_sequence_step)
 		breach_phase = (breach_phase % 2) + 1
 		target_color = breach_phase == 1 ? "#8b0000" : "#4a0000"
@@ -364,13 +370,29 @@ GLOBAL_LIST_EMPTY(zone_lighting_controllers)
 	sound_file = 'sounds/ambience/ambiatm1.ogg'
 	sound_volume = 20
 
+/proc/scp_atom_is_breached(atom/A)
+	if(!A || QDELETED(A) || !A.SCP)
+		return FALSE
+	var/datum/scp/scp_datum = A.SCP
+	if(scp_datum.research && scp_datum.research.containment_status == SCP_BREACHED)
+		return TRUE
+	if(istype(A, /mob/living/scp))
+		var/mob/living/scp/scp_mob = A
+		if(scp_mob.breached || scp_mob.containment_status == SCP_STATUS_BREACHED)
+			return TRUE
+	if(scp_datum.designation && SSscp_persistence && SSscp_persistence.manager)
+		var/datum/scp_instance/instance = SSscp_persistence.manager.get_instance(scp_datum.designation)
+		if(instance && instance.containment_status == "breached")
+			return TRUE
+	return FALSE
+
 /proc/scp_zone_has_active_breach(zone)
 	if(!zone)
 		return FALSE
 	for(var/atom/A in GLOB.SCP_list)
-		if(QDELETED(A) || !A.SCP || !A.SCP.research)
+		if(QDELETED(A) || !A.SCP)
 			continue
-		if(A.SCP.research.containment_status != SCP_BREACHED)
+		if(!scp_atom_is_breached(A))
 			continue
 		if(scp_zone_of(get_area(A)) == zone)
 			return TRUE

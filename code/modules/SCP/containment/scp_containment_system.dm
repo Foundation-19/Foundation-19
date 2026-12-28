@@ -137,28 +137,39 @@
 		return ""
 	return "[owner.SCP.designation]"
 
-// Inside own registered containment zone (or any zone when unregistered).
-/datum/scp_containment_system/proc/in_containment()
-	var/area/A = get_area(get_turf(owner))
-	if(!A)
+/proc/scp_atom_in_containment_zone(atom/A)
+	if(!A || QDELETED(A) || !A.SCP)
 		return FALSE
-	var/datum/containment_zone/CZ = A.get_containment_zone()
-	if(!CZ)
+	var/area/Ar = get_area(A)
+	if(!Ar)
 		return FALSE
-	// Generous: the SCP's zone, or any zone if ours isn't registered.
-	if(!CZ.scp_designation || "[CZ.scp_designation]" == get_scp_id())
-		return TRUE
+	var/desg = A.SCP.designation
+	for(var/datum/containment_zone/CZ in GLOB.containment_zones)
+		if(CZ.scp_designation && "[CZ.scp_designation]" != "[desg]")
+			continue
+		if(CZ.is_in_zone_area(Ar))
+			return TRUE
 	return FALSE
 
+// Inside own registered containment zone (or any zone when unregistered).
+/datum/scp_containment_system/proc/in_containment()
+	if(!owner)
+		return FALSE
+	return scp_atom_in_containment_zone(owner)
+
 /datum/scp_containment_system/proc/progress_containment()
-	if(containment_integrity <= 0)
+	var/contained = in_containment()
+	if(contained)
+		if(containment_state == CONTAINMENT_STATE_BREACHED)
+			containment_state = CONTAINMENT_STATE_CRITICAL
+			if(owner && owner.SCP && owner.SCP.research && owner.SCP.research.containment_status == SCP_BREACHED)
+				owner.SCP.research.set_containment_status(SCP_CONTAINED)
+		containment_integrity = min(100, containment_integrity + 0.02)
+	else if(containment_integrity <= 0)
 		if(containment_state != CONTAINMENT_STATE_BREACHED)
 			containment_state = CONTAINMENT_STATE_BREACHED
 			on_breach()
 		return
-
-	if(in_containment())
-		containment_integrity = min(100, containment_integrity + 0.02)
 	else
 		containment_integrity -= progression_rate
 	if(observer_count > 0)
@@ -270,7 +281,12 @@
 /datum/scp_containment_system/proc/on_breach()
 	if(!owner)
 		return
-	hook_scp_breach(get_scp_id(), owner)
+	if(in_containment())
+		return
+	if(owner.SCP && owner.SCP.research)
+		owner.SCP.research.set_containment_status(SCP_BREACHED)
+	else
+		hook_scp_breach(get_scp_id(), owner)
 	owner.visible_message(SPAN_DANGER("[owner] breaks free from containment!"), SPAN_USERDANGER("You have broken free!"))
 
 /datum/scp_containment_system/proc/spend_resource(resource_type, amount)
