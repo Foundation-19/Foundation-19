@@ -15,6 +15,16 @@
 #define POWER_USE_IDLE   1
 #define POWER_USE_ACTIVE 2
 
+// Supermatter crystal monitoring status levels.
+#define SUPERMATTER_ERROR -1        // Unknown status.
+#define SUPERMATTER_INACTIVE 0      // No or minimal energy.
+#define SUPERMATTER_NORMAL 1        // Normal operation.
+#define SUPERMATTER_NOTIFY 2        // Ambient temperature above 80% of critical.
+#define SUPERMATTER_WARNING 3       // Ambient temperature above critical or integrity damaged.
+#define SUPERMATTER_DANGER 4        // Integrity below 50%.
+#define SUPERMATTER_EMERGENCY 5     // Integrity below 25%.
+#define SUPERMATTER_DELAMINATING 6  // Crystal is exploding or pulling matter in.
+
 // Channel numbers for power.
 #define POWER_CHAN -1 // Use default channel
 #define EQUIP   1

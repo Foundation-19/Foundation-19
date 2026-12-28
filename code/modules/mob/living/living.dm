@@ -105,6 +105,9 @@ default behaviour is:
 			return
 
 		now_pushing = 1
+		if (!AM || AM.z != z)
+			now_pushing = 0
+			return
 		if (istype(AM, /mob/living))
 			var/mob/living/tmob = AM
 
@@ -215,6 +218,8 @@ default behaviour is:
 
 /mob/living/proc/can_swap_with(mob/living/tmob)
 	if(!tmob) return
+	if(tmob.z != z)
+		return 0
 	if(tmob.buckled || buckled || tmob.anchored)
 		return 0
 	//BubbleWrap: people in handcuffs are always switched around as if they were on 'help' intent to prevent a person being pulled from being seperated from their puller

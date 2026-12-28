@@ -806,3 +806,54 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 
 /obj/machinery/mineral/equipment_vendor/survey/spend_points(obj/item/card/id/id, amount)
 	id.survey_points -= amount
+
+/obj/item/lazarus_injector
+	name = "lazarus injector"
+	desc = "An injector with a cocktail of nanomachines and chemicals, this device can seemingly raise animals from the dead, making them become friendly to the user. Unfortunately, the process is useless on higher forms of life and incredibly costly, so these were hidden in storage until an executive thought they'd be great motivation for some of their employees."
+	icon = 'icons/obj/syringe.dmi'
+	icon_state = "hypo"
+	item_state = "hypo"
+	throwforce = 0
+	w_class = ITEM_SIZE_SMALL
+	throw_range = 5
+	/// Can this still be used?
+	var/loaded = TRUE
+	/// Injector malfunctioning?
+	var/malfunctioning = FALSE
+
+/obj/item/lazarus_injector/attack(mob/living/M, mob/living/user, target_zone, animate = TRUE)
+	if(!loaded || !isanimal(M))
+		return ..()
+	var/mob/living/simple_animal/target_animal = M
+	if(target_animal.stat != DEAD)
+		to_chat(user, SPAN_INFO("\The [src] is only effective on the dead."))
+		return TRUE
+	if(ishostile(target_animal))
+		var/mob/living/simple_animal/hostile/target_hostile = target_animal
+		if(malfunctioning)
+			target_hostile.faction = "lazarus_[REF(user)]"
+			target_hostile.attack_same = TRUE
+			target_hostile.friends += user
+			log_game("[key_name(user)] has revived hostile mob [key_name(target_animal)] with a malfunctioning lazarus injector")
+		else
+			target_hostile.faction = MOB_FACTION_NEUTRAL
+			target_hostile.attack_same = FALSE
+	else
+		target_animal.faction = MOB_FACTION_NEUTRAL
+	target_animal.revive()
+	loaded = FALSE
+	user.visible_message(SPAN_NOTICE("[user] injects \the [target_animal] with \the [src], reviving it."))
+	playsound(src, 'sounds/effects/refill.ogg', 50, TRUE)
+	return TRUE
+
+/obj/item/lazarus_injector/emp_act(severity)
+	..()
+	if(!malfunctioning)
+		malfunctioning = TRUE
+
+/obj/item/lazarus_injector/examine(mob/user, distance)
+	. = ..()
+	if(!loaded)
+		to_chat(user, SPAN_INFO("\The [src] is empty."))
+	if(malfunctioning)
+		to_chat(user, SPAN_INFO("The display on \the [src] seems to be flickering."))

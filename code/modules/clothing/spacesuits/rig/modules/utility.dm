@@ -61,6 +61,14 @@
 	origin_tech = list(TECH_MATERIAL = 6, TECH_POWER = 4, TECH_ENGINEERING = 6)
 	device = /obj/item/pickaxe/diamonddrill
 
+/obj/item/rig_module/device/drill/basic
+	name = "hardsuit basic drill"
+	desc = "A lighter industrial drill for standard excavation work."
+	interface_desc = "A basic industrial drill."
+	use_power_cost = 1800
+	origin_tech = list(TECH_MATERIAL = 2, TECH_POWER = 3, TECH_ENGINEERING = 2)
+	device = /obj/item/pickaxe/drill
+
 /obj/item/rig_module/device/anomaly_scanner
 	name = "anomaly scanner module"
 	desc = "You think it's called an Elder Sarsparilla or something."

@@ -44,6 +44,9 @@
 //SCP
 #define LANGUAGE_EYEPOD				"Eyepod"
 #define LANGUAGE_PLAGUESPEAK_GLOBAL	"Plaguespeak"
+#define LANGUAGE_APHASIA			"Gibbering"
+#define LANGUAGE_BUZZWORDS			"Buzzwords"
+#define LANGUAGE_CODESPEAK			"Codespeak"
 
 // Language flags.
 /// Language is available if the speaker is whitelisted.

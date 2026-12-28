@@ -122,8 +122,6 @@ var/ascii_reset = "[ascii_esc]\[0m"
 		var/datum/unit_test/d = test
 		if(test == initial(d.template))
 			continue
-		if(!(test in list(/datum/unit_test/foundation/text_prefix_suffix_helpers, /datum/unit_test/foundation/abstract_type_annotations, /datum/unit_test/material_definitions_shall_be_valid, /datum/unit_test/quirk_names_shall_be_unique, /datum/unit_test/reagent_reaction_definitions_shall_be_valid, /datum/unit_test/reagent_thermal_products_shall_be_valid, /datum/unit_test/bsp_tree_allocation)))
-			continue
 		. += d
 
 /proc/do_unit_test(datum/unit_test/test, end_time, skip_disabled_tests = TRUE)

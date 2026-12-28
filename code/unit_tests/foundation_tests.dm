@@ -4616,3 +4616,596 @@
 	TEST_ASSERT(is_abstract(/datum/quirk), "is_abstract() should identify an abstract type.")
 	TEST_ASSERT(!is_abstract(/datum/quirk/sturdy), "is_abstract() should reject a concrete type.")
 	return 1
+
+/datum/unit_test/foundation/supermatter_and_shutoff_monitors
+	name = "FOUNDATION: Supermatter and shutoff valve monitors"
+
+/datum/unit_test/foundation/supermatter_and_shutoff_monitors/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for monitor test.")
+
+	var/obj/machinery/power/supermatter/sm = new(T)
+	TEST_ASSERT(sm, "Supermatter crystal did not create.")
+	TEST_ASSERT_EQUAL(sm.get_status(), SUPERMATTER_INACTIVE, "An unpowered supermatter should report inactive.")
+	sm.crystal_power = 50
+	TEST_ASSERT_EQUAL(sm.get_status(), SUPERMATTER_NORMAL, "A stable powered supermatter should report normal.")
+	sm.crystal_damage = 100
+	TEST_ASSERT_EQUAL(sm.get_status(), SUPERMATTER_WARNING, "A damaged supermatter should report warning.")
+	sm.crystal_damage = 600
+	TEST_ASSERT_EQUAL(sm.get_status(), SUPERMATTER_DANGER, "A supermatter below 50% integrity should report danger.")
+	sm.crystal_damage = 800
+	TEST_ASSERT_EQUAL(sm.get_status(), SUPERMATTER_EMERGENCY, "A supermatter below 25% integrity should report emergency.")
+	sm.exploded = TRUE
+	TEST_ASSERT_EQUAL(sm.get_status(), SUPERMATTER_DELAMINATING, "An exploded supermatter should report delaminating.")
+	sm.exploded = FALSE
+	sm.crystal_damage = 0
+	TEST_ASSERT(isnum(sm.get_epr()) && sm.get_epr() >= 0, "Supermatter EPR should be a non-negative number.")
+
+	var/obj/machinery/computer/station_alert/host = new(T)
+	TEST_ASSERT(host, "Monitor test host console did not create.")
+	sm.crystal_power = 50
+	var/datum/tgui_module/supermatter_monitor/monitor = new(host)
+	TEST_ASSERT(monitor, "Supermatter monitor module did not create.")
+	monitor.refresh()
+	TEST_ASSERT(sm in monitor.supermatters, "Supermatter monitor did not detect the test crystal.")
+	TEST_ASSERT_EQUAL(monitor.get_status(), SUPERMATTER_NORMAL, "Supermatter monitor should aggregate crystal status.")
+
+	var/datum/tgui/mock_ui = new(null, monitor, "MonitorTest")
+	var/list/list_data = monitor.tgui_data(null)
+	TEST_ASSERT(!list_data["active"], "Supermatter monitor should start on the crystal list.")
+	TEST_ASSERT(islist(list_data["supermatters"]) && length(list_data["supermatters"]) >= 1, "Supermatter list data missing.")
+	TEST_ASSERT_EQUAL(monitor.tgui_act("set", list("set" = "[sm.uid]"), mock_ui, GLOB.default_tgui_state), TRUE, "Selecting a supermatter should succeed.")
+	TEST_ASSERT(monitor.active == sm, "Supermatter monitor did not select the requested crystal.")
+	var/list/active_data = monitor.tgui_data(null)
+	TEST_ASSERT(active_data["active"], "Supermatter monitor should switch to the active view.")
+	TEST_ASSERT_EQUAL(active_data["SM_integrity"], sm.get_integrity(), "Active data should include crystal integrity.")
+	TEST_ASSERT_EQUAL(active_data["SM_power"], sm.crystal_power, "Active data should include crystal power.")
+	TEST_ASSERT(isnum(active_data["SM_ambienttemp"]) && isnum(active_data["SM_ambientpressure"]), "Active data should include chamber atmosphere.")
+	TEST_ASSERT(isnum(active_data["SM_EPR"]), "Active data should include chamber EPR.")
+	TEST_ASSERT(isnum(active_data["SM_gas_O2"]) && isnum(active_data["SM_gas_N2"]), "Active data should include gas composition.")
+	TEST_ASSERT_EQUAL(monitor.tgui_act("clear", list(), mock_ui, GLOB.default_tgui_state), TRUE, "Clearing the active crystal should succeed.")
+	TEST_ASSERT(isnull(monitor.active), "Supermatter monitor should clear its active crystal.")
+
+	var/datum/computer_file/program/supermatter_monitor/program = new()
+	var/datum/tgui_module/supermatter_monitor/program_monitor = new(host)
+	program.TM = program_monitor
+	sm.crystal_damage = 600
+	program_monitor.refresh()
+	TEST_ASSERT(program.process_tick(), "Supermatter monitor program tick should succeed.")
+	TEST_ASSERT_EQUAL(program.program_icon_state, "smmon_[SUPERMATTER_DANGER]", "Supermatter monitor program should update its icon state.")
+	TEST_ASSERT_EQUAL(program.ui_header, "smmon_[SUPERMATTER_DANGER].gif", "Supermatter monitor program should update its header.")
+	program.TM = null
+
+	var/obj/machinery/atmospherics/valve/shutoff/valve = new(T)
+	TEST_ASSERT(valve, "Shutoff valve did not create.")
+	var/datum/tgui_module/shutoff_monitor/shutoff = new(host)
+	var/list/shutoff_data = shutoff.tgui_data(null)
+	TEST_ASSERT(islist(shutoff_data["valves"]) && length(shutoff_data["valves"]) >= 1, "Shutoff monitor did not list any valves.")
+	var/list/valve_entry
+	for(var/list/entry in shutoff_data["valves"])
+		if(entry["ref"] == REF(valve))
+			valve_entry = entry
+			break
+	TEST_ASSERT(valve_entry, "Shutoff monitor did not list the test valve.")
+	TEST_ASSERT(valve_entry["enabled"], "Shutoff valve should be automatic by default.")
+	TEST_ASSERT(valve_entry["open"], "Shutoff valve should start open.")
+	TEST_ASSERT_EQUAL(shutoff.tgui_act("toggle_enable", list("valve" = REF(valve)), mock_ui, GLOB.default_tgui_state), TRUE, "Toggling valve automation should succeed.")
+	TEST_ASSERT(!valve.close_on_leaks, "Shutoff monitor did not disable the valve automatic circuit.")
+	TEST_ASSERT_EQUAL(shutoff.tgui_act("toggle_enable", list("valve" = REF(valve)), mock_ui, GLOB.default_tgui_state), TRUE, "Re-enabling valve automation should succeed.")
+	TEST_ASSERT(valve.close_on_leaks, "Shutoff monitor did not re-enable the valve automatic circuit.")
+	valve.close()
+	TEST_ASSERT(!valve.open, "Shutoff valve did not close.")
+	TEST_ASSERT_EQUAL(shutoff.tgui_act("toggle_open", list("valve" = REF(valve)), mock_ui, GLOB.default_tgui_state), TRUE, "Toggling valve state should succeed.")
+	TEST_ASSERT(valve.open, "Shutoff monitor did not reopen the valve.")
+
+	var/obj/machinery/computer/shutoff_monitor/console = new(T)
+	TEST_ASSERT(console && istype(console.monitor, /datum/tgui_module/shutoff_monitor), "Shutoff monitor console should create its module.")
+	var/obj/item/stock_parts/circuitboard/shutoff_monitor/board = new(T)
+	TEST_ASSERT(board && board.build_path == /obj/machinery/computer/shutoff_monitor, "Shutoff monitor circuitboard should build the monitor console.")
+
+	qdel(board)
+	qdel(console)
+	qdel(valve)
+	qdel(monitor)
+	qdel(program_monitor)
+	qdel(host)
+	qdel(sm)
+	qdel(mock_ui)
+
+	pass("Supermatter and shutoff valve monitors passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/autosurgeon_implants
+	name = "FOUNDATION: Autosurgeon organ and augment installation"
+
+/datum/unit_test/foundation/autosurgeon_implants/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for autosurgeon test.")
+
+	var/mob/living/carbon/human/patient = new /mob/living/carbon/human(T)
+	var/mob/living/carbon/human/surgeon = new /mob/living/carbon/human(T)
+	TEST_ASSERT(patient && surgeon, "Autosurgeon test humans did not create.")
+
+	var/obj/item/autosurgeon/auto = new(T)
+	TEST_ASSERT(auto && !auto.storedorgan, "An empty autosurgeon should start without a stored organ.")
+	TEST_ASSERT_EQUAL(auto.uses, -1, "The base autosurgeon should have infinite uses.")
+
+	var/obj/item/organ/internal/appendix/donor = new(T)
+	TEST_ASSERT(donor, "Test appendix did not create.")
+	surgeon.put_in_active_hand(donor)
+	auto.attackby(donor, surgeon)
+	TEST_ASSERT_EQUAL(auto.storedorgan, donor, "Autosurgeon did not accept a loaded internal organ.")
+	TEST_ASSERT_EQUAL(donor.loc, auto, "Loaded organ should be stored inside the autosurgeon.")
+	TEST_ASSERT(findtext(auto.name, donor.name), "Autosurgeon name should reflect its stored organ.")
+
+	var/obj/item/organ/internal/appendix/old_appendix = patient.internal_organs_by_name[BP_APPENDIX]
+	TEST_ASSERT(old_appendix, "Test human should start with an appendix.")
+	old_appendix.removed(null, 1)
+	qdel(old_appendix)
+	TEST_ASSERT(!patient.internal_organs_by_name[BP_APPENDIX], "Removing the appendix should clear its slot.")
+	TEST_ASSERT(auto.use_on_target(surgeon, patient), "Autosurgeon failed to install a valid organ.")
+	TEST_ASSERT_EQUAL(patient.internal_organs_by_name[BP_APPENDIX], donor, "Installed organ did not occupy the expected slot.")
+	TEST_ASSERT_EQUAL(donor.owner, patient, "Installed organ should belong to the patient.")
+	TEST_ASSERT(donor in patient.internal_organs, "Installed organ should be tracked in the patient's internal organs.")
+	TEST_ASSERT(isnull(auto.storedorgan), "Autosurgeon should empty itself after a successful installation.")
+
+	var/obj/item/autosurgeon/medical_hud/med = new(T)
+	TEST_ASSERT(med && istype(med.storedorgan, /obj/item/organ/internal/augment/active/hud/health), "Medical autosurgeon did not start loaded with a health HUD augment.")
+	TEST_ASSERT_EQUAL(med.uses, 1, "Medical autosurgeon should be single use.")
+	var/obj/item/organ/internal/augment/hud_aug = med.storedorgan
+	med.attack_self(patient)
+	TEST_ASSERT_EQUAL(patient.internal_organs_by_name[BP_AUGMENT_EYES], hud_aug, "Health HUD augment did not install into the eye augment slot.")
+	TEST_ASSERT_EQUAL(hud_aug.owner, patient, "Installed augment should belong to the patient.")
+	var/obj/item/organ/external/head_organ = patient.get_organ(BP_HEAD)
+	TEST_ASSERT(hud_aug in head_organ.internal_organs, "Installed augment should be tracked on the head.")
+	TEST_ASSERT_EQUAL(med.uses, 0, "Medical autosurgeon should consume its single use.")
+	TEST_ASSERT_EQUAL(med.name, "medical autosurgeon", "Autosurgeon name should reset after use.")
+	TEST_ASSERT(!med.can_install(patient, surgeon), "A used autosurgeon should reject further installations.")
+
+	var/obj/item/autosurgeon/medical_hud/duplicate = new(T)
+	TEST_ASSERT(!duplicate.can_install(patient, surgeon), "Autosurgeon should reject an augment whose slot is already occupied.")
+	var/obj/item/organ/internal/augment/duplicate_augment = duplicate.storedorgan
+	qdel(duplicate)
+	qdel(duplicate_augment)
+
+	var/obj/item/autosurgeon/reusable = new(T)
+	var/obj/item/organ/internal/appendix/spare_appendix = new(T)
+	TEST_ASSERT(reusable && spare_appendix, "Reusable autosurgeon test items did not create.")
+	reusable.load_organ(spare_appendix)
+	var/obj/item/screwdriver/sd = new(T)
+	TEST_ASSERT(sd, "Test screwdriver did not create.")
+	surgeon.put_in_active_hand(sd)
+	reusable.attackby(sd, surgeon)
+	TEST_ASSERT(isnull(reusable.storedorgan), "Screwdriver should remove the stored organ.")
+	TEST_ASSERT_EQUAL(spare_appendix.loc, surgeon.drop_location(), "Removed organ should drop at the user's location.")
+	TEST_ASSERT_EQUAL(reusable.name, "autosurgeon", "Autosurgeon name should reset after screwdriver removal.")
+	qdel(spare_appendix)
+
+	var/obj/item/autosurgeon/syndicate/wrist_blade/blade_auto = new(T)
+	var/obj/item/autosurgeon/syndicate/popout_shotgun/shotgun_auto = new(T)
+	var/obj/item/autosurgeon/syndicate/nerve_dampeners/nerve_auto = new(T)
+	TEST_ASSERT(istype(blade_auto.storedorgan, /obj/item/organ/internal/augment/active/simple/wrist_blade), "Wrist blade autosurgeon loaded the wrong augment.")
+	TEST_ASSERT(istype(shotgun_auto.storedorgan, /obj/item/organ/internal/augment/active/simple/popout_shotgun), "Pop-out shotgun autosurgeon loaded the wrong augment.")
+	TEST_ASSERT(istype(nerve_auto.storedorgan, /obj/item/organ/internal/augment/active/nerve_dampeners), "Nerve dampener autosurgeon loaded the wrong augment.")
+	TEST_ASSERT_EQUAL(blade_auto.surgery_speed, 0.75, "Syndicate autosurgeon should install faster.")
+
+	var/obj/item/organ/internal/blade_aug = blade_auto.storedorgan
+	var/obj/item/organ/internal/shotgun_aug = shotgun_auto.storedorgan
+	var/obj/item/organ/internal/nerve_aug = nerve_auto.storedorgan
+	qdel(blade_aug)
+	qdel(shotgun_aug)
+	qdel(nerve_aug)
+	QDEL_IN(patient, 1)
+	QDEL_IN(surgeon, 1)
+	qdel(blade_auto)
+	qdel(shotgun_auto)
+	qdel(nerve_auto)
+	qdel(reusable)
+	qdel(sd)
+	qdel(med)
+	qdel(auto)
+
+	pass("Autosurgeon organ and augment installation passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/utility_augments
+	name = "FOUNDATION: Utility augments"
+
+/datum/unit_test/foundation/utility_augments/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for utility augment test.")
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
+	TEST_ASSERT(H, "Utility augment test human did not create.")
+
+	var/list/problems = list()
+	problems += check_deployable(/obj/item/organ/internal/augment/active/simple/integrated_lighter, /obj/item/flame/lighter/zippo, H)
+	problems += check_deployable(/obj/item/organ/internal/augment/active/simple/integrated_pen, /obj/item/pen, H)
+	problems += check_deployable(/obj/item/organ/internal/augment/active/simple/integrated_crayon, /obj/item/pen/crayon, H)
+	problems += check_deployable(/obj/item/organ/internal/augment/active/simple/integrated_drill, /obj/item/pickaxe/drill, H)
+	if(length(problems))
+		for(var/problem in problems)
+			log_bad(problem)
+		fail("[length(problems)] deployable tool augment issue\s found.")
+
+	var/obj/item/organ/external/head = H.get_organ(BP_HEAD)
+	TEST_ASSERT(head, "Test human has no head organ.")
+
+	var/obj/item/organ/internal/augment/active/timepiece/timepiece = new()
+	timepiece.replaced(H, head)
+	TEST_ASSERT_EQUAL(timepiece.owner, H, "Timepiece augment did not install.")
+	TEST_ASSERT(timepiece.can_activate(), "Timepiece augment should be activatable.")
+	timepiece.activate()
+	timepiece.removed(null, 1)
+	qdel(timepiece)
+
+	var/obj/item/organ/internal/augment/active/gustatorial/gustatorial = new()
+	gustatorial.replaced(H, head)
+	TEST_ASSERT_EQUAL(gustatorial.owner, H, "Gustatorial centre did not install.")
+	var/obj/item/reagent_containers/glass/beaker/beaker = new(T)
+	TEST_ASSERT(beaker && beaker.reagents, "Taste test beaker did not create.")
+	beaker.reagents.add_reagent(/datum/reagent/water, 5)
+	H.put_in_active_hand(beaker)
+	TEST_ASSERT_EQUAL(H.get_active_hand(), beaker, "Taste test beaker was not placed in the active hand.")
+	TEST_ASSERT(istext(beaker.reagents.generate_taste_message(H, TASTE_DULL)), "Taste generation with an explicit sensitivity should return text.")
+	gustatorial.activate()
+	H.drop_from_inventory(beaker)
+	qdel(beaker)
+	gustatorial.removed(null, 1)
+	qdel(gustatorial)
+
+	var/base_taste = H.get_taste_sensitivity()
+	var/obj/item/organ/internal/augment/taste_booster/booster = new()
+	booster.replaced(H, head)
+	TEST_ASSERT_EQUAL(H.get_taste_sensitivity(), TASTE_SENSITIVE, "Taste booster should raise taste sensitivity.")
+	booster.removed(null, 1)
+	TEST_ASSERT_EQUAL(H.get_taste_sensitivity(), base_taste, "Removing the taste booster should restore base taste sensitivity.")
+	qdel(booster)
+	var/obj/item/organ/internal/augment/taste_booster/dull/duller = new()
+	duller.replaced(H, head)
+	TEST_ASSERT_EQUAL(H.get_taste_sensitivity(), TASTE_DULL, "Taste duller should lower taste sensitivity.")
+	duller.removed(null, 1)
+	qdel(duller)
+
+	QDEL_IN(H, 1)
+	if(!length(problems))
+		pass("Utility augments passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/selected_round_events
+	name = "FOUNDATION: Selected round events"
+
+/datum/unit_test/foundation/selected_round_events/start_test()
+	var/list/registered = list()
+	for(var/severity in list(EVENT_LEVEL_MUNDANE, EVENT_LEVEL_MODERATE, EVENT_LEVEL_MAJOR))
+		var/datum/event_container/EC = SSevent.event_containers[severity]
+		if(!EC)
+			continue
+		for(var/datum/event_meta/EM in EC.available_events)
+			registered += EM.event_type
+	TEST_ASSERT(/datum/event/false_alarm in registered, "False alarm event is not registered in any event container.")
+	TEST_ASSERT(/datum/event/vent_clog in registered, "Clogged vents event is not registered in any event container.")
+	TEST_ASSERT(/datum/event/supply_drop in registered, "Supply drop event is not registered in any event container.")
+
+	var/datum/event_meta/fa_meta = new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Test False Alarm", /datum/event/false_alarm, 1)
+	fa_meta.add_to_queue = 0
+	var/datum/event/false_alarm/fa = new /datum/event/false_alarm(fa_meta)
+	TEST_ASSERT(fa.endWhen > 0, "False alarm should schedule its end time.")
+	fa.announce()
+	TEST_ASSERT(istext(fa.event_name) && length(fa.event_name), "False alarm should pick an event name to announce.")
+	fa.end()
+	SSevent.active_events -= fa
+	qdel(fa)
+	qdel(fa_meta)
+
+	var/datum/event_meta/vc_meta = new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Test Vent Clog", /datum/event/vent_clog, 1)
+	vc_meta.add_to_queue = 0
+	var/datum/event/vent_clog/vc = new /datum/event/vent_clog(vc_meta)
+	TEST_ASSERT(vc.endWhen > 0, "Vent clog should schedule its end time.")
+	for(var/reagent_type in vc.gunk)
+		TEST_ASSERT(ispath(reagent_type, /datum/reagent), "Vent clog gunk list contains an invalid reagent path.")
+		TEST_ASSERT(isnum(vc.gunk[reagent_type]) && vc.gunk[reagent_type] > 0, "Vent clog gunk list contains a non-positive weight.")
+	vc.announce()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for vent clog test.")
+	var/obj/machinery/atmospherics/unary/vent_scrubber/vent = new(T)
+	TEST_ASSERT(vent, "Test vent scrubber did not create.")
+	vc.vents = list(vent)
+	vc.activeFor = 0
+	vc.tick()
+	TEST_ASSERT(!length(vc.vents), "Vent clog should consume a vent when it ticks.")
+	qdel(vent)
+	SSevent.active_events -= vc
+	qdel(vc)
+	qdel(vc_meta)
+
+	var/datum/event_meta/sd_meta = new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Test Supply Drop", /datum/event/supply_drop, 1)
+	sd_meta.add_to_queue = 0
+	var/datum/event/supply_drop/sd = new /datum/event/supply_drop(sd_meta)
+	sd.location_name = "Test Storage"
+	sd.announce()
+	TEST_ASSERT(sd.spawn_loc == null || istype(sd.spawn_loc, /turf), "Supply drop spawn location should be a turf or unset.")
+	SSevent.active_events -= sd
+	qdel(sd)
+	qdel(sd_meta)
+
+	pass("Selected round events are registered and function correctly.")
+	return 1
+
+/datum/unit_test/foundation/utility_augments/proc/check_deployable(aug_type, expected_type, mob/living/carbon/human/H)
+	var/list/problems = list()
+	var/obj/item/organ/internal/augment/active/simple/A = new aug_type()
+	if(!istype(A))
+		return list("[aug_type] did not create.")
+	if(!istype(A.holding, expected_type))
+		problems += "[aug_type] started with the wrong tool: [A.holding ? A.holding.type : "none"]."
+		qdel(A)
+		return problems
+	var/obj/item/organ/external/limb = H.get_organ(A.parent_organ)
+	if(!limb)
+		problems += "[aug_type] has no parent limb."
+		qdel(A)
+		return problems
+	A.replaced(H, limb)
+	if(!A.owner)
+		problems += "[aug_type] did not install."
+		qdel(A)
+		return problems
+	A.activate()
+	if(!A.holding || A.holding.loc != H)
+		problems += "[aug_type] failed to deploy its tool."
+	else if(A.holding != H.l_hand && A.holding != H.r_hand)
+		problems += "[aug_type] deployed its tool without equipping it in a hand."
+	A.activate()
+	if(A.holding && A.holding.loc != A)
+		problems += "[aug_type] failed to retract its tool."
+	A.removed(null, 1)
+	qdel(A)
+	return problems
+
+/datum/unit_test/foundation/mining_qol_rigpress_and_lazarus
+	name = "FOUNDATION: Hardsuit module press and lazarus injector"
+
+/datum/unit_test/foundation/mining_qol_rigpress_and_lazarus/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for mining QoL test.")
+
+	var/obj/machinery/mineral/rigpress/rigpress = new(T)
+	TEST_ASSERT(rigpress, "Hardsuit module press did not create.")
+	var/obj/item/tank/jetpack/oxygen/press_jetpack = new(T)
+	var/obj/item/pickaxe/drill/press_drill = new(T)
+	var/obj/item/pickaxe/diamonddrill/press_diamonddrill = new(T)
+	var/obj/item/device/scanner/mining/press_scanner = new(T)
+	var/obj/item/gun/energy/plasmacutter/press_cutter = new(T)
+	var/obj/item/pen/press_pen = new(T)
+	TEST_ASSERT_EQUAL(rigpress.find_product(press_jetpack), /obj/item/rig_module/maneuvering_jets, "Jetpack should press into maneuvering jets.")
+	TEST_ASSERT_EQUAL(rigpress.find_product(press_drill), /obj/item/rig_module/device/drill/basic, "Mining drill should press into a basic drill module.")
+	TEST_ASSERT_EQUAL(rigpress.find_product(press_diamonddrill), /obj/item/rig_module/device/drill, "Diamond drill should press into a mounted drill module.")
+	TEST_ASSERT_EQUAL(rigpress.find_product(press_scanner), /obj/item/rig_module/device/orescanner, "Mining scanner should press into an ore scanner module.")
+	TEST_ASSERT_EQUAL(rigpress.find_product(press_cutter), /obj/item/rig_module/mounted/plasmacutter, "Plasma cutter should press into a mounted plasma cutter module.")
+	TEST_ASSERT(isnull(rigpress.find_product(press_pen)), "Incompatible items should not have a press product.")
+	qdel(press_jetpack)
+	qdel(press_drill)
+	qdel(press_diamonddrill)
+	qdel(press_scanner)
+	qdel(press_cutter)
+	qdel(press_pen)
+	for(var/press_input in rigpress.press_types)
+		TEST_ASSERT(ispath(press_input), "Press input [press_input] is not a valid type.")
+		TEST_ASSERT(ispath(rigpress.press_types[press_input]), "Press product for [press_input] is not a valid type.")
+
+	var/obj/item/rig_module/device/drill/basic/basic_drill_module = new(T)
+	TEST_ASSERT(basic_drill_module && istype(basic_drill_module.device, /obj/item/pickaxe/drill), "Basic drill module should contain a mining drill.")
+	qdel(basic_drill_module)
+
+	rigpress.pressing = TRUE
+	rigpress.finish_pressing(/obj/item/rig_module/device/drill/basic)
+	TEST_ASSERT(!rigpress.pressing, "Module press should clear its pressing state after finishing.")
+	var/obj/item/rig_module/device/drill/basic/produced_module = locate(/obj/item/rig_module/device/drill/basic) in T
+	TEST_ASSERT(produced_module, "Module press did not produce the expected module.")
+	qdel(produced_module)
+	qdel(rigpress)
+
+	var/mob/living/carbon/human/user = new /mob/living/carbon/human(T)
+	TEST_ASSERT(user, "Lazarus injector test human did not create.")
+
+	var/mob/living/simple_animal/friendly/cat/pet = new(T)
+	pet.death()
+	TEST_ASSERT(pet.stat == DEAD, "Test cat should be dead before injection.")
+	var/obj/item/lazarus_injector/injector = new(T)
+	injector.attack(pet, user, BP_CHEST)
+	TEST_ASSERT(!injector.loaded, "Lazarus injector should be empty after use.")
+	TEST_ASSERT(pet.stat != DEAD, "Lazarus injector did not revive the dead animal.")
+	TEST_ASSERT_EQUAL(pet.icon_state, pet.icon_living, "Revived animal should return to its living icon.")
+	var/obj/item/lazarus_injector/spent = new(T)
+	spent.loaded = FALSE
+	var/mob/living/simple_animal/friendly/cat/untargeted_pet = new(T)
+	untargeted_pet.death()
+	spent.attack(untargeted_pet, user, BP_CHEST)
+	TEST_ASSERT(untargeted_pet.stat == DEAD, "Spent lazarus injector should not revive animals.")
+	qdel(untargeted_pet)
+	qdel(spent)
+	qdel(pet)
+
+	var/mob/living/simple_animal/friendly/cat/alive_pet = new(T)
+	var/obj/item/lazarus_injector/loaded_injector = new(T)
+	loaded_injector.attack(alive_pet, user, BP_CHEST)
+	TEST_ASSERT(loaded_injector.loaded, "Lazarus injector should not be consumed on a living animal.")
+	qdel(loaded_injector)
+	qdel(alive_pet)
+
+	var/mob/living/simple_animal/hostile/creature/monster = new(T)
+	monster.death()
+	TEST_ASSERT(monster.stat == DEAD, "Hostile test mob should be dead before injection.")
+	var/obj/item/lazarus_injector/bad_injector = new(T)
+	bad_injector.malfunctioning = TRUE
+	bad_injector.attack(monster, user, BP_CHEST)
+	TEST_ASSERT(monster.stat != DEAD, "Malfunctioning lazarus injector did not revive the hostile mob.")
+	var/expected_faction = "lazarus_[REF(user)]"
+	TEST_ASSERT_EQUAL(monster.faction, expected_faction, "Malfunctioning injector should give the hostile a unique faction.")
+	TEST_ASSERT(monster.attack_same, "Malfunctioning injector should enable attack_same on the hostile.")
+	TEST_ASSERT(user in monster.friends, "Malfunctioning injector should make the hostile friendly to its user.")
+	qdel(bad_injector)
+	qdel(monster)
+
+	var/obj/item/lazarus_injector/emp_injector = new(T)
+	emp_injector.emp_act(1)
+	TEST_ASSERT(emp_injector.malfunctioning, "EMP should cause a lazarus injector to malfunction.")
+	qdel(emp_injector)
+
+	QDEL_IN(user, 1)
+	qdel(injector)
+	pass("Hardsuit module press and lazarus injector passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/holiday_calendar
+	name = "FOUNDATION: Holiday calendar"
+
+/datum/unit_test/foundation/holiday_calendar/start_test()
+	var/list/holidays = holiday_list()
+	TEST_ASSERT(length(holidays) >= 20, "Holiday catalog should contain the calendar entries.")
+	var/list/holiday_names = list()
+	for(var/datum/holiday/H in holidays)
+		TEST_ASSERT(istext(H.name) && length(H.name), "Every holiday should have a readable name.")
+		TEST_ASSERT(!(H.name in holiday_names), "Duplicate holiday name: [H.name].")
+		holiday_names += H.name
+
+	TEST_ASSERT_EQUAL(holiday_weekday_index(2026, 1, 1), 4, "January 1, 2026 should be a Thursday.")
+	TEST_ASSERT_EQUAL(holiday_first_weekday(2026, 11), 7, "November 1, 2026 should be a Sunday.")
+	TEST_ASSERT_EQUAL(holiday_weekday_index(2026, 11, 26), 4, "November 26, 2026 should be a Thursday.")
+	TEST_ASSERT_EQUAL(holiday_weekday_index(2024, 2, 29), 4, "February 29, 2024 should be a Thursday.")
+
+	var/datum/holiday/christmas = get_current_holiday(25, 12, 2026)
+	TEST_ASSERT(christmas && christmas.name == "Christmas", "December 25 should resolve to Christmas.")
+	TEST_ASSERT_EQUAL(christmas.greet(), "Merry Christmas!", "Christmas should use its seasonal greeting.")
+	var/datum/holiday/halloween = get_current_holiday(31, 10, 2026)
+	TEST_ASSERT(halloween && halloween.name == "Halloween", "October 31 should resolve to Halloween.")
+	var/datum/holiday/new_years = get_current_holiday(1, 1, 2026)
+	TEST_ASSERT(new_years && new_years.name == "New Year's Day", "January 1 should resolve to New Year's Day.")
+	var/datum/holiday/earth_day = get_current_holiday(22, 4, 2026)
+	TEST_ASSERT(earth_day && earth_day.name == "Earth Day", "April 22 should resolve to Earth Day.")
+	TEST_ASSERT(isnull(get_current_holiday(11, 9, 2026)), "September 11 should not resolve to a listed holiday.")
+	TEST_ASSERT(isnull(get_current_holiday(25, 11, 2026)) || get_current_holiday(25, 11, 2026).name != "Thanksgiving", "The day before Thanksgiving should not resolve to Thanksgiving.")
+	var/datum/holiday/thanksgiving = get_current_holiday(26, 11, 2026)
+	TEST_ASSERT(thanksgiving && thanksgiving.name == "Thanksgiving", "November 26, 2026 should resolve to Thanksgiving.")
+	var/datum/holiday/friday_13 = get_current_holiday(13, 8, 2027)
+	TEST_ASSERT(friday_13 && friday_13.name == "Friday the 13th", "Friday the 13th should resolve on a Friday the 13th.")
+
+	var/datum/holiday/valentines = get_current_holiday(14, 2, 2026)
+	TEST_ASSERT(valentines && valentines.name == "Valentine's Day", "February 14 should resolve to Valentine's Day.")
+	TEST_ASSERT(!get_current_holiday(12, 2, 2026) || get_current_holiday(12, 2, 2026).name != "Valentine's Day", "Valentine's Day should not start on February 12.")
+	TEST_ASSERT(!get_current_holiday(16, 2, 2026) || get_current_holiday(16, 2, 2026).name != "Valentine's Day", "Valentine's Day should not run on February 16.")
+	TEST_ASSERT(find_holiday_by_name("Christmas") == christmas, "Holiday lookup by name should find Christmas.")
+	TEST_ASSERT(isnull(find_holiday_by_name("Nonexistent Holiday")), "Unknown holiday names should not resolve.")
+
+	var/old_holiday = Holiday
+	var/old_forced = holiday_forced
+	var/datum/holiday/old_current = GLOB.current_holiday
+	holiday_forced = TRUE
+	Holiday = "Christmas"
+	GLOB.current_holiday = christmas
+	Holiday_Game_Start()
+	Get_Holiday()
+	TEST_ASSERT_EQUAL(Holiday, "Christmas", "Forced holidays should persist across holiday checks.")
+	Holiday = old_holiday
+	holiday_forced = old_forced
+	GLOB.current_holiday = old_current
+
+	pass("Holiday calendar passed all checks.")
+	return 1
+
+/datum/unit_test/foundation/language_manuals_and_languages
+	name = "FOUNDATION: Language manuals and additional languages"
+
+/datum/unit_test/foundation/language_manuals_and_languages/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for language test.")
+	var/datum/language/aphasia = all_languages[LANGUAGE_APHASIA]
+	var/datum/language/buzzwords = all_languages[LANGUAGE_BUZZWORDS]
+	var/datum/language/codespeak = all_languages[LANGUAGE_CODESPEAK]
+	TEST_ASSERT(aphasia && buzzwords && codespeak, "Additional languages were not registered.")
+	TEST_ASSERT_EQUAL(language_keys["i"], aphasia, "Gibbering should use the 'i' language prefix.")
+	TEST_ASSERT_EQUAL(language_keys["v"], buzzwords, "Buzzwords should use the 'v' language prefix.")
+	TEST_ASSERT_EQUAL(language_keys["l"], codespeak, "Codespeak should use the 'l' language prefix.")
+	TEST_ASSERT(istext(aphasia.scramble("hello world", list())) && length(aphasia.scramble("hello world", list())), "Gibbering should scramble text.")
+	TEST_ASSERT(istext(buzzwords.scramble("hello world", list())) && length(buzzwords.scramble("hello world", list())), "Buzzwords should scramble text.")
+	TEST_ASSERT(istext(codespeak.scramble("attack now", list())) && length(codespeak.scramble("attack now", list())), "Codespeak should generate a codephrase sentence.")
+
+	var/mob/living/carbon/human/teacher = new /mob/living/carbon/human(T)
+	var/mob/living/carbon/human/student = new /mob/living/carbon/human(T)
+	TEST_ASSERT(teacher && student, "Language test humans did not create.")
+	TEST_ASSERT(!(codespeak in teacher.languages), "Humans should not start knowing Codespeak.")
+
+	var/obj/item/language_manual/manual = new(T)
+	manual.language = /datum/language/codespeak
+	manual.charges = 2
+	manual.attack_self(teacher)
+	TEST_ASSERT(codespeak in teacher.languages, "Reading a manual should teach its language.")
+	TEST_ASSERT_EQUAL(manual.charges, 1, "Reading a manual should consume a charge.")
+	manual.attack(student, teacher, BP_HEAD)
+	TEST_ASSERT(codespeak in student.languages, "Beating another mob with a manual should teach the language.")
+	TEST_ASSERT(QDELETED(manual), "A spent manual should be consumed.")
+	var/obj/item/book/manual/spent_book = locate(/obj/item/book/manual) in T
+	TEST_ASSERT(spent_book, "A spent manual should leave a random manual behind.")
+	qdel(spent_book)
+
+	var/mob/living/carbon/human/unlimited_student = new /mob/living/carbon/human(T)
+	var/obj/item/language_manual/codespeak_manual/unlimited/deluxe = new(T)
+	TEST_ASSERT(deluxe && deluxe.get_language_datum() == codespeak, "Deluxe codespeak manual should teach Codespeak.")
+	deluxe.attack_self(unlimited_student)
+	TEST_ASSERT(codespeak in unlimited_student.languages, "Deluxe codespeak manual should teach Codespeak.")
+	TEST_ASSERT_EQUAL(deluxe.charges, -1, "Deluxe codespeak manual should not consume charges.")
+	qdel(deluxe)
+
+	var/obj/item/language_manual/random_human/random_manual = new(T)
+	var/datum/language/random_language = random_manual.get_language_datum()
+	TEST_ASSERT(random_language, "Random human language manual should select a valid language.")
+	TEST_ASSERT(findtext(random_manual.name, random_language.name), "Random human language manual name should match its language.")
+	qdel(random_manual)
+
+	QDEL_IN(teacher, 1)
+	QDEL_IN(student, 1)
+	QDEL_IN(unlimited_student, 1)
+	pass("Language manuals and additional languages passed all checks.")
+	return 1
+
+/datum/unit_test/zlevel_fall_onto_mob
+	name = "Z-level: falling onto a mob does not loop with bump swapping"
+
+/datum/unit_test/zlevel_fall_onto_mob/start_test()
+	var/turf/simulated/open/open_t
+	var/turf/floor_t
+	for(var/turf/simulated/open/candidate in world)
+		var/turf/below = GetBelow(candidate)
+		if(!below || below.density || !isfloor(below))
+			continue
+		if(get_area(below) != get_area(candidate))
+			continue
+		if(locate(/obj/structure/stairs, below))
+			continue
+		var/blocked = FALSE
+		for(var/atom/A in below)
+			if(A.density)
+				blocked = TRUE
+				break
+		if(blocked)
+			continue
+		open_t = candidate
+		floor_t = below
+		break
+	if(!open_t || !floor_t)
+		skip("No usable open/floor pair available for fall test.")
+		return TRUE
+
+	var/mob/living/carbon/human/faller = new /mob/living/carbon/human(floor_t)
+	faller.status_flags |= GODMODE
+	var/mob/living/simple_animal/friendly/scp131/eyepod = new(floor_t)
+	faller.loc = open_t
+	TEST_ASSERT(faller.z == floor_t.z + 1, "Test setup should put the faller on the open level above the landing.")
+	TEST_ASSERT(!faller.can_swap_with(eyepod), "Mobs on different z-levels should never swap through bumping.")
+	faller.handle_fall(floor_t)
+	TEST_ASSERT(get_turf(faller) == floor_t, "A falling mob should land on the turf beneath the open space.")
+	TEST_ASSERT(get_turf(eyepod) == floor_t && eyepod.z == floor_t.z, "A mob standing on the landing turf should not be moved up to the open level.")
+	QDEL_IN(eyepod, 1)
+	QDEL_IN(faller, 1)
+	pass("Fall landing onto a mob resolves on the lower level without swapping across z-levels.")
+	return 1

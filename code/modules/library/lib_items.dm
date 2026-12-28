@@ -624,3 +624,116 @@ GLOBAL_LIST_INIT(random_book_templates, list(
 			if(user)
 				to_chat(user, SPAN_NOTICE("[src]'s screen flashes: 'Book stored in buffer. Title added to general inventory.'"))
 	return TRUE
+
+/obj/item/language_manual
+	name = "language manual"
+	desc = "A slim book that promises to teach a language in seconds."
+	icon = 'icons/obj/library.dmi'
+	icon_state = "book2"
+	w_class = ITEM_SIZE_SMALL
+	/// Charges remaining; negative values mean unlimited uses.
+	var/charges = 1
+	/// Type path (or instance) of the language taught by this manual.
+	var/datum/language/language = /datum/language/english
+	/// Flavour text shown when the language is learned.
+	var/flavour_text = "suddenly your mind is filled with new words and phrases"
+
+/obj/item/language_manual/proc/get_language_datum()
+	if(ispath(language))
+		return all_languages[initial(language.name)]
+	if(istype(language))
+		return language
+	return all_languages[language]
+
+/obj/item/language_manual/attack_self(mob/living/user)
+	if(!isliving(user))
+		return
+	var/datum/language/L = get_language_datum()
+	if(!L)
+		to_chat(user, SPAN_WARNING("\The [src] seems to be missing its text."))
+		return
+	if(L in user.languages)
+		to_chat(user, SPAN_WARNING("You skim through \the [src], but you already know [L.name]."))
+		return
+	to_chat(user, SPAN_WARNING("You start skimming through \the [src], and [flavour_text]."))
+	user.add_language(L.name)
+	use_charge(user)
+
+/obj/item/language_manual/attack(mob/living/M, mob/living/user, target_zone, animate = TRUE)
+	if(!istype(M) || !istype(user))
+		return ..()
+	if(M == user)
+		attack_self(user)
+		return TRUE
+	var/datum/language/L = get_language_datum()
+	if(!L)
+		return ..()
+	playsound(src, SFX_PUNCH, 25, TRUE, -1)
+	if(M.stat == DEAD)
+		M.visible_message(
+			SPAN_DANGER("[user] smacks \the [M]'s lifeless corpse with \the [src]."),
+			SPAN_DANGER("[user] smacks your lifeless corpse with \the [src]."),
+			SPAN_NOTICE("You hear smacking.")
+		)
+	else if(L in M.languages)
+		M.visible_message(
+			SPAN_DANGER("[user] beats \the [M] over the head with \the [src]!"),
+			SPAN_DANGER("[user] beats you over the head with \the [src]!"),
+			SPAN_NOTICE("You hear smacking.")
+		)
+	else
+		M.visible_message(
+			SPAN_NOTICE("[user] teaches \the [M] by beating \the [M] over the head with \the [src]!"),
+			SPAN_NOTICE("As [user] hits you with \the [src], [flavour_text]."),
+			SPAN_NOTICE("You hear smacking.")
+		)
+		M.add_language(L.name)
+		use_charge(user)
+	return TRUE
+
+/obj/item/language_manual/proc/use_charge(mob/user)
+	if(charges > 0)
+		charges--
+	if(charges != 0)
+		return
+	user.visible_message(
+		SPAN_NOTICE("The cover of \the [src] shifts and changes, and it slips out of [user]'s hands!"),
+		SPAN_WARNING("The cover and contents of \the [src] start shifting and changing!")
+	)
+	new /obj/item/book/manual/random(get_turf(src))
+	qdel(src)
+
+/obj/item/language_manual/codespeak_manual
+	name = "codespeak manual"
+	desc = "The book's cover reads: \"Codespeak(tm) - Secure your communication with metaphors so elaborate, they seem randomly generated!\""
+	language = /datum/language/codespeak
+	flavour_text = "suddenly your mind is filled with codewords and responses"
+
+/obj/item/language_manual/codespeak_manual/unlimited
+	name = "deluxe codespeak manual"
+	charges = -1
+
+/obj/item/language_manual/random_human
+	name = "human language manual"
+	desc = "A compact language primer."
+	charges = 5
+	flavour_text = "you feel empowered with a mastery of a new tongue"
+
+/obj/item/language_manual/random_human/Initialize()
+	. = ..()
+	var/list/available_languages = list(
+		/datum/language/human/german,
+		/datum/language/human/chinese,
+		/datum/language/human/arabic,
+		/datum/language/human/indian,
+		/datum/language/human/iberian,
+		/datum/language/human/russian,
+		/datum/language/human/french,
+		/datum/language/human/japanese,
+		/datum/language/human/italian
+	)
+	language = pick(available_languages)
+	var/datum/language/L = get_language_datum()
+	if(L)
+		name = "[L.name] manual"
+		desc = "A slim language primer for learning [L.name]."
