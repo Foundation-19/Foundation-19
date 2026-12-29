@@ -1021,6 +1021,16 @@
 /obj/effect/floor_decal/siding/thinplating/dark/end
 	icon_state = "siding_thinplating_end"
 
+/obj/effect/floor_decal/siding/thinplating/smooth
+	icon_state = "siding_thinplating"
+	color = "#535B58"
+
+/obj/effect/floor_decal/siding/thinplating/smooth/corner
+	icon_state = "siding_thinplating_corner"
+
+/obj/effect/floor_decal/siding/thinplating/smooth/end
+	icon_state = "siding_thinplating_end"
+
 /obj/effect/floor_decal/siding/thinplating/terracotta
 	icon_state = "siding_thinplating"
 	color = "#b84221"
@@ -1058,6 +1068,16 @@
 	icon_state = "siding_wideplating_corner"
 
 /obj/effect/floor_decal/siding/wideplating/dark/end
+	icon_state = "siding_wideplating_end"
+
+/obj/effect/floor_decal/siding/wideplating/smooth
+	icon_state = "siding_wideplating"
+	color = "#535B58"
+
+/obj/effect/floor_decal/siding/wideplating/smooth/corner
+	icon_state = "siding_wideplating_corner"
+
+/obj/effect/floor_decal/siding/wideplating/smooth/end
 	icon_state = "siding_wideplating_end"
 
 /obj/effect/floor_decal/siding/wideplating/terracotta

@@ -659,10 +659,16 @@ var/global/list/damage_icon_parts = list()
 		queue_icon_update()
 
 /mob/living/carbon/human/update_inv_wear_mask(update_icons=1)
-	if( wear_mask && ( istype(wear_mask, /obj/item/clothing/mask) || istype(wear_mask, /obj/item/clothing/accessory) ) && !(head && head.flags_inv & HIDEMASK))
-		overlays_standing[HO_FACEMASK_LAYER]	= wear_mask.get_mob_overlay(src,slot_wear_mask_str)
+	if(wear_mask && (istype(wear_mask, /obj/item/clothing/mask) || istype(wear_mask, /obj/item/clothing/accessory)) && !(head && head.flags_inv & HIDEMASK))
+		if(istype(wear_mask, /obj/item/clothing/mask) && wear_mask.render_over_uniform)
+			overlays_standing[HO_FACEMASK_UNDER_SUIT_LAYER] = wear_mask.get_mob_overlay(src, slot_wear_mask_str)
+			overlays_standing[HO_FACEMASK_LAYER] = null
+		else
+			overlays_standing[HO_FACEMASK_LAYER] = wear_mask.get_mob_overlay(src, slot_wear_mask_str)
+			overlays_standing[HO_FACEMASK_UNDER_SUIT_LAYER] = null
 	else
-		overlays_standing[HO_FACEMASK_LAYER]	= null
+		overlays_standing[HO_FACEMASK_LAYER] = null
+		overlays_standing[HO_FACEMASK_UNDER_SUIT_LAYER] = null
 	if(update_icons)
 		queue_icon_update()
 

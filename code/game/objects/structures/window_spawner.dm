@@ -192,6 +192,10 @@
 	name = "reinforced window spawner (central paint)"
 	spawn_list = list(/obj/structure/low_wall/prepainted/central, /obj/structure/window/reinforced/fulltile)
 
+/obj/effect/spawner/structure/window/reinforced/prepainted/train
+	name = "reinforced window spawner (train paint)"
+	spawn_list = list(/obj/structure/low_wall/prepainted/train, /obj/structure/window/reinforced/fulltile)
+
 /obj/effect/spawner/structure/window/reinforced/tinted/prepainted/cdcz
 	name = "tinted reinforced window spawner (cdcz paint)"
 	spawn_list = list(/obj/structure/low_wall/prepainted/cdcz, /obj/structure/window/reinforced/tinted/fulltile)

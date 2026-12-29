@@ -180,6 +180,9 @@
 	door_color = "#272B5B"
 	stripe_color = COLOR_DARK_GUNMETAL
 
+/obj/machinery/door/airlock/multi_tile/central/eid
+	door_color = "#4d7da5"
+
 /obj/machinery/door/airlock/multi_tile/central/isd
 	door_color = "#640000"
 	stripe_color = COLOR_DARK_GUNMETAL
@@ -256,6 +259,9 @@
 /obj/machinery/door/airlock/multi_tile/glass/central/mtf
 	door_color = "#272B5B"
 	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/multi_tile/glass/central/eid
+	door_color = "#4d7da5"
 
 /obj/machinery/door/airlock/multi_tile/glass/central/isd
 	door_color = "#640000"

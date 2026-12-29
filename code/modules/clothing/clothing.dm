@@ -600,6 +600,7 @@ BLIND     // can't see anything
 	var/down_flags_inv = 0
 	var/pull_mask = 0
 	var/hanging = 0
+	var/render_over_uniform = FALSE
 	var/list/filtered_gases
 	blood_overlay_type = "maskblood"
 	hidden_from_codex = TRUE

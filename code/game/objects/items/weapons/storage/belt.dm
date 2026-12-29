@@ -706,7 +706,7 @@
 
 /obj/item/storage/belt/holster/security/tactical/mtf
 	name = "heavy task force rig"
-	desc = "A large, spacious rig with yellow pouches and holster for storage of gear and equipment, very spacious and comfortable, mainly worn by Mobile Task Forces."
+	desc = "A large, spacious rig with white pouches and holster for storage of gear and equipment, very spacious and comfortable, mainly worn by Mobile Task Forces."
 	icon_state = "mtf_webbing"
 	item_state = "mtf_webbing"
 	storage_slots = 10

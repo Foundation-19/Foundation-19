@@ -343,5 +343,10 @@
 /obj/structure/low_wall/prepainted/central
 	stripe_color = "#272B5B"
 
+/obj/structure/low_wall/prepainted/train
+	color = "#313133"
+	paint_color = "#313133"
+	stripe_color = "#48914e"
+
 /obj/structure/low_wall/prepainted/maints
 	stripe_color = "#635c20"

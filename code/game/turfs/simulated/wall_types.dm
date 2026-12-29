@@ -82,6 +82,13 @@
 	manual_wall_color = "#57575c"
 	stripe_color = "#486091"
 
+/turf/simulated/wall/r_wall/indestructible/train
+	name = "train hull"
+	desc = "The heavily armored hull of a industrial civilian train with SCP Foundation emblems and branding."
+	manual_wall_color = "#313133"
+	color = "#313133"
+	stripe_color = "#48914e"
+
 #if defined(SIMPLE_MAPHELPERS)
 /turf/simulated/wall/r_wall
 	icon = 'icons/effects/simplified_wall_helpers.dmi'

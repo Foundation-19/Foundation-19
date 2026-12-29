@@ -304,10 +304,11 @@
 
 /obj/item/clothing/mask/gas/mtf
 	name = "task force gas mask"
-	desc = "A top-grade tactical gasmask, it has kevlar padding in it along with goggles that help the wearer see clearly, although it doesn't change all that much. Can be connected to an air supply."
+	desc = "A top-grade tactical glass gasmask, it a thin bulletproof glass visor that the wearer can see clearly through. Can be connected to an air supply."
 	icon_state = "mtf_mask"
 	item_state = "mtf_mask"
 	flags_inv = HIDEEARS|HIDEFACE|BLOCKHAIR
 	body_parts_covered = HEAD|FACE|EYES
 	cold_protection = HEAD
 	armor = list(melee = 10, bullet = 20, bio = 70, rad = 10)
+	render_over_uniform = TRUE

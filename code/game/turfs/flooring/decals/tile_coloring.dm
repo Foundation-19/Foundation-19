@@ -210,6 +210,14 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/cyan)
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/mtf)
 
+/// EID tiles
+
+/obj/effect/floor_decal/tile/eid
+	name = "external & internal affairs blue tile decal"
+	color = "#4d7da5"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/eid)
+
 /// Safe Green tiles
 
 /obj/effect/floor_decal/tile/safe_green
@@ -419,6 +427,12 @@ TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/cyan)
 	color = "#272B5B"
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/mtf)
+
+/// EID trimlines
+/obj/effect/floor_decal/trimline/eid
+	color = "#4d7da5"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/eid)
 
 /// Safe Green trimlines
 /obj/effect/floor_decal/trimline/safe_green

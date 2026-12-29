@@ -185,7 +185,7 @@
 
 /obj/item/clothing/head/beret/mtf
 	name = "'Nine Tailed Fox' tactical beret"
-	desc = "A heavily padded beret used by senior Mobile Task Forces, it's quite armored, more than traditional helmets by presumably kevlar padding, this has a Epsilon-11 insignia on the front."
+	desc = "A heavily padded dark orange beret used by senior Mobile Task Forces, it's quite armored, more than traditional helmets by presumably kevlar padding, this has a Epsilon-11 insignia on the front."
 	icon_state = "beret_epsilon11"
 	permeability_coefficient = 0
 	gas_transfer_coefficient = 0

@@ -177,6 +177,9 @@ var/list/airlock_overlays = list()
 	door_color = "#272B5B"
 	stripe_color = COLOR_DARK_GUNMETAL
 
+/obj/machinery/door/airlock/central/eid
+	door_color = "#4d7da5"
+
 /obj/machinery/door/airlock/central/isd
 	door_color = "#640000"
 	stripe_color = COLOR_DARK_GUNMETAL
@@ -258,6 +261,9 @@ var/list/airlock_overlays = list()
 /obj/machinery/door/airlock/glass/central/mtf
 	door_color = "#272B5B"
 	stripe_color = COLOR_DARK_GUNMETAL
+
+/obj/machinery/door/airlock/glass/central/eid
+	door_color = "#4d7da5"
 
 /obj/machinery/door/airlock/glass/central/isd
 	door_color = "#640000"
