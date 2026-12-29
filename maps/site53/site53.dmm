@@ -23913,10 +23913,8 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/bridge)
 "ewK" = (
-/obj/structure/cable/green{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
+/obj/structure/disposalpipe/segment{
+	dir = 4
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
@@ -60403,13 +60401,16 @@
 /turf/simulated/floor/tiled/monotile/white,
 /area/site53/ulcz/scp173)
 "ljT" = (
-/obj/structure/cable/green{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
+/obj/machinery/power/smes/buildable/preset/ds90/substation_full{
+	RCon_tag = "Upper Light Containment Substation"
 	},
-/obj/machinery/power/breakerbox/activated{
-	RCon_tag = "Upper Light Containment Bypass"
+/obj/structure/cable/green{
+	d2 = 8;
+	icon_state = "0-8"
+	},
+/obj/structure/cable/green{
+	d2 = 4;
+	icon_state = "0-4"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
@@ -73582,17 +73583,6 @@
 /turf/simulated/floor,
 /area/site53/engineering/selfdestruct)
 "nLB" = (
-/obj/machinery/power/terminal{
-	dir = 1
-	},
-/obj/structure/cable/green{
-	d2 = 8;
-	icon_state = "0-8"
-	},
-/obj/structure/cable{
-	d2 = 4;
-	icon_state = "0-4"
-	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
 "nLD" = (
@@ -79740,9 +79730,15 @@
 /turf/simulated/floor,
 /area/site53/engineering/atmosext)
 "oXp" = (
-/obj/effect/floor_decal/corner/blue/border,
-/turf/simulated/floor/tiled/monotile,
-/area/site53/engineering/storage)
+/obj/machinery/power/terminal{
+	dir = 1
+	},
+/obj/structure/cable{
+	d2 = 2;
+	icon_state = "0-2"
+	},
+/turf/simulated/floor/tiled/techfloor/grid,
+/area/site53/ulcz/hallways)
 "oXr" = (
 /obj/effect/floor_decal/corner/orange/border,
 /turf/simulated/floor/tiled/white/monotile,
@@ -94905,11 +94901,6 @@
 	d2 = 2;
 	icon_state = "1-2"
 	},
-/obj/structure/cable/green{
-	d1 = 2;
-	d2 = 4;
-	icon_state = "2-4"
-	},
 /obj/machinery/power_sensor{
 	name_tag = "#LIGHT CONTAINMENT ZONE SENSOR#"
 	},
@@ -97287,6 +97278,7 @@
 /obj/effect/floor_decal/corner/blue/bordercorner{
 	dir = 8
 	},
+/obj/effect/floor_decal/corner/yellow,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/storage)
 "sdB" = (
@@ -98280,8 +98272,8 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/secstorage)
 "snL" = (
-/obj/machinery/power/smes/buildable/preset/ds90/substation_full{
-	RCon_tag = "Upper Light Containment Substation"
+/obj/machinery/power/breakerbox/activated{
+	RCon_tag = "Upper Light Containment Bypass"
 	},
 /obj/structure/cable/green{
 	d2 = 8;
@@ -110725,11 +110717,6 @@
 /obj/structure/disposalpipe/segment{
 	dir = 8;
 	icon_state = "pipe-c"
-	},
-/obj/structure/cable{
-	d1 = 1;
-	d2 = 8;
-	icon_state = "1-8"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
@@ -125372,11 +125359,13 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/engineering/atmos)
 "xqe" = (
-/obj/structure/disposalpipe/segment,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
 /obj/structure/cable{
-	d1 = 2;
+	d1 = 1;
 	d2 = 8;
-	icon_state = "2-8"
+	icon_state = "1-8"
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/ulcz/hallways)
@@ -126977,6 +126966,10 @@
 /obj/structure/closet/crate/bin,
 /turf/simulated/floor/wood/mahogany,
 /area/site53/uez/mcdrepoffice)
+"xGJ" = (
+/obj/effect/floor_decal/corner/blue/border,
+/turf/simulated/floor/tiled/monotile,
+/area/site53/engineering/storage)
 "xGK" = (
 /obj/machinery/door/airlock/highsecurity{
 	name = "SCP-082"
@@ -204066,7 +204059,7 @@ nZt
 mpg
 gqd
 pmB
-ewK
+nLB
 pgj
 uSY
 uSY
@@ -204323,7 +204316,7 @@ mpg
 mpg
 gqd
 oVE
-ewK
+nLB
 uLk
 kIA
 kIA
@@ -204580,8 +204573,8 @@ mpg
 mpg
 gqd
 ljT
-ewK
-uLk
+oXp
+xqe
 kIA
 ebh
 ewq
@@ -204838,7 +204831,7 @@ sRj
 gqd
 snL
 nLB
-uLk
+ewK
 kIA
 szB
 fRN
@@ -205094,7 +205087,7 @@ sRj
 peP
 pto
 dMe
-xqe
+dMe
 uAW
 kIA
 efm
@@ -215857,7 +215850,7 @@ cXq
 cXq
 cXq
 cXq
-oXp
+xGJ
 nht
 eZY
 crf
@@ -216114,7 +216107,7 @@ aGD
 yle
 ncU
 riq
-oXp
+xGJ
 eoW
 eZY
 eZY
@@ -216371,7 +216364,7 @@ xCq
 oyJ
 mja
 uOz
-oXp
+xGJ
 nht
 nZd
 vXB
