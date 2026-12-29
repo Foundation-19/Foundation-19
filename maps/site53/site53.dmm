@@ -7005,6 +7005,12 @@
 	department = "Guard Commander's Office";
 	send_access = list("ACCESS_SECURITY_LEVEL4")
 	},
+/obj/machinery/requests_console{
+	department = "Guard Commander";
+	departmentType = 5;
+	pixel_x = 32;
+	name = "Guard Commander Requests Console"
+	},
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "brJ" = (
@@ -366422,8 +366428,8 @@ vmG
 xCT
 scV
 aXu
-rEm
 mNw
+rEm
 aio
 vmG
 okc
