@@ -2947,6 +2947,7 @@
 	d2 = 4;
 	icon_state = "0-4"
 	},
+/obj/structure/closet/crate/bin,
 /turf/simulated/floor/wood/ebony,
 /area/site53/uez/guardcommander)
 "aCw" = (
