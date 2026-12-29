@@ -1,8 +1,12 @@
 /obj/structure/table
-	name = "table"
-	desc = "A table for putting things on. Or standing on, if you really want to."
+	name = "table frame"
 	icon = 'icons/obj/smooth_structures/table.dmi'
 	icon_state = "table-0"
+	smoothing_base_icon_state = "table"
+	smoothing_flags = SMOOTH_BITMASK
+	smoothing_groups = SMOOTH_GROUP_TABLES
+	canSmoothWith = SMOOTH_GROUP_TABLES | SMOOTH_GROUP_WOOD_TABLES | SMOOTH_GROUP_GLASS_TABLES
+	desc = "It's a table, for putting things on. Or standing on, if you really want to."
 	density = TRUE
 	anchored = TRUE
 	atom_flags = ATOM_FLAG_NO_TEMP_CHANGE | ATOM_FLAG_CLIMBABLE
@@ -32,15 +36,6 @@
 	// Gambling tables. I'd prefer reinforced with carpet/felt/cloth/whatever, but AFAIK it's either harder or impossible to get /obj/item/stack/material of those.
 	// Convert if/when you can easily get stacks of these.
 	var/carpeted = 0
-
-	// Bitmask-smoothed table appearance. Set by presets and dynamically
-	// resolved for material-plated tables.
-	var/smooth_icon = null
-	var/smooth_icon_state = null
-	var/smooth_tint = FALSE
-	var/tmp/smooth_junction = 0
-
-	connections = list("nw0", "ne0", "sw0", "se0")
 
 /obj/structure/table/New()
 	if(istext(material))
@@ -86,23 +81,17 @@
 			return
 
 	// reset color/alpha, since they're set for nice map previews
-	color = "#ffffff"
-	alpha = 255
-	update_connections(1)
-	update_icon()
+	if(smoothing_flags & SMOOTH_BITMASK)
+		color = null
+		alpha = 255
 	update_desc()
 	update_material()
-
-/obj/structure/table/examine(mob/user)
-	. = ..()
-	. += deconstruction_hints(user)
+	if(smoothing_flags & SMOOTH_BITMASK)
+		refresh_table_smoothing()
 
 /obj/structure/table/Destroy()
 	material = null
 	reinforced = null
-	update_connections(1) // Update tables around us to ignore us (material=null forces no connections)
-	for(var/obj/structure/table/T in oview(src, 1))
-		T.update_icon()
 	. = ..()
 
 /obj/structure/table/proc/narsie_act()
@@ -110,35 +99,29 @@
 	qdel(src)
 
 /obj/structure/table/attackby(obj/item/W, mob/user, click_params)
-	if(flipped == TRUE)
-		return ..()
+	if(!reinforced && !carpeted && material && isWrench(W) && user.a_intent == I_HURT) //robots dont have disarm so it's harm
+		remove_material(W, user)
+		if(!material)
+			refresh_table_smoothing()
+			update_desc()
+			update_material()
+		return 1
 
-	var/list/modifiers = params2list(click_params)
-	if(LAZYACCESS(modifiers, RIGHT_CLICK))
-		if(isWrench(W))
-			if(!deconstruction_ready)
-				to_chat(user, SPAN_NOTICE("The top cover is still welded in place."))
-				return TRUE
-			dismantle(W, user)
-			return TRUE
-		if(isScrewdriver(W))
-			if(!deconstruction_ready)
-				to_chat(user, SPAN_NOTICE("The top cover is still welded in place."))
-				return TRUE
-			to_chat(user, SPAN_NOTICE("You start disassembling [src]..."))
-			if(do_after(user, 2 SECONDS, src))
-				deconstruct(TRUE)
-			return TRUE
-		if(reinforced && isWelder(W))
-			var/obj/item/weldingtool/F = W
-			if(!F.welding)
-				to_chat(user, SPAN_WARNING("The welder needs to be on."))
-				return TRUE
-			to_chat(user, SPAN_NOTICE("You start adjusting the reinforced table's cover..."))
-			if(do_after(user, 5 SECONDS, src) && F.remove_fuel(1, user))
-				deconstruction_ready = !deconstruction_ready
-				to_chat(user, SPAN_NOTICE(deconstruction_ready ? "You loosen the table's cover." : "You weld the table's cover into place."))
-			return TRUE
+	if(!carpeted && !reinforced && !material && isWrench(W) && user.a_intent == I_HURT)
+		dismantle(W, user)
+		return 1
+
+	if(user.a_intent == I_HURT)
+		..()
+		return
+
+	if(reinforced && isScrewdriver(W))
+		remove_reinforced(W, user)
+		if(!reinforced)
+			update_desc()
+			refresh_table_smoothing()
+			update_material()
+		return 1
 
 	if(carpeted && isCrowbar(W))
 		user.visible_message(SPAN_NOTICE("\The [user] removes the carpet from \the [src]."),
@@ -149,7 +132,7 @@
 			new /obj/item/stack/tile/carpet(loc)
 		carpet_stack = null
 		carpeted = 0
-		update_icon()
+		refresh_table_smoothing()
 		return 1
 
 	if(!carpeted && material && istype(W, /obj/item/stack/tile/carpet))
@@ -160,7 +143,7 @@
 								SPAN_NOTICE("You add \the [C] to \the [src]."))
 			carpet_stack = carpet_type
 			carpeted = 1
-			update_icon()
+			refresh_table_smoothing()
 			return 1
 		else
 			to_chat(user, SPAN_WARNING("You don't have enough carpet!"))
@@ -178,6 +161,14 @@
 			restore_health(get_max_health() / 5) // 20% repair per application
 			return 1
 		return
+
+	if(!material && can_plate && istype(W, /obj/item/stack/material))
+		material = common_material_add(W, user, "plat")
+		if(material)
+			refresh_table_smoothing()
+			update_desc()
+			update_material()
+		return 1
 
 	if(istype(W, /obj/item/hand)) //playing cards
 		var/obj/item/hand/H = W
@@ -221,27 +212,11 @@
 		to_chat(user, SPAN_WARNING("Put \the [src] back in place before reinforcing it!"))
 		return
 
-	var/material/reinforcement = S.get_material()
-	if(!istype(reinforcement))
-		to_chat(user, SPAN_WARNING("You cannot reinforce [src] with [S]."))
-		return
-	if(manipulating)
-		return
-	manipulating = TRUE
-	to_chat(user, SPAN_NOTICE("You begin reinforcing [src] with [reinforcement.display_name]."))
-	if(!do_after(user, 2.5 SECONDS, src, bonus_percentage = 25) || !S.use(1))
-		manipulating = FALSE
-		return
-	user.visible_message(
-		SPAN_NOTICE("\The [user] reinforces [src] with [reinforcement.display_name]."),
-		SPAN_NOTICE("You finish reinforcing [src]."),
-	)
-	reinforced = reinforcement
-	deconstruction_ready = FALSE
-	manipulating = FALSE
-	update_desc()
-	update_icon()
-	update_material()
+	reinforced = common_material_add(S, user, "reinforc")
+	if(reinforced)
+		update_desc()
+		refresh_table_smoothing()
+		update_material()
 
 /obj/structure/table/update_desc()
 	desc = initial(desc)
@@ -342,234 +317,68 @@
 	qdel(src)
 	return shards
 
-/obj/structure/table/proc/get_smooth_icon()
+/obj/structure/table/proc/get_table_smooth_style()
 	if(!material)
 		return null
-
-	// Explicit icon overrides take priority.
-	if(smooth_icon)
-		return smooth_icon
-
-	// Carpeted tables use their own appearance when one isn't specified.
-	if(carpeted)
-		return 'icons/obj/smooth_structures/poker_table.dmi'
-
 	if(reinforced)
-		if(material.name == MATERIAL_GLASS)
-			if(reinforced.name == MATERIAL_TITANIUM)
-				return 'icons/obj/smooth_structures/titaniumglass_table.dmi'
-			return 'icons/obj/smooth_structures/rglass_table.dmi'
-
-		if(material.name == MATERIAL_PHORON_GLASS)
-			if(reinforced.name == MATERIAL_TITANIUM)
-				return 'icons/obj/smooth_structures/plastitaniumglass_table.dmi'
-			return 'icons/obj/smooth_structures/rplasmaglass_table.dmi'
-
-		return 'icons/obj/smooth_structures/reinforced_table.dmi'
-
-	if(material.name == MATERIAL_BRONZE)
-		return 'icons/obj/smooth_structures/brass_table.dmi'
-
-	if(material.name == MATERIAL_GLASS)
-		return 'icons/obj/smooth_structures/glass_table.dmi'
-
-	if(material.name == MATERIAL_PHORON_GLASS)
-		return 'icons/obj/smooth_structures/plasmaglass_table.dmi'
-
-	if(findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony"))
-		return 'icons/obj/smooth_structures/wood_table.dmi'
-
-	return 'icons/obj/smooth_structures/table_greyscale.dmi'
-
-
-/obj/structure/table/proc/get_smooth_icon_state()
-	if(!material)
-		return null
-
-	if(smooth_icon_state)
-		return smooth_icon_state
-
+		if(istype(material, /material/wood))
+			return list('icons/obj/smooth_structures/wood_table.dmi', "wood_table", SMOOTH_GROUP_WOOD_TABLES, null)
+		if(istype(material, /material/glass))
+			return list('icons/obj/smooth_structures/rglass_table.dmi', "rglass_table", SMOOTH_GROUP_GLASS_TABLES, null)
+		return list('icons/obj/smooth_structures/reinforced_table.dmi', "reinforced_table", SMOOTH_GROUP_TABLES, null)
 	if(carpeted)
-		return "poker_table"
-
-	if(reinforced)
-		if(material.name == MATERIAL_GLASS)
-			if(reinforced.name == MATERIAL_TITANIUM)
-				return "titaniumglass_table"
-			return "rglass_table"
-
+		return list('icons/obj/smooth_structures/poker_table.dmi', "poker_table", SMOOTH_GROUP_WOOD_TABLES, null)
+	if(istype(material, /material/glass))
 		if(material.name == MATERIAL_PHORON_GLASS)
-			if(reinforced.name == MATERIAL_TITANIUM)
-				return "plastitaniumglass_table"
-			return "rplasmaglass_table"
+			return list('icons/obj/smooth_structures/plasmaglass_table.dmi', "plasmaglass_table", SMOOTH_GROUP_GLASS_TABLES, null)
+		return list('icons/obj/smooth_structures/glass_table.dmi', "glass_table", SMOOTH_GROUP_GLASS_TABLES, null)
+	if(istype(material, /material/wood))
+		return list('icons/obj/smooth_structures/wood_table.dmi', "wood_table", SMOOTH_GROUP_WOOD_TABLES, null)
+	if(material.table_icon_base == "stone" || material.icon_base == "stone")
+		return list('icons/obj/smooth_structures/table_greyscale.dmi', "table_greyscale", SMOOTH_GROUP_TABLES, material.icon_colour)
+	return list('icons/obj/smooth_structures/table.dmi', "table", SMOOTH_GROUP_TABLES, null)
 
-		return "reinforced_table"
-
-	if(material.name == MATERIAL_BRONZE)
-		return "brass_table"
-
-	if(material.name == MATERIAL_GLASS)
-		return "glass_table"
-
-	if(material.name == MATERIAL_PHORON_GLASS)
-		return "plasmaglass_table"
-
-	if(findtext(material.name, "wood") || findtext(material.name, "walnut") || findtext(material.name, "maple") || findtext(material.name, "mahogany") || findtext(material.name, "ebony"))
-		return "wood_table"
-
-	return "table_greyscale"
-
-/obj/structure/table/proc/get_smooth_tint()
-	if(!(material_alteration & MATERIAL_ALTERATION_COLOR))
+/obj/structure/table/can_smooth_with(atom/other)
+	if(!istype(other, /obj/structure/table) || !material)
 		return FALSE
-	if(smooth_icon)
-		return smooth_tint
-	if(reinforced || carpeted)
-		return FALSE
-	if(material && (material.name == MATERIAL_BRONZE || material.name == MATERIAL_GLASS || material.name == MATERIAL_PHORON_GLASS))
-		return FALSE
-	return TRUE
+	var/obj/structure/table/T = other
+	return !T.flipped && !flipped && T.material == material && T.smoothing_base_icon_state == smoothing_base_icon_state
 
-/obj/structure/table/proc/can_smooth_with(obj/structure/table/T)
-	if(!T || T.flipped != flipped || !T.material || !material)
-		return FALSE
-	if(!T.can_connect())
-		return FALSE
-	return T.material.name == material.name && T.get_smooth_icon() == get_smooth_icon() && T.get_smooth_icon_state() == get_smooth_icon_state()
-
-/obj/structure/table/proc/get_smooth_mask()
-	return smooth_junction
+/obj/structure/table/proc/refresh_table_smoothing()
+	update_icon()
+	QUEUE_SMOOTH(src)
+	QUEUE_SMOOTH_NEIGHBORS(src)
 
 /obj/structure/table/on_update_icon()
-	if(flipped != TRUE)
+	cut_overlays()
+	var/list/style = get_table_smooth_style()
+	if(!style)
 		mob_offset = initial(mob_offset)
-		cut_overlays()
-
-		var/table_icon = get_smooth_icon()
-		var/table_icon_state = get_smooth_icon_state()
-		if(table_icon && table_icon_state)
-			icon = table_icon
-			icon_state = "[table_icon_state]-[get_smooth_mask()]"
-			if(get_smooth_tint() && material?.icon_colour)
-				color = material.icon_colour
-			else
-				color = "#ffffff"
-			alpha = 255
-		else
-			icon = initial(icon)
-			icon_state = "frame"
-			color = "#ffffff"
-			alpha = 255
-	else
+		smoothing_base_icon_state = null
+		icon = 'icons/obj/tables.dmi'
+		icon_state = "frame"
+		color = null
+		return
+	icon = style[1]
+	smoothing_base_icon_state = style[2]
+	smoothing_groups = style[3]
+	color = style[4]
+	update_desc()
+	if(flipped)
 		mob_offset = 0
-		icon = initial(icon)
-		cut_overlays()
-		var/type = 0
-		var/tabledirs = 0
-		for(var/direction in list(turn(dir, 90), turn(dir, -90)))
-			var/obj/structure/table/T = locate(/obj/structure/table, get_step(src, direction))
-			if(T?.flipped == TRUE && T.dir == src.dir && material && T.material && T.material.name == material.name)
-				type++
-				tabledirs |= direction
-
-		type = "[type]"
-		if(type == "1")
-			if(tabledirs & turn(dir, 90))
-				type += "-"
-			if(tabledirs & turn(dir, -90))
-				type += "+"
-
-		icon_state = "flip[type]"
-		if(material)
-			var/image/I = image(icon, "[material.table_icon_base]_flip[type]")
-			I.color = material.icon_colour
-			I.alpha = 255 * material.opacity
-			add_overlay(I)
-
-		if(reinforced)
-			var/image/I = image(icon, "[reinforced.table_reinf]_flip[type]")
-			I.color = reinforced.icon_colour
-			I.alpha = 255 * reinforced.opacity
-			add_overlay(I)
-
-		if(carpeted)
-			add_overlay("carpet_flip[type]")
+		icon = 'icons/obj/flipped_tables.dmi'
+		icon_state = smoothing_base_icon_state
+		return
+	mob_offset = initial(mob_offset)
+	if(smoothing_junction == null)
+		icon_state = "[smoothing_base_icon_state]-0"
+	else
+		icon_state = "[smoothing_base_icon_state]-[smoothing_junction]"
 
 /obj/structure/table/proc/can_connect()
 	return TRUE
 
-// set propagate if you're updating a table that should update tables around it too, for example if it's a new table or something important has changed (like material).
-/obj/structure/table/update_connections(propagate=0)
-	if(!material)
-		connections = list("0", "0", "0", "0")
-		smooth_junction = 0
-
-		if(propagate)
-			for(var/obj/structure/table/T in oview(src, 1))
-				T.update_connections()
-		return
-
-	var/list/blocked_dirs = list()
-	for(var/obj/structure/window/W in get_turf(src))
-		if(W.is_fulltile())
-			connections = list("0", "0", "0", "0")
-			smooth_junction = 0
-			return
-		blocked_dirs |= W.dir
-
-	for(var/D in list(NORTH, SOUTH, EAST, WEST) - blocked_dirs)
-		var/turf/T = get_step(src, D)
-		for(var/obj/structure/window/W in T)
-			if(W.is_fulltile() || W.dir == GLOB.reverse_dir[D])
-				blocked_dirs |= D
-				break
-			else
-				if(W.dir != D) // it's off to the side
-					blocked_dirs |= W.dir|D // blocks the diagonal
-
-	for(var/D in list(NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST) - blocked_dirs)
-		var/turf/T = get_step(src, D)
-
-		for(var/obj/structure/window/W in T)
-			if(W.is_fulltile() || (W.dir & GLOB.reverse_dir[D]))
-				blocked_dirs |= D
-				break
-
-	// Blocked cardinals block the adjacent diagonals too. Prevents weirdness with tables.
-	for(var/x in list(NORTH, SOUTH))
-		for(var/y in list(EAST, WEST))
-			if((x in blocked_dirs) || (y in blocked_dirs))
-				blocked_dirs |= x|y
-
-	var/list/connection_dirs = list()
-
-	for(var/obj/structure/table/T in orange(src, 1))
-		if(!can_smooth_with(T)) continue
-		var/T_dir = get_dir(src, T)
-		if(T_dir in blocked_dirs) continue
-		connection_dirs |= T_dir
-		if(propagate)
-			spawn(0)
-				T.update_connections()
-				T.update_icon()
-
-	var/new_junction = 0
-	for(var/direction in list(NORTH, SOUTH, EAST, WEST))
-		if(direction in connection_dirs)
-			new_junction |= direction
-
-	if((new_junction & NORTH) && (new_junction & EAST) && (NORTHEAST in connection_dirs))
-		new_junction |= (1<<4)
-	if((new_junction & SOUTH) && (new_junction & EAST) && (SOUTHEAST in connection_dirs))
-		new_junction |= (1<<5)
-	if((new_junction & SOUTH) && (new_junction & WEST) && (SOUTHWEST in connection_dirs))
-		new_junction |= (1<<6)
-	if((new_junction & NORTH) && (new_junction & WEST) && (NORTHWEST in connection_dirs))
-		new_junction |= (1<<7)
-
-	smooth_junction = new_junction
-	connections = dirs_to_corner_states(connection_dirs)
-
+/*
 /obj/structure/table/CanPathingPass(obj/item/card/id/ID, to_dir, atom/movable/caller, no_id = FALSE)
 	. = !density || (flipped && (dir != to_dir))
 	if(caller)
