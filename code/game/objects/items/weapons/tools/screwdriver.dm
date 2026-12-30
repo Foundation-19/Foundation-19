@@ -36,6 +36,8 @@
 		return ..()
 	if(user.zone_sel.selecting != BP_EYES && user.zone_sel.selecting != BP_HEAD)
 		return ..()
+	if(user.refuses_self_harm(M))
+		return TRUE
 	if(((MUTATION_CLUMSY in user.mutations) || (HAS_TRAIT(user, TRAIT_CLUMSY))) && prob(50))
 		M = user
 	return eyestab(M,user)
