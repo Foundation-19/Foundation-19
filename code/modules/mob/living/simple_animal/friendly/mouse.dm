@@ -47,7 +47,7 @@
 	if(!.)
 		return FALSE
 	if(prob(ai_holder.speak_chance))
-		for(var/mob/M in view())
+		for(var/mob/M in view(src))
 			sound_to(M, 'sounds/effects/mousesqueek.ogg')
 
 	if(!ckey && stat == CONSCIOUS && prob(0.5))
