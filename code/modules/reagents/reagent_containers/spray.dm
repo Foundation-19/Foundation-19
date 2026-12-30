@@ -51,12 +51,10 @@
 			admin_attack_log(user, A, "Used \the [src] containing [contained] to spray the victim", "Was sprayed by \the [src] containing [contained]", "used \the [src] containing [contained] to spray")
 		else
 			admin_attacker_log(user, "Used \the [name] containing [contained] to spray \the [A]")
+	if(proximity)
+		show_spray_message(A, user)
 	if (A.density && proximity)
 		reagents.splash(A, amount_per_transfer_from_this)
-		if(A == user)
-			A.visible_message(SPAN_NOTICE("\The [user] sprays themselves with \the [src]."))
-		else
-			A.visible_message(SPAN_NOTICE("\The [user] sprays \the [A] with \the [src]."))
 	else
 		spawn(0)
 			var/obj/effect/effect/water/chempuff/D = new/obj/effect/effect/water/chempuff(get_turf(src))
@@ -176,7 +174,9 @@
 	origin_tech = list(TECH_COMBAT = 3, TECH_MATERIAL = 3, TECH_ENGINEERING = 3)
 	step_delay = 8
 
-/obj/item/reagent_containers/spray/chemsprayer/Spray_at(atom/A as mob|obj)
+/obj/item/reagent_containers/spray/chemsprayer/Spray_at(atom/A as mob|obj, mob/user as mob, proximity)
+	if(proximity)
+		show_spray_message(A, user)
 	var/direction = get_dir(src, A)
 	var/turf/T = get_turf(A)
 	var/turf/T1 = get_step(T,turn(direction, 90))

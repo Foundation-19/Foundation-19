@@ -72,7 +72,7 @@
 		src.last_use = world.time
 		reagents.splash(M, min(reagents.total_volume, spray_amount))
 
-		user.visible_message(SPAN_NOTICE("\The [user] sprays \the [M] with \the [src]."))
+		show_spray_message(M, user)
 		playsound(src.loc, 'sounds/effects/extinguish.ogg', 50, 1, -7)
 
 		return 1 // No afterattack
@@ -137,6 +137,8 @@
 
 		src.last_use = world.time
 
+		if(flag)
+			show_spray_message(target, user)
 		playsound(src.loc, 'sounds/effects/extinguish.ogg', 50, 1, -7)
 
 		var/direction = get_dir(src,target)

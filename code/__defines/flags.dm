@@ -64,7 +64,7 @@ GLOBAL_LIST_INIT(bitflags, list(1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 204
 #define OBJ_FLAG_NOFALL		             (1<<3)
 
 //Flags for items (equipment)
-/// When an item has this it produces no "X has been hit by Y with Z" message with the default handler.
+/// An item with this is never used as a melee weapon.
 #define ITEM_FLAG_NO_BLUDGEON            (1<<0)
 /// Does not get contaminated by phoron.
 #define ITEM_FLAG_PHORONGUARD            (1<<1)
