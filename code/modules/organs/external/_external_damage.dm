@@ -246,7 +246,7 @@
 
 // Pain/halloss
 /obj/item/organ/external/proc/get_pain()
-	if(!can_feel_pain() || is_numb()) // the first is already false for robotic limbs~
+	if(!feels_pain_now()) // never true for robotic limbs
 		return 0
 	var/lasting_pain = 0
 	if(is_broken())

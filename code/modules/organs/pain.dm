@@ -54,14 +54,15 @@
 		return
 	var/maxdam = 0
 	var/obj/item/organ/external/damaged_organ = null
-	for(var/obj/item/organ/external/E in organs)
-		if(!E.can_feel_pain()) continue
-		var/dam = E.get_damage()
+	for(var/obj/item/organ/external/limb in organs)
+		if(!limb.feels_pain_now()) // a numb limb must not hide the pain in the others
+			continue
+		var/limb_damage = limb.get_damage()
 		// make the choice of the organ depend on damage,
 		// but also sometimes use one of the less damaged ones
-		if(dam > maxdam && (maxdam == 0 || prob(70)) )
-			damaged_organ = E
-			maxdam = dam
+		if(limb_damage > maxdam && (maxdam == 0 || prob(70)))
+			damaged_organ = limb
+			maxdam = limb_damage
 	if(damaged_organ && chem_effects[CE_PAINKILLER] < maxdam)
 		if(maxdam > 10 && paralysis)
 			paralysis = max(0, paralysis - round(maxdam/10))

@@ -1137,6 +1137,10 @@ Note that amputating the affected organ does in fact remove the infection from t
 /obj/item/organ/external/proc/is_numb()
 	return numb_until > world.time
 
+// whether the limb hurts right now; can_feel_pain() only says whether it's the kind of limb that can hurt at all
+/obj/item/organ/external/proc/feels_pain_now()
+	return can_feel_pain() && !is_numb()
+
 // local anaesthetic; more of it lasts longer, up to ten minutes at once
 /obj/item/organ/external/proc/numb(duration)
 	if(duration <= 0 || !can_feel_pain())
