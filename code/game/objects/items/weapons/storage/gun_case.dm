@@ -14,12 +14,13 @@
 	icon_state = "gun_case"
 	item_state = "sec-case"
 	w_class = ITEM_SIZE_NORMAL
+	req_access = list(ACCESS_SECURITY_LVL4)
 	selection_options = list(
 		"MK9 pistol (9mm)" = /obj/item/storage/gun_case/mk9,
 		"MK45 Tactical pistol (.45)" = /obj/item/storage/gun_case/usp45,
 		"Rhino revolver (.357)" = /obj/item/storage/gun_case/rhino
 	)
-	/// Guns each job may take, job type = list of gun case types
+	/// Guns each job may take, job type = list of gun case types. Jobs not listed may take any
 	var/list/job_options = list(
 		/datum/job/hos = list(/obj/item/storage/gun_case/mk9, /obj/item/storage/gun_case/usp45),
 		/datum/job/ltofficerlcz = list(/obj/item/storage/gun_case/mk9, /obj/item/storage/gun_case/usp45),
@@ -45,11 +46,10 @@
 	if(broken)
 		to_chat(user, SPAN_WARNING("The lock on \the [src] is broken."))
 		return TRUE
-	var/list/card_options = get_card_options(card)
-	if(!length(card_options))
+	if(!check_access(card))
 		to_chat(user, SPAN_WARNING("Access denied."))
 		return TRUE
-	unlocked_options = unlocked_options ? null : card_options
+	unlocked_options = unlocked_options ? null : get_card_options(card)
 	to_chat(user, SPAN_NOTICE("You [unlocked_options ? "unlock" : "lock"] \the [src]."))
 	return TRUE
 
@@ -79,13 +79,15 @@
 	return gun_image
 
 /obj/item/selection/gun_case/proc/get_card_options(obj/item/card/id/card)
-	. = list()
 	for(var/datum/job/job_path as anything in job_options)
 		if(initial(job_path.title) != card.rank)
 			continue
+		. = list()
 		for(var/option in selection_options)
 			if(selection_options[option] in job_options[job_path])
 				.[option] = selection_options[option]
+		return
+	return selection_options
 
 // -----------------------------
 //          Gun cases
