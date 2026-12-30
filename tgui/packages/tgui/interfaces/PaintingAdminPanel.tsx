@@ -27,7 +27,7 @@ export const PaintingAdminPanel = (props, context) => {
   const { act, data } = useBackend<PaintingAdminPanelData>(context);
   const [chosenPaintingRef, setChosenPaintingRef] = useLocalState<
     string | null
-  >('chosenPainting', null);
+  >(context, 'chosenPainting', null);
   const paintings = data.paintings || [];
   const chosenPainting = paintings.find((p) => p.ref === chosenPaintingRef);
   return (

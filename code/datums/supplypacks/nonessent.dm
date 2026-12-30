@@ -485,3 +485,10 @@
 	cost = 15
 	containertype = /obj/structure/closet/crate
 	containername = "gallery supplies crate"
+
+/decl/hierarchy/supply_pack/nonessent/chemicompiler
+	name = "Sci - Portable ChemiCompiler"
+	contains = list(/obj/item/device/chemicompiler)
+	cost = 40
+	containertype = /obj/structure/closet/crate
+	containername = "chemicompiler crate"

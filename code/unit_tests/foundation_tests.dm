@@ -244,6 +244,15 @@
 	var/datum/weather/active = SSweather.get_weather_for_z(T.z)
 	TEST_ASSERT(active && active.state_key == "hail", "Set Weather did not activate the Hail state.")
 	SSweather.set_weather(T.z, "Clear")
+	var/datum/weather/ambient_check = new /datum/weather
+	ambient_check.ambient_sound = 'sounds/effects/weather/rain_heavy.ogg'
+	ambient_check.lightning = TRUE
+	ambient_check.last_ambient = -1
+	var/mob/living/carbon/human/weather_mob = new /mob/living/carbon/human(T)
+	ambient_check.tick(list(weather_mob))
+	TEST_ASSERT(ambient_check.last_ambient > world.time, "Weather ambient tick should advance even for clientless mobs without playing globally.")
+	QDEL_IN(weather_mob, 1)
+	qdel(ambient_check)
 	qdel(marker)
 	qdel(rain)
 	qdel(hail_state)
@@ -2950,7 +2959,7 @@
 	TEST_ASSERT(artie.verbs.Find(/mob/proc/scp_objective_status), "SCP mobs should have the SCP Objective verb.")
 	var/mob/living/carbon/human/non_scp = new /mob/living/carbon/human(T)
 	TEST_ASSERT(!non_scp.verbs.Find(/mob/proc/scp_objective_status), "Non-SCP mobs should not have the SCP Objective verb.")
-	qdel(non_scp)
+	QDEL_IN(non_scp, 1)
 
 	var/datum/zone_lighting_controller/C = new /datum/zone_lighting_controller("testzone")
 	TEST_ASSERT(C.get_default_color() == "#fffee0", "Unknown zone should use the default light color.")
@@ -2965,9 +2974,15 @@
 	gen.stop_ambient()
 	qdel(gen)
 	TEST_ASSERT(SSzone_ambience && islist(SSzone_ambience.ambient_by_zone) && length(SSzone_ambience.ambient_by_zone) >= 5, "Zone ambience subsystem should define ambience for all facility zones.")
+	TEST_ASSERT(GLOB.zone_ambience_sound_channel && GLOB.zone_ambience_sound_channel != GLOB.ambience_sound_channel, "Zone ambience should use its own sound channel.")
+	TEST_ASSERT(GLOB.forced_ambience_sound_channel && GLOB.forced_ambience_sound_channel != GLOB.zone_ambience_sound_channel && GLOB.forced_ambience_sound_channel != GLOB.lobby_sound_channel, "Forced ambience should use its own sound channel.")
+	var/area/site53/llcz/hallways/lower_hall = new /area/site53/llcz/hallways()
+	TEST_ASSERT(!LAZYLEN(lower_hall.forced_ambience), "Lower LCZ hallways should not force a looping alarm.")
+	qdel(lower_hall)
+	SSzone_ambience.fire()
 	conditional_restore_zone_lighting("testzone")
 
-	qdel(artie)
+	QDEL_IN(artie, 1)
 	pass("SCP possession objectives and zone lighting/ambient generator work.")
 	return 1
 
@@ -6281,4 +6296,146 @@
 	qdel(placer)
 	QDEL_IN(H, 1)
 	pass("Restaurant venue robots, seating, orders, and payment work.")
+	return 1
+
+/datum/unit_test/foundation/chemicompiler
+	name = "FOUNDATION: ChemiCompiler VM, reservoirs, transfer, heating, and isolation"
+
+/datum/unit_test/foundation/chemicompiler/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for ChemiCompiler test.")
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
+	H.ckey = "utcompiler"
+	H.real_name = "Compiler Tester"
+	H.name = "Compiler Tester"
+	var/obj/item/device/chemicompiler/compiler = new(T)
+	TEST_ASSERT(compiler.executor && compiler.executor.core, "Portable ChemiCompiler should initialize a VM.")
+	var/datum/chemicompiler_executor/E = compiler.executor
+	TEST_ASSERT_EQUAL(E.core.max_reservoir, 6, "Portable ChemiCompiler should expose six reservoirs.")
+	TEST_ASSERT_EQUAL(length(E.get_ui_data()["reservoirs"]), 6, "Portable ChemiCompiler UI data should report six reservoirs.")
+	var/obj/item/reagent_containers/glass/beaker/source = new(T)
+	var/obj/item/reagent_containers/glass/beaker/dest = new(T)
+	var/obj/item/reagent_containers/glass/beaker/iso_target = new(T)
+	source.reagents.add_reagent(/datum/reagent/water, 30)
+	H.put_in_active_hand(source)
+	TEST_ASSERT(E.execute_ui_act("reservoir", list("index" = 0), H), "Clicking an empty reservoir should accept a held container.")
+	TEST_ASSERT(E.reservoirs[1] == source && source.loc == compiler, "Source beaker should be stored in reservoir 1.")
+	H.put_in_active_hand(dest)
+	TEST_ASSERT(E.execute_ui_act("reservoir", list("index" = 1), H), "Clicking a second empty reservoir should accept a held container.")
+	TEST_ASSERT(E.reservoirs[2] == dest && dest.loc == compiler, "Destination beaker should be stored in reservoir 2.")
+	TEST_ASSERT(E.get_ui_data()["reservoirs"][1] == "30/60", "Reservoir status should show the source volume.")
+	TEST_ASSERT(E.get_ui_data()["reservoirs"][2] == "0/60", "Reservoir status should show the destination volume.")
+	var/transfer_prog = "+>++>++++++++++<<}>)>'@"
+	TEST_ASSERT(!E.execute_ui_act("updateInputValue", list("value" = transfer_prog), H), "Updating input should not request a UI refresh.")
+	TEST_ASSERT(E.execute_ui_act("save", list("index" = 0), H), "Saving a program to slot 1 should succeed.")
+	TEST_ASSERT(islist(E.core.cbf[1]) && length(E.core.cbf[1]) > 0, "Saved slot should compile instructions.")
+	TEST_ASSERT(E.execute_ui_act("run", list("index" = 0), H), "Running slot 1 should succeed.")
+	TEST_ASSERT(E.core.running, "VM should be running after a run command.")
+	var/guard = 0
+	while(E.process_tick() && guard < 20)
+		guard++
+	TEST_ASSERT(!E.core.running, "VM should halt after finishing the program.")
+	TEST_ASSERT_EQUAL(round(source.reagents.total_volume, 0.1), 20, "Transfer program should leave 20 units in the source.")
+	TEST_ASSERT_EQUAL(round(dest.reagents.total_volume, 0.1), 10, "Transfer program should move 10 units into the target.")
+	TEST_ASSERT_EQUAL(E.core.sx, 1, "VM should retain source register value.")
+	TEST_ASSERT_EQUAL(E.core.tx, 2, "VM should retain target register value.")
+	TEST_ASSERT_EQUAL(E.core.ax, 10, "VM should retain amount register value.")
+	TEST_ASSERT(E.execute_ui_act("load", list("index" = 0), H), "Loading saved slot should succeed.")
+	TEST_ASSERT_EQUAL(E.core.output, transfer_prog, "Loaded program text should match saved text.")
+	var/pluses = ""
+	for(var/i = 1 to 110)
+		pluses += "+"
+	var/heat_prog = "+}>)>" + pluses + "'$"
+	E.execute_ui_act("updateInputValue", list("value" = heat_prog), H)
+	E.execute_ui_act("save", list("index" = 1), H)
+	TEST_ASSERT(E.execute_ui_act("run", list("index" = 1), H), "Running the heat program should succeed.")
+	guard = 0
+	while(E.process_tick() && guard < 40)
+		guard++
+	TEST_ASSERT(!E.core.running, "Heat program should finish over multiple heating ticks.")
+	TEST_ASSERT(round(source.temperature - T0C, 0.1) == 110, "Heat program should bring the source beaker to 110C.")
+	source.reagents.add_reagent(/datum/reagent/sugar, 5)
+	H.put_in_active_hand(iso_target)
+	TEST_ASSERT(E.execute_ui_act("reservoir", list("index" = 2), H), "Third reservoir should accept the isolation target beaker.")
+	TEST_ASSERT(E.reservoirs[3] == iso_target, "Isolation target beaker should be stored in reservoir 3.")
+	var/isolate_prog = "+>+++>+++++++>+<<<}>)>'>#"
+	E.execute_ui_act("updateInputValue", list("value" = isolate_prog), H)
+	E.execute_ui_act("save", list("index" = 2), H)
+	TEST_ASSERT(E.execute_ui_act("run", list("index" = 2), H), "Running the isolate program should succeed.")
+	guard = 0
+	while(E.process_tick() && guard < 20)
+		guard++
+	TEST_ASSERT(!E.core.running, "Isolate program should halt.")
+	TEST_ASSERT_EQUAL(round(source.reagents.get_reagent_amount(/datum/reagent/water), 0.1), 13, "Isolation should remove seven units of water from the source.")
+	TEST_ASSERT_EQUAL(round(iso_target.reagents.get_reagent_amount(/datum/reagent/water), 0.1), 7, "Isolation should place seven units of water in the target.")
+	TEST_ASSERT_EQUAL(round(iso_target.reagents.get_reagent_amount(/datum/reagent/sugar), 0.1), 0, "Isolation should not transfer the other reagent.")
+	TEST_ASSERT_EQUAL(round(source.reagents.get_reagent_amount(/datum/reagent/sugar), 0.1), 5, "Isolation should leave the other reagent in the source.")
+	E.execute_ui_act("updateInputValue", list("value" = "~"), H)
+	E.execute_ui_act("save", list("index" = 5), H)
+	TEST_ASSERT(E.core.buttons[6] == 0, "A program containing ~ should be protected from loading.")
+	TEST_ASSERT(islist(E.core.cbf[6]), "A protected program should still be compiled for running.")
+	qdel(compiler)
+	qdel(source)
+	qdel(dest)
+	qdel(iso_target)
+	QDEL_IN(H, 1)
+	pass("ChemiCompiler VM, reservoirs, transfer, heating, and isolation work.")
+	return 1
+
+/datum/unit_test/foundation/reagent_precipitation_and_interdictor
+	name = "FOUNDATION: Reagent precipitation controller and spatial interdictor"
+
+/datum/unit_test/foundation/reagent_precipitation_and_interdictor/start_test()
+	var/turf/outdoor = get_space_turf()
+	TEST_ASSERT(outdoor, "No space turf available for precipitation test.")
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(outdoor)
+	H.ckey = "utprecip"
+	H.real_name = "Rain Tester"
+	H.name = "Rain Tester"
+	var/datum/weather/chemical_rain/W = new /datum/weather/chemical_rain
+	W.z = H.z
+	W.precip_cooldown = 0
+	W.precip_pool_depth = 50
+	TEST_ASSERT(SSweather.get_weather_type("Chemical Rain") == /datum/weather/chemical_rain, "Chemical Rain should be selectable weather.")
+	TEST_ASSERT(length(W.precip_reagents) == 1, "Chemical Rain should carry a reagent payload.")
+	GLOB.active_interdictors = list()
+	W.reagent_precipitation_tick(list(H))
+	TEST_ASSERT(H.getFireLoss() > 0, "Acid precipitation should burn an unprotected mob.")
+	TEST_ASSERT(H.getFireLoss() <= 20, "Acid precipitation should deal moderate touch damage per contact.")
+	W.precipitation_contact_turf(outdoor)
+	var/obj/effect/fluid/F = outdoor.return_fluid()
+	TEST_ASSERT(F, "Reagent precipitation should pool fluid on outside turfs.")
+	TEST_ASSERT(round(F.fluid_amount) > 0, "Pooled precipitation fluid should have depth.")
+	TEST_ASSERT(W.precip_color, "Reagent precipitation should derive a particle/fluid color from its payload.")
+	qdel(F)
+
+	var/turf/adjacent = get_step(outdoor, EAST) || get_step(outdoor, NORTH) || get_step(outdoor, WEST) || get_step(outdoor, SOUTH)
+	TEST_ASSERT(adjacent, "Could not find a turf adjacent to the test space turf.")
+	var/mob/living/carbon/human/protected_mob = new /mob/living/carbon/human(adjacent)
+	protected_mob.ckey = "utprecip2"
+	protected_mob.real_name = "Shielded Tester"
+	protected_mob.name = "Shielded Tester"
+	var/obj/machinery/interdictor/interdictor = new(adjacent)
+	TEST_ASSERT(interdictor.cell && interdictor.cell.maxcharge > 0, "Spatial interdictor should start with a capacitor.")
+	interdictor.active = TRUE
+	interdictor.interdict_range = 5
+	GLOB.active_interdictors |= interdictor
+	TEST_ASSERT(is_interdicted(adjacent, "weather"), "Active interdictor should cover turfs in range for weather.")
+	TEST_ASSERT(is_interdicted(protected_mob, "electrical"), "Active interdictor should cover electrical phenomena in range.")
+	TEST_ASSERT(!is_interdicted(protected_mob, "not_a_category"), "Interdictor should ignore categories outside its list.")
+	interdictor.interdict_range = 0
+	TEST_ASSERT(!is_interdicted(H, "weather"), "Interdictor range should gate coverage.")
+	interdictor.interdict_range = 5
+	TEST_ASSERT(is_interdicted(H, "weather"), "Interdictor should cover nearby turfs within range.")
+	W.reagent_precipitation_tick(list(protected_mob))
+	TEST_ASSERT(protected_mob.getFireLoss() == 0, "Interdictor should shield mobs from reagent precipitation.")
+	var/obj/effect/fluid/protected_fluid = adjacent.return_fluid()
+	TEST_ASSERT(!protected_fluid, "Interdictor should prevent precipitation pooling in its field.")
+	interdictor.turn_off(FALSE)
+	TEST_ASSERT(!interdictor.active && !(interdictor in GLOB.active_interdictors), "Turning off the interdictor should clear its active state.")
+	TEST_ASSERT(!is_interdicted(adjacent, "weather"), "Inactive interdictor should not interdict.")
+	qdel(interdictor)
+	QDEL_IN(H, 1)
+	QDEL_IN(protected_mob, 1)
+	pass("Reagent precipitation controller and spatial interdictor work.")
 	return 1

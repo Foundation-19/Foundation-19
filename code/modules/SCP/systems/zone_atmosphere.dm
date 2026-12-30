@@ -332,17 +332,31 @@ GLOBAL_LIST_EMPTY(zone_lighting_controllers)
 /obj/machinery/ambient_generator/proc/play_ambient()
 	if(QDELETED(src) || !powered() || (stat & BROKEN))
 		return
-	tracked_mobs = list()
+	var/area/our_area = get_area(src)
+	var/list/current_mobs = list()
 	for(var/mob/M in hearers(sound_range, src))
-		if(!M.client)
+		if(QDELETED(M) || !M.client || !M.can_hear())
 			continue
-		M.playsound_local(get_turf(src), sound(sound_file, repeat = 1, wait = 0, volume = sound_volume, channel = GLOB.ambience_sound_channel))
-		tracked_mobs += M
+		if(get_area(M) != our_area)
+			continue
+		if(M.get_preference_value(/datum/client_preference/play_ambiance) != GLOB.PREF_YES)
+			continue
+		current_mobs += M
+	for(var/mob/old_mob in tracked_mobs)
+		if(QDELETED(old_mob))
+			continue
+		if(!(old_mob in current_mobs) && old_mob.client)
+			sound_to(old_mob, sound(null, channel = GLOB.zone_ambience_sound_channel))
+	for(var/mob/new_mob in current_mobs)
+		if(new_mob in tracked_mobs)
+			continue
+		new_mob.playsound_local(get_turf(src), sound(sound_file, repeat = 1, wait = 0, volume = sound_volume, channel = GLOB.zone_ambience_sound_channel))
+	tracked_mobs = current_mobs
 
 /obj/machinery/ambient_generator/proc/stop_ambient()
 	for(var/mob/M in tracked_mobs)
 		if(!QDELETED(M) && M.client)
-			sound_to(M, sound(null, channel = GLOB.ambience_sound_channel))
+			sound_to(M, sound(null, channel = GLOB.zone_ambience_sound_channel))
 	tracked_mobs = list()
 
 /obj/machinery/ambient_generator/lcz
@@ -418,19 +432,25 @@ SUBSYSTEM_DEF(zone_ambience)
 	var/list/client_zone = list()
 
 /datum/controller/subsystem/zone_ambience/fire()
-	for(var/mob/M in GLOB.player_list)
+	for(var/mob/living/M in GLOB.player_list)
 		if(QDELETED(M) || !M.client || !M.ckey)
 			continue
-		var/zone = scp_zone_of(get_area(M))
 		var/previous = client_zone[M.ckey]
+		if(M.get_preference_value(/datum/client_preference/play_ambiance) != GLOB.PREF_YES)
+			if(previous)
+				sound_to(M, sound(null, channel = GLOB.zone_ambience_sound_channel))
+				client_zone[M.ckey] = null
+			continue
+		var/zone = scp_zone_of(get_area(M))
 		if(previous == zone)
 			continue
 		if(previous)
-			sound_to(M, sound(null, channel = GLOB.ambience_sound_channel))
-		if(zone && ambient_by_zone[zone])
-			var/list/info = ambient_by_zone[zone]
-			M.playsound_local(get_turf(M), sound(info["file"], repeat = 1, wait = 0, volume = info["volume"], channel = GLOB.ambience_sound_channel))
-		client_zone[M.ckey] = zone
+			sound_to(M, sound(null, channel = GLOB.zone_ambience_sound_channel))
+			client_zone[M.ckey] = null
+		if(zone && ambient_by_zone[zone] && M.can_hear())
+			var/list/ambient_info = ambient_by_zone[zone]
+			M.playsound_local(get_turf(M), sound(ambient_info["file"], repeat = 1, wait = 0, volume = ambient_info["volume"], channel = GLOB.zone_ambience_sound_channel))
+			client_zone[M.ckey] = zone
 
 SUBSYSTEM_DEF(zone_lighting)
 	name = "Zone Lighting"
