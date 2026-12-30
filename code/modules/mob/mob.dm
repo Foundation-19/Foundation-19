@@ -1304,6 +1304,10 @@
 
 	client.mouse_pointer_icon = initial(client.mouse_pointer_icon)
 
+	var/obj/item/gun/held_gun = get_active_hand()
+	if(istype(held_gun) && !held_gun.safety())
+		client.mouse_pointer_icon = 'icons/effects/mouse_pointers/weapon_pointer.dmi'
+
 	if(examine_cursor_icon && client.keys_held && client.keys_held["Shift"])
 		client.mouse_pointer_icon = examine_cursor_icon
 

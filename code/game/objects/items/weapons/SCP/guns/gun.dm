@@ -248,6 +248,7 @@
 		user.visible_message(SPAN_WARNING("[user] switches the safety of \the [src] [safety_state ? "on" : "off"]."), SPAN_NOTICE("You switch the safety of \the [src] [safety_state ? "on" : "off"]."), range = 3)
 		last_safety_check = world.time
 		playsound(src, selector_sound, 20, 1)
+		user.update_mouse_pointer()
 
 
 /obj/item/gun/projectile/scp/proc/do_fire(atom/target, mob/living/user, clickparams, pointblank = 0, reflex = 0, set_click_cooldown = TRUE, automatic)

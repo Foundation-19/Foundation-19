@@ -667,6 +667,7 @@
 		user.visible_message(SPAN_WARNING("[user] switches the safety of \the [src] [safety_state ? "on" : "off"]."), SPAN_NOTICE("You switch the safety of \the [src] [safety_state ? "on" : "off"]."), range = 3)
 		last_safety_check = world.time
 		playsound(src, 'sounds/weapons/flipblade.ogg', 15, 1)
+		user.update_mouse_pointer()
 
 /obj/item/gun/verb/toggle_safety_verb()
 	set src in usr
@@ -684,10 +685,11 @@
 /obj/item/gun/proc/safety()
 	return has_safety && safety_state
 
-/obj/item/gun/equipped()
+/obj/item/gun/equipped(mob/user, slot)
 	..()
 	update_icon()
 	last_handled = world.time
+	user.update_mouse_pointer()
 
 /obj/item/gun/on_active_hand()
 	last_handled = world.time
@@ -705,6 +707,7 @@
 /obj/item/gun/dropped(mob/living/user)
 	. = ..()
 	clear_autofire()
+	user?.update_mouse_pointer()
 
 /obj/item/gun/proc/can_autofire()
 	return (autofire_enabled && world.time >= next_fire_time)
