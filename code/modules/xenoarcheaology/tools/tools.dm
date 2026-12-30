@@ -51,7 +51,8 @@ GLOBAL_LIST_EMPTY(GPS_list)
 	tgui_interact(user)
 
 /obj/item/device/gps/AltClick(mob/user)
-	toggletracking(user)
+	if(Adjacent(user))
+		toggletracking(user)
 
 /obj/item/device/gps/emp_act(severity)
 	emped = TRUE
