@@ -89,17 +89,17 @@ SUBSYSTEM_DEF(lighting)
 		if(QDELETED(L))
 			continue
 
-		if(L.check() || L.destroyed || L.force_update)
-			L.remove_lum()
+		// Cleared before check(); a light deleted there would otherwise pull itself out of the queue we are walking.
+		L.needs_update = FALSE
+		if(L.check() || L.force_update)
 			if(!L.destroyed)
-				L.apply_lum()
+				L.update_corners()
 
 		else if(L.vis_update)	//We smartly update only tiles that became (in) visible to use.
-			L.smart_vis_update()
+			L.update_corners(TRUE)
 
 		L.vis_update   = FALSE
 		L.force_update = FALSE
-		L.needs_update = FALSE
 
 		processed_lights += 1
 
