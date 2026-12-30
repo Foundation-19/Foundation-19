@@ -1,4 +1,5 @@
 {
+	"dreammaker.byondPath": ["C:\\Program Files (x86)\\BYOND"],
 	"eslint.nodePath": "./tgui/.yarn/sdks",
 	"eslint.workingDirectories": ["./tgui"],
 	"prettier.prettierPath": "./tgui/.yarn/sdks/prettier/index.cjs",
@@ -42,5 +43,6 @@
 	},
 	"workbench.editorAssociations": {
 		"*.dmi": "dmiEditor.dmiEditor"
-	}
+	},
+	"js/ts.tsdk.path": "./tgui/.yarn/sdks/typescript/lib"
 }
