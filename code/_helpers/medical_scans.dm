@@ -61,6 +61,17 @@
 			reagent["scannable"] = R.scannable
 			scan["reagents"] += list(reagent)
 
+	scan["ingested"] = list()
+
+	var/datum/reagents/ingested = H.get_ingested_reagents()
+	if(ingested?.total_volume && ingested != H.touching) // without a stomach this proc gives what is on the skin instead
+		for(var/datum/reagent/R in ingested.reagent_list)
+			scan["ingested"] += list(list(
+				"name" = R.name,
+				"quantity" = round(R.volume, 1),
+				"scannable" = R.scannable
+			))
+
 	scan["addictions"] = H.active_addictions
 
 	scan["external_organs"] = list()
@@ -274,6 +285,19 @@
 			dat += subdat
 		if(other_reagent)
 			dat += "<tr><td colspan='2'><span class='average'>Warning: Unknown substance detected in subject's blood.</span></td></tr>"
+
+		subdat = null
+		other_reagent = FALSE
+		for(var/list/R in scan["ingested"])
+			if(R["scannable"])
+				subdat += "<tr><td colspan='2'>[R["quantity"]]u [R["name"]]</td></tr>"
+			else
+				other_reagent = TRUE
+		if(subdat)
+			dat += "<tr><td colspan='2'>Beneficial reagents detected in subject's stomach:</td></tr>"
+			dat += subdat
+		if(other_reagent)
+			dat += "<tr><td colspan='2'><span class='average'>Warning: Unknown substance detected in subject's stomach.</span></td></tr>"
 
 		for(var/datum/addiction/addiction_type as anything in scan["addictions"])
 			dat += "<tr><td colspan='2'><span class='average'>Subject is addicted to [initial(addiction_type.name)]</span></td></tr>"
