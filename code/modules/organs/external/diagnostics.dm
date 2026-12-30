@@ -84,7 +84,7 @@
 		. += "[capitalize(artery_name)] ruptured"
 	if(status & ORGAN_TENDON_CUT)
 		. += "Severed [tendon_name]"
-	if(dislocated == 2) // non-magical constants when
+	if(dislocated > 0)
 		. += "Dislocated"
 	if(splinted)
 		. += "Splinted"
@@ -158,7 +158,7 @@
 			break
 	if(status & ORGAN_TENDON_CUT)
 		to_chat(user, SPAN_WARNING("The tendons in [name] are severed!"))
-	if(dislocated == 2)
+	if(dislocated > 0)
 		to_chat(user, SPAN_WARNING("The [joint] is dislocated!"))
 	return 1
 
