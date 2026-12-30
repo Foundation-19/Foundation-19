@@ -21,7 +21,7 @@
 	var/obj/item/picked_item = new picked_path(get_turf(user))
 	on_pick(picked_item)
 	user.put_in_hands(picked_item)
-	to_chat(user, SPAN_NOTICE("You take \the [picked_item] out of \the [src]."))
+	to_chat(user, SPAN_NOTICE("You take \the [picked_item]."))
 	qdel(src)
 
 /obj/item/selection/proc/on_pick(obj/item/picked_item)
