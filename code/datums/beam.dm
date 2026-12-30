@@ -164,3 +164,145 @@
 	var/datum/beam/newbeam = new(src,BeamTarget,icon,icon_state,time,maxdistance,beam_type)
 	INVOKE_ASYNC(newbeam, TYPE_PROC_REF(/datum/beam, Start))
 	return newbeam
+
+// Beam point map effect ported from Aurora.3 and adapted to Foundation-19.
+
+GLOBAL_LIST_EMPTY(all_beam_points)
+
+/obj/effect/map_effect/beam_point
+	name = "beam point"
+	var/list/my_beams = list()
+	var/id = "A"
+	var/max_beams = 10
+	var/seek_range = 7
+	var/make_beams_on_init = FALSE
+	var/use_timer = FALSE
+	var/list/on_duration = list(2 SECONDS, 2 SECONDS, 2 SECONDS)
+	var/list/off_duration = list(3 SECONDS, 0.5 SECOND, 0.5 SECOND)
+	var/timer_on_index = 1
+	var/timer_off_index = 1
+	var/initial_delay = 0
+	var/beam_creation_sound = null
+	var/beam_destruction_sound = null
+	var/beam_icon = 'icons/effects/beam.dmi'
+	var/beam_icon_state = "b_beam"
+	var/beam_time = -1
+	var/beam_max_distance = 10
+	var/beam_type = /obj/effect/ebeam
+
+/obj/effect/map_effect/beam_point/Initialize()
+	. = ..()
+	GLOB.all_beam_points += src
+	if(make_beams_on_init)
+		create_beams()
+	if(use_timer)
+		addtimer(CALLBACK(src, PROC_REF(handle_beam_timer)), initial_delay)
+	return .
+
+/obj/effect/map_effect/beam_point/Destroy()
+	destroy_all_beams()
+	use_timer = FALSE
+	GLOB.all_beam_points -= src
+	return ..()
+
+/obj/effect/map_effect/beam_point/proc/create_beams()
+	if(length(my_beams) >= max_beams)
+		return
+	var/beams_to_fill = max_beams - length(my_beams)
+	for(var/i = 1 to beams_to_fill)
+		var/obj/effect/map_effect/beam_point/point = seek_beam_point()
+		if(!point)
+			break
+		build_beam(point)
+
+/obj/effect/map_effect/beam_point/proc/seek_beam_point()
+	for(var/obj/effect/map_effect/beam_point/point in GLOB.all_beam_points)
+		if(point == src)
+			continue
+		if(id != point.id)
+			continue
+		if(has_active_beam(point))
+			continue
+		if(point.z != src.z)
+			continue
+		if(get_dist(src, point) > seek_range)
+			continue
+		return point
+
+/obj/effect/map_effect/beam_point/proc/has_active_beam(obj/effect/map_effect/beam_point/them)
+	for(var/datum/beam/B in my_beams)
+		if(B.target == them)
+			return TRUE
+		if(B.origin == them)
+			return TRUE
+	for(var/datum/beam/B in them.my_beams)
+		if(B.target == src)
+			return TRUE
+		if(B.origin == src)
+			return TRUE
+	return FALSE
+
+/obj/effect/map_effect/beam_point/proc/build_beam(atom/beam_target)
+	if(!beam_target)
+		log_debug("[src] ([src.type] \[[x],[y],[z]\]) failed to build its beam due to not having a target.")
+		return FALSE
+	var/beam_duration = (isnull(beam_time) || beam_time < 0) ? INFINITY : beam_time
+	var/datum/beam/new_beam = Beam(beam_target, beam_icon_state, beam_icon, beam_duration, beam_max_distance, beam_type)
+	if(!istype(new_beam))
+		return FALSE
+	my_beams += new_beam
+	if(beam_creation_sound)
+		playsound(src, beam_creation_sound, 70, 1)
+	return TRUE
+
+/obj/effect/map_effect/beam_point/proc/destroy_beam(datum/beam/B)
+	if(!B)
+		log_debug("[src] ([src.type] \[[x],[y],[z]\]) was asked to destroy a beam that does not exist.")
+		return FALSE
+	if(!(B in my_beams))
+		log_debug("[src] ([src.type] \[[x],[y],[z]\]) was asked to destroy a beam it did not own.")
+		return FALSE
+	my_beams -= B
+	qdel(B)
+	if(beam_destruction_sound)
+		playsound(src, beam_destruction_sound, 70, 1)
+	return TRUE
+
+/obj/effect/map_effect/beam_point/proc/destroy_all_beams()
+	for(var/datum/beam/B in my_beams.Copy())
+		destroy_beam(B)
+	return TRUE
+
+/obj/effect/map_effect/beam_point/proc/handle_beam_timer()
+	if(!use_timer || QDELETED(src))
+		return
+	if(length(my_beams))
+		destroy_all_beams()
+		color = "#FF0000"
+		timer_off_index++
+		if(timer_off_index > off_duration.len)
+			timer_off_index = 1
+		addtimer(CALLBACK(src, PROC_REF(handle_beam_timer)), off_duration[timer_off_index])
+	else
+		if(!always_run && !check_for_player_proximity(src, proximity_needed, ignore_ghosts, ignore_afk))
+			addtimer(CALLBACK(src, PROC_REF(handle_beam_timer)), retry_delay)
+			return
+		create_beams()
+		color = "#00FF00"
+		timer_on_index++
+		if(timer_on_index > on_duration.len)
+			timer_on_index = 1
+		addtimer(CALLBACK(src, PROC_REF(handle_beam_timer)), on_duration[timer_on_index])
+
+/obj/effect/map_effect/beam_point/instant
+	make_beams_on_init = TRUE
+
+/obj/effect/map_effect/beam_point/timer
+	use_timer = TRUE
+
+/obj/effect/map_effect/beam_point/end
+	max_beams = 0
+
+/obj/effect/map_effect/beam_point/mono
+	make_beams_on_init = TRUE
+	max_beams = 1

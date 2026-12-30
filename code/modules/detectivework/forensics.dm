@@ -224,3 +224,93 @@ var/const/FINGERPRINT_COMPLETE = 6
 			clue = 1
 		if(clue && has_client_color(/datum/client_color/noir))
 			playsound_local(null, pick('sounds/effects/clue1.ogg','sounds/effects/clue2.ogg'), 60, is_global = TRUE)
+
+/obj/item/device/fingerprinter
+	name = "fingerprinter"
+	desc = "A grey-market tool used for scanning fingerprints on things and putting them onto other things."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "implant"
+	w_class = ITEM_SIZE_TINY
+	var/mode = "scan"
+	var/datum/forensic_holder/stored_evidence
+
+/obj/item/device/fingerprinter/Initialize(mapload)
+	. = ..()
+	stored_evidence = new /datum/forensic_holder()
+
+/obj/item/device/fingerprinter/Destroy()
+	QDEL_NULL(stored_evidence)
+	return ..()
+
+/obj/item/device/fingerprinter/attack_self(mob/living/user)
+	var/choice = tgui_input_list(user, "Select fingerprinter mode", "Fingerprinter", list("scan", "read", "plant", "search"), mode)
+	if(!choice)
+		return
+	mode = choice
+	to_chat(user, SPAN_NOTICE("You set \the [src] to [mode] mode."))
+
+/obj/item/device/fingerprinter/attack(mob/living/M, mob/living/user)
+	handle_target(M, user)
+	return TRUE
+
+/obj/item/device/fingerprinter/afterattack(atom/target, mob/living/user, proximity_flag, click_parameters)
+	if(!proximity_flag || !target)
+		return ..()
+	handle_target(target, user)
+	return TRUE
+
+/obj/item/device/fingerprinter/proc/handle_target(atom/target, mob/living/user)
+	if(!target)
+		return
+	target.sync_legacy_forensics()
+	var/datum/forensic_holder/target_holder = target.forensic_holder
+	switch(mode)
+		if("read")
+			if(!target_holder)
+				to_chat(user, SPAN_WARNING("\The [target] has no forensic evidence to read."))
+				return
+			LAZYINITLIST(stored_evidence.fingerprints)
+			for(var/print in target_holder.fingerprints)
+				stored_evidence.fingerprints[print] = target_holder.fingerprints[print]
+			LAZYINITLIST(stored_evidence.fibers)
+			for(var/fiber in target_holder.fibers)
+				stored_evidence.fibers[fiber] = target_holder.fibers[fiber]
+			LAZYINITLIST(stored_evidence.hiddenprints)
+			for(var/hidden_key in target_holder.hiddenprints)
+				stored_evidence.hiddenprints[hidden_key] = target_holder.hiddenprints[hidden_key]
+			to_chat(user, SPAN_NOTICE("\The [src] reads [LAZYLEN(target_holder.fingerprints)] fingerprint(s), [LAZYLEN(target_holder.fibers)] fiber sample(s), and [LAZYLEN(target_holder.hiddenprints)] hidden signature(s) from \the [target]."))
+		if("plant")
+			if(!stored_evidence || (!LAZYLEN(stored_evidence.fingerprints) && !LAZYLEN(stored_evidence.fibers) && !LAZYLEN(stored_evidence.hiddenprints)))
+				to_chat(user, SPAN_WARNING("\The [src] has no stored prints to plant."))
+				return
+			var/datum/forensic_holder/plant_holder = target.ensure_forensic_holder()
+			if(LAZYLEN(stored_evidence.fingerprints))
+				LAZYINITLIST(plant_holder.fingerprints)
+				for(var/print in stored_evidence.fingerprints)
+					plant_holder.fingerprints[print] = stored_evidence.fingerprints[print]
+			if(LAZYLEN(stored_evidence.fibers))
+				LAZYINITLIST(plant_holder.fibers)
+				for(var/fiber in stored_evidence.fibers)
+					plant_holder.fibers[fiber] = stored_evidence.fibers[fiber]
+			if(LAZYLEN(stored_evidence.hiddenprints))
+				LAZYINITLIST(plant_holder.hiddenprints)
+				for(var/hidden_key in stored_evidence.hiddenprints)
+					plant_holder.hiddenprints[hidden_key] = stored_evidence.hiddenprints[hidden_key]
+			to_chat(user, SPAN_NOTICE("You plant the stored forensic evidence onto \the [target]."))
+		if("search")
+			if(!target_holder || !LAZYLEN(target_holder.fingerprints))
+				to_chat(user, SPAN_NOTICE("No fingerprints detected on \the [target]."))
+				return
+			var/matches = 0
+			for(var/print in target_holder.fingerprints)
+				if(LAZYACCESS(stored_evidence.fingerprints, print))
+					matches++
+			if(matches)
+				to_chat(user, SPAN_NOTICE("\The [src] matches [matches] stored fingerprint(s) on \the [target]."))
+			else
+				to_chat(user, SPAN_NOTICE("\The [src] finds no matching fingerprints on \the [target]."))
+		else
+			if(!target_holder)
+				to_chat(user, SPAN_NOTICE("No forensic evidence detected on \the [target]."))
+				return
+			to_chat(user, SPAN_NOTICE("Forensic scan of \the [target]: [LAZYLEN(target_holder.fingerprints)] fingerprint(s), [LAZYLEN(target_holder.fibers)] fiber sample(s), [LAZYLEN(target_holder.hiddenprints)] hidden signature(s), [LAZYLEN(target_holder.dna_samples)] DNA sample(s)."))

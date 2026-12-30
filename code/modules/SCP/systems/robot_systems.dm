@@ -1,4 +1,3 @@
-// Clean-room cyborg upgrades, module rewriter, and docking station.
 
 /obj/item/borg/upgrade/speed
 	name = "cyborg speed upgrade"

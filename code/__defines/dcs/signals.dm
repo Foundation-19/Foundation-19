@@ -60,6 +60,8 @@
 #define COMSIG_ENTER_AREA "enter_area"
 /// Called when a mob leaves an area: (mob/living, area/old_area)
 #define COMSIG_EXIT_AREA "exit_area"
+/// Called by /area/proc/adjust_spook_level: (area/source, old_spook_level)
+#define AREA_SPOOK_LEVEL_CHANGED "area_spook_level_changed"
 /// Called when a mob's stat changes: (mob, new_stat)
 #define COMSIG_MOB_STATCHANGE "mob_statchange"
 /// Called after a mob's HUD datum is created/replaced: (mob, datum/hud/hud)

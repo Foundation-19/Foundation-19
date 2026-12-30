@@ -4,6 +4,7 @@
 	icon = 'icons/obj/bureaucracy.dmi'
 	icon_state = "folder"
 	w_class = ITEM_SIZE_SMALL
+	var/bg_color
 
 /obj/item/folder/blue
 	desc = "A blue folder."
@@ -24,6 +25,24 @@
 /obj/item/folder/nt
 	desc = "A corporate folder."
 	icon_state = "folder_nt"
+
+/obj/item/folder/Initialize(mapload)
+	. = ..()
+	if(isnull(bg_color))
+		switch(icon_state)
+			if("folder_blue")
+				bg_color = "#355e9f"
+			if("folder_red")
+				bg_color = "#b5002e"
+			if("folder_yellow")
+				bg_color = "#b88f3d"
+			if("folder_white")
+				bg_color = "#d9d9d9"
+			if("folder_nt")
+				bg_color = "#355e9f"
+			else
+				bg_color = "#d9d9d9"
+	return .
 
 /obj/item/folder/on_update_icon()
 	cut_overlays()
@@ -144,3 +163,71 @@
 		return
 	else
 		..()
+
+/*
+ * Premade documents and folders
+ */
+
+/obj/item/documents/syndicate
+	name = "secret syndicate documents"
+	desc = "\"Top Secret\" documents."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "docs_generic"
+	description_antag = "These documents are full of syndicate operational details."
+
+/obj/item/documents/syndicate/red
+	name = "red secret syndicate documents"
+	icon_state = "docs_red"
+
+/obj/item/documents/syndicate/blue
+	name = "blue secret syndicate documents"
+	icon_state = "docs_blue"
+
+/obj/item/documents/syndicate/mining
+	name = "secret mining documents"
+	icon_state = "docs_generic"
+
+/obj/item/folder/documents
+	name = "folder- 'TOP SECRET'"
+	desc = "A folder stamped \"Top Secret - Property of Nanotrasen Corporation. Unauthorized distribution is punishable by death.\""
+
+/obj/item/folder/documents/Initialize(mapload)
+	. = ..()
+	new /obj/item/documents/nanotrasen(src)
+	update_icon()
+	return .
+
+/obj/item/folder/syndicate
+	icon_state = "folder_nt"
+	desc = "A folder stamped \"Top Secret - Property of The Syndicate.\""
+	name = "folder- 'TOP SECRET'"
+	bg_color = "#3f3f3f"
+	color = "#3f3f3f"
+
+/obj/item/folder/syndicate/red
+	icon_state = "folder_red"
+	bg_color = "#b5002e"
+	color = null
+
+/obj/item/folder/syndicate/red/Initialize(mapload)
+	. = ..()
+	new /obj/item/documents/syndicate/red(src)
+	update_icon()
+	return .
+
+/obj/item/folder/syndicate/blue
+	icon_state = "folder_blue"
+	bg_color = "#355e9f"
+	color = null
+
+/obj/item/folder/syndicate/blue/Initialize(mapload)
+	. = ..()
+	new /obj/item/documents/syndicate/blue(src)
+	update_icon()
+	return .
+
+/obj/item/folder/syndicate/mining/Initialize(mapload)
+	. = ..()
+	new /obj/item/documents/syndicate/mining(src)
+	update_icon()
+	return .

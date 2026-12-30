@@ -24,7 +24,6 @@
 	// tracker left; LCZ staff train against it (apply_job_resistances).
 	var/isolation_resist_factor = 1.0
 
-	// Hallucination pressure (0..100); feeds into F19 hallucinations when high.
 	var/hallucination_level = 0
 	var/hallucination_cooldown = 0
 
@@ -393,6 +392,11 @@
 			if(MOOD_LEVEL_SAD1)
 				sanity_change -= 0.2
 
+	if(owner)
+		var/obj/item/clothing/suit/charm/calm_charm = owner.get_equipped_item(slot_wear_suit)
+		if(istype(calm_charm) && calm_charm.stain_kind == "calm")
+			sanity_change += 0.3
+			hallucination_level = max(0, hallucination_level - 0.25)
 	sanity_change = max(sanity_change, 0)
 	if(sanity_change > 0 && GLOB.scp_research_director)
 		var/recovery_bonus = clamp(GLOB.scp_research_director.get_tech_effect("sanity_recovery"), 0, 1)
@@ -417,6 +421,10 @@
 		return
 	if(amount < 0 && owner && HAS_TRAIT(owner, TRAIT_INSANE))
 		amount *= 2
+	if(amount < 0 && owner)
+		var/obj/item/clothing/suit/charm/ward_charm = owner.get_equipped_item(slot_wear_suit)
+		if(istype(ward_charm))
+			amount = ward_charm.apply_sanity_ward(owner, amount)
 	var/old = sanity_level
 	sanity_level = clamp(sanity_level + amount, min_sanity, max_sanity)
 	if(sanity_level < old)
@@ -514,7 +522,12 @@
 	hallucination_level = max(0, hallucination_level - relief)
 
 /datum/sanity/proc/update_hallucinations()
-	// High hallucination pressure bleeds into F19's native hallucination system
+	if(owner && !QDELETED(owner))
+		if(sanity_level < 65 && hallucination_level > 40)
+			if(!owner.get_particle_holder("sanity_aura"))
+				owner.update_particles(new /particles/fx/sanity_aura, "sanity_aura")
+		else
+			owner.clear_specific_particles("sanity_aura")
 	// only while sanity is actually low.
 	if(sanity_level < 65 && hallucination_level > 40 && world.time > hallucination_cooldown)
 		if(owner.stat == CONSCIOUS)

@@ -1,4 +1,3 @@
-// TGUI skill selection for Foundation-19 character setup.
 // Replaces the legacy HTML popup (open_skill_setup / generate_skill_content).
 // A dedicated ui datum so the window can be opened per-job.
 

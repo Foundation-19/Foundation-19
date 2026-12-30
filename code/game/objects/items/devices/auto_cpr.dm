@@ -69,3 +69,61 @@
 			if(heart)
 				heart.external_pump = list(world.time, 0.6)
 
+/obj/item/device/ocular_implanter
+	name = "ocular implanter (cybereyes)"
+	desc = "A worrying looking medical device for automated eye implants. The suction cup fills you with dread."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "implant"
+	w_class = ITEM_SIZE_SMALL
+	/// Bitmask: 1 = left eye available, 2 = right eye available.
+	var/implants_available = 3
+
+/obj/item/device/ocular_implanter/attack_self(mob/living/user)
+	if(!ishuman(user))
+		to_chat(user, SPAN_WARNING("Only humans can use \the [src]."))
+		return
+	var/mob/living/carbon/human/H = user
+	var/list/options = list()
+	if(implants_available & 1)
+		options += "Left eye"
+	if(implants_available & 2)
+		options += "Right eye"
+	if(!length(options))
+		to_chat(H, SPAN_WARNING("The implanter is empty."))
+		return
+	options += "Cancel"
+	var/choice = tgui_alert(H, "Which eye do you want to replace with a cybernetic eye?", "Ocular Implanter", options)
+	if(!choice || choice == "Cancel")
+		return
+	if(H.glasses || (H.head && (H.head.body_parts_covered & EYES)))
+		to_chat(H, SPAN_WARNING("You need to remove your eyewear first."))
+		return
+	var/side = choice == "Left eye" ? 1 : 2
+	H.add_fingerprint(H)
+	to_chat(H, SPAN_WARNING("The implanter whirrs and hums as it locks onto your eye!"))
+	playsound(H, 'sounds/machines/quiet_beep.ogg', 50, TRUE)
+	if(!do_after(H, 3 SECONDS, src))
+		return
+	var/obj/item/organ/internal/eyes/old_eyes = H.internal_organs_by_name[BP_EYES]
+	if(old_eyes)
+		old_eyes.removed(H, 1)
+	var/obj/item/organ/internal/eyes/robot/new_eyes = new /obj/item/organ/internal/eyes/robot(H)
+	new_eyes.replaced(H, H.get_organ(BP_HEAD))
+	implants_available &= ~side
+	H.emote("scream")
+	H.adjustBruteLoss(5)
+	H.update_body()
+	H.visible_message(SPAN_DANGER("\The [H] convulses as a cybernetic eye is fitted!"), SPAN_DANGER("You convulse as the cybernetic eye is fitted!"))
+
+/obj/item/device/ocular_implanter/examine(mob/user, distance)
+	. = ..()
+	if(distance <= 1)
+		var/left = (implants_available & 1) ? "left" : null
+		var/right = (implants_available & 2) ? "right" : null
+		if(left && right)
+			to_chat(user, SPAN_NOTICE("It still contains implants for both eyes."))
+		else if(left || right)
+			to_chat(user, SPAN_NOTICE("It still contains an implant for the [left ? "left" : "right"] eye."))
+		else
+			to_chat(user, SPAN_NOTICE("It is empty."))
+

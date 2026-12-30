@@ -51,3 +51,16 @@
 		c.update_icon()
 	else
 		to_chat(usr, "There are no more carbon copies attached to this paper!")
+
+/obj/item/paper/carbon/cursedform
+	name = "Form - Inventory Requisition r10.7.1E"
+	desc = "A general request form with a worrying typography. Something about burning it feels tempting and deeply wrong."
+	info = {"<font face="Comic Sans MS" color="#DA0000"><b><center><I><B>Form - Inventory Requisition r10.7.1E</I></B></center><center>General Request Form</center><br><center><B>General</B></center><br>Name: \[field\]<br>Department: \[field\]<br>Departmental Rank: \[field\]<br>Organization (if not Foundation): \[field\]<br>Date: \[field\]<br><br><center><B>Requested Item(s)</B></center><br>Requested Item(s): \[field\]<br>Quantity: \[field\]<br>Reason for request: \[field\]<br>Is this replacement equipment?: \[field\]<br>If yes, specify equipment and reason for replacement: \[field\]<br><br><center><B>Authorization</B></center><br>Authorizing Department: \[field\]<br>Authorizing Dept. Head: \[field\]<br><br><center><B>Contact and Delivery</B></center><br>Internal Address of requesting party (do not leave blank): \[field\]<br>Delivery location or department: \[field\]<br><br>Foundation Employee Identification Number: \[field\]<br><U>Signature of Requester and Date</U><br>\[field\]<br><br>Authorizor's Foundation Employee Identification Number: \[field\]<br><U>Authorizing Signature and Date (include authorizing department's stamp below)</U><br>\[field\]<br><br><center><B>Shipping Department Only</B></center><br><center><I>(Do not write below this line)</I></center><br>Foundation Purchasing Approval Code: \[field\]<br>Foundation Employee Identification Number: \[field\]<br>Receiving Shipping Employee: \[field\]<br><U>Signature and Date</U><br>\[field\]</b></font>"}
+
+/obj/item/paper/carbon/cursedform/burnpaper(obj/item/flame/P, mob/user)
+	..()
+	if(isliving(user))
+		var/mob/living/L = user
+		L.visible_message(SPAN_DANGER("[L] convulses as the very letters of \the [src] sear themselves into their eyes!"), SPAN_DANGER("You convulse as the very letters of \the [src] sear themselves into your eyes!"))
+		L.Weaken(3)
+		L.adjustBrainLoss(5)

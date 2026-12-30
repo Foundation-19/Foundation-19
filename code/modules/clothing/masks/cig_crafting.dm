@@ -18,7 +18,6 @@
 	. = ..()
 	if(!lit)
 		icon_state = filter ? "cigoff" : "cigroll"
-/////////// //Ported Straight from TG. I am not sorry. - BloodyMan  //YOU SHOULD BE
 //ROLLING//
 ///////////
 /obj/item/rolling_paper

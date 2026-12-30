@@ -454,7 +454,6 @@
 			return
 	. = ..()
 
-// Melee: slapping someone with the mask makes them a host (daedalus behavior).
 /obj/item/clothing/mask/scp035/attack(mob/living/carbon/human/M as mob, mob/living/user as mob)
 	if(istype(M) && !M.SCP && M.stat != DEAD && M.wear_mask == null)
 		// Force the mask onto the target.

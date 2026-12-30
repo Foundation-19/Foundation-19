@@ -55,6 +55,10 @@
 	name = T_BOARD("power monitoring console")
 	build_path = /obj/machinery/computer/power_monitor
 
+/obj/item/stock_parts/circuitboard/shutoff_monitor
+	name = T_BOARD("automated shutoff valve monitor console")
+	build_path = /obj/machinery/computer/shutoff_monitor
+
 /obj/item/stock_parts/circuitboard/prisoner
 	name = T_BOARD("prisoner management console")
 	build_path = /obj/machinery/computer/prisoner

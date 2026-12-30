@@ -96,3 +96,58 @@
 	if(html) message["html"] = html
 	if(avoid_highlighting) message["avoidHighlighting"] = avoid_highlighting
 	SSchat.queue(target, message)
+
+/proc/emoji_parse(text, atom/target = null)
+	if(!text)
+		return text
+	. = text
+	var/static/list/emoji_states = icon_states(icon('icons/ui/chat/emoji.dmi'))
+	if(!length(emoji_states))
+		return
+	var/icon/emoji_icon = icon('icons/ui/chat/emoji.dmi')
+	var/parsed = ""
+	var/pos = 1
+	var/search = 0
+	while(TRUE)
+		search = findtext(text, ":", pos)
+		parsed += copytext(text, pos, search)
+		if(search)
+			pos = search
+			search = findtext(text, ":", pos + 1)
+			if(search)
+				var/emoji_name = lowertext(copytext(text, pos + 1, search))
+				if(emoji_name in emoji_states)
+					parsed += icon2html(emoji_icon, target ? target : world, emoji_name, extra_classes = "emoji")
+					pos = search + 1
+				else
+					parsed += copytext(text, pos, search)
+					pos = search
+				continue
+			else
+				parsed += copytext(text, pos)
+		break
+	return parsed
+
+/proc/emoji_sanitize(text)
+	. = text
+	if(!text)
+		return
+	var/static/list/emoji_states = icon_states(icon('icons/ui/chat/emoji.dmi'))
+	if(!length(emoji_states))
+		return
+	var/final = ""
+	var/pos = 1
+	var/search = 0
+	while(TRUE)
+		search = findtext(text, ":", pos)
+		if(search)
+			pos = search
+			search = findtext(text, ":", pos + 1)
+			if(search)
+				var/word = lowertext(copytext(text, pos + 1, search))
+				if(word in emoji_states)
+					final += copytext(text, pos, search + 1)
+				pos = search + 1
+				continue
+		break
+	return final

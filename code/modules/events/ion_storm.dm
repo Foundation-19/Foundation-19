@@ -17,6 +17,8 @@
 			continue
 		if(A.area_flags & AREA_FLAG_ION_SHIELDED)
 			continue
+		if(is_interdicted(S, "ion"))
+			continue
 		to_chat(S, SPAN_WARNING("Your integrated sensors detect an ionospheric anomaly. Your systems will be impacted as you begin a partial restart."))
 		var/ionbug = rand(8 SECONDS, 12 SECONDS)
 		S.adjust_confusion(ionbug * 1.5)
@@ -30,6 +32,8 @@
 			var/mob/living/silicon/robot/R = S
 			if(R.connected_ai)
 				continue
+		if(is_interdicted(S, "ion"))
+			continue
 		var/random_player = get_random_humanoid_player_name("The Captain")
 		var/list/laws = list(	"You must [pick("always","never")] lie.",
 								"Happiness is [pick("mandatory","criminal")].",
@@ -107,6 +111,8 @@
 	if(botEmagChance)
 		for(var/mob/living/bot/bot in GLOB.living_mob_list_)
 			if(!(bot.z in affecting_z))
+				continue
+			if(is_interdicted(bot, "ion"))
 				continue
 			if(prob(botEmagChance))
 				bot.emag_act(1)

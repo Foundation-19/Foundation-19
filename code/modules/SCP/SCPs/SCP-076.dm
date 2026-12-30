@@ -211,7 +211,6 @@
 /mob/living/scp076/proc/is_worthy_opponent(mob/living/carbon/human/H)
 	if(!istype(H))
 		return FALSE
-	// F19 has no combat_mode toggle; harm intent is the "wanting a fight" signal.
 	if(H.a_intent == I_HURT)
 		return TRUE
 	var/obj/item/held = H.get_active_hand()
@@ -336,7 +335,6 @@
 		to_chat(user, SPAN_WARNING("This is SCP-076-2, 'Abel'. A Keter-class hostile entity with infinite regenerative abilities. He follows a warrior's code -- unworthy opponents are beneath his notice."))
 
 // ============================================================================
-// ABILITIES (F19 action datums)
 // ============================================================================
 
 /datum/action/scp076_battle_cry

@@ -88,6 +88,8 @@
 		var/turf/target = target_turf
 		if(!target)
 			return TRUE //collides with edge of map
+		if(GLOB.landing_zone_borders && GLOB.landing_zone_borders[target])
+			return TRUE //collides with a mapped landing zone border
 		if(target.loc != target_area)
 			return TRUE //collides with another area
 		if(target.density)
