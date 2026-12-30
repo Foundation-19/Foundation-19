@@ -16,6 +16,18 @@
 	H.quick_equip()
 	return TRUE
 
+/datum/keybinding/human/pick_up_dropped
+	hotkey_keys = list("C")
+	classic_keys = list("Unbound")
+	name = "pick_up_dropped"
+	full_name = "Pick Up Dropped Item"
+	description = "Picks up the last item you dropped, if it is within reach"
+
+/datum/keybinding/human/pick_up_dropped/down(client/user)
+	var/mob/living/carbon/human/H = user.mob
+	H.pick_up_dropped_item()
+	return TRUE
+
 /datum/keybinding/human/holster
 	hotkey_keys = list("J")
 	classic_keys = list("Unbound")

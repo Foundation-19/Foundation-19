@@ -1,3 +1,5 @@
+#define MAX_REMEMBERED_DROPS 5
+
 /*
 Add fingerprints to items when we put them in our hands.
 This saves us from having to call add_fingerprint() any time something is put in a human's hands programmatically.
@@ -296,6 +298,41 @@ This saves us from having to call add_fingerprint() any time something is put in
 			return 1
 		if(slot_tie)
 			return 1
+
+/mob/living/carbon/human/remove_from_mob(obj/O, atom/target)
+	. = ..()
+	if(!isitem(O) || QDELETED(O) || !isturf(O.loc))
+		return
+	var/weakref/item_ref = weakref(O)
+	LAZYREMOVE(dropped_items, item_ref)
+	LAZYADD(dropped_items, item_ref)
+	if(length(dropped_items) > MAX_REMEMBERED_DROPS)
+		dropped_items.Cut(1, 2)
+
+/mob/living/carbon/human/proc/pick_up_dropped_item()
+	if(incapacitated() || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED) || !canClick())
+		return
+	var/use_other_hand = !!get_active_hand()
+	if(use_other_hand && get_inactive_hand())
+		to_chat(src, SPAN_WARNING("Your hands are full."))
+		return
+	for(var/i = length(dropped_items) to 1 step -1)
+		var/weakref/item_ref = dropped_items[i]
+		var/obj/item/I = item_ref.resolve()
+		if(!I)
+			dropped_items -= item_ref
+			continue
+		// worn, stored or in flight; it stays remembered in case it ends up on the floor again
+		if(!isturf(I.loc) || I.anchored || !QDELETED(I.throwing) || !I.Adjacent(src))
+			continue
+		// same path as clicking it with an empty hand; gloves and special items react as usual
+		if(use_other_hand)
+			swap_hand()
+		UnarmedAttack(I, TRUE)
+		if(use_other_hand)
+			swap_hand()
+		return
+	to_chat(src, SPAN_WARNING("Nothing you dropped is within reach."))
 
 /mob/living/carbon/human/u_equip(obj/W as obj)
 	if(!W)	return 0
@@ -656,3 +693,4 @@ This saves us from having to call add_fingerprint() any time something is put in
 	if(O)
 		return get_covering_equipped_item(O.body_part)
 
+#undef MAX_REMEMBERED_DROPS
