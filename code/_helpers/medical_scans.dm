@@ -52,15 +52,6 @@
 	scan["worms"] = H.has_brain_worms()
 
 	scan["reagents"] = list()
-
-	if(H.reagents.total_volume)
-		for(var/datum/reagent/R in H.reagents.reagent_list)
-			var/list/reagent  = list()
-			reagent["name"]= R.name
-			reagent["quantity"] = round(H.reagents.get_reagent_amount(R.type),1)
-			reagent["scannable"] = R.scannable
-			scan["reagents"] += list(reagent)
-
 	scan["ingested"] = list()
 
 	var/datum/reagents/ingested = H.get_ingested_reagents()
@@ -71,6 +62,14 @@
 				"quantity" = round(R.volume, 1),
 				"scannable" = R.scannable
 			))
+
+	if(H.reagents.total_volume)
+		for(var/datum/reagent/R in H.reagents.reagent_list)
+			var/list/reagent  = list()
+			reagent["name"]= R.name
+			reagent["quantity"] = round(H.reagents.get_reagent_amount(R.type),1)
+			reagent["scannable"] = R.scannable
+			scan["reagents"] += list(reagent)
 
 	scan["addictions"] = H.active_addictions
 
