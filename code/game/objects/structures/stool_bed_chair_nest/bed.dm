@@ -130,8 +130,7 @@
 		var/mob/living/affecting = G.affecting
 		user.visible_message(SPAN_NOTICE("[user] attempts to buckle [affecting] into \the [src]!"))
 		if(do_after(user, 3 SECONDS, src, bonus_percentage = 25))
-			if(user_buckle_mob(affecting, user))
-				qdel(W)
+			user_buckle_mob(affecting, user) // lets go of them by itself
 	else
 		..()
 
@@ -328,9 +327,44 @@
 	var/structure_form_type = /obj/structure/bed/roller	//The deployed form path.
 
 /obj/item/roller/attack_self(mob/user)
-	var/obj/structure/bed/roller/R = new structure_form_type(user.loc)
+	deploy(user, user.loc)
+
+/obj/item/roller/proc/deploy(mob/user, atom/location)
+	var/obj/structure/bed/roller/R = new structure_form_type(location)
 	R.add_fingerprint(user)
 	qdel(src)
+	return R
+
+/obj/item/roller/attack(mob/living/M, mob/living/user, target_zone, animate = TRUE)
+	if(M == user || user.a_intent == I_HURT)
+		return ..()
+	if(!can_load_patient(M, user))
+		return TRUE
+	user.visible_message(SPAN_NOTICE("\The [user] starts unfolding \the [src] under \the [M]."), SPAN_NOTICE("You start unfolding \the [src] under \the [M]."))
+	// the patient can be dragged off, stand up or be buckled meanwhile; check it all again
+	if(!do_after(user, 2 SECONDS, M, DO_DEFAULT | DO_SHOW_TARGET) || QDELETED(src) || !can_load_patient(M, user))
+		return TRUE
+	var/obj/structure/bed/roller/R = deploy(user, M.loc)
+	R.user_buckle_mob(M, user)
+	return TRUE
+
+/obj/item/roller/proc/can_load_patient(mob/living/M, mob/living/user)
+	if(!isturf(M.loc) || !user.Adjacent(M))
+		return FALSE
+	if(!M.lying)
+		to_chat(user, SPAN_WARNING("\The [M] has to be lying down first."))
+		return FALSE
+	if(M.buckled)
+		to_chat(user, SPAN_WARNING("\The [M] is already buckled to \the [M.buckled]."))
+		return FALSE
+	for(var/obj/item/grab/G in M.grabbed_by)
+		if(G.assailant != user)
+			to_chat(user, SPAN_WARNING("\The [M] is being grabbed and cannot be buckled."))
+			return FALSE
+	if(!M.can_be_buckled || length(M.pinned))
+		to_chat(user, SPAN_WARNING("\The [M] cannot be buckled."))
+		return FALSE
+	return TRUE
 
 /obj/item/robot_rack/roller
 	name = "roller bed rack"
