@@ -222,19 +222,17 @@
 			iv.pixel_y = 6
 		add_overlay(iv)
 
-/obj/structure/bed/roller/attackby(obj/item/I, mob/user)
-	if(isWrench(I) || istype(I, /obj/item/stack) || isWirecutter(I))
+/obj/structure/bed/roller/attackby(obj/item/attacking_item, mob/user)
+	if(isWrench(attacking_item) || istype(attacking_item, /obj/item/stack) || isWirecutter(attacking_item))
 		return 1
-	if(iv_stand && !beaker && istype(I, /obj/item/reagent_containers/ivbag))
-		if(!user.unEquip(I, src))
-			return
-		to_chat(user, "You attach \the [I] to \the [src].")
-		beaker = I
-		var/obj/item/reagent_containers/ivbag/bag = I
-		if(!catheter && bag.catheter && bag.catheter.get_patient() == buckled_mob) // hanging up a bag that's already running keeps it running
-			var/obj/item/iv_catheter/running = bag.catheter
-			running.disconnect_iv()
-			running.connect_iv(src)
+	if(iv_stand && !beaker && istype(attacking_item, /obj/item/reagent_containers/ivbag))
+		var/obj/item/reagent_containers/ivbag/new_bag = attacking_item
+		if(!can_hang_iv_bag(new_bag, user) || !user.unEquip(new_bag, src))
+			return 1
+
+		beaker = new_bag
+		to_chat(user, "You attach \the [new_bag] to \the [src].")
+		take_over_iv_line(new_bag)
 		queue_icon_update()
 		return 1
 	..()
@@ -252,7 +250,7 @@
 
 /obj/structure/bed/roller/Destroy()
 	STOP_PROCESSING(SSobj, src)
-	catheter?.disconnect_iv()
+	catheter?.come_off_iv()
 	// drop the IV bag so a live beaker isn't pinned by this deleting bed
 	if(beaker)
 		beaker.dropInto(get_turf(src))
@@ -297,8 +295,8 @@
 		return
 	hook_up_iv(target, user)
 
-/obj/structure/bed/roller/can_connect_iv(mob/living/carbon/human/target)
-	return ..() && !catheter && beaker && buckled_mob == target
+/obj/structure/bed/roller/can_connect_iv(mob/living/carbon/human/target, obj/item/reagent_containers/ivbag/new_bag)
+	return ..() && !catheter && (beaker || new_bag) && buckled_mob == target
 
 /obj/structure/bed/roller/on_iv_connected(obj/item/iv_catheter/new_catheter)
 	catheter = new_catheter

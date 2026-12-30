@@ -120,6 +120,31 @@
 	var/points = get_skill_value(skill_path)
 	return points >= needed
 
+// Whether this mob can attempt a medical task at all, and tells it why not. limb_tag only matters when treating yourself
+/mob/proc/can_treat(mob/target, needed_skill, limb_tag, both_hands)
+	if(skill_check(SKILL_MEDICAL, needed_skill))
+		return TRUE
+	to_chat(src, SPAN_WARNING("You don't have the medical training for this."))
+	return FALSE
+
+/mob/living/carbon/human/can_treat(mob/target, needed_skill, limb_tag, both_hands)
+	. = ..()
+	if(!.)
+		return
+
+	var/list/working_limbs = hand ? list(BP_L_ARM, BP_L_HAND) : list(BP_R_ARM, BP_R_HAND)
+	if(target == src && (limb_tag in working_limbs))
+		to_chat(src, SPAN_WARNING("You can't reach that arm with its own hand. Use your other hand."))
+		return FALSE
+
+	if(both_hands)
+		working_limbs = list(BP_L_ARM, BP_L_HAND, BP_R_ARM, BP_R_HAND)
+	for(var/working_tag in working_limbs)
+		var/obj/item/organ/external/limb = get_organ(working_tag)
+		if(!limb || !limb.is_usable() || limb.is_malfunctioning() || ((limb.is_broken() || limb.is_dislocated()) && !limb.splinted))
+			to_chat(src, SPAN_WARNING("Your [parse_zone(working_tag)] is in no state to do this."))
+			return FALSE
+
 //Passing a list in format of 'skill = level_needed'
 /mob/proc/skill_check_multiple(skill_reqs)
 	for(var/skill in skill_reqs)

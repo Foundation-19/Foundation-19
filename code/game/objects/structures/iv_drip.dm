@@ -46,7 +46,9 @@
 				if(75 to 79)	filling.icon_state = "reagent75"
 				if(80 to 90)	filling.icon_state = "reagent80"
 				if(91 to INFINITY)	filling.icon_state = "reagent100"
-			filling.icon += reagents.get_color()
+			// adds the color to the dark sprite; plain multiplying would leave it almost black
+			var/list/fluid_color = rgb2num(reagents.get_color())
+			filling.color = list(1,0,0, 0,1,0, 0,0,1, fluid_color[1] / 255, fluid_color[2] / 255, fluid_color[3] / 255)
 			add_overlay(filling)
 
 		if(catheter)
@@ -65,27 +67,25 @@
 	else if(ishuman(over_object))
 		hook_up_iv(over_object, usr)
 
-/obj/structure/iv_drip/attackby(obj/item/W as obj, mob/user as mob)
-	if (istype(W, /obj/item/reagent_containers/ivbag))
-		if(!isnull(src.beaker))
-			to_chat(user, "There is already a reagent container loaded!")
-			return
-		if(!user.unEquip(W, src))
-			return
-		beaker = W
-		to_chat(user, "You attach \the [W] to \the [src].")
-		var/obj/item/reagent_containers/ivbag/bag = W
-		if(!catheter && bag.catheter) // hanging up a bag that's already running keeps it running
-			var/obj/item/iv_catheter/running = bag.catheter
-			running.disconnect_iv()
-			running.connect_iv(src)
-		queue_icon_update()
-	else
+/obj/structure/iv_drip/attackby(obj/item/attacking_item, mob/user)
+	var/obj/item/reagent_containers/ivbag/new_bag = attacking_item
+	if(!istype(new_bag))
 		return ..()
+
+	if(beaker)
+		to_chat(user, "There is already a reagent container loaded!")
+		return
+	if(!can_hang_iv_bag(new_bag, user) || !user.unEquip(new_bag, src))
+		return
+
+	beaker = new_bag
+	to_chat(user, "You attach \the [new_bag] to \the [src].")
+	take_over_iv_line(new_bag)
+	queue_icon_update()
 
 /obj/structure/iv_drip/Destroy()
 	STOP_PROCESSING(SSobj,src)
-	catheter?.disconnect_iv()
+	catheter?.come_off_iv()
 	qdel(beaker)
 	beaker = null
 	. = ..()
@@ -186,7 +186,7 @@
 
 	to_chat(usr, SPAN_NOTICE("[catheter?.get_patient() || "No one"] is hooked up to it."))
 
-/obj/structure/iv_drip/can_connect_iv(mob/living/carbon/human/target)
+/obj/structure/iv_drip/can_connect_iv(mob/living/carbon/human/target, obj/item/reagent_containers/ivbag/new_bag)
 	return ..() && !catheter && Adjacent(target)
 
 /obj/structure/iv_drip/on_iv_connected(obj/item/iv_catheter/new_catheter)

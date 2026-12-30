@@ -269,9 +269,13 @@
 	if(give_breaths && !can_get_rescue_breath(medic))
 		return
 	var/obj/item/bag_valve_mask/bag
+	var/obj/item/organ/internal/lungs/claimed_lungs
 	if(cpr_mode == "Ambu Bag")
 		bag = medic.get_inactive_hand()
-		if(!istype(bag) || !bag.can_ventilate(src, medic))
+		if(!istype(bag) || !medic.can_treat(src, SKILL_BASIC, both_hands = TRUE) || !bag.can_ventilate(src, medic))
+			return
+		claimed_lungs = bag.claim_lungs(src, medic)
+		if(!claimed_lungs)
 			return
 		bag.log_contents(src, medic)
 
@@ -292,6 +296,7 @@
 				break
 			get_rescue_breath(medic)
 
+	bag?.release_lungs(claimed_lungs)
 	if(cpr_performer == medic)
 		cpr_performer = null
 	if(!QDELETED(medic))
@@ -301,7 +306,7 @@
 	var/pumping_skill = max(medic.get_skill_value(SKILL_MEDICAL), medic.get_skill_value(SKILL_ANATOMY))
 
 	if(bag)
-		var/gasp = bag.give_breath(src) ? " (\The [src] gasps!)" : ""
+		var/gasp = bag.give_breath(src, medic) ? " (\The [src] gasps!)" : ""
 		medic.visible_message(SPAN_NOTICE("\The [medic] compresses \the [bag] and gives \the [src] CPR![gasp]"), SPAN_NOTICE("You compress \the [bag] and give \the [src] CPR![gasp]"))
 	else
 		medic.visible_message(SPAN_NOTICE("\The [medic] performs CPR on \the [src]!"))

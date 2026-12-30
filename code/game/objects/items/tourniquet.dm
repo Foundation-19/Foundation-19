@@ -1,5 +1,8 @@
 // how long a tourniquet can stay on before the limb starts to hurt
 #define TOURNIQUET_SAFE_TIME (10 MINUTES)
+// how much of the bleeding gets past it
+#define TOURNIQUET_BLEED_TIGHT 0.2
+#define TOURNIQUET_BLEED_LOOSE 0.5
 
 /obj/item/tourniquet
 	name = "tourniquet"
@@ -10,6 +13,8 @@
 	w_class = ITEM_SIZE_SMALL
 	matter = list(MATERIAL_PLASTIC = 250)
 	origin_tech = list(TECH_BIO = 1)
+	/// How much of the limb's bleeding gets past it; depends on who put it on.
+	var/bleed_mult = TOURNIQUET_BLEED_TIGHT
 	/// Timer for the next ache in the limb it's on.
 	var/ache_timer
 
@@ -45,18 +50,30 @@
 		to_chat(user, SPAN_WARNING("There's already \a [limb.tourniquet] on \the [target]'s [limb.name]."))
 		return TRUE
 
+	if(!user.can_treat(target, SKILL_MIN, limb_tag))
+		return TRUE
+
 	user.visible_message(SPAN_NOTICE("\The [user] starts tightening \the [src] on \the [target]'s [limb.name]."), SPAN_NOTICE("You start tightening \the [src] on \the [target]'s [limb.name]."))
 	if(!user.do_skilled(3 SECONDS, SKILL_MEDICAL, target))
 		return TRUE
 	if(limb.tourniquet || limb.owner != target || !user.Adjacent(target) || !user.unEquip(src, limb))
 		return TRUE
 
-	limb.tourniquet = src
-	add_verb(target, /mob/living/carbon/human/proc/remove_limb_devices)
-	ache_timer = addtimer(CALLBACK(src, PROC_REF(ache)), TOURNIQUET_SAFE_TIME, TIMER_STOPPABLE)
+	put_on(limb, user)
 	user.visible_message(SPAN_NOTICE("\The [user] tightens \the [src] on \the [target]'s [limb.name]."), SPAN_NOTICE("You tighten \the [src] on \the [target]'s [limb.name]."))
-	target.custom_pain(SPAN_WARNING("\The [src] squeezes your [limb.name] tight."), 10, TRUE, limb)
+	if(bleed_mult > TOURNIQUET_BLEED_TIGHT)
+		to_chat(user, SPAN_WARNING("It doesn't feel quite tight enough. Someone with medical training could do better."))
+	target.custom_pain(SPAN_WARNING("\The [src] squeezes your [limb.name]."), 10, TRUE, limb)
 	return TRUE
+
+/obj/item/tourniquet/proc/put_on(obj/item/organ/external/limb, mob/living/user)
+	forceMove(limb)
+	limb.tourniquet = src
+	if(!user.skill_check(SKILL_MEDICAL, SKILL_BASIC))
+		bleed_mult = TOURNIQUET_BLEED_LOOSE
+		name = "loose [initial(name)]"
+	add_verb(limb.owner, /mob/living/carbon/human/proc/remove_limb_devices)
+	ache_timer = addtimer(CALLBACK(src, PROC_REF(ache)), TOURNIQUET_SAFE_TIME, TIMER_STOPPABLE)
 
 // hurts once a minute after it's been on for too long
 /obj/item/tourniquet/proc/ache()
@@ -78,9 +95,13 @@
 		ache_timer = null
 
 	limb.tourniquet = null
+	bleed_mult = initial(bleed_mult)
+	name = initial(name)
 	dropInto(limb.owner ? limb.owner.loc : limb.loc)
 	if(user)
 		user.visible_message(SPAN_NOTICE("\The [user] takes \the [src] off [limb.owner ? "\the [limb.owner]'s " : ""][limb.name]."), SPAN_NOTICE("You take \the [src] off [limb.owner ? "\the [limb.owner]'s " : ""][limb.name]."))
 		user.put_in_hands(src)
 
 #undef TOURNIQUET_SAFE_TIME
+#undef TOURNIQUET_BLEED_TIGHT
+#undef TOURNIQUET_BLEED_LOOSE

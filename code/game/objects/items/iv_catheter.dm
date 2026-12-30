@@ -62,6 +62,10 @@
 		to_chat(user, SPAN_WARNING("There's already \a [arm.catheter] in \the [target]'s [arm.name]."))
 		return FALSE
 
+	// a tourniquet makes the veins stand out enough for anyone to try, but not on yourself
+	if(!user.can_treat(target, (arm.tourniquet && user != target) ? SKILL_MIN : SKILL_BASIC, arm.organ_tag))
+		return FALSE
+
 	var/injection_access = target.can_inject(user, arm.organ_tag)
 	if(!injection_access)
 		return FALSE
@@ -72,15 +76,14 @@
 
 	user.visible_message(SPAN_NOTICE("\The [user] starts looking for a vein in \the [target]'s [arm.name]."), SPAN_NOTICE("You start looking for a vein in \the [target]'s [arm.name]."))
 	var/search_time = arm.tourniquet ? 1 SECOND : 2 SECONDS
+	if(user == target)
+		search_time *= 2
 	if(!user.do_skilled(search_time, SKILL_MEDICAL, target))
 		return FALSE
 	if(QDELETED(src) || arm.catheter || arm.owner != target || !user.Adjacent(target)) // plenty can change during the search
 		return FALSE
 
-	var/miss_chance = user.skill_fail_chance(SKILL_MEDICAL, 80, SKILL_BASIC)
-	if(arm.tourniquet) // the veins stand out
-		miss_chance /= 4
-	if(prob(miss_chance))
+	if(user.skill_fail_prob(SKILL_MEDICAL, 20, SKILL_BASIC))
 		user.visible_message(SPAN_WARNING("\The [user] fails to find the vein in \the [target]'s [arm.name], stabbing them instead!"))
 		target.apply_damage(2, BRUTE, arm.organ_tag, damage_flags = DAM_SHARP)
 		return FALSE
@@ -110,6 +113,10 @@
 
 	var/mob/living/carbon/human/patient = get_patient()
 	patient?.visible_message(SPAN_NOTICE("\The [patient] is taken off \the [iv_source]."))
+	come_off_iv()
+
+// the line is gone. A bare needle goes with it; a catheter or anything taped down stays in the arm
+/obj/item/iv_catheter/proc/come_off_iv()
 	disconnect_iv()
 	if(comes_out_with_iv && !taped)
 		qdel(src)
@@ -189,9 +196,28 @@
 /obj/proc/on_iv_disconnected(obj/item/iv_catheter/old_catheter)
 	return
 
-// whether this IV is still free to go into target
-/obj/proc/can_connect_iv(mob/living/carbon/human/target)
+// whether this IV is still free to go into target. new_bag is the bag about to be hung on it, if there's one
+/obj/proc/can_connect_iv(mob/living/carbon/human/target, obj/item/reagent_containers/ivbag/new_bag)
 	return !QDELETED(src)
+
+// a bag can't run from inside a stand or bed, so if it's already hooked up to someone its line has to be able to move over
+/obj/proc/can_hang_iv_bag(obj/item/reagent_containers/ivbag/new_bag, mob/user)
+	var/mob/living/carbon/human/patient = new_bag.catheter?.get_patient()
+	if(!patient || can_connect_iv(patient, new_bag))
+		return TRUE
+
+	to_chat(user, SPAN_WARNING("\The [new_bag] is still running into \the [patient], and \the [src] can't take over that line. Unhook it first."))
+	return FALSE
+
+// keeps a bag that was already running going after it's hung up here
+/obj/proc/take_over_iv_line(obj/item/reagent_containers/ivbag/new_bag)
+	var/obj/item/iv_catheter/running_catheter = new_bag.catheter
+	if(!running_catheter)
+		return
+
+	running_catheter.disconnect_iv()
+	if(running_catheter.get_patient()) // null once the arm it's in has come off
+		running_catheter.connect_iv(src)
 
 // hooks this IV up to someone's arm, through a catheter if there's one in it
 /obj/proc/hook_up_iv(mob/living/carbon/human/target, mob/user)
@@ -220,8 +246,7 @@
 		catheter.place_in(arm)
 
 	if(!can_connect_iv(target)) // someone else may have used this line in the meantime
-		if(catheter.comes_out_with_iv && !catheter.taped)
-			qdel(catheter)
+		catheter.come_off_iv()
 		return FALSE
 
 	catheter.connect_iv(src)
@@ -238,7 +263,8 @@
 
 	var/obj/item/organ/external/bare_arm
 
-	for(var/arm_tag in list(BP_R_ARM, BP_L_ARM))
+	// on yourself, the arm that isn't doing the work comes first
+	for(var/arm_tag in ((user == src && !user.hand) ? list(BP_L_ARM, BP_R_ARM) : list(BP_R_ARM, BP_L_ARM)))
 		var/obj/item/organ/external/arm = get_usable_iv_arm(arm_tag)
 		if(!arm)
 			continue

@@ -139,7 +139,8 @@
 				continue
 
 			var/open_wound
-			var/bleed_mult = temp.is_under_tourniquet() ? 0.2 : 1
+			var/obj/item/tourniquet/tourniquet = temp.is_under_tourniquet()
+			var/bleed_mult = tourniquet ? tourniquet.bleed_mult : 1
 			if(temp.status & ORGAN_BLEEDING)
 
 				for(var/datum/wound/W in temp.wounds)

@@ -20,7 +20,7 @@
 
 /obj/item/reagent_containers/ivbag/Destroy()
 	STOP_PROCESSING(SSobj,src)
-	catheter?.disconnect_iv()
+	catheter?.come_off_iv()
 	. = ..()
 
 /obj/item/reagent_containers/ivbag/on_reagent_change()
@@ -51,7 +51,7 @@
 	else if(ishuman(over_object))
 		hook_up_iv(over_object, usr)
 
-/obj/item/reagent_containers/ivbag/can_connect_iv(mob/living/carbon/human/target)
+/obj/item/reagent_containers/ivbag/can_connect_iv(mob/living/carbon/human/target, obj/item/reagent_containers/ivbag/new_bag)
 	return ..() && !catheter && ismob(loc)
 
 /obj/item/reagent_containers/ivbag/on_iv_connected(obj/item/iv_catheter/new_catheter)
@@ -82,8 +82,7 @@
 	if(!reagents.total_volume)
 		return
 
-	reagents.trans_to_mob(patient, amount_per_transfer_from_this, CHEM_BLOOD)
-	update_icon()
+	reagents.trans_to_mob(patient, amount_per_transfer_from_this, CHEM_BLOOD) // on_reagent_change() redraws the bag
 
 /obj/item/reagent_containers/ivbag/nanoblood/New()
 	..()

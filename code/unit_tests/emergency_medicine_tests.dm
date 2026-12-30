@@ -88,6 +88,15 @@
 	bag.tank = new /obj/item/tank/emergency/oxygen(bag)
 	spawned += bag
 
+	for(var/box_type in list(/obj/item/storage/box/survival, /obj/item/storage/box, /obj/item/storage/firstaid/empty))
+		var/obj/item/storage/box = new box_type(test_turf)
+		spawned += box
+		var/obj/item/tank/kit_tank = locate() in box
+		if(kit_tank) // emergency kits start full; the bag goes in once it carries their tank
+			kit_tank.forceMove(test_turf)
+			spawned += kit_tank
+		check(box.can_be_inserted(bag, null, TRUE), "an ambu bag does not fit in \the [box]")
+
 	heart.pulse = PULSE_NONE
 	var/moles_before = bag.tank.air_contents.total_moles
 	check(bag.give_breath(patient), "a full oxygen tank did not give a good breath")
@@ -105,6 +114,15 @@
 	lungs.last_bag_breath = null
 	check(patient.get_blood_oxygenation() <= BLOOD_VOLUME_SURVIVE, "compressions alone go over the arrest cap")
 
+	var/mob/living/carbon/human/medic = spawn_patient(test_turf)
+	for(var/skill_level in list(SKILL_MIN, SKILL_TRAINED))
+		medic.skillset.skill_list = list(SKILL_MEDICAL = skill_level)
+		var/leaks = 0
+		for(var/squeeze in 1 to 40)
+			if(!bag.give_breath(patient, medic))
+				leaks++
+		check((leaks > 0) == (skill_level < SKILL_TRAINED), "[leaks] of 40 squeezes leaked at skill level [skill_level]")
+
 	bag.tank.air_contents.remove_ratio(1)
 	check(!isnull(bag.give_breath(patient)), "an empty tank causes a runtime")
 
@@ -119,13 +137,40 @@
 
 	var/obj/item/tourniquet/tourniquet = new(leg)
 	spawned += tourniquet
-	leg.tourniquet = tourniquet
+	var/mob/living/carbon/human/medic = spawn_patient(test_turf)
+	medic.skillset.skill_list = list(SKILL_MEDICAL = SKILL_MIN)
+	tourniquet.put_on(leg, medic)
+	var/loose_mult = tourniquet.bleed_mult
+	tourniquet.take_off()
+	medic.skillset.skill_list = list(SKILL_MEDICAL = SKILL_BASIC)
+	tourniquet.put_on(leg, medic)
+	check(loose_mult > tourniquet.bleed_mult && tourniquet.bleed_mult < 1, "an untrained tourniquet stops as much bleeding as a trained one")
 	check(leg.is_under_tourniquet() && foot.is_under_tourniquet(), "the leg or its foot is not covered")
 	check(leg.movement_delay(4) > old_delay, "a tourniquet on a leg does not slow it")
 
 	leg.tourniquet.take_off()
 	check(!leg.tourniquet && !foot.is_under_tourniquet(), "the leg is still covered after taking it off")
 	check(tourniquet.loc == test_turf, "the tourniquet did not drop on the floor")
+
+/datum/unit_test/emergency_medicine/treatment_limits
+	name = "MEDICAL: Skills and arms decide who can treat whom"
+
+/datum/unit_test/emergency_medicine/treatment_limits/run_checks(turf/test_turf)
+	var/mob/living/carbon/human/patient = spawn_patient(test_turf)
+	var/mob/living/carbon/human/medic = spawn_patient(test_turf)
+	medic.skillset.skill_list = list(SKILL_MEDICAL = SKILL_MIN)
+	check(!medic.can_treat(patient, SKILL_BASIC), "someone untrained can do what takes training")
+	check(medic.can_treat(patient, SKILL_MIN), "someone untrained can't do what anyone can")
+
+	medic.skillset.skill_list = list(SKILL_MEDICAL = SKILL_BASIC)
+	check(medic.can_treat(patient, SKILL_BASIC, both_hands = TRUE), "a healthy medic can't treat someone")
+	check(!medic.can_treat(medic, SKILL_BASIC, medic.hand ? BP_L_ARM : BP_R_ARM), "a medic can reach the arm they're working with")
+	check(medic.can_treat(medic, SKILL_BASIC, medic.hand ? BP_R_ARM : BP_L_ARM), "a medic can't treat their own other arm")
+
+	var/obj/item/organ/external/other_arm = medic.get_organ(medic.hand ? BP_R_ARM : BP_L_ARM)
+	other_arm.status |= ORGAN_BROKEN
+	check(medic.can_treat(patient, SKILL_BASIC), "a broken arm stops the healthy one from working")
+	check(!medic.can_treat(patient, SKILL_BASIC, both_hands = TRUE), "a medic can use both hands with a broken arm")
 
 /datum/unit_test/emergency_medicine/local_anaesthetic
 	name = "MEDICAL: Lidocaine numbs one limb for ten minutes at most"
