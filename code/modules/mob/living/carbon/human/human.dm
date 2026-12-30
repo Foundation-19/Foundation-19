@@ -153,6 +153,14 @@
 /mob/living/carbon/human/var/temperature_resistance = T0C+75
 
 
+/mob/living/carbon/human/MouseDrop(mob/living/carbon/human/over_object)
+	if(istype(over_object) && over_object == usr && over_object != src && over_object.a_intent == I_GRAB)
+		for(var/obj/item/grab/G in over_object)
+			if(G.affecting == src && istype(G.current_grab, /datum/grab/normal/aggressive))
+				G.start_fireman_carry()
+				return
+	return ..()
+
 /mob/living/carbon/human/show_inv(mob/user as mob)
 	tgui_interact(user)
 

@@ -292,6 +292,9 @@
 			var/mob/living/L = src
 			if(L.pulling)
 				L.pulling.forceMove(landing)
+			for(var/obj/item/grab/G in L)
+				if(G.carrying)
+					G.adjust_position(force = 1)
 		if(ishuman(src))
 			var/mob/living/carbon/human/H = src
 			if(H.has_footsteps())
