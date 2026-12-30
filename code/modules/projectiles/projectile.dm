@@ -362,6 +362,11 @@
 			target_mob.visible_message(SPAN_NOTICE("\The [src] misses [target_mob] narrowly!"))
 			if(LAZYLEN(miss_sounds))
 				playsound(target_mob.loc, pick(miss_sounds), 60, 1)
+			if(!nodamage && target_mob.client && target_mob.stat == CONSCIOUS)
+				// its own category; clearing it can't wipe the real oxygen overlay
+				target_mob.overlay_fullscreen("near_miss", /atom/movable/screen/fullscreen/oxy, 5)
+				addtimer(CALLBACK(target_mob, TYPE_PROC_REF(/mob, clear_fullscreen), "near_miss", 0.5 SECONDS), 0.5 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE)
+				shake_camera(target_mob, 3, 1)
 		return FALSE
 
 	//hit messages
