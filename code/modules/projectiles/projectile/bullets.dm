@@ -24,7 +24,7 @@
 
 /obj/item/projectile/bullet/on_hit(atom/target, blocked = 0, def_zone = null)
 	last_blocked = blocked
-	if (..(target, blocked, def_zone)) // the hit zone has to reach the hit effects: headshots, head concussion, limb pain
+	if (..()) // the hit zone has to reach the hit effects: headshots, head concussion, limb pain (passes all parameters through without having to specify them.)
 		var/mob/living/L = target
 		shake_camera(L, 3, 2)
 
