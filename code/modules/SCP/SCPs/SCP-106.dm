@@ -252,6 +252,11 @@
 		return
 	WarpMob(L)
 
+// a boot is still a touch
+/mob/living/carbon/human/scp106/kick_act(mob/living/carbon/human/kicker)
+	attack_hand(kicker)
+	return TRUE
+
 /mob/living/carbon/human/scp106/proc/WarpMob(mob/living/L)
 	if(ishuman(L) && wearing_scp_corrosion_coating(L))
 		to_chat(src, SPAN_WARNING("\The [L]'s suit resists your corrosive touch!"))
