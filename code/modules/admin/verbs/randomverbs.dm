@@ -505,7 +505,7 @@ Ccomp's first proc.
 		alert("Cannot revive a ghost")
 		return
 	if(config.allow_admin_rev)
-		M.revive()
+		M.admin_heal()
 
 		log_and_message_staff("healed / revived [key_name_admin(M)]!")
 	else

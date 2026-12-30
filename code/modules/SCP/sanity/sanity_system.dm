@@ -454,6 +454,25 @@
 	traumas[trauma_type] = clamp((traumas[trauma_type] || 0) + effective, 0, 100)
 	insanity_level = clamp(insanity_level + effective * 0.3, 0, 100)
 
+// a completely rested mind. What their job or training made of them, like trauma resistances, stays
+/datum/sanity/proc/restore()
+	end_episode()
+	episode_cooldown = 0
+	remove_skill_debuff()
+
+	traumas.Cut()
+	scp_exposures.Cut()
+	active_insanity_effects.Cut()
+	active_medications.Cut()
+	insanity_level = 0
+	hallucination_level = 0
+	social_isolation = 0
+
+	sanity_level = max_sanity
+	// set directly; check_sanity_state_change() would count this as recovering from insanity and reward research for it
+	previous_sanity_state = SANITY_GOOD
+	current_sanity_state = SANITY_GOOD
+
 /datum/sanity/proc/remove_trauma(trauma_type, amount)
 	if(traumas[trauma_type])
 		var/removed = min(traumas[trauma_type], amount)

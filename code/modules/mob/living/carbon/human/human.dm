@@ -961,6 +961,162 @@
 
 	..()
 
+// revive() swaps the whole body for a fresh one of the same species. That takes wounds, parasites, catheters, tourniquets and numbness
+// with it, but also things that belong to the character, so those are set aside first and given back afterwards
+/mob/living/carbon/human/admin_heal()
+	remove_foreign_bodies()
+
+	var/list/kept_looks = get_current_looks()
+	var/list/kept_prosthetics = get_prosthetic_parts()
+	var/list/kept_implants = get_implant_locations()
+	var/list/kept_augments = set_aside_augments()
+
+	clear_body_afflictions()
+	clear_mind_afflictions()
+	..()
+
+	restore_prosthetic_parts(kept_prosthetics) // before the augments; making a limb robotic deletes what's inside it
+	restore_augments(kept_augments)
+	restore_implants(kept_implants)
+	restore_looks(kept_looks)
+
+	pain_cache = null
+	updatehealth()
+	force_update_limbs()
+	regenerate_icons()
+
+// drops whatever is stuck in the body and drives out a borer. Real implants aren't foreign, they stay
+/mob/living/carbon/human/proc/remove_foreign_bodies()
+	var/mob/living/simple_animal/borer/borer = has_brain_worms()
+	if(borer)
+		borer.detatch() // gives control back to the host first
+		borer.leave_host()
+
+	for(var/obj/item/organ/external/limb in organs)
+		for(var/atom/movable/stuck_thing in limb.implants) // not only items; some creatures burrow in too
+			if(!istype(stuck_thing, /obj/item/implant))
+				remove_implant(stuck_thing, TRUE, limb)
+
+	embedded_flag = FALSE
+	remove_verb(src, /mob/proc/yank_out_object)
+	remove_verb(src, /mob/living/carbon/human/proc/remove_limb_devices)
+	remove_verb(src, /mob/living/carbon/human/proc/remove_splints)
+
+// what revive() leaves behind in the body
+/mob/living/carbon/human/proc/clear_body_afflictions()
+	mutations -= MUTATION_HUSK
+	mutations -= MUTATION_SKELETON
+	germ_level = 0
+	chem_effects.Cut()
+	chem_doses.Cut()
+	side_effects.Cut()
+	cure_scp3349()
+
+// what revive() leaves behind in the mind
+/mob/living/carbon/human/proc/clear_mind_afflictions()
+	hallucination_power = 0
+	hallucination_duration = 0
+	sanity?.restore()
+	cure_bluelady(3)
+	cure_scp513()
+	humanStageHandler.stages.Cut() // the Pestilence and every other anomaly that counts its progress here
+
+// the DNA only knows the looks they started with, and revive() reads it back; a haircut or new dye would be undone.
+// Returns null for a husk or skeleton, since those lost their looks and should get the DNA's
+/mob/living/carbon/human/proc/get_current_looks()
+	if((MUTATION_HUSK in mutations) || (MUTATION_SKELETON in mutations))
+		return null
+
+	var/lost_all_hair = (h_style == "Bald" && f_style == "Shaved") // radiation does this; the DNA knows if they were always bald
+	return list(
+		"hair_style" = lost_all_hair ? null : h_style,
+		"facial_hair_style" = lost_all_hair ? null : f_style,
+		"hair_color" = list(r_hair, g_hair, b_hair),
+		"facial_hair_color" = list(r_facial, g_facial, b_facial),
+		"eye_color" = list(r_eyes, g_eyes, b_eyes),
+		"skin_color" = list(r_skin, g_skin, b_skin),
+		"skin_tone" = s_tone
+	)
+
+/mob/living/carbon/human/proc/restore_looks(list/looks)
+	if(!looks)
+		return
+
+	change_hair(looks["hair_style"])
+	change_facial_hair(looks["facial_hair_style"])
+	change_hair_color(arglist(looks["hair_color"]))
+	change_facial_hair_color(arglist(looks["facial_hair_color"]))
+	change_eye_color(arglist(looks["eye_color"]))
+	change_skin_color(arglist(looks["skin_color"]))
+	change_skin_tone(looks["skin_tone"])
+
+// which parts are artificial: limbs by tag with their manufacturer, if they have one, and organs by tag with the kind of prosthetic
+/mob/living/carbon/human/proc/get_prosthetic_parts()
+	var/list/prosthetic_limbs = list()
+	for(var/obj/item/organ/external/limb in organs)
+		if(BP_IS_ROBOTIC(limb))
+			prosthetic_limbs[limb.organ_tag] = limb.model
+
+	var/list/prosthetic_organs = list()
+	for(var/obj/item/organ/internal/organ in internal_organs)
+		if(!istype(organ, /obj/item/organ/internal/augment) && (BP_IS_ROBOTIC(organ) || BP_IS_ASSISTED(organ)))
+			prosthetic_organs[organ.organ_tag] = organ.status & (ORGAN_ROBOTIC | ORGAN_ASSISTED)
+
+	return list("limbs" = prosthetic_limbs, "organs" = prosthetic_organs)
+
+/mob/living/carbon/human/proc/restore_prosthetic_parts(list/prosthetic_parts)
+	var/list/prosthetic_limbs = prosthetic_parts["limbs"]
+	for(var/limb_tag in BP_BY_DEPTH) // outer limbs first, or a robotic arm would decide who made its hand
+		var/obj/item/organ/external/limb = organs_by_name[limb_tag]
+		if(limb && (limb_tag in prosthetic_limbs) && !BP_IS_ROBOTIC(limb))
+			limb.robotize(prosthetic_limbs[limb_tag])
+
+	var/list/prosthetic_organs = prosthetic_parts["organs"]
+	for(var/organ_tag in prosthetic_organs)
+		var/obj/item/organ/internal/organ = internal_organs_by_name[organ_tag]
+		if(!organ || BP_IS_ROBOTIC(organ) || BP_IS_ASSISTED(organ))
+			continue
+		if(prosthetic_organs[organ_tag] & ORGAN_ROBOTIC)
+			organ.robotize()
+		else
+			organ.mechassist()
+
+// real implants stay in the mob, but each one also has to know which limb it's in
+/mob/living/carbon/human/proc/get_implant_locations()
+	var/list/implant_locations = list()
+	for(var/obj/item/organ/external/limb in organs)
+		for(var/obj/item/implant/implant in limb.implants)
+			implant_locations[implant] = limb.organ_tag
+	return implant_locations
+
+/mob/living/carbon/human/proc/restore_implants(list/implant_locations)
+	for(var/obj/item/implant/implant as anything in implant_locations)
+		if(QDELETED(implant))
+			continue
+		var/obj/item/organ/external/limb = get_organ(implant_locations[implant]) || get_organ(BP_CHEST)
+		limb.implants |= implant
+		implant.part = limb
+	BITSET(hud_updateflag, IMPLOYAL_HUD)
+
+// takes the augments out before the limbs around them are replaced
+/mob/living/carbon/human/proc/set_aside_augments()
+	var/list/augments = list()
+	for(var/obj/item/organ/internal/augment/augment in internal_organs)
+		augment.removed(null, FALSE)
+		augments += augment
+	return augments
+
+/mob/living/carbon/human/proc/restore_augments(list/augments)
+	for(var/obj/item/organ/internal/augment/augment as anything in augments)
+		if(QDELETED(augment))
+			continue
+		augment.rejuvenate(TRUE) // repairs it, and marks it as attached again
+		var/obj/item/organ/external/limb = get_organ(augment.parent_organ)
+		if(limb)
+			augment.replaced(src, limb)
+		else // the character sheet has this limb amputated
+			augment.dropInto(loc)
+
 /mob/living/carbon/human/proc/is_lung_ruptured()
 	var/obj/item/organ/internal/lungs/L = internal_organs_by_name[BP_LUNGS]
 	return L && L.is_bruised()
