@@ -374,7 +374,7 @@
 		/obj/item/clothing/suit/armor/pcarrier/scp/command,
 		/obj/item/clothing/under/rank/head_of_security/guardcom,
 		/obj/item/clothing/under/rank/head_of_security/guardcom/alt,
-		/obj/item/selection/gun_case/security,
+		/obj/item/selection/gun_case,
 		/obj/item/gun/energy/taser/carbine,
 	)
 
@@ -405,7 +405,7 @@
 		/obj/item/clothing/suit/bio_suit/security,
 		/obj/item/clothing/head/bio_hood/security,
 		/obj/item/storage/pill_bottle/amnesticsa,
-		/obj/item/selection/gun_case/security,
+		/obj/item/selection/gun_case,
 	)
 
 /obj/structure/closet/secure_closet/guard/zone_commander/hcz
