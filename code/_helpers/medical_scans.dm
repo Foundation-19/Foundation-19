@@ -26,6 +26,7 @@
 			pulse_result = 0
 		else
 			pulse_result = H.get_pulse(GETPULSE_TOOL)
+		scan["scp3349_heartbeat"] = (heart?.SCP?.designation == "3349-1") // the console prints an EKG for this one
 	else
 		pulse_result = -1
 

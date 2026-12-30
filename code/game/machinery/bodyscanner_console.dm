@@ -153,8 +153,7 @@
 			to_chat(usr, SPAN_WARNING("[icon2html(src, usr)]Error: No scan stored."))
 			return TRUE
 		new /obj/item/paper/bodyscan(loc, "Printout error.", "Body scan report - [stored_scan_subject]", scan_data)
-		var/obj/item/organ/internal/heart/heart_organ = connected?.occupant?.internal_organs_by_name[BP_HEART]
-		if(istype(heart_organ) && (heart_organ.SCP?.designation == "3349-1"))
+		if(scan_data["scp3349_heartbeat"]) // from the stored scan; whoever lies in the scanner by now may be someone else
 			new /obj/item/paper/scp3349_ekg(loc, "<img src = scp3349_ekg.png>", "EKG report - [stored_scan_subject]")
 		return TRUE
 
