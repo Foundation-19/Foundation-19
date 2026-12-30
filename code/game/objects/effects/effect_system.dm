@@ -424,32 +424,35 @@ steam.start() -- spawns the effect
 	oldposition = get_turf(atom)
 
 
+/datum/effect/effect/system/trail/Destroy()
+	stop()
+	return ..()
+
 /datum/effect/effect/system/trail/start()
-	if(!src.on)
-		src.on = 1
-		src.processing = 1
-	if(src.processing)
-		src.processing = 0
-		spawn(0)
-			var/turf/T = get_turf(src.holder)
-			if(T != src.oldposition)
-				if(is_type_in_list(T, specific_turfs) && (!max_number || number < max_number))
-					var/obj/effect/effect/trail = new trail_type(oldposition)
-					src.oldposition = T
-					effect(trail)
-					number++
-					spawn( duration_of_effect )
-						number--
-						qdel(trail)
-				spawn(2)
-					if(src.on)
-						src.processing = 1
-						src.start()
-			else
-				spawn(2)
-					if(src.on)
-						src.processing = 1
-						src.start()
+	if(!on)
+		on = TRUE
+		processing = TRUE
+	if(!processing)
+		return
+	processing = FALSE
+	var/turf/current_turf = get_turf(holder)
+	if(current_turf != oldposition && is_type_in_list(current_turf, specific_turfs) && (!max_number || number < max_number))
+		var/obj/effect/effect/trail = new trail_type(oldposition)
+		oldposition = current_turf
+		effect(trail)
+		number++
+		addtimer(CALLBACK(src, PROC_REF(trail_expired)), duration_of_effect)
+		QDEL_IN(trail, duration_of_effect) // not tied to src; the trail still fades if the system is deleted first
+	addtimer(CALLBACK(src, PROC_REF(continue_trail)), 0.2 SECONDS, TIMER_UNIQUE) // unique; off and on again must not start a second loop
+
+/datum/effect/effect/system/trail/proc/continue_trail()
+	if(!on)
+		return
+	processing = TRUE
+	start()
+
+/datum/effect/effect/system/trail/proc/trail_expired()
+	number--
 
 /datum/effect/effect/system/trail/proc/stop()
 	src.processing = 0
