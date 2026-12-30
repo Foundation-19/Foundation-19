@@ -174,7 +174,6 @@
 	return out
 
 // ---------------------------------------------------------------------------
-// Codex entry content (Foundation-19 SCPs)
 
 /datum/codex_entry/scp173
 	id = "173"

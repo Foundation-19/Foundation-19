@@ -313,7 +313,6 @@
 	// A meal is the one thing that settles a hungry 939. Feeding resets
 	// the neglect clock: attention is what keeps it contained.
 	ResetNeglect()
-	// Full belly: forced healing sleep (daedalus behavior).
 	if(nutrition >= nutrition_max)
 		begin_healing_sleep()
 	target.gib()
@@ -621,7 +620,6 @@
 		. += "Sleeping: [round((sleeping_until - world.time) / 10)]s"
 
 /mob/living/simple_animal/hostile/scp939/examine(mob/user)
-	// F19 examine returns TRUE, not a list -- to_chat convention.
 	. = ..()
 	to_chat(user, SPAN_WARNING("It has no eyes. It hunts by sound and smell."))
 	// Teach the stealth counterplay: what the crew can do about it.

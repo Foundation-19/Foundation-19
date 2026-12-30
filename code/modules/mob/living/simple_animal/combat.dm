@@ -33,7 +33,6 @@
 /mob/living/simple_animal/proc/apply_melee_effects(atom/A)
 	return
 
-//F19 EDIT: LINE 54 & LINE 31/32 - FIXES AFTERATTACK CODE THANKS BAY
 
 // This does the actual attack.
 // This is a seperate proc for the purposes of attack animations.

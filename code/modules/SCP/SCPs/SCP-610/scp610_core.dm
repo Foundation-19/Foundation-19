@@ -1,5 +1,4 @@
 // SCP-610 - The Hideous Without (Overhaul)
-// Port of DS13-2.0 Marker/Corruption/Biomass systems adapted for SCP-610
 // Core object acts as hive mind, ghost players control via camera mobs,
 // corruption spreads as flesh creep, biomass economy drives growth
 
@@ -953,7 +952,6 @@ SUBSYSTEM_DEF(scp610)
 		return TRUE
 	return ..()
 
-// F19 health system leaves atoms at 0 HP instead of deleting them;
 // flesh collapses when killed.
 /obj/structure/scp610_flesh_structure/handle_death_change(new_death_state)
 	..()
@@ -1272,7 +1270,6 @@ SUBSYSTEM_DEF(scp610)
 	var/datum/action/scp610/scp610_jump_core/jump_core_action
 	var/datum/action/scp610/scp610_release/release_action
 
-// 610 hive buttons composite two icons: the standard F19 button chrome
 // (bg_default in actions.dmi) plus the ability art from the 610 DMI.
 /atom/movable/screen/movable/action_button/scp610
 	var/datum/action/scp610/scp_action
@@ -1505,7 +1502,6 @@ SUBSYSTEM_DEF(scp610)
 
 // --- Action: Hive Mind Communication ---
 
-// Shared base for all SCP-610 hive actions: F19 renders button chrome from
 // icons/hud/actions.dmi (bg_default) and overlays the ability art.
 /datum/action/scp610
 	action_type = AB_INNATE

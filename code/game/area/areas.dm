@@ -1,6 +1,8 @@
 // Areas.dm
 
-
+#define SPOOK_LEVEL_WEAK_POWERS 10
+#define SPOOK_LEVEL_MEDIUM_POWERS 30
+#define SPOOK_LEVEL_DESTRUCTIVE_POWERS 70
 
 // ===
 /area
@@ -9,6 +11,8 @@
 	var/area_flags
 	/// Summed beauty of decorative atoms (see /datum/element/beauty); drives a mood modifier.
 	var/total_beauty = 0
+	/// Accumulated paranormal activity from spook_factor components.
+	var/spook_level = 0
 
 /area/New()
 	icon_state = ""
@@ -60,6 +64,24 @@
 
 /area/proc/get_contents()
 	return contents
+
+/area/proc/adjust_spook_level(adj)
+	if(!isnum(adj))
+		return
+	var/old = spook_level
+	spook_level += adj
+	SEND_SIGNAL(src, AREA_SPOOK_LEVEL_CHANGED, old)
+
+/area/proc/get_spook_level_string()
+	if(spook_level >= SPOOK_LEVEL_DESTRUCTIVE_POWERS)
+		return "catastrophic"
+	if(spook_level >= SPOOK_LEVEL_MEDIUM_POWERS)
+		return "severe"
+	if(spook_level >= SPOOK_LEVEL_WEAK_POWERS)
+		return "elevated"
+	if(spook_level > 0)
+		return "unsettling"
+	return "calm"
 
 /area/proc/get_cameras()
 	var/list/cameras = list()
@@ -264,13 +286,18 @@ var/list/mob/living/forced_ambiance_list = new
 			L.client.ambience_playing = 0
 			sound_to(L, sound(null, channel = GLOB.ambience_sound_channel))
 
-	if(L.lastarea != src)
-		if(LAZYLEN(forced_ambience))
+	if(!LAZYLEN(forced_ambience))
+		if(L.client.forced_ambience_file)
+			sound_to(L, sound(null, channel = GLOB.forced_ambience_sound_channel))
+			L.client.forced_ambience_file = null
+		forced_ambiance_list -= L
+	else if(!(L.client.forced_ambience_file in forced_ambience))
+		if(world.time >= L.client.played + 3 MINUTES)
+			var/forced_file = pick(forced_ambience)
+			L.client.forced_ambience_file = forced_file
+			L.client.played = world.time
 			forced_ambiance_list |= L
-			L.playsound_local(T,sound(pick(forced_ambience), repeat = 1, wait = 0, volume = 25, channel = GLOB.lobby_sound_channel))
-		else	//stop any old area's forced ambience, and try to play our non-forced ones
-			sound_to(L, sound(null, channel = GLOB.lobby_sound_channel))
-			forced_ambiance_list -= L
+			L.playsound_local(T, sound(forced_file, repeat = 1, wait = 0, volume = 25, channel = GLOB.forced_ambience_sound_channel))
 	if(ambience.len && prob(5) && (world.time >= L.client.played + 3 MINUTES))
 		L.playsound_local(T, sound(pick(ambience), repeat = 0, wait = 0, volume = 15, channel = GLOB.lobby_sound_channel))
 		L.client.played = world.time
@@ -367,3 +394,7 @@ var/list/mob/living/forced_ambiance_list = new
  */
 /area/drop_location()
 	CRASH("Bad op: area/drop_location() called")
+
+#undef SPOOK_LEVEL_WEAK_POWERS
+#undef SPOOK_LEVEL_MEDIUM_POWERS
+#undef SPOOK_LEVEL_DESTRUCTIVE_POWERS

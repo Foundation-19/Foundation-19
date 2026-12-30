@@ -1,4 +1,3 @@
-// baystation12 posters
 /decl/poster/bay_1
 	icon_state = "bsposter1"
 	name = "Keep Calm"

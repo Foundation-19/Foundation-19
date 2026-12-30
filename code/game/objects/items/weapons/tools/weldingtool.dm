@@ -258,6 +258,7 @@
 				src.force = tank.lit_force
 				src.damtype = BURN
 			welding = 1
+			update_particles(new /particles/fx/weld, "welding")
 			update_icon()
 			playsound(loc, 'sounds/items/welderactivate.ogg', 35, TRUE)
 			START_PROCESSING(SSobj, src)
@@ -278,6 +279,7 @@
 			src.force = tank.unlit_force
 		src.damtype = BRUTE
 		src.welding = 0
+		clear_specific_particles("welding")
 		update_icon()
 		playsound(loc, 'sounds/items/welderdeactivate.ogg', 35, TRUE)
 

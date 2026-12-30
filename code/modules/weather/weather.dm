@@ -53,6 +53,12 @@
 	var/list/protected_messages = list()
 	var/roof_message_chance = 2
 	var/protected_message_chance = 3
+	var/list/precip_reagents = list()
+	var/precip_probability = 100
+	var/precip_cooldown = 5 SECONDS
+	var/precip_pool_depth = 0
+	var/precip_color
+	var/list/precip_last_contact = list()
 
 /datum/weather/New()
 	base_wind_strength = wind_strength
@@ -154,20 +160,29 @@
 	if(ambient_sound && world.time > last_ambient)
 		last_ambient = world.time + 8 SECONDS
 		for(var/mob/living/M in mobs)
-			playsound(get_turf(M), ambient_sound, 40, TRUE)
+			if(QDELETED(M) || !M.client || is_interdicted(M, "weather"))
+				continue
+			if(M.get_preference_value(/datum/client_preference/play_ambiance) != GLOB.PREF_YES)
+				continue
+			M.playsound_local(get_turf(M), ambient_sound, 40, TRUE)
 	if(lightning && mobs.len && prob(8))
 		for(var/mob/living/M in mobs)
-			playsound(get_turf(M), 'sounds/effects/weather/thunder.ogg', 60, TRUE)
+			if(QDELETED(M) || !M.client || is_interdicted(M, "weather"))
+				continue
+			M.playsound_local(get_turf(M), 'sounds/effects/weather/thunder.ogg', 60, TRUE)
 			to_chat(M, SPAN_WARNING("A flash of lightning splits the sky!"))
 	handle_wind(mobs)
 	wind_gust(mobs)
 	for(var/mob/living/M in mobs)
+		if(is_interdicted(M, "weather"))
+			continue
 		var/obj/item/protection = M.get_weather_protection()
 		if(protection)
 			if(length(protected_messages) && prob(protected_message_chance))
 				to_chat(M, SPAN_NOTICE(replacetext(pick(protected_messages), "$ITEM$", "your [protection.name]")))
 			continue
 		mob_effect(M)
+	reagent_precipitation_tick(mobs)
 
 /datum/weather/rain
 	name = "Rain"
@@ -464,7 +479,7 @@ SUBSYSTEM_DEF(weather)
 			allow_ice = TRUE
 	if(!found_marker)
 		return TRUE
-	if(state_type in list(/datum/weather/rain, /datum/weather/storm))
+	if(state_type in list(/datum/weather/rain, /datum/weather/storm, /datum/weather/chemical_rain))
 		return allow_water
 	if(state_type in list(/datum/weather/snow, /datum/weather/blizzard, /datum/weather/hail))
 		return allow_ice
@@ -562,6 +577,8 @@ SUBSYSTEM_DEF(weather)
 			return /datum/weather/rain
 		if("Storm")
 			return /datum/weather/storm
+		if("Chemical Rain")
+			return /datum/weather/chemical_rain
 		if("Hail")
 			return /datum/weather/hail
 		if("Snow")
@@ -603,7 +620,7 @@ SUBSYSTEM_DEF(weather)
 	var/z_level = input(src, "Z level (1-[world.maxz]):", "Set Weather", mob ? mob.z : 1) as null|num
 	if(!z_level)
 		return
-	var/weather_type = input(src, "Weather:", "Set Weather") as null|anything in list("Clear", "Rain", "Storm", "Hail", "Snow", "Blizzard", "Ashfall", "Sandfall", "Sandstorm")
+	var/weather_type = input(src, "Weather:", "Set Weather") as null|anything in list("Clear", "Rain", "Storm", "Chemical Rain", "Hail", "Snow", "Blizzard", "Ashfall", "Sandfall", "Sandstorm")
 	if(!weather_type)
 		return
 	var/duration = input(src, "Duration in minutes (0 = indefinite):", "Set Weather", 0) as null|num
@@ -745,3 +762,113 @@ SUBSYSTEM_DEF(weather)
 #undef WEATHER_WIND_LIGHT
 #undef WEATHER_WIND_STRONG
 #undef WEATHER_WIND_SEVERE
+
+/datum/weather/proc/make_precip_holder()
+	if(!length(precip_reagents))
+		return null
+	var/total = 0
+	for(var/reagent_type in precip_reagents)
+		var/amount = precip_reagents[reagent_type]
+		if(isnum(amount) && amount > 0)
+			total += amount
+	if(total <= 0)
+		return null
+	var/datum/reagents/payload = new /datum/reagents(max(100, total * 2), GLOB.temp_reagents_holder)
+	for(var/reagent_type in precip_reagents)
+		var/amount = precip_reagents[reagent_type]
+		if(isnum(amount) && amount > 0)
+			payload.add_reagent(reagent_type, amount, safety = TRUE)
+	if(!precip_color)
+		precip_color = payload.get_color()
+	return payload
+
+/datum/weather/proc/precipitation_contact_mob(mob/living/M)
+	if(!M || QDELETED(M) || !length(precip_reagents))
+		return
+	if(precip_probability < 100 && !prob(precip_probability))
+		return
+	if(precip_last_contact[M] && world.time < precip_last_contact[M] + precip_cooldown)
+		return
+	precip_last_contact[M] = world.time
+	var/datum/reagents/payload = make_precip_holder()
+	if(!payload)
+		return
+	var/list/contact_reagents = payload.reagent_list.Copy()
+	payload.touch_mob(M)
+	if(iscarbon(M))
+		for(var/datum/reagent/reagent in contact_reagents)
+			if(QDELETED(reagent) || reagent.volume <= 0)
+				continue
+			reagent.affect_touch(M, null, reagent.volume)
+	qdel(payload)
+
+/datum/weather/proc/precipitation_contact_turf(turf/T)
+	if(!T)
+		return
+	if(length(precip_reagents))
+		if(precip_probability >= 100 || prob(precip_probability))
+			var/datum/reagents/payload = make_precip_holder()
+			if(payload)
+				payload.touch_turf(T)
+				qdel(payload)
+			for(var/obj/item/O in T)
+				if(QDELETED(O) || !prob(20))
+					continue
+				var/datum/reagents/object_payload = make_precip_holder()
+				if(object_payload)
+					object_payload.touch_obj(O)
+					qdel(object_payload)
+	if(precip_pool_depth > 0 && !T.flooded)
+		var/current_depth = T.get_fluid_depth()
+		if(current_depth < precip_pool_depth)
+			var/add_depth = min(precip_pool_depth - current_depth, 50)
+			if(add_depth > 0)
+				T.add_fluid(add_depth)
+		var/obj/effect/fluid/F = T.return_fluid()
+		if(F && precip_color)
+			F.color = precip_color
+
+/datum/weather/proc/reagent_precipitation_tick(list/mobs)
+	if(!length(precip_reagents) && precip_pool_depth <= 0)
+		return
+	var/list/seen_turfs = list()
+	for(var/mob/living/M in mobs)
+		if(!M || QDELETED(M) || M.z != z)
+			continue
+		if(is_interdicted(M, "weather"))
+			continue
+		if(length(precip_reagents) && !M.get_weather_protection())
+			precipitation_contact_mob(M)
+		var/turf/T = get_turf(M)
+		if(T && T.is_outside())
+			seen_turfs |= T
+	for(var/turf/T in seen_turfs)
+		if(is_interdicted(T, "weather"))
+			continue
+		precipitation_contact_turf(T)
+	if(length(precip_last_contact) > 128)
+		var/cutoff = world.time - precip_cooldown
+		var/list/stale_contacts = list()
+		for(var/atom/contact in precip_last_contact)
+			if(precip_last_contact[contact] < cutoff)
+				stale_contacts += contact
+		for(var/atom/contact in stale_contacts)
+			precip_last_contact -= contact
+
+/datum/weather/chemical_rain
+	name = "Chemical Rain"
+	state_key = "chemical_rain"
+	icon_state = "rain"
+	ambient_sound = 'sounds/effects/weather/rain.ogg'
+	lightning = TRUE
+	wind_strength = 1
+	dread_per_tick = 0.1
+	particle_type = /particles/weather/rain
+	temperature_change = -0.5
+	transitions = list(/datum/weather/rain = 100)
+	cosmetic_messages = list("Caustic droplets hiss against the ground.")
+	protected_messages = list("Caustic droplets sizzle against $ITEM$.")
+	roof_messages = list("Chemical rain patters against the roof.", "Something corrosive drums on the roof above.")
+	precip_reagents = list(/datum/reagent/acid/sulphuric = 5)
+	precip_pool_depth = 80
+	precip_cooldown = 4 SECONDS

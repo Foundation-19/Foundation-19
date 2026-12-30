@@ -105,3 +105,132 @@
 			user.visible_message(SPAN_NOTICE("\The [user] just sort of runs \the [src] over their scalp."))
 		else
 			user.visible_message(SPAN_NOTICE("\The [user] meticulously brushes their hair with \the [src]."))
+
+//Barbering tools and wigs
+
+/obj/item/scissors
+	name = "scissors"
+	desc = "A pair of sharp scissors, useful for trimming hair."
+	icon = 'icons/obj/barber.dmi'
+	icon_state = "scissors"
+	item_state = "scalpel"
+	w_class = ITEM_SIZE_TINY
+	force = 6
+	throwforce = 5
+	sharp = TRUE
+	edge = TRUE
+	hitsound = 'sounds/weapons/bladeslice.ogg'
+	attack_verb = list("snipped", "cut", "trimmed")
+	attack_cooldown = CLICK_CD_QUICK
+
+/obj/item/scissors/attack(mob/living/M, mob/living/user, target_zone, animate = TRUE)
+	if(!ishuman(M) || !user || user.a_intent == I_HURT || M.stat == DEAD)
+		return ..()
+	var/mob/living/carbon/human/H = M
+	var/list/options = list()
+	for(var/style in H.generate_valid_hairstyles())
+		options += style
+	if(!length(options))
+		to_chat(user, SPAN_WARNING("\The [H] has no hair that can be styled."))
+		return TRUE
+	var/new_style = tgui_input_list(user, "Choose a hairstyle for \the [H].", "Barber", options, H.h_style)
+	if(!new_style)
+		return TRUE
+	if(!user.Adjacent(H) || M.stat == DEAD)
+		return TRUE
+	apply_haircut(H, user, new_style)
+	return TRUE
+
+/obj/item/scissors/proc/apply_haircut(mob/living/carbon/human/H, mob/living/user, style)
+	if(!ishuman(H) || !style)
+		return FALSE
+	if(H.head && (H.head.flags_inv & (BLOCKHAIR | BLOCKHEADHAIR)))
+		to_chat(user, SPAN_WARNING("\The [H]'s headgear is in the way!"))
+		return FALSE
+	if(!(style in GLOB.hair_styles_list))
+		return FALSE
+	H.change_hair(style)
+	user.visible_message(SPAN_NOTICE("\The [user] cuts \the [H]'s hair."), SPAN_NOTICE("You cut \the [H]'s hair."))
+	return TRUE
+
+/obj/item/razor_blade
+	name = "razor blade"
+	desc = "A straight razor, useful for shaving."
+	icon = 'icons/obj/barber.dmi'
+	icon_state = "razor_blade"
+	item_state = "scalpel"
+	w_class = ITEM_SIZE_TINY
+	force = 5
+	throwforce = 5
+	sharp = TRUE
+	edge = TRUE
+	hitsound = 'sounds/weapons/bladeslice.ogg'
+	attack_verb = list("sliced", "cut", "shaved")
+	attack_cooldown = CLICK_CD_QUICK
+
+/obj/item/razor_blade/attack(mob/living/M, mob/living/user, target_zone, animate = TRUE)
+	if(!ishuman(M) || !user || user.a_intent == I_HURT || M.stat == DEAD)
+		return ..()
+	var/mob/living/carbon/human/H = M
+	var/list/options = list()
+	for(var/style in H.generate_valid_facial_hairstyles())
+		options += style
+	if(!length(options))
+		to_chat(user, SPAN_WARNING("\The [H] has no facial hair that can be shaved."))
+		return TRUE
+	var/new_style = tgui_input_list(user, "Choose a facial hairstyle for \the [H].", "Barber", options, H.f_style)
+	if(!new_style)
+		return TRUE
+	if(!user.Adjacent(H) || M.stat == DEAD)
+		return TRUE
+	apply_shave(H, user, new_style)
+	return TRUE
+
+/obj/item/razor_blade/proc/apply_shave(mob/living/carbon/human/H, mob/living/user, style)
+	if(!ishuman(H) || !style)
+		return FALSE
+	if((H.head && (H.head.flags_inv & HIDEFACE)) || (H.wear_mask && (H.wear_mask.flags_inv & HIDEFACE)))
+		to_chat(user, SPAN_WARNING("\The [H]'s face is covered!"))
+		return FALSE
+	if(!(style in GLOB.facial_hair_styles_list))
+		return FALSE
+	H.change_facial_hair(style)
+	user.visible_message(SPAN_NOTICE("\The [user] shaves \the [H]'s face."), SPAN_NOTICE("You shave \the [H]'s face."))
+	return TRUE
+
+/obj/item/clothing/head/wig
+	name = "wig"
+	desc = "A carefully styled wig that can change its wearer's hairstyle while worn."
+	icon_state = "pwig"
+	item_state = "pwig"
+	body_parts_covered = 0
+	var/wig_style
+	var/wig_r = 0
+	var/wig_g = 0
+	var/wig_b = 0
+	var/has_wig_color = FALSE
+	var/stored_style
+	var/stored_r
+	var/stored_g
+	var/stored_b
+
+/obj/item/clothing/head/wig/equipped(mob/user, slot)
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		stored_style = H.h_style
+		stored_r = H.r_hair
+		stored_g = H.g_hair
+		stored_b = H.b_hair
+		if(wig_style && (wig_style in GLOB.hair_styles_list))
+			H.change_hair(wig_style)
+		if(has_wig_color)
+			H.change_hair_color(wig_r, wig_g, wig_b)
+	return ..(user, slot)
+
+/obj/item/clothing/head/wig/dropped(mob/user)
+	if(ishuman(user) && stored_style)
+		var/mob/living/carbon/human/H = user
+		H.change_hair(stored_style)
+		H.change_hair_color(stored_r, stored_g, stored_b)
+		stored_style = null
+	return ..()

@@ -360,3 +360,46 @@
 		to_chat(usr, "The scanner now shows specific limb damage.")
 	else
 		to_chat(usr, "The scanner no longer shows limb damage.")
+
+/obj/item/sensor_device
+	name = "handheld crew monitor"
+	desc = "A miniature machine that tracks suit sensors across the station."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "health"
+	item_state = "electronic"
+	w_class = ITEM_SIZE_SMALL
+	slot_flags = SLOT_BELT
+	var/datum/nano_module/crew_monitor/crew_monitor
+
+/obj/item/sensor_device/Initialize()
+	. = ..()
+	crew_monitor = new(src)
+
+/obj/item/sensor_device/Destroy()
+	QDEL_NULL(crew_monitor)
+	return ..()
+
+/obj/item/sensor_device/attack_self(mob/user)
+	if(!crew_monitor)
+		crew_monitor = new(src)
+	crew_monitor.tgui_interact(user)
+
+/obj/item/sensor_device/proc/get_current_z()
+	var/turf/T = get_turf(src)
+	if(!T && loc)
+		T = get_turf(loc)
+	return T ? T.z : 0
+
+/obj/item/sensor_device/proc/get_crew_data(z_level = null)
+	if(isnull(z_level))
+		z_level = get_current_z()
+	if(!z_level || !crew_repository)
+		return list()
+	return crew_repository.health_data(z_level)
+
+/obj/item/sensor_device/proc/has_crew_alerts(z_level = null)
+	if(isnull(z_level))
+		z_level = get_current_z()
+	if(!z_level || !crew_repository)
+		return FALSE
+	return crew_repository.has_health_alert(z_level)

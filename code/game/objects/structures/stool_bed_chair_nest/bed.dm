@@ -136,9 +136,18 @@
 		..()
 
 /obj/structure/bed/buckle_mob(mob/living/M)
+	if(istype(M) && M.SCP)
+		return FALSE
 	. = ..()
 	if(. && buckling_sound)
 		playsound(src, buckling_sound, 20)
+
+/obj/structure/bed/user_buckle_mob(mob/living/M, mob/user)
+	if(istype(M) && M.SCP)
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [M] cannot be buckled to \the [src]."))
+		return FALSE
+	return ..()
 
 /obj/structure/bed/Move()
 	. = ..()

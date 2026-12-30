@@ -82,11 +82,27 @@
 			turf_to_check.update_icon()
 
 //WAter
+/turf/simulated/floor/exoplanet/water
+	var/datum/fishing_water/fishing
+	var/fishing_is_pool = FALSE
+
 /turf/simulated/floor/exoplanet/water/on_update_icon()
 	return
 
 /turf/simulated/floor/exoplanet/water/is_flooded(lying_mob, absolute)
 	. = absolute ? ..() : lying_mob
+
+/turf/simulated/floor/exoplanet/water/attackby(obj/item/P, mob/user, params)
+	if(istype(P, /obj/item/material/fishing_rod))
+		if(!fishing)
+			fishing = new /datum/fishing_water(fishing_is_pool)
+		return fishing.cast(src, P, user)
+	return ..()
+
+/turf/simulated/floor/exoplanet/water/ex_act(severity)
+	if(fishing)
+		fishing.ex_act(severity, src)
+	return ..()
 
 /turf/simulated/floor/exoplanet/water/shallow
 	name = "shallow water"

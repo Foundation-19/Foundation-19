@@ -33,11 +33,50 @@
 	num_contained = 5
 	contains = list(/obj/item/pack/cardemon,
 					/obj/item/pack/spaceball,
+					/obj/item/battle_monsters/wrapped/basic,
 					/obj/item/deck/holder)
 	name = "Rec - Trading Cards"
 	cost = 20
 	containername = "trading cards crate"
 	supply_method = /decl/supply_method/randomized
+
+/decl/hierarchy/supply_pack/nonessent/battle_monsters
+	name = "Rec - Battle Monsters Card Game"
+	contains = list(/obj/item/battle_monsters/wrapped = 2,
+					/obj/item/battle_monsters/wrapped/basic = 4,
+					/obj/item/battle_monsters/wrapped/pro = 2,
+					/obj/item/battle_monsters/wrapped/rare = 1,
+					/obj/item/battle_monsters/wrapped/legendary = 1)
+	cost = 25
+	containertype = /obj/structure/closet/crate
+	containername = "battle monsters crate"
+
+/decl/hierarchy/supply_pack/nonessent/fishing
+	name = "Rec - Fishing Gear"
+	contains = list(/obj/item/material/fishing_rod = 2,
+					/obj/item/material/fishing_rod/modern/cheap = 1,
+					/obj/item/material/fishing_net = 2)
+	cost = 15
+	containertype = /obj/structure/closet/crate
+	containername = "fishing gear crate"
+
+/decl/hierarchy/supply_pack/nonessent/barber
+	name = "Service - Barbering Kit"
+	contains = list(/obj/item/scissors = 1,
+					/obj/item/razor_blade = 1,
+					/obj/item/clothing/head/wig = 2,
+					/obj/item/haircomb = 2)
+	cost = 15
+	containertype = /obj/structure/closet/crate
+	containername = "barbering kit"
+
+/decl/hierarchy/supply_pack/nonessent/dartboard
+	name = "Rec - Lawn Darts"
+	contains = list(/obj/structure/dartboard = 1,
+					/obj/item/storage/box/darts = 2)
+	cost = 15
+	containertype = /obj/structure/closet/crate
+	containername = "lawn darts crate"
 
 /decl/hierarchy/supply_pack/nonessent/lasertag
 	name = "Rec - Lasertag equipment"
@@ -408,3 +447,48 @@
 	contains = list(/obj/item/book/manual/foundation_onboarding = 2)
 	cost = 10
 	containername = "orientation manual crate"
+/decl/hierarchy/supply_pack/nonessent/go_set
+	name = "Rec - Go Set"
+	contains = list(/obj/item/goboard = 1,
+					/obj/item/storage/box/gostones = 2)
+	cost = 15
+	containertype = /obj/structure/closet/crate
+	containername = "go set crate"
+
+/decl/hierarchy/supply_pack/nonessent/aquarium
+	name = "Rec - Aquarium Kit"
+	contains = list(/obj/item/aquarium_kit = 1,
+					/obj/item/fish_feed = 1,
+					/obj/item/storage/fish_case/random/freshwater = 1,
+					/obj/item/storage/fish_case/random/saltwater = 1,
+					/obj/item/storage/box/aquarium_props = 1)
+	cost = 20
+	containertype = /obj/structure/closet/crate
+	containername = "aquarium kit crate"
+
+/decl/hierarchy/supply_pack/nonessent/clothingbooth
+	name = "Service - Clothing Booth"
+	contains = list(/obj/machinery/clothingbooth = 1)
+	cost = 40
+	containertype = /obj/structure/closet/crate
+	containername = "clothing booth crate"
+
+/decl/hierarchy/supply_pack/nonessent/painting_supplies
+	name = "Art - Gallery Supplies"
+	contains = list(/obj/item/paint_palette = 2,
+					/obj/item/canvas = 2,
+					/obj/item/canvas/nineteen_nineteen = 2,
+					/obj/item/canvas/twentythree_nineteen = 1,
+					/obj/item/canvas/twentythree_twentythree = 1,
+					/obj/item/canvas/twentyfour_twentyfour = 1,
+					/obj/structure/easel = 1)
+	cost = 15
+	containertype = /obj/structure/closet/crate
+	containername = "gallery supplies crate"
+
+/decl/hierarchy/supply_pack/nonessent/chemicompiler
+	name = "Sci - Portable ChemiCompiler"
+	contains = list(/obj/item/device/chemicompiler)
+	cost = 40
+	containertype = /obj/structure/closet/crate
+	containername = "chemicompiler crate"

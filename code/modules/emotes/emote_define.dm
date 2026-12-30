@@ -108,7 +108,7 @@
 			if(floating_mob.client)
 				floating_to += floating_mob.client
 		if(length(floating_to))
-			movable_user.animate_chat(strip_html_properly(use_3p), null, FALSE, floating_to, FALSE, null, 5 SECONDS, (message_type == AUDIBLE_MESSAGE))
+			movable_user.animate_chat(strip_html_properly(use_3p), null, FALSE, floating_to, FALSE, null, 5 SECONDS, (message_type == AUDIBLE_MESSAGE), TRUE)
 
 	do_extra(user, target)
 	do_sound(user)

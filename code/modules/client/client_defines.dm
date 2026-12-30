@@ -24,6 +24,7 @@
 		///////////////
 	var/ambience_playing= null
 	var/played			= 0
+	var/forced_ambience_file = null
 	var/next_scp106_sound = -1
 	var/next_scp012_sound = -1
 

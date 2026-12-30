@@ -12,6 +12,8 @@
 /obj/effect/fake_fire/New()
 	..()
 	set_light(0.5, 1, 3, l_color = color)
+	update_particles(new /particles/fx/barrel_embers, "fire_embers")
+	update_particles(new /particles/fx/barrel_smoke, "fire_smoke")
 	START_PROCESSING(SSobj,src)
 	if(lifetime)
 		QDEL_IN(src,lifetime)
@@ -24,5 +26,6 @@
 		A.fire_act(firelevel,last_temperature,pressure)
 
 /obj/effect/fake_fire/Destroy()
+	clear_all_particles()
 	STOP_PROCESSING(SSobj,src)
 	..()
