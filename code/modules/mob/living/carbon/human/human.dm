@@ -749,15 +749,25 @@
 
 	lastpuke = TRUE
 	if(delay)
-		sleep(delay)
-	to_chat(src, SPAN_WARNING("You feel nauseous..."))
+		addtimer(CALLBACK(src, PROC_REF(vomit_first_warning_message)), delay)
+	else
+		vomit_first_warning_message()
+	var/stage_time = delay // all timers start now; each stage adds its wait to the ones before it
 	if(level > 1)
-		sleep(150 / timevomit)	//15 seconds until second warning
-		to_chat(src, SPAN_WARNING("You feel like you are about to throw up!"))
+		stage_time += 15 SECONDS / timevomit // up to 15 seconds until the second warning
+		addtimer(CALLBACK(src, PROC_REF(vomit_second_warning_message)), stage_time)
 		if(level > 2)
-			sleep(100 / timevomit)	//and you have 10 more for mad dash to the bucket
-			empty_stomach()
-	sleep(350)	//wait 35 seconds before next volley
+			stage_time += 10 SECONDS / timevomit // up to 10 more for a mad dash to the bucket
+			addtimer(CALLBACK(src, PROC_REF(empty_stomach)), stage_time)
+	addtimer(CALLBACK(src, PROC_REF(reset_vomit_cooldown)), stage_time + 35 SECONDS) // 35 seconds before the next volley
+
+/mob/living/carbon/human/proc/vomit_first_warning_message()
+	to_chat(src, SPAN_WARNING("You feel nauseous..."))
+
+/mob/living/carbon/human/proc/vomit_second_warning_message()
+	to_chat(src, SPAN_WARNING("You feel like you are about to throw up!"))
+
+/mob/living/carbon/human/proc/reset_vomit_cooldown()
 	lastpuke = FALSE
 
 /mob/living/carbon/human/proc/morph()
