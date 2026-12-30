@@ -374,9 +374,7 @@
 		/obj/item/clothing/suit/armor/pcarrier/scp/command,
 		/obj/item/clothing/under/rank/head_of_security/guardcom,
 		/obj/item/clothing/under/rank/head_of_security/guardcom/alt,
-		/obj/item/gun/projectile/scp/pistol/mk9,
-		/obj/item/ammo_magazine/scp/mk9 = 3,
-		/obj/item/ammo_magazine/box/a9mm,
+		/obj/item/selection/gun_case/security,
 		/obj/item/gun/energy/taser/carbine,
 	)
 
@@ -407,9 +405,7 @@
 		/obj/item/clothing/suit/bio_suit/security,
 		/obj/item/clothing/head/bio_hood/security,
 		/obj/item/storage/pill_bottle/amnesticsa,
-		/obj/item/gun/projectile/scp/pistol/usp45tac,
-		/obj/item/ammo_magazine/scp/usp45 = 3,
-		/obj/item/ammo_magazine/box/acp45,
+		/obj/item/selection/gun_case/security,
 	)
 
 /obj/structure/closet/secure_closet/guard/zone_commander/hcz
