@@ -3,6 +3,8 @@
 /datum/extension/armor/ablative/integrity
 	var/integrity = 0
 	var/max_integrity = 0
+	/// How far repairs can still bring integrity back, patching it up with plain materials lowers this.
+	var/integrity_limit = 0
 	// share of the listed armor value that still works, stored so a hit does not have to work it out
 	var/condition_mult = 1
 	// how well the next hit lands, rolled once per hit so its damage, stun and pain all see the same result
@@ -13,6 +15,7 @@
 	var/obj/item/I = holder
 	max_integrity = I.armor_integrity
 	integrity = max_integrity
+	integrity_limit = max_integrity
 
 // wear comes from wear_down() once the hit is resolved, never from the blocking itself
 /datum/extension/armor/ablative/integrity/on_blocking(damage, damage_type, damage_flags, armor_pen, blocked)
@@ -47,7 +50,7 @@
 		return
 	hit_roll = 1
 	SEND_SIGNAL(holder, COMSIG_ITEM_ARMOR_BROKEN, victim)
-	to_chat(victim, SPAN_DANGER("Your [holder] gives out and needs replacing!"))
+	to_chat(victim, SPAN_DANGER("Your [holder] gives out!"))
 
 // what someone looking at the item can tell, null while it is untouched
 /datum/extension/armor/ablative/integrity/proc/get_condition_text()
