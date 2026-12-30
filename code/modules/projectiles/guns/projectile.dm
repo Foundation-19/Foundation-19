@@ -145,6 +145,12 @@
 	if(istype(A, /obj/item/ammo_magazine))
 		. = TRUE
 		var/obj/item/ammo_magazine/AM = A
+		// boxes load loose rounds one by one, so anything that takes single casings takes them
+		if(istype(A, /obj/item/ammo_magazine/box) && AM.mag_type == SPEEDLOADER)
+			if(caliber == AM.caliber && (load_method & (SINGLE_CASING|SPEEDLOADER)))
+				var/obj/item/ammo_magazine/box/ammo_box = A
+				ammo_box.load_rounds_into(src, user, ammo_box.gun_load_delay)
+			return
 		if(!(load_method & AM.mag_type) || caliber != AM.caliber)
 			return //incompatible
 
@@ -228,6 +234,20 @@
 #undef PROF_TAC_RELOAD
 #undef EXP_SPD_RELOAD
 #undef PROF_SPD_RELOAD
+
+/obj/item/gun/projectile/can_take_box_round(mob/user, silent = FALSE)
+	if(length(loaded) < max_shells)
+		return TRUE
+	if(!silent)
+		balloon_alert(user, "full!")
+	return FALSE
+
+/obj/item/gun/projectile/take_box_round(obj/item/ammo_casing/casing, mob/user)
+	casing.forceMove(src)
+	LAZYINITLIST(loaded) // handle_atom_del() can leave it null
+	loaded.Insert(1, casing)
+	playsound(loc, load_sound, 50, TRUE)
+	update_icon()
 
 //attempts to unload src. If allow_dump is set to 0, the speedloader unloading method will be disabled
 /obj/item/gun/projectile/proc/unload_ammo(mob/user, allow_dump=1)

@@ -630,6 +630,12 @@
 		return
 	. = TRUE
 	var/obj/item/ammo_magazine/AM = A
+	// boxes load loose rounds one by one, so anything that takes single casings takes them
+	if(istype(A, /obj/item/ammo_magazine/box) && AM.mag_type == SPEEDLOADER)
+		if(caliber == AM.caliber && (load_method & (SINGLE_CASING|SPEEDLOADER)))
+			var/obj/item/ammo_magazine/box/ammo_box = A
+			ammo_box.load_rounds_into(src, user, ammo_box.gun_load_delay)
+		return
 	if(!(load_method & AM.mag_type) || caliber != AM.caliber)
 		return //incompatible
 

@@ -166,6 +166,23 @@
 		return
 	balloon_alert(user, "full!")
 
+/obj/item/gun/projectile/scp/revolver/can_take_box_round(mob/user, silent = FALSE)
+	if(!is_bolt_open)
+		if(!silent)
+			balloon_alert(user, "open it first!")
+		return FALSE
+	if(get_ammo_count() < max_shells)
+		return TRUE
+	if(!silent)
+		balloon_alert(user, "full!")
+	return FALSE
+
+/obj/item/gun/projectile/scp/revolver/take_box_round(obj/item/ammo_casing/casing, mob/user)
+	casing.forceMove(src)
+	loaded[loaded.Find(null)] = casing // every chamber keeps its slot and empty ones are null
+	playsound(loc, load_sound, 50, TRUE)
+	update_icon()
+
 /obj/item/gun/projectile/scp/revolver/handle_speedloader_reload(obj/item/ammo_magazine/AM, mob/user)
 	if(!is_bolt_open)
 		balloon_alert(user, "open it first!")
