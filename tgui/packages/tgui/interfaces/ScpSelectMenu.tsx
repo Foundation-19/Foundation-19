@@ -34,11 +34,6 @@ type ScpData = {
   occupied: boolean;
 };
 
-type ScpMenuData = {
-  scps?: ScpData[];
-  player_count?: number;
-};
-
 const ScpCard = (props: { scp: ScpData }, context) => {
   const { act } = useBackend(context);
   const { scp } = props;
@@ -107,8 +102,8 @@ const ScpCard = (props: { scp: ScpData }, context) => {
 };
 
 export const ScpSelectMenu = (props, context) => {
-  const { act, data } = useBackend<ScpMenuData>(context);
-  const scps = data.scps || [];
+  const { act, data } = useBackend(context);
+  const scps: ScpData[] = data.scps || [];
   const playerCount = data.player_count || 0;
 
   const [filter, setFilter] = useLocalState<string>(context, 'scp_filter', '');

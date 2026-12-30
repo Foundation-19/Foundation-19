@@ -170,63 +170,6 @@ type Data = {
   legacyContainers: LegacyContainerData[];
 };
 
-const CrewMetricsSection = ({
-  crewMetrics,
-}: {
-  crewMetrics: CrewMetricsData | null;
-}) => (
-  <Section title="Crew Metrics">
-    {crewMetrics ? (
-      <Box>
-        <LabeledList>
-          <LabeledList.Item label="Living Activity">
-            {Number(crewMetrics.playerActivity || 0).toFixed(1)}
-          </LabeledList.Item>
-          <LabeledList.Item label="Ghost Activity">
-            {Number(crewMetrics.ghostActivity || 0).toFixed(1)}
-          </LabeledList.Item>
-          <LabeledList.Item label="Active Antagonists">
-            {Number(crewMetrics.antags || 0)}
-          </LabeledList.Item>
-        </LabeledList>
-        <Box mt={1}>
-          <b>Departments</b>
-        </Box>
-        {Array.isArray(crewMetrics.departments) &&
-        crewMetrics.departments.length ? (
-          crewMetrics.departments.map((dept) => (
-            <Box key={dept.name} ml={1}>
-              {dept.name}: activity {Number(dept.activity || 0).toFixed(1)},
-              active {Number(dept.activeCount || 0)}/
-              {Number(dept.count || 0)}
-            </Box>
-          ))
-        ) : (
-          <Box color="label" ml={1}>
-            No department data.
-          </Box>
-        )}
-        <Box mt={1}>
-          <b>Regions</b>
-        </Box>
-        {Array.isArray(crewMetrics.regions) && crewMetrics.regions.length ? (
-          crewMetrics.regions.map((region) => (
-            <Box key={region.name} ml={1}>
-              {region.name}: activity {Number(region.activity || 0).toFixed(1)}
-            </Box>
-          ))
-        ) : (
-          <Box color="label" ml={1}>
-            No region data.
-          </Box>
-        )}
-      </Box>
-    ) : (
-      <Box color="label">Crew metrics unavailable.</Box>
-    )}
-  </Section>
-);
-
 export class EventController extends Component {
   constructor() {
     super();
@@ -331,8 +274,7 @@ export class EventController extends Component {
                 />
               </Flex.Item>
             </Flex>
-            <Box mt={1}>
-            <LabeledList>
+            <LabeledList mt={1}>
               <LabeledList.Item label="Storyteller">
                 {data.storyTeller?.name || 'Unknown'}
               </LabeledList.Item>
@@ -481,10 +423,61 @@ export class EventController extends Component {
                 />
               </LabeledList.Item>
             </LabeledList>
-            </Box>
           </Section>
 
-          <CrewMetricsSection crewMetrics={data.crewMetrics} />
+          <Section title="Crew Metrics">
+            {data.crewMetrics ? (
+              <Box>
+                <LabeledList>
+                  <LabeledList.Item label="Living Activity">
+                    {Number(data.crewMetrics.playerActivity || 0).toFixed(1)}
+                  </LabeledList.Item>
+                  <LabeledList.Item label="Ghost Activity">
+                    {Number(data.crewMetrics.ghostActivity || 0).toFixed(1)}
+                  </LabeledList.Item>
+                  <LabeledList.Item label="Active Antagonists">
+                    {Number(data.crewMetrics.antags || 0)}
+                  </LabeledList.Item>
+                </LabeledList>
+                <Box mt={1}>
+                  <b>Departments</b>
+                </Box>
+                {Array.isArray(data.crewMetrics.departments) &&
+                data.crewMetrics.departments.length ? (
+                  data.crewMetrics.departments.map((dept) => (
+                    <Box key={dept.name} ml={1}>
+                      {dept.name}: activity{' '}
+                      {Number(dept.activity || 0).toFixed(1)}, active{' '}
+                      {Number(dept.activeCount || 0)}/
+                      {Number(dept.count || 0)}
+                    </Box>
+                  ))
+                ) : (
+                  <Box color="label" ml={1}>
+                    No department data.
+                  </Box>
+                )}
+                <Box mt={1}>
+                  <b>Regions</b>
+                </Box>
+                {Array.isArray(data.crewMetrics.regions) &&
+                data.crewMetrics.regions.length ? (
+                  data.crewMetrics.regions.map((region) => (
+                    <Box key={region.name} ml={1}>
+                      {region.name}: activity{' '}
+                      {Number(region.activity || 0).toFixed(1)}
+                    </Box>
+                  ))
+                ) : (
+                  <Box color="label" ml={1}>
+                    No region data.
+                  </Box>
+                )}
+              </Box>
+            ) : (
+              <Box color="label">Crew metrics unavailable.</Box>
+            )}
+          </Section>
 
           <Section title="Intensity Director">
             {data.director ? (
