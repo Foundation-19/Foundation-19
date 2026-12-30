@@ -78,6 +78,10 @@
 		gun_image.overlays += image(initial(gun_path.icon), "bolt_closed")
 	return gun_image
 
+// a shorted lock stays shorted on the case that was picked
+/obj/item/selection/gun_case/on_pick(obj/item/storage/gun_case/picked_item)
+	picked_item.broken = broken
+
 /obj/item/selection/gun_case/proc/get_card_options(obj/item/card/id/card)
 	for(var/datum/job/job_path as anything in job_options)
 		if(initial(job_path.title) != card.rank)
@@ -101,9 +105,56 @@
 	w_class = ITEM_SIZE_NORMAL
 	max_w_class = ITEM_SIZE_NORMAL
 	storage_slots = 5
+	req_access = list(ACCESS_SECURITY_LVL4)
 	use_sound = 'sounds/effects/storage/briefcase.ogg'
 	/// Gun this case is made for, shown in the selection menu
 	var/gun_type
+	/// Whether the ID lock is closed
+	var/locked = FALSE
+	/// Whether the lock was shorted out, which leaves it open for good
+	var/broken = FALSE
+
+/obj/item/storage/gun_case/examine(mob/user, distance)
+	. = ..()
+	if(distance <= 1)
+		to_chat(user, SPAN_NOTICE("The ID lock is [broken ? "broken" : (locked ? "closed" : "open")]."))
+
+/obj/item/storage/gun_case/attackby(obj/item/tool, mob/user)
+	var/obj/item/card/id/card = tool.GetIdCard()
+	if(!istype(card))
+		return ..()
+	if(broken)
+		to_chat(user, SPAN_WARNING("The lock on \the [src] is broken."))
+		return TRUE
+	if(!check_access(card))
+		to_chat(user, SPAN_WARNING("Access denied."))
+		return TRUE
+	locked = !locked
+	if(locked)
+		close_all()
+	to_chat(user, SPAN_NOTICE("You [locked ? "lock" : "unlock"] \the [src]."))
+	return TRUE
+
+/obj/item/storage/gun_case/emag_act(remaining_charges, mob/user, emag_source)
+	if(broken)
+		return EMAG_NO_ACT
+	broken = TRUE
+	locked = FALSE
+	to_chat(user, SPAN_NOTICE("You short out the lock on \the [src]."))
+	return 1
+
+/obj/item/storage/gun_case/open(mob/user)
+	if(locked)
+		to_chat(user, SPAN_WARNING("\The [src] is locked, swipe an ID card to open it."))
+		return
+	return ..()
+
+/obj/item/storage/gun_case/can_be_inserted(obj/item/W, mob/user, stop_messages = 0)
+	if(locked)
+		if(!stop_messages)
+			to_chat(user, SPAN_WARNING("\The [src] is locked."))
+		return 0
+	return ..()
 
 /obj/item/storage/gun_case/mk9
 	name = "MK9 pistol case"
