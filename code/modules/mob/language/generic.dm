@@ -27,3 +27,26 @@
 	key = "s"
 	flags = SIGNLANG | NO_STUTTER | NONVERBAL
 	shorthand = "HS"
+
+/datum/language/aphasia
+	name = LANGUAGE_APHASIA
+	desc = "It is theorized that any sufficiently brain-damaged person can speak this language."
+	colour = "say_quote"
+	key = "i"
+	flags = RESTRICTED
+	shorthand = "??"
+	machine_understands = 0
+	hidden_from_codex = TRUE
+	space_chance = 0
+	syllables = list("m", "n", "gh", "h", "l", "s", "r", "a", "e", "i", "o", "u")
+
+/datum/language/buzzwords
+	name = LANGUAGE_BUZZWORDS
+	desc = "A common language to all insects, made by the rhythmic beating of wings."
+	colour = "say_quote"
+	key = "v"
+	shorthand = "BZ"
+	machine_understands = 0
+	hidden_from_codex = TRUE
+	space_chance = 0
+	syllables = list("bzz", "zzz", "z", "bz", "bzzz", "zzzz", "bzzzz", "b", "zz", "zzzzz")

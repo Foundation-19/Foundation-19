@@ -285,7 +285,7 @@
 
 /atom/movable/proc/handle_fall(turf/landing)
 	var/turf/oldloc = loc
-	if(!Move(landing))
+	if(loc != landing && !forceMove(landing))
 		return 1
 	if(locate(/obj/structure/stairs) in landing)
 		if(isliving(src))

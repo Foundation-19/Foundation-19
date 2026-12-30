@@ -114,6 +114,12 @@ var/list/_client_preferences_by_type
 	if(new_value == GLOB.PREF_NO)
 		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.lobby_sound_channel))
 		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.ambience_sound_channel))
+		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.forced_ambience_sound_channel))
+		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.zone_ambience_sound_channel))
+		if(preference_mob?.client)
+			preference_mob.client.forced_ambience_file = null
+			preference_mob.client.ambience_playing = null
+		forced_ambiance_list -= preference_mob
 
 /datum/client_preference/play_announcement_sfx
 	description = "Play announcement sound effects"

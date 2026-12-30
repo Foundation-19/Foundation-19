@@ -152,11 +152,15 @@ var/list/ghost_traps
 	to_chat(target, "As a newborn synthetic intelligence, you answer to everyone, including the AI.")
 	to_chat(target, "Remember, the purpose of your existence is to learn and serve the one who activated you.")
 	to_chat(target, "Use say [target.get_language_prefix()]b to speak to other artificial intelligences.\n")
+	finish_posibrain_activation(target)
+
+/datum/ghosttrap/positronic/proc/finish_posibrain_activation(mob/target)
 	var/obj/item/organ/internal/posibrain/P = target.loc
 	if (!istype(P))
 		return
 	P.visible_message(SPAN_ITALIC("The [P] chimes quietly."), range = 3)
-	deltimer(P.searching)
+	if(P.searching != TIMER_ID_NULL)
+		deltimer(P.searching)
 	P.searching = TIMER_ID_NULL
 	P.update_icon()
 
@@ -166,6 +170,28 @@ var/list/ghost_traps
 	if (!istype(P))
 		return
 	P.UpdateNames()
+
+/datum/ghosttrap/ecto_positronic
+	parent_type = /datum/ghosttrap/positronic
+	object = "ecto-sniffer positronic personality"
+	ghost_trap_message = "They are occupying an ecto-sniffer positronic personality now."
+	can_set_own_name = FALSE
+
+/datum/ghosttrap/ecto_positronic/assess_candidate(mob/observer/ghost/candidate, mob/target, feedback = TRUE)
+	if(!istype(candidate, /mob/observer/ghost) || !candidate.ckey)
+		if(feedback && istype(candidate, /mob/observer/ghost))
+			to_chat(candidate, SPAN_WARNING("You lack the ectoplasmic coherence to occupy \a [object]."))
+		return FALSE
+	if(!candidate.client)
+		return TRUE
+	return ..()
+
+/datum/ghosttrap/ecto_positronic/welcome_candidate(mob/target)
+	to_chat(target, SPAN_BOLD("You are a positronic personality born from ectoplasmic residue."))
+	to_chat(target, "As a newborn synthetic intelligence, you answer to everyone, including the AI.")
+	to_chat(target, "Remember, the purpose of your existence is to learn and serve those who activated you.")
+	to_chat(target, "Use say [target.get_language_prefix()]b to speak to other artificial intelligences.")
+	finish_posibrain_activation(target)
 
 /***********************************
 * Diona pods and walking mushrooms *

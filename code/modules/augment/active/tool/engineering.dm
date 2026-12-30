@@ -82,3 +82,39 @@
 	desc = "A multitool inside of a multitool. Doubletool?"
 	icon_state = "multitool_finger"
 	icon = 'icons/obj/augment_tools.dmi'
+
+/obj/item/organ/internal/augment/active/simple/integrated_lighter
+	name = "integrated lighter"
+	desc = "A zippo-styled lighter built into a finger. A quick flick deploys it for lighting cigarettes, candles, or anything else that needs a flame."
+	action_button_name = "Deploy Lighter"
+	icon_state = "multitool"
+	allowed_organs = list(BP_AUGMENT_R_HAND, BP_AUGMENT_L_HAND)
+	holding_type = /obj/item/flame/lighter/zippo
+	origin_tech = list(TECH_MATERIAL = 1, TECH_ENGINEERING = 1)
+
+/obj/item/organ/internal/augment/active/simple/integrated_pen
+	name = "retractable pen"
+	desc = "A compact pen mechanism concealed in a finger, ready to deploy at a moment's notice."
+	action_button_name = "Deploy Pen"
+	icon_state = "multitool"
+	allowed_organs = list(BP_AUGMENT_R_HAND, BP_AUGMENT_L_HAND)
+	holding_type = /obj/item/pen
+	origin_tech = list(TECH_MATERIAL = 1, TECH_ENGINEERING = 1)
+
+/obj/item/organ/internal/augment/active/simple/integrated_crayon
+	name = "integrated crayon"
+	desc = "A retractable crayon stored in a finger. Useful for marking just about anything."
+	action_button_name = "Deploy Crayon"
+	icon_state = "multitool"
+	allowed_organs = list(BP_AUGMENT_R_HAND, BP_AUGMENT_L_HAND)
+	holding_type = /obj/item/pen/crayon
+	origin_tech = list(TECH_MATERIAL = 1, TECH_ENGINEERING = 1)
+
+/obj/item/organ/internal/augment/active/simple/integrated_drill
+	name = "integrated mining drill"
+	desc = "A compact mining drill mounted inside the forearm, deploying into the hand for digging through rock and other stubborn obstacles."
+	action_button_name = "Deploy Drill"
+	icon_state = "multitool"
+	allowed_organs = list(BP_AUGMENT_R_HAND, BP_AUGMENT_L_HAND)
+	holding_type = /obj/item/pickaxe/drill
+	origin_tech = list(TECH_MATERIAL = 2, TECH_POWER = 3, TECH_ENGINEERING = 2)

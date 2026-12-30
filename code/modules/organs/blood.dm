@@ -280,6 +280,8 @@
 
 	B.fluorescent  = 0
 	B.set_invisibility(0)
+	if(large && T)
+		particle_burst(T, /particles/fx/impact_blood, 1 SECOND)
 	return B
 
 //Percentage of maximum blood volume.

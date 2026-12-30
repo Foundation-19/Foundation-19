@@ -469,6 +469,33 @@
 	if(!A.examine(src, distance))
 		crash_with("Improper /examine() override: [log_info_line(A)]")
 
+/atom/movable/proc/point_at(atom/pointed_atom, intentional = FALSE)
+	if(!pointed_atom)
+		return FALSE
+	if(pointed_atom in src)
+		create_point_bubble(pointed_atom)
+		return FALSE
+	if(!isturf(loc))
+		return FALSE
+	var/turf/tile = get_turf(pointed_atom)
+	if(!tile)
+		return FALSE
+	var/turf/our_tile = get_turf(src)
+	if(!our_tile)
+		return FALSE
+	var/obj/point_visual = new /obj/effect/decal/point(our_tile)
+	point_visual.plane = MOB_PLANE
+	point_visual.set_invisibility(invisibility)
+	animate(point_visual, pixel_x = (tile.x - our_tile.x) * world.icon_size + pointed_atom.pixel_x, pixel_y = (tile.y - our_tile.y) * world.icon_size + pointed_atom.pixel_y, time = 3, easing = EASE_OUT)
+	if(ismob(src) && intentional)
+		var/mob/pointer = src
+		pointer.face_atom(pointed_atom)
+	return point_visual
+
+/atom/movable/proc/create_point_bubble(atom/pointed_atom)
+	visible_message(SPAN_NOTICE("[src] points to \the [pointed_atom]."), SPAN_NOTICE("You point to \the [pointed_atom]."))
+	return TRUE
+
 /mob/verb/pointed(atom/A as mob|obj|turf in view())
 	set name = "Point To"
 	set category = "Object"
@@ -480,16 +507,10 @@
 	if(istype(A, /obj/effect/decal/point))
 		return FALSE
 
-	var/turf/T = get_turf(A)
-	if(!istype(T))
+	if(!get_turf(A))
 		return FALSE
 
-	var/turf/mob_tile = get_turf(src)
-	var/obj/P = new /obj/effect/decal/point(mob_tile)
-	P.plane = MOB_PLANE
-	P.set_invisibility(invisibility)
-	animate(P, pixel_x = (T.x - mob_tile.x) * world.icon_size + A.pixel_x, pixel_y = (T.y - mob_tile.y) * world.icon_size + A.pixel_y, time = 3, easing = EASE_OUT)
-	face_atom(A)
+	point_at(A, TRUE)
 	setClickCooldown(CLICK_CD_QUICK)
 	return TRUE
 

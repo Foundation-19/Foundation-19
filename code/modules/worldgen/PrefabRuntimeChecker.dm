@@ -1,4 +1,3 @@
-// Runtime prefab placement checker adapted for Foundation's mapPrefab API.
 #define PREFAB_CHECK_GAP 5
 
 /proc/prefab_runtime_plan(list/datum/mapPrefab/prefabs, max_x = world.maxx, max_y = world.maxy, margin = 1, gap = PREFAB_CHECK_GAP)

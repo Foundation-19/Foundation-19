@@ -9,9 +9,27 @@
 	var/datum/artifact_effect/secondary_effect
 	var/being_used = 0
 	waterproof = FALSE
+	var/predefined_icon_num
+	var/list/predefined_effects
 
 /obj/machinery/artifact/Initialize()
 	. = ..()
+	if(islist(predefined_effects) && length(predefined_effects))
+		for(var/i = 1 to min(length(predefined_effects), 2))
+			var/effecttype = predefined_effects[i]
+			if(!ispath(effecttype, /datum/artifact_effect))
+				continue
+			var/datum/artifact_effect/new_effect = new effecttype(src)
+			if(i == 1)
+				my_effect = new_effect
+			else
+				secondary_effect = new_effect
+		if(secondary_effect && prob(75))
+			secondary_effect.ToggleActivate(0)
+		icon_num = isnull(predefined_icon_num) ? rand(0, 11) : predefined_icon_num
+		icon_state = "ano[icon_num]0"
+		return
+
 	var/effecttype = pick(typesof(/datum/artifact_effect) - /datum/artifact_effect)
 	my_effect = new effecttype(src)
 
@@ -116,3 +134,13 @@
 
 /obj/machinery/artifact/water_act(depth)
 	check_triggers(TYPE_PROC_REF(/datum/artifact_trigger, on_water_act), depth)
+
+/obj/machinery/artifact/predefined
+	name = "alien artifact"
+	desc = "A large alien device."
+
+/obj/machinery/artifact/predefined/hungry_statue
+	name = "intricately carved statue"
+	desc = "A strange statue."
+	predefined_icon_num = 14
+	predefined_effects = list(/datum/artifact_effect/animate_anomaly, /datum/artifact_effect/vampire)

@@ -103,3 +103,72 @@
 	else
 		set_output(dchoice ? _dirs[dchoice] : null)
 		to_chat(user, SPAN_NOTICE("You [output_turf ? "configure" : "disable"] \the [src]'s output system."))
+
+/obj/machinery/mineral/rigpress
+	name = "hardsuit module press"
+	desc = "This machine converts certain tools and devices into hardsuit modules."
+	icon_state = "furnace_0"
+	idle_power_usage = 15
+	active_power_usage = 50
+	var/pressing = FALSE
+	var/timer_id
+	var/list/press_types = list(
+		/obj/item/tank/jetpack = /obj/item/rig_module/maneuvering_jets,
+		/obj/item/device/scanner/mining = /obj/item/rig_module/device/orescanner,
+		/obj/item/mining_scanner = /obj/item/rig_module/device/orescanner,
+		/obj/item/pickaxe/drill = /obj/item/rig_module/device/drill/basic,
+		/obj/item/pickaxe/diamonddrill = /obj/item/rig_module/device/drill,
+		/obj/item/gun/energy/plasmacutter = /obj/item/rig_module/mounted/plasmacutter
+	)
+
+/obj/machinery/mineral/rigpress/Destroy()
+	if(timer_id)
+		deltimer(timer_id)
+		timer_id = null
+	. = ..()
+
+/obj/machinery/mineral/rigpress/on_update_icon()
+	if(pressing)
+		icon_state = "furnace_1"
+	else
+		icon_state = "furnace_0"
+
+/obj/machinery/mineral/rigpress/proc/find_product(obj/item/item)
+	if(!item)
+		return null
+	for(var/press_type in press_types)
+		if(istype(item, press_type))
+			return press_types[press_type]
+	return null
+
+/obj/machinery/mineral/rigpress/proc/finish_pressing(product_path)
+	if(QDELETED(src))
+		return
+	timer_id = null
+	ping("\The [src] pings, \"Module successfully produced!\"")
+	var/turf/T = get_turf(src)
+	if(T && ispath(product_path))
+		new product_path(T)
+	use_power_oneoff(500)
+	pressing = FALSE
+	update_icon()
+
+/obj/machinery/mineral/rigpress/attackby(obj/item/attacking_item, mob/user)
+	if(pressing)
+		to_chat(user, SPAN_WARNING("\The [src] is already pressing something."))
+		return TRUE
+	var/product_path = find_product(attacking_item)
+	if(!product_path)
+		return ..()
+	to_chat(user, SPAN_NOTICE("You start feeding \the [attacking_item] into \the [src]."))
+	if(!do_after(user, 3 SECONDS, src))
+		return TRUE
+	if(QDELETED(attacking_item) || !user.unEquip(attacking_item, src))
+		return TRUE
+	visible_message(SPAN_NOTICE("\The [src] begins pressing \the [attacking_item] into a hardsuit module."))
+	pressing = TRUE
+	update_icon()
+	use_power_oneoff(500)
+	qdel(attacking_item)
+	timer_id = addtimer(CALLBACK(src, PROC_REF(finish_pressing), product_path), 30 SECONDS, TIMER_STOPPABLE)
+	return TRUE

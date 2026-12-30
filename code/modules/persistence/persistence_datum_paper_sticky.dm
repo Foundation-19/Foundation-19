@@ -17,3 +17,7 @@
 	.["offset_x"] = paper.pixel_x
 	.["offset_y"] = paper.pixel_y
 	.["color"] = paper.color
+
+/datum/persistent/paper/sticky/poster
+	name = "stickyposters"
+	paper_type = /obj/item/paper/sticky/poster

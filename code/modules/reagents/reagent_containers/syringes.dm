@@ -421,7 +421,6 @@
 	reagents.add_reagent(/datum/reagent/medicine/stimulant/hyperzine, 10)
 
 
-// TG ports
 
 /obj/item/reagent_containers/syringe/bluespace
 	name = "bluespace syringe"

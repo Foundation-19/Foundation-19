@@ -1,4 +1,3 @@
-// Additional advanced-disease symptoms (adapted to our symptom API).
 
 /datum/symptom/chills
 	name = "Chills"

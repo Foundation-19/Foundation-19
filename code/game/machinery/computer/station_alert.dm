@@ -57,3 +57,30 @@
 			if(alarm_monitor.has_major_alarms())
 				icon_screen = "alert:2"
 	..()
+
+/obj/machinery/computer/shutoff_monitor
+	name = "automated shutoff valve monitor"
+	desc = "A console used to remotely monitor and control automatic shutoff valves."
+	icon_keyboard = "atmos_key"
+	icon_screen = "area_atmos"
+	light_color = "#a97faa"
+	machine_name = "automated shutoff valve monitor"
+	machine_desc = "A console networked to the automatic shutoff valves of the facility, allowing operators to monitor and override them remotely."
+	base_type = /obj/machinery/computer/shutoff_monitor
+	var/datum/tgui_module/shutoff_monitor/monitor
+
+/obj/machinery/computer/shutoff_monitor/Initialize()
+	monitor = new(src)
+	. = ..()
+
+/obj/machinery/computer/shutoff_monitor/Destroy()
+	. = ..()
+	QDEL_NULL(monitor)
+
+/obj/machinery/computer/shutoff_monitor/interface_interact(user)
+	tgui_interact(user)
+	return TRUE
+
+/obj/machinery/computer/shutoff_monitor/tgui_interact(mob/user, datum/tgui/ui)
+	if(monitor)
+		monitor.tgui_interact(user, ui)

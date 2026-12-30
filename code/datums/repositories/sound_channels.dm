@@ -1,6 +1,8 @@
 GLOBAL_DATUM_INIT(sound_channels, /repository/sound_channels, new)
 GLOBAL_VAR_INIT(lobby_sound_channel, GLOB.sound_channels.RequestChannel("LOBBY"))
 GLOBAL_VAR_INIT(ambience_sound_channel, GLOB.sound_channels.RequestChannel("AMBIENCE"))
+GLOBAL_VAR_INIT(zone_ambience_sound_channel, GLOB.sound_channels.RequestChannel("ZONE_AMBIENCE"))
+GLOBAL_VAR_INIT(forced_ambience_sound_channel, GLOB.sound_channels.RequestChannel("FORCED_AMBIENCE"))
 GLOBAL_VAR_INIT(admin_sound_channel, GLOB.sound_channels.RequestChannel("ADMIN_FUN"))
 
 /repository/sound_channels

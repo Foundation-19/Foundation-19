@@ -145,3 +145,6 @@
 // Contraband Detector
 #define WIRE_CONTRADETECT_IDENTIFIER "Identifier"
 #define WIRE_CONTRADETECT_ALARM "Alarm"
+
+// Ectoscopic Sniffer
+#define WIRE_ECTO_SNIFFER_ACTIVATE "Activation"

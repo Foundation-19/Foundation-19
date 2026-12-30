@@ -43,7 +43,7 @@
 	if(!loc)
 		return
 	var/turf/pos = get_turf(src)
-	if(volume <= 0 || !pos || (pos.turf_flags & TURF_IS_WET)) //Now uses turf flags instead of whatever aurora did
+	if(volume <= 0 || !pos || (pos.turf_flags & TURF_IS_WET))
 		STOP_PROCESSING(SSprocessing, src)
 		on = 2
 		update_icon()

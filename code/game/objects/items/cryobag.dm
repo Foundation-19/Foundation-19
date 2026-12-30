@@ -55,6 +55,9 @@
 /obj/structure/closet/body_bag/cryobag/Exited(atom/movable/AM)
 	if(ishuman(AM))
 		STOP_PROCESSING(SSobj, src)
+		var/mob/living/carbon/carbon_occupant = AM
+		if(istype(carbon_occupant))
+			carbon_occupant.stasis_sources -= STASIS_CRYOBAG
 	. = ..()
 
 /obj/structure/closet/body_bag/cryobag/on_update_icon()
@@ -84,6 +87,9 @@
 /obj/structure/closet/body_bag/cryobag/Process(wait)
 	var/mob/living/carbon/human/H = locate() in src
 	if(!H)
+		return PROCESS_KILL
+	if(isscp106(H))
+		H.stasis_sources -= STASIS_CRYOBAG
 		return PROCESS_KILL
 	degradation_time -= wait // wait is in deciseconds, so the wear rate doesn't depend on how often SSobj fires
 	if(degradation_time <= 0)

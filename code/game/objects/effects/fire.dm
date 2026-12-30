@@ -71,6 +71,8 @@
 
 	open_turf.turf_fire = src
 	SSturf_fire.fires += src
+	update_particles(new /particles/fx/embers, "turf_fire_embers")
+	update_particles(new /particles/fx/smoke, "turf_fire_smoke")
 	if(power)
 		fire_power = min(TURF_FIRE_MAX_POWER, power)
 	UpdateFireState()
@@ -79,6 +81,7 @@
 	var/turf/T = loc
 	T.turf_fire = null
 	SSturf_fire.fires -= src
+	clear_all_particles()
 	return ..()
 
 //Approximates colour. It will not change value or saturation, just hue.

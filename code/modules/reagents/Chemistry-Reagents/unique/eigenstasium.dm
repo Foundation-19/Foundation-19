@@ -5,7 +5,6 @@
  *During the process you get really hungry,
  *Then some of your items slowly start teleport around you,
  *then alternative versions of yourself are brought in from a different universe and they yell at you.
- *and finally you yourself get teleported to an alternative universe, and character your playing is replaced with said alternative
 */
 /datum/reagent/eigenstate
 	name = "Eigenstasium"
@@ -13,14 +12,12 @@
 	taste_description = "wiggly cosmic dust."
 	color = "#5020F4"
 	overdose = 15
-	flags = AFFECTS_DEAD //So if you die with it in your body, you still get teleported back to the location as a corpse
+	flags = AFFECTS_DEAD
 	///The return point indicator
 	var/obj/effect/overlay/eigenstate
 	///The point you're returning to after the reagent is removed
 	var/turf/location_return = null
-	/// Ghetto tracker for entry, since we don't have the same reagent systems as TG
 	var/entry_tracker = FALSE
-	/// Ghetto tracker for overdosing, since we don't have the same reagent systems as TG
 	var/overdose_tracker = FALSE
 
 /datum/reagent/eigenstate/affect_ingest(mob/living/living_mob, methods, reac_volume, show_message, touch_protection)

@@ -1,4 +1,3 @@
-// Hallucination special flags (adapted from Aurora.3's hallucination subsystem).
 // HAL_HEARING_DEPENDENT: won't manifest for a holder who cannot hear.
 // HAL_NO_EMOTE: the holder won't visibly emote in reaction.
 // HAL_NO_THOUGHT: the datum won't send its thought/to_chat line.
@@ -338,7 +337,6 @@
 	holder.custom_pain(SPAN_WARNING("You feel a tiny prick!"), 1, TRUE)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-// Additional hallucination types (adapted from Aurora.3, reimplemented on our datum base)
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // A disembodied voice whispers directly into your mind.
