@@ -161,6 +161,7 @@ SUBSYSTEM_DEF(machines)
 			processing -= machine
 			continue
 		if(machine.ProcessAll(wait) == PROCESS_KILL)
+			machine.is_processing = null
 			processing -= machine
 		if(no_mc_tick)
 			CHECK_TICK
