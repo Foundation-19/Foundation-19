@@ -31,6 +31,7 @@
 			owner.internal_organs -= null
 		var/obj/item/organ/external/E = owner.organs_by_name[parent_organ]
 		if(istype(E)) E.internal_organs -= src
+		owner.pain_cache = null
 	return ..()
 
 /obj/item/organ/internal/set_dna(datum/dna/new_dna)
