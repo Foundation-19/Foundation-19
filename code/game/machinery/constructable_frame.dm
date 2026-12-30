@@ -34,6 +34,11 @@
 		else
 			icon_state = "box_0"
 
+/obj/machinery/constructable_frame/machine_frame/get_click_hints(mob/user)
+	. = ..()
+	if(!anchored)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Rotate")
+
 /obj/machinery/constructable_frame/machine_frame/AltClick(mob/user)
 	. = ..()
 	if(!anchored)

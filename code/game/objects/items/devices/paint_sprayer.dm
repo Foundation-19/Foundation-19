@@ -303,6 +303,13 @@
 	. = ..(user)
 	to_chat(user, "It is configured to produce the '[decal]' decal using <span style='color:[paint_color]'>[paint_color]</span> paint.")
 
+/obj/item/device/paint_sprayer/get_click_hints(mob/user)
+	. = ..()
+	if(!isturf(loc))
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Pick a preset color")
+	if(!isturf(loc))
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, "Pick a color")
+
 /obj/item/device/paint_sprayer/AltClick()
 	if (!isturf(loc))
 		choose_preset_color()

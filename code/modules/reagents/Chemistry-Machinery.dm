@@ -91,6 +91,11 @@
 /obj/machinery/chem_master/proc/get_remaining_volume()
 	return Clamp(reagent_limit - reagents.total_volume, 0, reagent_limit)
 
+/obj/machinery/chem_master/get_click_hints(mob/user)
+	. = ..()
+	if(beaker)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Eject the beaker")
+
 /obj/machinery/chem_master/AltClick(mob/user)
 	if(CanDefaultInteract(user))
 		eject_beaker(user)

@@ -155,15 +155,15 @@
 /obj/proc/can_embed()
 	return is_sharp(src)
 
+/obj/get_click_hints(mob/user)
+	. = ..()
+	if((obj_flags & OBJ_FLAG_ROTATABLE) && !anchored)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Rotate")
+
 /obj/AltClick(mob/user)
 	if(obj_flags & OBJ_FLAG_ROTATABLE)
 		rotate(user)
 	..()
-
-/obj/examine(mob/user)
-	. = ..()
-	if((obj_flags & OBJ_FLAG_ROTATABLE))
-		to_chat(user, SPAN_SUBTLE("Can be rotated with alt-click."))
 
 /obj/proc/rotate(mob/user)
 	if(!CanPhysicallyInteract(user))

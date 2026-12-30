@@ -167,6 +167,11 @@
 	else
 		turn_on(user)
 
+/obj/item/device/personal_shield/get_click_hints(mob/user)
+	. = ..()
+	if(loc == user)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Toggle")
+
 /obj/item/device/personal_shield/AltClick(mob/user)
 	if (loc == user)
 		toggle(user)

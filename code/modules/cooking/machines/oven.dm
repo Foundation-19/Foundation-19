@@ -47,12 +47,6 @@
 		"Macaron" = /obj/item/reagent_containers/food/snacks/variable/macaron,
 	)
 
-/obj/machinery/appliance/cooker/oven/examine(mob/user, distance)
-	// F19 examine returns TRUE, not a list -- to_chat convention.
-	. = ..()
-	if (distance <= 1)
-		to_chat(user, "Alt-click to open or close the oven door.")
-
 /obj/machinery/appliance/cooker/oven/Initialize()
 	. = ..()
 	oven_loop = new(src)
@@ -77,6 +71,10 @@
 			var/image/ovenopen_on = image('icons/obj/cooking/cooking_machines.dmi', door_open_overlay)
 			ovenopen_on.plane = EFFECTS_ABOVE_LIGHTING_PLANE
 			add_overlay(ovenopen_on)
+
+/obj/machinery/appliance/cooker/oven/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, open ? "Close the door" : "Open the door")
 
 /obj/machinery/appliance/cooker/oven/AltClick(mob/user)
 	try_toggle_door(user)

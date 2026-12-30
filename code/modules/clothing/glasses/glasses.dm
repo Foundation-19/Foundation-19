@@ -88,6 +88,11 @@
 			if(toggleable)
 				deactivate(M, FALSE)
 
+/obj/item/clothing/glasses/get_click_hints(mob/user)
+	. = ..()
+	if(toggleable && user.get_active_hand() == src)
+		LAZYSET(., SCREENTIP_CONTEXT_LMB, active ? "Turn off" : "Turn on")
+
 /obj/item/clothing/glasses/attack_self(mob/user)
 	if(toggleable && !user.incapacitated())
 		if(active)

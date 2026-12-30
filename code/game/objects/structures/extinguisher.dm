@@ -60,6 +60,10 @@
 	else
 		icon_state = "extinguisher_empty"
 
+/obj/structure/extinguisher_cabinet/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, opened ? "Close" : "Open")
+
 /obj/structure/extinguisher_cabinet/AltClick(mob/user)
 	if(CanPhysicallyInteract(user))
 		opened = !opened

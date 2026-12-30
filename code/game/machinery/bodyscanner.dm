@@ -45,6 +45,11 @@
 	go_out()
 	add_fingerprint(usr)
 
+/obj/machinery/bodyscanner/get_click_hints(mob/user)
+	. = ..()
+	if(occupant)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Eject the occupant")
+
 /obj/machinery/bodyscanner/AltClick(mob/user)
 	if(CanPhysicallyInteract(user))
 		eject()

@@ -554,6 +554,10 @@
 	smoke.set_up(10, 0, get_turf(src))
 	smoke.start()
 
+/obj/machinery/appliance/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, (stat & POWEROFF) ? "Turn on" : "Turn off")
+
 /obj/machinery/appliance/CtrlClick(mob/user)
 	var/error = use_check_and_message(user, 0, src)
 	if (error)

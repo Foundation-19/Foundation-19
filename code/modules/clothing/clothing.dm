@@ -1150,6 +1150,11 @@ BLIND     // can't see anything
 	sensor_mode = pick(list_values(SUIT_SENSOR_MODES))
 	..()
 
+/obj/item/clothing/under/get_click_hints(mob/user)
+	. = ..()
+	if(has_sensor == SUIT_HAS_SENSORS)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Set suit sensors")
+
 /obj/item/clothing/under/AltClick(mob/user)
 	if(CanPhysicallyInteract(user))
 		set_sensors(user)

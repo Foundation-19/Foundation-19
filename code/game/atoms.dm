@@ -130,34 +130,45 @@
 		active_hud.screentip_text.maptext = ""
 		return
 
-	var/lmb_rmb_line = ""
 	var/extra_context = ""
+	var/list/context = get_click_hints(user) || list()
 
 	var/obj/item/held_item = user.get_active_hand()
 	if((atom_flags & ATOM_FLAG_HAS_CONTEXTUAL_SCREENTIPS) || (held_item?.item_flags & ITEM_FLAG_HAS_CONTEXTUAL_SCREENTIPS))
-		var/list/context = list()
-		var/context_set = SEND_SIGNAL(src, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, context, held_item, user)
+		SEND_SIGNAL(src, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, context, held_item, user)
 		if(held_item)
-			context_set |= SEND_SIGNAL(held_item, COMSIG_ITEM_REQUESTING_CONTEXT_FOR_TARGET, context, src, user)
+			SEND_SIGNAL(held_item, COMSIG_ITEM_REQUESTING_CONTEXT_FOR_TARGET, context, src, user)
 
-		if(context_set & CONTEXTUAL_SCREENTIP_SET)
-			var/lmb_text = (SCREENTIP_CONTEXT_LMB in context) ? "LMB: [context[SCREENTIP_CONTEXT_LMB]]" : ""
-			var/rmb_text = (SCREENTIP_CONTEXT_RMB in context) ? "RMB: [context[SCREENTIP_CONTEXT_RMB]]" : ""
-
-			if(lmb_text)
-				lmb_rmb_line = lmb_text
-				if(rmb_text)
-					lmb_rmb_line = "[lmb_rmb_line] | [rmb_text]"
-			else if(rmb_text)
-				lmb_rmb_line = rmb_text
-
-			if(length(lmb_rmb_line))
-				extra_context = "<br><span style='font-size: 7px'>[lmb_rmb_line]</span>"
+	if(length(context))
+		extra_context = "<br><span style='font-size: 7px'>[format_click_hints(context, " | ")]</span>"
 
 	if(screentips_enabled == SCREENTIP_PREFERENCE_CONTEXT_ONLY && !length(extra_context))
 		active_hud.screentip_text.maptext = ""
 	else
 		active_hud.screentip_text.maptext = "<b><span class='maptext' style='text-align: center; font-size: 32px; color: [active_hud.screentip_color]'>[uppertext(name)][extra_context]</span></b>"
+
+// What clicking this does for user right now, as SCREENTIP_CONTEXT_* = text; shown in the screentip, and on examine for modified clicks.
+// Overrides should call ..() and LAZYSET() their own on top.
+/atom/proc/get_click_hints(mob/user)
+	return
+
+/proc/format_click_hints(list/hints, separator)
+	var/list/lines = list()
+	for(var/click in GLOB.click_hint_labels)
+		if(hints[click])
+			lines += "[GLOB.click_hint_labels[click]]: [hints[click]]"
+	return jointext(lines, separator)
+
+/atom/proc/examine_click_hints(mob/user)
+	// the AI has clicks of its own, and ghosts can't do any of this.
+	if(!isliving(user) || isAI(user))
+		return
+	var/list/hints = get_click_hints(user)
+	if(!hints)
+		return
+	hints -= SCREENTIP_CONTEXT_LMB
+	if(length(hints))
+		to_chat(user, SPAN_SUBTLE("[format_click_hints(hints, ". ")]."))
 
 /atom/proc/reveal_blood()
 	return
@@ -284,6 +295,7 @@
 	to_chat(user, desc)
 	if(health_max)
 		examine_damage_state(user)
+	examine_click_hints(user)
 	return TRUE
 
 // called by mobs when e.g. having the atom as their machine, pulledby, loc (AKA mob being inside the atom) or buckled var set.

@@ -36,6 +36,11 @@
 		return I
 	return null
 
+/obj/item/gun/launcher/foam/get_click_hints(mob/user)
+	. = ..()
+	if(length(darts) && loc == user)
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_ALT_LMB, "Empty the darts")
+
 /obj/item/gun/launcher/foam/CtrlAltClick(mob/user)
 	if(darts.len && src.loc == user)
 		to_chat(user, "You empty \the [src].")

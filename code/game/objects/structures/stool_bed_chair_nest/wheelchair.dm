@@ -125,6 +125,11 @@
 		return
 	user_unbuckle_mob(user)
 
+/obj/structure/bed/chair/wheelchair/get_click_hints(mob/user)
+	. = ..()
+	if(user != buckled_mob)
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, user == pulling ? "Let go of the handles" : "Grip the handles")
+
 /obj/structure/bed/chair/wheelchair/CtrlClick(mob/user)
 	if(in_range(src, user))
 		if(!ishuman(user))	return

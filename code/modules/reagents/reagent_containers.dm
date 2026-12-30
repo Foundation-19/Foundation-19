@@ -239,6 +239,11 @@
 	if(user.zone_sel.selecting != BP_MOUTH) //in case it is ever used as a surgery tool
 		return ..()
 
+/obj/item/reagent_containers/get_click_hints(mob/user)
+	. = ..()
+	if(possible_transfer_amounts)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Set transfer amount")
+
 /obj/item/reagent_containers/AltClick(mob/user)
 	if(possible_transfer_amounts)
 		set_amount_per_transfer_from_this()
