@@ -423,7 +423,8 @@ var/list/global/tank_gauge_cache = list()
 			LAZYADD(overlays_to_add, tank_gauge_cache[indicator])
 		previous_gauge_pressure = gauge_pressure
 
-	set_overlays(overlays_to_add)
+	if(overlays_to_add) // empty means the gauge hasn't moved; keep what is drawn
+		set_overlays(overlays_to_add)
 
 //Handle exploding, leaking, and rupturing of the tank
 /obj/item/tank/proc/check_status()
