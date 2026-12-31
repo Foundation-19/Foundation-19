@@ -68,13 +68,6 @@ avoid code duplication. This includes items that may sometimes act as a standard
 	SEND_SIGNAL(src, COMSIG_ITEM_AFTERATTACK, target, user, proximity_flag, click_parameters)
 	return
 
-// TRUE when target is this mob and its player asked not to attack themselves; tells them so.
-/mob/proc/refuses_self_harm(mob/target)
-	if(target != src || get_preference_value(/datum/client_preference/block_self_harm) != GLOB.PREF_YES)
-		return FALSE
-	to_chat(src, SPAN_NOTICE("You stop yourself from attacking yourself."))
-	return TRUE
-
 /datum/attack_result
 	var/hit_zone = 0
 	var/mob/living/attackee = null
