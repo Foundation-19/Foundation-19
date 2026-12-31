@@ -105,6 +105,8 @@ SUBSYSTEM_DEF(air)
 		zone.c_invalidate()
 
 	edges.Cut()
+	for(var/turf/queued_turf as anything in tiles_to_update)
+		queued_turf.needs_air_update = 0 // a leftover mark would block every later update
 	tiles_to_update.Cut()
 	zones_to_update.Cut()
 	active_fire_zones.Cut()
@@ -129,6 +131,8 @@ SUBSYSTEM_DEF(air)
 	var/simulated_turf_count = 0
 	for(var/turf/simulated/S)
 		simulated_turf_count++
+		if(S.needs_air_update)
+			continue // already queued; the first fire() handles it
 		S.update_air_properties()
 
 		CHECK_TICK
