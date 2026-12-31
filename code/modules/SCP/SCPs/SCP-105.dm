@@ -85,7 +85,7 @@
 	var/obj/item/photo/scp105_photo/photo = new /obj/item/photo/scp105_photo(get_turf(S))
 	photo.link_to(current_turf)
 	S.active_photo_links += photo
-	S.visible_message(SPAN_NOTICE("[S] takes a photograph of the surroundings."))
+	S.visible_message(SPAN_NOTICE("[S] takes a photograph of the surroundings."), SPAN_NOTICE("You take a photograph of the surroundings."))
 	playsound(S, 'sounds/items/polaroid1.ogg', 30, TRUE)
 	to_chat(S, SPAN_NOTICE("You take a photograph, establishing a link to this location. Active links: [length(S.active_photo_links)]/[S.max_active_photos]"))
 	if(ishuman(S))
@@ -182,7 +182,7 @@
 		if(I.w_class <= ITEM_SIZE_SMALL)
 			I.forceMove(get_turf(S))
 			to_chat(S, SPAN_NOTICE("You reach through the photograph and pull [I] toward you!"))
-			S.visible_message(SPAN_NOTICE("[S] pulls [I] out of a photograph!"))
+			S.visible_message(SPAN_NOTICE("[S] pulls [I] out of a photograph!"), SPAN_NOTICE("You pull [I] out of a photograph!"))
 			playsound(S, 'sounds/effects/ghost2.ogg', 25, TRUE)
 		else
 			to_chat(S, SPAN_NOTICE("You reach through the photograph and push [I]."))

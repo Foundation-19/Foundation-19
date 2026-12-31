@@ -306,7 +306,10 @@
 					used_power_this_tick += charge_amount
 			if(!recharge_complete && recharging_atom.percent() >= 100)
 				recharge_complete = TRUE
-				visible_message(SPAN_NOTICE("\The [src] beeps and flashes a green light above \his recharging port."))
+				visible_message(
+					SPAN_NOTICE("\The [src] beeps and flashes a green light above \his recharging port."),
+					SPAN_NOTICE("You beep and flash a green light above your recharging port.")
+				)
 
 /mob/living/silicon/robot/platform/death(gibbed, deathmessage, show_dead_message)
 	if(gibbed)
@@ -333,7 +336,10 @@
 			if(istype(recharging_atom) && !QDELETED(recharging_atom) && recharging_atom.loc == src)
 				recharging_atom.dropInto(loc)
 				user.put_in_hands(recharging_atom)
-				user.visible_message(SPAN_NOTICE("\The [user] pops \the [recharging_atom] out of \the [src]'s recharging port."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] pops \the [recharging_atom] out of \the [src]'s recharging port."),
+					SPAN_NOTICE("You pop \the [recharging_atom] out of \the [src]'s recharging port.")
+				)
 			recharging = null
 			return TRUE
 		if(try_remove_cargo(user))
@@ -348,7 +354,10 @@
 			W.forceMove(src)
 			recharging = weakref(W)
 			recharge_complete = FALSE
-			user.visible_message(SPAN_NOTICE("\The [user] slots \the [W] into \the [src]'s recharging port."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] slots \the [W] into \the [src]'s recharging port."),
+				SPAN_NOTICE("You slot \the [W] into \the [src]'s recharging port.")
+			)
 		return TRUE
 	return ..()
 
@@ -444,9 +453,15 @@
 		if(!QDELETED(ejecting) && ejecting.loc == src)
 			ejecting.dropInto(loc)
 			if(user == src)
-				visible_message(SPAN_NOTICE("\The [src] ejects \the [ejecting] from its cargo compartment."))
+				visible_message(
+					SPAN_NOTICE("\The [src] ejects \the [ejecting] from its cargo compartment."),
+					SPAN_NOTICE("You eject \the [ejecting] from your cargo compartment.")
+				)
 			else if(user)
-				user.visible_message(SPAN_NOTICE("\The [user] pulls \the [ejecting] from \the [src]'s cargo compartment."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] pulls \the [ejecting] from \the [src]'s cargo compartment."),
+					SPAN_NOTICE("You pull \the [ejecting] from \the [src]'s cargo compartment.")
+				)
 
 /mob/living/silicon/robot/platform/proc/try_remove_cargo(mob/user)
 	var/obj/item/robot_module/robot/platform/thinktank_module = module
@@ -457,7 +472,18 @@
 	if(!istype(removing) || QDELETED(removing) || removing.loc != src)
 		thinktank_module.stored_atoms -= remove_ref
 	else
-		user.visible_message(SPAN_NOTICE("\The [user] begins unloading \the [removing] from \the [src]'s cargo compartment."))
+		if(user == src)
+			user.visible_message(
+				SPAN_NOTICE("\The [user] begins unloading \the [removing] from [user.p_their()] cargo compartment."),
+				SPAN_NOTICE("You begin unloading \the [removing] from your cargo compartment.")
+			)
+		else
+			user.visible_message(
+				SPAN_NOTICE("\The [user] begins unloading \the [removing] from \the [src]'s cargo compartment."),
+				SPAN_NOTICE("You begin unloading \the [removing] from \the [src]'s cargo compartment."),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_NOTICE("\The [user] begins unloading \the [removing] from your cargo compartment."), VISIBLE_MESSAGE)
 		if(do_after(user, 3 SECONDS, src) && !QDELETED(removing) && removing.loc == src)
 			drop_stored_atom(removing, user)
 	return TRUE
@@ -481,9 +507,17 @@
 	if(!can_mouse_drop(dropping, user) || !can_store_atom(dropping, user))
 		return FALSE
 	if(user == src)
-		visible_message(SPAN_NOTICE("\The [src] begins loading \the [dropping] into its cargo compartment."))
+		visible_message(
+			SPAN_NOTICE("\The [src] begins loading \the [dropping] into its cargo compartment."),
+			SPAN_NOTICE("You begin loading \the [dropping] into your cargo compartment.")
+		)
 	else
-		user.visible_message(SPAN_NOTICE("\The [user] begins loading \the [dropping] into \the [src]'s cargo compartment."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] begins loading \the [dropping] into \the [src]'s cargo compartment."),
+			SPAN_NOTICE("You begin loading \the [dropping] into \the [src]'s cargo compartment."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_NOTICE("\The [user] begins loading \the [dropping] into your cargo compartment."), VISIBLE_MESSAGE)
 	if(do_after(user, 3 SECONDS, src) && can_mouse_drop(dropping, user) && can_store_atom(dropping, user))
 		store_atom(dropping, user)
 	return FALSE

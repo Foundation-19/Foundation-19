@@ -210,7 +210,7 @@
 	user.do_attack_animation(src)
 
 	if(gen.check_flag(MODEFLAG_HYPERKINETIC))
-		user.visible_message(SPAN_DANGER("\The [user] hits \the [src] with \the [I]!"))
+		user.visible_message(SPAN_DANGER("\The [user] hits \the [src] with \the [I]!"), SPAN_DANGER("You hit \the [src] with \the [I]!"))
 		if(I.damtype == BURN)
 			take_damage(I.force, SHIELD_DAMTYPE_HEAT)
 		else if (I.damtype == BRUTE)
@@ -218,7 +218,7 @@
 		else
 			take_damage(I.force, SHIELD_DAMTYPE_EM)
 	else
-		user.visible_message(SPAN_DANGER("\The [user] tries to attack \the [src] with \the [I], but it passes through!"))
+		user.visible_message(SPAN_DANGER("\The [user] tries to attack \the [src] with \the [I], but it passes through!"), SPAN_DANGER("You try to attack \the [src] with \the [I], but it passes through!"))
 
 
 // Special treatment for meteors because they would otherwise penetrate right through the shield.

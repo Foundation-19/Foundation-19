@@ -211,7 +211,7 @@
 		if(istype(I))
 			if(!(user.l_hand && user.r_hand))
 				user.put_in_hands(I)
-		user.visible_message(SPAN_DANGER("\The [user] rips \the [I] out of \the [src]!"))
+		user.visible_message(SPAN_DANGER("\The [user] rips \the [I] out of \the [src]!"), SPAN_DANGER("You rip \the [I] out of \the [src]!"))
 		return //no eating the limb until everything's been removed
 	return ..()
 
@@ -237,12 +237,12 @@
 	switch(stage)
 		if(0)
 			if(W.sharp)
-				user.visible_message(SPAN_DANGER("<b>[user]</b> cuts [src] open with [W]!"))
+				user.visible_message(SPAN_DANGER("<b>[user]</b> cuts [src] open with [W]!"), SPAN_DANGER("You cut [src] open with [W]!"))
 				stage++
 				return
 		if(1)
 			if(istype(W))
-				user.visible_message(SPAN_DANGER("<b>[user]</b> cracks [src] open like an egg with [W]!"))
+				user.visible_message(SPAN_DANGER("<b>[user]</b> cracks [src] open like an egg with [W]!"), SPAN_DANGER("You crack [src] open like an egg with [W]!"))
 				stage++
 				return
 		if(2)
@@ -264,9 +264,15 @@
 
 					if(!(user.l_hand && user.r_hand))
 						user.put_in_hands(removing)
-					user.visible_message(SPAN_DANGER("<b>[user]</b> extracts [removing] from [src] with [W]!"))
+					user.visible_message(
+						SPAN_DANGER("<b>[user]</b> extracts [removing] from [src] with [W]!"),
+						SPAN_DANGER("You extract [removing] from [src] with [W]!")
+					)
 				else
-					user.visible_message(SPAN_DANGER("<b>[user]</b> fishes around fruitlessly in [src] with [W]."))
+					user.visible_message(
+						SPAN_DANGER("<b>[user]</b> fishes around fruitlessly in [src] with [W]."),
+						SPAN_DANGER("You fish around fruitlessly in [src] with [W].")
+					)
 				return
 	..()
 
@@ -412,9 +418,17 @@
 		if(BURN)  src.heal_damage(0, repair_amount, 0, 1)
 	owner.regenerate_icons()
 	if(user == src.owner)
-		user.visible_message(SPAN_NOTICE("\The [user] patches [damage_desc] on \his [src.name] with [tool]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] patches [damage_desc] on \his [src.name] with [tool]."),
+			SPAN_NOTICE("You patch [damage_desc] on your [src.name] with [tool].")
+		)
 	else
-		user.visible_message(SPAN_NOTICE("\The [user] patches [damage_desc] on [owner]'s [src.name] with [tool]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] patches [damage_desc] on [owner]'s [src.name] with [tool]."),
+			SPAN_NOTICE("You patch [damage_desc] on [owner]'s [src.name] with [tool]."),
+			exclude_mobs = list(owner)
+		)
+		owner.show_message(SPAN_NOTICE("\The [user] patches [damage_desc] on your [src.name] with [tool]."), VISIBLE_MESSAGE)
 
 	return 1
 

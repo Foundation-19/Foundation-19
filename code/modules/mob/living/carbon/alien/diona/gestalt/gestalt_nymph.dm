@@ -3,7 +3,12 @@
 		return FALSE
 	if(istype(chirp.loc, /obj/structure/diona_gestalt) || istype(loc, /obj/structure/diona_gestalt))
 		return FALSE
-	visible_message(SPAN_NOTICE("\The [chirp] and \the [src] twine together in gestalt!"))
+	visible_message(
+		SPAN_NOTICE("\The [chirp] and \the [src] twine together in gestalt!"),
+		SPAN_NOTICE("You and \the [chirp] twine together in gestalt!"),
+		exclude_mobs = list(chirp)
+	)
+	chirp.show_message(SPAN_NOTICE("You and \the [src] twine together in gestalt!"), VISIBLE_MESSAGE)
 	var/obj/structure/diona_gestalt/blob = new(get_turf(src))
 	blob.roll_up_atom(chirp, silent = TRUE)
 	blob.roll_up_atom(src, silent = TRUE)

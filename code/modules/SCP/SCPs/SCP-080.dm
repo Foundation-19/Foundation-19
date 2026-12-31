@@ -89,7 +89,7 @@
 	if(lum >= light_damage_threshold)
 		adjust_scp_health(-light_damage_rate)
 		if(prob(15))
-			visible_message(SPAN_WARNING("[src] writhes as the light burns its form!"))
+			visible_message(SPAN_WARNING("[src] writhes as the light burns its form!"), SPAN_WARNING("You writhe as the light burns your form!"))
 	else
 		if(scp_health < max_scp_health)
 			adjust_scp_health(dark_heal_rate)
@@ -210,7 +210,7 @@
 			break
 	if(length(exit_turfs))
 		var/turf/exit = exit_turfs[length(exit_turfs)]
-		src.visible_message(SPAN_WARNING("[src] sinks through the wall!"))
+		src.visible_message(SPAN_WARNING("[src] sinks through the wall!"), SPAN_WARNING("You sink through the wall!"))
 		forceMove(exit)
 		return TRUE
 	return FALSE
@@ -249,7 +249,12 @@
 			break
 		var/turf/T = get_turf(target)
 		if(T && T.get_lumcount() >= light_damage_threshold)
-			src.visible_message(SPAN_WARNING("Light floods the area and [src] recoils, releasing [target]!"))
+			src.visible_message(
+				SPAN_WARNING("Light floods the area and [src] recoils, releasing [target]!"),
+				SPAN_WARNING("Light floods the area and you recoil, releasing [target]!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_WARNING("Light floods the area and [src] recoils, releasing you!"), VISIBLE_MESSAGE)
 			break
 		apply_damage_type(target, 4 + (i * 3), DAMAGE_ABSTRACT_ANOMALOUS)
 		target.bodytemperature = max(0, target.bodytemperature - 20)
@@ -281,7 +286,7 @@
 		qdel(target)
 
 /mob/living/scp/scp080/scp_death()
-	visible_message(SPAN_DANGER("[src] dissolves into wisps of shadow!"))
+	visible_message(SPAN_DANGER("[src] dissolves into wisps of shadow!"), SPAN_DANGER("You dissolve into wisps of shadow!"))
 	hook_scp_recontainment("080", list("method" = "neutralization"))
 	..()
 

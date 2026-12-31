@@ -39,13 +39,16 @@
 			return
 
 		playsound(user, 'sounds/effects/razorweb_hiss.ogg', 70)
-		owner.visible_message(SPAN_WARNING("\The [owner] separates their jaws and begins to weave a web of crystalline filaments..."))
+		owner.visible_message(
+			SPAN_WARNING("\The [owner] separates their jaws and begins to weave a web of crystalline filaments..."),
+			SPAN_WARNING("You separate your jaws and begin to weave a web of crystalline filaments...")
+		)
 		cooldown = TRUE
 		refresh_action_button()
 		addtimer(CALLBACK(src, PROC_REF(reset_cooldown)), web_weave_time)
 		if(do_after(owner, web_weave_time, bonus_percentage = 25) && length(existing_webs) < max_webs)
 			playsound(user, 'sounds/effects/razorweb.ogg', 70, 0)
-			owner.visible_message(SPAN_DANGER("\The [owner] completes a razorweb!"))
+			owner.visible_message(SPAN_DANGER("\The [owner] completes a razorweb!"), SPAN_DANGER("You complete a razorweb!"))
 			var/obj/effect/razorweb/web = new(owner.loc)
 			existing_webs += web
 			web.owner = owner

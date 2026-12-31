@@ -23,7 +23,18 @@
 		if(M.wear_suit)
 			to_chat(user, SPAN_WARNING("Their [M.wear_suit] is in the way, remove it first!"))
 			return 1
-		user.visible_message(SPAN_NOTICE("[user] starts fitting [src] onto the [M]'s chest."))
+		if(user == M)
+			user.visible_message(
+				SPAN_NOTICE("[user] starts fitting [src] onto [user.p_their()] chest."),
+				SPAN_NOTICE("You start fitting [src] onto your chest.")
+			)
+		else
+			user.visible_message(
+				SPAN_NOTICE("[user] starts fitting [src] onto \the [M]'s chest."),
+				SPAN_NOTICE("You start fitting [src] onto \the [M]'s chest."),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_NOTICE("[user] starts fitting [src] onto your chest."), VISIBLE_MESSAGE)
 
 		if(!do_after(user, 2.5 SECONDS, M, bonus_percentage = 25))
 			return

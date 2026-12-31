@@ -232,14 +232,22 @@
 
 /mob/living/bot/mulebot/Bump(mob/living/carbon/human/M)
 	if(!safety && istype(M))
-		visible_message(SPAN_WARNING("[src] knocks over [M]!"))
+		visible_message(
+			SPAN_WARNING("[src] knocks over [M]!"),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_WARNING("[src] knocks you over!"), VISIBLE_MESSAGE)
 		M.Stun(8)
 		M.Weaken(5)
 	..()
 
 /mob/living/bot/mulebot/proc/runOver(mob/living/carbon/human/H)
 	if(istype(H)) // No safety checks - WILL run over lying humans. Stop ERPing in the maint!
-		visible_message(SPAN_WARNING("[src] drives over [H]!"))
+		visible_message(
+			SPAN_WARNING("[src] drives over [H]!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_WARNING("[src] drives over you!"), VISIBLE_MESSAGE)
 		playsound(loc, 'sounds/effects/splat.ogg', 50, 1)
 
 		var/damage = rand(5, 7)

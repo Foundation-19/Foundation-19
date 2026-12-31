@@ -840,3 +840,19 @@
 		laststart = i+1
 		fields++
 	return fields
+
+// turns "gently pushes aside" into "gently push aside" so the one doing it can read it after "You"~
+/proc/second_person_verb(phrase)
+	var/list/words = splittext(phrase, " ")
+	for(var/i in 1 to length(words))
+		var/word = words[i]
+		if(copytext(word, -2) == "ly")
+			continue
+		if(copytext(word, -3) == "ies")
+			words[i] = "[copytext(word, 1, -3)]y"
+		else if(copytext(word, -4) in list("shes", "ches", "sses"))
+			words[i] = copytext(word, 1, -2)
+		else if(copytext(word, -1) == "s")
+			words[i] = copytext(word, 1, -1)
+		break
+	return replacetext(jointext(words, " "), "their ", "your ")

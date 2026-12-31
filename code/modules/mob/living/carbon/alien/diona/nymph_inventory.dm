@@ -42,7 +42,7 @@
 /mob/living/carbon/alien/diona/proc/collect(obj/item/collecting)
 	collecting.forceMove(src)
 	holding_item = collecting
-	visible_message(SPAN_NOTICE("\The [src] engulfs \the [holding_item]."))
+	visible_message(SPAN_NOTICE("\The [src] engulfs \the [holding_item]."), SPAN_NOTICE("You engulf \the [holding_item]."))
 
 	// This means dionaea can hoover up beakers as a kind of impromptu chem disposal
 	// technique, so long as they're okay with the reagents reacting inside them.
@@ -70,9 +70,9 @@
 
 /mob/living/carbon/alien/diona/drop_active_hand()
 	if(holding_item && unEquip(holding_item))
-		visible_message(SPAN_NOTICE("\The [src] regurgitates \the [holding_item]."))
+		visible_message(SPAN_NOTICE("\The [src] regurgitates \the [holding_item]."), SPAN_NOTICE("You regurgitate \the [holding_item]."))
 	else if(hat && unEquip(hat))
-		visible_message(SPAN_NOTICE("\The [src] wriggles out from under \the [hat]."))
+		visible_message(SPAN_NOTICE("\The [src] wriggles out from under \the [hat]."), SPAN_NOTICE("You wriggle out from under \the [hat]."))
 		update_icons()
 	else
 		. = ..()

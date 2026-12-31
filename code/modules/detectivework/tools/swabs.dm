@@ -51,7 +51,12 @@
 		return
 
 	if(user != H && (H.a_intent != I_HELP && !H.lying && !H.incapacitated(INCAPACITATION_DEFAULT)))
-		user.visible_message(SPAN_DANGER("\The [user] tries to take a swab sample from \the [H], but they move away."))
+		user.visible_message(
+			SPAN_DANGER("\The [user] tries to take a swab sample from \the [H], but they move away."),
+			SPAN_DANGER("You try to take a swab sample from \the [H], but they move away."),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("\The [user] tries to take a swab sample from you, but you move away."), VISIBLE_MESSAGE)
 		return
 
 	if(user.zone_sel.selecting == BP_MOUTH)
@@ -61,7 +66,13 @@
 		if(!H.check_has_mouth())
 			to_chat(user, SPAN_WARNING("They don't have a mouth."))
 			return
-		user.visible_message("[user] swabs \the [H]'s mouth for a saliva sample.")
+		user.visible_message(
+			"[user] swabs \the [H]'s mouth for a saliva sample.",
+			"You swab \the [H]'s mouth for a saliva sample.",
+			exclude_mobs = H == user ? null : list(H)
+		)
+		if(H != user)
+			H.show_message("[user] swabs your mouth for a saliva sample.", VISIBLE_MESSAGE)
 		dna = list(H.dna.unique_enzymes)
 		sample_type = "DNA"
 
@@ -77,7 +88,13 @@
 		if(C)
 			afterattack(C, user, 1) //Lazy but this would work
 			return
-		user.visible_message("[user] swabs [H]'s [O.name] for a sample.")
+		user.visible_message(
+			"[user] swabs [H]'s [O.name] for a sample.",
+			"You swab [H]'s [O.name] for a sample.",
+			exclude_mobs = H == user ? null : list(H)
+		)
+		if(H != user)
+			H.show_message("[user] swabs your [O.name] for a sample.", VISIBLE_MESSAGE)
 		sample_type = "gunshot_residue"
 		gunshot_residue_sample = O.gunshot_residue.Copy()
 

@@ -23,7 +23,18 @@
 			if(H.head && (H.head.body_parts_covered & FACE))
 				to_chat(user, SPAN_WARNING("Remove their [H.head] first."))
 				return
-			user.visible_message(SPAN_DANGER("\The [user] begins taping over \the [H]'s eyes!"))
+			if(user == H)
+				user.visible_message(
+					SPAN_DANGER("\The [user] begins taping over [user.p_their()] eyes!"),
+					SPAN_DANGER("You begin taping over your eyes!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] begins taping over \the [H]'s eyes!"),
+					SPAN_DANGER("You begin taping over \the [H]'s eyes!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_DANGER("\The [user] begins taping over your eyes!"), VISIBLE_MESSAGE)
 
 			if(!do_after(user, 4 SECONDS, H, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25))
 				return
@@ -33,7 +44,18 @@
 				return
 
 			playsound(src, 'sounds/effects/tape.ogg',25)
-			user.visible_message(SPAN_DANGER("\The [user] has taped up \the [H]'s eyes!"))
+			if(user == H)
+				user.visible_message(
+					SPAN_DANGER("\The [user] has taped up [user.p_their()] eyes!"),
+					SPAN_DANGER("You have taped up your eyes!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] has taped up \the [H]'s eyes!"),
+					SPAN_DANGER("You have taped up \the [H]'s eyes!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_DANGER("\The [user] has taped up your eyes!"), VISIBLE_MESSAGE)
 			H.equip_to_slot_or_del(new /obj/item/clothing/glasses/blindfold/tape(H), slot_glasses)
 
 		else if(user.zone_sel.selecting == BP_MOUTH || user.zone_sel.selecting == BP_HEAD)
@@ -50,7 +72,18 @@
 				to_chat(user, SPAN_WARNING("Remove their [H.head] first."))
 				return
 			playsound(src, 'sounds/effects/tape.ogg',25)
-			user.visible_message(SPAN_DANGER("\The [user] begins taping up \the [H]'s mouth!"))
+			if(user == H)
+				user.visible_message(
+					SPAN_DANGER("\The [user] begins taping up [user.p_their()] mouth!"),
+					SPAN_DANGER("You begin taping up your mouth!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] begins taping up \the [H]'s mouth!"),
+					SPAN_DANGER("You begin taping up \the [H]'s mouth!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_DANGER("\The [user] begins taping up your mouth!"), VISIBLE_MESSAGE)
 
 			if(!do_after(user, 4 SECONDS, H, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25))
 				return
@@ -59,7 +92,18 @@
 			if(!H || !src || !H.organs_by_name[BP_HEAD] || !H.check_has_mouth() || H.wear_mask || (H.head && (H.head.body_parts_covered & FACE)))
 				return
 			playsound(src, 'sounds/effects/tape.ogg',25)
-			user.visible_message(SPAN_DANGER("\The [user] has taped up \the [H]'s mouth!"))
+			if(user == H)
+				user.visible_message(
+					SPAN_DANGER("\The [user] has taped up [user.p_their()] mouth!"),
+					SPAN_DANGER("You have taped up your mouth!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] has taped up \the [H]'s mouth!"),
+					SPAN_DANGER("You have taped up \the [H]'s mouth!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_DANGER("\The [user] has taped up your mouth!"), VISIBLE_MESSAGE)
 			H.equip_to_slot_or_del(new /obj/item/clothing/mask/muzzle/tape(H), slot_wear_mask)
 
 		else if(user.zone_sel.selecting == BP_R_HAND || user.zone_sel.selecting == BP_L_HAND)

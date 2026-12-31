@@ -256,7 +256,14 @@ var/list/z_levels = list()// Each bit re... haha just kidding this is a list of 
 	else if(isobj(hoistee))
 		var/obj/O = hoistee
 		size = O.w_class
-	user.visible_message(SPAN_NOTICE("[user] begins to [movtext] \the [hoistee]!"), SPAN_NOTICE("You begin to [movtext] \the [hoistee]!"), SPAN_NOTICE("You hear the sound of a crank."))
+	var/mob/passenger = ismob(hoistee) ? hoistee : null
+	user.visible_message(
+		SPAN_NOTICE("[user] begins to [movtext] \the [hoistee]!"),
+		SPAN_NOTICE("You begin to [movtext] \the [hoistee]!"),
+		SPAN_NOTICE("You hear the sound of a crank."),
+		exclude_mobs = list(passenger)
+	)
+	passenger?.show_message(SPAN_NOTICE("[user] begins to [movtext] you!"), VISIBLE_MESSAGE, SPAN_NOTICE("You hear the sound of a crank."), AUDIBLE_MESSAGE)
 	if(do_after(user, (1 SECONDS) * size / 4, target = src))
 		move_dir(movedir, 1)
 

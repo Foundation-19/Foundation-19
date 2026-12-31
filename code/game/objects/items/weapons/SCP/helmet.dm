@@ -105,11 +105,15 @@
 /obj/item/clothing/head/helmet/scp/security/attack_self(mob/user)
 	body_parts_covered ^= EYES|FACE
 	icon_state = initial(icon_state)
-	var/action = "lowers"
+	var/raised = FALSE
 	if (~body_parts_covered & EYES)
 		icon_state += "_up"
-		action = "raises"
-	visible_message(SPAN_ITALIC("\The [user] [action] the visor on \the [src]."), range = 3)
+		raised = TRUE
+	user.visible_message(
+		SPAN_ITALIC("\The [user] [raised ? "raises" : "lowers"] the visor on \the [src]."),
+		SPAN_ITALIC("You [raised ? "raise" : "lower"] the visor on \the [src]."),
+		range = 3
+	)
 	update_clothing_icon()
 
 
@@ -186,16 +190,20 @@
 /obj/item/clothing/head/helmet/scp/eta/attack_self(mob/user)
 	var/action
 	if (tint == TINT_BLIND)
-		action = "de-activates"
+		action = "de-activate"
 		icon_state = "eta-helmet-open"
 		tint = TINT_NONE
 		visual_insulation = V_INSL_NONE
 	else if (tint == TINT_NONE)
-		action = "activates"
+		action = "activate"
 		icon_state = "eta-helmet"
 		tint = TINT_BLIND
 		visual_insulation = V_INSL_PERFECT
-	visible_message(SPAN_ITALIC("\The [user] [action] the visor on the [src]."), range = 3)
+	user.visible_message(
+		SPAN_ITALIC("\The [user] [action]s the visor on \the [src]."),
+		SPAN_ITALIC("You [action] the visor on \the [src]."),
+		range = 3
+	)
 	update_clothing_icon()
 
 

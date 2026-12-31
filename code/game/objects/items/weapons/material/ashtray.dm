@@ -37,13 +37,13 @@
 		if(istype(W,/obj/item/clothing/mask/smokable/cigarette))
 			var/obj/item/clothing/mask/smokable/cigarette/cig = W
 			if(cig.lit == 1)
-				visible_message("[user] crushes [cig] in [src], putting it out.")
+				user.visible_message("[user] crushes [cig] in [src], putting it out.", "You crush [cig] in [src], putting it out.")
 				W = cig.extinguish(no_message = 1)
 			else if(cig.lit == 0)
 				to_chat(user, "You place [cig] in [src] without even smoking it. Why would you do that?")
 
 		if(user.unEquip(W, src))
-			visible_message("[user] places [W] in [src].")
+			user.visible_message("[user] places [W] in [src].", "You place [W] in [src].")
 			set_extension(src, /datum/extension/scent/ashtray)
 			update_icon()
 		return

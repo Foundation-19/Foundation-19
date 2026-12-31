@@ -177,7 +177,10 @@
 		)))
 	// Body death by corrosion: dust and release.
 	if(host_body.getCloneLoss() >= host_max * 0.8)
-		host_body.visible_message(SPAN_DANGER("[host_body]'s body finally gives way under the mask's corruption!"))
+		host_body.visible_message(
+			SPAN_DANGER("[host_body]'s body finally gives way under the mask's corruption!"),
+			SPAN_DANGER("Your body finally gives way under the mask's corruption!")
+		)
 		if(controller)
 			to_chat(controller, SPAN_DANGER("Your host's body has decayed beyond use. You are released."))
 		release_host()
@@ -196,7 +199,10 @@
 	if(!host_body)
 		return
 	hosts_corrupted++
-	host_body.visible_message(SPAN_DANGER("[host_body] has been completely corrupted by SCP-035!"))
+	host_body.visible_message(
+		SPAN_DANGER("[host_body] has been completely corrupted by SCP-035!"),
+		SPAN_DANGER("You have been completely corrupted by SCP-035!")
+	)
 	to_chat(host_body, SPAN_DANGER("You have been completely corrupted! Your consciousness is fading..."))
 	host_body.sanity?.add_trauma(TRAUMA_PSYCHOLOGICAL, 50)
 	host_body.sanity?.adjust_sanity(-30, "scp035_corrupted")
@@ -347,7 +353,7 @@
 		desc = "A white porcelain mask with a somber tragedy expression. It seems to be weeping a black, corrosive substance."
 	to_chat(controller, SPAN_NOTICE("Your expression settles into [mask_expression]. The whispers change tone."))
 	if(host_body)
-		host_body.visible_message(SPAN_NOTICE("[host_body]'s mask subtly shifts its expression."))
+		host_body.visible_message(SPAN_NOTICE("[host_body]'s mask subtly shifts its expression."), SPAN_NOTICE("Your mask subtly shifts its expression."))
 
 /mob/living/observer/scp035_controller/verb/toggle_mask_expression()
 	set name = "Toggle Expression"
@@ -388,7 +394,10 @@
 	consciousness_level = 100
 	corrosion_damage = 0
 
-	H.visible_message(SPAN_DANGER("[H]'s posture shifts as they put on the mask, their eyes glazing over with an alien intelligence!"))
+	H.visible_message(
+		SPAN_DANGER("[H]'s posture shifts as they put on the mask, their eyes glazing over with an alien intelligence!"),
+		SPAN_DANGER("Your posture shifts as you put on the mask, your eyes glazing over with an alien intelligence!")
+	)
 	to_chat(H, SPAN_DANGER("Another will surges through your mind, pushing you aside! You can only watch as the mask takes control..."))
 	if(controller && controller.client)
 		controller.client.eye = H
@@ -413,7 +422,7 @@
 		controller.client.eye = controller
 		controller.client.perspective = MOB_PERSPECTIVE
 	if(old_host)
-		old_host.visible_message(SPAN_WARNING("[old_host] gasps as the mask's influence recedes!"))
+		old_host.visible_message(SPAN_WARNING("[old_host] gasps as the mask's influence recedes!"), SPAN_WARNING("You gasp as the mask's influence recedes!"))
 		if(old_host.stat != DEAD)
 			to_chat(old_host, SPAN_WARNING("Your mind is your own again... but the memories of what the mask did linger."))
 		if(forced)

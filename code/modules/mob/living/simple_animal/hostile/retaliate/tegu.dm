@@ -6,9 +6,9 @@
 	icon_dead ="tegu_dead"
 	speak_emote = list("hisses")
 	turns_per_move = 5
-	response_help = "pets the"
-	response_disarm = "rolls over the"
-	response_harm = "kicks the"
+	response_help = "pets"
+	response_disarm = "rolls over"
+	response_harm = "kicks"
 	a_intent = I_HURT
 	natural_weapon = /obj/item/natural_weapon/bite/medium
 	health = 80

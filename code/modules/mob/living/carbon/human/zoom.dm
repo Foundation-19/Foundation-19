@@ -25,7 +25,7 @@
 
 		face_atom(T)
 		hide_cone()
-		visible_message(SPAN_NOTICE("[src] peers into the distance."))
+		visible_message(SPAN_NOTICE("[src] peers into the distance."), SPAN_NOTICE("You peer into the distance."))
 		animate(client, pixel_x = world.icon_size*delta_x, pixel_y = world.icon_size*delta_y, time = 2, easing = SINE_EASING)
 		is_view_shifted = TRUE
 	else

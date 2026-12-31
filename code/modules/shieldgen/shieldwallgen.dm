@@ -307,7 +307,7 @@
 /obj/machinery/shieldwall/attackby(obj/item/I, mob/user)
 	var/obj/machinery/shieldwallgen/G = prob(50) ? gen_primary : gen_secondary
 	G.storedpower -= I.force*2500
-	user.visible_message(SPAN_DANGER("\The [user] hits \the [src] with \the [I]!"))
+	user.visible_message(SPAN_DANGER("\The [user] hits \the [src] with \the [I]!"), SPAN_DANGER("You hit \the [src] with \the [I]!"))
 	user.setClickCooldown(CLICK_CD_ATTACK)
 	user.do_attack_animation(src)
 	playsound(loc, 'sounds/weapons/smash.ogg', 75, 1)

@@ -220,15 +220,24 @@
 /obj/item/reagent_containers/food/drinks/glass2/attackby(obj/item/W, mob/user)
 	if(istype(W, /obj/item/material/kitchen/utensil/spoon))
 		if(user.a_intent == I_HURT)
-			user.visible_message(SPAN_WARNING("[user] bashes \the [src] with a spoon, shattering it to pieces! What a rube."))
+			user.visible_message(
+				SPAN_WARNING("[user] bashes \the [src] with a spoon, shattering it to pieces! What a rube."),
+				SPAN_WARNING("You bash \the [src] with a spoon, shattering it to pieces! What a rube.")
+			)
 			playsound(src, SFX_SHATTER, 30, 1)
 			show_sound_effect(src.loc, soundicon = SFX_ICON_JAGGED)
 			if(reagents)
-				user.visible_message(SPAN_NOTICE("The contents of \the [src] splash all over [user]!"))
+				user.visible_message(
+					SPAN_NOTICE("The contents of \the [src] splash all over [user]!"),
+					SPAN_NOTICE("The contents of \the [src] splash all over you!")
+				)
 				reagents.splash(user, reagents.total_volume)
 			qdel(src)
 			return
-		user.visible_message(SPAN_NOTICE("[user] gently strikes \the [src] with a spoon, calling the room to attention."))
+		user.visible_message(
+			SPAN_NOTICE("[user] gently strikes \the [src] with a spoon, calling the room to attention."),
+			SPAN_NOTICE("You gently strike \the [src] with a spoon, calling the room to attention.")
+		)
 		playsound(src, "sounds/items/wineglass.ogg", 65, 1)
 	else return ..()
 

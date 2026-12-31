@@ -101,7 +101,7 @@
 
 /obj/machinery/artifact/attack_hand(mob/living/user)
 	. = ..()
-	visible_message("[user] touches \the [src].")
+	user.visible_message("[user] touches \the [src].", "You touch \the [src].")
 	check_triggers(TYPE_PROC_REF(/datum/artifact_trigger, on_touch), user)
 
 /obj/machinery/artifact/attackby(obj/item/W, mob/living/user)

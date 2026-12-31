@@ -41,11 +41,11 @@
 	if(projectile_vomit)
 		vomit_onto.AdjustStunned(3)
 		vomit_onto.AdjustWeakened(3)
-		vomit_onto.visible_message(SPAN_DANGER("\The [vomit_onto] blasts themselves full in the face with \the [src]!"))
+		vomit_onto.visible_message(SPAN_DANGER("\The [vomit_onto] blasts themselves full in the face with \the [src]!"), SPAN_DANGER("You blast yourself full in the face with \the [src]!"))
 		playsound(T, "sounds/weapons/gunshot/money_launcher_jackpot.ogg", 100, 1)
 		show_sound_effect(T.loc, SFX_ICON_SMALL)
 	else
-		vomit_onto.visible_message(SPAN_DANGER("\The [vomit_onto] ejects a few [GLOB.using_map.local_currency_name] into their face."))
+		vomit_onto.visible_message(SPAN_DANGER("\The [vomit_onto] ejects a few [GLOB.using_map.local_currency_name] into their face."), SPAN_DANGER("You eject a few [GLOB.using_map.local_currency_name] into your face."))
 		playsound(T, 'sounds/weapons/gunshot/money_launcher.ogg', 100, 1)
 		show_sound_effect(T.loc, SFX_ICON_SMALL)
 
@@ -174,10 +174,10 @@
 		return
 
 	var/mob/living/carbon/human/M = user
-	M.visible_message(SPAN_DANGER("[user] sticks [src] in their mouth, ready to pull the trigger..."))
+	M.visible_message(SPAN_DANGER("[user] sticks [src] in their mouth, ready to pull the trigger..."), SPAN_DANGER("You stick [src] in your mouth, ready to pull the trigger..."))
 
 	if(!do_after(user, 4 SECONDS))
-		M.visible_message(SPAN_NOTICE("[user] decided life was worth living."))
+		M.visible_message(SPAN_NOTICE("[user] decided life was worth living."), SPAN_NOTICE("You decide life is worth living."))
 		return
 
 	src.make_it_rain(user)

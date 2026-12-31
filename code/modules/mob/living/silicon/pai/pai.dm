@@ -188,7 +188,10 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 				if(card in affecting.implants)
 					affecting.take_external_damage(rand(30,50))
 					affecting.implants -= card
-					H.visible_message(SPAN_DANGER("\The [src] explodes out of \the [H]'s [affecting.name] in a shower of gore!"))
+					H.visible_message(
+						SPAN_DANGER("\The [src] explodes out of \the [H]'s [affecting.name] in a shower of gore!"),
+						SPAN_DANGER("\The [src] explodes out of your [affecting.name] in a shower of gore!")
+					)
 					break
 		holder.drop_from_inventory(card)
 
@@ -260,22 +263,42 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	if(card && user.a_intent == I_HELP)
 		var/list/new_access = card.GetAccess()
 		idcard.access = new_access
-		visible_message(SPAN_NOTICE("[user] slides [W] across [src]."))
+		visible_message(
+			SPAN_NOTICE("[user] slides [W] across [src]."),
+			SPAN_NOTICE("[user] slides [W] across you."),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_NOTICE("You slide [W] across [src]."), VISIBLE_MESSAGE)
 		to_chat(src, SPAN_NOTICE("Your access has been updated!"))
 		return FALSE // don't continue processing click callstack.
 	if(W.force)
-		visible_message(SPAN_DANGER("[user] attacks [src] with [W]!"))
+		visible_message(
+			SPAN_DANGER("[user] attacks [src] with [W]!"),
+			SPAN_DANGER("[user] attacks you with [W]!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("You attack [src] with [W]!"), VISIBLE_MESSAGE)
 		adjustBruteLoss(W.force)
 		updatehealth()
 	else
-		visible_message(SPAN_WARNING("[user] bonks [src] harmlessly with [W]."))
+		visible_message(
+			SPAN_WARNING("[user] bonks [src] harmlessly with [W]."),
+			SPAN_WARNING("[user] bonks you harmlessly with [W]."),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_WARNING("You bonk [src] harmlessly with [W]."), VISIBLE_MESSAGE)
 
 	spawn(1)
 		if(stat != 2) fold()
 	return
 
 /mob/living/silicon/pai/attack_hand(mob/user as mob)
-	visible_message(SPAN_DANGER("[user] boops [src] on the head."))
+	visible_message(
+		SPAN_DANGER("[user] boops [src] on the head."),
+		SPAN_DANGER("[user] boops you on the head."),
+		exclude_mobs = list(user)
+	)
+	user.show_message(SPAN_DANGER("You boop [src] on the head."), VISIBLE_MESSAGE)
 	fold()
 
 // No binary for pAIs.
@@ -303,7 +326,7 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 		return
 
 	fold()
-	visible_message("<b>[src]</b> fades away from the screen, the pAI device goes silent.")
+	visible_message("<b>[src]</b> fades away from the screen, the pAI device goes silent.", "You fade away from the screen, the pAI device going silent.")
 	card.removePersonality()
 	clear_client()
 

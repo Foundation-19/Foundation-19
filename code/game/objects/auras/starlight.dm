@@ -7,7 +7,7 @@
 
 /obj/aura/starborn/bullet_act(obj/item/projectile/P, def_zone)
 	if(P.damage_type == BURN)
-		user.visible_message(SPAN_WARNING("\The [P] seems to only make \the [user] stronger."))
+		user.visible_message(SPAN_WARNING("\The [P] seems to only make \the [user] stronger."), SPAN_WARNING("\The [P] seems to only make you stronger."))
 		user.adjustBruteLoss(-P.damage)
 		return AURA_FALSE
 	return 0

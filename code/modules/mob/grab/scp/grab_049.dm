@@ -30,8 +30,12 @@
 	if(isspecies(target, SPECIES_SCP049_1))
 		// Heal em up!
 		if(target.stat == DEAD)
-			to_chat(user, SPAN_NOTICE("You swiftly restore bodily functions of [target]."))
-			user.visible_message(SPAN_DANGER("[user] swiftly slices with the scalpel, causing [target] to rise again."))
+			user.visible_message(
+				SPAN_DANGER("[user] swiftly slices with the scalpel, causing [target] to rise again."),
+				SPAN_NOTICE("You swiftly restore the bodily functions of [target]."),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_DANGER("[user] swiftly slices with the scalpel, causing you to rise again."), VISIBLE_MESSAGE)
 			playsound(target, 'sounds/weapons/bladeslice.ogg', 50, TRUE, 7)
 			target.revive()
 			return
@@ -48,27 +52,41 @@
 		user.balloon_alert_to_viewers("curing [stage]/4...")
 		switch(stage)
 			if(1)
-				to_chat(user, SPAN_NOTICE("The disease has taken hold. We must work quickly..."))
-				user.visible_message(SPAN_DANGER("[user] looms over [target]!"))
+				user.visible_message(
+					SPAN_DANGER("[user] looms over [target]!"),
+					SPAN_NOTICE("The disease has taken hold. We must work quickly..."),
+					exclude_mobs = list(target)
+				)
+				target.show_message(SPAN_DANGER("[user] looms over you!"), VISIBLE_MESSAGE)
 				target.adjustBruteLoss(25)
 				playsound(target, 'sounds/weapons/thudswoosh.ogg', 50, TRUE, 7)
 			if(2)
 				target.Weaken(3)
-				to_chat(user, SPAN_NOTICE("You gather your tools."))
-				user.visible_message(SPAN_WARNING("[user] draws a rolled set of surgical equipment from their bag!"))
+				user.visible_message(
+					SPAN_WARNING("[user] draws a rolled set of surgical equipment from their bag!"),
+					SPAN_NOTICE("You gather your tools.")
+				)
 				playsound(user, pick(list('sounds/scp/voice/SCP049_Cure1.ogg','sounds/scp/voice/SCP049_Cure2.ogg')), 30)
 			if(3)
 				target.Weaken(8)
-				to_chat(user, SPAN_NOTICE("You create your first incision."))
-				user.visible_message(SPAN_DANGER("[user] begins slicing open [target] with a scalpel!"))
+				user.visible_message(
+					SPAN_DANGER("[user] begins slicing open [target] with a scalpel!"),
+					SPAN_NOTICE("You create your first incision."),
+					exclude_mobs = list(target)
+				)
+				target.show_message(SPAN_DANGER("[user] begins slicing you open with a scalpel!"), VISIBLE_MESSAGE)
 				to_chat(target, SPAN_DANGER("You feel a sharp stabbing pain as your life begins to wane."))
 				new /obj/effect/decal/cleanable/blood/splatter(get_turf(target), target.species.blood_color)
 				playsound(target, 'sounds/weapons/bladeslice.ogg', 50, TRUE, 7)
 			if(4)
 				target.Weaken(12)
 				target.Paralyse(4)
-				to_chat(user, SPAN_NOTICE("You spend a great deal of time expertly curing this victim's disease."))
-				user.visible_message(SPAN_DANGER("[user] begins performing a horrifying procedure on [target]!"))
+				user.visible_message(
+					SPAN_DANGER("[user] begins performing a horrifying procedure on [target]!"),
+					SPAN_NOTICE("You spend a great deal of time expertly curing this victim's disease."),
+					exclude_mobs = list(target)
+				)
+				target.show_message(SPAN_DANGER("[user] begins performing a horrifying procedure on you!"), VISIBLE_MESSAGE)
 				playsound(target, 'sounds/weapons/bladeslice.ogg', 50, TRUE, 7)
 
 		if(!do_after(user, 10 SECONDS, target))

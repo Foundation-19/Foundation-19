@@ -40,10 +40,10 @@
 	update_force()
 	update_icon()
 	if(open)
-		user.visible_message(SPAN_WARNING("\The [user] opens \the [src]."))
+		user.visible_message(SPAN_WARNING("\The [user] opens \the [src]."), SPAN_WARNING("You open \the [src]."))
 		playsound(user, 'sounds/weapons/flipblade.ogg', 15, 1)
 	else
-		user.visible_message(SPAN_NOTICE("\The [user] closes \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] closes \the [src]."), SPAN_NOTICE("You close \the [src]."))
 	add_fingerprint(user)
 
 /obj/item/material/knife/folding/update_force()

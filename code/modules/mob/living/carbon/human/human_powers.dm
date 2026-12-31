@@ -29,7 +29,7 @@
 		else if(selected_string && h_style != selected_string)
 			h_style = selected_string
 			regenerate_icons()
-			visible_message(SPAN_NOTICE("[src] pauses a moment to style their hair."))
+			visible_message(SPAN_NOTICE("[src] pauses a moment to style their hair."), SPAN_NOTICE("You pause a moment to style your hair."))
 		else
 			to_chat(src, "<span class ='notice'>You're already using that style.</span>")
 

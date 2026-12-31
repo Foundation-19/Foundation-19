@@ -69,7 +69,11 @@
 		return
 
 	icon_state = "medibots"
-	visible_message(SPAN_WARNING("[src] is trying to inject [H]!"))
+	visible_message(
+		SPAN_WARNING("[src] is trying to inject [H]!"),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_WARNING("[src] is trying to inject you!"), VISIBLE_MESSAGE)
 	if(declare_treatment)
 		var/area/location = get_area(src)
 		broadcast_medical_hud_message("[src] is treating <b>[H]</b> in <b>[location]</b>", src)
@@ -80,7 +84,11 @@
 			reagent_glass.reagents.trans_to_mob(H, injection_amount, CHEM_BLOOD)
 		else
 			H.reagents.add_reagent(t, injection_amount)
-		visible_message(SPAN_WARNING("[src] injects [H] with the syringe!"))
+		visible_message(
+			SPAN_WARNING("[src] injects [H] with the syringe!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_WARNING("[src] injects you with the syringe!"), VISIBLE_MESSAGE)
 	busy = 0
 	update_icons()
 

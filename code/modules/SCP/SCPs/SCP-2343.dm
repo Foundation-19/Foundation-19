@@ -361,7 +361,7 @@
 		to_chat(src, SPAN_WARNING("You need to wait before disappearing again."))
 		return
 	disappear_cooldown = world.time + disappear_cooldown_time
-	visible_message(SPAN_WARNING("[src] snaps their fingers and vanishes!"))
+	visible_message(SPAN_WARNING("[src] snaps their fingers and vanishes!"), SPAN_WARNING("You snap your fingers and vanish!"))
 	playsound(src, 'sounds/effects/ghost.ogg', 50, TRUE)
 	invisibility = INVISIBILITY_OBSERVER
 	alpha = 0
@@ -374,7 +374,7 @@
 	invisibility = 0
 	alpha = 255
 	density = initial(density)
-	visible_message(SPAN_WARNING("[src] reappears with a grin!"))
+	visible_message(SPAN_WARNING("[src] reappears with a grin!"), SPAN_WARNING("You reappear with a grin!"))
 	playsound(src, 'sounds/effects/smoke.ogg', 50, TRUE)
 
 /mob/living/carbon/human/scp343/scp2343/proc/reset_item_identity(obj/item/I, old_name, old_desc)

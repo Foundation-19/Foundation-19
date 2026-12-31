@@ -58,7 +58,7 @@
 		add_overlay(I)
 
 /obj/structure/monolith/attack_hand(mob/user)
-	visible_message("[user] touches \the [src].")
+	user.visible_message("[user] touches \the [src].", "You touch \the [src].")
 	if(GLOB.using_map.use_overmap && istype(user,/mob/living/carbon/human))
 		var/obj/effect/overmap/visitable/sector/exoplanet/E = map_sectors["[z]"]
 		if(istype(E))

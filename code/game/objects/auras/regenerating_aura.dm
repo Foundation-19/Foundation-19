@@ -158,7 +158,10 @@
 
 /obj/aura/regenerating/human/unathi/external_regeneration_effect(obj/item/organ/external/O, mob/living/carbon/human/H)
 	to_chat(H, SPAN_DANGER("With a shower of fresh blood, a new [O.name] forms."))
-	H.visible_message(SPAN_DANGER("With a shower of fresh blood, a length of biomass shoots from [H]'s [O.amputation_point], forming a new [O.name]!"))
+	H.visible_message(
+		SPAN_DANGER("With a shower of fresh blood, a length of biomass shoots from [H]'s [O.amputation_point], forming a new [O.name]!"),
+		exclude_mobs = list(H)
+	)
 	H.adjust_nutrition(-external_nutrition_mult)
 	var/datum/reagent/blood/B = locate(/datum/reagent/blood) in H.vessel.reagent_list
 	blood_splatter(H,B,1)

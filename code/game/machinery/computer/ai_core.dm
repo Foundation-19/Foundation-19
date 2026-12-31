@@ -249,19 +249,37 @@ var/global/list/empty_playable_ai_cores = list()
 		return
 	else if(istype(W, /obj/item/wrench))
 		if(anchored)
-			user.visible_message(SPAN_NOTICE("\The [user] starts to unbolt \the [src] from the plating..."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts to unbolt \the [src] from the plating..."),
+				SPAN_NOTICE("You start to unbolt \the [src] from the plating...")
+			)
 			if(!do_after(user, 5 SECONDS, src, bonus_percentage = 25))
-				user.visible_message(SPAN_NOTICE("\The [user] decides not to unbolt \the [src]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] decides not to unbolt \the [src]."),
+					SPAN_NOTICE("You decide not to unbolt \the [src].")
+				)
 				return
-			user.visible_message(SPAN_NOTICE("\The [user] finishes unfastening \the [src]!"))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] finishes unfastening \the [src]!"),
+				SPAN_NOTICE("You finish unfastening \the [src]!")
+			)
 			anchored = FALSE
 			return
 		else
-			user.visible_message(SPAN_NOTICE("\The [user] starts to bolt \the [src] to the plating..."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts to bolt \the [src] to the plating..."),
+				SPAN_NOTICE("You start to bolt \the [src] to the plating...")
+			)
 			if(!do_after(user, 5 SECONDS, src, bonus_percentage = 25))
-				user.visible_message(SPAN_NOTICE("\The [user] decides not to bolt \the [src]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] decides not to bolt \the [src]."),
+					SPAN_NOTICE("You decide not to bolt \the [src].")
+				)
 				return
-			user.visible_message(SPAN_NOTICE("\The [user] finishes fastening down \the [src]!"))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] finishes fastening down \the [src]!"),
+				SPAN_NOTICE("You finish fastening down \the [src]!")
+			)
 			anchored = TRUE
 			return
 	else

@@ -36,7 +36,13 @@
 		to_chat(user, SPAN_WARNING("You can't analyze non-robotic things!"))
 		return
 
-	user.visible_message(SPAN_NOTICE("\The [user] has analyzed [M]'s components."),SPAN_NOTICE("You have analyzed [M]'s components."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] has analyzed [M]'s components."),
+		SPAN_NOTICE("You have analyzed [M]'s components."),
+		exclude_mobs = M == user ? null : list(M)
+	)
+	if(M != user)
+		M.show_message(SPAN_NOTICE("\The [user] has analyzed your components."), VISIBLE_MESSAGE)
 	switch(scan_type)
 		if("robot")
 			var/BU = M.getFireLoss() > 50 	? 	"<b>[M.getFireLoss()]</b>" 		: M.getFireLoss()

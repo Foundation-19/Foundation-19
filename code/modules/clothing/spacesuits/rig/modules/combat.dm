@@ -150,7 +150,7 @@
 
 	charge.charges--
 	var/obj/item/grenade/new_grenade = new charge.product_type(get_turf(H))
-	H.visible_message(SPAN_DANGER("[H] launches \a [new_grenade]!"))
+	H.visible_message(SPAN_DANGER("[H] launches \a [new_grenade]!"), SPAN_DANGER("You launch \a [new_grenade]!"))
 	log_and_message_staff("fired a grenade ([new_grenade.name]) from a rigsuit grenade launcher.")
 	new_grenade.activate(H)
 	new_grenade.throw_at(target,fire_force,fire_distance)
@@ -383,7 +383,7 @@
 	if(target)
 		var/obj/item/firing = new fabrication_type()
 		firing.dropInto(loc)
-		H.visible_message(SPAN_DANGER("[H] launches \a [firing]!"))
+		H.visible_message(SPAN_DANGER("[H] launches \a [firing]!"), SPAN_DANGER("You launch \a [firing]!"))
 		firing.throw_at(target,fire_force,fire_distance)
 	else
 		if(H.l_hand && H.r_hand)

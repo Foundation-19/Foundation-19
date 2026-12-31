@@ -293,7 +293,7 @@
 
 /obj/item/gun/projectile/automatic/l6_saw/proc/toggle_cover(mob/user)
 	cover_open = !cover_open
-	to_chat(user, SPAN_NOTICE("You [cover_open ? "open" : "close"] [src]'s cover."))
+	user.visible_message(SPAN_NOTICE("\The [user] [cover_open ? "opens" : "closes"] [src]'s cover."), SPAN_NOTICE("You [cover_open ? "open" : "close"] [src]'s cover."), range = 3)
 	update_icon()
 
 /obj/item/gun/projectile/automatic/l6_saw/attack_self(mob/user as mob)

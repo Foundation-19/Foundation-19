@@ -133,7 +133,7 @@
 
 /obj/item/device/spaceflare/attack_self(mob/user)
 	if(!active)
-		visible_message(SPAN_NOTICE("[user] pulls the cord, activating the [src]."))
+		user.visible_message(SPAN_NOTICE("[user] pulls the cord, activating the [src]."), SPAN_NOTICE("You pull the cord, activating the [src]."))
 		activate()
 
 /obj/item/device/spaceflare/proc/activate()

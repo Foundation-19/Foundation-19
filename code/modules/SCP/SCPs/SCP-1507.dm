@@ -10,7 +10,7 @@
 	var/icon_resting = "sleep"
 	response_help = "strokes"
 	response_disarm = "gently pushes aside"
-	response_harm = "hits the"
+	response_harm = "hits"
 
 	harm_intent_damage = 3
 	holder_type = /obj/item/holder/flamingo1507

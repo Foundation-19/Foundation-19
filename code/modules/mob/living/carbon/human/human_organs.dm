@@ -95,7 +95,8 @@
 			//malfunctioning only happens intermittently so treat it as a missing limb when it procs
 			stance_damage += 2
 			if(prob(10))
-				visible_message("\The [src]'s [E.name] [pick("twitches", "shudders")] and sparks!")
+				var/limb_motion = pick("twitches", "shudders")
+				visible_message("\The [src]'s [E.name] [limb_motion] and sparks!", "Your [E.name] [limb_motion] and sparks!")
 				var/datum/effect/effect/system/spark_spread/spark_system = new ()
 				spark_system.set_up(5, 0, src)
 				spark_system.attach(src)
@@ -159,7 +160,10 @@
 		for(var/limb_tag in list(BP_L_HAND, BP_L_ARM))
 			var/obj/item/organ/external/E = get_organ(limb_tag)
 			if(!E)
-				visible_message(SPAN_DANGER("Lacking a functioning left hand, \the [src] drops \the [l_hand]."))
+				visible_message(
+					SPAN_DANGER("Lacking a functioning left hand, \the [src] drops \the [l_hand]."),
+					SPAN_DANGER("Lacking a functioning left hand, you drop \the [l_hand].")
+				)
 				drop_from_inventory(l_hand)
 				break
 
@@ -167,7 +171,10 @@
 		for(var/limb_tag in list(BP_R_HAND, BP_R_ARM))
 			var/obj/item/organ/external/E = get_organ(limb_tag)
 			if(!E)
-				visible_message(SPAN_DANGER("Lacking a functioning right hand, \the [src] drops \the [r_hand]."))
+				visible_message(
+					SPAN_DANGER("Lacking a functioning right hand, \the [src] drops \the [r_hand]."),
+					SPAN_DANGER("Lacking a functioning right hand, you drop \the [r_hand].")
+				)
 				drop_from_inventory(r_hand)
 				break
 
@@ -219,7 +226,10 @@
 		return
 
 	if(BP_IS_ROBOTIC(affected))
-		visible_message(SPAN_WARNING("<b>\The [src]</b> drops what they were holding, \his [affected.name] malfunctioning!"))
+		visible_message(
+			SPAN_WARNING("<b>\The [src]</b> drops what they were holding, \his [affected.name] malfunctioning!"),
+			SPAN_WARNING("You drop what you were holding, your [affected.name] malfunctioning!")
+		)
 
 		var/datum/effect/effect/system/spark_spread/spark_system = new /datum/effect/effect/system/spark_spread()
 		spark_system.set_up(5, 0, src)
@@ -237,12 +247,15 @@
 			var/emote_scream_alt = pick("scream in pain", "let out a sharp cry", "cry out")
 			visible_message(
 				SPAN_WARNING("<b>\The [src]</b> [emote_scream] and drops what they were holding in their [grasp_name]!"),
-				null,
+				SPAN_WARNING("You [emote_scream_alt] and drop what you were holding in your [grasp_name]!"),
 				SPAN_WARNING("You hear someone [emote_scream_alt]!"),
 			)
 			custom_pain("The sharp pain in your [affected.name] forces you to drop [thing]!", 30)
 		else
-			visible_message(SPAN_WARNING("<b>\The [src]</b> drops what they were holding in their [grasp_name]!"))
+			visible_message(
+				SPAN_WARNING("<b>\The [src]</b> drops what they were holding in their [grasp_name]!"),
+				SPAN_WARNING("You drop what you were holding in your [grasp_name]!")
+			)
 
 /mob/living/carbon/human/proc/sync_organ_dna()
 	var/list/all_bits = internal_organs|organs

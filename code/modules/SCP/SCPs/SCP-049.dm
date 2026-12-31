@@ -171,7 +171,7 @@
 	if(istype(A, /obj/machinery/door/airlock/highsecurity))
 		open_time += 6 SECONDS
 
-	A.visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"))
+	visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"), SPAN_WARNING("You begin to pry open \the [A]!"))
 	playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 	door_cooldown_track = world.time + open_time // To avoid sound spam
 
@@ -180,7 +180,7 @@
 
 	if(istype(A, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/DB = A
-		DB.visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"))
+		visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"), SPAN_DANGER("You forcefully open \the [DB]!"))
 		DB.force_open()
 		return
 
@@ -192,7 +192,10 @@
 	A.set_broken(TRUE)
 	A.do_animate("spark")
 	var/check = A.open(1)
-	visible_message("\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]")
+	visible_message(
+		"\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]",
+		"You slice \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]"
+	)
 
 //Overrides
 
@@ -270,16 +273,31 @@
 			if(H.stat == DEAD)
 				to_chat(src, SPAN_NOTICE("They are ready for your cure."))
 			else if(can_touch_bare_skin(H))
-				visible_message(SPAN_DANGER(SPAN_ITALIC("[src] reaches towards [H]!")))
+				visible_message(
+					SPAN_DANGER(SPAN_ITALIC("[src] reaches towards [H]!")),
+					SPAN_DANGER(SPAN_ITALIC("You reach towards [H]!")),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_DANGER(SPAN_ITALIC("[src] reaches towards you!")), VISIBLE_MESSAGE)
 				AttackVoiceLine()
 				H.death(deathmessage = "suddenly becomes very still...", show_dead_message = "You have been killed by SCP-[SCP.designation]. Be patient as you may yet be cured...")
 			else
 				// Crowd control tool!
 				if(anger_timer >= anger_timer_max * 0.75)
-					visible_message(SPAN_DANGER(SPAN_ITALIC("[src] reaches towards [H], making them stumble!")))
+					visible_message(
+						SPAN_DANGER(SPAN_ITALIC("[src] reaches towards [H], making them stumble!")),
+						SPAN_DANGER(SPAN_ITALIC("You reach towards [H], making them stumble!")),
+						exclude_mobs = list(H)
+					)
+					H.show_message(SPAN_DANGER(SPAN_ITALIC("[src] reaches towards you, making you stumble!")), VISIBLE_MESSAGE)
 					H.Weaken(10)
 					return
-				visible_message(SPAN_WARNING(SPAN_ITALIC("[src] reaches towards [H], but nothing happens...")))
+				visible_message(
+					SPAN_WARNING(SPAN_ITALIC("[src] reaches towards [H], but nothing happens...")),
+					SPAN_WARNING(SPAN_ITALIC("You reach towards [H], but nothing happens...")),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_WARNING(SPAN_ITALIC("[src] reaches towards you, but nothing happens...")), VISIBLE_MESSAGE)
 				to_chat(src, SPAN_WARNING("\The target's [zone_sel.selecting] is covered. You must make contact with bare skin to kill!"))
 			return
 	return ..()
@@ -483,7 +501,10 @@
 		SCP_PLAYABLE
 	)
 
-	target.visible_message(SPAN_DANGER(SPAN_BOLD("The lifeless corpse of [target] begins to convulse violently!")))
+	target.visible_message(
+		SPAN_DANGER(SPAN_BOLD("The lifeless corpse of [target] begins to convulse violently!")),
+		SPAN_DANGER(SPAN_BOLD("Your lifeless corpse begins to convulse violently!"))
+	)
 	target.humanStageHandler.setStage("Pestilence", 0)
 
 	target.adjust_jitter(30 SECONDS)
@@ -566,7 +587,10 @@
 		servant_ai.order = order
 		servant_ai.order_point = get_turf(src)
 	to_chat(src, SPAN_NOTICE("You command your servants to [order]."))
-	visible_message(SPAN_WARNING(SPAN_ITALIC("[src] issues a command to its servants.")))
+	visible_message(
+		SPAN_WARNING(SPAN_ITALIC("[src] issues a command to its servants.")),
+		exclude_mobs = list(src)
+	)
 	return TRUE
 
 /mob/living/carbon/human/scp049/verb/CommandServants()
@@ -583,7 +607,10 @@
 		return FALSE
 	breach_cooldown_track = world.time + breach_cooldown
 	containment_breaches++
-	visible_message(SPAN_DANGER(SPAN_ITALIC("[src] slams a hand against the wall; bolts shear and doors grind open!")))
+	visible_message(
+		SPAN_DANGER(SPAN_ITALIC("[src] slams a hand against the wall; bolts shear and doors grind open!")),
+		SPAN_DANGER(SPAN_ITALIC("You slam a hand against the wall; bolts shear and doors grind open!"))
+	)
 	playsound(src, 'sounds/hallucinations/growl2.ogg', 50, TRUE)
 	var/opened = 0
 	for(var/obj/machinery/door/D in range(breach_range, src))

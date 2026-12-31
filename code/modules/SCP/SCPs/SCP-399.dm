@@ -77,7 +77,13 @@
 	next_activation = world.time + cooldown_time
 	manipulations_performed++
 	hook_scp_interaction(user, "399", "research")
-	user.visible_message(SPAN_DANGER("[user]'s ring flares with purple light as [target] begins to warp and reshape!"), SPAN_NOTICE("The ring's segments glow as you manipulate the atomic structure of [target]."))
+	user.visible_message(
+		SPAN_DANGER("[user]'s ring flares with purple light as [target] begins to warp and reshape!"),
+		SPAN_NOTICE("The ring's segments glow as you manipulate the atomic structure of [target]."),
+		exclude_mobs = target == user ? null : list(target)
+	)
+	if(target != user)
+		target.show_message(SPAN_DANGER("[user]'s ring flares with purple light as you begin to warp and reshape!"), VISIBLE_MESSAGE)
 	var/effect = rand(1, 5)
 	switch(effect)
 		if(1)

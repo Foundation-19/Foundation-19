@@ -27,7 +27,7 @@ GLOBAL_LIST_INIT(secure_weapons, list())
 
 /obj/item/gun/attackby(obj/item/W as obj, mob/user as mob)
 	if(istype(W, /obj/item/card/id) && is_secure_gun())
-		user.visible_message("[user] swipes an ID through \the [src].", range = 3)
+		user.visible_message("[user] swipes an ID through \the [src].", "You swipe \the [W] through \the [src].", range = 3)
 		if(!registered_owner)
 			var/obj/item/card/id/id = W
 			verbs += /obj/item/gun/proc/reset_registration
@@ -62,7 +62,7 @@ GLOBAL_LIST_INIT(secure_weapons, list())
 		to_chat(usr, SPAN_WARNING("You are not permitted to modify weapon registrations."))
 		return
 
-	usr.visible_message("[usr] presses the reset button on \the [src].", range = 3)
+	usr.visible_message("[usr] presses the reset button on \the [src].", "You press the reset button on \the [src].", range = 3)
 	if(!allowed(usr))
 		to_chat(usr, SPAN_WARNING("\The [src] buzzes quietly, refusing your access."))
 		return

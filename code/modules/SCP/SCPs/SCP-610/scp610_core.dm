@@ -1081,7 +1081,7 @@ SUBSYSTEM_DEF(scp610)
 		biomass_source.add_biomass(biomass_per_body)
 	if(core)
 		core.total_infections++
-	body.visible_message(SPAN_DANGER("[src] consumes [body]!"))
+	body.visible_message(SPAN_DANGER("[src] consumes [body]!"), SPAN_DANGER("[src] consumes you!"))
 	qdel(body)
 
 // --- Flesh Growth Node (Extends Spread) ---

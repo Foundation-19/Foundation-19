@@ -840,7 +840,11 @@
 					break
 			if(beamtarget_exists)
 				continue
-			holder.visible_message(SPAN_DANGER("A bright beam lashes out from \the [holder] at \the [L]!"))
+			holder.visible_message(
+				SPAN_DANGER("A bright beam lashes out from \the [holder] at \the [L]!"),
+				exclude_mobs = list(L)
+			)
+			L.show_message(SPAN_DANGER("A bright beam lashes out from \the [holder] at you!"), VISIBLE_MESSAGE)
 			var/datum/beam/drain_beam = holder.Beam(L, icon_state = "medbeam", time = 3 SECONDS * length(nearby_mobs))
 			active_beams |= drain_beam
 		if(!merging)
@@ -1141,7 +1145,10 @@
 		return
 	user.bloody_hands()
 	if(chargelevel >= 40 && prob(20))
-		user.visible_message(SPAN_CLASS("alium", "\The [holder] shudders at \the [user]'s touch, before spraying a disgusting ooze everywhere."))
+		user.visible_message(
+			SPAN_CLASS("alium", "\The [holder] shudders at \the [user]'s touch, before spraying a disgusting ooze everywhere."),
+			SPAN_CLASS("alium", "\The [holder] shudders at your touch, before spraying a disgusting ooze everywhere.")
+		)
 		user.bloody_body()
 		disgorge(get_turf(user), 0)
 

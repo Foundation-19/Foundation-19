@@ -119,7 +119,7 @@
 		if(prob(reflectchance))
 			adjustBruteLoss(P.damage * 0.5)
 			visible_message(SPAN_DANGER("The [P.name] gets reflected by [src]'s shell!"), \
-							SPAN_USERDANGER("The [P.name] gets reflected by [src]'s shell!"))
+							SPAN_USERDANGER("The [P.name] gets reflected by your shell!"))
 
 			// Find a turf near or on the original location to bounce to
 			if(P.starting)
@@ -204,7 +204,13 @@
 	if(istype(M, /mob/living/simple_animal/construct))
 		if(M.health < M.maxHealth)
 			M.adjustBruteLoss(-5)
-			user.visible_message(SPAN_NOTICE("\The [user] mends some of \the [M]'s wounds."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] mends some of \the [M]'s wounds."),
+				SPAN_NOTICE("You mend some of \the [M]'s wounds."),
+				exclude_mobs = M == user ? null : list(M)
+			)
+			if(M != user)
+				M.show_message(SPAN_NOTICE("\The [user] mends some of your wounds."), VISIBLE_MESSAGE)
 		else
 			to_chat(user, SPAN_NOTICE("\The [M] is undamaged."))
 		return

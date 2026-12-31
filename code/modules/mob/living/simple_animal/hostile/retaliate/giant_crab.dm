@@ -87,7 +87,11 @@
 
 /mob/living/simple_animal/hostile/retaliate/giant_crab/proc/release_grab()
 	if(victim)
-		visible_message(SPAN_NOTICE("\The [src] releases its grip on \the [victim]!"))
+		visible_message(
+			SPAN_NOTICE("\The [src] releases its grip on \the [victim]!"),
+			exclude_mobs = list(victim)
+		)
+		victim.show_message(SPAN_NOTICE("\The [src] releases its grip on you!"), VISIBLE_MESSAGE)
 		UnregisterSignal(victim, COMSIG_PARENT_QDELETING)
 		victim = null
 	// cooldown_ability(ability_cooldown)

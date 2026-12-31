@@ -36,4 +36,8 @@
 
 	var/damage = source.force * damage_multiplier + added_damage
 	target.apply_damage(damage, source.damtype, hit_zone)
-	user.visible_message(SPAN_DANGER("[target] recoils from \the [source]!"))
+	user.visible_message(
+		SPAN_DANGER("[target] recoils from \the [source]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("You recoil from \the [source]!"), VISIBLE_MESSAGE)

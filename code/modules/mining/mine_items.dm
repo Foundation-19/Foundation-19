@@ -215,7 +215,7 @@
 /obj/item/stack/flag/attack_hand(mob/user)
 	if(upright)
 		knock_down()
-		user.visible_message("\The [user] knocks down \the [singular_name].")
+		user.visible_message("\The [user] knocks down \the [singular_name].", "You knock down \the [singular_name].")
 		return
 	return ..()
 
@@ -235,9 +235,15 @@
 		var/obj/item/stack/flag/newflag = new src.type(T, 1)
 		newflag.set_up()
 		if(istype(T, /turf/simulated/floor/asteroid) || istype(T, /turf/simulated/floor/exoplanet))
-			user.visible_message("\The [user] plants \the [newflag.singular_name] firmly in the ground.")
+			user.visible_message(
+				"\The [user] plants \the [newflag.singular_name] firmly in the ground.",
+				"You plant \the [newflag.singular_name] firmly in the ground."
+			)
 		else
-			user.visible_message("\The [user] attaches \the [newflag.singular_name] firmly to the ground.")
+			user.visible_message(
+				"\The [user] attaches \the [newflag.singular_name] firmly to the ground.",
+				"You attach \the [newflag.singular_name] firmly to the ground."
+			)
 
 /obj/item/stack/flag/proc/set_up()
 	upright = 1
@@ -848,7 +854,10 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 		target_animal.faction = MOB_FACTION_NEUTRAL
 	target_animal.revive()
 	loaded = FALSE
-	user.visible_message(SPAN_NOTICE("[user] injects \the [target_animal] with \the [src], reviving it."))
+	user.visible_message(
+		SPAN_NOTICE("[user] injects \the [target_animal] with \the [src], reviving it."),
+		SPAN_NOTICE("You inject \the [target_animal] with \the [src], reviving it.")
+	)
 	playsound(src, 'sounds/effects/refill.ogg', 50, TRUE)
 	return TRUE
 

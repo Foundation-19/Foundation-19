@@ -520,7 +520,7 @@ BLIND     // can't see anything
 			to_chat(user, "You cannot turn the light on while in this [user.loc]")
 			return
 		on = !on
-		to_chat(user, "You [on ? "enable" : "disable"] the helmet light.")
+		user.visible_message("\The [user] turns the light on \the [src] [on ? "on" : "off"].", "You turn the light on \the [src] [on ? "on" : "off"].", range = 3)
 		update_flashlight(user)
 	else
 		return ..(user)
@@ -650,7 +650,11 @@ BLIND     // can't see anything
 				item_state = down_icon_state
 				item_flags = down_item_flags
 				flags_inv = down_flags_inv
-				to_chat(usr, is_worn_by(usr) ? "You pull \the [src] below your chin." : "You pull \the [src] down.")
+				user.visible_message(
+					is_worn_by(user) ? "\The [user] pulls \the [src] below [user.p_their()] chin." : "\The [user] pulls \the [src] down.",
+					is_worn_by(user) ? "You pull \the [src] below your chin." : "You pull \the [src] down.",
+					range = 3
+				)
 			else
 				gas_transfer_coefficient = initial(gas_transfer_coefficient)
 				body_parts_covered = initial(body_parts_covered)
@@ -658,7 +662,11 @@ BLIND     // can't see anything
 				item_state = initial(icon_state)
 				item_flags = initial(item_flags)
 				flags_inv = initial(flags_inv)
-				to_chat(usr, is_worn_by(usr) ? "You pull \the [src] up to cover your face." : "You pull \the [src] back up.")
+				user.visible_message(
+					is_worn_by(user) ? "\The [user] pulls \the [src] up to cover [user.p_their()] face." : "\The [user] pulls \the [src] back up.",
+					is_worn_by(user) ? "You pull \the [src] up to cover your face." : "You pull \the [src] back up.",
+					range = 3
+				)
 			update_clothing_icon()
 			user.update_action_buttons()
 			user.update_hair()
@@ -737,7 +745,7 @@ BLIND     // can't see anything
 	if (do_after(user, 7 SECONDS, bonus_percentage = 25))
 		if(!user.unEquip(cuffs, src))
 			return
-		user.visible_message(SPAN_ITALIC("\The [user] attaches \the [cuffs] to \the [src]."), range = 2)
+		user.visible_message(SPAN_ITALIC("\The [user] attaches \the [cuffs] to \the [src]."), SPAN_ITALIC("You attach \the [cuffs] to \the [src]."), range = 2)
 		verbs |= /obj/item/clothing/shoes/proc/remove_cuffs
 		slowdown_per_slot[slot_shoes] += cuffs.elastic ? 10 : 15
 		attached_cuffs = cuffs
@@ -759,7 +767,7 @@ BLIND     // can't see anything
 		if (!user.put_in_hands(attached_cuffs))
 			to_chat(usr, SPAN_WARNING("You need an empty, unbroken hand to remove the [attached_cuffs] from the [src]."))
 			return
-		user.visible_message(SPAN_ITALIC("\The [user] removes \the [attached_cuffs] from \the [src]."), range = 2)
+		user.visible_message(SPAN_ITALIC("\The [user] removes \the [attached_cuffs] from \the [src]."), SPAN_ITALIC("You remove \the [attached_cuffs] from \the [src]."), range = 2)
 		attached_cuffs.add_fingerprint(user)
 		slowdown_per_slot[slot_shoes] -= attached_cuffs.elastic ? 10 : 15
 		verbs -= /obj/item/clothing/shoes/proc/remove_cuffs
@@ -781,7 +789,7 @@ BLIND     // can't see anything
 	if (do_after(user, 1 SECOND, bonus_percentage = 100))
 		if(!user.unEquip(I, src))
 			return
-		user.visible_message(SPAN_ITALIC("\The [user] shoves \the [I] into \the [src]."), range = 1)
+		user.visible_message(SPAN_ITALIC("\The [user] shoves \the [I] into \the [src]."), SPAN_ITALIC("You shove \the [I] into \the [src]."), range = 1)
 		verbs |= /obj/item/clothing/shoes/proc/remove_hidden
 		hidden_item = I
 
@@ -804,7 +812,7 @@ BLIND     // can't see anything
 		if (!user.put_in_hands(hidden_item))
 			to_chat(usr, SPAN_WARNING("You need an empty, unbroken hand to pull the [hidden_item] from the [src]."))
 			return TRUE
-		user.visible_message(SPAN_ITALIC("\The [user] pulls \the [hidden_item] from \the [src]."), range = 1)
+		user.visible_message(SPAN_ITALIC("\The [user] pulls \the [hidden_item] from \the [src]."), SPAN_ITALIC("You pull \the [hidden_item] from \the [src]."), range = 1)
 		playsound(get_turf(src), 'sounds/effects/holster/tactiholsterout.ogg', 25)
 		verbs -= /obj/item/clothing/shoes/proc/remove_hidden
 		hidden_item = null
@@ -1071,10 +1079,13 @@ BLIND     // can't see anything
 				user.visible_message("[user] adjusts the tracking sensor on \his [src.name].", "Your suit will now report your vital lifesigns as well as your coordinate position.")
 
 	else if (ismob(src.loc))
+		var/mob/wearer = src.loc
 		if(sensor_mode == SUIT_SENSOR_OFF)
-			user.visible_message(SPAN_WARNING("[user] disables [src.loc]'s remote sensing equipment."), "You disable [src.loc]'s remote sensing equipment.")
+			user.visible_message(SPAN_WARNING("[user] disables [wearer]'s remote sensing equipment."), "You disable [wearer]'s remote sensing equipment.", exclude_mobs = list(wearer))
+			wearer.show_message(SPAN_WARNING("[user] disables your remote sensing equipment."), VISIBLE_MESSAGE)
 		else
-			user.visible_message("[user] adjusts the tracking sensor on [src.loc]'s [src.name].", "You adjust [src.loc]'s sensors.")
+			user.visible_message("[user] adjusts the tracking sensor on [wearer]'s [src.name].", "You adjust [wearer]'s sensors.", exclude_mobs = list(wearer))
+			wearer.show_message("[user] adjusts the tracking sensor on your [src.name].", VISIBLE_MESSAGE)
 	else
 		user.visible_message("[user] adjusts the tracking sensor on [src]", "You adjust the sensor on [src].")
 

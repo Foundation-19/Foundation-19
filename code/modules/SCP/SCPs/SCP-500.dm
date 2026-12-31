@@ -43,13 +43,16 @@
 			var/datum/reagent/scp008/infection = H.reagents.get_reagent(/datum/reagent/scp008)
 			if(infection)
 				H.reagents.remove_reagent(/datum/reagent/scp008, infection.volume)
-				H.visible_message(SPAN_NOTICE("[H]'s skin returns to a normal color as the infection recedes."))
+				H.visible_message(
+					SPAN_NOTICE("[H]'s skin returns to a normal color as the infection recedes."),
+					SPAN_NOTICE("Your skin returns to a normal color as the infection recedes.")
+				)
 				if(cross_ready)
 					SSscp_cross_interactions.trigger_cross_interaction("500_cure_008", cure_source, H)
 			if(istype(H.species, /datum/species/scp049_1))
 				var/orig_species = H.species.primitive_form || /datum/species/human
 				H.set_species(orig_species)
-				H.visible_message(SPAN_NOTICE("[H] returns to a normal appearance!"))
+				H.visible_message(SPAN_NOTICE("[H] returns to a normal appearance!"), SPAN_NOTICE("You return to a normal appearance!"))
 				if(cross_ready)
 					SSscp_cross_interactions.trigger_cross_interaction("500_cure_049_touch", cure_source, H)
 		remove_self(volume)

@@ -102,9 +102,19 @@
 				return
 
 			if (fullness <= 550)
-				user.visible_message(SPAN_DANGER("[user] attempts to feed [M] [src]."))
+				user.visible_message(
+					SPAN_DANGER("[user] attempts to feed [M] [src]."),
+					SPAN_DANGER("You attempt to feed [M] [src]."),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_DANGER("[user] attempts to feed you [src]."), VISIBLE_MESSAGE)
 			else
-				user.visible_message(SPAN_DANGER("[user] cannot force anymore of [src] down [M]'s throat."))
+				user.visible_message(
+					SPAN_DANGER("[user] cannot force anymore of [src] down [M]'s throat."),
+					SPAN_DANGER("You cannot force any more of [src] down [M]'s throat."),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_DANGER("[user] cannot force anymore of [src] down your throat."), VISIBLE_MESSAGE)
 				return 0
 
 			user.setClickCooldown(CLICK_CD_ATTACK)
@@ -116,7 +126,12 @@
 
 			var/contained = reagentlist()
 			admin_attack_log(user, M, "Fed the victim with [name] (Reagents: [contained])", "Was fed [src] (Reagents: [contained])", "used [src] (Reagents: [contained]) to feed")
-			user.visible_message(SPAN_DANGER("[user] feeds [M] [src]."))
+			user.visible_message(
+				SPAN_DANGER("[user] feeds [M] [src]."),
+				SPAN_DANGER("You feed [M] [src]."),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_DANGER("[user] feeds you [src]."), VISIBLE_MESSAGE)
 
 		if(reagents) //Handle ingestion of the reagent.
 			if(eat_sound)

@@ -329,7 +329,10 @@
 		return
 
 	else if(istype(thing, /obj/item/device/kit/paint))
-		user.visible_message(SPAN_NOTICE("\The [user] opens \the [thing] and spends some quality time customising \the [src]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] opens \the [thing] and spends some quality time customising \the [src]."),
+			SPAN_NOTICE("You open \the [thing] and spend some quality time customising \the [src].")
+		)
 		var/obj/item/device/kit/paint/P = thing
 		SetName(P.new_name)
 		desc = P.new_desc
@@ -374,11 +377,17 @@
 					to_chat(user, SPAN_WARNING("The securing bolts are not visible while maintenance protocols are disabled."))
 					return
 
-				visible_message(SPAN_WARNING("\The [user] begins unwrenching the securing bolts holding \the [src] together."))
+				user.visible_message(
+					SPAN_WARNING("\The [user] begins unwrenching the securing bolts holding \the [src] together."),
+					SPAN_WARNING("You begin unwrenching the securing bolts holding \the [src] together.")
+				)
 				var/delay = 6 SECONDS * user.skill_delay_mult(SKILL_DEVICES)
 				if(!do_after(user, delay, bonus_percentage = 25) || !maintenance_protocols)
 					return
-				visible_message(SPAN_NOTICE("\The [user] loosens and removes the securing bolts, dismantling \the [src]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] loosens and removes the securing bolts, dismantling \the [src]."),
+					SPAN_NOTICE("You loosen and remove the securing bolts, dismantling \the [src].")
+				)
 				dismantle()
 				return
 			else if(isWelder(thing))
@@ -440,9 +449,11 @@
 				else
 					remove_system(chosen_hardpoint, null, TRUE)
 				user.put_in_hands(power_provider)
-				to_chat(user, SPAN_NOTICE("You remove \the [power_provider] from \the [src]."))
 				playsound(user.loc, 'sounds/items/Crowbar.ogg', 50, 1)
-				visible_message(SPAN_NOTICE("\The [user] pries out \the [power_provider] using \the [thing]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] pries out \the [power_provider] using \the [thing]."),
+					SPAN_NOTICE("You remove \the [power_provider] from \the [src].")
+				)
 				power = MECH_POWER_OFF
 				return
 
@@ -453,10 +464,16 @@
 				if(!body) //Error
 					return
 				var/delay = min(50 * user.skill_delay_mult(SKILL_DEVICES), 50 * user.skill_delay_mult(SKILL_HAULING))
-				visible_message(SPAN_NOTICE("\The [user] starts forcing the \the [src]'s emergency [body.hatch_descriptor] release using \the [thing]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] starts forcing \the [src]'s emergency [body.hatch_descriptor] release using \the [thing]."),
+					SPAN_NOTICE("You start forcing \the [src]'s emergency [body.hatch_descriptor] release using \the [thing].")
+				)
 				if(!do_after(user, delay, src))
 					return
-				visible_message(SPAN_NOTICE("\The [user] forces \the [src]'s [body.hatch_descriptor] open using the \the [thing]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] forces \the [src]'s [body.hatch_descriptor] open using \the [thing]."),
+					SPAN_NOTICE("You force \the [src]'s [body.hatch_descriptor] open using \the [thing].")
+				)
 				playsound(user.loc, 'sounds/machines/bolts_up.ogg', 25, 1)
 				hatch_locked = FALSE
 				hatch_closed = FALSE
@@ -476,9 +493,11 @@
 					var/obj/item/mech_equipment/power_cell/holder = new(null)
 					holder.set_power_cell(thing)
 					install_system(holder, HARDPOINT_POWER, null)
-					to_chat(user, SPAN_NOTICE("You install \the [thing] into \the [src]."))
 					playsound(user.loc, 'sounds/items/Screwdriver.ogg', 50, 1)
-					visible_message(SPAN_NOTICE("\The [user] installs \the [thing] into \the [src]."))
+					user.visible_message(
+						SPAN_NOTICE("\The [user] installs \the [thing] into \the [src]."),
+						SPAN_NOTICE("You install \the [thing] into \the [src].")
+					)
 				return
 			else if(istype(thing, /obj/item/device/robotanalyzer))
 				to_chat(user, SPAN_NOTICE("Diagnostic Report for \the [src]:"))
@@ -495,9 +514,19 @@
 			to_chat(user, SPAN_WARNING("There is nobody inside \the [src]."))
 		else if(!hatch_closed)
 			var/mob/pilot = pick(pilots)
-			user.visible_message(SPAN_DANGER("\The [user] is trying to pull \the [pilot] out of \the [src]!"))
+			user.visible_message(
+				SPAN_DANGER("\The [user] is trying to pull \the [pilot] out of \the [src]!"),
+				SPAN_DANGER("You are trying to pull \the [pilot] out of \the [src]!"),
+				exclude_mobs = list(pilot)
+			)
+			pilot.show_message(SPAN_DANGER("\The [user] is trying to pull you out of \the [src]!"), VISIBLE_MESSAGE)
 			if(do_after(user, 3 SECONDS, bonus_percentage = 25) && user.Adjacent(src) && (pilot in pilots) && !hatch_closed)
-				user.visible_message(SPAN_DANGER("\The [user] drags \the [pilot] out of \the [src]!"))
+				user.visible_message(
+					SPAN_DANGER("\The [user] drags \the [pilot] out of \the [src]!"),
+					SPAN_DANGER("You drag \the [pilot] out of \the [src]!"),
+					exclude_mobs = list(pilot)
+				)
+				pilot.show_message(SPAN_DANGER("\The [user] drags you out of \the [src]!"), VISIBLE_MESSAGE)
 				eject(pilot, silent=1)
 		else if(hatch_closed)
 			if(MUTATION_FERAL in user.mutations)

@@ -50,7 +50,10 @@
 
 	if(B.chemicals >= 100)
 		to_chat(src, SPAN_DANGER("Your host twitches and quivers as you rapidly excrete a larva from your sluglike body."))
-		visible_message(SPAN_DANGER("\The [src] heaves violently, expelling a rush of vomit and a wriggling, sluglike creature!"))
+		visible_message(
+			SPAN_DANGER("\The [src] heaves violently, expelling a rush of vomit and a wriggling, sluglike creature!"),
+			exclude_mobs = list(src)
+		)
 		B.chemicals -= 100
 		B.has_reproduced = 1
 
@@ -75,13 +78,24 @@
 	var/eat_speed = 12 SECONDS
 	if(can_eat == DEVOUR_FAST)
 		eat_speed = 4 SECONDS
-	src.visible_message(SPAN_DANGER("\The [src] is attempting to devour \the [victim] whole!"))
+	var/mob/prey = ismob(victim) ? victim : null // devoured items have nobody to tell~
+	visible_message(
+		SPAN_DANGER("\The [src] is attempting to devour \the [victim] whole!"),
+		SPAN_DANGER("You are attempting to devour \the [victim] whole!"),
+		exclude_mobs = list(prey)
+	)
+	prey?.show_message(SPAN_DANGER("\The [src] is attempting to devour you whole!"), VISIBLE_MESSAGE)
 	var/mob/target = victim
 	if(isobj(victim))
 		target = src
 	if(!do_after(src, eat_speed, target, bonus_percentage = 25))
 		return FALSE
-	src.visible_message(SPAN_DANGER("\The [src] devours \the [victim] whole!"))
+	visible_message(
+		SPAN_DANGER("\The [src] devours \the [victim] whole!"),
+		SPAN_DANGER("You devour \the [victim] whole!"),
+		exclude_mobs = list(prey)
+	)
+	prey?.show_message(SPAN_DANGER("\The [src] devours you whole!"), VISIBLE_MESSAGE)
 	if(ismob(victim))
 		admin_attack_log(src, victim, "Devoured.", "Was devoured by.", "devoured")
 	else

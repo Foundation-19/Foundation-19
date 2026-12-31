@@ -22,17 +22,50 @@
 	switch (slot_to_strip_text)
 		if ("pockets")
 			if (stripping)
-				visible_message(SPAN_DANGER("\The [user] is trying to empty [src]'s pockets!"))
+				if(user == src)
+					user.visible_message(
+						SPAN_DANGER("\The [user] is trying to empty [user.p_their()] pockets!"),
+						SPAN_DANGER("You are trying to empty your pockets!")
+					)
+				else
+					user.visible_message(
+						SPAN_DANGER("\The [user] is trying to empty [src]'s pockets!"),
+						SPAN_DANGER("You are trying to empty [src]'s pockets!"),
+						exclude_mobs = list(src)
+					)
+					show_message(SPAN_DANGER("\The [user] is trying to empty your pockets!"), VISIBLE_MESSAGE)
 				if (do_after(user, strip_delay, src, bonus_percentage = 25, do_flags = DO_DEFAULT | DO_SHOW_TARGET))
 					empty_pockets(user)
 			else
-				visible_message(SPAN_DANGER("\The [user] is trying to stuff \a [held] into \the [src]'s pocket!"))
+				if(user == src)
+					user.visible_message(
+						SPAN_DANGER("\The [user] is trying to stuff \a [held] into [user.p_their()] pocket!"),
+						SPAN_DANGER("You are trying to stuff \a [held] into your pocket!")
+					)
+				else
+					user.visible_message(
+						SPAN_DANGER("\The [user] is trying to stuff \a [held] into \the [src]'s pocket!"),
+						SPAN_DANGER("You are trying to stuff \a [held] into \the [src]'s pocket!"),
+						exclude_mobs = list(src)
+					)
+					show_message(SPAN_DANGER("\The [user] is trying to stuff \a [held] into your pocket!"), VISIBLE_MESSAGE)
 				if (do_after(user, strip_delay, src, bonus_percentage = 25, do_flags = DO_DEFAULT | DO_SHOW_TARGET))
 					place_in_pockets(held, user)
 			return
 
 		if ("sensors")
-			visible_message(SPAN_DANGER("\The [user] is trying to set \the [src]'s sensors!"))
+			if(user == src)
+				user.visible_message(
+					SPAN_DANGER("\The [user] is trying to set [user.p_their()] sensors!"),
+					SPAN_DANGER("You are trying to set your sensors!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] is trying to set \the [src]'s sensors!"),
+					SPAN_DANGER("You are trying to set \the [src]'s sensors!"),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_DANGER("\The [user] is trying to set your sensors!"), VISIBLE_MESSAGE)
 			if (do_after(user, strip_delay, src, bonus_percentage = 25, do_flags = DO_DEFAULT | DO_SHOW_TARGET))
 				toggle_sensors(user)
 			return
@@ -41,7 +74,20 @@
 			if (!istype(w_uniform, /obj/item/clothing/under))
 				return
 			var/obj/item/clothing/under/subject_uniform = w_uniform
-			visible_message(SPAN_DANGER("\The [user] is trying to [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "un" : ""]lock \the [src]'s sensors!"), range = 3)
+			if(user == src)
+				user.visible_message(
+					SPAN_DANGER("\The [user] is trying to [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "un" : ""]lock [user.p_their()] sensors!"),
+					SPAN_DANGER("You are trying to [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "un" : ""]lock your sensors!"),
+					range = 3
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] is trying to [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "un" : ""]lock \the [src]'s sensors!"),
+					SPAN_DANGER("You are trying to [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "un" : ""]lock \the [src]'s sensors!"),
+					range = 3,
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_DANGER("\The [user] is trying to [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "un" : ""]lock your sensors!"), VISIBLE_MESSAGE)
 			if (do_after(user, strip_delay, src, bonus_percentage = 25))
 				if (subject_uniform != w_uniform)
 					to_chat(user, SPAN_WARNING("\The [src] is not wearing \the [subject_uniform] anymore."))
@@ -54,11 +100,26 @@
 					to_chat(user, SPAN_WARNING("You need a multitool to lock \the [subject_uniform]'s sensors."))
 					return
 				subject_uniform.has_sensor = subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? SUIT_HAS_SENSORS : SUIT_LOCKED_SENSORS
-				visible_message(SPAN_NOTICE("\The [user] [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "" : "un"]locks \the [subject_uniform]'s suit sensor controls."), range = 3)
+				user.visible_message(
+					SPAN_NOTICE("\The [user] [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "" : "un"]locks \the [subject_uniform]'s suit sensor controls."),
+					SPAN_NOTICE("You [subject_uniform.has_sensor == SUIT_LOCKED_SENSORS ? "" : "un"]lock \the [subject_uniform]'s suit sensor controls."),
+					range = 3
+				)
 			return
 
 		if ("internals")
-			visible_message(SPAN_DANGER("\The [usr] is trying to set \the [src]'s internals!"))
+			if(user == src)
+				user.visible_message(
+					SPAN_DANGER("\The [user] is trying to set [user.p_their()] internals!"),
+					SPAN_DANGER("You are trying to set your internals!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] is trying to set \the [src]'s internals!"),
+					SPAN_DANGER("You are trying to set \the [src]'s internals!"),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_DANGER("\The [user] is trying to set your internals!"), VISIBLE_MESSAGE)
 			if (do_after(user, strip_delay, src, bonus_percentage = 25))
 				toggle_internals(user)
 			return
@@ -74,7 +135,18 @@
 				A = input("Select an accessory to remove from [holder]") as null | anything in holder.accessories
 			if (isnull(A))
 				return
-			visible_message(SPAN_DANGER("\The [user] starts trying to remove \the [src]'s [A.name]!"))
+			if(user == src)
+				user.visible_message(
+					SPAN_DANGER("\The [user] starts trying to remove [user.p_their()] [A.name]!"),
+					SPAN_DANGER("You start trying to remove your [A.name]!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] starts trying to remove \the [src]'s [A.name]!"),
+					SPAN_DANGER("You start trying to remove \the [src]'s [A.name]!"),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_DANGER("\The [user] starts trying to remove your [A.name]!"), VISIBLE_MESSAGE)
 			if (!do_after(user, strip_delay, src, bonus_percentage = 25))
 				return
 			if (!A || holder.loc != src || !(A in holder.accessories))
@@ -87,10 +159,18 @@
 			var/obj/item/located_item = locate(slot_to_strip_text) in src
 			if (isunderwear(located_item))
 				var/obj/item/underwear/UW = located_item
-				visible_message(
-					SPAN_DANGER("\The [user] starts trying to remove \the [src]'s [UW.name]!"),
-					SPAN_WARNING("You start trying to remove \the [src]'s [UW.name]!")
-				)
+				if(user == src)
+					user.visible_message(
+						SPAN_DANGER("\The [user] starts trying to remove [user.p_their()] [UW.name]!"),
+						SPAN_DANGER("You start trying to remove your [UW.name]!")
+					)
+				else
+					user.visible_message(
+						SPAN_DANGER("\The [user] starts trying to remove \the [src]'s [UW.name]!"),
+						SPAN_DANGER("You start trying to remove \the [src]'s [UW.name]!"),
+						exclude_mobs = list(src)
+					)
+					show_message(SPAN_DANGER("\The [user] starts trying to remove your [UW.name]!"), VISIBLE_MESSAGE)
 				if (UW.DelayedRemoveUnderwear(user, src))
 					admin_attack_log(user, src, "Stripped \an [UW] from \the [holder].", "Was stripped of \an [UW] from \the [holder].", "stripped \an [UW] from \the [holder] of")
 					user.put_in_active_hand(UW)
@@ -103,9 +183,31 @@
 		if (!target_slot.mob_can_unequip(src, text2num(slot_to_strip_text), disable_warning = TRUE))
 			to_chat(user, SPAN_WARNING("You cannot remove \the [src]'s [target_slot.name]."))
 			return
-		visible_message(SPAN_DANGER("\The [user] is trying to remove \the [src]'s [target_slot.name]!"))
+		if(user == src)
+			user.visible_message(
+				SPAN_DANGER("\The [user] is trying to remove [user.p_their()] [target_slot.name]!"),
+				SPAN_DANGER("You are trying to remove your [target_slot.name]!")
+			)
+		else
+			user.visible_message(
+				SPAN_DANGER("\The [user] is trying to remove \the [src]'s [target_slot.name]!"),
+				SPAN_DANGER("You are trying to remove \the [src]'s [target_slot.name]!"),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_DANGER("\The [user] is trying to remove your [target_slot.name]!"), VISIBLE_MESSAGE)
 	else
-		visible_message(SPAN_DANGER("\The [user] is trying to put \a [held] on \the [src]!"))
+		if(user == src)
+			user.visible_message(
+				SPAN_DANGER("\The [user] is trying to put \a [held] on [user.p_themself()]!"),
+				SPAN_DANGER("You are trying to put \a [held] on yourself!")
+			)
+		else
+			user.visible_message(
+				SPAN_DANGER("\The [user] is trying to put \a [held] on \the [src]!"),
+				SPAN_DANGER("You are trying to put \a [held] on \the [src]!"),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_DANGER("\The [user] is trying to put \a [held] on you!"), VISIBLE_MESSAGE)
 
 	if (!do_after(user, strip_delay, src, bonus_percentage = 25))
 		return
@@ -131,7 +233,13 @@
 		unEquip(r_store)
 	if (l_store)
 		unEquip(l_store)
-	visible_message(SPAN_DANGER("\The [user] empties [src]'s pockets!"))
+	visible_message(
+		SPAN_DANGER("\The [user] empties [src]'s pockets!"),
+		SPAN_DANGER("\The [user] empties your pockets!"),
+		exclude_mobs = user == src ? null : list(user)
+	)
+	if(user != src)
+		user.show_message(SPAN_DANGER("You empty [src]'s pockets!"), VISIBLE_MESSAGE)
 
 /mob/living/carbon/human/proc/place_in_pockets(obj/item/I, mob/living/user)
 	if(!user.unEquip(I))
@@ -161,7 +269,13 @@
 // Set internals on or off.
 /mob/living/carbon/human/proc/toggle_internals(mob/living/user)
 	if(internal)
-		visible_message(SPAN_DANGER("\The [user] disables \the [src]'s internals!"))
+		visible_message(
+			SPAN_DANGER("\The [user] disables \the [src]'s internals!"),
+			SPAN_DANGER("\The [user] disables your internals!"),
+			exclude_mobs = user == src ? null : list(user)
+		)
+		if(user != src)
+			user.show_message(SPAN_DANGER("You disable \the [src]'s internals!"), VISIBLE_MESSAGE)
 		internal.add_fingerprint(user)
 		set_internals(null)
 		return
@@ -182,5 +296,5 @@
 		else
 			to_chat(user, SPAN_WARNING("You could not find a suitable tank!"))
 			return
-		visible_message(SPAN_WARNING("\The [src] is now running on internals!"))
+		visible_message(SPAN_WARNING("\The [src] is now running on internals!"), SPAN_WARNING("You are now running on internals!"))
 		internal.add_fingerprint(user)

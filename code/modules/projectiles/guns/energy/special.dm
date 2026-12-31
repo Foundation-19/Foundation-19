@@ -75,7 +75,13 @@
 /obj/item/gun/energy/floragun/afterattack(obj/target, mob/user, adjacent_flag)
 	//allow shooting into adjacent hydrotrays regardless of intent
 	if(adjacent_flag && istype(target,/obj/machinery/portable_atmospherics/hydroponics))
-		user.visible_message(SPAN_DANGER("\The [user] fires \the [src] into \the [target]!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] fires \the [src] into \the [target]!"),
+			SPAN_DANGER("You fire \the [src] into \the [target]!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_DANGER("\The [user] fires \the [src] into you!"), VISIBLE_MESSAGE)
 		Fire(target,user)
 		return
 	..()
@@ -181,7 +187,7 @@
 	if(!safety() && power_supply.checked_use(charge_cost)) //consumes a shot per use
 		if(M)
 			M.welding_eyecheck()//Welding tool eye check
-			if(check_accidents(M, "[M] loses grip on [src] from its sudden recoil!",SKILL_CONSTRUCTION, 60, SKILL_TRAINED))
+			if(check_accidents(M, "[M] loses grip on [src] from its sudden recoil!",SKILL_CONSTRUCTION, 60, SKILL_TRAINED, self_message = "You lose your grip on \the [src] from its sudden recoil!"))
 				return 0
 		spark_system.start()
 		return 1

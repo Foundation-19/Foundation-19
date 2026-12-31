@@ -128,18 +128,35 @@
 	var/mob/living/carbon/human/H = target
 	if(istype(H) && H.headcheck(hit_zone))
 		var/obj/item/organ/affecting = H.get_organ(hit_zone) //headcheck should ensure that affecting is not null
-		user.visible_message(SPAN_DANGER("\The [user] smashes \the [src] into \the [H]'s [affecting.name]!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] smashes \the [src] into \the [H]'s [affecting.name]!"),
+			SPAN_DANGER("You smash \the [src] into \the [H]'s [affecting.name]!"),
+			exclude_mobs = H == user ? null : list(H)
+		)
+		if(H != user)
+			H.show_message(SPAN_DANGER("\The [user] smashes \the [src] into your [affecting.name]!"), VISIBLE_MESSAGE)
 		// You are going to knock someone out for longer if they are not wearing a helmet.
 		var/blocked = target.get_blocked_ratio(hit_zone, BRUTE, damage = 10) * 100
 		var/weaken_duration = smash_duration + min(0, force - blocked + 10)
 		if(weaken_duration)
 			target.apply_effect(min(weaken_duration, 5), WEAKEN, blocked) // Never weaken more than a flash!
 	else
-		user.visible_message(SPAN_DANGER("\The [user] smashes [src] into [target]!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] smashes [src] into [target]!"),
+			SPAN_DANGER("You smash [src] into [target]!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_DANGER("\The [user] smashes [src] into you!"), VISIBLE_MESSAGE)
 
 	//The reagents in the bottle splash all over the target, thanks for the idea Nodrak
 	if(reagents)
-		user.visible_message(SPAN_NOTICE("The contents of \the [src] splash all over \the [target]!"))
+		user.visible_message(
+			SPAN_NOTICE("The contents of \the [src] splash all over \the [target]!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_NOTICE("The contents of \the [src] splash all over you!"), VISIBLE_MESSAGE)
 		reagents.splash(target, reagents.total_volume)
 
 	//Finally, smash the bottle. This kills (qdel) the bottle.

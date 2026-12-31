@@ -52,7 +52,7 @@
 	if(happiness_level < max_happiness)
 		happiness_level = min(max_happiness, happiness_level + 0.1)
 	if(prob(1))
-		visible_message(SPAN_NOTICE("[src]'s missing half briefly shimmers."))
+		visible_message(SPAN_NOTICE("[src]'s missing half briefly shimmers."), SPAN_NOTICE("Your missing half briefly shimmers."))
 
 /mob/living/simple_animal/friendly/cat/fluff/scp529/attack_hand(mob/living/carbon/human/M)
 	. = ..()
@@ -62,7 +62,12 @@
 	happiness_level = min(max_happiness, happiness_level + 5)
 	interactions_logged++
 	interaction_log["[world.time]"] = list("user" = M.ckey, "type" = "pet")
-	visible_message(SPAN_NOTICE("[src] purrs and leans into [M]'s hand."))
+	visible_message(
+		SPAN_NOTICE("[src] purrs and leans into [M]'s hand."),
+		SPAN_NOTICE("You purr and lean into [M]'s hand."),
+		exclude_mobs = list(M)
+	)
+	M.show_message(SPAN_NOTICE("[src] purrs and leans into your hand."), VISIBLE_MESSAGE)
 	hook_scp_care(M, "529", "petting")
 
 /mob/living/simple_animal/friendly/cat/fluff/scp529/attackby(obj/item/I, mob/user)
@@ -71,7 +76,7 @@
 		happiness_level = min(max_happiness, happiness_level + 10)
 		interactions_logged++
 		interaction_log["[world.time]"] = list("user" = user?.ckey, "type" = "food")
-		visible_message(SPAN_NOTICE("[src] happily eats \the [I]!"))
+		visible_message(SPAN_NOTICE("[src] happily eats \the [I]!"), SPAN_NOTICE("You happily eat \the [I]!"))
 		if(ishuman(user))
 			hook_scp_care(user, "529", "feeding")
 		qdel(I)

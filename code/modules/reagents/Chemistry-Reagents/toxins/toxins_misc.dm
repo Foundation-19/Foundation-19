@@ -150,7 +150,10 @@
 				for(var/obj/effect/spider/spider in E.implants)
 					if (prob(25))
 						E.implants -= spider
-						M.visible_message(SPAN_NOTICE("The dying form of \a [spider] emerges from inside \the [M]'s [E.name]."))
+						M.visible_message(
+							SPAN_NOTICE("The dying form of \a [spider] emerges from inside \the [M]'s [E.name]."),
+							SPAN_NOTICE("The dying form of \a [spider] emerges from inside your [E.name].")
+						)
 						qdel(spider)
 						break
 

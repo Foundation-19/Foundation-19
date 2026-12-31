@@ -10,14 +10,14 @@
 	switch(user.zone_sel.selecting)
 		if(BP_HEAD)
 			if(hat)
-				user.visible_message(SPAN_NOTICE("[user] grabs \the [hat] off of \the [src]."))
+				user.visible_message(SPAN_NOTICE("[user] grabs \the [hat] off of \the [src]."), SPAN_NOTICE("You grab \the [hat] off of \the [src]."))
 				if(!user.put_in_active_hand(hat))
 					hat.dropInto(user.loc)
 				hat = null
 				update_icon()
 		else
 			if(coat)
-				user.visible_message(SPAN_NOTICE("[user] grabs \the [coat] off of \the [src]."))
+				user.visible_message(SPAN_NOTICE("[user] grabs \the [coat] off of \the [src]."), SPAN_NOTICE("You grab \the [coat] off of \the [src]."))
 				if(!user.put_in_active_hand(coat))
 					coat.dropInto(user.loc)
 				coat = null

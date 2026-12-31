@@ -34,7 +34,11 @@
 		to_chat(user, SPAN_WARNING("\The [src] isn't loaded!"))
 		return
 
-	user.visible_message("\The [user] thrusts \the [src] deep into \the [L]'s head, injecting something!")
+	user.visible_message(
+		"\The [user] thrusts \the [src] deep into \the [L]'s head, injecting something!",
+		"You thrust \the [src] deep into \the [L]'s head, injecting something!",
+		exclude_mobs = list(L)
+	)
 	to_chat(L, SPAN_NOTICE("You feel pain as \the [user] injects something into you. All of a sudden you feel as if [user] is the friendliest and nicest person you've ever know. You want to be friends with him and all his friends."))
 	if(mode == "somewhat")
 		L.faction = user.faction

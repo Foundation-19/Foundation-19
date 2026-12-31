@@ -245,7 +245,7 @@
 			to_chat(user, "Remove all components from \the [src] before disassembling it.")
 			return
 		new /obj/item/stack/material/steel( get_turf(src.loc), steel_sheet_cost )
-		src.visible_message("\The [src] has been disassembled by [user].")
+		user.visible_message("\The [src] has been disassembled by [user].", "You disassemble \the [src].")
 		qdel(src)
 		return
 	if(isWelder(W))

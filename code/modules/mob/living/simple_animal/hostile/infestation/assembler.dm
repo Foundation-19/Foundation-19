@@ -121,7 +121,12 @@
 		ConsumeHuman(L)
 		return
 
-	visible_message(SPAN_DANGER("[src] starts to consume \the [L]!"))
+	visible_message(
+		SPAN_DANGER("[src] starts to consume \the [L]!"),
+		SPAN_DANGER("You start to consume \the [L]!"),
+		exclude_mobs = list(L)
+	)
+	L.show_message(SPAN_DANGER("[src] starts to consume you!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/simple_mob/abominable_infestation/assembler/ambient_1.ogg', 50, TRUE)
 	set_AI_busy(TRUE)
 
@@ -130,13 +135,23 @@
 		return FALSE
 
 	set_AI_busy(FALSE)
-	visible_message(SPAN_DANGER("[src] consumes \the [L]!"))
+	visible_message(
+		SPAN_DANGER("[src] consumes \the [L]!"),
+		SPAN_DANGER("You consume \the [L]!"),
+		exclude_mobs = list(L)
+	)
+	L.show_message(SPAN_DANGER("[src] consumes you!"), VISIBLE_MESSAGE)
 	nutrient_stored += min(10, L.mob_size)
 	larva_time = world.time + 10 SECONDS
 	L.gib()
 
 /mob/living/simple_animal/hostile/infestation/assembler/proc/ConsumeHuman(mob/living/carbon/human/H)
-	visible_message(SPAN_DANGER("[src] starts to tear [H] apart!"))
+	visible_message(
+		SPAN_DANGER("[src] starts to tear [H] apart!"),
+		SPAN_DANGER("You start to tear [H] apart!"),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_DANGER("[src] starts to tear you apart!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/simple_mob/abominable_infestation/assembler/ambient_1.ogg', 50, TRUE)
 	set_AI_busy(TRUE)
 

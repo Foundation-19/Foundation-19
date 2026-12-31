@@ -181,7 +181,11 @@
 			nopain = 1
 
 	var/part = E ? "'s [E.name]" : ""
-	user.visible_message(SPAN_DANGER("[user] shoves [victim][part] into [src]!"))
+	if(user == victim) // a grab can be on yourself~
+		user.visible_message(SPAN_DANGER("\The [user] shoves [E ? "their [E.name]" : "themselves"] into \the [src]!"), SPAN_DANGER("You shove [E ? "your [E.name]" : "yourself"] into \the [src]!"))
+	else
+		user.visible_message(SPAN_DANGER("\The [user] shoves \the [victim][part] into \the [src]!"), SPAN_DANGER("You shove \the [victim][part] into \the [src]!"), exclude_mobs = list(victim))
+		victim.show_message(SPAN_DANGER("\The [user] shoves [E ? "your [E.name]" : "you"] into \the [src]!"), VISIBLE_MESSAGE)
 	if (damage > 0)
 		if(E)
 			if(LAZYLEN(E.children))

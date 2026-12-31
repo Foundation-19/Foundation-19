@@ -202,7 +202,12 @@
 	attack_cooldown = world.time + attack_cooldown_time
 	var/damage = SCP682_BASE_ATTACK_DAMAGE
 	apply_damage_type(target, damage, DAMAGE_ABSTRACT_ANOMALOUS)
-	owner.visible_message(SPAN_DANGER("[owner] attacks [target] with devastating force!"))
+	owner.visible_message(
+		SPAN_DANGER("[owner] attacks [target] with devastating force!"),
+		SPAN_DANGER("You attack [target] with devastating force!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("[owner] attacks you with devastating force!"), VISIBLE_MESSAGE)
 	playsound(owner, 'sounds/weapons/Genhit.ogg', 50, TRUE)
 	if(owner.threat_system)
 		owner.threat_system.remember_threat(target, "brute", damage)
@@ -220,7 +225,7 @@
 		apply_damage_type(H, damage, DAMAGE_ABSTRACT_ANOMALOUS)
 		if(owner.threat_system)
 			owner.threat_system.remember_threat(H, "brute", damage)
-	owner.visible_message(SPAN_DANGER("[owner] performs a devastating area attack!"))
+	owner.visible_message(SPAN_DANGER("[owner] performs a devastating area attack!"), SPAN_DANGER("You perform a devastating area attack!"))
 	playsound(owner, 'sounds/effects/Explosion1.ogg', 50, TRUE)
 
 /datum/scp682_combat_system/proc/perform_charge_attack(mob/living/carbon/human/target)
@@ -235,7 +240,12 @@
 			step_towards(owner, target)
 	var/damage = SCP682_BASE_ATTACK_DAMAGE * 1.5
 	apply_damage_type(target, damage, DAMAGE_ABSTRACT_ANOMALOUS)
-	owner.visible_message(SPAN_DANGER("[owner] charges at [target] with incredible speed!"))
+	owner.visible_message(
+		SPAN_DANGER("[owner] charges at [target] with incredible speed!"),
+		SPAN_DANGER("You charge at [target] with incredible speed!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("[owner] charges at you with incredible speed!"), VISIBLE_MESSAGE)
 	playsound(owner, 'sounds/effects/Explosion2.ogg', 60, TRUE)
 	if(owner.threat_system)
 		owner.threat_system.remember_threat(target, "brute", damage)

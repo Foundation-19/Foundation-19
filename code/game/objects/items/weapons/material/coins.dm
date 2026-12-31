@@ -48,7 +48,11 @@
 	else ..()
 
 /obj/item/material/coin/attack_self(mob/user)
-	user.visible_message(SPAN_NOTICE("\The [user] has thrown \the [src]. It lands on [rand(1, 2) == 1 ? "tails" : "heads"]!"))
+	var/landed = pick("tails", "heads")
+	user.visible_message(
+		SPAN_NOTICE("\The [user] has thrown \the [src]. It lands on [landed]!"),
+		SPAN_NOTICE("You have thrown \the [src]. It lands on [landed]!")
+	)
 	playsound(src, flip_sound, sound_volume, TRUE)
 
 /obj/item/material/coin/GetThrownSoundVolume()

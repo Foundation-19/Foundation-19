@@ -97,7 +97,13 @@
 			to_chat(user, SPAN_DANGER("There is no room inside the cycler for [G.affecting.name]."))
 			return
 
-		visible_message(SPAN_NOTICE("[user] starts putting [G.affecting.name] into the suit cycler."), range = 3)
+		user.visible_message(
+			SPAN_NOTICE("[user] starts putting [G.affecting.name] into the suit cycler."),
+			SPAN_NOTICE("You start putting [G.affecting.name] into the suit cycler."),
+			range = 3,
+			exclude_mobs = list(G.affecting)
+		)
+		G.affecting.show_message(SPAN_NOTICE("[user] starts putting you into the suit cycler."), VISIBLE_MESSAGE)
 
 		if(do_after(user, 2.5 SECONDS, src, bonus_percentage = 25))
 			if(!G || !G.affecting) return

@@ -850,13 +850,22 @@
 
 /obj/item/toy/ringbell/attack_hand(mob/user as mob)
 	if (user.a_intent == I_HELP)
-		user.visible_message(SPAN_NOTICE("[user] rings \the [src], signalling the beginning of the contest."))
+		user.visible_message(
+			SPAN_NOTICE("[user] rings \the [src], signalling the beginning of the contest."),
+			SPAN_NOTICE("You ring \the [src], signalling the beginning of the contest.")
+		)
 		playsound(user.loc, 'sounds/items/oneding.ogg', 60)
 	else if (user.a_intent == I_DISARM)
-		user.visible_message(SPAN_NOTICE("[user] rings \the [src] three times, signalling the end of the contest!"))
+		user.visible_message(
+			SPAN_NOTICE("[user] rings \the [src] three times, signalling the end of the contest!"),
+			SPAN_NOTICE("You ring \the [src] three times, signalling the end of the contest!")
+		)
 		playsound(user.loc, 'sounds/items/threedings.ogg', 60)
 	else if (user.a_intent == I_HURT)
-		user.visible_message(SPAN_WARNING("[user] rings \the [src] repeatedly, signalling a disqualification!"))
+		user.visible_message(
+			SPAN_WARNING("[user] rings \the [src] repeatedly, signalling a disqualification!"),
+			SPAN_WARNING("You ring \the [src] repeatedly, signalling a disqualification!")
+		)
 		playsound(user.loc, 'sounds/items/manydings.ogg', 60)
 
 //Office Desk Toys
@@ -932,7 +941,11 @@
 		"Very doubtful")
 
 /obj/item/toy/eightball/attack_self(mob/user)
-	user.visible_message(SPAN_NOTICE("\The [user] shakes \the [src] for a moment, and it says, \"[pick(possible_answers) ].\""))
+	var/answer = pick(possible_answers)
+	user.visible_message(
+		SPAN_NOTICE("\The [user] shakes \the [src] for a moment, and it says, \"[answer].\""),
+		SPAN_NOTICE("You shake \the [src] for a moment, and it says, \"[answer].\"")
+	)
 
 /obj/item/toy/eightball/afterattack(obj/O, mob/user, proximity)
 	. = ..()

@@ -158,7 +158,11 @@
 	dispense_cooldown = world.time + dispense_cooldown_time
 	use_stock(selected_class)
 	apply_amnestic_effects(target, selected_class)
-	visible_message(SPAN_NOTICE("[user] administers [selected_class] amnestics to [target] from [src]."))
+	if(user == target)
+		user.visible_message(SPAN_NOTICE("[user] takes [selected_class] amnestics from [src]."), SPAN_NOTICE("You take [selected_class] amnestics from [src]."))
+	else
+		user.visible_message(SPAN_NOTICE("[user] administers [selected_class] amnestics to [target] from [src]."), SPAN_NOTICE("You administer [selected_class] amnestics to [target] from [src]."), exclude_mobs = list(target))
+		target.show_message(SPAN_NOTICE("[user] administers [selected_class] amnestics to you from [src]."), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/machines/defib_zap.ogg', 50, TRUE)
 	log_game("[key_name(user)] administered [selected_class] amnestics to [key_name(target)]")
 	return TRUE
@@ -201,7 +205,13 @@
 	if(H.stat == DEAD)
 		to_chat(user, SPAN_WARNING("[H] is deceased."))
 		return
-	user.visible_message(SPAN_WARNING("[user] injects [H] with Class-[amnestic_class] amnestics!"), SPAN_NOTICE("You administer Class-[amnestic_class] amnestics to [H]."))
+	user.visible_message(
+		SPAN_WARNING("[user] injects [H] with Class-[amnestic_class] amnestics!"),
+		SPAN_NOTICE("You administer Class-[amnestic_class] amnestics to [H]."),
+		exclude_mobs = H == user ? null : list(H)
+	)
+	if(H != user)
+		H.show_message(SPAN_WARNING("[user] injects you with Class-[amnestic_class] amnestics!"), VISIBLE_MESSAGE)
 	apply_amnestic_effects(H, amnestic_class)
 	log_game("[key_name(user)] injected [key_name(H)] with Class-[amnestic_class] amnestics")
 	qdel(src)
@@ -343,7 +353,13 @@
 	return .
 
 /decl/surgery_step/anomalous_purge/begin_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	user.visible_message(SPAN_NOTICE("[user] begins carefully excising anomalous tissue from [target]'s brain."), SPAN_NOTICE("You begin carefully excising anomalous tissue from [target]'s brain."))
+	user.visible_message(
+		SPAN_NOTICE("[user] begins carefully excising anomalous tissue from [target]'s brain."),
+		SPAN_NOTICE("You begin carefully excising anomalous tissue from [target]'s brain."),
+		exclude_mobs = target == user ? null : list(target)
+	)
+	if(target != user)
+		target.show_message(SPAN_NOTICE("[user] begins carefully excising anomalous tissue from your brain."), VISIBLE_MESSAGE)
 	..()
 
 /decl/surgery_step/anomalous_purge/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
@@ -366,16 +382,34 @@
 		target.sanity.apply_medication("surgical_purge", 150)
 	target.adjustBrainLoss(20)
 	if(purged_something)
-		user.visible_message(SPAN_NOTICE("[user] successfully removes anomalous tissue from [target]'s brain!"), SPAN_NOTICE("You successfully remove anomalous tissue from [target]'s brain."))
+		user.visible_message(
+			SPAN_NOTICE("[user] successfully removes anomalous tissue from [target]'s brain!"),
+			SPAN_NOTICE("You successfully remove anomalous tissue from [target]'s brain."),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_NOTICE("[user] successfully removes anomalous tissue from your brain!"), VISIBLE_MESSAGE)
 		log_game("Anomalous purge surgery performed on [key_name(target)] by [key_name(user)]")
 	else
-		user.visible_message(SPAN_NOTICE("[user] finds no anomalous tissue to remove from [target]'s brain."), SPAN_NOTICE("You find no anomalous tissue to remove from [target]'s brain."))
+		user.visible_message(
+			SPAN_NOTICE("[user] finds no anomalous tissue to remove from [target]'s brain."),
+			SPAN_NOTICE("You find no anomalous tissue to remove from [target]'s brain."),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_NOTICE("[user] finds no anomalous tissue to remove from your brain."), VISIBLE_MESSAGE)
 	..()
 
 /decl/surgery_step/anomalous_purge/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	..()
 	if(target.internal_organs_by_name[BP_BRAIN])
-		user.visible_message(SPAN_WARNING("[user] slips and damages [target]'s brain!"), SPAN_WARNING("Your hand slips and damages [target]'s brain!"))
+		user.visible_message(
+			SPAN_WARNING("[user] slips and damages [target]'s brain!"),
+			SPAN_WARNING("Your hand slips and damages [target]'s brain!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_WARNING("[user] slips and damages your brain!"), VISIBLE_MESSAGE)
 		target.adjustBrainLoss(40)
 		target.adjust_drowsiness(10 SECONDS)
 	else
@@ -416,7 +450,13 @@
 	return .
 
 /decl/surgery_step/memetic_shielding/begin_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	user.visible_message(SPAN_NOTICE("[user] begins implanting a memetic shielding mesh over [target]'s brain."), SPAN_NOTICE("You begin implanting a memetic shielding mesh over [target]'s brain."))
+	user.visible_message(
+		SPAN_NOTICE("[user] begins implanting a memetic shielding mesh over [target]'s brain."),
+		SPAN_NOTICE("You begin implanting a memetic shielding mesh over [target]'s brain."),
+		exclude_mobs = target == user ? null : list(target)
+	)
+	if(target != user)
+		target.show_message(SPAN_NOTICE("[user] begins implanting a memetic shielding mesh over your brain."), VISIBLE_MESSAGE)
 	..()
 
 /decl/surgery_step/memetic_shielding/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
@@ -425,7 +465,13 @@
 	if(istype(tool, /obj/item/stack/material/telekill))
 		var/obj/item/stack/material/telekill/TK = tool
 		TK.use(1)
-	user.visible_message(SPAN_NOTICE("[user] completes the memetic shielding implantation on [target]!"), SPAN_NOTICE("You complete the memetic shielding implantation on [target]!"))
+	user.visible_message(
+		SPAN_NOTICE("[user] completes the memetic shielding implantation on [target]!"),
+		SPAN_NOTICE("You complete the memetic shielding implantation on [target]!"),
+		exclude_mobs = target == user ? null : list(target)
+	)
+	if(target != user)
+		target.show_message(SPAN_NOTICE("[user] completes the memetic shielding implantation on you!"), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_NOTICE("Your mind feels more resilient. Cognitohazards will have a harder time affecting you."))
 	log_game("Memetic shielding surgery performed on [key_name(target)] by [key_name(user)]")
 	..()
@@ -433,7 +479,13 @@
 /decl/surgery_step/memetic_shielding/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	..()
 	if(target.internal_organs_by_name[BP_BRAIN])
-		user.visible_message(SPAN_WARNING("[user] damages [target]'s brain during the shielding procedure!"), SPAN_WARNING("You damage [target]'s brain during the shielding procedure!"))
+		user.visible_message(
+			SPAN_WARNING("[user] damages [target]'s brain during the shielding procedure!"),
+			SPAN_WARNING("You damage [target]'s brain during the shielding procedure!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_WARNING("[user] damages your brain during the shielding procedure!"), VISIBLE_MESSAGE)
 		target.adjustBrainLoss(30)
 		if(istype(tool, /obj/item/stack/material/telekill))
 			var/obj/item/stack/material/telekill/TK = tool

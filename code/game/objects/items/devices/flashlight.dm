@@ -55,6 +55,8 @@
 	set_flashlight()
 	update_icon()
 	user.update_action_buttons()
+	if(!(flashlight_flags & FLASHLIGHT_SINGLE_USE)) // flares and glowsticks have their own line in activate()~
+		user.visible_message(SPAN_NOTICE("\The [user] turns \the [src] [on ? "on" : "off"]."), SPAN_NOTICE("You turn \the [src] [on ? "on" : "off"]."), range = 3)
 	return 1
 
 /obj/item/device/flashlight/proc/set_flashlight()
@@ -88,8 +90,18 @@
 				to_chat(user, SPAN_WARNING("\The [H] is missing \his [initial(vision.name)]!"))
 				return
 
-			user.visible_message(SPAN_NOTICE("\The [user] directs [src] into [M]'s [vision.name]."), \
-								 SPAN_NOTICE("You direct [src] into [M]'s [vision.name]."))
+			if(H == user)
+				user.visible_message(
+					SPAN_NOTICE("\The [user] directs \the [src] into [user.p_their()] own [vision.name]."),
+					SPAN_NOTICE("You direct \the [src] into your own [vision.name].")
+				)
+			else
+				user.visible_message(
+					SPAN_NOTICE("\The [user] directs \the [src] into \the [H]'s [vision.name]."),
+					SPAN_NOTICE("You direct \the [src] into \the [H]'s [vision.name]."),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_NOTICE("\The [user] directs \the [src] into your [vision.name]."), VISIBLE_MESSAGE)
 
 			inspect_vision(vision, user)
 

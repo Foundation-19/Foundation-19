@@ -34,7 +34,7 @@
 			if(F.fluid_amount > FLUID_SHALLOW)
 				to_chat(user, SPAN_WARNING("There is too much water here to be mopped up."))
 			else
-				user.visible_message(SPAN_NOTICE("\The [user] begins to mop up \the [T]."))
+				user.visible_message(SPAN_NOTICE("\The [user] begins to mop up \the [T]."), SPAN_NOTICE("You begin to mop up \the [T]."))
 				if(do_after(user, mopspeed, T, bonus_percentage = 25) && F && !QDELETED(F))
 					if(F.fluid_amount > FLUID_SHALLOW)
 						to_chat(user, SPAN_WARNING("There is too much water here to be mopped up."))
@@ -55,7 +55,7 @@
 		if(!T)
 			return
 
-		user.visible_message(SPAN_WARNING("\The [user] begins to clean \the [T]."))
+		user.visible_message(SPAN_WARNING("\The [user] begins to clean \the [T]."), SPAN_WARNING("You begin to clean \the [T]."))
 
 		if(do_after(user, mopspeed, T, bonus_percentage = 25))
 			if(T?.scrub(src, user)) // the do_after above already ran; scrub clears every decal not just one~

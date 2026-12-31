@@ -97,11 +97,11 @@
 	if(!reagents.total_volume)
 		to_chat(user, SPAN_WARNING("The [initial(name)] is dry!"))
 	else
-		user.visible_message("\The [user] starts to wipe down [A] with [src]!")
+		user.visible_message("\The [user] starts to wipe down [A] with [src]!", "You start to wipe down [A] with [src]!")
 		reagents.splash(A, 1) //get a small amount of liquid on the thing we're wiping.
 		update_name()
 		if(do_after(user, 4 SECONDS, bonus_percentage = 25))
-			user.visible_message("\The [user] finishes wiping off the [A]!")
+			user.visible_message("\The [user] finishes wiping off \the [A]!", "You finish wiping off \the [A]!")
 			if(isturf(A))
 				var/turf/T = A
 				T.scrub(src, user)
@@ -114,10 +114,18 @@
 		if(on_fire)
 			if (user.a_intent == I_HELP)
 				return FALSE
-			user.visible_message(
-				SPAN_DANGER("\The [user] hits \the [target] with \the [src]!"),
-				SPAN_DANGER("You hit \the [target] with \the [src]!")
-			)
+			if(user == M)
+				user.visible_message(
+					SPAN_DANGER("\The [user] hits [user.p_themself()] with \the [src]!"),
+					SPAN_DANGER("You hit yourself with \the [src]!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("\The [user] hits \the [target] with \the [src]!"),
+					SPAN_DANGER("You hit \the [target] with \the [src]!"),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_DANGER("\The [user] hits you with \the [src]!"), VISIBLE_MESSAGE)
 			user.do_attack_animation(src)
 			admin_attack_log(user, M, "used \the [src] (ignited) to attack", "was attacked using \the [src] (ignited)", "attacked with \the [src] (ignited)")
 			M.IgniteMob()
@@ -131,8 +139,10 @@
 				user.visible_message(
 					SPAN_DANGER("\The [user] brings \the [src] up to \the [target]'s mouth!"),
 					SPAN_DANGER("You bring \the [src] up to \the [target]'s mouth!"),
-					SPAN_WARNING("You hear some struggling and muffled cries of surprise")
+					SPAN_WARNING("You hear some struggling and muffled cries of surprise"),
+					exclude_mobs = list(M)
 				)
+				M.show_message(SPAN_DANGER("\The [user] brings \the [src] up to your mouth!"), VISIBLE_MESSAGE)
 
 				var/grab_time = 8 SECONDS
 				if (user.skill_check(SKILL_COMBAT, SKILL_TRAINED))
@@ -141,8 +151,10 @@
 				if (do_after(user, grab_time, target, do_flags = DO_DEFAULT | DO_SHOW_TARGET,bonus_percentage = 25))
 					user.visible_message(
 						SPAN_DANGER("\The [user] smothers \the [target] with \the [src]!"),
-						SPAN_DANGER("You smother \the [target] with \the [src]!")
+						SPAN_DANGER("You smother \the [target] with \the [src]!"),
+						exclude_mobs = list(M)
 					)
+					M.show_message(SPAN_DANGER("\The [user] smothers you with \the [src]!"), VISIBLE_MESSAGE)
 					//it's inhaled, so... maybe CHEM_BLOOD doesn't make a whole lot of sense but it's the best we can do for now
 					var/trans_amt = reagents.trans_to_mob(target, amount_per_transfer_from_this, CHEM_BLOOD)
 					if (reagents.should_admin_log())

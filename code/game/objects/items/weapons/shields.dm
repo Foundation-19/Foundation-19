@@ -41,7 +41,7 @@
 	var/bad_arc = reverse_direction(user.dir) //arc of directions from which we cannot block
 	if(check_shield_arc(user, bad_arc, damage_source, attacker))
 		if(prob(get_block_chance(user, damage, damage_source, attacker)))
-			user.visible_message(SPAN_DANGER("\The [user] blocks [attack_text] with \the [src]!"))
+			user.visible_message(SPAN_DANGER("\The [user] blocks [attack_text] with \the [src]!"), SPAN_DANGER("You block [attack_text] with \the [src]!"))
 			return 1
 	return 0
 
@@ -84,7 +84,7 @@
 /obj/item/shield/riot/attackby(obj/item/W as obj, mob/user as mob)
 	if(istype(W, /obj/item/melee/baton))
 		if(cooldown < world.time - 25)
-			user.visible_message(SPAN_WARNING("[user] bashes [src] with [W]!"))
+			user.visible_message(SPAN_WARNING("[user] bashes [src] with [W]!"), SPAN_WARNING("You bash [src] with [W]!"))
 			playsound(user.loc, 'sounds/effects/shieldbash.ogg', 50, 1)
 			cooldown = world.time
 	else

@@ -223,11 +223,21 @@
 	if(Victim)
 		if(Victim == M)
 			if(prob(60))
-				visible_message(SPAN_WARNING("\The [M] attempts to wrestle \the [src] off!"))
+				visible_message(
+					SPAN_WARNING("\The [M] attempts to wrestle \the [src] off!"),
+					SPAN_WARNING("\The [M] attempts to wrestle you off!"),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_WARNING("You attempt to wrestle \the [src] off!"), VISIBLE_MESSAGE)
 				playsound(loc, 'sounds/weapons/punchmiss.ogg', 25, 1, -1)
 
 			else
-				visible_message(SPAN_WARNING("\The [M] manages to wrestle \the [src] off!"))
+				visible_message(
+					SPAN_WARNING("\The [M] manages to wrestle \the [src] off!"),
+					SPAN_WARNING("\The [M] manages to wrestle you off!"),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_WARNING("You manage to wrestle \the [src] off!"), VISIBLE_MESSAGE)
 				playsound(loc, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 
 				set_confusion_if_lower(2 SECONDS)
@@ -238,11 +248,23 @@
 
 		else
 			if(prob(30))
-				visible_message(SPAN_WARNING("\The [M] attempts to wrestle \the [src] off \the [Victim]!"))
+				visible_message(
+					SPAN_WARNING("\The [M] attempts to wrestle \the [src] off \the [Victim]!"),
+					SPAN_WARNING("\The [M] attempts to wrestle you off \the [Victim]!"),
+					exclude_mobs = list(M, Victim)
+				)
+				M.show_message(SPAN_WARNING("You attempt to wrestle \the [src] off \the [Victim]!"), VISIBLE_MESSAGE)
+				Victim.show_message(SPAN_WARNING("\The [M] attempts to wrestle \the [src] off you!"), VISIBLE_MESSAGE)
 				playsound(loc, 'sounds/weapons/punchmiss.ogg', 25, 1, -1)
 
 			else
-				visible_message(SPAN_WARNING("\The [M] manages to wrestle \the [src] off \the [Victim]!"))
+				visible_message(
+					SPAN_WARNING("\The [M] manages to wrestle \the [src] off \the [Victim]!"),
+					SPAN_WARNING("\The [M] manages to wrestle you off \the [Victim]!"),
+					exclude_mobs = list(M, Victim)
+				)
+				M.show_message(SPAN_WARNING("You manage to wrestle \the [src] off \the [Victim]!"), VISIBLE_MESSAGE)
+				Victim.show_message(SPAN_WARNING("\The [M] manages to wrestle \the [src] off you!"), VISIBLE_MESSAGE)
 				playsound(loc, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 
 				set_confusion_if_lower(2 SECONDS)
@@ -258,7 +280,12 @@
 
 		if (I_DISARM)
 			var/success = prob(40)
-			visible_message(SPAN_WARNING("\The [M] pushes \the [src]![success ? " \The [src] looks momentarily disoriented!" : ""]"))
+			visible_message(
+				SPAN_WARNING("\The [M] pushes \the [src]![success ? " \The [src] looks momentarily disoriented!" : ""]"),
+				SPAN_WARNING("\The [M] pushes you![success ? " You feel momentarily disoriented!" : ""]"),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_WARNING("You push \the [src]![success ? " \The [src] looks momentarily disoriented!" : ""]"), VISIBLE_MESSAGE)
 			if(success)
 				set_confusion_if_lower(2 SECONDS)
 				UpdateFace()
@@ -283,14 +310,23 @@
 						step_away(src,M,15)
 
 				playsound(loc, SFX_PUNCH, 25, 1, -1)
-				visible_message(SPAN_DANGER("[M] has punched [src]!"), \
-						SPAN_DANGER("[M] has punched [src]!"))
+				visible_message(
+					SPAN_DANGER("[M] has punched [src]!"),
+					SPAN_DANGER("[M] has punched you!"),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_DANGER("You have punched [src]!"), VISIBLE_MESSAGE)
 
 				adjustBruteLoss(damage)
 				updatehealth()
 			else
 				playsound(loc, 'sounds/weapons/punchmiss.ogg', 25, 1, -1)
-				visible_message(SPAN_DANGER("[M] has attempted to punch [src]!"))
+				visible_message(
+					SPAN_DANGER("[M] has attempted to punch [src]!"),
+					SPAN_DANGER("[M] has attempted to punch you!"),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_DANGER("You have attempted to punch [src]!"), VISIBLE_MESSAGE)
 	return
 
 /mob/living/carbon/slime/attackby(obj/item/W, mob/user)

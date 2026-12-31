@@ -24,9 +24,9 @@
 		return
 
 	if (((MUTATION_CLUMSY in user.mutations) || (HAS_TRAIT(user, TRAIT_CLUMSY))) && prob(50))
-		user.visible_message("<span class='notice'>\The [user] runs \the [scanner] over the floor.")
+		user.visible_message(SPAN_NOTICE("\The [user] runs \the [scanner] over the floor."), SPAN_NOTICE("You run \the [scanner] over the floor."))
 		to_chat(user, SPAN_NOTICE("<b>Scan results for the floor:</b>"))
-		to_chat(user, "Overall Status: Healthy</span>")
+		to_chat(user, SPAN_NOTICE("Overall Status: Healthy"))
 		return
 
 	var/mob/living/carbon/human/scan_subject = null

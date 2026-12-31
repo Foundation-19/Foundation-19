@@ -95,19 +95,15 @@
 				SPAN_NOTICE("You buckle yourself to \the [src]."),\
 				SPAN_NOTICE("You hear metal clanking."))
 		else
-			M.visible_message(\
-				SPAN_DANGER("\The [M.name] is buckled to \the [src] by \the [user.name]!"),\
-				SPAN_DANGER("You are buckled to \the [src] by \the [user.name]!"),\
-				SPAN_NOTICE("You hear metal clanking."))
+			user.visible_message(SPAN_DANGER("\The [user] buckles \the [M] to \the [src]!"), SPAN_DANGER("You buckle \the [M] to \the [src]!"), blind_message = SPAN_NOTICE("You hear metal clanking."), exclude_mobs = list(M))
+			M.show_message(SPAN_DANGER("\The [user] buckles you to \the [src]!"), VISIBLE_MESSAGE, SPAN_NOTICE("You hear metal clanking."), AUDIBLE_MESSAGE)
 
 /obj/proc/user_unbuckle_mob(mob/user)
 	var/mob/living/M = unbuckle_mob()
 	if(M)
 		if(M != user)
-			M.visible_message(\
-				SPAN_NOTICE("\The [M.name] was unbuckled by \the [user.name]!"),\
-				SPAN_NOTICE("You were unbuckled from \the [src] by \the [user.name]."),\
-				SPAN_NOTICE("You hear metal clanking."))
+			user.visible_message(SPAN_NOTICE("\The [user] unbuckles \the [M] from \the [src]."), SPAN_NOTICE("You unbuckle \the [M] from \the [src]."), blind_message = SPAN_NOTICE("You hear metal clanking."), exclude_mobs = list(M))
+			M.show_message(SPAN_NOTICE("\The [user] unbuckles you from \the [src]."), VISIBLE_MESSAGE, SPAN_NOTICE("You hear metal clanking."), AUDIBLE_MESSAGE)
 		else
 			M.visible_message(\
 				SPAN_NOTICE("\The [M.name] unbuckled themselves!"),\

@@ -25,5 +25,5 @@
 	if(!closet.open())
 		return
 	scooby.forceMove(closet)
-	scooby.visible_message(SPAN_WARNING("[scooby] dives into \the [closet] in a panic!"))
+	scooby.visible_message(SPAN_WARNING("[scooby] dives into \the [closet] in a panic!"), SPAN_WARNING("You dive into \the [closet] in a panic!"))
 	closet.close()

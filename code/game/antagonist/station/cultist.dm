@@ -96,7 +96,10 @@ GLOBAL_DATUM_INIT(cult, /datum/antagonist/cultist, new)
 	to_chat(player.current, SPAN_DANGER("An unfamiliar white light flashes through your mind, cleansing the taint of the dark-one and the memories of your time as his servant with it."))
 	player.ClearMemories(type)
 	if(show_message)
-		player.current.visible_message(SPAN_NOTICE("[player.current] looks like they just reverted to their old faith!"))
+		player.current.visible_message(
+			SPAN_NOTICE("[player.current] looks like they just reverted to their old faith!"),
+			exclude_mobs = list(player.current)
+		)
 	remove_cult_magic(player.current)
 	remove_cultiness(CULTINESS_PER_CULTIST)
 

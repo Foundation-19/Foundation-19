@@ -324,7 +324,18 @@
 	if (target.buckled)
 		to_chat(user, SPAN_WARNING("Unbuckle the subject before attempting to move them."))
 		return
-	user.visible_message(SPAN_NOTICE("\The [user] begins placing \the [target] into \the [src]."), SPAN_NOTICE("You start placing \the [target] into \the [src]."))
+	if(user == target)
+		user.visible_message(
+			SPAN_NOTICE("\The [user] begins climbing into \the [src]."),
+			SPAN_NOTICE("You start climbing into \the [src].")
+		)
+	else
+		user.visible_message(
+			SPAN_NOTICE("\The [user] begins placing \the [target] into \the [src]."),
+			SPAN_NOTICE("You start placing \the [target] into \the [src]."),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_NOTICE("\The [user] begins placing you into \the [src]."), VISIBLE_MESSAGE)
 	if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25))
 		return
 	put_mob(target)

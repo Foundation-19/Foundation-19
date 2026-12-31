@@ -10,9 +10,9 @@
 	health = 20
 	movement_cooldown = 4
 	turns_per_move = 4
-	response_help = "pets the"
-	response_disarm = "gently pushes aside the"
-	response_harm = "hits the"
+	response_help = "pets"
+	response_disarm = "gently pushes aside"
+	response_harm = "hits"
 	break_stuff_probability = 0
 	faction = "vagrant"
 	harm_intent_damage = 3
@@ -51,7 +51,7 @@
 			V.update_icon()
 			H.Weaken(1)
 			H.Stun(1)
-			H.visible_message(SPAN_DANGER("\the [src] latches onto \the [H], pulsating!"))
+			H.visible_message(SPAN_DANGER("\The [src] latches onto \the [H], pulsating!"), SPAN_DANGER("\The [src] latches onto you, pulsating!"))
 			V.forceMove(V.gripping.loc)
 
 /mob/living/simple_animal/hostile/vagrant/Allow_Spacemove(check_drift = 0)

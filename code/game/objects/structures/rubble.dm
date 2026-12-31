@@ -52,7 +52,7 @@
 		if(!lootleft)
 			to_chat(user, SPAN_WARNING("There's nothing left in this one but unusable garbage..."))
 			return
-		visible_message("[user] starts rummaging through \the [src].")
+		user.visible_message("[user] starts rummaging through \the [src].", "You start rummaging through \the [src].")
 		is_rummaging = 1
 		if(do_after(user, 4 SECONDS, bonus_percentage = 25))
 			var/obj/item/booty = pickweight(loot)
@@ -71,9 +71,9 @@
 
 	if(istype(I, /obj/item/pickaxe))
 		var/obj/item/pickaxe/P = I
-		visible_message("[user] starts clearing away \the [src].")
+		user.visible_message("[user] starts clearing away \the [src].", "You start clearing away \the [src].")
 		if(do_after(user, P.digspeed, src, bonus_percentage = 25))
-			visible_message("[user] clears away \the [src].")
+			user.visible_message("[user] clears away \the [src].", "You clear away \the [src].")
 			if(lootleft && prob(1))
 				var/obj/item/booty = pickweight(loot)
 				booty = new booty(loc)

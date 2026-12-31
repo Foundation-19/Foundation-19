@@ -21,13 +21,22 @@
 		return affected
 
 /decl/surgery_step/dental_implant/begin_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
-		"[user] begins implanting the contents of \the [tool] into [target]'s [affected.name].",
-		"You begin implanting \the [tool] into [target]'s [affected.name].")
+		"[user] begins implanting the contents of \the [tool] into [their] [affected.name].",
+		"You begin implanting \the [tool] into [your] [affected.name].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] begins implanting the contents of \the [tool] into your [affected.name].", VISIBLE_MESSAGE)
 	..()
 
 /decl/surgery_step/dental_implant/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	if(!istype(tool, /obj/item/reagent_containers/pill))
 		return
 	var/obj/item/reagent_containers/pill/pill = tool
@@ -38,8 +47,11 @@
 	LAZYADD(target.dental_implants, pill)
 	add_verb(target, /mob/living/carbon/human/proc/activate_dental_implant)
 	user.visible_message(
-		SPAN_NOTICE("[user] implants \the [pill] beneath [target]'s tooth."),
-		SPAN_NOTICE("You implant \the [pill] beneath [target]'s tooth."))
+		SPAN_NOTICE("[user] implants \the [pill] beneath [their] tooth."),
+		SPAN_NOTICE("You implant \the [pill] beneath [your] tooth."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("[user] implants \the [pill] beneath your tooth."), VISIBLE_MESSAGE)
 
 /decl/surgery_step/dental_implant/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
 	user.visible_message(
@@ -92,24 +104,42 @@
 		return affected
 
 /decl/surgery_step/repair_brain/begin_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
-		"[user] begins carefully mending the tissue deep within [target]'s [affected.name].",
-		"You begin carefully mending the tissue deep within [target]'s [affected.name].")
+		"[user] begins carefully mending the tissue deep within [their] [affected.name].",
+		"You begin carefully mending the tissue deep within [your] [affected.name].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] begins carefully mending the tissue deep within your [affected.name].", VISIBLE_MESSAGE)
 	target.custom_pain("Your [affected.name] throbs with searing pain!", 100, affecting = affected)
 	..()
 
 /decl/surgery_step/repair_brain/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	target.adjustBrainLoss(-heal_per_iteration)
 	user.visible_message(
-		SPAN_NOTICE("[user] has repaired some of the damage within [target]'s [affected.name]."),
-		SPAN_NOTICE("You have repaired some of the damage within [target]'s [affected.name]."))
+		SPAN_NOTICE("[user] has repaired some of the damage within [their] [affected.name]."),
+		SPAN_NOTICE("You have repaired some of the damage within [your] [affected.name]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("[user] has repaired some of the damage within your [affected.name]."), VISIBLE_MESSAGE)
 
 /decl/surgery_step/repair_brain/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
-		SPAN_WARNING("[user]'s hand slips, further injuring [target]'s [affected.name]!"),
-		SPAN_WARNING("Your hand slips, further injuring [target]'s [affected.name]!"))
+		SPAN_WARNING("[user]'s hand slips, further injuring [their] [affected.name]!"),
+		SPAN_WARNING("Your hand slips, further injuring [your] [affected.name]!"),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, further injuring your [affected.name]!"), VISIBLE_MESSAGE)
 	target.adjustBrainLoss(5)
 	affected.take_external_damage(3, used_weapon = tool)

@@ -36,7 +36,7 @@
 	duration = 30 SECONDS
 
 /datum/genetics/side_effect/genetic_burn/start(mob/living/carbon/human/H)
-	H.visible_message("<B>\The [H]</B> starts turning very red...")
+	H.visible_message("<B>\The [H]</B> starts turning very red...", "You start turning very red...")
 
 /datum/genetics/side_effect/genetic_burn/finish(mob/living/carbon/human/H)
 	if(!H.reagents.has_reagent(/datum/reagent/medicine/dexalin))
@@ -52,7 +52,7 @@
 	duration = 1 MINUTE
 
 /datum/genetics/side_effect/bone_snap/start(mob/living/carbon/human/H)
-	H.visible_message("<B>\The [H]</B>'s limbs start shivering uncontrollably.")
+	H.visible_message("<B>\The [H]</B>'s limbs start shivering uncontrollably.", "Your limbs start shivering uncontrollably.")
 /datum/genetics/side_effect/bone_snap/finish(mob/living/carbon/human/H)
 	if(!H.reagents.has_reagent(/datum/reagent/medicine/bicaridine))
 		var/organ_name = pick(BP_ALL_LIMBS)
@@ -68,7 +68,7 @@
 	duration = 30 SECONDS
 
 /datum/genetics/side_effect/confuse/start(mob/living/carbon/human/H)
-	H.visible_message("<B>\The [H]</B> drools.")
+	H.visible_message("<B>\The [H]</B> drools.", "You drool.")
 
 /datum/genetics/side_effect/confuse/finish(mob/living/carbon/human/H)
 	if(!H.reagents.has_reagent(/datum/reagent/medicine/dylovene))

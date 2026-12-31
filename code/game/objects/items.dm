@@ -635,7 +635,7 @@ var/list/global/slot_flags_enumeration = list(
 		parry_chance = max(0, parry_chance - 10 * attacker.get_skill_difference(SKILL_COMBAT, user))
 	if(parry_chance)
 		if(default_parry_check(user, attacker, damage_source) && prob(parry_chance))
-			user.visible_message(SPAN_DANGER("\The [user] parries [attack_text] with \the [src]!"))
+			user.visible_message(SPAN_DANGER("\The [user] parries [attack_text] with \the [src]!"), SPAN_DANGER("You parry [attack_text] with \the [src]!"))
 			playsound(user.loc, 'sounds/weapons/punchmiss.ogg', 50, 1)
 			on_parry(damage_source)
 			return 1
@@ -661,7 +661,7 @@ var/list/global/slot_flags_enumeration = list(
 	if(!istype(attacker))
 		return 0
 	attacker.apply_damage(force, damtype, attacker.hand ? BP_L_HAND : BP_R_HAND, used_weapon = src)
-	attacker.visible_message(SPAN_DANGER("[attacker] hurts \his hand on [src]!"))
+	attacker.visible_message(SPAN_DANGER("[attacker] hurts \his hand on [src]!"), SPAN_DANGER("You hurt your hand on [src]!"))
 	playsound(target, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 	playsound(target, hitsound, 50, 1, -1)
 	return 1
@@ -866,7 +866,10 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	RegisterSignal(user, COMSIG_SET_STAT, TYPE_PROC_REF(/obj/item, unzoom))
 	user.RegisterSignal(src, COMSIG_DROPPED_ITEM, TYPE_PROC_REF(/mob/living, unzoom))
 
-	user.visible_message("\The [user] peers through [zoomdevicename ? "the [zoomdevicename] of [src]" : "[src]"].")
+	user.visible_message(
+		"\The [user] peers through [zoomdevicename ? "the [zoomdevicename] of [src]" : "[src]"].",
+		"You peer through [zoomdevicename ? "the [zoomdevicename] of [src]" : "[src]"]."
+	)
 
 /mob/living/proc/unzoom(obj/item/I)
 	if(I)
@@ -902,7 +905,10 @@ modules/mob/living/carbon/human/life.dm if you die, you will be zoomed out.
 	var/mob/living/carbon/human/H = user
 	if(istype(H))
 		H.handle_vision()
-	user.visible_message("[zoomdevicename ? "\The [user] looks up from [src]" : "\The [user] lowers [src]"].")
+	user.visible_message(
+		"[zoomdevicename ? "\The [user] looks up from [src]" : "\The [user] lowers [src]"].",
+		"[zoomdevicename ? "You look up from [src]" : "You lower [src]"]."
+	)
 
 /obj/item/proc/pwr_drain()
 	return 0 // Process Kill

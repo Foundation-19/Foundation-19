@@ -78,10 +78,29 @@
 			var/zone = user.zone_sel.selecting
 			var/parsed = parse_zone(zone)
 
-			visible_message(SPAN_DANGER("[user] begins ironing [src.buckled_mob]'s [parsed]!"), SPAN_DANGER("You begin ironing [buckled_mob]'s [parsed]!"))
+			if(user == buckled_mob)
+				user.visible_message(
+					SPAN_DANGER("[user] begins ironing [user.p_their()] [parsed]!"),
+					SPAN_DANGER("You begin ironing your [parsed]!")
+				)
+			else
+				user.visible_message(
+					SPAN_DANGER("[user] begins ironing [buckled_mob]'s [parsed]!"),
+					SPAN_DANGER("You begin ironing [buckled_mob]'s [parsed]!"),
+					exclude_mobs = list(buckled_mob)
+				)
+				buckled_mob.show_message(SPAN_DANGER("[user] begins ironing your [parsed]!"), VISIBLE_MESSAGE)
 			if(!do_after(user, 5 SECONDS, src, bonus_percentage = 25))
 				return
-			visible_message(SPAN_DANGER("[user] irons [src.buckled_mob]'s [parsed]!"), SPAN_DANGER("You iron [buckled_mob]'s [parsed]!"))
+			if(user == buckled_mob)
+				user.visible_message(SPAN_DANGER("[user] irons [user.p_their()] [parsed]!"), SPAN_DANGER("You iron your [parsed]!"))
+			else
+				user.visible_message(
+					SPAN_DANGER("[user] irons [buckled_mob]'s [parsed]!"),
+					SPAN_DANGER("You iron [buckled_mob]'s [parsed]!"),
+					exclude_mobs = list(buckled_mob)
+				)
+				buckled_mob.show_message(SPAN_DANGER("[user] irons your [parsed]!"), VISIBLE_MESSAGE)
 
 			var/obj/item/organ/external/affecting = H.get_organ(zone)
 			affecting.take_external_damage(0, 15, used_weapon = "Hot metal")
@@ -97,11 +116,11 @@
 			to_chat(user, SPAN_NOTICE("There isn't anything on the ironing board."))
 			return
 
-		visible_message("[user] begins ironing [cloth].")
+		user.visible_message("[user] begins ironing [cloth].", "You begin ironing [cloth].")
 		if(!do_after(user, 5 SECONDS, src, bonus_percentage = 25))
 			return
 
-		visible_message("[user] finishes ironing [cloth].")
+		user.visible_message("[user] finishes ironing [cloth].", "You finish ironing [cloth].")
 		cloth.ironed_state = WRINKLES_NONE
 		return
 

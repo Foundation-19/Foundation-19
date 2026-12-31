@@ -77,7 +77,7 @@
 /obj/structure/closet/body_bag/cryobag/proc/get_saturation()
 	return -155 * (1 - stasis_power/initial(stasis_power))
 
-/obj/structure/closet/body_bag/cryobag/fold(user)
+/obj/structure/closet/body_bag/cryobag/fold(mob/user)
 	var/obj/item/bodybag/cryobag/folded = ..()
 	if(istype(folded))
 		folded.stasis_power = stasis_power

@@ -36,7 +36,10 @@
 		return FALSE
 
 	set_pin_data(IC_OUTPUT, 3, passkey)
-	user.visible_message(SPAN_NOTICE("\The [user] swipes \the [I] onto \the [get_object()]'s card reader."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] swipes \the [I] onto \the [get_object()]'s card reader."),
+		SPAN_NOTICE("You swipe \the [I] onto \the [get_object()]'s card reader.")
+	)
 	push_data()
 	activate_pin(1)
 	return TRUE

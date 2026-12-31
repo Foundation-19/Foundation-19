@@ -37,7 +37,14 @@
 				return
 
 			var/time = 2.5 SECONDS
-			user.visible_message(SPAN_WARNING("[user] is trying to squirt something into [target]'s eyes!"))
+			var/mob/squirted = target == user ? null : target // null when using it on yourself~
+			var/their_eyes = squirted ? "[target]'s eyes" : "[user.p_their()] own eyes"
+			user.visible_message(
+				SPAN_WARNING("[user] is trying to squirt something into [their_eyes]!"),
+				SPAN_WARNING("You are trying to squirt something into [squirted ? their_eyes : "your own eyes"]!"),
+				exclude_mobs = list(squirted)
+			)
+			squirted?.show_message(SPAN_WARNING("[user] is trying to squirt something into your eyes!"), VISIBLE_MESSAGE)
 
 			if(!do_after(user, time, target, bonus_percentage = 25))
 				return
@@ -58,7 +65,12 @@
 
 				if(safe_thing)
 					trans = reagents.splash(safe_thing, amount_per_transfer_from_this, max_spill=30)
-					user.visible_message(SPAN_WARNING("[user] tries to squirt something into [target]'s eyes, but fails!"), SPAN_NOTICE("You transfer [trans] units of the solution."))
+					user.visible_message(
+						SPAN_WARNING("[user] tries to squirt something into [their_eyes], but fails!"),
+						SPAN_NOTICE("You transfer [trans] units of the solution."),
+						exclude_mobs = list(squirted)
+					)
+					squirted?.show_message(SPAN_WARNING("[user] tries to squirt something into your eyes, but fails!"), VISIBLE_MESSAGE)
 					return
 
 			var/mob/living/M = target
@@ -68,7 +80,12 @@
 			var/spill_amt = M.incapacitated()? 0 : 30
 			trans += reagents.splash(target, reagents.total_volume/2, max_spill = spill_amt)
 			trans += reagents.trans_to_mob(target, reagents.total_volume/2, CHEM_BLOOD) //I guess it gets into the bloodstream through the eyes or something
-			user.visible_message(SPAN_WARNING("[user] squirts something into [target]'s eyes!"), SPAN_NOTICE("You transfer [trans] units of the solution."))
+			user.visible_message(
+				SPAN_WARNING("[user] squirts something into [their_eyes]!"),
+				SPAN_NOTICE("You transfer [trans] units of the solution."),
+				exclude_mobs = list(squirted)
+			)
+			squirted?.show_message(SPAN_WARNING("[user] squirts something into your eyes!"), VISIBLE_MESSAGE)
 
 
 			return

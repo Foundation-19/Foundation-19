@@ -15,9 +15,9 @@
 	attacktext = list("bitten")
 	attack_sound = 'sounds/weapons/bite.ogg'
 
-	response_help = "pets the"
-	response_disarm = "gently pushes aside the"
-	response_harm = "hits the"
+	response_help = "pets"
+	response_disarm = "gently pushes aside"
+	response_harm = "hits"
 
 	harm_intent_damage = 10
 
@@ -37,7 +37,7 @@
 		var/mob/living/L = A
 		if(prob(scare_chance))
 			L.Stun(1)
-			L.visible_message(SPAN_DANGER("\the [src] scares \the [L]!"))
+			L.visible_message(SPAN_DANGER("\The [src] scares \the [L]!"), SPAN_DANGER("\The [src] scares you!"))
 
 // Spookiest of bats
 /mob/living/simple_animal/hostile/scarybat/cult

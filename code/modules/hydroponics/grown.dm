@@ -185,15 +185,15 @@
 			else if(seed.chems)
 				if(isHatchet(W))
 					if(!isnull(seed.chems[/datum/reagent/woodpulp]))
-						user.visible_message(SPAN_NOTICE("\The [user] makes planks out of \the [src]."))
+						user.visible_message(SPAN_NOTICE("\The [user] makes planks out of \the [src]."), SPAN_NOTICE("You make planks out of \the [src]."))
 						new /obj/item/stack/material/wood(user.loc)
 						qdel(src)
 					else if(!isnull(seed.chems[/datum/reagent/bamboo]))
-						user.visible_message(SPAN_NOTICE("\The [user] makes planks out of \the [src]."))
+						user.visible_message(SPAN_NOTICE("\The [user] makes planks out of \the [src]."), SPAN_NOTICE("You make planks out of \the [src]."))
 						new /obj/item/stack/material/wood/bamboo(user.loc)
 						qdel(src)
 					else if(!isnull(seed.chems[/datum/reagent/resinpulp]))
-						user.visible_message(SPAN_NOTICE("\The [user] makes resin slabs out of \the [src]."))
+						user.visible_message(SPAN_NOTICE("\The [user] makes resin slabs out of \the [src]."), SPAN_NOTICE("You make resin slabs out of \the [src]."))
 						new /obj/item/stack/material/wood/vox(user.loc)
 						qdel(src)
 					return
@@ -248,7 +248,7 @@
 		return
 
 	if(user.a_intent == I_HURT)
-		user.visible_message(SPAN_DANGER("\The [user] squashes \the [src]!"))
+		user.visible_message(SPAN_DANGER("\The [user] squashes \the [src]!"), SPAN_DANGER("You squash \the [src]!"))
 		seed.thrown_at(src,user)
 		sleep(-1)
 		if(src) qdel(src)

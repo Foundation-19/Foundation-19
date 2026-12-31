@@ -42,7 +42,10 @@
 
 	if((volume <= 0.55) && !isamnesticized)
 		isamnesticized = TRUE
-		M.visible_message(SPAN_WARNING("[M] looks confused for a moment."))
+		M.visible_message(
+			SPAN_WARNING("[M] looks confused for a moment."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>Your recent memories are fading away... You completely forget the last [round(M.chem_doses[type], 1) * 2] minutes.</font>")
 		apply_amnestic_cure(M, "A")
 		// Forgetting the memory erases its psychological scar. Late
@@ -71,7 +74,10 @@
 /datum/reagent/medicine/amnestics/classb/affect_blood(mob/living/carbon/M, removed)
 	if((volume <= 0.25) && !isamnesticized)
 		isamnesticized = TRUE
-		M.visible_message(SPAN_WARNING("[M] looks confused."))
+		M.visible_message(
+			SPAN_WARNING("[M] looks confused."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>Your memories are melting away... You have lost all memory of the last [round(M.chem_doses[type], 1)] days.</font>")
 		apply_amnestic_cure(M, "B")
 		// A deeper wipe: clears more of the accumulated scars.
@@ -100,7 +106,10 @@
 
 	if(M.chem_doses[type] >= 4.8 && !isamnesticized)
 		isamnesticized = TRUE
-		M.visible_message(SPAN_WARNING("[M] looks deeply confused."))
+		M.visible_message(
+			SPAN_WARNING("[M] looks deeply confused."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>Your memories are disappearing rapidly... You completely forget the existence of the anomalous, the Foundation, and anything else supernatural.</font>")
 		apply_amnestic_cure(M, "C")
 		// Full-spectrum wipe: the strongest therapeutic effect.
@@ -135,7 +144,10 @@
 /datum/reagent/medicine/amnestics/classe/affect_blood(mob/living/carbon/M, removed)
 	if(M.chem_doses[type] >= 4.8 && !isamnesticized)
 		isamnesticized = TRUE
-		M.visible_message(SPAN_WARNING("[M] looks calmer and more relaxed."))
+		M.visible_message(
+			SPAN_WARNING("[M] looks calmer and more relaxed."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>Your memories alter irreparably... All of a sudden, the anomalous just feels like a normal part of your world, something not worth even mentioning.</font>")
 		// Normalization: anomalies stop being stressors, scars settle.
 		var/mob/living/carbon/human/MH = M
@@ -200,7 +212,10 @@
 /datum/reagent/medicine/amnestics/classg/affect_blood(mob/living/carbon/M, removed)
 	if(M.chem_doses[type] >= 4.8 && !isamnesticized)
 		isamnesticized = TRUE
-		M.visible_message(SPAN_WARNING("[M] looks like \he just woke up from a dream."))
+		M.visible_message(
+			SPAN_WARNING("[M] looks like \he just woke up from a dream."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'> Your memories alter irreparably... You remember strange things happening, but it all must have just been an overactive imagination.</font>") //TODO
 
 	M.add_chemical_effect(CE_SEDATE, 1) //sedative logic stolen from chloral hydrate.
@@ -232,12 +247,18 @@
 
 	if((volume > 0.25) && !isamnesticized) //Upon initial check, inform about amnestic
 		isamnesticized = TRUE
-		M.visible_message(SPAN_WARNING("[M]'s eyes grow dim."))
+		M.visible_message(
+			SPAN_WARNING("[M]'s eyes grow dim."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>It feels like a haze falls in your head... You can remember everything just fine, but you'll forget what happens later on.</font>")
 
 	if((volume <= 0.25) && isamnesticized) //Once the amnestic wears off, re-inform about memory regain
 		isamnesticized = FALSE
-		M.visible_message(SPAN_WARNING("[M]'s eyes regain their focus."))
+		M.visible_message(
+			SPAN_WARNING("[M]'s eyes regain their focus."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>Your mind feels a lot clearer, but... You can't recall the last [2 * round(M.chem_doses[type], 1) / metabolism] seconds.</font>")
 
 	if(prob(1))
@@ -261,12 +282,18 @@
 
 	if((volume > 0.25) && !isamnesticized) //Upon initial check, inform about amnestic
 		isamnesticized = TRUE
-		M.visible_message(SPAN_WARNING("[M] looks confused and scared, and \his eyes dart from side to side."))
+		M.visible_message(
+			SPAN_WARNING("[M] looks confused and scared, and \his eyes dart from side to side."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>You feel your memories slide beyond your gasp... You've lost the ability to remember anything for the next [2 * round(volume, 1) / metabolism] seconds.</font>")
 
 	if((volume <= 0.25) && isamnesticized) //Once the amnestic wears off, re-inform about memory regain
 		isamnesticized = FALSE
-		M.visible_message(SPAN_WARNING("[M]'s eyes noticably recognize \his surroundings."))
+		M.visible_message(
+			SPAN_WARNING("[M]'s eyes noticably recognize \his surroundings."),
+			exclude_mobs = list(M)
+		)
 		to_chat(M, "<font size='5' color='red'>Your memories suddenly rush back into place... You can remember your past again.</font>")
 
 	if(prob(1))

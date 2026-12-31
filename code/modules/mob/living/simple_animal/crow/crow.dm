@@ -83,7 +83,12 @@
 			if(removed)
 				removed.dropInto(loc)
 				usr.put_in_hands(removed)
-				visible_message(SPAN_NOTICE("\The [usr] removes \the [removed] from \the [src]'s [params["slot"]]."))
+				visible_message(
+					SPAN_NOTICE("\The [usr] removes \the [removed] from \the [src]'s [params["slot"]]."),
+					SPAN_NOTICE("\The [usr] removes \the [removed] from your [params["slot"]]."),
+					exclude_mobs = list(usr)
+				)
+				usr.show_message(SPAN_NOTICE("You remove \the [removed] from \the [src]'s [params["slot"]]."), VISIBLE_MESSAGE)
 				update_icon()
 			else
 				to_chat(usr, SPAN_WARNING("There is nothing to remove from \the [src]'s [params["slot"]]."))
@@ -116,7 +121,12 @@
 					messenger_bag = equipping
 			if(!user.unEquip(equipping, src))
 				return TRUE
-			visible_message(SPAN_NOTICE("\The [user] places \the [equipping] on to \the [src]'s [params["slot"]]."))
+			visible_message(
+				SPAN_NOTICE("\The [user] places \the [equipping] on to \the [src]'s [params["slot"]]."),
+				SPAN_NOTICE("\The [user] places \the [equipping] on to your [params["slot"]]."),
+				exclude_mobs = list(user)
+			)
+			user.show_message(SPAN_NOTICE("You place \the [equipping] on to \the [src]'s [params["slot"]]."), VISIBLE_MESSAGE)
 			update_icon()
 			return TRUE
 	return FALSE

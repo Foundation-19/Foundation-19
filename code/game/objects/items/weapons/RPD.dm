@@ -151,7 +151,10 @@ GLOBAL_LIST_INIT(rpd_pipe_selection_skilled, list(
 		if(user.skill_fail_prob(SKILL_ATMOS, 80, SKILL_TRAINED))
 			var/C = pick(GLOB.rpd_pipe_selection)
 			P = pick(GLOB.rpd_pipe_selection[C])
-			user.visible_message(SPAN_WARNING("[user] cluelessly fumbles with \the [src]."))
+			user.visible_message(
+				SPAN_WARNING("[user] cluelessly fumbles with \the [src]."),
+				SPAN_WARNING("You cluelessly fumble with \the [src].")
+			)
 		var/turf/T = get_turf(A)
 		if(!T.Adjacent(src.loc)) return		//checks so it can't pipe through window and such
 
@@ -186,7 +189,10 @@ GLOBAL_LIST_INIT(rpd_pipe_selection_skilled, list(
 
 /obj/item/rpd/proc/recycle(obj/item/W,mob/user)
 	if(!user.skill_check(SKILL_ATMOS,SKILL_BASIC))
-		user.visible_message("[user] struggles with \the [src], as they futilely jam \the [W] against it")
+		user.visible_message(
+			"[user] struggles with \the [src], as they futilely jam \the [W] against it",
+			"You struggle with \the [src], as you futilely jam \the [W] against it"
+		)
 		return
 	playsound(src.loc, 'sounds/effects/pop.ogg', 50, 1)
 	qdel(W)

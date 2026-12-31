@@ -90,7 +90,11 @@
 	// cooldown_ability(ability_cooldown)
 	for(var/mob/living/carbon/human/H in get_turf(src))
 		H.attackby(natural_weapon, src)
-		visible_message(SPAN_DANGER("\The [src] tears into \the [H] from below!"))
+		visible_message(
+			SPAN_DANGER("\The [src] tears into \the [H] from below!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("\The [src] tears into you from below!"), VISIBLE_MESSAGE)
 		H.Weaken(1)
 
 /mob/living/simple_animal/hostile/antlion/proc/process_healing()

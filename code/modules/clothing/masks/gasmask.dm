@@ -39,9 +39,9 @@
 
 /obj/item/clothing/mask/gas/attack_self(mob/user)
 	if(clogged)
-		user.visible_message(SPAN_NOTICE("\The [user] begins unclogging the intakes of \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] begins unclogging the intakes of \the [src]."), SPAN_NOTICE("You begin unclogging the intakes of \the [src]."))
 		if(do_after(user, 12 SECONDS, bonus_percentage = 25) && clogged)
-			user.visible_message(SPAN_NOTICE("\The [user] has unclogged \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] has unclogged \the [src]."), SPAN_NOTICE("You have unclogged \the [src]."))
 			clogged = FALSE
 		return
 	. = ..()

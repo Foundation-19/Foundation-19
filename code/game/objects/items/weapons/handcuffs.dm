@@ -76,7 +76,13 @@
 		to_chat(user, SPAN_DANGER("\The [src] won't fit around \the [H.gloves]!"))
 		return 0
 
-	user.visible_message(SPAN_DANGER("\The [user] is attempting to put [cuff_type] on \the [H]!"))
+	user.visible_message(
+		SPAN_DANGER("\The [user] is attempting to put [cuff_type] on \the [H]!"),
+		SPAN_DANGER("You are attempting to put [cuff_type] on \the [H]!"),
+		exclude_mobs = H == user ? null : list(H)
+	)
+	if(H != user)
+		H.show_message(SPAN_DANGER("\The [user] is attempting to put [cuff_type] on you!"), VISIBLE_MESSAGE)
 
 	if(!do_after(user, 4 SECONDS, target, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25))
 		return 0
@@ -96,7 +102,13 @@
 	user.setClickCooldown(CLICK_CD_ATTACK)
 	user.do_attack_animation(H)
 
-	user.visible_message(SPAN_DANGER("\The [user] has put [cuff_type] on \the [H]!"))
+	user.visible_message(
+		SPAN_DANGER("\The [user] has put [cuff_type] on \the [H]!"),
+		SPAN_DANGER("You have put [cuff_type] on \the [H]!"),
+		exclude_mobs = H == user ? null : list(H)
+	)
+	if(H != user)
+		H.show_message(SPAN_DANGER("\The [user] has put [cuff_type] on you!"), VISIBLE_MESSAGE)
 
 	// Apply cuffs.
 	target.equip_to_slot(cuffs,slot_handcuffed)

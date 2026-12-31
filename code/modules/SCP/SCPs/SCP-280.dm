@@ -61,7 +61,7 @@
 	if(!is_dark(our_turf))
 		adjustBruteLoss(10 * lumcount)
 		if((world.time - damage_message_cooldown) > 2 SECONDS)
-			visible_message(SPAN_WARNING("[src] is singed by the light!"))
+			visible_message(SPAN_WARNING("[src] is singed by the light!"), SPAN_WARNING("You are singed by the light!"))
 			damage_message_cooldown = world.time
 
 	check_containment_status()

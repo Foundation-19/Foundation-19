@@ -279,7 +279,10 @@
 	S.reflect_burst_cooldown = world.time + 60 SECONDS
 	S.reflect_burst_active = TRUE
 	S.damage_reflection_ratio = 2.0
-	S.visible_message(SPAN_DANGER("[S]'s cybernetic limbs hum with an ominous resonance!"))
+	S.visible_message(
+		SPAN_DANGER("[S]'s cybernetic limbs hum with an ominous resonance!"),
+		SPAN_DANGER("Your cybernetic limbs hum with an ominous resonance!")
+	)
 	to_chat(S, SPAN_NOTICE("Your reflective field surges! Double reflection for 8 seconds."))
 	playsound(S, 'sounds/weapons/punch1.ogg', 50, TRUE)
 	addtimer(CALLBACK(S, TYPE_PROC_REF(/mob/living/carbon/human/scp073, end_reflect_burst)), 8 SECONDS)
@@ -329,7 +332,12 @@
 
 	if(istype(chosen, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = chosen
-		S.visible_message(SPAN_DANGER("[S] reaches out toward [H], and [H.p_their()] equipment crumbles!"))
+		S.visible_message(
+			SPAN_DANGER("[S] reaches out toward [H], and [H.p_their()] equipment crumbles!"),
+			SPAN_DANGER("You reach out toward [H], and [H.p_their()] equipment crumbles!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("[S] reaches out toward you, and your equipment crumbles!"), VISIBLE_MESSAGE)
 		var/decayed = 0
 		for(var/obj/item/I in H.contents)
 			if(istype(I, /obj/item/clothing) || istype(I, /obj/item/reagent_containers/food))
@@ -377,7 +385,12 @@
 	if(!target || QDELETED(target))
 		S.memory_wipe_cooldown = 0
 		return
-	S.visible_message(SPAN_WARNING("[S] focuses on [target], and [target.p_their()] eyes go blank!"))
+	S.visible_message(
+		SPAN_WARNING("[S] focuses on [target], and [target.p_their()] eyes go blank!"),
+		SPAN_WARNING("You focus on [target], and [target.p_their()] eyes go blank!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_WARNING("[S] focuses on you, and your eyes go blank!"), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_USERDANGER("Your mind goes completely blank -- you can't remember who you are!"))
 	target.adjust_confusion(45 SECONDS)
 	if(target.sanity)
@@ -403,7 +416,7 @@
 /datum/action/scp073_decay_pulse/Activate()
 	var/mob/living/carbon/human/scp073/S = owner
 	S.decay_pulse_cooldown = world.time + 45 SECONDS
-	S.visible_message(SPAN_DANGER("[S] emits a wave of unnatural decay!"))
+	S.visible_message(SPAN_DANGER("[S] emits a wave of unnatural decay!"), SPAN_DANGER("You emit a wave of unnatural decay!"))
 	playsound(S, 'sounds/effects/ghost.ogg', 40, TRUE)
 	var/decayed_count = 0
 	for(var/obj/structure/flora/F in range(S.decay_radius, S))

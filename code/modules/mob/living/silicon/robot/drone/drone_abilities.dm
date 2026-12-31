@@ -26,7 +26,12 @@
 
 	if(istype(H) && Adjacent(H) && (usr == H) && (H.a_intent == "grab") && hat && !(H.l_hand && H.r_hand))
 		H.put_in_hands(hat)
-		H.visible_message(SPAN_DANGER("\The [H] removes \the [src]'s [hat]."))
+		H.visible_message(
+			SPAN_DANGER("\The [H] removes \the [src]'s [hat]."),
+			SPAN_DANGER("You remove \the [src]'s [hat]."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_DANGER("\The [H] removes your [hat]."), VISIBLE_MESSAGE)
 		hat = null
 		update_icons()
 		return

@@ -33,7 +33,7 @@
 	var/type = pick(possible_spawns)
 	var/mob/living/L = new type(get_turf(targets[1]))
 	L.faction = holder.faction
-	L.visible_message(SPAN_WARNING("\A [L] escapes from the portal!"))
+	L.visible_message(SPAN_WARNING("\A [L] escapes from the portal!"), SPAN_WARNING("You escape from the portal!"))
 
 /datum/spell/tear_veil/after_spell(list/targets)
 	qdel(targets[1])

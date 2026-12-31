@@ -33,7 +33,10 @@
 				split_into_nymphs(H) // plop
 			else
 				to_chat(H, "You feel a pang of loss as \the [src] splits away from your gestalt.")
-				H.visible_message("\The [src] wriggles out of the depths of \the [H] and plops to the ground.")
+				H.visible_message(
+					"\The [src] wriggles out of the depths of \the [H] and plops to the ground.",
+					exclude_mobs = list(H)
+				)
 				dropInto(loc)
 			return
 

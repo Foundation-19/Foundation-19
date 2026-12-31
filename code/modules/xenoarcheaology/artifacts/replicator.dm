@@ -155,5 +155,5 @@
 	if(!user.unEquip(W, src))
 		return
 	stored_materials.Add(W)
-	src.visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."))
+	user.visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."), SPAN_NOTICE("You insert \the [W] into \the [src]."))
 

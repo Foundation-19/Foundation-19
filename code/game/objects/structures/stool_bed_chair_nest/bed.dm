@@ -128,7 +128,12 @@
 	else if(istype(W, /obj/item/grab))
 		var/obj/item/grab/G = W
 		var/mob/living/affecting = G.affecting
-		user.visible_message(SPAN_NOTICE("[user] attempts to buckle [affecting] into \the [src]!"))
+		user.visible_message(
+			SPAN_NOTICE("[user] attempts to buckle [affecting] into \the [src]!"),
+			SPAN_NOTICE("You attempt to buckle [affecting] into \the [src]!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_NOTICE("[user] attempts to buckle you into \the [src]!"), VISIBLE_MESSAGE)
 		if(do_after(user, 3 SECONDS, src, bonus_percentage = 25))
 			if(user_buckle_mob(affecting, user))
 				qdel(W)
@@ -241,7 +246,7 @@
 		..()
 
 /obj/structure/bed/roller/proc/collapse()
-	visible_message("[usr] collapses [src].")
+	usr.visible_message("[usr] collapses [src].", "You collapse [src].")
 	new item_form_type(get_turf(src))
 	qdel(src)
 

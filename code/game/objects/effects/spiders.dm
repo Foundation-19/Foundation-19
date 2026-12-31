@@ -24,7 +24,7 @@
 /obj/effect/spider/spiderling/attack_hand(mob/living/carbon/human/user)
 	user.setClickCooldown(CLICK_CD_ATTACK)
 	if(user.a_intent == I_HURT)
-		user.visible_message(SPAN_WARNING("\the [user] attacked \the [src]"))
+		user.visible_message(SPAN_WARNING("\The [user] attacks \the [src]."), SPAN_WARNING("You attack \the [src]."))
 		disturbed()
 		health -= 1
 		healthcheck()
@@ -34,9 +34,9 @@
 	user.setClickCooldown(CLICK_CD_ATTACK)
 
 	if(W.attack_verb.len)
-		visible_message(SPAN_WARNING("\The [src] have been [pick(W.attack_verb)] with \the [W][(user ? " by [user]." : ".")]"))
+		user.visible_message(SPAN_WARNING("\The [src] have been [pick(W.attack_verb)] with \the [W] by [user]."), SPAN_WARNING("You attack \the [src] with \the [W]."))
 	else
-		visible_message(SPAN_WARNING("\The [src] have been attacked with \the [W][(user ? " by [user]." : ".")]"))
+		user.visible_message(SPAN_WARNING("\The [src] have been attacked with \the [W] by [user]."), SPAN_WARNING("You attack \the [src] with \the [W]."))
 
 	var/damage = W.force / 4.0
 

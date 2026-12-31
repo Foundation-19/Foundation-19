@@ -214,7 +214,7 @@
 	if(IsEnraged())
 		open_time = max(0, open_time * 0.2)
 
-	A.visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"))
+	visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"), SPAN_WARNING("You begin to pry open \the [A]!"))
 	if(open_time > 0.5 SECONDS)
 		playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 	door_cooldown = world.time + open_time // To avoid sound spam
@@ -224,7 +224,7 @@
 
 	if(istype(A, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/DB = A
-		DB.visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"))
+		visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"), SPAN_DANGER("You forcefully open \the [DB]!"))
 		DB.force_open()
 		return
 
@@ -234,7 +234,10 @@
 		AR.welded = FALSE
 	A.set_broken(TRUE)
 	var/check = A.open(TRUE)
-	visible_message("\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]")
+	visible_message(
+		"\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]",
+		"You slice \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]"
+	)
 
 //Overrides
 
@@ -347,7 +350,12 @@
 			if(ismonkey(L))
 				nutr = round(max_satiety * 0.05)
 			playsound(src, 'sounds/scp/2427/consume.ogg', rand(15, 35), TRUE)
-			visible_message(SPAN_DANGER("[src] consumes [L]!"))
+			visible_message(
+				SPAN_DANGER("[src] consumes [L]!"),
+				SPAN_DANGER("You consume [L]!"),
+				exclude_mobs = list(L)
+			)
+			L.show_message(SPAN_DANGER("[src] consumes you!"), VISIBLE_MESSAGE)
 			L.gib()
 			AdjustSatiety(nutr)
 			adjustBruteLoss(-nutr * 1.5) // PLEASE never set this above 1.5x; else 2427 can easily push through blockades due to how efficient this was before.

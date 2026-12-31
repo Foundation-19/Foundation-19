@@ -56,15 +56,35 @@
 	if(ishuman(M) && isliving(user))
 		if(user.a_intent == I_HELP)
 			if(user.zone_sel && user.zone_sel.selecting == BP_CHEST)
-				user.visible_message("\The [user] places \the [src] against \the [M]'s chest and listens attentively.",
-									 "You place \the [src] against \the [M]'s chest and begin listening.")
+				if(user == M)
+					user.visible_message(
+						"\The [user] places \the [src] against [user.p_their()] chest and listens attentively.",
+						"You place \the [src] against your chest and begin listening."
+					)
+				else
+					user.visible_message(
+						"\The [user] places \the [src] against \the [M]'s chest and listens attentively.",
+						"You place \the [src] against \the [M]'s chest and begin listening.",
+						exclude_mobs = list(M)
+					)
+					M.show_message("\The [user] places \the [src] against your chest and listens attentively.", VISIBLE_MESSAGE)
 				if(do_after(user, 2 SECONDS, M, bonus_percentage = 25))
 					diagnose_lungs(M, user)
 					return
 				return
 			var/obj/item/organ/organ = M.get_organ(user.zone_sel ? user.zone_sel.selecting : null)
 			if(organ)
-				user.visible_message("\The [user] places \the [src] against \the [M]'s [organ.name] and listens attentively.",
-									 "You place \the [src] against \the [M]'s [organ.name]. You hear \a [english_list(organ.listen())].")
+				if(user == M)
+					user.visible_message(
+						"\The [user] places \the [src] against [user.p_their()] [organ.name] and listens attentively.",
+						"You place \the [src] against your [organ.name]. You hear \a [english_list(organ.listen())]."
+					)
+				else
+					user.visible_message(
+						"\The [user] places \the [src] against \the [M]'s [organ.name] and listens attentively.",
+						"You place \the [src] against \the [M]'s [organ.name]. You hear \a [english_list(organ.listen())].",
+						exclude_mobs = list(M)
+					)
+					M.show_message("\The [user] places \the [src] against your [organ.name] and listens attentively.", VISIBLE_MESSAGE)
 				return
 	return ..(M,user)

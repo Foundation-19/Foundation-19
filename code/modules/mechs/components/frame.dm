@@ -84,7 +84,10 @@
 		if(is_reinforced == FRAME_REINFORCED)
 			if(!do_after(user, 0.6 SECONDS * user.skill_delay_mult(SKILL_DEVICES), bonus_percentage = 25) || !material)
 				return
-			user.visible_message(SPAN_NOTICE("\The [user] crowbars the reinforcement off \the [src]."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] crowbars the reinforcement off \the [src]."),
+				SPAN_NOTICE("You crowbar the reinforcement off \the [src].")
+			)
 			material.place_sheet(src.loc, 10)
 			material = null
 			is_reinforced = 0
@@ -135,7 +138,10 @@
 				to_chat(user, SPAN_WARNING("\The [src] has no internal reinforcement!"))
 			return
 
-		visible_message(SPAN_NOTICE("\The [user] begins tightening screws, flipping connectors and finishing off \the [src]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] begins tightening screws, flipping connectors and finishing off \the [src]."),
+			SPAN_NOTICE("You begin tightening screws, flipping connectors and finishing off \the [src].")
+		)
 		if(!user.do_skilled(50, SKILL_DEVICES, src))
 			return
 
@@ -144,7 +150,7 @@
 
 		// We're all done. Finalize the exosuit and pass the frame to the new system.
 		var/mob/living/exosuit/M = new(get_turf(src), src)
-		visible_message(SPAN_NOTICE("\The [user] finishes off \the [M]."))
+		user.visible_message(SPAN_NOTICE("\The [user] finishes off \the [M]."), SPAN_NOTICE("You finish off \the [M]."))
 		playsound(user.loc, 'sounds/items/Screwdriver.ogg', 100, 1)
 
 		arms = null
@@ -167,7 +173,7 @@
 			to_chat(user, SPAN_WARNING("You need at least ten units of cable to complete the exosuit."))
 			return
 
-		user.visible_message("\The [user] begins wiring \the [src]...")
+		user.visible_message("\The [user] begins wiring \the [src]...", "You begin wiring \the [src]...")
 
 		if(!do_after(user, 3 SECONDS * user.skill_delay_mult(SKILL_ELECTRICAL), bonus_percentage = 25))
 			return
@@ -176,7 +182,7 @@
 			return
 
 		CC.use(10)
-		user.visible_message("\The [user] installs wiring in \the [src].")
+		user.visible_message("\The [user] installs wiring in \the [src].", "You install wiring in \the [src].")
 		playsound(user.loc, 'sounds/items/Deconstruct.ogg', 50, 1)
 		is_wired = FRAME_WIRED
 	// Securing wiring.
@@ -185,12 +191,18 @@
 			to_chat(user, "There is no wiring in \the [src] to neaten.")
 			return
 
-		user.visible_message("\The [user] begins adjusting the wiring inside \the [src]...")
+		user.visible_message(
+			"\The [user] begins adjusting the wiring inside \the [src]...",
+			"You begin adjusting the wiring inside \the [src]..."
+		)
 		var/last_wiring_state = is_wired
 		if(!do_after(user, 3 SECONDS * user.skill_delay_mult(SKILL_ELECTRICAL), bonus_percentage = 25) || last_wiring_state != is_wired)
 			return
 
-		visible_message("\The [user] [(is_wired == FRAME_WIRED_ADJUSTED) ? "snips some of" : "neatens"] the wiring in \the [src].")
+		user.visible_message(
+			"\The [user] [(is_wired == FRAME_WIRED_ADJUSTED) ? "snips some of" : "neatens"] the wiring in \the [src].",
+			"You [(is_wired == FRAME_WIRED_ADJUSTED) ? "snip some of" : "neaten"] the wiring in \the [src]."
+		)
 		playsound(user.loc, 'sounds/items/Wirecutter.ogg', 100, 1)
 		is_wired = (is_wired == FRAME_WIRED_ADJUSTED) ? FRAME_WIRED : FRAME_WIRED_ADJUSTED
 	// Installing metal.
@@ -204,12 +216,15 @@
 				to_chat(user, SPAN_WARNING("You need at least ten sheets to reinforce \the [src]."))
 				return
 
-			visible_message("\The [user] begins layering the interior of the \the [src] with \the [M].")
+			user.visible_message(
+				"\The [user] begins layering the interior of \the [src] with \the [M].",
+				"You begin layering the interior of \the [src] with \the [M]."
+			)
 
 			if(!do_after(user, 4 SECONDS * user.skill_delay_mult(SKILL_DEVICES), bonus_percentage = 25) || is_reinforced)
 				return
 
-			visible_message("\The [user] reinforces \the [src] with \the [M].")
+			user.visible_message("\The [user] reinforces \the [src] with \the [M].", "You reinforce \the [src] with \the [M].")
 			playsound(user.loc, 'sounds/items/Deconstruct.ogg', 50, 1)
 			material = M.material
 			is_reinforced = FRAME_REINFORCED
@@ -226,12 +241,18 @@
 			return
 
 		var/last_reinforced_state = is_reinforced
-		visible_message("\The [user] begins adjusting the metal reinforcement inside \the [src].")
+		user.visible_message(
+			"\The [user] begins adjusting the metal reinforcement inside \the [src].",
+			"You begin adjusting the metal reinforcement inside \the [src]."
+		)
 
 		if(!user.do_skilled(4 SECONDS, SKILL_DEVICES,src) || last_reinforced_state != is_reinforced)
 			return
 
-		visible_message("\The [user] [(is_reinforced == 2) ? "unsecures" : "secures"] the metal reinforcement inside \the [src].")
+		user.visible_message(
+			"\The [user] [(is_reinforced == 2) ? "unsecures" : "secures"] the metal reinforcement inside \the [src].",
+			"You [(is_reinforced == 2) ? "unsecure" : "secure"] the metal reinforcement inside \the [src]."
+		)
 		playsound(user.loc, 'sounds/items/Ratchet.ogg', 100, 1)
 		is_reinforced = (is_reinforced == FRAME_REINFORCED_SECURE) ? FRAME_REINFORCED : FRAME_REINFORCED_SECURE
 	// Welding metal.
@@ -249,11 +270,17 @@
 		if(WT.remove_fuel(1, user))
 
 			var/last_reinforced_state = is_reinforced
-			visible_message("\The [user] begins welding the metal reinforcement inside \the [src].")
+			user.visible_message(
+				"\The [user] begins welding the metal reinforcement inside \the [src].",
+				"You begin welding the metal reinforcement inside \the [src]."
+			)
 			if(!do_after(user, 3 SECONDS * user.skill_delay_mult(SKILL_DEVICES), bonus_percentage = 25) || last_reinforced_state != is_reinforced)
 				return
 
-			visible_message("\The [user] [(is_reinforced == FRAME_REINFORCED_WELDED) ? "unwelds the reinforcement from" : "welds the reinforcement into"] \the [src].")
+			user.visible_message(
+				"\The [user] [(is_reinforced == FRAME_REINFORCED_WELDED) ? "unwelds the reinforcement from" : "welds the reinforcement into"] \the [src].",
+				"You [(is_reinforced == FRAME_REINFORCED_WELDED) ? "unweld the reinforcement from" : "weld the reinforcement into"] \the [src]."
+			)
 			is_reinforced = (is_reinforced == FRAME_REINFORCED_WELDED) ? FRAME_REINFORCED_SECURE : FRAME_REINFORCED_WELDED
 			playsound(user.loc, 'sounds/items/Welder.ogg', 50, 1)
 		else
@@ -306,13 +333,19 @@
 		to_chat(user, SPAN_WARNING("\The [MC] [MC.gender == PLURAL ? "are" : "is"] not ready to install."))
 		return 0
 	if(user)
-		visible_message(SPAN_NOTICE("\The [user] begins installing \the [thing] into \the [src]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] begins installing \the [thing] into \the [src]."),
+			SPAN_NOTICE("You begin installing \the [thing] into \the [src].")
+		)
 		if(!user.canUnEquip(thing) || !do_after(user, 4 SECONDS * user.skill_delay_mult(SKILL_DEVICES), bonus_percentage = 25) || user.get_active_hand() != thing)
 			return
 		if(!user.unEquip(thing))
 			return
 	thing.forceMove(src)
-	visible_message(SPAN_NOTICE("\The [user] installs \the [thing] into \the [src]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] installs \the [thing] into \the [src]."),
+		SPAN_NOTICE("You install \the [thing] into \the [src].")
+	)
 	playsound(user.loc, 'sounds/machines/click.ogg', 50, 1)
 	return 1
 
@@ -321,7 +354,10 @@
 		return FALSE
 	if(!do_after(user, 5 SECONDS * user.skill_delay_mult(SKILL_DEVICES), bonus_percentage = 25) || component.loc != src)
 		return FALSE
-	user.visible_message(SPAN_NOTICE("\The [user] crowbars \the [component] off \the [src]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] crowbars \the [component] off \the [src]."),
+		SPAN_NOTICE("You crowbar \the [component] off \the [src].")
+	)
 	component.forceMove(get_turf(src))
 	user.put_in_hands(component)
 	playsound(user.loc, 'sounds/items/Deconstruct.ogg', 50, 1)

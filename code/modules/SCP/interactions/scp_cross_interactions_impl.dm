@@ -638,7 +638,10 @@
 	var/mob/living/carbon/human/H = R.wearer
 	if(M.influence_levels && (H in M.influence_levels))
 		M.influence_levels -= H
-	H.visible_message(SPAN_NOTICE("[H]'s harness hums, and the mask's whispers fall silent."))
+	H.visible_message(
+		SPAN_NOTICE("[H]'s harness hums, and the mask's whispers fall silent."),
+		exclude_mobs = list(H)
+	)
 	to_chat(H, SPAN_NOTICE("The Total Exclusion Harness shields your mind from the mask's influence."))
 	return TRUE
 
@@ -651,7 +654,10 @@
 	for(var/datum/disease/D in H.diseases)
 		if(istype(D, /datum/disease/prion/scp008))
 			return FALSE
-	H.visible_message(SPAN_NOTICE("[H]'s skin flushes with healthy colour as the prions are purged."))
+	H.visible_message(
+		SPAN_NOTICE("[H]'s skin flushes with healthy colour as the prions are purged."),
+		SPAN_NOTICE("Your skin flushes with healthy colour as the prions are purged.")
+	)
 	H.adjust_sanity(10, "scp500_cure_008")
 	return TRUE
 
@@ -661,7 +667,10 @@
 		return FALSE
 	if(isspecies(H, SPECIES_SCP049_1))
 		return FALSE
-	H.visible_message(SPAN_NOTICE("[H]'s altered body reverts; the plague doctor's 'cure' is undone."))
+	H.visible_message(
+		SPAN_NOTICE("[H]'s altered body reverts; the plague doctor's 'cure' is undone."),
+		SPAN_NOTICE("Your altered body reverts; the plague doctor's 'cure' is undone.")
+	)
 	H.adjust_sanity(10, "scp500_cure_049")
 	return TRUE
 
@@ -674,7 +683,7 @@
 	for(var/mob/living/scp513_1/S in range(14, H))
 		if(S.victim == H)
 			S.stop_hallucination()
-	H.visible_message(SPAN_NOTICE("The feeling of being watched lifts from [H]."))
+	H.visible_message(SPAN_NOTICE("The feeling of being watched lifts from [H]."), SPAN_NOTICE("The feeling of being watched lifts from you."))
 	return TRUE
 
 /proc/interact_500_cure_013(atom/scp1, atom/scp2)
@@ -704,7 +713,10 @@
 	if(!has_infection)
 		return FALSE
 	H.adjustBrainLoss(-10)
-	H.visible_message(SPAN_NOTICE("[H]'s fever breaks for a moment as [locket] pulses..."))
+	H.visible_message(
+		SPAN_NOTICE("[H]'s fever breaks for a moment as [locket] pulses..."),
+		SPAN_NOTICE("Your fever breaks for a moment as [locket] pulses...")
+	)
 	if(istype(locket, /obj/item/clothing/accessory/scp_427))
 		var/obj/item/clothing/accessory/scp_427/L = locket
 		L.accelerate_corruption(H, 120)

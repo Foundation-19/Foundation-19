@@ -253,7 +253,10 @@ GLOBAL_LIST_EMPTY(GPS_list)
 	var/material = "unknown"
 
 /obj/item/device/depth_scanner/proc/scan_atom(mob/user, atom/A)
-	user.visible_message(SPAN_NOTICE("\The [user] scans \the [A], the air around them humming gently."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] scans \the [A], the air around them humming gently."),
+		SPAN_NOTICE("You scan \the [A], the air around you humming gently.")
+	)
 
 	if(istype(A, /turf/simulated/mineral))
 		var/turf/simulated/mineral/M = A

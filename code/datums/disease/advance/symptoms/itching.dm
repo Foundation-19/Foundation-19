@@ -52,5 +52,8 @@ BONUS
 		var/can_scratch = scratch && !M.incapacitated()
 		to_chat(M, SPAN_WARNING("Your [BP.name] itches. [can_scratch ? " You scratch it." : ""]"))
 		if(can_scratch)
-			M.visible_message(SPAN_WARNING("[M] scratches [M.get_visible_gender() == MALE ? "his" : M.get_visible_gender() == FEMALE ? "her" : "their"] [BP.name]."))
+			M.visible_message(
+				SPAN_WARNING("[M] scratches [M.get_visible_gender() == MALE ? "his" : M.get_visible_gender() == FEMALE ? "her" : "their"] [BP.name]."),
+				exclude_mobs = list(M)
+			)
 			BP.take_external_damage(rand(1, 2))

@@ -131,7 +131,7 @@ meteor_act
 
 	var/obj/item/projectile/P = damage_source
 	if(istype(P) && !P.disrupts_psionics() && psi && P.starting && prob(psi.get_armour(get_armor_key(P.damage_type, P.damage_flags())) * 0.5) && psi.spend_power(round(damage/10)))
-		visible_message(SPAN_DANGER("\The [src] deflects [attack_text]!"))
+		visible_message(SPAN_DANGER("\The [src] deflects [attack_text]!"), SPAN_DANGER("You deflect [attack_text]!"))
 		P.redirect(P.starting.x + rand(-2,2), P.starting.y + rand(-2,2), get_turf(src), src)
 		return PROJECTILE_FORCE_MISS
 
@@ -158,7 +158,13 @@ meteor_act
 	var/hit_zone = get_zone_with_miss_chance(target_zone, src, accuracy_penalty)
 
 	if(!hit_zone)
-		visible_message(SPAN_DANGER("\The [user] misses [src] with \the [I]!"))
+		visible_message(
+			SPAN_DANGER("\The [user] misses [src] with \the [I]!"),
+			SPAN_DANGER("\The [user] misses you with \the [I]!"),
+			exclude_mobs = user == src ? null : list(user)
+		)
+		if(user != src)
+			user.show_message(SPAN_DANGER("You miss [src] with \the [I]!"), VISIBLE_MESSAGE)
 		return null
 
 	if(check_shields(I.force, I, user, target_zone, "the [I.name]"))
@@ -179,7 +185,14 @@ meteor_act
 	var/weapon_mention
 	if(I.attack_message_name())
 		weapon_mention = " with [I.attack_message_name()]"
-	visible_message(SPAN_DANGER("\The [src] has been [I.attack_verb.len? pick(I.attack_verb) : "attacked"] in the [affecting.name][weapon_mention] by \the [user]!"))
+	var/used_verb = I.attack_verb.len ? pick(I.attack_verb) : "attacked"
+	visible_message(
+		SPAN_DANGER("\The [src] has been [used_verb] in the [affecting.name][weapon_mention] by \the [user]!"),
+		SPAN_DANGER("You have been [used_verb] in the [affecting.name][weapon_mention] by [user == src ? "yourself" : "\the [user]"]!"),
+		exclude_mobs = user == src ? null : list(user)
+	)
+	if(user != src)
+		user.show_message(SPAN_DANGER("You have [used_verb] \the [src] in the [affecting.name][weapon_mention]!"), VISIBLE_MESSAGE)
 	return standard_weapon_hit_effects(I, user, effective_force, hit_zone)
 
 /mob/living/carbon/human/standard_weapon_hit_effects(obj/item/I, mob/living/user, effective_force, hit_zone)
@@ -213,13 +226,13 @@ meteor_act
 				//Harder to score a stun but if you do it lasts a bit longer
 				if(prob(unimpeded_force))
 					if(!lying)
-						visible_message(SPAN_DANGER("[src] [species.knockout_message]"))
+						visible_message(SPAN_DANGER("[src] [species.knockout_message]"), SPAN_DANGER("You have been knocked unconscious!"))
 					apply_effect(3, PARALYZE, 100 * blocked)
 			else
 				//Easier to score a stun but lasts less time
 				if(prob(unimpeded_force + 5))
 					if(!lying)
-						visible_message(SPAN_DANGER("[src] has been knocked down!"))
+						visible_message(SPAN_DANGER("[src] has been knocked down!"), SPAN_DANGER("You have been knocked down!"))
 					apply_effect(1.5, WEAKEN, 100 * blocked)
 
 		//Apply blood
@@ -288,7 +301,8 @@ meteor_act
 	//want the dislocation chance to be such that the limb is expected to dislocate after dealing a fraction of the damage needed to break the limb
 	var/dislocate_chance = effective_force/(dislocate_mult * organ.min_broken_damage * config.organ_health_multiplier) * (organ.damage * 1.75)
 	if(prob(dislocate_chance * blocked_mult(blocked)))
-		visible_message(SPAN_DANGER("[src]'s [organ.joint] [pick("gives way","caves in","crumbles","collapses")]!"))
+		var/joint_fate = pick("gives way", "caves in", "crumbles", "collapses")
+		visible_message(SPAN_DANGER("[src]'s [organ.joint] [joint_fate]!"), SPAN_DANGER("Your [organ.joint] [joint_fate]!"))
 		organ.dislocate(1)
 		return 1
 	return 0
@@ -315,7 +329,7 @@ meteor_act
 			if(!incapacitated() || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
 				if(isturf(O.loc))
 					put_in_active_hand(O)
-					visible_message(SPAN_WARNING("[src] catches [O]!"))
+					visible_message(SPAN_WARNING("[src] catches [O]!"), SPAN_WARNING("You catch [O]!"))
 					throw_mode_off()
 					return
 
@@ -340,18 +354,21 @@ meteor_act
 				return
 
 		if(!zone)
-			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"))
+			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"), SPAN_NOTICE("\The [O] misses you narrowly!"))
 			return
 
 		var/obj/item/organ/external/affecting = get_organ(zone)
 		if (!affecting)
-			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"))
+			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"), SPAN_NOTICE("\The [O] misses you narrowly!"))
 			return
 
 		var/hit_area = affecting.name
 		var/datum/wound/created_wound
 
-		src.visible_message(SPAN_WARNING("\The [src] has been hit in the [hit_area] by \the [O]."))
+		src.visible_message(
+			SPAN_WARNING("\The [src] has been hit in the [hit_area] by \the [O]."),
+			SPAN_WARNING("You have been hit in the [hit_area] by \the [O].")
+		)
 		if(isitem(O))
 			var/obj/item/thrown_item = O
 			thrown_item.PlayThrownHitSound(src)

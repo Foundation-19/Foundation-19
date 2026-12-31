@@ -80,7 +80,7 @@
 /mob/living/simple_animal/hostile/retaliate/goat/attackby(obj/item/O as obj, mob/user as mob)
 	var/obj/item/reagent_containers/glass/G = O
 	if(stat == CONSCIOUS && istype(G) && G.is_open_container())
-		user.visible_message(SPAN_NOTICE("[user] milks [src] using \the [O]."))
+		user.visible_message(SPAN_NOTICE("[user] milks [src] using \the [O]."), SPAN_NOTICE("You milk [src] using \the [O]."))
 		var/transfered = udder.trans_type_to(G, /datum/reagent/drink/milk, rand(5,10))
 		if(G.reagents.total_volume >= G.volume)
 			to_chat(user, SPAN_WARNING("\The [O] is full."))
@@ -127,7 +127,7 @@
 /mob/living/simple_animal/friendly/cow/attackby(obj/item/O as obj, mob/user as mob)
 	var/obj/item/reagent_containers/glass/G = O
 	if(stat == CONSCIOUS && istype(G) && G.is_open_container())
-		user.visible_message(SPAN_NOTICE("[user] milks [src] using \the [O]."))
+		user.visible_message(SPAN_NOTICE("[user] milks [src] using \the [O]."), SPAN_NOTICE("You milk [src] using \the [O]."))
 		var/transfered = udder.trans_type_to(G, /datum/reagent/drink/milk, rand(5,10))
 		if(G.reagents.total_volume >= G.volume)
 			to_chat(user, SPAN_WARNING("\The [O] is full."))
@@ -204,7 +204,7 @@
 			to_chat(user, SPAN_WARNING("The udder is dry. Wait a bit longer..."))
 			return
 		else
-			user.visible_message(SPAN_NOTICE("[user] milks [src] using \the [O]."))
+			user.visible_message(SPAN_NOTICE("[user] milks [src] using \the [O]."), SPAN_NOTICE("You milk [src] using \the [O]."))
 	else
 		..()
 

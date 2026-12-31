@@ -56,9 +56,9 @@
 		if(!user.unEquip(W, src))
 			return
 		if(cur_assembly)
-			visible_message(SPAN_NOTICE("\The [user] swaps \the [src]'s [cur_assembly] for \a [W]."))
+			user.visible_message(SPAN_NOTICE("\The [user] swaps \the [src]'s [cur_assembly] for \a [W]."), SPAN_NOTICE("You swap \the [src]'s [cur_assembly] for \a [W]."))
 		else
-			visible_message(SPAN_NOTICE("\The [user] inserts \a [W] into \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] inserts \a [W] into \the [src]."), SPAN_NOTICE("You insert \a [W] into \the [src]."))
 		if(cur_assembly)
 			cur_assembly.dropInto(loc)
 			user.put_in_hands(cur_assembly)
@@ -72,9 +72,9 @@
 		anchored = !anchored
 		playsound(src.loc, 'sounds/items/Ratchet.ogg', 75, 1)
 		if(anchored)
-			user.visible_message("\The [user] secures \the [src] to the floor.")
+			user.visible_message("\The [user] secures \the [src] to the floor.", "You secure \the [src] to the floor.")
 		else
-			user.visible_message("\The [user] unsecures \the [src] from the floor.")
+			user.visible_message("\The [user] unsecures \the [src] from the floor.", "You unsecure \the [src] from the floor.")
 		return
 
 	return ..()
@@ -87,7 +87,7 @@
 	if(cur_assembly)
 		cur_assembly.dropInto(loc)
 		user.put_in_hands(cur_assembly)
-		visible_message(SPAN_NOTICE("\The [user] removes \the [cur_assembly] from \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] removes \the [cur_assembly] from \the [src]."), SPAN_NOTICE("You remove \the [cur_assembly] from \the [src]."))
 		cur_assembly = null
 		return TRUE
 	else

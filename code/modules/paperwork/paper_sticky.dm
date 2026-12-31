@@ -36,7 +36,7 @@
 		var/text = sanitizeSafe(input("What would you like to write?") as text, writing_space)
 		if(!text || thing.loc != user || (!Adjacent(user) && loc != user) || user.incapacitated())
 			return
-		user.visible_message(SPAN_NOTICE("\The [user] jots a note down on \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] jots a note down on \the [src]."), SPAN_NOTICE("You jot a note down on \the [src]."))
 		written_by = user.ckey
 		if(written_text)
 			written_text = "[written_text] [text]"

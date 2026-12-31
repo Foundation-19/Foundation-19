@@ -15,11 +15,11 @@
 
 /obj/structure/attack_generic(mob/user, damage, attack_verb, wallbreaker)
 	if(wallbreaker && damage && breakable)
-		visible_message(SPAN_DANGER("\The [user] smashes \the [src] to pieces!"))
+		user.visible_message(SPAN_DANGER("\The [user] smashes \the [src] to pieces!"), SPAN_DANGER("You smash \the [src] to pieces!"))
 		attack_animation(user)
 		qdel(src)
 		return 1
-	visible_message(SPAN_DANGER("\The [user] [attack_verb] \the [src]!"))
+	user.visible_message(SPAN_DANGER("\The [user] [attack_verb] \the [src]!"), SPAN_DANGER("You attack \the [src]!"))
 	attack_animation(user)
 	damage_health(damage, BRUTE)
 	return 1

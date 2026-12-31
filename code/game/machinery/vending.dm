@@ -227,7 +227,7 @@
 		to_chat(usr, "[icon2html(cashmoney, usr)] <span class='warning'>That is not enough money.</span>")
 		return 0
 
-	visible_message(SPAN_INFO("\The [usr] inserts some cash into \the [src]."))
+	usr.visible_message(SPAN_INFO("\The [usr] inserts some cash into \the [src]."), SPAN_INFO("You insert some cash into \the [src]."))
 	cashmoney.worth -= currently_vending.price
 
 	if(cashmoney.worth <= 0)
@@ -246,7 +246,7 @@
  * successful, 0 if failed.
  */
 /obj/machinery/vending/proc/pay_with_ewallet(obj/item/spacecash/ewallet/wallet)
-	visible_message(SPAN_INFO("\The [usr] swipes \the [wallet] through \the [src]."))
+	usr.visible_message(SPAN_INFO("\The [usr] swipes \the [wallet] through \the [src]."), SPAN_INFO("You swipe \the [wallet] through \the [src]."))
 	if(currently_vending.price > wallet.worth)
 		src.status_message = "Insufficient funds on chargecard."
 		src.status_error = 1
@@ -264,9 +264,9 @@
  */
 /obj/machinery/vending/proc/pay_with_card(obj/item/card/id/I, obj/item/ID_container)
 	if(I==ID_container || ID_container == null)
-		visible_message(SPAN_INFO("\The [usr] swipes \the [I] through \the [src]."))
+		usr.visible_message(SPAN_INFO("\The [usr] swipes \the [I] through \the [src]."), SPAN_INFO("You swipe \the [I] through \the [src]."))
 	else
-		visible_message(SPAN_INFO("\The [usr] swipes \the [ID_container] through \the [src]."))
+		usr.visible_message(SPAN_INFO("\The [usr] swipes \the [ID_container] through \the [src]."), SPAN_INFO("You swipe \the [ID_container] through \the [src]."))
 	var/datum/money_account/customer_account = get_account(I.associated_account_number)
 	if (!customer_account)
 		src.status_message = "Error: Unable to access account. Please contact technical support if problem persists."
@@ -1870,7 +1870,7 @@
 		if(cash.worth < gumprice)
 			to_chat(user, SPAN_WARNING("You don't think this is enough to buy what you want from this."))
 			return TRUE
-		visible_message(SPAN_INFO("\The [user] inserts some cash into \the [src]."))
+		user.visible_message(SPAN_INFO("\The [user] inserts some cash into \the [src]."), SPAN_INFO("You insert some cash into \the [src]."))
 		var/changeleftover = cash.worth - gumprice
 		user.drop_from_inventory(cash)
 		buygumball()
@@ -1886,7 +1886,10 @@
 		if(prob(25))
 			smashgumball()
 		else
-			visible_message(SPAN_WARNING("\The [user] bashes \the [src] with \the [attacking_item]."))
+			user.visible_message(
+				SPAN_WARNING("\The [user] bashes \the [src] with \the [attacking_item]."),
+				SPAN_WARNING("You bash \the [src] with \the [attacking_item].")
+			)
 		return TRUE
 
 /obj/machinery/gumballmachine/proc/buygumball()
@@ -2029,7 +2032,10 @@
 			return TRUE
 		credits += cash.worth
 		to_chat(user, SPAN_NOTICE("You insert \the [I] into \the [src]. It holds [credits] credits."))
-		visible_message(SPAN_NOTICE("\The [user] inserts some credits into \the [src]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] inserts some credits into \the [src]."),
+			exclude_mobs = list(user)
+		)
 		qdel(cash)
 		return TRUE
 	return ..()
@@ -2075,5 +2081,8 @@
 		if(ispath(item_path, /obj/item))
 			new item_path(T)
 	to_chat(user, SPAN_NOTICE("\The [src] dispenses \the [outfit.name] outfit."))
-	visible_message(SPAN_NOTICE("\The [src] dispenses an outfit for \the [user]."))
+	visible_message(
+		SPAN_NOTICE("\The [src] dispenses an outfit for \the [user]."),
+		exclude_mobs = list(user)
+	)
 	return TRUE

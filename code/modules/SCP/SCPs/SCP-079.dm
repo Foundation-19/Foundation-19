@@ -120,7 +120,10 @@
 	tier_threshold = round(tier_threshold * 1.5)
 	max_processing_power += 20
 	power_drain_rate += 0.1
-	visible_message(SPAN_DANGER("[src]'s screen flickers with increasing intensity. It seems... smarter."))
+	visible_message(
+		SPAN_DANGER("[src]'s screen flickers with increasing intensity. It seems... smarter."),
+		SPAN_DANGER("Your screen flickers with increasing intensity. You feel... smarter.")
+	)
 
 	switch(tier)
 		if(2)
@@ -334,7 +337,10 @@
 
 	processing_power -= 40
 	is_manifested = TRUE
-	visible_message(SPAN_DANGER("[src]'s screen blazes to life, displaying shifting text!"))
+	visible_message(
+		SPAN_DANGER("[src]'s screen blazes to life, displaying shifting text!"),
+		SPAN_DANGER("Your screen blazes to life, displaying shifting text!")
+	)
 
 	for(var/mob/living/carbon/human/H in view(5, src))
 		if(H.stat == DEAD || !H.client)
@@ -351,7 +357,7 @@
 /mob/living/scp079/proc/demanifest()
 	is_manifested = FALSE
 	manifest_cooldown = world.time + 600
-	visible_message(SPAN_NOTICE("[src]'s screen dims back to its usual faint glow."))
+	visible_message(SPAN_NOTICE("[src]'s screen dims back to its usual faint glow."), SPAN_NOTICE("Your screen dims back to your usual faint glow."))
 
 // Memory is 079's real constraint: every hack costs storage, and storage
 // must be freed by dropping cached camera/door data.
@@ -480,7 +486,10 @@
 			SCP.research.set_containment_status(SCP_BREACHED)
 
 /mob/living/scp079/death(gibbed)
-	visible_message(SPAN_DANGER("[src]'s screen goes dark. The entity within screeches one last time through the speakers before falling silent."))
+	visible_message(
+		SPAN_DANGER("[src]'s screen goes dark. The entity within screeches one last time through the speakers before falling silent."),
+		SPAN_DANGER("Your screen goes dark. You screech one last time through the speakers before falling silent.")
+	)
 	hacked_doors?.Cut()
 	is_manifested = FALSE
 	if(SCP && SCP.research)

@@ -42,11 +42,13 @@
 		to_chat(user, SPAN_NOTICE("You try to free \the [buckled_mob] from \the [src]."))
 		var/chance = round(100/(20*seed.get_trait(TRAIT_POTENCY)/100))
 		if(prob(chance))
-			buckled_mob.visible_message(
+			user.visible_message(
 				"\The [user] frees \the [buckled_mob] from \the [src].",
-				SPAN_NOTICE("\The [user] frees you from \the [src]."),
-				SPAN_WARNING("You hear shredding and ripping.")
+				"You free \the [buckled_mob] from \the [src].",
+				SPAN_WARNING("You hear shredding and ripping."),
+				exclude_mobs = list(buckled_mob)
 			)
+			buckled_mob.show_message(SPAN_NOTICE("\The [user] frees you from \the [src]."), VISIBLE_MESSAGE)
 			unbuckle_mob()
 	else
 		user.setClickCooldown(100)

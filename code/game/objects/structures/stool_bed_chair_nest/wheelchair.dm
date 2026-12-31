@@ -222,10 +222,15 @@
 			victim.adjust_stutter(6 SECONDS * ((100 - blocked) / 100))
 			victim.apply_damage(10, BRUTE, def_zone)
 		if(pulling)
-			occupant.visible_message(SPAN_DANGER("[pulling] has thrusted \the [name] into \the [A], throwing \the [occupant] out of it!"))
+			occupant.visible_message(
+				SPAN_DANGER("[pulling] has thrusted \the [name] into \the [A], throwing \the [occupant] out of it!"),
+				SPAN_DANGER("[pulling] has thrusted \the [name] into \the [A], throwing you out of it!"),
+				exclude_mobs = list(pulling)
+			)
+			pulling.show_message(SPAN_DANGER("You have thrusted \the [name] into \the [A], throwing \the [occupant] out of it!"), VISIBLE_MESSAGE)
 			admin_attack_log(pulling, occupant, "Crashed their victim into \an [A].", "Was crashed into \an [A].", "smashed into \the [A] using")
 		else
-			occupant.visible_message(SPAN_DANGER("[occupant] crashed into \the [A]!"))
+			occupant.visible_message(SPAN_DANGER("[occupant] crashed into \the [A]!"), SPAN_DANGER("You crash into \the [A]!"))
 
 /obj/structure/bed/chair/wheelchair/proc/create_track()
 	var/obj/effect/decal/cleanable/blood/tracks/B = new(loc)

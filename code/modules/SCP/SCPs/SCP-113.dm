@@ -54,7 +54,10 @@
 			addtimer(CALLBACK(src, PROC_REF(effect), user), 20 SECONDS)
 		if(3)
 			to_chat(user, SPAN_WARNING("Bones begin to shift and grind inside of you, and every single one of your nerves seems like it's on fire."))
-			user.visible_message(SPAN_NOTICE("\The [user] starts to scream and writhe in pain as their bone structure reforms."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts to scream and writhe in pain as their bone structure reforms."),
+				SPAN_NOTICE("You start to scream and writhe in pain as your bone structure reforms.")
+			)
 			addtimer(CALLBACK(src, PROC_REF(effect), user), 60 SECONDS)
 		if(4)
 			to_chat(user, SPAN_WARNING("The burning begins to fade, and you feel your hand relax it's grip on the [name]."))

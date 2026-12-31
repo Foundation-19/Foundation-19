@@ -22,10 +22,12 @@
 	var/mob/living/carbon/human/user = G.assailant
 	var/mob/living/carbon/human/target = G.affecting
 
-	target.visible_message(
+	user.visible_message(
 		SPAN_DANGER("[user] begins crushing [target]!"),
-		SPAN_USERDANGER("[user] is trying to crush your bones!"),
-		)
+		SPAN_DANGER("You begin crushing [target]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_USERDANGER("[user] is trying to crush your bones!"), VISIBLE_MESSAGE)
 	G.attacking = TRUE
 	if(do_after(user, action_cooldown * 0.5, target))
 		G.attacking = FALSE
@@ -34,7 +36,12 @@
 		return TRUE
 	else
 		G.attacking = FALSE
-		target.visible_message(SPAN_WARNING("[user] stops crushing [target]!"))
+		user.visible_message(
+			SPAN_WARNING("[user] stops crushing [target]!"),
+			SPAN_WARNING("You stop crushing [target]!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_WARNING("[user] stops crushing you!"), VISIBLE_MESSAGE)
 		return FALSE
 
 /datum/grab/abomination/on_hit_harm(obj/item/grab/G)
@@ -46,10 +53,12 @@
 		to_chat(user, SPAN_WARNING("This limb is missing!"))
 		return FALSE
 
-	target.visible_message(
+	user.visible_message(
 		SPAN_DANGER("[user] begins eating [target]'s [damaging.name]!"),
-		SPAN_USERDANGER("[user] is eating your [damaging.name]!"),
-		)
+		SPAN_DANGER("You begin eating [target]'s [damaging.name]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_USERDANGER("[user] is eating your [damaging.name]!"), VISIBLE_MESSAGE)
 	G.attacking = TRUE
 
 	if(do_after(user, action_cooldown, target))
@@ -59,7 +68,12 @@
 		return TRUE
 	else
 		G.attacking = FALSE
-		target.visible_message(SPAN_WARNING("[user] stops eating [target]'s limbs."))
+		user.visible_message(
+			SPAN_WARNING("[user] stops eating [target]'s limbs."),
+			SPAN_WARNING("You stop eating [target]'s limbs."),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_WARNING("[user] stops eating your limbs."), VISIBLE_MESSAGE)
 		return FALSE
 
 // This causes the user to temporarily stun and weaken the target, dealing pain and slight brute damage
@@ -69,7 +83,12 @@
 	var/hit_zone = user.zone_sel.selecting
 	var/obj/item/organ/external/damaging = target.get_organ(hit_zone)
 
-	target.visible_message(SPAN_DANGER("[user] crushes [target]'s [damaging.name]!"))
+	target.visible_message(
+		SPAN_DANGER("[user] crushes [target]'s [damaging.name]!"),
+		SPAN_DANGER("[user] crushes your [damaging.name]!"),
+		exclude_mobs = list(user)
+	)
+	user.show_message(SPAN_DANGER("You crush [target]'s [damaging.name]!"), VISIBLE_MESSAGE)
 	target.custom_pain("You feel your bones painfuly compress in [damaging.name]!", 50, affecting = damaging)
 	target.apply_damage(4 * damage_stage, BRUTE, hit_zone, used_weapon = "crushing")
 	target.Stun(10)
@@ -101,7 +120,12 @@
 
 	if(user.get_fullness() > 380) // Just slash them
 		target.apply_damage(rand(12, 20) * damage_stage, BRUTE, hit_zone, DAM_SHARP|DAM_EDGE, used_weapon = "claws")
-		target.visible_message(SPAN_DANGER("[user] slashes [target]'s [damaging.name]!"))
+		target.visible_message(
+			SPAN_DANGER("[user] slashes [target]'s [damaging.name]!"),
+			SPAN_DANGER("[user] slashes your [damaging.name]!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("You slash [target]'s [damaging.name]!"), VISIBLE_MESSAGE)
 		playsound(get_turf(target), 'sounds/weapons/alien_claw_flesh3.ogg', 25, TRUE)
 	else // Food!
 		var/datum/reagents/R = new /datum/reagents(3, GLOB.temp_reagents_holder)
@@ -109,7 +133,12 @@
 		R.trans_to_mob(user, 3, CHEM_INGEST)
 		qdel(R)
 		target.apply_damage(rand(5, 10) * damage_stage, BRUTE, hit_zone, DAM_SHARP|DAM_EDGE, used_weapon = "fangs")
-		target.visible_message(SPAN_DANGER("[user] eats [target]'s [damaging.name]!"))
+		target.visible_message(
+			SPAN_DANGER("[user] eats [target]'s [damaging.name]!"),
+			SPAN_DANGER("[user] eats your [damaging.name]!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("You eat [target]'s [damaging.name]!"), VISIBLE_MESSAGE)
 		playsound(get_turf(target), 'sounds/weapons/alien_claw_flesh1.ogg', 25, TRUE)
 
 	admin_attack_log(user, target, "Devours their victim.", "Was chewed.", "chewed")

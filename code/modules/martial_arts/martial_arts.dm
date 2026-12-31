@@ -42,7 +42,12 @@
 	A.do_attack_animation(D)
 	D.apply_damage(damage, BRUTE, zone)
 	playsound(get_turf(D), SFX_PUNCH, 25, 1, -1)
-	A.visible_message(SPAN_DANGER("\The [A] strikes \the [D] with a practiced blow!"))
+	A.visible_message(
+		SPAN_DANGER("\The [A] strikes \the [D] with a practiced blow!"),
+		SPAN_DANGER("You strike \the [D] with a practiced blow!"),
+		exclude_mobs = list(D)
+	)
+	D.show_message(SPAN_DANGER("\The [A] strikes you with a practiced blow!"), VISIBLE_MESSAGE)
 
 /datum/martial_art/sol_combat
 	name = "Sol Combat"
@@ -62,7 +67,12 @@
 	var/obj/item/I = D.get_active_hand()
 	if(I && D.unEquip(I))
 		I.throw_at_random(FALSE, 1, 1)
-		A.visible_message(SPAN_DANGER("\The [A] knocks \the [I] out of \the [D]'s hand!"))
+		A.visible_message(
+			SPAN_DANGER("\The [A] knocks \the [I] out of \the [D]'s hand!"),
+			SPAN_DANGER("You knock \the [I] out of \the [D]'s hand!"),
+			exclude_mobs = list(D)
+		)
+		D.show_message(SPAN_DANGER("\The [A] knocks \the [I] out of your hand!"), VISIBLE_MESSAGE)
 	if(prob(35))
 		D.AdjustWeakened(2 SECONDS)
 	return TRUE
@@ -74,7 +84,12 @@
 /datum/martial_art/wrestling/grab_act(mob/living/carbon/human/A, mob/living/D)
 	if(!isliving(D) || D.anchored)
 		return FALSE
-	A.visible_message(SPAN_DANGER("\The [A] grapples \the [D] and slams them to the ground!"))
+	A.visible_message(
+		SPAN_DANGER("\The [A] grapples \the [D] and slams them to the ground!"),
+		SPAN_DANGER("You grapple \the [D] and slam them to the ground!"),
+		exclude_mobs = list(D)
+	)
+	D.show_message(SPAN_DANGER("\The [A] grapples you and slams you to the ground!"), VISIBLE_MESSAGE)
 	D.apply_damage(rand(5, 10), BRUTE, BP_CHEST)
 	D.AdjustWeakened(3 SECONDS)
 	D.AdjustStunned(1 SECONDS)
@@ -105,7 +120,12 @@
 	var/obj/item/I = D.get_active_hand()
 	if(I && D.unEquip(I))
 		I.throw_at_random(FALSE, 1, 1)
-		A.visible_message(SPAN_DANGER("\The [A] strips \the [I] from \the [D]'s grip!"))
+		A.visible_message(
+			SPAN_DANGER("\The [A] strips \the [I] from \the [D]'s grip!"),
+			SPAN_DANGER("You strip \the [I] from \the [D]'s grip!"),
+			exclude_mobs = list(D)
+		)
+		D.show_message(SPAN_DANGER("\The [A] strips \the [I] from your grip!"), VISIBLE_MESSAGE)
 	if(prob(30))
 		D.AdjustStunned(1 SECONDS)
 	return TRUE
@@ -113,7 +133,12 @@
 /datum/martial_art/mtf_combatives/grab_act(mob/living/carbon/human/A, mob/living/D)
 	if(!isliving(D) || D.anchored)
 		return FALSE
-	A.visible_message(SPAN_DANGER("\The [A] sweeps \the [D]'s legs out and drives them down!"))
+	A.visible_message(
+		SPAN_DANGER("\The [A] sweeps \the [D]'s legs out and drives them down!"),
+		SPAN_DANGER("You sweep \the [D]'s legs out and drive them down!"),
+		exclude_mobs = list(D)
+	)
+	D.show_message(SPAN_DANGER("\The [A] sweeps your legs out and drives you down!"), VISIBLE_MESSAGE)
 	D.apply_damage(rand(6, 10), BRUTE, BP_CHEST)
 	D.AdjustWeakened(2 SECONDS)
 	playsound(get_turf(D), 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
@@ -147,7 +172,12 @@
 	var/obj/item/I = D.get_active_hand()
 	if(I && D.unEquip(I))
 		I.throw_at_random(FALSE, 1, 1)
-		A.visible_message(SPAN_DANGER("\The [A] wrenches \the [I] out of \the [D]'s grasp!"))
+		A.visible_message(
+			SPAN_DANGER("\The [A] wrenches \the [I] out of \the [D]'s grasp!"),
+			SPAN_DANGER("You wrench \the [I] out of \the [D]'s grasp!"),
+			exclude_mobs = list(D)
+		)
+		D.show_message(SPAN_DANGER("\The [A] wrenches \the [I] out of your grasp!"), VISIBLE_MESSAGE)
 	if(prob(40))
 		D.AdjustWeakened(2 SECONDS)
 	return TRUE
@@ -155,7 +185,12 @@
 /datum/martial_art/krav_maga/grab_act(mob/living/carbon/human/A, mob/living/D)
 	if(!isliving(D) || D.anchored)
 		return FALSE
-	A.visible_message(SPAN_DANGER("\The [A] drives a knee into \the [D]!"))
+	A.visible_message(
+		SPAN_DANGER("\The [A] drives a knee into \the [D]!"),
+		SPAN_DANGER("You drive a knee into \the [D]!"),
+		exclude_mobs = list(D)
+	)
+	D.show_message(SPAN_DANGER("\The [A] drives a knee into you!"), VISIBLE_MESSAGE)
 	D.apply_damage(rand(5, 9), BRUTE, BP_CHEST)
 	D.AdjustStunned(1 SECONDS)
 	playsound(get_turf(D), 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)

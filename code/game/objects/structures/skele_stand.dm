@@ -16,7 +16,7 @@
 	if((world.time - cooldown) <= 1 SECOND)
 		return //reduces spam.
 	if(user)
-		visible_message("\The [user] pushes on [src][thingy?" with \the [thingy]":""], giving the bones a good rattle.")
+		user.visible_message("\The [user] pushes on [src][thingy?" with \the [thingy]":""], giving the bones a good rattle.", "You push on [src][thingy?" with \the [thingy]":""], giving the bones a good rattle.")
 	else
 		visible_message("\The [src] rattles on \his stand upon hitting [thingy?"\the [thingy]":"something"].")
 	cooldown = world.time

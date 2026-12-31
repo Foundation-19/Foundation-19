@@ -44,7 +44,10 @@
 
 	P.buckle_mob(M)
 	M.setDir(pick(GLOB.cardinal))
-	M.visible_message(SPAN_DANGER("[P] appear from the floor, spinning around \the [M] tightly!"))
+	M.visible_message(
+		SPAN_DANGER("[P] appear from the floor, spinning around \the [M] tightly!"),
+		SPAN_DANGER("[P] appear from the floor, spinning around you tightly!")
+	)
 	return ..()
 
 /datum/spell/hand/charges/entangle/ImproveSpellPower()

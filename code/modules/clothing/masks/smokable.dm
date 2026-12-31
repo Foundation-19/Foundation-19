@@ -373,9 +373,10 @@
 		if(blocked)
 			to_chat(H, SPAN_WARNING("\The [blocked] is in the way!"))
 			return TRUE
+		var/inhale = pick("drag", "puff", "pull")
 		user.visible_message(\
-			"[user] takes a [pick("drag","puff","pull")] on \his [name].", \
-			"You take a [pick("drag","puff","pull")] on your [name].")
+			"[user] takes a [inhale] on \his [name].", \
+			"You take a [inhale] on your [name].")
 		smoke(12, TRUE)
 		add_trace_DNA(H)
 		user.setClickCooldown(CLICK_CD_ATTACK)
@@ -407,7 +408,7 @@
 
 /obj/item/clothing/mask/smokable/cigarette/attack_self(mob/user)
 	if(lit == 1)
-		user.visible_message(SPAN_NOTICE("[user] puts out the lit [src]."))
+		user.visible_message(SPAN_NOTICE("[user] puts out the lit [src]."), SPAN_NOTICE("You put out the lit [src]."))
 		extinguish(no_message = 1)
 	return ..()
 

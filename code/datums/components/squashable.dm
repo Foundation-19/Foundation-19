@@ -53,5 +53,5 @@
 	var/mob/living/victim = parent
 	if(!prob(squash_chance))
 		return
-	victim.visible_message(SPAN_WARNING("[squasher] squashes [victim] flat!"))
+	victim.visible_message(SPAN_WARNING("[squasher] squashes [victim] flat!"), SPAN_WARNING("[squasher] squashes you flat!"))
 	victim.damage_health(squash_damage, BRUTE)

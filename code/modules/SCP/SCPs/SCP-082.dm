@@ -210,7 +210,7 @@
 
 	prying_door = door
 	COOLDOWN_START(src, door_cooldown_track, max(door_cooldown, open_time + 2 SECONDS))
-	door.visible_message(SPAN_WARNING("[src] begins to pry open [door]!"))
+	visible_message(SPAN_WARNING("[src] begins to pry open [door]!"), SPAN_WARNING("You begin to pry open [door]!"))
 	playsound(get_turf(door), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 
 	var/pry_success = do_after(src, open_time, door) && !QDELETED(door) && door.Adjacent(src)
@@ -221,7 +221,7 @@
 
 	if(istype(door, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/blastdoor = door
-		blastdoor.visible_message(SPAN_DANGER("[src] forcefully opens [blastdoor]!"))
+		visible_message(SPAN_DANGER("[src] forcefully opens [blastdoor]!"), SPAN_DANGER("You forcefully open [blastdoor]!"))
 		blastdoor.force_open()
 		return
 
@@ -232,7 +232,8 @@
 
 	door.set_broken(TRUE)
 	door.do_animate("spark")
-	visible_message("[src] slices [door]'s controls, [door.open(TRUE) ? "ripping it open!" : "breaking it!"]")
+	var/pry_result = door.open(TRUE) ? "ripping it open!" : "breaking it!"
+	visible_message("[src] slices [door]'s controls, [pry_result]", "You slice [door]'s controls, [pry_result]")
 
 /mob/living/carbon/human/scp082/proc/start_hunger()
 	set waitfor = FALSE
@@ -307,7 +308,12 @@
 	last_interaction_time = world.time
 
 	var/phrase = pick(get_offer_phrases())
-	visible_message(SPAN_NOTICE("<b>[src]</b> says to [target], \"[phrase]\""))
+	visible_message(
+		SPAN_NOTICE("<b>[src]</b> says to [target], \"[phrase]\""),
+		SPAN_NOTICE("You say to [target], \"[phrase]\""),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_NOTICE("<b>[src]</b> says to you, \"[phrase]\""), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_NOTICE("[src] seems genuinely pleased to see you."))
 
 	// A hungry Fernand eyeing a lone, isolated guest has... plans.

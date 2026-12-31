@@ -391,7 +391,10 @@
 
 		if(H.mind)
 			H.mind.transfer_to(S)
-		H.visible_message(SPAN_DANGER("\The [H] collapses into parts, revealing a solitary diona nymph at the core."))
+		H.visible_message(
+			SPAN_DANGER("\The [H] collapses into parts, revealing a solitary diona nymph at the core."),
+			SPAN_DANGER("You collapse into parts, revealing a solitary diona nymph at the core.")
+		)
 		return
 	else
 		split_into_nymphs(H, TRUE)

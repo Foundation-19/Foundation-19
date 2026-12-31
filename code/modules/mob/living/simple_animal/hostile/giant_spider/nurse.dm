@@ -90,7 +90,10 @@
 	if (AM in contents)
 		return
 
-	visible_message(SPAN_NOTICE("\The [src] begins to secrete a sticky substance around \the [AM].") )
+	visible_message(
+		SPAN_NOTICE("\The [src] begins to secrete a sticky substance around \the [AM]."),
+		SPAN_NOTICE("You begin to secrete a sticky substance around \the [AM].")
+	)
 
 	// Get our AI to stay still.
 	set_AI_busy(TRUE)
@@ -111,7 +114,12 @@
 		if(istype(L, /mob/living/simple_animal/hostile/giant_spider)) // Cannibalism is bad.
 			continue
 		fed++
-		visible_message(SPAN_WARNING("\The [src] sticks a proboscis into \the [L], and sucks a viscous substance out."))
+		visible_message(
+			SPAN_WARNING("\The [src] sticks a proboscis into \the [L], and sucks a viscous substance out."),
+			SPAN_WARNING("You stick a proboscis into \the [L], and suck a viscous substance out."),
+			exclude_mobs = list(L)
+		)
+		L.show_message(SPAN_WARNING("\The [src] sticks a proboscis into you, and sucks a viscous substance out."), VISIBLE_MESSAGE)
 		L.forceMove(C)
 		large_cocoon = TRUE
 		break
@@ -155,7 +163,10 @@
 	if(W)
 		return FALSE // Already got webs here.
 
-	visible_message(SPAN_NOTICE("\The [src] begins to secrete a sticky substance."))
+	visible_message(
+		SPAN_NOTICE("\The [src] begins to secrete a sticky substance."),
+		SPAN_NOTICE("You begin to secrete a sticky substance.")
+	)
 	// Get our AI to stay still.
 	set_AI_busy(TRUE)
 
@@ -183,7 +194,7 @@
 	if(E)
 		return FALSE // Already got eggs here.
 
-	visible_message(SPAN_NOTICE("\The [src] begins to lay a cluster of eggs."))
+	visible_message(SPAN_NOTICE("\The [src] begins to lay a cluster of eggs."), SPAN_NOTICE("You begin to lay a cluster of eggs."))
 	// Get our AI to stay still.
 	set_AI_busy(TRUE)
 	// Stop players from spamming eggs.

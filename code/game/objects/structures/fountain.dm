@@ -29,10 +29,10 @@
 		return
 
 	if(alert("As you reach out to touch the fountain, a feeling of doubt overcomes you. Steel yourself and proceed?",,"Yes", "No") == "Yes")
-		visible_message("\The [user] touches \the [src].")
+		user.visible_message("\The [user] touches \the [src].", "You touch \the [src].")
 		time_dilation(user)
 	else
-		visible_message("\The [user] retracts their hand suddenly.")
+		user.visible_message("\The [user] retracts their hand suddenly.", "You retract your hand suddenly.")
 
 /obj/structure/fountain/proc/time_dilation(mob/living/carbon/human/user as mob)
 	for(var/mob/living/L in oviewers(7, src))

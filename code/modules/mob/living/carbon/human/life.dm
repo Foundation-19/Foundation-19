@@ -630,7 +630,10 @@
 		if(get_shock() >= species.total_health)
 			if(!stat)
 				to_chat(src, SPAN_WARNING("[species.halloss_message_self]"))
-				src.visible_message("<B>[src]</B> [species.halloss_message]")
+				src.visible_message(
+					"<B>[src]</B> [species.halloss_message]",
+					exclude_mobs = list(src)
+				)
 			Paralyse(10)
 
 		if(paralysis || sleeping)
@@ -647,7 +650,10 @@
 				species.handle_sleeping(src)
 				try_dream()
 			if(prob(2) && is_asystole() && isSynthetic())
-				visible_message("<b>[src]</b> [pick("emits low pitched whirr","beeps urgently")]")
+				visible_message(
+					"<b>[src]</b> [pick("emits low pitched whirr","beeps urgently")]",
+					exclude_mobs = list(src)
+				)
 		//CONSCIOUS
 		else
 			set_stat(CONSCIOUS)

@@ -443,7 +443,10 @@
 		return FALSE
 	var/the_name = user ? user.real_name : "Exaybachay"
 	if(user)
-		visible_message(SPAN_NOTICE("[user] pulls the lever and the slot machine starts spinning!"))
+		user.visible_message(
+			SPAN_NOTICE("[user] pulls the lever and the slot machine starts spinning!"),
+			SPAN_NOTICE("You pull the lever and the slot machine starts spinning!")
+		)
 	balance -= SLOT_MACHINE_SPIN_PRICE
 	money += SLOT_MACHINE_SPIN_PRICE
 	plays += 1

@@ -117,7 +117,13 @@
 	if (reagents.should_admin_log())
 		admin_attack_log(user, target, "Used \the [name] containing [contained] to splash the victim.", "Was splashed by \the [name] containing [contained].", "used \the [name] containing [contained] to splash")
 
-	user.visible_message(SPAN_DANGER("[target] has been splashed with something by [user]!"), "<span class = 'notice'>You splash the solution onto [target].</span>")
+	user.visible_message(
+		SPAN_DANGER("[target] has been splashed with something by [user]!"),
+		"<span class = 'notice'>You splash the solution onto [target].</span>",
+		exclude_mobs = target == user ? null : list(target)
+	)
+	if(target != user)
+		target.show_message(SPAN_DANGER("You have been splashed with something by [user]!"), VISIBLE_MESSAGE)
 	playsound(target, SFX_SPLASH, 50, TRUE)
 	reagents.splash(target, reagents.total_volume)
 	return 1
@@ -139,10 +145,20 @@
 	to_chat(user, SPAN_NOTICE("You eat \the [src]"))
 
 /obj/item/reagent_containers/proc/other_feed_message_start(mob/user, mob/target)
-	user.visible_message(SPAN_WARNING("[user] is trying to feed [target] \the [src]!"))
+	user.visible_message(
+		SPAN_WARNING("[user] is trying to feed [target] \the [src]!"),
+		SPAN_WARNING("You are trying to feed [target] \the [src]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_WARNING("[user] is trying to feed you \the [src]!"), VISIBLE_MESSAGE)
 
 /obj/item/reagent_containers/proc/other_feed_message_finish(mob/user, mob/target)
-	user.visible_message(SPAN_WARNING("[user] has fed [target] \the [src]!"))
+	user.visible_message(
+		SPAN_WARNING("[user] has fed [target] \the [src]!"),
+		SPAN_WARNING("You have fed [target] \the [src]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_WARNING("[user] has fed you \the [src]!"), VISIBLE_MESSAGE)
 
 /obj/item/reagent_containers/proc/feed_sound(mob/user)
 	return

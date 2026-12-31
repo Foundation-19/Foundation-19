@@ -54,7 +54,10 @@
 	facing_dir = null
 
 	if(!gibbed && deathmessage != "no message") // This is gross, but reliable. Only brains use it.
-		src.visible_message("<b>\The [src.name]</b> [deathmessage]")
+		src.visible_message(
+			"<b>\The [src.name]</b> [deathmessage]",
+			exclude_mobs = list(src)
+		)
 
 	set_stat(DEAD)
 	adjust_stamina(-100)

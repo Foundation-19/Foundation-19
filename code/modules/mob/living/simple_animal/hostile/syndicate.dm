@@ -48,13 +48,21 @@
 			if (O.damtype == PAIN)
 				damage = 0
 			health -= damage
-			visible_message(SPAN_DANGER("\The [src] has been attacked with \the [O] by \the [user]."))
+			visible_message(
+				SPAN_DANGER("\The [src] has been attacked with \the [O] by \the [user]."),
+				exclude_mobs = list(user)
+			)
+			user.show_message(SPAN_DANGER("You have attacked \the [src] with \the [O]."), VISIBLE_MESSAGE)
 		else
 			visible_message(SPAN_DANGER("\The [src] blocks the [O] with its shield!"))
 		//user.do_attack_animation(src)
 	else
 		to_chat(usr, SPAN_WARNING("This weapon is ineffective, it does no damage."))
-		visible_message(SPAN_WARNING("\The [user] gently taps \the [src] with \the [O]."))
+		visible_message(
+			SPAN_WARNING("\The [user] gently taps \the [src] with \the [O]."),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_WARNING("You gently tap \the [src] with \the [O]."), VISIBLE_MESSAGE)
 
 /mob/living/simple_animal/hostile/syndicate/melee/bullet_act(obj/item/projectile/Proj)
 	if(prob(35))

@@ -21,7 +21,7 @@
 /datum/spell/targeted/equip_item/holy_relic/cast(list/targets, mob/user = usr)
 	..()
 	for(var/mob/M in targets)
-		M.visible_message(SPAN_DANGER("A rod of metal appears in \the [M]'s hand!"))
+		M.visible_message(SPAN_DANGER("A rod of metal appears in \the [M]'s hand!"), SPAN_DANGER("A rod of metal appears in your hand!"))
 
 /datum/spell/targeted/equip_item/holy_relic/ImproveSpellPower()
 	if(!..())

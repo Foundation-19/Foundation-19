@@ -264,7 +264,7 @@
 // Harvest an animal's delicious byproducts
 /mob/living/simple_animal/proc/harvest(mob/user, skill_level)
 	var/actual_meat_amount = round(max(1,(meat_amount / 2) + skill_level / 2))
-	user.visible_message(SPAN_DANGER("\The [user] chops up \the [src]!"))
+	user.visible_message(SPAN_DANGER("\The [user] chops up \the [src]!"), SPAN_DANGER("You chop up \the [src]!"))
 	if(meat_type && actual_meat_amount > 0 && (stat == DEAD))
 		for(var/i=0;i<actual_meat_amount;i++)
 			var/obj/item/meat = new meat_type(get_turf(src))
@@ -391,14 +391,17 @@
 	return -1
 
 /mob/living/simple_animal/proc/pry_door(mob/user, delay, obj/machinery/door/pesky_door)
-	visible_message(SPAN_WARNING("\The [user] begins [pry_desc] at \the [pesky_door]!"))
+	user.visible_message(
+		SPAN_WARNING("\The [user] begins [pry_desc] at \the [pesky_door]!"),
+		SPAN_WARNING("You begin [pry_desc] at \the [pesky_door]!")
+	)
 	set_AI_busy(TRUE)
 	if(do_after(user, delay, pesky_door, bonus_percentage = 25))
 		pesky_door.open(1)
 		ai_holder.prying = FALSE
 		set_AI_busy(FALSE)
 	else
-		visible_message(SPAN_NOTICE("\The [user] is interrupted."))
+		user.visible_message(SPAN_NOTICE("\The [user] is interrupted."), SPAN_NOTICE("You are interrupted."))
 		set_AI_busy(FALSE)
 
 // Rough - Gibs

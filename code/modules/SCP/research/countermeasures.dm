@@ -191,7 +191,7 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 			var/mob/living/M = A
 			if(istype(M))
 				M.adjustBruteLoss(100)
-				M.visible_message(SPAN_DANGER("\The [M] recoils in agony as the light scorches it!"))
+				M.visible_message(SPAN_DANGER("\The [M] recoils in agony as the light scorches it!"), SPAN_DANGER("You recoil in agony as the light scorches you!"))
 				if(A.SCP && A.SCP.research)
 					A.SCP.research.add_research_points(25, "countermeasure_deployment")
 	qdel(src)
@@ -308,7 +308,13 @@ GLOBAL_LIST_INIT(scp_countermeasure_registry, list(
 	// nebulizer halves the blue-lady stage progression, equivalent to a fast Class-E amnestic
 	if(H.humanStageHandler && H.humanStageHandler.getStage("BlueLady"))
 		H.humanStageHandler.adjustStage("BlueLady", -2)
-		user.visible_message(SPAN_NOTICE("\The [user] holds \the [src] to [H]'s face and releases a hiss of vapor."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] holds \the [src] to [H]'s face and releases a hiss of vapor."),
+			SPAN_NOTICE("You hold \the [src] to [H]'s face and release a hiss of vapor."),
+			exclude_mobs = H == user ? null : list(H)
+		)
+		if(H != user)
+			H.show_message(SPAN_NOTICE("\The [user] holds \the [src] to your face and releases a hiss of vapor."), VISIBLE_MESSAGE)
 		to_chat(H, SPAN_NOTICE("The amnestic mist dulls the strange blue compulsion."))
 		playsound(get_turf(src), 'sounds/effects/bamf.ogg', 30, TRUE)
 		// Research web: repeated nebulizer treatments map neural pathways.

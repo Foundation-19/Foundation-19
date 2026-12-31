@@ -511,7 +511,7 @@
 
 	else if(O.force && seed)
 		user.setClickCooldown(CLICK_CD_ATTACK)
-		user.visible_message(SPAN_DANGER("\The [seed.display_name] has been attacked by [user] with \the [O]!"))
+		user.visible_message(SPAN_DANGER("\The [seed.display_name] has been attacked by [user] with \the [O]!"), SPAN_DANGER("You attack \the [seed.display_name] with \the [O]!"))
 		playsound(get_turf(src), O.hitsound, 100, 1)
 		if(!dead)
 			health -= O.force

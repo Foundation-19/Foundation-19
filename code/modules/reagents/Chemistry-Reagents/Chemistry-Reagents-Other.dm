@@ -167,7 +167,7 @@
 				GLOB.cult.offer_uncult(M)
 			if(prob(2))
 				var/obj/effect/spider/spiderling/S = new /obj/effect/spider/spiderling(M.loc)
-				M.visible_message(SPAN_WARNING("\The [M] coughs up \the [S]!"))
+				M.visible_message(SPAN_WARNING("\The [M] coughs up \the [S]!"), SPAN_WARNING("You cough up \the [S]!"))
 
 /datum/reagent/water/holywater/touch_turf(turf/T)
 	if(volume >= 5)

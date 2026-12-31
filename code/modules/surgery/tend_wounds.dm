@@ -20,14 +20,23 @@
 		return affected
 
 /decl/surgery_step/tend_wounds/begin_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
-		"[user] starts mending the trauma in [target]'s [affected.name] with \the [tool].",
-		"You start mending the trauma in [target]'s [affected.name] with \the [tool].")
+		"[user] starts mending the trauma in [their] [affected.name] with \the [tool].",
+		"You start mending the trauma in [your] [affected.name] with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts mending the trauma in your [affected.name] with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("The pain in your [affected.name] is agonizing!", 80, affecting = affected)
 	..()
 
 /decl/surgery_step/tend_wounds/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	var/heal_brute = affected.brute_dam > cant_heal_below ? min(heal_per_iteration, affected.brute_dam - cant_heal_below) : 0
 	var/heal_burn = affected.burn_dam > cant_heal_below ? min(heal_per_iteration, affected.burn_dam - cant_heal_below) : 0
@@ -35,16 +44,28 @@
 		affected.heal_damage(heal_brute, heal_burn)
 		affected.update_damages()
 		user.visible_message(
-			SPAN_NOTICE("[user] has mended the trauma in [target]'s [affected.name] with \the [tool]."),
-			SPAN_NOTICE("You have mended the trauma in [target]'s [affected.name] with \the [tool]."))
+			SPAN_NOTICE("[user] has mended the trauma in [their] [affected.name] with \the [tool]."),
+			SPAN_NOTICE("You have mended the trauma in [your] [affected.name] with \the [tool]."),
+			exclude_mobs = list(patient)
+		)
+		patient?.show_message(SPAN_NOTICE("[user] has mended the trauma in your [affected.name] with \the [tool]."), VISIBLE_MESSAGE)
 	else
 		user.visible_message(
 			SPAN_NOTICE("[target]'s [affected.name] cannot be mended further through surgery."),
-			SPAN_NOTICE("The remaining damage in [target]'s [affected.name] is too deep to repair surgically."))
+			SPAN_NOTICE("The remaining damage in [your] [affected.name] is too deep to repair surgically."),
+			exclude_mobs = list(patient)
+		)
+		patient?.show_message(SPAN_NOTICE("Your [affected.name] cannot be mended further through surgery."), VISIBLE_MESSAGE)
 
 /decl/surgery_step/tend_wounds/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	user.visible_message(
-		SPAN_WARNING("[user]'s hand slips, worsening the trauma in [target]'s [affected.name]."),
-		SPAN_WARNING("Your hand slips, worsening the trauma in [target]'s [affected.name]."))
+		SPAN_WARNING("[user]'s hand slips, worsening the trauma in [their] [affected.name]."),
+		SPAN_WARNING("Your hand slips, worsening the trauma in [your] [affected.name]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, worsening the trauma in your [affected.name]."), VISIBLE_MESSAGE)
 	affected.take_external_damage(5, used_weapon = tool)

@@ -10,9 +10,9 @@
 	maxHealth = 300
 	health = 300
 
-	response_help = "pets the"
-	response_disarm = "gently pushes aside the"
-	response_harm = "hits the"
+	response_help = "pets"
+	response_disarm = "gently pushes aside"
+	response_harm = "hits"
 
 	harm_intent_damage = 5
 
@@ -111,7 +111,10 @@
 	kitty_ai.emit_lure_sound(kitty)
 	if(world.time >= kitty_ai.lure_until)
 		kitty_ai.start_maul()
-		kitty.visible_message(SPAN_DANGER("[kitty] stops playing cute and bunches its muscles to pounce!"))
+		kitty.visible_message(
+			SPAN_DANGER("[kitty] stops playing cute and bunches its muscles to pounce!"),
+			SPAN_DANGER("You stop playing cute and bunch your muscles to pounce!")
+		)
 	return BT_RUNNING
 
 /datum/ai_controller/scp247
@@ -171,7 +174,7 @@
 	if(prob(50))
 		kitty.audible_emote("purrs")
 	if(pet_count >= 4)
-		kitty.visible_message(SPAN_DANGER("[kitty]'s purring deepens into a throaty growl..."))
+		kitty.visible_message(SPAN_DANGER("[kitty]'s purring deepens into a throaty growl..."), SPAN_DANGER("Your purring deepens into a throaty growl..."))
 		mauling = TRUE
 
 /datum/ai_controller/scp247/on_attacked(atom/movable/attacker)

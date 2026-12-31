@@ -497,7 +497,13 @@
 		to_chat(user, SPAN_NOTICE("\The [src] is in use."))
 		return
 
-	user.visible_message(SPAN_NOTICE("\The [user] begins placing \the [target] into \the [src]."), SPAN_NOTICE("You start placing \the [target] into \the [src]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] begins placing \the [target] into \the [src]."),
+		SPAN_NOTICE("You start placing \the [target] into \the [src]."),
+		exclude_mobs = target == user ? null : list(target)
+	)
+	if(target != user)
+		target.show_message(SPAN_NOTICE("\The [user] begins placing you into \the [src]."), VISIBLE_MESSAGE)
 	attempt_enter(target, user)
 
 /obj/machinery/cryopod/attackby(obj/item/G as obj, mob/user as mob)
@@ -577,7 +583,7 @@
 			to_chat(usr, "You're too busy getting your life sucked out of you.")
 			return
 
-	visible_message("\The [usr] starts climbing into \the [src].", range = 3)
+	usr.visible_message("\The [usr] starts climbing into \the [src].", "You start climbing into \the [src].", range = 3)
 
 	if(do_after(usr, 2.5 SECONDS, src, bonus_percentage = 25))
 
@@ -663,9 +669,15 @@
 	if (closed)
 		if (isCrowbar(W))
 			busy = 1
-			visible_message("[user] starts to pry the glass cover off of \the [src].")
+			user.visible_message(
+				"[user] starts to pry the glass cover off of \the [src].",
+				"You start to pry the glass cover off of \the [src]."
+			)
 			if (!do_after(user, 7 SECONDS, src, bonus_percentage = 25))
-				visible_message("[user] stops trying to pry the glass off of \the [src].")
+				user.visible_message(
+					"[user] stops trying to pry the glass off of \the [src].",
+					"You stop trying to pry the glass off of \the [src]."
+				)
 				busy = 0
 				return
 			closed = 0

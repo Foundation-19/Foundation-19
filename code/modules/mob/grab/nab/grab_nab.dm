@@ -32,7 +32,12 @@
 
 	var/crush_damage = rand(8,14)
 
-	affecting.visible_message(SPAN_DANGER("[assailant] begins crushing [affecting]!"))
+	assailant.visible_message(
+		SPAN_DANGER("[assailant] begins crushing [affecting]!"),
+		SPAN_DANGER("You begin crushing [affecting]!"),
+		exclude_mobs = list(affecting)
+	)
+	affecting.show_message(SPAN_DANGER("[assailant] begins crushing you!"), VISIBLE_MESSAGE)
 	G.attacking = 1
 	if(do_after(assailant, action_cooldown - 1, affecting))
 		G.attacking = 0
@@ -41,7 +46,12 @@
 		return 1
 	else
 		G.attacking = 0
-		affecting.visible_message(SPAN_NOTICE("[assailant] stops crushing [affecting]!"))
+		assailant.visible_message(
+			SPAN_NOTICE("[assailant] stops crushing [affecting]!"),
+			SPAN_NOTICE("You stop crushing [affecting]!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_NOTICE("[assailant] stops crushing you!"), VISIBLE_MESSAGE)
 		return 0
 
 /datum/grab/nab/on_hit_harm(obj/item/grab/G)
@@ -50,7 +60,12 @@
 
 	var/masticate_damage = rand(15,20)
 
-	affecting.visible_message(SPAN_DANGER("[assailant] begins chewing on [affecting]!"))
+	assailant.visible_message(
+		SPAN_DANGER("[assailant] begins chewing on [affecting]!"),
+		SPAN_DANGER("You begin chewing on [affecting]!"),
+		exclude_mobs = list(affecting)
+	)
+	affecting.show_message(SPAN_DANGER("[assailant] begins chewing on you!"), VISIBLE_MESSAGE)
 	G.attacking = 1
 
 	if(do_after(assailant, action_cooldown - 1, affecting))
@@ -60,7 +75,12 @@
 		return 1
 	else
 		G.attacking = 0
-		affecting.visible_message(SPAN_NOTICE("[assailant] stops chewing on [affecting]."))
+		assailant.visible_message(
+			SPAN_NOTICE("[assailant] stops chewing on [affecting]."),
+			SPAN_NOTICE("You stop chewing on [affecting]."),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_NOTICE("[assailant] stops chewing on you."), VISIBLE_MESSAGE)
 		return 0
 
 // This causes the assailant to crush the affecting mob. There is a chance that the crush will cause the
@@ -68,7 +88,12 @@
 /datum/grab/nab/proc/crush(obj/item/grab/G, attack_damage)
 	var/obj/item/organ/external/damaging = G.get_targeted_organ()
 	var/hit_zone = G.target_zone
-	G.affecting.visible_message(SPAN_DANGER("[G.assailant] crushes [G.affecting]'s [damaging.name]!"))
+	G.affecting.visible_message(
+		SPAN_DANGER("[G.assailant] crushes [G.affecting]'s [damaging.name]!"),
+		SPAN_DANGER("[G.assailant] crushes your [damaging.name]!"),
+		exclude_mobs = list(G.assailant)
+	)
+	G.assailant.show_message(SPAN_DANGER("You crush [G.affecting]'s [damaging.name]!"), VISIBLE_MESSAGE)
 
 	if(prob(30))
 		var/hit_damage = max(attack_damage + 10, 15)
@@ -88,7 +113,12 @@
 	var/obj/item/organ/external/damaging = G.affecting.get_organ(hit_zone)
 
 	G.affecting.apply_damage(attack_damage, BRUTE, hit_zone, DAM_SHARP|DAM_EDGE, used_weapon = "mandibles")
-	G.affecting.visible_message(SPAN_DANGER("[G.assailant] chews on [G.affecting]'s [damaging.name]!"))
+	G.affecting.visible_message(
+		SPAN_DANGER("[G.assailant] chews on [G.affecting]'s [damaging.name]!"),
+		SPAN_DANGER("[G.assailant] chews on your [damaging.name]!"),
+		exclude_mobs = list(G.assailant)
+	)
+	G.assailant.show_message(SPAN_DANGER("You chew on [G.affecting]'s [damaging.name]!"), VISIBLE_MESSAGE)
 	playsound(get_turf(G.assailant), 'sounds/weapons/bite.ogg', 25, 1, -1)
 
 	admin_attack_log(G.assailant, G.affecting, "Chews their victim.", "Was chewed.", "chewed")

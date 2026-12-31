@@ -146,7 +146,7 @@
 		if(ruined || !user.Adjacent(src))
 			return
 
-		visible_message(SPAN_WARNING("\The [user] rips \the [src] in a single, decisive motion!") )
+		user.visible_message(SPAN_WARNING("\The [user] rips \the [src] in a single, decisive motion!"), SPAN_WARNING("You rip \the [src] in a single, decisive motion!"))
 		playsound(src.loc, 'sounds/items/poster_ripped.ogg', 100, 1)
 		ruined = 1
 		icon_state = "poster_ripped"

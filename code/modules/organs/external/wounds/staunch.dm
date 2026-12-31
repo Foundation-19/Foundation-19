@@ -45,7 +45,9 @@
 	target.being_staunched = TRUE
 	src.visible_message(
 		SPAN_NOTICE("[src] puts pressure on [target == src ? "their" : "[target]'s"] wounds, trying to stop the bleeding!"),
-		SPAN_NOTICE("You put pressure on [target == src ? "your" : "[target]'s"] wounds, trying to stop the bleeding!"))
+		SPAN_NOTICE("You put pressure on [target == src ? "your" : "[target]'s"] wounds, trying to stop the bleeding!"),
+		exclude_mobs = target == src ? null : list(target)
+	)
 	if(target != src)
 		to_chat(target, SPAN_NOTICE("[src] puts pressure on your wounds, trying to stop the bleeding!"))
 	var/continued = do_after(src, 10 SECONDS, target, bonus_percentage = 25)
@@ -65,19 +67,22 @@
 	if(!was_bleeding || !still_bleeding)
 		result_messages = list(
 			SPAN_NOTICE("[src] stops [target == src ? "their" : "[target]'s"] bleeding!"),
-			SPAN_NOTICE("You stop [target == src ? "your" : "[target]'s"] bleeding!"))
+			SPAN_NOTICE("You stop [target == src ? "your" : "[target]'s"] bleeding!"),
+			SPAN_NOTICE("[src] stops your bleeding!"))
 	else if(reduced > 0)
-		var/verb_text = reduced >= 10 ? "slows" : "barely slows"
+		var/barely = reduced >= 10 ? "" : "barely "
 		result_messages = list(
-			SPAN_NOTICE("[src] [verb_text] [target == src ? "their" : "[target]'s"] bleeding."),
-			SPAN_NOTICE("You [verb_text] [target == src ? "your" : "[target]'s"] bleeding."))
+			SPAN_NOTICE("[src] [barely]slows [target == src ? "their" : "[target]'s"] bleeding."),
+			SPAN_NOTICE("You [barely]slow [target == src ? "your" : "[target]'s"] bleeding."),
+			SPAN_NOTICE("[src] [barely]slows your bleeding."))
 	else
 		result_messages = list(
 			SPAN_NOTICE("[src] fails to stop [target == src ? "their" : "[target]'s"] bleeding!"),
-			SPAN_NOTICE("You fail to stop [target == src ? "your" : "[target]'s"] bleeding!"))
-	src.visible_message(result_messages[1], result_messages[2])
+			SPAN_NOTICE("You fail to stop [target == src ? "your" : "[target]'s"] bleeding!"),
+			SPAN_NOTICE("[src] fails to stop your bleeding!"))
+	visible_message(result_messages[1], result_messages[2], exclude_mobs = target == src ? null : list(target))
 	if(target != src)
-		to_chat(target, result_messages[1])
+		to_chat(target, result_messages[3])
 
 /mob/living/carbon/human/verb/staunch_bleeding_verb()
 	set name = "Staunch Bleeding"

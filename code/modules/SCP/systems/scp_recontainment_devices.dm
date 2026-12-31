@@ -89,7 +89,7 @@
 /obj/machinery/scp3199_cryo_unit/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/scp3199_egg))
 		I.forceMove(src)
-		visible_message(SPAN_NOTICE("[user] places the egg into the cryogenic storage unit."))
+		user.visible_message(SPAN_NOTICE("[user] places the egg into the cryogenic storage unit."), SPAN_NOTICE("You place the egg into the cryogenic storage unit."))
 		var/obj/item/scp3199_egg/egg = I
 		egg.hatching_cooldown = -1
 		hook_scp_recontainment("3199", list(user))
@@ -320,7 +320,7 @@
 		step_towards(S, T)
 		if(get_dist(S, T) <= 1)
 			S.Stun(40)
-			S.visible_message(SPAN_WARNING("[S] staggers, disoriented by the sonic frequency!"))
+			S.visible_message(SPAN_WARNING("[S] staggers, disoriented by the sonic frequency!"), SPAN_WARNING("You stagger, disoriented by the sonic frequency!"))
 			if(S.SCP && S.SCP.research && S.SCP.research.containment_status == SCP_BREACHED)
 				S.SCP.research.set_containment_status(SCP_CONTAINED)
 				hook_scp_recontained("939", S)

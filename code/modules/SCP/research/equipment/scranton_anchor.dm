@@ -29,7 +29,7 @@ GLOBAL_LIST_EMPTY(scp_scranton_anchors)
 	forceMove(T)
 	anchored = TRUE
 	deployed = TRUE
-	user.visible_message(SPAN_NOTICE("[user] deploys \the [src]."))
+	user.visible_message(SPAN_NOTICE("[user] deploys \the [src]."), SPAN_NOTICE("You deploy \the [src]."))
 	to_chat(user, SPAN_NOTICE("\The [src] hums to life, stabilizing local reality."))
 	playsound(T, 'sounds/machines/ping.ogg', 40, TRUE)
 	return TRUE
@@ -39,7 +39,7 @@ GLOBAL_LIST_EMPTY(scp_scranton_anchors)
 		return ..()
 	deployed = FALSE
 	anchored = FALSE
-	user.visible_message(SPAN_NOTICE("[user] folds up \the [src]."))
+	user.visible_message(SPAN_NOTICE("[user] folds up \the [src]."), SPAN_NOTICE("You fold up \the [src]."))
 	return TRUE
 
 /obj/item/device/scp_scranton_anchor/pickup(mob/user)

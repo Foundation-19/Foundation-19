@@ -236,7 +236,7 @@
 		to_chat(user, "<span class='warning'>[src] is full!</span>")
 		return
 
-	to_chat(user, SPAN_NOTICE("You begin inserting casings into \the [src]..."))
+	user.visible_message(SPAN_NOTICE("\The [user] begins inserting casings into \the [src]..."), SPAN_NOTICE("You begin inserting casings into \the [src]..."), range = 3)
 	if(!do_after(user, (max_ammo - curr_ammo) * 2, src))
 		return
 
@@ -300,7 +300,7 @@
 		return
 	if(!do_after(user, 10, src))
 		return
-	to_chat(user, SPAN_NOTICE("You empty [src]."))
+	user.visible_message(SPAN_NOTICE("\The [user] empties [src]."), SPAN_NOTICE("You empty [src]."), range = 3)
 	create_stored_ammo()
 	var/curr_sounds = 0
 	var/max_sounds = clamp(round(length(stored_ammo) * 0.2), 1, 10)

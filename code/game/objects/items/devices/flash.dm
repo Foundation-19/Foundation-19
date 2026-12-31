@@ -127,24 +127,29 @@
 
 	if(!flashfail)
 		flick("[initial(icon_state)]_on", src)
-		if(!issilicon(M))
-			M.interact_message(user,
-				SPAN_CLASS("disarm", "\The [user] blinds \the [M] with \the [src]!"),
-				SPAN_CLASS("disarm", "\The [user] blinds you with \the [src]!"),
-				SPAN_CLASS("disarm", "You blind \the [M] with \the [src]!")
-			)
-		else
-			M.interact_message(user,
-				SPAN_CLASS("disarm", "\The [user] overloads \the [M]'s sensors with \the [src]!"),
-				SPAN_CLASS("disarm", "\The [user] overloads your sensors with \the [src]!"),
-				SPAN_CLASS("disarm", "You overload \the [M]'s sensors with \the [src]!")
-			)
-	else
-		M.interact_message(user,
-			SPAN_CLASS("disarm", "\The [user] fails to blind \the [M] with \the [src]!"),
-			SPAN_CLASS("disarm", "\The [user] fails to blind you with \the [src]!"),
-			SPAN_CLASS("disarm", "You fail to blind \the [M] with \the [src]!")
+
+	if(M == user)
+		user.visible_message(
+			SPAN_CLASS("disarm", "\The [user] [flashfail ? "fails to blind" : "blinds"] [user.p_themself()] with \the [src]!"),
+			SPAN_CLASS("disarm", "You [flashfail ? "fail to blind" : "blind"] yourself with \the [src]!")
 		)
+		return 1
+
+	var/public_message = "\The [user] fails to blind \the [M] with \the [src]!"
+	var/self_message = "You fail to blind \the [M] with \the [src]!"
+	var/target_message = "\The [user] fails to blind you with \the [src]!"
+	if(!flashfail)
+		if(issilicon(M))
+			public_message = "\The [user] overloads \the [M]'s sensors with \the [src]!"
+			self_message = "You overload \the [M]'s sensors with \the [src]!"
+			target_message = "\The [user] overloads your sensors with \the [src]!"
+		else
+			public_message = "\The [user] blinds \the [M] with \the [src]!"
+			self_message = "You blind \the [M] with \the [src]!"
+			target_message = "\The [user] blinds you with \the [src]!"
+
+	user.visible_message(SPAN_CLASS("disarm", public_message), SPAN_CLASS("disarm", self_message), exclude_mobs = list(M))
+	M.show_message(SPAN_CLASS("disarm", target_message), VISIBLE_MESSAGE)
 	return 1
 
 

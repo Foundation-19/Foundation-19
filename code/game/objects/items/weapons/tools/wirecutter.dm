@@ -33,9 +33,13 @@
 
 /obj/item/wirecutters/attack(mob/living/carbon/C as mob, mob/user as mob)
 	if(istype(C) && user.a_intent == I_HELP && (C.handcuffed) && (istype(C.handcuffed, /obj/item/handcuffs/cable)))
-		usr.visible_message("\The [usr] cuts \the [C]'s restraints with \the [src]!",\
-		"You cut \the [C]'s restraints with \the [src]!",\
-		"You hear cable being cut.")
+		usr.visible_message(
+			"\The [usr] cuts \the [C]'s restraints with \the [src]!",
+			"You cut \the [C]'s restraints with \the [src]!",
+			"You hear cable being cut.",
+			exclude_mobs = list(C)
+		)
+		C.show_message("\The [usr] cuts your restraints with \the [src]!", VISIBLE_MESSAGE)
 		C.handcuffed = null
 		if(C.buckled && C.buckled.buckle_require_restraints)
 			C.buckled.unbuckle_mob()

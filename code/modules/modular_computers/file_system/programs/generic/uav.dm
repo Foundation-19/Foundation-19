@@ -80,7 +80,7 @@
 			MC.paired_uavs = list()
 		MC.paired_uavs |= weakref(src)
 		playsound(src, 'sounds/machines/buttonbeep.ogg', 50, 1)
-		visible_message(SPAN_NOTICE("[user] pairs [I] to [nickname]."))
+		user.visible_message(SPAN_NOTICE("[user] pairs [I] to [nickname]."), SPAN_NOTICE("You pair [I] to [nickname]."))
 		toggle_pairing()
 	else if(isScrewdriver(I) && cell)
 		if(do_after(user, 3 SECONDS, src))

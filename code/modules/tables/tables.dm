@@ -153,7 +153,7 @@
 	if(istype(W, /obj/item/hand)) //playing cards
 		var/obj/item/hand/H = W
 		if(H.cards && H.cards.len == 1)
-			usr.visible_message("\The [user] plays \the [H.cards[1].name].")
+			user.visible_message("\The [user] plays \the [H.cards[1].name].", "You play \the [H.cards[1].name].")
 		return
 
 	// Handle dismantling or placing things on the table from here on.
@@ -170,7 +170,7 @@
 		playsound(src.loc, 'sounds/weapons/blade1.ogg', 50, 1)
 		playsound(src.loc, SFX_SPARK, 50, 1)
 		show_sound_effect(src.loc, user)
-		user.visible_message(SPAN_DANGER("\The [src] was sliced apart by [user]!"))
+		user.visible_message(SPAN_DANGER("\The [src] was sliced apart by [user]!"), SPAN_DANGER("You slice \the [src] apart!"))
 		break_to_parts()
 		return
 

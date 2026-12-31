@@ -39,7 +39,12 @@
 		return
 
 	if(GLOB.cult && iscultist(M))
-		M.visible_message(SPAN_NOTICE("\The [user] waves \the [src] over \the [M]'s head."))
+		M.visible_message(
+			SPAN_NOTICE("\The [user] waves \the [src] over \the [M]'s head."),
+			SPAN_NOTICE("\The [user] waves \the [src] over your head."),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_NOTICE("You wave \the [src] over \the [M]'s head."), VISIBLE_MESSAGE)
 		GLOB.cult.offer_uncult(M)
 		return
 
@@ -165,7 +170,7 @@
 /obj/effect/energy_net/post_buckle_mob(mob/living/M)
 	if(buckled_mob)
 		layer = ABOVE_HUMAN_LAYER
-		visible_message("\The [M] was caught in [src]!")
+		M.visible_message("\The [M] was caught in [src]!", "You were caught in [src]!")
 	else
 		to_chat(M,SPAN_WARNING("You are free of the net!"))
 		reset_plane_and_layer()
@@ -218,10 +223,10 @@
 
 
 /obj/effect/energy_net/proc/escape_net(mob/user as mob)
-	visible_message(
+	user.visible_message(
 		SPAN_WARNING("\The [user] attempts to free themselves from \the [src]!"),
 		SPAN_WARNING("You attempt to free yourself from \the [src]!")
-		)
+	)
 	if(do_after(user, rand(min_free_time, max_free_time), src, incapacitation_flags = INCAPACITATION_DISABLED, bonus_percentage = 25))
 		health = 0
 		healthcheck()

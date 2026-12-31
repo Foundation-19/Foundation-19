@@ -27,7 +27,10 @@
 		owner.bodytemperature += burn
 		burn = 0
 		if(prob(25))
-			owner.visible_message(SPAN_WARNING("\The [owner]'s crystalline [name] shines with absorbed energy!"))
+			owner.visible_message(
+				SPAN_WARNING("\The [owner]'s crystalline [name] shines with absorbed energy!"),
+				SPAN_WARNING("Your crystalline [name] shines with absorbed energy!")
+			)
 
 	if(used_weapon)
 		add_autopsy_data("[used_weapon]", brute + burn)
@@ -312,7 +315,7 @@
 				return 1
 
 		else if(agony_amount > 0.5 * max_damage)
-			owner.visible_message(SPAN_WARNING("[owner] reels in pain!"))
+			owner.visible_message(SPAN_WARNING("[owner] reels in pain!"), SPAN_WARNING("You reel in pain!"))
 			if(agony_amount > max_damage)
 				owner.Weaken(2)
 			else

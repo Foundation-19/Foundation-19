@@ -613,19 +613,49 @@ var/list/ai_verbs_default = list(
 
 	else if(isWrench(W))
 		if(anchored)
-			user.visible_message(SPAN_NOTICE("\The [user] starts to unbolt \the [src] from the plating..."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts to unbolt \the [src] from the plating..."),
+				SPAN_NOTICE("You start to unbolt \the [src] from the plating..."),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_NOTICE("\The [user] starts to unbolt you from the plating..."), VISIBLE_MESSAGE)
 			if(!do_after(user, 5 SECONDS, src, bonus_percentage = 25))
-				user.visible_message(SPAN_NOTICE("\The [user] decides not to unbolt \the [src]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] decides not to unbolt \the [src]."),
+					SPAN_NOTICE("You decide not to unbolt \the [src]."),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_NOTICE("\The [user] decides not to unbolt you."), VISIBLE_MESSAGE)
 				return
-			user.visible_message(SPAN_NOTICE("\The [user] finishes unfastening \the [src]!"))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] finishes unfastening \the [src]!"),
+				SPAN_NOTICE("You finish unfastening \the [src]!"),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_NOTICE("\The [user] finishes unfastening you!"), VISIBLE_MESSAGE)
 			anchored = FALSE
 			return
 		else
-			user.visible_message(SPAN_NOTICE("\The [user] starts to bolt \the [src] to the plating..."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts to bolt \the [src] to the plating..."),
+				SPAN_NOTICE("You start to bolt \the [src] to the plating..."),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_NOTICE("\The [user] starts to bolt you to the plating..."), VISIBLE_MESSAGE)
 			if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25))
-				user.visible_message(SPAN_NOTICE("\The [user] decides not to bolt \the [src]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] decides not to bolt \the [src]."),
+					SPAN_NOTICE("You decide not to bolt \the [src]."),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_NOTICE("\The [user] decides not to bolt you."), VISIBLE_MESSAGE)
 				return
-			user.visible_message(SPAN_NOTICE("\The [user] finishes fastening down \the [src]!"))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] finishes fastening down \the [src]!"),
+				SPAN_NOTICE("You finish fastening down \the [src]!"),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_NOTICE("\The [user] finishes fastening you down!"), VISIBLE_MESSAGE)
 			anchored = TRUE
 			return
 	else

@@ -462,7 +462,7 @@
 			if(istype(usr,/mob/living/carbon) && prob(75))
 				var/mob/living/carbon/M = usr
 				M.Weaken(3)
-				src.visible_message("A sudden gust of powerful wind slams \the [M] into the floor!", "You hear a large fwooshing sound, followed by a bang.")
+				M.visible_message("A sudden gust of powerful wind slams \the [M] into the floor!", "A sudden gust of powerful wind slams you into the floor!", "You hear a large fwooshing sound, followed by a bang.")
 				M.take_organ_damage(10, 0)
 			else
 				to_chat(usr, SPAN_WARNING("A violent gale blows past you, and you barely manage to stay standing!"))
@@ -482,7 +482,7 @@
 		if(ORION_TRAIL_GAMEOVER)
 			to_chat(usr, SPAN_DANGER("<font size=3>You're never going to make it to Orion...</font>"))
 			var/mob/living/M = usr
-			M.visible_message("\The [M] starts rapidly deteriorating.")
+			M.visible_message("\The [M] starts rapidly deteriorating.", "You start rapidly deteriorating.")
 			SStgui.close_user_uis(M, src)
 			for(var/i=0;i<10;i++)
 				sleep(10)

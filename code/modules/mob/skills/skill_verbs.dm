@@ -119,7 +119,12 @@ Robots and antags can instruct.
 		return
 
 	target.buff_skill(list(skill.type = 1), buff_type = /datum/skill_buff/instruct)
-	visible_message(SPAN_NOTICE("\The [src] trained \the [target] in the basics of \the [skill.name]."))
+	visible_message(
+		SPAN_NOTICE("\The [src] trains \the [target] in the basics of \the [skill.name]."),
+		SPAN_NOTICE("You train \the [target] in the basics of \the [skill.name]."),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_NOTICE("\The [src] trains you in the basics of \the [skill.name]."), VISIBLE_MESSAGE)
 	SV.set_cooldown()
 
 /datum/skill_buff/instruct/

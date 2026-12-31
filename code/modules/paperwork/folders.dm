@@ -142,10 +142,10 @@
 	. = ..()
 	to_chat(user, "The seal is [sealed ? "intact" : "broken"].")
 
-/obj/item/folder/envelope/proc/sealcheck(user)
+/obj/item/folder/envelope/proc/sealcheck(mob/user)
 	var/ripperoni = alert("Are you sure you want to break the seal on \the [src]?", "Confirmation","Yes", "No")
 	if(ripperoni == "Yes")
-		visible_message("[user] breaks the seal on \the [src], and opens it.")
+		user.visible_message("[user] breaks the seal on \the [src], and opens it.", "You break the seal on \the [src], and open it.")
 		sealed = 0
 		update_icon()
 		return 1

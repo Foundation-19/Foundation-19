@@ -136,7 +136,7 @@ var/global/list/protected_objects = list(/obj/machinery,
 		if(istype(L))
 			if(prob(15))
 				L.Weaken(1)
-				L.visible_message(SPAN_DANGER("\the [src] knocks down \the [L]!"))
+				L.visible_message(SPAN_DANGER("\The [src] knocks down \the [L]!"), SPAN_DANGER("\The [src] knocks you down!"))
 
 /mob/living/simple_animal/hostile/mimic/Destroy()
 	copy_of = null

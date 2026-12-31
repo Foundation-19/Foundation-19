@@ -419,7 +419,7 @@
 		W.icon_state = "match_lit"
 		START_PROCESSING(SSobj, W)
 		playsound(src.loc, 'sounds/items/match.ogg', 60, 1, -4)
-		user.visible_message(SPAN_NOTICE("[user] strikes the match on the matchbox."))
+		user.visible_message(SPAN_NOTICE("[user] strikes the match on the matchbox."), SPAN_NOTICE("You strike the match on the matchbox."))
 	W.update_icon()
 	return
 

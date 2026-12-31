@@ -22,11 +22,11 @@
 	. =  ..()
 	if(.)
 		return
-	visible_message(SPAN_NOTICE("\The [user] waves through \the [src], causing it to dissipate."))
+	user.visible_message(SPAN_NOTICE("\The [user] waves through \the [src], causing it to dissipate."), SPAN_NOTICE("You wave through \the [src], causing it to dissipate."))
 	deactivate(user)
 
 /obj/structure/holosign/attackby(obj/W, mob/living/user)
-	visible_message(SPAN_NOTICE("\The [user] waves \a [W] through \the [src], causing it to dissipate."))
+	user.visible_message(SPAN_NOTICE("\The [user] waves \a [W] through \the [src], causing it to dissipate."), SPAN_NOTICE("You wave \a [W] through \the [src], causing it to dissipate."))
 	deactivate(user)
 
 /obj/structure/holosign/proc/deactivate(mob/living/user)

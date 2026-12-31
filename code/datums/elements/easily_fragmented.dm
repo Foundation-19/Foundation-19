@@ -23,5 +23,8 @@
 	var/obj/item/item = source
 
 	if(prob(break_chance))
-		user.visible_message(SPAN_DANGER("[user]'s [item.name] snap[item.p_s()] into tiny pieces in [user.p_their()] hand."))
+		user.visible_message(
+			SPAN_DANGER("[user]'s [item.name] snap[item.p_s()] into tiny pieces in [user.p_their()] hand."),
+			SPAN_DANGER("Your [item.name] snap[item.p_s()] into tiny pieces in your hand.")
+		)
 		qdel(item)

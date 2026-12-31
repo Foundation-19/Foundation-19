@@ -573,7 +573,10 @@
 
 /obj/item/laser_components/capacitor/phoron/small_fail(mob/living/user, obj/item/gun/energy/laser/prototype/prototype)
 	if(user)
-		visible_message(SPAN_WARNING("\The [src] powering \the [prototype] sparks in \the [user]'s hand and briefly glows a sickly yellow."))
+		user.visible_message(
+			SPAN_WARNING("\The [src] powering \the [prototype] sparks in \the [user]'s hand and briefly glows a sickly yellow."),
+			SPAN_WARNING("\The [src] powering \the [prototype] sparks in your hand and briefly glows a sickly yellow.")
+		)
 		user.apply_damage(rand(50, 100) * max(prototype.criticality, 1), IRRADIATE)
 	else
 		visible_message(SPAN_WARNING("\The [src] powering \the [prototype] sparks and briefly glows a sickly yellow."))
@@ -582,7 +585,10 @@
 
 /obj/item/laser_components/capacitor/phoron/medium_fail(mob/living/user, obj/item/gun/energy/laser/prototype/prototype)
 	if(user)
-		visible_message(SPAN_WARNING("\The [src] powering \the [prototype] hisses in \the [user]'s hand and explosively vents hot phoron!"))
+		user.visible_message(
+			SPAN_WARNING("\The [src] powering \the [prototype] hisses in \the [user]'s hand and explosively vents hot phoron!"),
+			SPAN_WARNING("\The [src] powering \the [prototype] hisses in your hand and explosively vents hot phoron!")
+		)
 		if(prototype in list(user.l_hand))
 			user.apply_damage(25 * max(prototype.criticality, 1), BRUTE, BP_L_HAND, DAM_EXPLODE)
 		else if(prototype in list(user.r_hand))
@@ -596,7 +602,10 @@
 
 /obj/item/laser_components/capacitor/phoron/critical_fail(mob/living/user, obj/item/gun/energy/laser/prototype/prototype)
 	if(user)
-		visible_message(SPAN_DANGER("\The [src] powering \the [prototype] goes critical in \the [user]'s hand causing a massive explosion!"))
+		user.visible_message(
+			SPAN_DANGER("\The [src] powering \the [prototype] goes critical in \the [user]'s hand causing a massive explosion!"),
+			SPAN_DANGER("\The [src] powering \the [prototype] goes critical in your hand causing a massive explosion!")
+		)
 		if(prototype in list(user.l_hand))
 			user.apply_damage(40 * max(prototype.criticality, 1), BRUTE, BP_L_HAND, DAM_EXPLODE)
 		else if(prototype in list(user.r_hand))

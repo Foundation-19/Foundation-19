@@ -27,8 +27,18 @@
 	if(!length(embedded))
 		to_chat(user, SPAN_NOTICE("You find nothing embedded in \the [M]'s [affected.name]."))
 		return
-	user.visible_message(SPAN_NOTICE("\The [user] begins probing \the [M]'s [affected.name] with \the [src]."),
-		SPAN_NOTICE("You begin probing \the [M]'s [affected.name] with \the [src]."))
+	if(user == M)
+		user.visible_message(
+			SPAN_NOTICE("\The [user] begins probing [user.p_their()] [affected.name] with \the [src]."),
+			SPAN_NOTICE("You begin probing your [affected.name] with \the [src].")
+		)
+	else
+		user.visible_message(
+			SPAN_NOTICE("\The [user] begins probing \the [M]'s [affected.name] with \the [src]."),
+			SPAN_NOTICE("You begin probing \the [M]'s [affected.name] with \the [src]."),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_NOTICE("\The [user] begins probing your [affected.name] with \the [src]."), VISIBLE_MESSAGE)
 	if(!do_after(user, 4 SECONDS, M, bonus_percentage = 25))
 		return
 	embedded = list()
@@ -41,8 +51,18 @@
 	var/atom/movable/removed = pick(embedded)
 	M.remove_implant(removed, TRUE, affected)
 	M.custom_pain("Something is pulled free from your [affected.name]!", 20, affecting = affected)
-	user.visible_message(SPAN_NOTICE("\The [user] pulls \the [removed] out of \the [M]'s [affected.name] with \the [src]."),
-		SPAN_NOTICE("You pull \the [removed] out of \the [M]'s [affected.name]."))
+	if(user == M)
+		user.visible_message(
+			SPAN_NOTICE("\The [user] pulls \the [removed] out of [user.p_their()] [affected.name] with \the [src]."),
+			SPAN_NOTICE("You pull \the [removed] out of your [affected.name].")
+		)
+	else
+		user.visible_message(
+			SPAN_NOTICE("\The [user] pulls \the [removed] out of \the [M]'s [affected.name] with \the [src]."),
+			SPAN_NOTICE("You pull \the [removed] out of \the [M]'s [affected.name]."),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_NOTICE("\The [user] pulls \the [removed] out of your [affected.name] with \the [src]."), VISIBLE_MESSAGE)
 	playsound(M.loc, 'sounds/effects/squelch1.ogg', 15, 1)
 	if(!(user.l_hand && user.r_hand))
 		user.put_in_hands(removed)

@@ -133,7 +133,12 @@
 	H.adjustOxyLoss(15)
 	if(H.sanity)
 		H.sanity.add_trauma(TRAUMA_SCP_EXPOSURE, 10)
-	visible_message(SPAN_DANGER("[src] attacks [H] with crushing force!"))
+	visible_message(
+		SPAN_DANGER("[src] attacks [H] with crushing force!"),
+		SPAN_DANGER("You attack [H] with crushing force!"),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_DANGER("[src] attacks you with crushing force!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/effects/blobattack.ogg', 40, TRUE)
 
 /mob/living/scp/scp1128/proc/add_aware_victim(mob/living/carbon/human/H)

@@ -205,7 +205,7 @@ MANTIDIFY(/obj/machinery/door/airlock/external/bolted, "mantid airlock", "door")
 		to_chat(user, SPAN_WARNING("You have no idea how to interface with \the [src]."))
 		return
 
-	user.visible_message(SPAN_NOTICE("\The [user] switches \the [src] [on ? "off" : "on"]."))
+	user.visible_message(SPAN_NOTICE("\The [user] switches \the [src] [on ? "off" : "on"]."), SPAN_NOTICE("You switch \the [src] [on ? "off" : "on"]."))
 	on = !on
 	update_icon()
 

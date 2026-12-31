@@ -63,10 +63,10 @@
 	show_sound_effect(loc, user)
 
 	if(damage >= 10)
-		visible_message(SPAN_DANGER("\The [user] [attack_verb] into \the [src]!"))
+		user.visible_message(SPAN_DANGER("\The [user] [attack_verb] into \the [src]!"), SPAN_DANGER("You slam into \the [src]!"))
 		take_damage(damage)
 	else
-		visible_message(SPAN_NOTICE("\The [user] bonks \the [src] harmlessly."))
+		user.visible_message(SPAN_NOTICE("\The [user] bonks \the [src] harmlessly."), SPAN_NOTICE("You bonk \the [src] harmlessly."))
 	attack_animation(user)
 
 /obj/machinery/door/New()
@@ -311,9 +311,9 @@
 	user.setClickCooldown(CLICK_CD_ATTACK)
 	user.do_attack_animation(src)
 	if(I.force < min_force)
-		visible_message(SPAN_WARNING("\The [user] hits \the [src] with \an [I] to no effect."))
+		user.visible_message(SPAN_WARNING("\The [user] hits \the [src] with \an [I] to no effect."), SPAN_WARNING("You hit \the [src] with \an [I] to no effect."))
 	else
-		visible_message(SPAN_DANGER("\The [user] hits \the [src] with \an [I], causing damage!"))
+		user.visible_message(SPAN_DANGER("\The [user] hits \the [src] with \an [I], causing damage!"), SPAN_DANGER("You hit \the [src] with \an [I], causing damage!"))
 		playsound(src, hitsound, 100, 1)
 		show_sound_effect(src.loc, user)
 		take_damage(I.force)

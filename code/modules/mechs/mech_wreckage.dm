@@ -65,7 +65,7 @@
 			to_chat(user, SPAN_WARNING("It's too solid to dismantle. Try cutting through some of the bigger bits."))
 		return 1
 	else if(istype(W) && W.force > 20)
-		visible_message(SPAN_DANGER("\The [src] has been smashed with \the [W] by \the [user]!"))
+		user.visible_message(SPAN_DANGER("\The [src] has been smashed with \the [W] by \the [user]!"), SPAN_DANGER("You smash \the [src] with \the [W]!"))
 		if(prob(20))
 			new /obj/item/stack/material/steel(get_turf(src),rand(1,3))
 			qdel(src)

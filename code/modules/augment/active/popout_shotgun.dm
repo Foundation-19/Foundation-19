@@ -28,6 +28,6 @@
 	has_safety = FALSE // No brakes on this train baby
 	acid_resistance = -1
 
-/obj/item/gun/projectile/shotgun/popout/check_accidents(mob/living/user, message, skill_path, fail_chance, no_more_fail, factor)
+/obj/item/gun/projectile/shotgun/popout/check_accidents(mob/living/user, message, skill_path, fail_chance, no_more_fail, factor, self_message)
 	// The pop-out shotgun is a very unique type of gun and doesn't function like a normal one. We do this to prevent people blowing themselves away if they're not weapons-trained
 	return FALSE

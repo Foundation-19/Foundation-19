@@ -61,7 +61,7 @@
 			missing_limbs -= o_type
 			var/limb_type = H.species.has_limbs[o_type]["path"]
 			var/obj/new_limb = new limb_type(H)
-			H.visible_message(SPAN_NOTICE(SPAN_BOLD("A new [new_limb.name] grows on \the [H]!")))
+			H.visible_message(SPAN_NOTICE(SPAN_BOLD("A new [new_limb.name] grows on \the [H]!")), SPAN_NOTICE(SPAN_BOLD("A new [new_limb.name] grows on you!")))
 
 	H.regenerate_icons()
 

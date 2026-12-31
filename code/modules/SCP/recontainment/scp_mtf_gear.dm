@@ -38,7 +38,12 @@
 		to_chat(user, SPAN_WARNING("[target] is already tethered."))
 		return
 	target.AddComponent(/datum/component/tether, user, 4, "containment tether")
-	visible_message(SPAN_NOTICE("[user] latches the tether anchor onto [target], anchoring them to [user]."))
+	user.visible_message(
+		SPAN_NOTICE("[user] latches the tether anchor onto [target], anchoring them to [user]."),
+		SPAN_NOTICE("You latch the tether anchor onto [target], anchoring them to you."),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_NOTICE("[user] latches the tether anchor onto you, anchoring you to [user.p_them()]."), VISIBLE_MESSAGE)
 	qdel(src)
 
 // Deployable barricade kit: unfolds into a steel barricade in front of the

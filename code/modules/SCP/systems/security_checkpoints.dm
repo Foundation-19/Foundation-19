@@ -69,7 +69,10 @@
 	))
 	if(length(contraband_detected) > 20)
 		contraband_detected.Cut(1, 2)
-	visible_message(SPAN_WARNING("[src] flashes red as it detects contraband on [H]!"))
+	visible_message(
+		SPAN_WARNING("[src] flashes red as it detects contraband on [H]!"),
+		exclude_mobs = list(H)
+	)
 	to_chat(H, SPAN_DANGER("The checkpoint scanner has detected unauthorized items on your person!"))
 	if(alert_security && world.time > last_alert_time + alert_cooldown)
 		last_alert_time = world.time

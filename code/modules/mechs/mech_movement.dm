@@ -195,7 +195,7 @@
 	for(var/mob/living/L in hit_atom.contents)
 		if(L == src)
 			continue
-		L.visible_message(SPAN_DANGER("\The [src] crushes \the [L] as it lands on them!"))
+		L.visible_message(SPAN_DANGER("\The [src] crushes \the [L] as it lands on them!"), SPAN_DANGER("\The [src] crushes you as it lands on you!"))
 		L.adjustBruteLoss(rand(70, 100))
 		L.Weaken(8)
 	var/turf/landing = get_turf(hit_atom)

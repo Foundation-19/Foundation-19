@@ -26,8 +26,11 @@
 		return ..()
 	user.visible_message(
 		SPAN_NOTICE("\The [user] shows \the [src] to \the [M]."),
-		SPAN_NOTICE("You open up \the [src] and show it to \the [M].")
+		SPAN_NOTICE("You open up \the [src] and show it to \the [M]."),
+		exclude_mobs = M == user ? null : list(M)
 	)
+	if(M != user)
+		M.show_message(SPAN_NOTICE("\The [user] shows \the [src] to you."), VISIBLE_MESSAGE)
 	if (iscultist(M))
 		if (user != M)
 			to_chat(user, SPAN_NOTICE("But they already know all there is to know."))
@@ -350,7 +353,10 @@ var/list/Tier4Runes = list(
 	return
 
 /mob/living/carbon/human/message_cult_communicate()
-	visible_message(SPAN_WARNING("\The [src] cuts \his finger and starts drawing on the back of \his hand."))
+	visible_message(
+		SPAN_WARNING("\The [src] cuts \his finger and starts drawing on the back of \his hand."),
+		SPAN_WARNING("You cut your finger and start drawing on the back of your hand.")
+	)
 
 /mob/proc/obscure()
 	set category = "Cult Magic"

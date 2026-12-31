@@ -134,7 +134,12 @@
 		if(occupant || helmet || suit || boots || tank || mask)
 			to_chat(user, SPAN_NOTICE("The unit's storage area is too cluttered."))
 			return
-		visible_message(SPAN_WARNING("[user] starts putting [G.affecting.name] into the Suit Storage Unit."))
+		user.visible_message(
+			SPAN_WARNING("[user] starts putting [G.affecting.name] into the Suit Storage Unit."),
+			SPAN_WARNING("You start putting [G.affecting.name] into the Suit Storage Unit."),
+			exclude_mobs = list(G.affecting)
+		)
+		G.affecting.show_message(SPAN_WARNING("[user] starts putting you into the Suit Storage Unit."), VISIBLE_MESSAGE)
 		if(do_after(user, 2.5 SECONDS, src, bonus_percentage = 25) && G?.affecting)
 			var/mob/M = G.affecting
 			if(M.client)
@@ -420,7 +425,10 @@
 	if ( (occupant) || (helmet ) || (suit) )
 		to_chat(usr, SPAN_WARNING("It's too cluttered inside for you to fit in!"))
 		return
-	visible_message(SPAN_NOTICE("\The [usr] starts squeezing into the suit storage unit!"))
+	usr.visible_message(
+		SPAN_NOTICE("\The [usr] starts squeezing into the suit storage unit!"),
+		SPAN_NOTICE("You start squeezing into the suit storage unit!")
+	)
 	if(do_after(usr, 1 SECOND, src, bonus_percentage = 75))
 		usr.reset_view(src)
 		usr.stop_pulling()

@@ -19,13 +19,33 @@
 
 /obj/item/beartrap/user_unbuckle_mob(mob/user as mob)
 	if(buckled_mob && can_use(user))
-		user.visible_message(
-			SPAN_NOTICE("\The [user] begins freeing \the [buckled_mob] from \the [src]."),
-			SPAN_NOTICE("You carefully begin to free \the [buckled_mob] from \the [src]."),
-			SPAN_NOTICE("You hear metal creaking.")
+		if(user == buckled_mob)
+			user.visible_message(
+				SPAN_NOTICE("\The [user] begins freeing [user.p_themself()] from \the [src]."),
+				SPAN_NOTICE("You carefully begin to free yourself from \the [src]."),
+				SPAN_NOTICE("You hear metal creaking.")
 			)
+		else
+			user.visible_message(
+				SPAN_NOTICE("\The [user] begins freeing \the [buckled_mob] from \the [src]."),
+				SPAN_NOTICE("You carefully begin to free \the [buckled_mob] from \the [src]."),
+				SPAN_NOTICE("You hear metal creaking."),
+				exclude_mobs = list(buckled_mob)
+			)
+			buckled_mob.show_message(SPAN_NOTICE("\The [user] begins freeing you from \the [src]."), VISIBLE_MESSAGE)
 		if(do_after(user, 8 SECONDS, src, bonus_percentage = 25))
-			user.visible_message(SPAN_NOTICE("\The [buckled_mob] has been freed from \the [src] by \the [user]."))
+			if(user == buckled_mob)
+				user.visible_message(
+					SPAN_NOTICE("\The [user] has gotten free from \the [src]."),
+					SPAN_NOTICE("You have gotten free from \the [src].")
+				)
+			else
+				user.visible_message(
+					SPAN_NOTICE("\The [buckled_mob] has been freed from \the [src] by \the [user]."),
+					SPAN_NOTICE("You have freed \the [buckled_mob] from \the [src]."),
+					exclude_mobs = list(buckled_mob)
+				)
+				buckled_mob.show_message(SPAN_NOTICE("You have been freed from \the [src] by \the [user]."), VISIBLE_MESSAGE)
 			unbuckle_mob()
 			anchored = FALSE
 

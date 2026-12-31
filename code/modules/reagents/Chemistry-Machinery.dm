@@ -550,7 +550,7 @@
 		if(!user.unEquip(W))
 			return TRUE
 		glass_amt += gain
-		visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."), SPAN_NOTICE("You insert \the [W] into \the [src]."))
 		playsound(src.loc, 'sounds/effects/Glassbr1.ogg', 40, TRUE)
 		qdel(W)
 		SStgui.update_uis(src)
@@ -559,7 +559,7 @@
 		if(!user.unEquip(W))
 			return TRUE
 		glass_amt += 1
-		visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] inserts \the [W] into \the [src]."), SPAN_NOTICE("You insert \the [W] into \the [src]."))
 		playsound(src.loc, 'sounds/effects/Glassbr1.ogg', 40, TRUE)
 		qdel(W)
 		SStgui.update_uis(src)

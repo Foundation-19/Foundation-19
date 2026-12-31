@@ -631,7 +631,7 @@
 		controlling = L
 		card.dropInto(src)
 		aicard = card
-		user.visible_message("\The [user] loads \the [card] into \the [src]'s device slot")
+		user.visible_message("\The [user] loads \the [card] into \the [src]'s device slot", "You load \the [card] into \the [src]'s device slot")
 		to_chat(L, SPAN_NOTICE("### IICC FIRMWARE LOADED ###"))
 
 /obj/item/integrated_circuit/manipulation/ai/proc/unload_ai()

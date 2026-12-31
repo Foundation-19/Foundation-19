@@ -106,7 +106,7 @@
 		var/obj/item/reagent_containers/food/snacks/icecream/I = O
 		if(!I.ice_creamed)
 			if(product_types[dispense_flavour] > 0)
-				src.visible_message("[icon2html(src, viewers(get_turf(src)))] <span class='info'>[user] scoops delicious [flavour_name] icecream into [I].</span>")
+				user.visible_message("[icon2html(src, viewers(get_turf(src)))] <span class='info'>[user] scoops delicious [flavour_name] icecream into [I].</span>", "[icon2html(src, user)] <span class='info'>You scoop delicious [flavour_name] icecream into [I].</span>")
 				product_types[dispense_flavour] -= 1
 				I.add_ice_cream(flavour_name)
 			//	if(beaker)
@@ -140,9 +140,11 @@
 		product_types[make_type] += amount
 		var/flavour = get_flavour_name(make_type)
 		if(make_type > 6)
-			src.visible_message(SPAN_INFO("[user] cooks up some [flavour] cones."))
+			visible_message(SPAN_INFO("[user] cooks up some [flavour] cones."), exclude_mobs = list(user))
+			to_chat(user, SPAN_INFO("You cook up some [flavour] cones."))
 		else
-			src.visible_message(SPAN_INFO("[user] whips up some [flavour] icecream."))
+			visible_message(SPAN_INFO("[user] whips up some [flavour] icecream."), exclude_mobs = list(user))
+			to_chat(user, SPAN_INFO("You whip up some [flavour] icecream."))
 		canmake = 0
 		sleep(100)
 		canmake = 1
@@ -156,7 +158,8 @@
 		if ("select")
 			dispense_flavour = text2num(params["select"])
 			flavour_name = get_flavour_name(dispense_flavour)
-			visible_message(SPAN_NOTICE("[usr] sets [src] to dispense [flavour_name] flavoured icecream."))
+			visible_message(SPAN_NOTICE("[usr] sets [src] to dispense [flavour_name] flavoured icecream."), exclude_mobs = list(usr))
+			to_chat(usr, SPAN_NOTICE("You set [src] to dispense [flavour_name] flavoured icecream."))
 			return TRUE
 		if ("cone")
 			var/dispense_cone = text2num(params["cone"])
@@ -167,7 +170,8 @@
 				I.cone_type = cone_name
 				I.icon_state = "icecream_cone_[cone_name]"
 				I.desc = "Delicious [cone_name] cone, but no ice cream."
-				visible_message(SPAN_INFO("[usr] dispenses a crunchy [cone_name] cone from [src]."))
+				visible_message(SPAN_INFO("[usr] dispenses a crunchy [cone_name] cone from [src]."), exclude_mobs = list(usr))
+				to_chat(usr, SPAN_INFO("You dispense a crunchy [cone_name] cone from [src]."))
 			else
 				to_chat(usr, SPAN_WARNING("There are no [cone_name] cones left!"))
 			return TRUE

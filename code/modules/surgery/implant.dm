@@ -13,9 +13,16 @@
 	surgery_candidate_flags = SURGERY_NO_CRYSTAL | SURGERY_NO_STUMP | SURGERY_NEEDS_ENCASEMENT
 
 /decl/surgery_step/cavity/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_WARNING("[user]'s hand slips, scraping around inside [target]'s [affected.name] with \the [tool]!"), \
-	SPAN_WARNING("Your hand slips, scraping around inside [target]'s [affected.name] with \the [tool]!"))
+	user.visible_message(
+		SPAN_WARNING("[user]'s hand slips, scraping around inside [their] [affected.name] with \the [tool]!"),
+		SPAN_WARNING("Your hand slips, scraping around inside [your] [affected.name] with \the [tool]!"),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, scraping around inside your [affected.name] with \the [tool]!"), VISIBLE_MESSAGE)
 	affected.take_external_damage(20, 0, (DAM_SHARP|DAM_EDGE), used_weapon = tool)
 
 //////////////////////////////////////////////////////////////////
@@ -37,17 +44,31 @@
 		return affected
 
 /decl/surgery_step/cavity/make_space/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("[user] starts making some space inside [target]'s [affected.cavity_name] cavity with \the [tool].", \
-	"You start making some space inside [target]'s [affected.cavity_name] cavity with \the [tool]." )
+	user.visible_message(
+		"[user] starts making some space inside [their] [affected.cavity_name] cavity with \the [tool].",
+		"You start making some space inside [your] [affected.cavity_name] cavity with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts making some space inside your [affected.cavity_name] cavity with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("The pain in your chest is living hell!",1,affecting = affected)
 	affected.cavity = TRUE
 	..()
 
 /decl/surgery_step/cavity/make_space/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_NOTICE("[user] makes some space inside [target]'s [affected.cavity_name] cavity with \the [tool]."), \
-	SPAN_NOTICE("You make some space inside [target]'s [affected.cavity_name] cavity with \the [tool].") )
+	user.visible_message(
+		SPAN_NOTICE("[user] makes some space inside [their] [affected.cavity_name] cavity with \the [tool]."),
+		SPAN_NOTICE("You make some space inside [your] [affected.cavity_name] cavity with \the [tool]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("[user] makes some space inside your [affected.cavity_name] cavity with \the [tool]."), VISIBLE_MESSAGE)
 
 //////////////////////////////////////////////////////////////////
 //	 implant cavity sealing surgery step
@@ -69,16 +90,30 @@
 		return affected
 
 /decl/surgery_step/cavity/close_space/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("[user] starts mending [target]'s [affected.cavity_name] cavity wall with \the [tool].", \
-	"You start mending [target]'s [affected.cavity_name] cavity wall with \the [tool]." )
+	user.visible_message(
+		"[user] starts mending [their] [affected.cavity_name] cavity wall with \the [tool].",
+		"You start mending [your] [affected.cavity_name] cavity wall with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts mending your [affected.cavity_name] cavity wall with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("The pain in your chest is living hell!",1,affecting = affected)
 	..()
 
 /decl/surgery_step/cavity/close_space/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_NOTICE("[user] mends [target]'s [affected.cavity_name] cavity walls with \the [tool]."), \
-	SPAN_NOTICE("You mend [target]'s [affected.cavity_name] cavity walls with \the [tool].") )
+	user.visible_message(
+		SPAN_NOTICE("[user] mends [their] [affected.cavity_name] cavity walls with \the [tool]."),
+		SPAN_NOTICE("You mend [your] [affected.cavity_name] cavity walls with \the [tool]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("[user] mends your [affected.cavity_name] cavity walls with \the [tool]."), VISIBLE_MESSAGE)
 	affected.cavity = FALSE
 
 //////////////////////////////////////////////////////////////////
@@ -118,19 +153,33 @@
 		return TRUE
 
 /decl/surgery_step/cavity/place_item/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("[user] starts putting \the [tool] inside [target]'s [affected.cavity_name] cavity.", \
-	"You start putting \the [tool] inside [target]'s [affected.cavity_name] cavity." )
+	user.visible_message(
+		"[user] starts putting \the [tool] inside [their] [affected.cavity_name] cavity.",
+		"You start putting \the [tool] inside [your] [affected.cavity_name] cavity.",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts putting \the [tool] inside your [affected.cavity_name] cavity.", VISIBLE_MESSAGE)
 	target.custom_pain("The pain in your chest is living hell!",1,affecting = affected)
 	playsound(target.loc, 'sounds/effects/squelch1.ogg', 25, 1)
 	..()
 
 /decl/surgery_step/cavity/place_item/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
 	if(!user.unEquip(tool, affected))
 		return
-	user.visible_message(SPAN_NOTICE("[user] puts \the [tool] inside [target]'s [affected.cavity_name] cavity."), \
-	SPAN_NOTICE("You put \the [tool] inside [target]'s [affected.cavity_name] cavity.") )
+	user.visible_message(
+		SPAN_NOTICE("[user] puts \the [tool] inside [their] [affected.cavity_name] cavity."),
+		SPAN_NOTICE("You put \the [tool] inside [your] [affected.cavity_name] cavity."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("[user] puts \the [tool] inside your [affected.cavity_name] cavity."), VISIBLE_MESSAGE)
 	if (tool.w_class > affected.cavity_max_w_class/2 && prob(50) && !BP_IS_ROBOTIC(affected) && affected.sever_artery())
 		to_chat(user, SPAN_WARNING("You tear some blood vessels trying to fit such a big object in this cavity."))
 		affected.owner.custom_pain("You feel something rip in your [affected.name]!", 1,affecting = affected)
@@ -159,13 +208,23 @@
 	return FALSE
 
 /decl/surgery_step/cavity/implant_removal/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("[user] starts poking around inside [target]'s [affected.name] with \the [tool].", \
-	"You start poking around inside [target]'s [affected.name] with \the [tool]." )
+	user.visible_message(
+		"[user] starts poking around inside [their] [affected.name] with \the [tool].",
+		"You start poking around inside [your] [affected.name] with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts poking around inside your [affected.name] with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("The pain in your [affected.name] is living hell!",1,affecting = affected)
 	..()
 
 /decl/surgery_step/cavity/implant_removal/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/chest/affected = target.get_organ(target_zone)
 	// TRUE reaches implants inside the limb; FALSE only things stuck in its wounds~
 	var/exposed = FALSE
@@ -198,28 +257,48 @@
 			find_prob += 50
 
 		if(prob(find_prob))
-			user.visible_message(SPAN_NOTICE("[user] takes something out of the incision on [target]'s [affected.name] with \the [tool]."), \
-			SPAN_NOTICE("You take \the [A] out of the incision on \the [target]'s [affected.name] with \the [tool].") )
+			user.visible_message(
+				SPAN_NOTICE("[user] takes something out of the incision on [their] [affected.name] with \the [tool]."),
+				SPAN_NOTICE("You take \the [A] out of the incision on [your] [affected.name] with \the [tool]."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("[user] takes something out of the incision on your [affected.name] with \the [tool]."), VISIBLE_MESSAGE)
 			target.remove_implant(A, TRUE, affected)
 
 			BITSET(target.hud_updateflag, IMPLOYAL_HUD)
 
 			playsound(target.loc, 'sounds/effects/squelch1.ogg', 15, 1)
 		else
-			user.visible_message(SPAN_NOTICE("[user] removes \the [tool] from [target]'s [affected.name]."), \
-			SPAN_NOTICE("There's something inside [target]'s [affected.name], but you just missed it this time.") )
+			user.visible_message(
+				SPAN_NOTICE("[user] removes \the [tool] from [their] [affected.name]."),
+				SPAN_NOTICE("There's something inside [your] [affected.name], but you just missed it this time."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("[user] removes \the [tool] from your [affected.name]."), VISIBLE_MESSAGE)
 	else
-		user.visible_message(SPAN_NOTICE("[user] could not find anything inside [target]'s [affected.name], and pulls \the [tool] out."), \
-		SPAN_NOTICE("You could not find anything inside [target]'s [affected.name].") )
+		user.visible_message(
+			SPAN_NOTICE("[user] could not find anything inside [their] [affected.name], and pulls \the [tool] out."),
+			SPAN_NOTICE("You could not find anything inside [your] [affected.name]."),
+			exclude_mobs = list(patient)
+		)
+		patient?.show_message(SPAN_NOTICE("[user] could not find anything inside your [affected.name], and pulls \the [tool] out."), VISIBLE_MESSAGE)
 
 /decl/surgery_step/cavity/implant_removal/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	..()
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	for(var/obj/item/implant/imp in affected.implants)
 		var/fail_prob = 10
 		fail_prob += 100 - tool_quality(tool)
 		if (prob(fail_prob))
-			user.visible_message(SPAN_WARNING("Something beeps inside [target]'s [affected.name]!"))
+			user.visible_message(
+				SPAN_WARNING("Something beeps inside [their] [affected.name]!"),
+				SPAN_WARNING("Something beeps inside [your] [affected.name]!"),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_WARNING("Something beeps inside your [affected.name]!"), VISIBLE_MESSAGE)
 			playsound(imp.loc, 'sounds/items/countdown.ogg', 75, TRUE, -3)
 			addtimer(CALLBACK(imp, TYPE_PROC_REF(/obj/item/implant, activate)), 2.5 SECONDS)
 
