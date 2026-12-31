@@ -165,6 +165,8 @@
 		. = FALSE
 	else if(!autofire_enabled)
 		. = FALSE
+	else if(fire_at == fire_by && fire_by.get_preference_value(/datum/client_preference/block_self_harm) == GLOB.PREF_YES)
+		. = FALSE // no message here; dragging the mouse calls this over and over.
 	if(.)
 		autofiring_at = fire_at
 		autofiring_by = fire_by
@@ -273,6 +275,8 @@
 /obj/item/gun/attack(atom/A, mob/living/user, def_zone)
 	if (A == user && user.zone_sel.selecting == BP_MOUTH && !mouthshoot)
 		handle_suicide(user)
+	else if((user.a_intent == I_HURT || user.aiming?.active) && user.refuses_self_harm(A))
+		return TRUE
 	else if(user.aiming && user.aiming.active) //if aim mode, don't pistol whip - even on harm intent
 		if (user.aiming.aiming_at != A)
 			PreFire(A, user)

@@ -84,6 +84,9 @@ avoid code duplication. This includes items that may sometimes act as a standard
 	if (HAS_TRAIT(user, TRAIT_PACIFISM))
 		return
 
+	if(user.refuses_self_harm(M))
+		return TRUE
+
 	/////////////////////////
 
 	if(!no_attack_log)
