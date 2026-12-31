@@ -18,6 +18,11 @@
 
 	var/const/climb_time = 2.5 SECONDS
 	var/static/list/climbsounds = list('sounds/effects/ladder.ogg','sounds/effects/ladder2.ogg','sounds/effects/ladder3.ogg','sounds/effects/ladder4.ogg')
+	/// Radial menu choices shown when the ladder leads both ways
+	var/static/list/direction_choices = list(
+		"Up" = image('icons/hud/radial/basic.dmi', "radial_up"),
+		"Down" = image('icons/hud/radial/basic.dmi', "radial_down")
+	)
 
 /obj/structure/ladder/Initialize()
 	. = ..()
@@ -130,12 +135,17 @@
 		to_chat(M, SPAN_NOTICE("\The [src] is incomplete and can't be climbed."))
 		return
 	if(target_down && target_up)
-		var/direction = alert(M,"Do you want to go up or down?", "Ladder", "Up", "Down", "Cancel")
+		// an AI looks through its eye; the menu has to open for the AI itself, since the eye has no client.
+		var/mob/chooser = M
+		if(isEye(M))
+			var/mob/observer/eye/eye = M
+			chooser = eye.owner
 
-		if(direction == "Cancel")
+		var/direction = show_radial_menu(chooser, src, direction_choices, require_near = !isobserver(M))
+		if(!direction)
 			return
 
-		if(!M.may_climb_ladders(src))
+		if(!isobserver(M) && !M.may_climb_ladders(src))
 			return
 
 		switch(direction)
