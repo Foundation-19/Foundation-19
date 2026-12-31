@@ -64,14 +64,19 @@
 				if(BP_L_HAND)
 					usr.put_in_l_hand(src)
 
-/obj/item/storage/AltClick(mob/usr)
+/obj/item/storage/get_click_hints(mob/user)
+	. = ..()
+	if(canremove)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Open")
+
+/obj/item/storage/AltClick(mob/user)
 
 	if(!canremove)
 		return
 
-	if ((ishuman(usr) || isrobot(usr) || issmall(usr)) && !usr.incapacitated() && Adjacent(usr))
-		src.add_fingerprint(usr)
-		src.open(usr)
+	if ((ishuman(user) || isrobot(user) || issmall(user)) && !user.incapacitated() && Adjacent(user))
+		add_fingerprint(user)
+		open(user)
 		return TRUE
 
 /obj/item/storage/proc/return_inv()

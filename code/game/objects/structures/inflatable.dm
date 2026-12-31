@@ -168,6 +168,11 @@
 	if (new_death_state)
 		deflate(TRUE)
 
+/obj/structure/inflatable/get_click_hints(mob/user)
+	. = ..()
+	if(undeploy_path)
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, "Deflate")
+
 /obj/structure/inflatable/CtrlClick()
 	return hand_deflate()
 

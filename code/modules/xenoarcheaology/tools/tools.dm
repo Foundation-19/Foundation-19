@@ -50,6 +50,10 @@ GLOBAL_LIST_EMPTY(GPS_list)
 		return
 	tgui_interact(user)
 
+/obj/item/device/gps/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Toggle tracking")
+
 /obj/item/device/gps/AltClick(mob/user)
 	if(Adjacent(user))
 		toggletracking(user)
@@ -61,7 +65,7 @@ GLOBAL_LIST_EMPTY(GPS_list)
 
 /obj/item/device/gps/examine(mob/user)
 	. = ..()
-	to_chat(user, SPAN_NOTICE("\The [src]'s screen shows: <i>[get_coordinates()]</i>. Alt-click to toggle tracking."))
+	to_chat(user, SPAN_NOTICE("\The [src]'s screen shows: <i>[get_coordinates()]</i>."))
 
 /obj/item/device/gps/proc/get_coordinates()
 	var/turf/T = get_turf(src)

@@ -105,6 +105,11 @@
 	if(new_mode)
 		balloon_alert(user, "set to [new_mode.name]")
 
+/obj/item/gun/projectile/scp/get_click_hints(mob/user)
+	. = ..()
+	if(length(firemodes) > 1)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Switch fire mode")
+
 /obj/item/gun/projectile/scp/AltClick(mob/user)
 	if(!CanPhysicallyInteract(user))
 		return ..()

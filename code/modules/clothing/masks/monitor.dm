@@ -93,5 +93,9 @@
 	var/mob/living/carbon/human/H = loc
 	if(istype(H)) H.update_inv_wear_mask()
 
+/obj/item/clothing/mask/monitor/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Set the screen image")
+
 /obj/item/clothing/mask/monitor/AltClick(mob/user)
 	set_monitor_state(user)

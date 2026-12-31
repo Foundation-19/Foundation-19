@@ -130,6 +130,10 @@
 	for(var/i in 1 to rand(0, max_shells*2))
 		rotate_cylinder()
 
+/obj/item/gun/projectile/scp/revolver/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Rotate the cylinder")
+
 /obj/item/gun/projectile/scp/revolver/AltClick(mob/user)
 	if(!CanPhysicallyInteract(user))
 		return ..()

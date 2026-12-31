@@ -92,6 +92,10 @@
 			return CONTAINER_SINGLE
 	return CONTAINER_MANY
 
+/obj/item/reagent_containers/cooking_container/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Empty")
+
 /obj/item/reagent_containers/cooking_container/AltClick(mob/user)
 	do_empty(user)
 

@@ -37,6 +37,10 @@
 	foreend_icon = "fore-end"
 	stock_icon = "stock"
 
+/obj/item/gun/projectile/scp/revolver/doublebarrel_shotgun/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Switch barrel")
+
 /obj/item/gun/projectile/scp/revolver/doublebarrel_shotgun/AltClick(mob/user)
 	if(!CanPhysicallyInteract(user))
 		return ..()

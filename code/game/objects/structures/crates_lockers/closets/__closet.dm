@@ -538,6 +538,11 @@
 /obj/structure/closet/proc/CanToggleLock(mob/user, obj/item/card/id/id_card)
 	return allowed(user) || (istype(id_card) && check_access_list(id_card.GetAccess()))
 
+/obj/structure/closet/get_click_hints(mob/user)
+	. = ..()
+	if(!opened && !broken && (setup & CLOSET_HAS_LOCK))
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, locked ? "Unlock" : "Lock")
+
 /obj/structure/closet/AltClick(mob/user)
 	if(!src.opened)
 		togglelock(user)

@@ -133,6 +133,11 @@
 		/datum/reagent/unstable_mutagen = 15,
 		/datum/reagent/toxin/fertilizer/left_4_zed = 30)
 
+/obj/machinery/portable_atmospherics/hydroponics/get_click_hints(mob/user)
+	. = ..()
+	if(mechanical)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, closed_system ? "Open the lid" : "Close the lid")
+
 /obj/machinery/portable_atmospherics/hydroponics/AltClick()
 	if(mechanical && !usr.incapacitated() && Adjacent(usr))
 		close_lid(usr)

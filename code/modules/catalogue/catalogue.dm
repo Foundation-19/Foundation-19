@@ -209,7 +209,7 @@ GLOBAL_LIST_EMPTY(all_cataloguers)
 
 /obj/item/cataloguer
 	name = "cataloguer"
-	desc = "A hand-held device used for compiling information about objects and entities by scanning them. Alt-click to highlight scannable objects around you."
+	desc = "A hand-held device used for compiling information about objects and entities by scanning them."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "scanner"
 	item_state = "analyzer"
@@ -349,6 +349,10 @@ GLOBAL_LIST_EMPTY(all_cataloguers)
 					to_chat(M, SPAN_NOTICE("Gained [points_gained] points from \the [user]'s scan of \the [target]."))
 					other_cataloguer.adjust_points(points_gained)
 			to_chat(user, SPAN_NOTICE("Shared discovery with [length(contributers)] other contributer\s."))
+
+/obj/item/cataloguer/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Highlight scannable objects")
 
 /obj/item/cataloguer/AltClick(mob/user)
 	if(Adjacent(user))

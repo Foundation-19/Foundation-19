@@ -726,6 +726,11 @@
 	if(usr == loc)
 		toggle_safety(usr)
 
+/obj/item/gun/get_click_hints(mob/user)
+	. = ..()
+	if(has_safety && loc == user)
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, safety() ? "Safety off" : "Safety on")
+
 /obj/item/gun/CtrlClick(mob/user)
 	if(loc == user)
 		toggle_safety(user)

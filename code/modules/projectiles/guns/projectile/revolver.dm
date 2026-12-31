@@ -18,6 +18,10 @@
 	one_hand_penalty = 2
 	bulk = 3
 
+/obj/item/gun/projectile/revolver/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Spin the cylinder")
+
 /obj/item/gun/projectile/revolver/AltClick()
 	if(CanPhysicallyInteract(usr))
 		spin_cylinder()

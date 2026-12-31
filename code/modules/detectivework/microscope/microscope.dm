@@ -142,6 +142,11 @@
 	sample = null
 	update_icon()
 
+/obj/machinery/microscope/get_click_hints(mob/user)
+	. = ..()
+	if(sample)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Remove the sample")
+
 /obj/machinery/microscope/AltClick()
 	remove_sample(usr)
 
