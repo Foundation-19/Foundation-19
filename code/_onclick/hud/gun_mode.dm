@@ -106,9 +106,11 @@
 		button.update_icon()
 		var/list/bounds = button.get_sprite_bounds()
 		var/screen_x_offset = 16 + next_button_x - bounds[1]
-		button.screen_loc = "CENTER-1:[screen_x_offset - 1],SOUTH+2:5"
+		var/screen_y_offset = 6 - bounds[2]
+		button.screen_loc = "CENTER-1:[screen_x_offset],SOUTH+2:[screen_y_offset]"
 		button.pixel_x = 0
-		next_button_x += bounds[3]
+		button.pixel_y = 0
+		next_button_x += bounds[3] + 2
 		mymob.client.screen |= button
 
 /atom/movable/screen/gun_action
@@ -126,7 +128,7 @@
 			if(gun.has_safety)
 				gun.toggle_safety(user)
 		if("fire mode")
-			gun.switch_firemodes()
+			gun.firemode_switch_action(user)
 		if("scope")
 			if(gun.get_scope_action())
 				gun.toggle_scope(user, gun.scope_zoom)
@@ -215,8 +217,10 @@
 		return "mode_burst"
 	if(findtext(mode_name, "full auto") || findtext(mode_name, "automatic"))
 		return "mode_auto"
-	if(findtext(mode_name, "semi"))
+	if(findtext(mode_name, "semi") || findtext(mode_name, "single"))
 		return "mode_semi"
+	if(findtext(mode_name, "shock") || findtext(mode_name, "deter"))
+		return "mode_stun"
 	if(burst > 1)
 		return "mode_burst"
 	if(!istype(src, /obj/item/gun/energy))

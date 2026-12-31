@@ -98,6 +98,7 @@
 	ammo_magazine = null
 	update_icon()
 
+<<<<<<< Updated upstream
 /obj/item/gun/projectile/scp/proc/firemode_switch_action(mob/user)
 	var/datum/firemode/new_mode = switch_firemodes(user)
 	if(prob(20) && !user.skill_check(SKILL_WEAPONS, SKILL_BASIC))
@@ -110,6 +111,8 @@
 	if(length(firemodes) > 1)
 		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Switch fire mode")
 
+=======
+>>>>>>> Stashed changes
 /obj/item/gun/projectile/scp/AltClick(mob/user)
 	if(!CanPhysicallyInteract(user))
 		return ..()

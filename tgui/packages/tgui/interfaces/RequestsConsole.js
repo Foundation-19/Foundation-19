@@ -63,6 +63,10 @@ export const RequestsConsole = (props, context) => {
     msgStamped,
     msgVerified,
     announceAuth,
+    emergency,
+    reta_enabled,
+    reta_cooldowns,
+    reta_user_dept,
   } = data;
 
   return (
@@ -113,6 +117,36 @@ export const RequestsConsole = (props, context) => {
                 selected={!silent}
                 onClick={() => act('toggleSilent')} />
             </Box>
+            {reta_enabled && (
+              <Box mt={1}>
+                <Section title="Emergency Calls">
+                  {emergency ? (
+                    <NoticeBox danger>
+                      Emergency services ({emergency}) have been called.
+                    </NoticeBox>
+                  ) : (
+                    <Flex>
+                      {["Security", "Engineering", "Medical"].map(dept => (
+                        <Flex.Item key={dept} mr={1}>
+                          <Button
+                            icon="exclamation-triangle"
+                            color="bad"
+                            content={dept}
+                            disabled={
+                              (reta_cooldowns && reta_cooldowns[dept]) ||
+                              reta_user_dept === dept
+                            }
+                            onClick={() =>
+                              act('set_emergency', { emergency: dept })
+                            }
+                          />
+                        </Flex.Item>
+                      ))}
+                    </Flex>
+                  )}
+                </Section>
+              </Box>
+            )}
           </Section>
         )}
         {screen === RCS_RQASSIST && (

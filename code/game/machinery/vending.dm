@@ -76,6 +76,12 @@
 	var/obj/item/material/coin/coin
 	wires = /datum/wires/vending
 
+	var/tilted = FALSE
+	var/tilted_rotation = 0
+	var/tiltable = TRUE
+	var/squish_damage = 75
+	var/crit_chance = 15
+
 /obj/machinery/vending/Initialize(mapload, d=0, populate_parts = TRUE)
 	. = ..()
 	if(product_slogans)
@@ -201,6 +207,19 @@
 		wrench_floor_bolts(user)
 		power_change()
 		return
+	if(!tilted && tiltable)
+		switch(rand(1, 100))
+			if(1 to 5)
+				freebie(3)
+			if(6 to 15)
+				freebie(2)
+			if(16 to 25)
+				freebie(1)
+			if(26 to 75)
+				return TRUE
+			if(76 to 100)
+				tilt(user)
+		return TRUE
 
 /obj/machinery/vending/state_transition(decl/machine_construction/new_state)
 	. = ..()
@@ -212,10 +231,55 @@
 	return attempt_to_stock(I, user)
 
 /obj/machinery/vending/proc/attempt_to_stock(obj/item/I as obj, mob/user as mob)
+	if(!istype(I))
+		return FALSE
+	if(!compartment_load_access_check(user))
+		to_chat(user, SPAN_WARNING("Access denied."))
+		return FALSE
+	if(istype(I, /obj/item/storage))
+		var/loaded = 0
+		var/denied = 0
+		var/obj/item/storage/S = I
+		for(var/obj/item/thing in S.contents.Copy())
+			if(loading_attempt(thing, user))
+				loaded++
+			else
+				denied++
+		if(denied)
+			to_chat(user, SPAN_WARNING("[src] refuses some items!"))
+		if(loaded)
+			to_chat(user, SPAN_NOTICE("You insert [loaded] item\s into [src]'s compartment."))
+			return TRUE
+		return FALSE
+	return loading_attempt(I, user)
+
+/obj/machinery/vending/proc/compartment_load_access_check(mob/user)
+	return !scan_id || emagged || allowed(user)
+
+/obj/machinery/vending/proc/can_load_item(obj/item/loaded_item, mob/user, send_message = TRUE)
+	if(!istype(loaded_item))
+		return FALSE
 	for(var/datum/stored_items/vending_products/R in product_records)
-		if(I.type == R.item_path)
-			stock(I, R, user)
-			return 1
+		if(loaded_item.type == R.item_path)
+			return TRUE
+	if(send_message)
+		to_chat(user, SPAN_WARNING("[src] does not accept [loaded_item]!"))
+	return FALSE
+
+/obj/machinery/vending/proc/loading_attempt(obj/item/inserted_item, mob/user)
+	if(!can_load_item(inserted_item, user))
+		return FALSE
+	for(var/datum/stored_items/vending_products/R in product_records)
+		if(inserted_item.type != R.item_path)
+			continue
+		if(!user.unEquip(inserted_item, src))
+			to_chat(user, SPAN_WARNING("[inserted_item] is stuck in your hand!"))
+			return FALSE
+		R.add_product(inserted_item)
+		to_chat(user, SPAN_NOTICE("You insert [inserted_item] into [src]'s input compartment."))
+		SStgui.update_uis(src)
+		return TRUE
+	return FALSE
 
 /**
  *  Receive payment with cashmoney.
@@ -340,6 +404,11 @@
 	if(src.seconds_electrified != 0)
 		if(src.shock(user, 100))
 			return TRUE
+	if(tilted && !user.buckled)
+		to_chat(user, SPAN_NOTICE("You begin righting [src]."))
+		if(do_after(user, 5 SECONDS, target = src))
+			untilt(user)
+		return TRUE
 
 /obj/machinery/vending/interface_interact(mob/user)
 	tgui_interact(user)
@@ -2082,3 +2151,162 @@
 	to_chat(user, SPAN_NOTICE("\The [src] dispenses \the [outfit.name] outfit."))
 	visible_message(SPAN_NOTICE("\The [src] dispenses an outfit for \the [user]."))
 	return TRUE
+
+// ---------------------------------------------------------------------------
+// Vending machine tilting/crushing
+// ---------------------------------------------------------------------------
+
+/proc/check_atom_crushable(atom/atom_target)
+	if(!atom_target)
+		return FALSE
+	if(istype(atom_target, /obj/structure/bed/chair))
+		return FALSE
+	if(atom_target.invisibility > SEE_INVISIBLE_LIVING)
+		return FALSE
+	var/max_health = atom_target.get_max_health()
+	return max_health && max_health > 0
+
+/atom/movable/proc/get_crit_crush_chances()
+	return list()
+
+/atom/movable/proc/fall_and_crush_crit_rebate_table(crit_case)
+	return 1
+
+/atom/movable/proc/apply_crit_crush(crit_case, atom/atom_target)
+	return FALSE
+
+/atom/movable/proc/post_crush_living(mob/living/crushed, was_alive)
+	return
+
+/atom/movable/proc/post_tilt()
+	return
+
+/atom/movable/proc/fall_and_crush(turf/target, damage, chance_to_crit = 0, forced_crit_case = null, paralyze_time, crush_dir = get_dir(get_turf(src), target), damage_type = BRUTE, rotation = 90)
+	if(isnull(target))
+		return NONE
+	var/flags_to_return = NONE
+	if(!target.density)
+		for(var/atom/atom_target in (target.contents) + target)
+			if(isarea(atom_target) || atom_target == src)
+				continue
+			var/crit_case = forced_crit_case
+			if(isnull(crit_case) && chance_to_crit > 0 && prob(chance_to_crit))
+				crit_case = pickweight(get_crit_crush_chances())
+			var/crit_rebate_mult = 1
+			if(!isnull(crit_case))
+				crit_rebate_mult = fall_and_crush_crit_rebate_table(crit_case)
+				apply_crit_crush(crit_case, atom_target)
+			var/adjusted_damage = damage * crit_rebate_mult
+			var/crushed = FALSE
+			if(isliving(atom_target))
+				var/mob/living/living_target = atom_target
+				var/was_alive = living_target.stat != DEAD
+				if(iscarbon(living_target))
+					living_target.apply_damage(adjusted_damage, damage_type, pick(BP_HEAD, BP_CHEST, BP_L_LEG, BP_R_LEG))
+				else
+					living_target.apply_damage(adjusted_damage, damage_type)
+				if(paralyze_time)
+					living_target.Paralyse(paralyze_time)
+					living_target.Weaken(paralyze_time)
+				living_target.emote("scream")
+				playsound(living_target, 'sounds/effects/blobattack.ogg', 40, TRUE)
+				playsound(living_target, 'sounds/effects/splat.ogg', 50, TRUE)
+				post_crush_living(living_target, was_alive)
+				crushed = TRUE
+				flags_to_return |= (SUCCESSFULLY_CRUSHED_MOB|SUCCESSFULLY_CRUSHED_ATOM)
+			else if(check_atom_crushable(atom_target))
+				atom_target.damage_health(adjusted_damage, damage_type == BRUTE ? DAMAGE_BRUTE : DAMAGE_FIRE)
+				crushed = TRUE
+				flags_to_return |= SUCCESSFULLY_CRUSHED_ATOM
+			if(crushed)
+				atom_target.visible_message(SPAN_DANGER("[atom_target] is crushed by [src]!"), SPAN_USERDANGER("You are crushed by [src]!"))
+		var/matrix/to_turn = turn(transform, rotation)
+		animate(src, transform = to_turn, 2)
+		playsound(src, 'sounds/effects/bang.ogg', 40)
+		visible_message(SPAN_DANGER("[src] tips over, slamming hard onto [target]!"))
+		flags_to_return |= SUCCESSFULLY_FELL_OVER
+		post_tilt()
+	else
+		visible_message(SPAN_DANGER("[src] rebounds comically as it fails to slam onto [target]!"))
+	Move(target, crush_dir)
+	return flags_to_return
+
+/obj/machinery/vending/get_crit_crush_chances()
+	return list(
+		VENDOR_CRUSH_CRIT_GLASSCANDY = 100,
+		VENDOR_CRUSH_CRIT_PIN = 100
+	)
+
+/obj/machinery/vending/fall_and_crush_crit_rebate_table(crit_case)
+	return crit_case == VENDOR_CRUSH_CRIT_GLASSCANDY ? 0.33 : ..()
+
+/obj/machinery/vending/apply_crit_crush(crit_case, atom/atom_target)
+	if(crit_case == VENDOR_CRUSH_CRIT_GLASSCANDY)
+		if(!iscarbon(atom_target))
+			return FALSE
+		var/mob/living/carbon/carbon_target = atom_target
+		for(var/i in 1 to 5)
+			new /obj/item/material/shard(get_turf(carbon_target))
+		carbon_target.apply_damage(15, BRUTE)
+		carbon_target.visible_message(SPAN_DANGER("[carbon_target] is showered in shattered glass!"), SPAN_USERDANGER("You are showered in shattered glass!"))
+		return TRUE
+	if(crit_case == VENDOR_CRUSH_CRIT_PIN)
+		if(!isliving(atom_target))
+			return FALSE
+		var/mob/living/living_target = atom_target
+		forceMove(get_turf(living_target))
+		if(buckle_mob(living_target))
+			living_target.visible_message(SPAN_DANGER("[living_target] is pinned underneath [src]!"), SPAN_USERDANGER("You are pinned down by [src]!"))
+			return TRUE
+		return FALSE
+	return FALSE
+
+/obj/machinery/vending/proc/tilt(atom/fatty, local_crit_chance = null, forced_crit = null, range = 1)
+	if(QDELETED(src) || !has_gravity(src) || !tiltable || tilted)
+		return NONE
+	if(isnull(local_crit_chance))
+		local_crit_chance = crit_chance
+	var/picked_rotation = pick(90, 270)
+	if(Adjacent(fatty))
+		. = fall_and_crush(get_turf(fatty), squish_damage, local_crit_chance, forced_crit, 6 SECONDS, rotation = picked_rotation)
+		if(. & SUCCESSFULLY_FELL_OVER)
+			visible_message(SPAN_DANGER("[src] tips over!"))
+			tilted = TRUE
+			tilted_rotation = picked_rotation
+			layer = ABOVE_HUMAN_LAYER
+	if(fatty && get_turf(fatty) != get_turf(src))
+		throw_at(get_turf(fatty), range, 1, spin = FALSE)
+
+/obj/machinery/vending/proc/untilt(mob/user)
+	if(user)
+		user.visible_message(SPAN_NOTICE("[user] rights [src]."), SPAN_NOTICE("You right [src]."))
+	unbuckle_mob()
+	tilted = FALSE
+	layer = initial(layer)
+	if(tilted_rotation)
+		animate(src, transform = turn(transform, -tilted_rotation), 2)
+	tilted_rotation = 0
+
+/obj/machinery/vending/proc/freebie(freebies)
+	visible_message(SPAN_NOTICE("[src] yields [freebies > 1 ? "several free goodies" : "a free goody"]!"))
+	for(var/i in 1 to freebies)
+		playsound(src, 'sounds/machines/vending_machine.ogg', 50, TRUE, extrarange = -3)
+		for(var/datum/stored_items/vending_products/R in shuffle(product_records))
+			if(R.get_amount() <= 0)
+				continue
+			R.get_product(get_turf(src))
+			break
+
+/obj/machinery/vending/hitby(atom/movable/AM, datum/thrownthing/TT)
+	. = ..()
+	var/mob/living/living_mob = AM
+	if(tilted || !tiltable || !istype(living_mob))
+		return
+	var/speed = TT ? TT.speed : 1
+	if(prob(min(100, 20 * max(1, speed - 1))))
+		tilt(living_mob)
+
+/obj/machinery/vending/throw_impact(atom/hit_atom, datum/thrownthing/TT)
+	if(isliving(hit_atom))
+		tilt(hit_atom)
+	return ..()

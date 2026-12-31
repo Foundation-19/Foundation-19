@@ -5451,8 +5451,26 @@
 	TEST_ASSERT_EQUAL(egun.get_firemode_action_icon(test_mode), "mode_auto", "Full auto firemodes should map to the auto HUD icon.")
 	test_mode.name = "3-round bursts"
 	TEST_ASSERT_EQUAL(egun.get_firemode_action_icon(test_mode), "mode_burst", "Burst firemodes should map to the burst HUD icon.")
+	test_mode.name = "shock"
+	TEST_ASSERT_EQUAL(egun.get_firemode_action_icon(test_mode), "mode_stun", "Shock firemodes should map to the stun HUD icon.")
+	test_mode.name = "single fire"
+	TEST_ASSERT_EQUAL(egun.get_firemode_action_icon(test_mode), "mode_semi", "Single fire firemodes should map to the semi HUD icon.")
 	qdel(test_mode)
 	TEST_ASSERT(!egun.get_scope_action(), "Guns without a scope should not report a scope HUD action.")
+
+	var/obj/item/gun/energy/taser/taser = new(T)
+	var/datum/firemode/switched_mode = taser.firemode_switch_action(user)
+	TEST_ASSERT(switched_mode && taser.firemodes[taser.sel_mode] == switched_mode, "The gun firemode action should switch and report the selected firemode.")
+	qdel(taser)
+
+	var/atom/movable/screen/gun_action/mode_button = new
+	mode_button.icon_state = "mode_stun"
+	var/list/static_bounds = mode_button.get_sprite_bounds()
+	mode_button.icon_state = "fire mode"
+	var/list/animated_bounds = mode_button.get_sprite_bounds()
+	TEST_ASSERT(static_bounds && length(static_bounds) == 4 && animated_bounds && length(animated_bounds) == 4, "Gun HUD action sprites should report visible bounds.")
+	TEST_ASSERT(static_bounds[2] != animated_bounds[2], "Gun HUD action icons have different bottom padding and placement should compensate vertically.")
+	qdel(mode_button)
 
 	var/obj/item/suppressor/supp = new(T)
 	user.put_in_hands(supp)
@@ -6438,4 +6456,153 @@
 	QDEL_IN(H, 1)
 	QDEL_IN(protected_mob, 1)
 	pass("Reagent precipitation controller and spatial interdictor work.")
+	return 1
+
+/datum/unit_test/foundation/vending_tilting_and_restocking
+	name = "FOUNDATION: Vending tilting, crushing and restocking"
+
+/datum/unit_test/foundation/vending_tilting_and_restocking/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for vending test.")
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
+	var/obj/machinery/vending/vendor = new /obj/machinery/vending(T)
+	TEST_ASSERT(vendor.tiltable && vendor.squish_damage == 75 && vendor.crit_chance == 15, "Vending machine should have tilting defaults.")
+	TEST_ASSERT(!vendor.tilted, "Vending machine should start upright.")
+
+	var/obj/item/pen/thing = new(T)
+	TEST_ASSERT(!vendor.can_load_item(thing, H, FALSE), "Vending machine should reject unsupported items.")
+	var/datum/stored_items/vending_products/record = new /datum/stored_items/vending_products(vendor, /obj/item/pen, "pen", 0)
+	vendor.product_records |= record
+	TEST_ASSERT(vendor.can_load_item(thing, H, FALSE), "Vending machine should accept stock items.")
+	H.put_in_hands(thing)
+	TEST_ASSERT(vendor.attempt_to_stock(thing, H), "Inserting a stock item should succeed.")
+	TEST_ASSERT(thing.loc == vendor, "Stock item should be stored in the vending machine.")
+
+	var/brute_before = H.getBruteLoss()
+	var/crush_result = vendor.tilt(H)
+	TEST_ASSERT(vendor.tilted && vendor.tilted_rotation, "Tilting the vending machine onto a mob should tip it over.")
+	TEST_ASSERT(vendor.layer == ABOVE_HUMAN_LAYER, "Tilted vending machine should draw above humans.")
+	TEST_ASSERT(crush_result & SUCCESSFULLY_CRUSHED_MOB, "Tilting onto a mob should report crushing the mob.")
+	TEST_ASSERT(H.getBruteLoss() > brute_before, "Crushing should damage the mob.")
+
+	vendor.untilt(H)
+	TEST_ASSERT(!vendor.tilted && vendor.layer == initial(vendor.layer), "Righting should restore vendor orientation and layer.")
+	TEST_ASSERT(vendor.apply_crit_crush(VENDOR_CRUSH_CRIT_PIN, H), "Pin crit should pin a living target under the vendor.")
+	TEST_ASSERT(vendor.buckled_mob == H, "Pinned target should be buckled to the vendor.")
+	vendor.untilt(H)
+	TEST_ASSERT(!vendor.buckled_mob, "Righting the vendor should release pinned mobs.")
+
+	var/turf_contents_before = length(T.contents)
+	TEST_ASSERT(vendor.apply_crit_crush(VENDOR_CRUSH_CRIT_GLASSCANDY, H), "Glass candy crit should apply to a carbon target.")
+	TEST_ASSERT(length(T.contents) > turf_contents_before, "Glass candy crit should spawn shards.")
+
+	var/obj/structure/bed/chair/chair = new(T)
+	TEST_ASSERT(!check_atom_crushable(chair), "Chairs should not be crushable.")
+	qdel(chair)
+
+	var/contents_before_freebie = length(T.contents)
+	vendor.freebie(2)
+	TEST_ASSERT(length(T.contents) > contents_before_freebie, "Freebie should dispense product items from stock.")
+
+	qdel(vendor)
+	QDEL_IN(H, 1)
+	pass("Vending tilting, crushing and restocking work.")
+	return 1
+
+/datum/unit_test/foundation/request_manager_and_reta
+	name = "FOUNDATION: Request manager and RETA temporary access"
+
+/datum/unit_test/foundation/request_manager_and_reta/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for request/RETA test.")
+
+	var/datum/request_manager/manager = new
+	var/datum/request/first_request = manager.request_for_ckey("testuser", "Test User", REQUEST_PRAYER, "please help", null)
+	TEST_ASSERT(first_request && first_request.id > 0, "Request manager should create a request with an id.")
+	TEST_ASSERT(manager.requests_by_id["[first_request.id]"] == first_request, "Requests should be tracked by id.")
+	TEST_ASSERT(first_request in manager.requests["testuser"], "Requests should be tracked by owner ckey.")
+	var/request_id = first_request.id
+	manager.remove_request(first_request)
+	TEST_ASSERT(isnull(manager.requests_by_id["[request_id]"]), "Removing a request should clear its id lookup.")
+	qdel(manager)
+
+	TEST_ASSERT(reta_get_user_department_by_name("Engineering Director's Office") == "Engineering", "RETA should map engineering console departments.")
+	TEST_ASSERT(reta_get_user_department_by_name("CDZ Medical Area") == "Medical", "RETA should map medical console departments.")
+	TEST_ASSERT(reta_get_user_department_by_name("D-Class Primary Security Post") == "Security", "RETA should map security console departments.")
+	TEST_ASSERT(isnull(reta_get_user_department_by_name("Unknown Department")), "Unrecognized department names should not map to a RETA department.")
+
+	var/mob/living/carbon/human/H = new /mob/living/carbon/human(T)
+	var/obj/item/card/id/plain = new(T)
+	H.put_in_hands(plain)
+	TEST_ASSERT(plain.grant_reta_access("Medical", 300), "RETA should grant temporary access to a card.")
+	TEST_ASSERT(ACCESS_MEDICAL in plain.access, "RETA grant should add department access flags.")
+	TEST_ASSERT(plain.has_reta_access(ACCESS_MEDICAL), "RETA card should report temporary access.")
+	TEST_ASSERT(plain.has_reta_access_for_dept("Medical"), "RETA card should report temporary department access.")
+	TEST_ASSERT(plain in GLOB.reta_active_cards, "Granted card should be tracked in active cards.")
+	plain.clear_reta_access_for_dept("Medical")
+	TEST_ASSERT(!(ACCESS_MEDICAL in plain.access), "Clearing RETA access should remove temporary flags.")
+	TEST_ASSERT(!plain.has_any_reta_access(), "Cleared card should not report temporary access.")
+	TEST_ASSERT(!(plain in GLOB.reta_active_cards), "Cleared card should be removed from active cards.")
+
+	GLOB.reta_cooldown = list()
+	reta_set_cooldown("Security", "Medical", 1 MINUTE)
+	TEST_ASSERT(reta_on_cooldown("Security", "Medical"), "RETA cooldown should block repeated calls.")
+
+	GLOB.reta_active_grants = list("Medical" = list("Security" = world.time + 1 MINUTE))
+	var/obj/item/card/id/doctor/doctor_card = new(T)
+	TEST_ASSERT(reta_get_id_dept_flags(doctor_card) & MED, "Medical job cards should resolve medical department flags.")
+	TEST_ASSERT(doctor_card.has_reta_access(ACCESS_SECURITY), "Active RETA grants should apply to newly created department cards.")
+	doctor_card.clear_reta_access()
+	cleanup_expired_reta_grant("Medical", "Security")
+	TEST_ASSERT(!GLOB.reta_active_grants["Medical"], "Cleanup should remove expired active grants.")
+	GLOB.reta_cooldown = list()
+	GLOB.reta_active_cards = list()
+
+	qdel(plain)
+	qdel(doctor_card)
+	QDEL_IN(H, 1)
+	pass("Request manager and RETA temporary access work.")
+	return 1
+
+/datum/unit_test/foundation/buildmode_extra_submodes
+	name = "FOUNDATION: Extra build mode submodes and map export"
+
+/datum/unit_test/foundation/buildmode_extra_submodes/start_test()
+	var/turf/T = get_safe_turf()
+	TEST_ASSERT(T, "No safe turf for buildmode test.")
+	var/obj/item/pen/test_pen = new(T)
+	test_pen.name = "test pen"
+
+	var/list/modes = subtypesof(/datum/build_mode)
+	TEST_ASSERT(/datum/build_mode/map_export in modes, "Map export build mode should exist.")
+	TEST_ASSERT(/datum/build_mode/mapgen in modes, "Map generator build mode should exist.")
+	TEST_ASSERT(/datum/build_mode/outfit in modes, "Outfit build mode should exist.")
+	TEST_ASSERT(/datum/build_mode/tweakcomps in modes, "Component tweaker build mode should exist.")
+	TEST_ASSERT(/datum/build_mode/smite in modes, "Smite build mode should exist.")
+
+	var/map_text = write_map(T.x, T.y, T.z, T.x, T.y, T.z, ALL)
+	TEST_ASSERT(length(map_text) > 0, "Map export writer should produce DMM text.")
+	TEST_ASSERT(findtext(map_text, "[T.type]"), "Map export should include the exported turf type.")
+	TEST_ASSERT(findtext(map_text, "/area/"), "Map export should include the area type.")
+	TEST_ASSERT(findtext(map_text, "/obj/item/pen"), "Map export should include objects when object saving is enabled.")
+	var/no_obj_map = write_map(T.x, T.y, T.z, T.x, T.y, T.z, SAVE_TURFS|SAVE_AREAS)
+	TEST_ASSERT(!findtext(no_obj_map, "/obj/item/pen"), "Map export should respect disabled object saving.")
+	TEST_ASSERT(sanitize_map_export_filename("my/bad:name*") == "mybadname", "Map export filename sanitization should strip path and unsafe characters.")
+	TEST_ASSERT(findtext(generate_map_metadata(test_pen), "name = \"test pen\""), "Map export metadata should include changed variables.")
+
+	var/turf/T2 = get_step(T, EAST)
+	if(T2)
+		var/orig_T = T.type
+		var/orig_T2 = T2.type
+		var/datum/map_generator/cellular/G = new
+		var/region = G.defineRegion(T, T2, 1)
+		TEST_ASSERT(islist(region) && length(region) >= 2, "Map generator should define a region.")
+		G.generate()
+		TEST_ASSERT((T.type in G.type_map) && (T2.type in G.type_map), "Cellular generator should set terrain to its configured type map.")
+		T.ChangeTurf(orig_T)
+		T2.ChangeTurf(orig_T2)
+		qdel(G)
+
+	qdel(test_pen)
+	pass("Extra build mode submodes and map export work.")
 	return 1

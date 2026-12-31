@@ -186,6 +186,10 @@ SUBSYSTEM_DEF(offsites)
 				if("Block")
 					return
 
+	if(sender && sender.client)
+		var/req_type = istype(os, /datum/offsite/chaos_insurgency) ? REQUEST_SYNDICATE : REQUEST_CENTCOM
+		GLOB.requests.request_for_client(sender, req_type, msg)
+
 	os.receive_message(msg, sender)
 
 /proc/fax_offsite(obj/item/rcvdcopy, mob/sender, offsite_type, department)
@@ -255,6 +259,11 @@ SUBSYSTEM_DEF(offsites)
 						return FALSE
 
 	// For legacy menu support.
+	if(sender && sender.client)
+		var/list/fax_info = list("department" = department, "destination" = os.name)
+		if(istype(rcvdcopy, /obj/item/paper))
+			fax_info["paper"] = rcvdcopy
+		GLOB.requests.fax_request(sender, "[department] fax to [os.name]", fax_info)
 	GLOB.adminfaxes += rcvdcopy
 	os.receive_fax(rcvdcopy, department, sender)
 	return TRUE

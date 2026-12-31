@@ -21,6 +21,8 @@ var/list/admin_verbs_admin = list(
 	/client/proc/force_foundation_event,
 	/client/proc/event_controller,
 	/datum/admins/proc/paintings_manager,
+	/datum/admins/proc/request_manager,
+	/datum/admins/proc/reta_manual_trigger,
 	/client/proc/spawn_artifact,
 	/client/proc/artifact_controller,
 	/client/proc/goi_adjust_relations,
@@ -1026,6 +1028,43 @@ var/list/admin_verbs_mentors = list(
 		return
 	var/datum/paintings_manager/ui = new(usr)
 	ui.tgui_interact(usr)
+
+/datum/admins/proc/request_manager()
+	set name = "Request Manager"
+	set category = "Admin"
+
+	if(!check_rights(R_ADMIN))
+		return
+	GLOB.requests.tgui_interact(usr)
+
+/datum/admins/proc/reta_manual_trigger()
+	set name = "RETA Door Access"
+	set category = "Admin"
+
+	if(!check_rights(R_ADMIN))
+		return
+	var/list/depts = list("Security", "Engineering", "Medical", "Science", "Service", "Command", "Cargo")
+	var/calling_dept = tgui_input_list(usr, "RETA - Which department is CALLING for help?", "Calling Department", depts)
+	if(!calling_dept)
+		return
+	var/list/remaining_depts = depts - calling_dept
+	var/list/selected_depts = list()
+	while(length(remaining_depts))
+		var/choice = tgui_input_list(usr, "RETA - Select departments to RESPOND to [calling_dept]\nCurrently selected: [english_list(selected_depts)]", "Responding Departments", remaining_depts + "DONE - Finish selection")
+		if(!choice || choice == "DONE - Finish selection")
+			break
+		selected_depts += choice
+		remaining_depts -= choice
+	if(!length(selected_depts))
+		message_admins("No departments selected for RETA response.")
+		return
+	var/duration = input(usr, "Duration in minutes:", "RETA Duration", 5) as num|null
+	if(!duration)
+		return
+	message_admins("[key_name_admin(usr)] is manually triggering RETA: [calling_dept] called for help, [english_list(selected_depts)] will receive [calling_dept] access for [duration] minutes.")
+	for(var/responding_dept in selected_depts)
+		if(reta_find_and_grant_access(responding_dept, calling_dept, duration MINUTES))
+			message_admins("[responding_dept] personnel received temporary [calling_dept] access via RETA.")
 
 /datum/paintings_manager
 	var/datum/tgui/ui
