@@ -33,6 +33,10 @@
 
 #define GUN_BULK_RIFLE  5
 
+// How automatic fire settles after a pause; the delay has to outlast the slowest automatic gun, or holding the trigger never builds up
+#define AUTOFIRE_RECOVERY_DELAY (0.5 SECONDS)
+#define AUTOFIRE_RECOVERY_STEP (0.1 SECONDS)
+
 #define BULLET_IMPACT_NONE  "none"
 #define BULLET_IMPACT_METAL "metal"
 #define BULLET_IMPACT_MEAT  "meat"
@@ -47,3 +51,6 @@
 #define SOUNDS_ARMOR_CERAMIC_BREAK  list('sounds/effects/projectile_impact/armor_stone4.ogg')
 #define SOUNDS_LASER_MEAT  list('sounds/effects/projectile_impact/energy_meat1.ogg','sounds/effects/projectile_impact/energy_meat2.ogg')
 #define SOUNDS_LASER_METAL  list('sounds/effects/projectile_impact/energy_metal1.ogg','sounds/effects/projectile_impact/energy_metal2.ogg')
+
+// percent chance for a gun holder to win one of the two rolls when disarmed; advantage is their skill lead in levels.
+#define DISARM_GUNFIRE_CHANCE(advantage) clamp(50 + 10 * (advantage), 0, 100)

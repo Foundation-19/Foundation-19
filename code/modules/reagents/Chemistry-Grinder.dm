@@ -234,6 +234,15 @@
 	return FALSE
 
 
+/obj/machinery/reagentgrinder/get_click_hints(mob/user)
+	. = ..()
+	if(container)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Take the beaker")
+	if(container && length(items) && !grinding)
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, "Grind")
+	if(length(items))
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_ALT_LMB, "Eject the contents")
+
 /obj/machinery/reagentgrinder/AltClick(mob/user)
 	if(CanDefaultInteract(user))
 		detach(user)

@@ -66,13 +66,8 @@
 		if ("tie")
 			if (!istype(holder))
 				return
-			var/len = length(holder.accessories)
-			if (!len)
-				return
-			var/obj/item/clothing/accessory/A = holder.accessories[1]
-			if (len > 1)
-				A = input("Select an accessory to remove from [holder]") as null | anything in holder.accessories
-			if (isnull(A))
+			var/obj/item/clothing/accessory/A = holder.choose_accessory(user, src, holder.accessories)
+			if (isnull(A) || user.incapacitated() || holder.loc != src)
 				return
 			visible_message(SPAN_DANGER("\The [user] starts trying to remove \the [src]'s [A.name]!"))
 			if (!do_after(user, strip_delay, src, bonus_percentage = 25))

@@ -18,6 +18,8 @@
 	var/attacking = 0
 	var/target_zone
 	var/done_struggle = FALSE // Used by struggle grab datum to keep track of state.
+	/// Whether the grabber has the victim over their shoulders; only an aggressive grab can.
+	var/carrying = FALSE
 
 	item_flags = ITEM_FLAG_NO_BLUDGEON
 	w_class = ITEM_SIZE_NO_CONTAINER
@@ -54,6 +56,12 @@
 
 /obj/item/grab/Process()
 	current_grab.process(src)
+	if(!carrying)
+		return
+	if(affecting.lying)
+		adjust_position()
+	else
+		stop_fireman_carry()
 
 /obj/item/grab/attack_self(mob/user)
 	if (!assailant)
@@ -99,9 +107,10 @@
 /obj/item/grab/Destroy()
 	if(affecting)
 		UnregisterSignal(affecting, COMSIG_ORGAN_DISMEMBERED)
+		carrying = FALSE
 		reset_position()
 		affecting.grabbed_by -= src
-		affecting.reset_plane_and_layer()
+		affecting.reset_layer()
 		affecting = null
 	if(assailant)
 		UnregisterSignal(assailant.zone_sel, COMSIG_SET_SELECTED_ZONE)
@@ -233,6 +242,7 @@
 
 	var/datum/grab/upgrab = current_grab.upgrade(src)
 	if(upgrab)
+		stop_fireman_carry()
 		current_grab = upgrab
 		last_upgrade = world.time
 		adjust_position()
@@ -243,6 +253,7 @@
 /obj/item/grab/proc/downgrade()
 	var/datum/grab/downgrab = current_grab.downgrade(src)
 	if(downgrab)
+		stop_fireman_carry()
 		current_grab = downgrab
 		update_icon()
 
@@ -273,11 +284,62 @@
 	if(!assailant || !affecting || !assailant.Adjacent(affecting))
 		qdel(src)
 		return 0
+	else if(carrying)
+		if(affecting.loc != assailant.loc)
+			affecting.glide_size = assailant.glide_size
+			affecting.forceMove(assailant.loc)
+		animate(affecting, pixel_x = 0, pixel_y = 10, 5, 1, LINEAR_EASING)
+		draw_affecting_over()
 	else
 		current_grab.adjust_position(src)
 
 /obj/item/grab/proc/reset_position()
 	current_grab.reset_position(src)
+
+/obj/item/grab/proc/can_fireman_carry()
+	if(QDELETED(src) || !istype(current_grab, /datum/grab/normal/aggressive))
+		return FALSE
+	if(assailant.incapacitated() || !assailant.Adjacent(affecting))
+		return FALSE
+	if(assailant.buckled || affecting.buckled)
+		to_chat(assailant, SPAN_WARNING("You can't lift \the [affecting] while either of you is buckled!"))
+		return FALSE
+	if(affecting.mob_size > assailant.mob_size)
+		to_chat(assailant, SPAN_WARNING("\The [affecting] is too big for you to carry!"))
+		return FALSE
+	return TRUE
+
+/obj/item/grab/proc/start_fireman_carry()
+	if(carrying || attacking || !can_fireman_carry())
+		return
+	assailant.visible_message(SPAN_WARNING("\The [assailant] starts lifting \the [affecting] onto [assailant.p_their()] shoulders."), SPAN_WARNING("You start lifting \the [affecting] onto your shoulders."))
+	attacking = TRUE
+	. = do_after(assailant, 3 SECONDS * assailant.skill_delay_mult(SKILL_HAULING, 0.1), affecting, DO_DEFAULT | DO_SHOW_TARGET)
+	attacking = FALSE
+	if(!. || !can_fireman_carry())
+		return FALSE
+	if(!affecting.lying)
+		affecting.Weaken(4)
+	// some mobs can't be knocked down; they can't be slung over a shoulder either
+	if(!affecting.lying)
+		to_chat(assailant, SPAN_WARNING("You can't get \the [affecting] off the ground!"))
+		return FALSE
+	// a second hold on the same person would drag at full weight
+	for(var/obj/item/grab/G in assailant)
+		if(G != src && G.affecting == affecting)
+			qdel(G)
+	carrying = TRUE
+	action_used()
+	adjust_position()
+	assailant.visible_message(SPAN_WARNING("\The [assailant] lifts \the [affecting] onto [assailant.p_their()] shoulders."), SPAN_WARNING("You lift \the [affecting] onto your shoulders."))
+	return TRUE
+
+/obj/item/grab/proc/stop_fireman_carry()
+	if(!carrying)
+		return
+	carrying = FALSE
+	reset_position()
+	affecting.reset_layer()
 
 /obj/item/grab/proc/has_hold_on_organ(obj/item/organ/external/O)
 	if (!O)
@@ -320,13 +382,18 @@
 	return current_grab.force_danger
 
 /obj/item/grab/proc/grab_slowdown()
+	if(carrying) // about the same as pulling someone; far lighter than dragging them by a grab
+		return current_grab.grab_slowdown * 0.1 * assailant.skill_delay_mult(SKILL_HAULING)
 	return current_grab.grab_slowdown
 
 /obj/item/grab/proc/ladder_carry()
-	return current_grab.ladder_carry
+	return carrying || current_grab.ladder_carry
 
 /obj/item/grab/proc/assailant_moved()
 	affecting.glide_size = assailant.glide_size
+	if(carrying)
+		adjust_position()
+		return
 	current_grab.assailant_moved(src)
 
 /obj/item/grab/proc/restrains()

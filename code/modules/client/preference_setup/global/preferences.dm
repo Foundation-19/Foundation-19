@@ -210,6 +210,11 @@ var/list/_client_preferences_by_type
 	options = list(GLOB.PREF_YES, GLOB.PREF_NO)
 	default_value = GLOB.PREF_NO
 
+/datum/client_preference/block_self_harm
+	description = "Prevent attacking yourself"
+	key = "BLOCK_SELF_HARM"
+	default_value = GLOB.PREF_NO
+
 /datum/client_preference/show_credits
 	description = "Show End Titles"
 	key = "SHOW_CREDITS"

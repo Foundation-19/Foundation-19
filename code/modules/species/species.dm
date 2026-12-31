@@ -253,7 +253,7 @@
 
 	// Order matters, higher pain level should be higher up
 	var/list/pain_emotes_with_pain_level = list(
-		list(/decl/emote/audible/scream, /decl/emote/audible/whimper, /decl/emote/audible/moan, /decl/emote/audible/cry) = 70,
+		list(/decl/emote/audible/scream, /decl/emote/audible/whimper, /decl/emote/audible/cry) = 50,
 		list(/decl/emote/audible/grunt, /decl/emote/audible/groan, /decl/emote/audible/moan) = 40,
 		list(/decl/emote/audible/grunt, /decl/emote/audible/groan) = 10,
 	)
@@ -629,7 +629,8 @@ The slots that you can use are found in items_clothing.dm and are the inventory 
 	//Handle unintended consequences
 	for(var/obj/item/I in holding)
 		var/hurt_prob = clamp(holding[I] - (2 * skill_mod) + state_mod, 0, 75)
-		if(prob(hurt_prob) && I.on_disarm_attempt(target, attacker))
+		// guns make their own skill rolls instead.
+		if((istype(I, /obj/item/gun) || prob(hurt_prob)) && I.on_disarm_attempt(target, attacker))
 			return
 
 	var/disarm_value = rand(1, 50) + skill_mod - state_mod + stim_mod
@@ -800,11 +801,9 @@ The slots that you can use are found in items_clothing.dm and are the inventory 
 	return (species_flags & SPECIES_FLAG_NO_SLIP)
 
 /datum/species/proc/get_pain_emote(mob/living/carbon/human/H, pain_power)
-	if(!(species_flags & SPECIES_FLAG_NO_PAIN))
-		return
 	for(var/pain_emotes in pain_emotes_with_pain_level)
 		var/pain_level = pain_emotes_with_pain_level[pain_emotes]
-		if(pain_level >= pain_power)
+		if(pain_power >= pain_level)
 			// This assumes that if a pain-level has been defined it also has a list of emotes to go with it
 			var/decl/emote/E = decls_repository.get_decl(pick(pain_emotes))
 			return E.key

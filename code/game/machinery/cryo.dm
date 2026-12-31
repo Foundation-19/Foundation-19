@@ -272,6 +272,12 @@
 		occupant.bodytemperature = 261
 	clear_occupant()
 
+/obj/machinery/atmospherics/unary/cryo_cell/get_click_hints(mob/user)
+	. = ..()
+	if(occupant)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Eject the occupant")
+	LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, on ? "Turn off" : "Turn on")
+
 /obj/machinery/atmospherics/unary/cryo_cell/AltClick(mob/user)
 	if(CanDefaultInteract(user))
 		go_out()

@@ -20,13 +20,15 @@
 /obj/machinery/computer/pandemic/examine(mob/user)
 	. = ..()
 	if(beaker)
-		var/is_close
 		if(Adjacent(user)) // Don't reveal exactly what's inside unless they're close enough to see the UI anyway.
 			to_chat(user, "It contains \a [beaker].")
-			is_close = TRUE
 		else
 			to_chat(user, "It has a beaker inside it.")
-		to_chat(user, SPAN_INFO("Alt-click to eject [is_close ? beaker : "the beaker"]."))
+
+/obj/machinery/computer/pandemic/get_click_hints(mob/user)
+	. = ..()
+	if(beaker)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Eject the beaker")
 
 /obj/machinery/computer/pandemic/AltClick(mob/user)
 	. = ..()

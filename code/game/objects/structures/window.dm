@@ -91,11 +91,6 @@
 
 	base_color = get_color()
 
-	AddElement(/datum/element/contextual_screentip_item_typechecks, list(
-		/obj/item/screwdriver = "Unscrew pane",
-		/obj/item/crowbar = "Pry frame",
-		/obj/item/weldingtool = "Weld frame"))
-
 	update_connections(1)
 	QUEUE_SMOOTH_NEIGHBORS(src)
 	update_icon()
@@ -344,6 +339,21 @@
 	playsound(loc, 'sounds/effects/Glasshit.ogg', 50, 1)
 	show_sound_effect(get_turf(src))
 	return TRUE
+
+/obj/structure/window/get_click_hints(mob/user)
+	. = ..()
+	var/obj/item/tool = user.get_active_hand()
+	if(!tool || user.a_intent == I_HURT)
+		return
+	if(isScrewdriver(tool))
+		if(reinf_material && construction_state >= 1)
+			LAZYSET(., SCREENTIP_CONTEXT_LMB, construction_state == 1 ? "Fasten to the frame" : "Unfasten from the frame")
+		else
+			LAZYSET(., SCREENTIP_CONTEXT_LMB, anchored ? "Unfasten from the floor" : "Fasten to the floor")
+	else if(isCrowbar(tool) && reinf_material && construction_state <= 1 && anchored)
+		LAZYSET(., SCREENTIP_CONTEXT_LMB, construction_state ? "Pry out of the frame" : "Pry into the frame")
+	else if(isWrench(tool) && !anchored && (!construction_state || !reinf_material))
+		LAZYSET(., SCREENTIP_CONTEXT_LMB, "Dismantle")
 
 /obj/structure/window/attackby(obj/item/W as obj, mob/user as mob)
 	if(!istype(W))

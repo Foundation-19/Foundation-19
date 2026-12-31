@@ -12,6 +12,12 @@
 	next_click = world.time + 1
 
 	var/list/modifiers = params2list(params)
+	var/disabled = incapacitated()
+
+	// Examining, pointing and cycling modules stay available
+	if(disabled && (modifiers["alt"] || modifiers["ctrl"]) && !modifiers["middle"])
+		return
+
 	if (modifiers["ctrl"] && modifiers["alt"])
 		CtrlAltClickOn(A)
 		return
@@ -37,7 +43,7 @@
 		CtrlClickOn(A)
 		return
 
-	if(incapacitated())
+	if(disabled)
 		return
 
 	if(!canClick())

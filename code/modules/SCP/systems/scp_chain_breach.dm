@@ -152,13 +152,6 @@ SUBSYSTEM_DEF(scp_chain_breach)
 		return
 	SS.applied_effects += effect
 	switch(effect)
-		if("cascade_containment_failure")
-			if(SSscp_persistence && SSscp_persistence.manager && SSscp_persistence.manager.scp_instances)
-				for(var/scp_id in SSscp_persistence.manager.scp_instances)
-					var/datum/scp_instance/SI = SSscp_persistence.manager.scp_instances[scp_id]
-					if(SI && SI.containment_health > 0)
-						SI.containment_health = max(0, SI.containment_health - 15)
-			SS.announce_once("CRITICAL ALERT", "CASCADE CONTAINMENT FAILURE DETECTED. ALL SCP CONTAINMENT SYSTEMS COMPROMISED.")
 		if("facility_lockdown")
 			SS.announce_once("LOCKDOWN ALERT", "FACILITY-WIDE LOCKDOWN RECOMMENDED. ALL PERSONNEL REMAIN AT CURRENT POSTS.")
 		if("power_cascade_effect")
@@ -191,17 +184,10 @@ SUBSYSTEM_DEF(scp_chain_breach)
 		return
 	SS.chain_breaches = list()
 
-	var/datum/scp_chain_breach/cascade = new()
-	cascade.breach_id = "cascade_failure"
-	cascade.trigger_conditions = list("multi_breach")
-	cascade.breach_effects = list("cascade_containment_failure", "facility_lockdown")
-	cascade.description = "Multiple breaches triggered cascade failure."
-	SS.chain_breaches += cascade
-
 	var/datum/scp_chain_breach/power_cascade = new()
 	power_cascade.breach_id = "power_cascade"
 	power_cascade.trigger_conditions = list("power_failure", "containment_critical")
-	power_cascade.breach_effects = list("cascade_containment_failure", "power_cascade_effect")
+	power_cascade.breach_effects = list("power_cascade_effect")
 	power_cascade.description = "Power failure compromised containment integrity."
 	SS.chain_breaches += power_cascade
 
@@ -215,7 +201,7 @@ SUBSYSTEM_DEF(scp_chain_breach)
 	var/datum/scp_chain_breach/integrity_cascade = new()
 	integrity_cascade.breach_id = "integrity_cascade"
 	integrity_cascade.trigger_conditions = list("containment_integrity_low")
-	integrity_cascade.breach_effects = list("cascade_containment_failure", "power_cascade_effect")
+	integrity_cascade.breach_effects = list("power_cascade_effect")
 	integrity_cascade.description = "Overall containment integrity dropped to critical levels."
 	SS.chain_breaches += integrity_cascade
 

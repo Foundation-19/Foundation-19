@@ -110,8 +110,10 @@
 	var/atom/autofiring_at
 	var/mob/autofiring_by
 	var/autofiring_timer
-	/// Shots fired since the trigger was pressed. Holding it walks through the firemode's burst_accuracy and dispersion lists, as a burst does.
+	/// Built up automatic fire. Each shot walks further through the firemode's burst_accuracy and dispersion lists, a pause walks back.
 	var/autofire_shots = 0
+	/// When the last automatic shot left the barrel, the recovery is counted from here.
+	var/last_autofire_shot = 0
 
 	var/codex_special_info = null	// special info shown in the codex entry
 
@@ -163,6 +165,8 @@
 		. = FALSE
 	else if(!autofire_enabled)
 		. = FALSE
+	else if(fire_at == fire_by && fire_by.get_preference_value(/datum/client_preference/block_self_harm) == GLOB.PREF_YES)
+		. = FALSE // no message here; dragging the mouse calls this over and over.
 	if(.)
 		autofiring_at = fire_at
 		autofiring_by = fire_by
@@ -174,7 +178,6 @@
 /obj/item/gun/proc/clear_autofire()
 	autofiring_at = null
 	autofiring_by = null
-	autofire_shots = 0
 	if(autofiring_timer)
 		deltimer(autofiring_timer)
 		autofiring_timer = null
@@ -194,8 +197,6 @@
 	if(!.)
 		clear_autofire()
 	else if(can_autofire())
-		if(world.time >= next_fire_time) // this tick fires a round
-			autofire_shots++
 		autofiring_by.setDir(get_dir(src, autofiring_at))
 		Fire(autofiring_at, autofiring_by, null, (get_dist(autofiring_at, autofiring_by) <= 1), FALSE, FALSE, TRUE)
 
@@ -274,6 +275,8 @@
 /obj/item/gun/attack(atom/A, mob/living/user, def_zone)
 	if (A == user && user.zone_sel.selecting == BP_MOUTH && !mouthshoot)
 		handle_suicide(user)
+	else if((user.a_intent == I_HURT || user.aiming?.active) && user.refuses_self_harm(A))
+		return TRUE
 	else if(user.aiming && user.aiming.active) //if aim mode, don't pistol whip - even on harm intent
 		if (user.aiming.aiming_at != A)
 			PreFire(A, user)
@@ -488,8 +491,11 @@
 	if(!istype(P))
 		return //default behaviour only applies to true projectiles
 
-	// Held-down automatic fire climbs the same accuracy and dispersion steps as a burst; each autofire pull is a burst of 1
-	if(autofiring_by == user)
+	// Automatic fire climbs the same accuracy and dispersion steps as a burst; letting go of the trigger only helps after a pause
+	if(autofire_enabled)
+		var/recovered = max(0, floor((world.time - last_autofire_shot - AUTOFIRE_RECOVERY_DELAY) / AUTOFIRE_RECOVERY_STEP))
+		autofire_shots = min(max(0, autofire_shots - recovered) + 1, max(length(burst_accuracy), length(dispersion)))
+		last_autofire_shot = world.time
 		burst = max(burst, autofire_shots)
 	var/acc_mod = burst_accuracy[min(burst, burst_accuracy.len)]
 	var/disp_mod = dispersion[min(burst, dispersion.len)]
@@ -724,6 +730,11 @@
 	if(usr == loc)
 		toggle_safety(usr)
 
+/obj/item/gun/get_click_hints(mob/user)
+	. = ..()
+	if(has_safety && loc == user)
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, safety() ? "Safety off" : "Safety on")
+
 /obj/item/gun/CtrlClick(mob/user)
 	if(loc == user)
 		toggle_safety(user)
@@ -742,15 +753,32 @@
 	last_handled = world.time
 	update_gun_actions()
 
-/obj/item/gun/on_disarm_attempt(mob/target, mob/attacker)
+/obj/item/gun/on_disarm_attempt(mob/living/target, mob/living/attacker)
+	if(!istype(target) || !istype(attacker))
+		return FALSE
+	if(safety() || target.a_intent == I_HELP || target.lying || target.incapacitated() || HAS_TRAIT(target, TRAIT_PACIFISM))
+		return FALSE
+
+	// reaction; the holder's aim against the attacker's hands decides if the trigger is pulled in time
+	var/attacker_combat = attacker.get_skill_value(SKILL_COMBAT)
+	if(!prob(DISARM_GUNFIRE_CHANCE(target.get_skill_value(SKILL_WEAPONS) - attacker_combat)))
+		return FALSE
+
+	// struggle; whoever is better in a fight decides where the barrel points
+	if(prob(DISARM_GUNFIRE_CHANCE(target.get_skill_value(SKILL_COMBAT) - attacker_combat)))
+		target.visible_message(SPAN_DANGER("\The [target] pulls the trigger of \the [src] point-blank at \the [attacker]!"))
+		Fire(attacker, target, pointblank = TRUE)
+		return TRUE
+
 	var/list/turfs = list()
-	for(var/turf/T in view())
+	for(var/turf/T in view(target))
 		turfs += T
-	if(turfs.len)
-		var/turf/shoot_to = pick(turfs)
-		target.visible_message(SPAN_DANGER("\The [src] goes off during the struggle!"))
-		afterattack(shoot_to,target)
-		return 1
+	turfs -= get_turf(target)
+	turfs -= get_turf(attacker)
+	target.visible_message(SPAN_DANGER("\The [attacker] knocks \the [src] aside as \the [target] pulls the trigger!"))
+	if(length(turfs))
+		Fire(pick(turfs), target)
+	return TRUE
 
 /obj/item/gun/dropped(mob/living/user)
 	. = ..()

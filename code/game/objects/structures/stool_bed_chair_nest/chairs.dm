@@ -78,6 +78,12 @@
 				stool_cache[cache_key] = I
 			add_overlay(stool_cache[cache_key])
 
+// chairs turn even while anchored.
+/obj/structure/bed/chair/get_click_hints(mob/user)
+	. = ..()
+	if(obj_flags & OBJ_FLAG_ROTATABLE)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Rotate")
+
 /obj/structure/bed/chair/rotate(mob/user)
 	if(!CanPhysicallyInteract(user))
 		to_chat(user, SPAN_NOTICE("You can't interact with \the [src] right now!"))

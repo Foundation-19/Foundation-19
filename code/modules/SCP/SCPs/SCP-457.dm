@@ -1,4 +1,6 @@
 // SCP-457 -- The Burning Man.
+GLOBAL_LIST_EMPTY(scp457_fires)
+
 // Heat thresholds: type of flame rises with heat.
 #define SCP457_HEAT_THRESHOLD_BASIC		30
 #define SCP457_HEAT_THRESHOLD_INTENSE	60
@@ -1186,11 +1188,13 @@
 
 /obj/effect/scp457_fire/Initialize()
 	. = ..()
+	GLOB.scp457_fires += src
 	creation_time = world.time
 	START_PROCESSING(SSobj, src)
 	setup_fire_properties()
 
 /obj/effect/scp457_fire/Destroy()
+	GLOB.scp457_fires -= src
 	STOP_PROCESSING(SSobj, src)
 	if(owner)
 		owner.active_fires -= src
