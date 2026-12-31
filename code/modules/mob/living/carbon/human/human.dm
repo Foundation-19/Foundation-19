@@ -1705,7 +1705,7 @@
 				status += "misshapen"
 			if(org.status & ORGAN_BLEEDING)
 				status += "<b>bleeding</b>"
-			if(org.dislocated == 2)
+			if(org.dislocated > 0)
 				status += "dislocated"
 			if(org.status & ORGAN_BROKEN)
 				status += "hurts when touched"

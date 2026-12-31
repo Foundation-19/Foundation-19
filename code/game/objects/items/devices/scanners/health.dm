@@ -220,7 +220,7 @@
 		var/found_disloc
 		for(var/obj/item/organ/external/e in H.organs)
 			if(e)
-				if(!found_disloc && e.dislocated == 2)
+				if(!found_disloc && e.dislocated > 0)
 					dat += SPAN_CLASS("scan_warning","Dislocation detected. Advanced scanner required for location.")
 					found_disloc = TRUE
 				if(!found_bleed && (e.status & ORGAN_ARTERY_CUT))
