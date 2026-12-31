@@ -127,11 +127,9 @@
 
 /obj/machinery/bodyscanner/attackby(obj/item/grab/normal/G, mob/user)
 	if(istype(G))
-		var/mob/M = G.affecting
-		if(!user_can_move_target_inside(M, user))
-			return
-		move_target_inside(M,user)
-		qdel(G)
+		MouseDrop_T(G.affecting, user) // same wait as dragging them in
+		if(!QDELETED(G) && occupant == G.affecting)
+			qdel(G)
 		return TRUE
 	return ..()
 
@@ -190,7 +188,9 @@
 		SPAN_NOTICE("\The [user] begins placing \the [target] into \the [src]."),
 		SPAN_NOTICE("You start placing \the [target] into \the [src].")
 	)
-	if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25) || !user_can_move_target_inside(target, user))
+	if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25))
+		return
+	if(!CanMouseDrop(target, user) || !user_can_move_target_inside(target, user)) // the patient may have walked off by now
 		return
 	move_target_inside(target,user)
 
