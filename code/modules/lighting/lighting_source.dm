@@ -227,45 +227,70 @@
 #define LUM_FALLOFF(C, T)(CLAMP01(-((((C.x - T.x) ** 2 +(C.y - T.y) ** 2) ** 0.5 - light_outer_range) / max(light_outer_range - light_inner_range, 1))) ** light_falloff_curve)
 
 
-/datum/light_source/proc/apply_lum()
-	var/static/update_gen = 1
-	applied = 1
+// Applies our light and takes it away where it no longer reaches; corners we already lit only get the difference.
+// With visibility_only, corners we already lit are left alone.
+/datum/light_source/proc/update_corners(visibility_only = FALSE)
+	var/list/datum/lighting_corner/corners = list() // Corner = 0; keyed so shared corners are only stored once.
+	var/list/turf/turfs = list()
+	var/datum/lighting_corner/C
+
+	FOR_DVIEW(var/turf/T, light_outer_range, source_turf, 0)
+		// Light also falls through open turfs onto the level below.
+		while(T)
+			if(!T.lighting_corners_initialised)
+				T.generate_missing_corners()
+			for(C as anything in T.get_corners())
+				corners[C] = 0
+			turfs += T
+			T = (T.z_flags & ZM_ALLOW_LIGHTING) ? T.below : null
+	END_FOR_DVIEW
+
+	var/list/turf/changed_turfs = turfs - affecting_turfs // New turfs, add us to the affecting lights of them.
+	affecting_turfs += changed_turfs
+	for(var/turf/T as anything in changed_turfs)
+		LAZYADD(T.affecting_lights, src)
+
+	changed_turfs = affecting_turfs - turfs // Now-gone turfs, remove us from the affecting lights.
+	affecting_turfs -= changed_turfs
+	for(var/turf/T as anything in changed_turfs)
+		LAZYREMOVE(T.affecting_lights, src)
+
+	// This has to come first; it still needs the lum values from the last update.
+	var/list/datum/lighting_corner/lost_corners = effect_str - corners
+	for(C as anything in lost_corners)
+		REMOVE_CORNER(C)
+		C.affecting -= src
+	effect_str -= lost_corners
+
+	var/old_strength
+	for(C as anything in corners)
+		old_strength = effect_str[C]
+		if(isnull(old_strength))
+			C.affecting += src
+			old_strength = 0
+		else if(visibility_only)
+			continue
+
+		if(C.active)
+			. = LUM_FALLOFF(C, source_turf) * (light_max_bright ** 2) * (light_max_bright < 0 ? -1 : 1)
+		else
+			. = 0
+			if(!old_strength)
+				effect_str[C] = 0
+				continue
+
+		effect_str[C] = .
+		C.update_lumcount(
+			(. * lum_r) - (old_strength * applied_lum_r),
+			(. * lum_g) - (old_strength * applied_lum_g),
+			(. * lum_b) - (old_strength * applied_lum_b)
+		)
 
 	// Keep track of the last applied lum values so that the lighting can be reversed
 	applied_lum_r = lum_r
 	applied_lum_g = lum_g
 	applied_lum_b = lum_b
-
-	FOR_DVIEW(var/turf/T, light_outer_range, source_turf, INVISIBILITY_LIGHTING)
-		check_t:
-		if (!T)
-			continue
-		if(!T.lighting_corners_initialised)
-			T.generate_missing_corners()
-
-		for(var/datum/lighting_corner/C in T.get_corners())
-			if(C.update_gen == update_gen)
-				continue
-
-			C.update_gen = update_gen
-			C.affecting += src
-
-			if(!C.active)
-				effect_str[C] = 0
-				continue
-
-			APPLY_CORNER(C)
-
-		LAZYADD(T.affecting_lights, src)
-		affecting_turfs += T
-
-		if (T.z_flags & ZM_ALLOW_LIGHTING)
-			T = T.below
-			goto check_t
-
-	END_FOR_DVIEW
-
-	update_gen++
+	applied = TRUE
 
 /datum/light_source/proc/remove_lum()
 	applied = FALSE
@@ -287,58 +312,6 @@
 		REMOVE_CORNER(C)
 
 	APPLY_CORNER(C)
-
-/datum/light_source/proc/smart_vis_update()
-	var/list/datum/lighting_corner/corners = list()
-	var/list/turf/turfs                    = list()
-	FOR_DVIEW(var/turf/T, light_outer_range, source_turf, 0)
-		if (!T)
-			continue
-		if(!T.lighting_corners_initialised)
-			T.generate_missing_corners()
-		corners |= T.get_corners()
-		turfs   += T
-
-		var/turf/simulated/open/O = T
-		if(istype(O) && O.below)
-			// Consider the turf below us as well. (Z-lights)
-			for(T = O.below; !isnull(T); T = update_the_turf(T,corners, turfs));
-	END_FOR_DVIEW
-
-	var/list/L = turfs - affecting_turfs // New turfs, add us to the affecting lights of them.
-	affecting_turfs += L
-	for(var/turf/T in L)
-		LAZYADD(T.affecting_lights, src)
-
-	L = affecting_turfs - turfs // Now-gone turfs, remove us from the affecting lights.
-	affecting_turfs -= L
-	for(var/turf/T in L)
-		LAZYREMOVE(T.affecting_lights, src)
-
-	for(var/datum/lighting_corner/C in corners - effect_str) // New corners
-		C.affecting += src
-		if(!C.active)
-			effect_str[C] = 0
-			continue
-
-		APPLY_CORNER(C)
-
-	for(var/datum/lighting_corner/C in effect_str - corners) // Old, now gone, corners.
-		REMOVE_CORNER(C)
-		C.affecting -= src
-		effect_str -= C
-
-
-/datum/light_source/proc/update_the_turf(turf/T, list/datum/lighting_corner/corners, list/turf/turfs)
-	if(!T.lighting_corners_initialised)
-		T.generate_missing_corners()
-	corners |= T.get_corners()
-	turfs   += T
-
-	var/turf/simulated/open/O = T
-	if(istype(O) && O.below)
-		return O.below
-	return null
 
 #undef effect_update
 #undef LUM_FALLOFF

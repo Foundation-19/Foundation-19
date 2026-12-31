@@ -27,8 +27,6 @@
 	var/cache_b  = LIGHTING_SOFT_THRESHOLD
 	var/cache_mx = 0
 
-	var/update_gen = 0
-
 /datum/lighting_corner/New(turf/new_turf, diagonal)
 	. = ..()
 
