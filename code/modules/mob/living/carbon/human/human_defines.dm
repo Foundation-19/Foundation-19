@@ -123,6 +123,9 @@
 
 	var/last_smelt = 0
 
+	/// Weakrefs to the last few items that left us for the floor, newest last.
+	var/list/dropped_items
+
 	///Stage Handler (so we dont have a billion vars for scps)
 	var/datum/stageHandler/humanStageHandler = new /datum/stageHandler()
 
