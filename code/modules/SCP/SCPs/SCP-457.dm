@@ -47,7 +47,6 @@
 	ai_holder_type = null
 	ai_controller_type = /datum/ai_controller/scp457
 	say_list_type = /datum/say_list/scp457
-	// F19 simple_animal has no speed var; movement speed handled by move delay.
 
 	maxbodytemp = INFINITY
 	minbodytemp = 0
@@ -838,7 +837,6 @@
 
 // ===========================================================================
 // ===========================================================================
-// ABILITIES -- F19 action datum (AB_INNATE)
 // ===========================================================================
 
 /mob/living/simple_animal/hostile/scp457/proc/grant_457_actions()

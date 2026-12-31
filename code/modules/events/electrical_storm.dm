@@ -42,6 +42,8 @@
 		picked_apcs |= pick(valid_apcs)
 
 	for(var/obj/machinery/apc/T in picked_apcs)
+		if(is_interdicted(T, "electrical"))
+			continue
 		// Main breaker is turned off. Consider this APC protected.
 		if(!T.operating)
 			continue

@@ -906,7 +906,6 @@
 	icon_state = "hair_mullethawk"
 	gender = MALE
 
-// Ported hairstyles from /tg/station, Monkestation 2.0, and BeeStation-Hornet
 
 /datum/sprite_accessory/hair/balding2
 	name = "Balding 2"
@@ -1170,7 +1169,6 @@
 	icon_state = "hair_ziegler"
 	blend = ICON_MULTIPLY
 
-// Ported hairstyles from Aurora.3
 
 /datum/sprite_accessory/hair/balding_crown
 	name = "Balding Crown"

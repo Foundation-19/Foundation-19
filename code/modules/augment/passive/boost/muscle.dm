@@ -31,7 +31,6 @@
 			A = owner.buff_skill(buffs, 0, buffpath)
 			if(A && istype(A))
 				succesful = TRUE
-				A.id = id
 
 		if(succesful)
 			other.other = src
@@ -41,11 +40,9 @@
 /obj/item/organ/internal/augment/boost/muscle/onRemove()
 	if(!active)
 		return
-	var/list/B = owner.fetch_buffs_of_type(buffpath, 0)
-	for(var/datum/skill_buff/augment/muscle/D in B)
-		if(D.id == id)
-			D.remove()
-			break
+	// one buff is shared by both legs; losing either one ends it
+	for(var/datum/skill_buff/augment/muscle/D in owner.fetch_buffs_of_type(buffpath, 0))
+		D.remove()
 
 	if(other)
 		other.active = FALSE
@@ -54,8 +51,10 @@
 	active = FALSE
 
 /obj/item/organ/internal/augment/boost/muscle/Destroy()
-	. = ..()
-	other = null //If somehow onRemove didn't handle it
+	if(owner) // deleted while still installed, so removed() never ran
+		onRemove()
+	other = null
+	return ..()
 
 /obj/item/organ/internal/augment/boost/muscle/left
 	organ_tag = BP_AUGMENT_L_LEG

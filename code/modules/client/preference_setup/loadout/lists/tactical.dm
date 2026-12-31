@@ -9,7 +9,6 @@
 	path = /obj/item/clothing/accessory/armor/tag
 	flags = GEAR_HAS_SUBTYPE_SELECTION
 
-//leaving this in, tho keep in mind many of them are not lore friendly due to baystation names and descriptions.
 /datum/gear/tactical/helm_covers
 	display_name = "helmet covers"
 	path = /obj/item/clothing/accessory/armor/helmcover

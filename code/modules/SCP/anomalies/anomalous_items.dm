@@ -381,3 +381,275 @@
 	var/item_type = pickweight(item_types)
 	new item_type(destination)
 	return TRUE
+
+/obj/item/deadringer
+	name = "silver pocket watch"
+	desc = "A fancy silver-plated digital pocket watch. Looks expensive."
+	icon = 'icons/obj/deadringer.dmi'
+	icon_state = "deadringer"
+	w_class = ITEM_SIZE_SMALL
+	slot_flags = SLOT_ID | SLOT_BELT | SLOT_TIE
+	var/activated = FALSE
+	var/bruteloss_prev = 999999
+	var/fireloss_prev = 999999
+	var/mob/living/carbon/human/corpse = null
+	var/mob/living/carbon/human/watchowner = null
+	var/reveal_at = 0
+
+/obj/item/deadringer/Initialize(mapload)
+	. = ..()
+	START_PROCESSING(SSobj, src)
+
+/obj/item/deadringer/Destroy()
+	reveal()
+	STOP_PROCESSING(SSobj, src)
+	QDEL_NULL(corpse)
+	return ..()
+
+/obj/item/deadringer/dropped(mob/user)
+	. = ..()
+	if(watchowner && watchowner.alpha < 255)
+		reveal()
+	watchowner = null
+
+/obj/item/deadringer/attack_self(mob/living/user)
+	if(!istype(loc, /mob/living/carbon/human))
+		to_chat(user, SPAN_NOTICE("You have no clue what to do with this thing."))
+		return
+	var/mob/living/carbon/human/H = loc
+	if(!activated)
+		if(reveal_at == 0)
+			to_chat(H, SPAN_NOTICE("You press a small button on \the [src]'s side. It starts to hum quietly."))
+			bruteloss_prev = H.getBruteLoss()
+			fireloss_prev = H.getFireLoss()
+			activated = TRUE
+			return
+		to_chat(H, SPAN_NOTICE("You press a small button on \the [src]'s side. It buzzes a little."))
+		return
+	to_chat(H, SPAN_NOTICE("You press a small button on \the [src]'s side. It stops humming."))
+	activated = FALSE
+
+/obj/item/deadringer/Process()
+	if(activated && istype(loc, /mob/living/carbon/human))
+		var/mob/living/carbon/human/H = loc
+		watchowner = H
+		if(H.getBruteLoss() > bruteloss_prev || H.getFireLoss() > fireloss_prev)
+			deathprevent()
+			activated = FALSE
+			if(watchowner.isSynthetic())
+				to_chat(watchowner, SPAN_NOTICE("You fade into nothingness! \The [src]'s screen blinks, being unable to copy your synthetic body!"))
+			else
+				to_chat(watchowner, SPAN_NOTICE("You fade into nothingness, leaving behind a fake body!"))
+			icon_state = "deadringer_cd"
+			reveal_at = world.time + 60 SECONDS
+			return
+	if(reveal_at > 0)
+		if(world.time >= reveal_at && watchowner && watchowner.alpha < 255)
+			reveal()
+		if(corpse && world.time >= reveal_at + 40 SECONDS)
+			qdel(corpse)
+			corpse = null
+		if(world.time >= reveal_at + 40 SECONDS)
+			icon_state = "deadringer"
+			reveal_at = 0
+
+/obj/item/deadringer/proc/deathprevent()
+	if(!watchowner)
+		return
+	watchowner.emote("deathgasp")
+	watchowner.alpha = 15
+	makeacorpse(watchowner)
+
+/obj/item/deadringer/proc/reveal()
+	if(watchowner)
+		watchowner.alpha = 255
+		playsound(src, 'sounds/effects/phasein.ogg', 35, TRUE, -1)
+	return
+
+/obj/item/deadringer/proc/makeacorpse(mob/living/carbon/human/H)
+	if(!istype(H) || H.isSynthetic())
+		return
+	corpse = new /mob/living/carbon/human(H.loc)
+	corpse.real_name = H.real_name
+	corpse.name = H.name
+	if(H.species)
+		corpse.set_species(H.species.name)
+	corpse.death(1)
+	for(var/slot in list(slot_w_uniform, slot_wear_suit, slot_shoes, slot_gloves, slot_glasses, slot_wear_mask, slot_head, slot_belt, slot_back))
+		var/obj/item/worn = H.get_equipped_item(slot)
+		if(!worn)
+			continue
+		var/obj/item/copy = new worn.type(corpse)
+		corpse.equip_to_slot_or_del(copy, slot)
+
+/obj/item/telecube
+	name = "locus"
+	desc = "A strange metallic cube that pulses silently."
+	icon = 'icons/obj/telecube.dmi'
+	icon_state = "cube"
+	w_class = ITEM_SIZE_SMALL
+	throw_range = 2
+	var/obj/item/telecube/mate = null
+	var/start_paired = FALSE
+	var/mirror_colors = FALSE
+	var/randomize_colors = FALSE
+	var/glow_color = "#FFFFFF"
+	var/image/glow = null
+	var/image/charge = null
+	var/cooldown_time = 30 SECONDS
+	var/ready = TRUE
+	var/teleport_range = 0
+	var/omniteleport = FALSE
+
+/obj/item/telecube/Initialize(mapload)
+	. = ..()
+	glow = image(icon, "[icon_state]-ready")
+	glow.appearance_flags = KEEP_APART
+	charge = image(icon, "[icon_state]-charging")
+	charge.appearance_flags = KEEP_APART
+	if(randomize_colors)
+		glow_color = rgb(rand(0, 255), rand(0, 255), rand(0, 255))
+		color = rgb(rand(30, 255), rand(30, 255), rand(30, 255))
+	if(start_paired)
+		mate = new(src.loc)
+		if(mirror_colors)
+			mate.glow_color = color
+			mate.color = glow_color
+		else
+			mate.glow_color = glow_color
+			mate.color = color
+		mate.pair_cube(src)
+	update_icon()
+
+/obj/item/telecube/update_icon()
+	. = ..()
+	if(!glow || !charge)
+		return
+	if(glow_color != glow.color)
+		glow.color = glow_color
+		charge.color = glow_color
+	cut_overlays()
+	if(!ready)
+		add_overlay(charge)
+	else
+		add_overlay(glow)
+
+/obj/item/telecube/Destroy()
+	if(mate)
+		var/turf/T = get_turf(mate)
+		if(T)
+			mate.visible_message(SPAN_DANGER("\The [mate] collapses into itself!"))
+		mate.mate = null
+		mate = null
+		if(T)
+			explosion(T, 1, 3, 7)
+	return ..()
+
+/obj/item/telecube/equipped(mob/user, slot)
+	. = ..()
+	update_icon()
+
+/obj/item/telecube/dropped(mob/user)
+	. = ..()
+	update_icon()
+
+/obj/item/telecube/proc/pair_cube(obj/item/telecube/other)
+	if(mate)
+		return FALSE
+	mate = other
+	update_icon()
+	return TRUE
+
+/obj/item/telecube/proc/teleport_to_mate(atom/movable/A, areaporting = FALSE)
+	. = FALSE
+	if(!A)
+		return .
+	if(A == src || A == mate)
+		A.visible_message(SPAN_WARNING("\The [A] distorts and fades, before popping back into existence."))
+		animate_out(A)
+		animate_in(A)
+		return .
+	var/mob/living/L = loc
+	if(istype(L))
+		playsound(L, 'sounds/effects/teleport.ogg', 30, TRUE)
+		L.drop_from_inventory(src)
+		forceMove(get_turf(src))
+	if(!ready)
+		return .
+	if((A.anchored && !omniteleport) || !mate)
+		A.visible_message(SPAN_WARNING("\The [A] distorts for a moment, before reforming in the same position."))
+		animate_out(A)
+		animate_in(A)
+		return .
+	var/turf/TLocate = get_turf(mate)
+	if(!TLocate)
+		return .
+	var/turf/T1 = locate(TLocate.x + (A.x - x), TLocate.y + (A.y - y), TLocate.z)
+	if(T1)
+		A.visible_message(SPAN_WARNING("\The [A] fades out of existence."))
+		animate_out(A)
+		A.forceMove(T1)
+		animate_in(A)
+		. = TRUE
+		A.visible_message(SPAN_WARNING("\The [A] fades into existence."))
+	if(teleport_range && !areaporting)
+		for(var/atom/movable/M in orange(teleport_range, A))
+			teleport_to_mate(M, TRUE)
+
+/obj/item/telecube/proc/swap_with_mate()
+	. = FALSE
+	if(!mate || !teleport_range)
+		return .
+	var/list/objects_near_me = range(teleport_range, get_turf(src))
+	var/list/objects_near_mate = range(teleport_range, get_turf(mate))
+	for(var/atom/movable/M in objects_near_me)
+		teleport_to_mate(M, TRUE)
+	for(var/atom/movable/M1 in objects_near_mate)
+		mate.teleport_to_mate(M1, TRUE)
+	return TRUE
+
+/obj/item/telecube/proc/cooldown(mate_too = FALSE)
+	if(!ready)
+		return
+	ready = FALSE
+	update_icon()
+	addtimer(CALLBACK(src, PROC_REF(finish_cooldown)), cooldown_time)
+	if(mate_too && mate)
+		mate.cooldown(FALSE)
+
+/obj/item/telecube/proc/finish_cooldown()
+	ready = TRUE
+	update_icon()
+
+/obj/item/telecube/proc/animate_out(atom/movable/AM)
+	animate(AM, alpha = 0, time = 5)
+	sleep(5)
+
+/obj/item/telecube/proc/animate_in(atom/movable/AM)
+	animate(AM, alpha = 255, time = 5)
+	sleep(5)
+
+/obj/item/telecube/CtrlClick(mob/user)
+	if(Adjacent(user) && teleport_to_mate(user))
+		cooldown(FALSE)
+
+/obj/item/telecube/AltClick(mob/user)
+	if(Adjacent(user) && swap_with_mate())
+		cooldown(TRUE)
+
+/obj/item/telecube/Bump(atom/movable/AM)
+	if(teleport_to_mate(AM))
+		cooldown(FALSE)
+	. = ..()
+
+/obj/item/telecube/attackby(obj/item/W, mob/user, params)
+	if(istype(W, /obj/item/telecube) && W != src)
+		var/obj/item/telecube/other = W
+		if(!mate && !other.mate && pair_cube(other))
+			other.pair_cube(src)
+			visible_message(SPAN_NOTICE("\The [src] and \the [other] pulse in sync as they link."))
+			return TRUE
+	return ..()
+
+/obj/item/telecube/paired
+	start_paired = TRUE

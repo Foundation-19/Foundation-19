@@ -745,6 +745,13 @@ const PhysicalActions = (props, context) => {
           </Stack>
         </Section>
       )}
+      {hasPermission(data, 'damage_menu') && (
+        <Section level={2} title="Damage Menu">
+          <Button icon="medkit" color="red" onClick={() => act('damage_menu')}>
+            Open Damage Menu
+          </Button>
+        </Section>
+      )}
       <Section level={2} title="Game">
         <Stack mt={1}>
           {hasPermission(data, 'set_speed') && (

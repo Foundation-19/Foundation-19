@@ -40,11 +40,14 @@
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target
 		scan_medical(H, user)
+		H.sync_legacy_forensics()
 		if(H.SCP)
 			scan_anomaly(H, user)
 		if(H.forensic_holder)
 			scan_forensic(H, user)
 		return
+	if(target)
+		target.sync_legacy_forensics()
 	if(target?.SCP)
 		scan_anomaly(target, user)
 		if(target.forensic_holder)
@@ -112,7 +115,7 @@
 		return
 	var/datum/forensic_holder/fh = target.forensic_holder
 	var/datum/forensic_scan_result/result = new(target, scanner_tier, fh)
-	last_scan_result = result.format_output()
+	last_scan_result = result.format_output(user)
 	to_chat(user, last_scan_result)
 	if(ishuman(user))
 		SSevidence_board.file_scan_evidence(user, target, result, src)
@@ -121,6 +124,7 @@
 	if(istype(target, /obj/effect/anomaly))
 		scan_anomaly_entity(target, user)
 		return
+	target.sync_legacy_forensics()
 	if(target.SCP)
 		scan_anomaly(target, user)
 	if(target.forensic_holder)

@@ -163,6 +163,38 @@
 	var/integrity = round(100 - (crystal_damage / explosion_point) * 100)
 	return integrity < 0 ? 0 : integrity
 
+/obj/machinery/power/supermatter/proc/get_status()
+	var/turf/T = get_turf(src)
+	if(!T)
+		return SUPERMATTER_ERROR
+	var/datum/gas_mixture/air = T.return_air()
+	if(!air)
+		return SUPERMATTER_ERROR
+	if(grav_pulling || exploded)
+		return SUPERMATTER_DELAMINATING
+	var/integrity = get_integrity()
+	if(integrity < 25)
+		return SUPERMATTER_EMERGENCY
+	if(integrity < 50)
+		return SUPERMATTER_DANGER
+	if(integrity < 100 || air.temperature > CRITICAL_TEMPERATURE)
+		return SUPERMATTER_WARNING
+	if(air.temperature > CRITICAL_TEMPERATURE * 0.8)
+		return SUPERMATTER_NOTIFY
+	if(crystal_power > 5)
+		return SUPERMATTER_NORMAL
+	return SUPERMATTER_INACTIVE
+
+/obj/machinery/power/supermatter/proc/get_epr()
+	var/turf/T = get_turf(src)
+	if(!istype(T))
+		return 0
+	var/datum/gas_mixture/air = T.return_air()
+	if(!air)
+		return 0
+	var/group_multiplier = air.group_multiplier || 1
+	return round((air.total_moles / group_multiplier) / 23.1, 0.01)
+
 /obj/machinery/power/supermatter/proc/announce_warning()
 	var/integrity = get_integrity()
 	var/msg = "Supermatter crystal instability detected. Integrity at [integrity]%."

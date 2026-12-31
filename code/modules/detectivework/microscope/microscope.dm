@@ -59,7 +59,19 @@
 
 	var/list/evidence = list()
 	var/scaned_object = sample.name
-	if(istype(sample, /obj/item/forensics/swab))
+	if(istype(sample, /obj/item/forensics/slide))
+		var/obj/item/forensics/slide/slide = sample
+		if(slide.has_swab)
+			var/obj/item/forensics/swab/slide_swab = slide.has_swab
+			scaned_object = slide_swab.name
+			evidence["gunshot_residue"] = slide_swab.gunshot_residue_sample ? slide_swab.gunshot_residue_sample.Copy() : list()
+		else if(slide.has_sample)
+			var/obj/item/sample/fibers/slide_fibers = slide.has_sample
+			scaned_object = slide_fibers.object
+			evidence["fibers"] = slide_fibers.evidence ? slide_fibers.evidence.Copy() : list()
+		else if(slide.reagents && slide.reagents.total_volume)
+			evidence["biological"] = slide.reagents.get_reagent_amount(/datum/reagent/blood)
+	else if(istype(sample, /obj/item/forensics/swab))
 		var/obj/item/forensics/swab/swab = sample
 		evidence["gunshot_residue"] = swab.gunshot_residue_sample.Copy()
 	else if(istype(sample, /obj/item/sample/fibers))
@@ -93,6 +105,12 @@
 				report.info += "<span class='notice'>Most likely match for fibers: [fiber]</span><br><br>"
 		else
 			report.info += "No fibers found."
+	if("biological" in evidence)
+		report.info += "<b>Biological sample analysis report</b>: [scaned_object]<br>"
+		if(evidence["biological"] > 0)
+			report.info += "Biological fluid detected on the slide.<br>"
+		else
+			report.info += "No biological sample found.<br>"
 	if("prints" in evidence)
 		report.info += "<b>Fingerprint analysis report</b>: [scaned_object]<br>"
 		if(LAZYLEN(evidence["prints"]))
@@ -139,3 +157,89 @@
 		icon_state += "_unpowered"
 	if(sample)
 		icon_state += "_slide"
+
+/obj/item/forensics/slide
+	name = "microscope slide"
+	desc = "A pair of thin glass panes used in the examination of samples beneath a microscope."
+	icon_state = "slide"
+	var/obj/item/forensics/swab/has_swab
+	var/obj/item/sample/fibers/has_sample
+
+/obj/item/forensics/slide/Initialize(mapload, ...)
+	. = ..()
+	create_reagents(5)
+
+/obj/item/forensics/slide/examine(mob/user, distance)
+	. = ..()
+	if(distance > 1)
+		return
+	if(has_swab)
+		to_chat(user, SPAN_NOTICE("It holds a used swab."))
+	else if(has_sample)
+		to_chat(user, SPAN_NOTICE("It holds a fiber sample."))
+	else if(reagents && reagents.total_volume)
+		to_chat(user, SPAN_NOTICE("It holds a fluid sample."))
+	else
+		to_chat(user, SPAN_NOTICE("It is empty. Use in hand to empty samples."))
+
+/obj/item/forensics/slide/attackby(obj/item/attacking_item, mob/user)
+	if(has_swab || has_sample || (reagents && reagents.total_volume))
+		to_chat(user, SPAN_WARNING("There is already a sample in the slide."))
+		return
+	if(istype(attacking_item, /obj/item/forensics/swab))
+		has_swab = attacking_item
+		user.unEquip(attacking_item)
+		attacking_item.forceMove(src)
+	else if(istype(attacking_item, /obj/item/sample/fibers))
+		has_sample = attacking_item
+		user.unEquip(attacking_item)
+		attacking_item.forceMove(src)
+	else if(istype(attacking_item, /obj/item/reagent_containers))
+		var/obj/item/reagent_containers/container = attacking_item
+		if(!container.reagents || !container.reagents.has_reagent(/datum/reagent/blood))
+			to_chat(user, SPAN_WARNING("You don't think this will fit."))
+			return
+		container.reagents.trans_type_to(reagents, /datum/reagent/blood, 5)
+		if(!reagents.total_volume)
+			return
+	else
+		to_chat(user, SPAN_WARNING("You don't think this will fit."))
+		return
+	to_chat(user, SPAN_NOTICE("You insert the sample into the slide."))
+	update_icon()
+
+/obj/item/forensics/slide/attack_self(mob/user)
+	if(has_swab || has_sample)
+		to_chat(user, SPAN_NOTICE("You remove the sample from \the [src]."))
+		if(has_swab)
+			user.put_in_hands(has_swab)
+			has_swab = null
+		if(has_sample)
+			user.put_in_hands(has_sample)
+			has_sample = null
+		update_icon()
+		return
+	if(reagents && reagents.total_volume)
+		to_chat(user, SPAN_NOTICE("You clean the fluid sample off \the [src]."))
+		reagents.clear_reagents()
+		update_icon()
+
+/obj/item/forensics/slide/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	. = ..()
+	if(istype(target, /obj/item/reagent_containers) && reagents && reagents.total_volume)
+		var/obj/item/reagent_containers/container = target
+		if(!container.reagents)
+			return
+		reagents.trans_to_holder(container.reagents, 5)
+		to_chat(user, SPAN_NOTICE("You transfer the sample from \the [src] into \the [container]."))
+		update_icon()
+
+/obj/item/forensics/slide/on_update_icon()
+	if(!has_swab && !has_sample && !(reagents && reagents.total_volume))
+		icon_state = "slide"
+	else if(has_swab)
+		icon_state = "slideswab"
+	else if(has_sample)
+		icon_state = "slidefiber"
+	else
+		icon_state = "slideblood"

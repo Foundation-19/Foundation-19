@@ -45,7 +45,6 @@
 /datum/dna/gene/proc/deactivate(mob/M, connected, flags)
 	return
 
-// This section inspired by goone's bioEffects.
 
 /**
 * Called in each life() tick.

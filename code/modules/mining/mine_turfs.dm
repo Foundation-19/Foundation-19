@@ -52,6 +52,7 @@ var/list/mining_floors = list()
 	var/obj/item/last_find
 	var/datum/artifact_find/artifact_find
 	var/image/ore_overlay
+	var/rock_health = 20
 
 	has_resources = 1
 
@@ -66,6 +67,7 @@ var/list/mining_floors = list()
 	if (!mining_walls["[src.z]"])
 		mining_walls["[src.z]"] = list()
 	mining_walls["[src.z]"] += src
+	rock_health = rand(10, 20)
 	MineralSpread()
 	update_icon(1)
 
@@ -128,6 +130,10 @@ var/list/mining_floors = list()
 			GetDrilled()
 
 /turf/simulated/mineral/bullet_act(obj/item/projectile/Proj)
+
+	if(istype(Proj, /obj/item/projectile/kinetic))
+		Proj.on_hit(src, 0)
+		return
 
 	// Emitter blasts
 	if(istype(Proj, /obj/item/projectile/beam/emitter))
@@ -318,6 +324,11 @@ var/list/mining_floors = list()
 		geologic_data.UpdateNearbyArtifactInfo(src)
 		O.geologic_data = geologic_data
 	return O
+
+/turf/simulated/mineral/proc/kinetic_hit(damage)
+	rock_health -= damage
+	if(rock_health <= 0)
+		GetDrilled(TRUE)
 
 /turf/simulated/mineral/proc/GetDrilled(artifact_fail = 0)
 	//var/destroyed = 0 //used for breaking strange rocks

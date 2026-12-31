@@ -15,7 +15,7 @@ var/global/list/floating_chat_colors = list()
 /atom/movable
 	var/list/stored_chat_text
 
-/atom/movable/proc/animate_chat(message, datum/language/language, small, list/show_to, whisper = FALSE, unique_messages = null, duration = CHAT_MESSAGE_LIFESPAN, audible = TRUE)
+/atom/movable/proc/animate_chat(message, datum/language/language, small, list/show_to, whisper = FALSE, unique_messages = null, duration = CHAT_MESSAGE_LIFESPAN, audible = TRUE, italics = FALSE)
 	set waitfor = FALSE
 
 	/// Get rid of any URL schemes that might cause BYOND to automatically wrap something in an anchor tag
@@ -29,6 +29,9 @@ var/global/list/floating_chat_colors = list()
 	var/style
 	var/fontsize = 7
 	var/limit = 120
+
+	if(italics)
+		style += "font-style: italic;"
 
 	if(small)
 		fontsize = 6

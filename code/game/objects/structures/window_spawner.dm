@@ -1,4 +1,3 @@
-// Ported from Haine and WrongEnd with much gratitude!
 /* ._.-'~'-._.-'~'-._.-'~'-._.-'~'-._.-'~'-._.-'~'-._.-'~'-._. */
 /*-=-=-=-=-=-=-=-=-=-=-=-=-=WHAT-EVER=-=-=-=-=-=-=-=-=-=-=-=-=-*/
 /* '~'-._.-'~'-._.-'~'-._.-'~'-._.-'~'-._.-'~'-._.-'~'-._.-'~' */
@@ -34,7 +33,6 @@
 	// sometimes it's useful to plonk these down and activate them all manually,
 	// once all your ducks are in a row. So if we're already playing, only
 	// auto-activate if this has been put down by a maploader, not a creative admin
-	// see https://github.com/Baystation12/Baystation12/pull/9907#issuecomment-114896669
 	var/auto_activate = mapload || (GAME_STATE < RUNLEVEL_GAME)
 
 	if(auto_activate)

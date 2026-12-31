@@ -233,7 +233,6 @@ SUBSYSTEM_DEF(intensity_director)
 			return list("catastrophe")
 	return list("calm")
 
-// ---- Event implementations (F19-native) ----
 
 /datum/controller/subsystem/intensity_director/proc/trigger_calm_event()
 	var/list/candidates = list()
@@ -624,7 +623,7 @@ SUBSYSTEM_DEF(intensity_director)
 		return FALSE
 	if(!enabled || !length(GLOB.clients) || !SSvote || SSvote.current_vote)
 		return FALSE
-	if(!SSvote.initiate_vote(/datum/vote/difficulty, "the site", null, FALSE))
+	if(!SSvote.initiate_vote(/datum/vote/difficulty, "the site", null, TRUE))
 		return FALSE
 	difficulty_vote_started = TRUE
 	for(var/client/voter in GLOB.clients)

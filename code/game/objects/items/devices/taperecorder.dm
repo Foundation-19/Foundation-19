@@ -534,3 +534,49 @@
 		to_chat(user, SPAN_NOTICE("It looks long enough to hold [max_capacity] seconds worth of recording."))
 		if(doctored && user.skill_check(SKILL_FORENSICS, SKILL_MASTER))
 			to_chat(user, SPAN_NOTICE("It has been tampered with..."))
+
+/obj/item/sound_tape
+	name = "sound tape"
+	desc = "A short reusable magnetic tape that plays a recorded sound when used. Rewind it with a screwdriver."
+	icon = 'icons/obj/device.dmi'
+	icon_state = "tape_white"
+	item_state = "analyzer"
+	w_class = ITEM_SIZE_SMALL
+	var/ammo = 4
+	var/ammo_max = 4
+	var/rewind_time = 20 SECONDS
+	var/use_cooldown = 0
+	var/list/sounds_to_play = list('sounds/effects/bamf.ogg', 'sounds/effects/teleport.ogg', 'sounds/machines/quiet_beep.ogg', 'sounds/effects/spray.ogg')
+
+/obj/item/sound_tape/examine(mob/user, distance)
+	. = ..()
+	if(distance <= 1)
+		if(ammo >= 1)
+			to_chat(user, SPAN_NOTICE("It has [ammo] uses left out of [ammo_max]."))
+		else
+			to_chat(user, SPAN_NOTICE("The tape has worn out!"))
+
+/obj/item/sound_tape/attack_self(mob/user)
+	add_fingerprint(user)
+	if(world.time < use_cooldown)
+		return
+	if(ammo < 1)
+		playsound(src.loc, 'sounds/machines/click.ogg', 40, TRUE)
+		to_chat(user, SPAN_WARNING("The tape is worn out!"))
+		return
+	use_cooldown = world.time + 1 SECOND
+	ammo--
+	playsound(src.loc, pick(sounds_to_play), 60, TRUE, 4)
+
+/obj/item/sound_tape/attackby(obj/item/W, mob/user, params)
+	if(isScrewdriver(W))
+		if(ammo >= ammo_max)
+			to_chat(user, SPAN_WARNING("It's already fully rewound!"))
+			return TRUE
+		var/rewind_delay = max(1 SECOND, rewind_time * (1 - ammo / ammo_max))
+		to_chat(user, SPAN_NOTICE("You start rewinding \the [src]..."))
+		if(do_after(user, rewind_delay, src))
+			ammo = ammo_max
+			to_chat(user, SPAN_NOTICE("You rewind \the [src]."))
+		return TRUE
+	return ..()

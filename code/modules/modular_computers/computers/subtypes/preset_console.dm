@@ -28,6 +28,8 @@
 	hard_drive.store_file(new /datum/computer_file/program/rcon_console())
 	hard_drive.store_file(new /datum/computer_file/program/camera_monitor())
 	hard_drive.store_file(new /datum/computer_file/program/shields_monitor())
+	hard_drive.store_file(new /datum/computer_file/program/supermatter_monitor())
+	hard_drive.store_file(new /datum/computer_file/program/shutoff_monitor())
 
 /obj/item/modular_computer/console/preset/medical/install_default_programs()
 	..()

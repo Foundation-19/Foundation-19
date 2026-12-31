@@ -20,11 +20,13 @@
 catalogue the 'taste strength' of each one
 calculate text size per text.
 */
-/datum/reagents/proc/generate_taste_message(mob/living/carbon/taster = null)
+/datum/reagents/proc/generate_taste_message(mob/living/carbon/taster = null, taste_override = null)
 	var/minimum_percent = 15
-	if(ishuman(taster))
+	if(!isnull(taste_override))
+		minimum_percent = round(15 / taste_override)
+	else if(ishuman(taster))
 		var/mob/living/carbon/human/H = taster
-		minimum_percent = round(15/ (H.isSynthetic() ? TASTE_DULL : H.species.taste_sensitivity))
+		minimum_percent = round(15 / H.get_taste_sensitivity())
 
 	var/list/out = list()
 	var/list/tastes = list() //descriptor = strength
@@ -66,6 +68,14 @@ calculate text size per text.
 				out += "[intensity_desc] [taste_desc]"
 
 	return english_list(out, "something indescribable")
+
+/mob/living/carbon/human/proc/get_taste_sensitivity()
+	. = isSynthetic() ? TASTE_DULL : (species ? species.taste_sensitivity : TASTE_NORMAL)
+	for(var/obj/item/organ/internal/augment/taste_booster/T in internal_organs)
+		if(!T.is_broken())
+			. = T.new_taste
+			break
+	return .
 
 /mob/living/carbon/proc/get_fullness()
 	return nutrition + (reagents.get_reagent_amount(/datum/reagent/nutriment) * 25)

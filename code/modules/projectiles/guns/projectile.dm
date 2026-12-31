@@ -8,6 +8,8 @@
 	matter = list(MATERIAL_STEEL = 1000)
 	screen_shake = 1
 	combustion = 1
+	needspin = TRUE
+	can_suppress = TRUE
 
 	var/caliber = CALIBER_PISTOL		//determines which casings will fit
 	var/handle_casings = EJECT_CASINGS	//determines how spent casings should be handled
@@ -306,6 +308,9 @@
 
 /obj/item/gun/projectile/proc/get_ammo_count_text()
 	return "Has [get_ammo_count()] round\s remaining."
+
+/obj/item/gun/projectile/get_ammo()
+	return get_ammo_count()
 
 /// Kept for older callers, use get_ammo_count()
 /obj/item/gun/projectile/proc/getAmmo()

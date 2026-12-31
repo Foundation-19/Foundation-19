@@ -280,3 +280,189 @@ GLOBAL_LIST_EMPTY(active_telejammers)
 				break
 		return TRUE
 	return TRUE
+
+// ---------------------------------------------------------------------------
+// Spatial interdictor: local stellar/anomalous phenomenon countermeasure
+// ---------------------------------------------------------------------------
+
+GLOBAL_LIST_EMPTY(active_interdictors)
+
+/obj/machinery/interdictor
+	name = "spatial interdictor"
+	desc = "A sophisticated device that lessens or nullifies the effects of assorted stellar phenomena within its operating field."
+	icon = 'icons/obj/machines/shielding.dmi'
+	icon_state = "generator0"
+	anchored = TRUE
+	density = TRUE
+	use_power = POWER_USE_IDLE
+	idle_power_usage = 100
+	req_access = list(ACCESS_ENGINEERING_LVL1)
+	var/obj/item/cell/cell
+	var/active = FALSE
+	var/interdict_range = 5
+	var/active_cost = 100
+	var/passive_charge = 25
+	var/list/categories = list("weather", "electrical", "ion", "radiation", "meteor", "anomaly")
+
+/obj/machinery/interdictor/Initialize()
+	. = ..()
+	if(!cell)
+		cell = new /obj/item/cell/super(src)
+	START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
+	update_icon()
+
+/obj/machinery/interdictor/Destroy()
+	turn_off(FALSE)
+	GLOB.active_interdictors -= src
+	QDEL_NULL(cell)
+	return ..()
+
+/obj/machinery/interdictor/emp_act(severity)
+	if(cell)
+		cell.emp_act(severity)
+	turn_off()
+	return ..(severity)
+
+/obj/machinery/interdictor/examine(mob/user)
+	. = ..()
+	if(cell && !QDELETED(cell))
+		to_chat(user, SPAN_NOTICE("Capacitor charge: [round(cell.charge)]/[cell.maxcharge] ([round(cell.percent(), 1)]%)."))
+	else
+		to_chat(user, SPAN_NOTICE("It has no capacitor installed."))
+	to_chat(user, SPAN_NOTICE("Operating field radius: [interdict_range] tiles. Status: [active ? "active" : "standby"]."))
+
+/obj/machinery/interdictor/on_update_icon()
+	if(active)
+		icon_state = "generator1"
+		set_light(0.6, 1, 3, 3, COLOR_CYAN)
+	else
+		icon_state = "generator0"
+		set_light(0)
+
+/obj/machinery/interdictor/Process()
+	if(!cell || QDELETED(cell) || cell.loc != src)
+		if(active)
+			turn_off()
+		return
+	if(active)
+		if(!powered() || cell.charge < active_cost)
+			visible_message(SPAN_WARNING("\The [src] powers down."))
+			turn_off()
+			return
+		cell.use(active_cost)
+	else if(powered() && cell.charge < cell.maxcharge)
+		cell.give(passive_charge)
+
+/obj/machinery/interdictor/proc/turn_on(loud = TRUE)
+	if(active)
+		return TRUE
+	if(!cell || QDELETED(cell) || cell.charge < active_cost)
+		return FALSE
+	if(!powered())
+		return FALSE
+	active = TRUE
+	GLOB.active_interdictors |= src
+	update_icon()
+	if(loud)
+		playsound(get_turf(src), 'sounds/effects/powerloss.ogg', 50, TRUE)
+	return TRUE
+
+/obj/machinery/interdictor/proc/turn_off(loud = TRUE)
+	var/was_active = active
+	active = FALSE
+	GLOB.active_interdictors -= src
+	update_icon()
+	if(loud && was_active)
+		playsound(get_turf(src), 'sounds/machines/apc_nopower.ogg', 50, TRUE)
+
+/obj/machinery/interdictor/proc/toggle_interdiction(mob/user)
+	if(active)
+		turn_off()
+		if(user)
+			user.visible_message(SPAN_NOTICE("[user] switches off [src]."), SPAN_NOTICE("You switch off [src]."))
+		return TRUE
+	if(!cell || QDELETED(cell) || cell.charge < active_cost)
+		if(user)
+			to_chat(user, SPAN_WARNING("[src]'s capacitor is not charged enough."))
+		return FALSE
+	if(!powered())
+		if(user)
+			to_chat(user, SPAN_WARNING("[src] is not receiving power."))
+		return FALSE
+	if(turn_on())
+		if(user)
+			user.visible_message(SPAN_NOTICE("[user] switches on [src]."), SPAN_NOTICE("You switch on [src]."))
+		return TRUE
+	return FALSE
+
+/obj/machinery/interdictor/attack_hand(mob/user)
+	add_fingerprint(user)
+	if(panel_open)
+		if(cell)
+			var/obj/item/cell/removed = cell
+			cell = null
+			if(!user.put_in_hands(removed))
+				removed.forceMove(get_turf(src))
+			if(active)
+				turn_off()
+			user.visible_message(SPAN_NOTICE("[user] removes the capacitor from [src]."), SPAN_NOTICE("You remove the capacitor from [src]."))
+		else
+			var/obj/item/held = user.get_active_hand()
+			if(istype(held, /obj/item/cell))
+				if(user.unEquip(held, src))
+					cell = held
+					user.visible_message(SPAN_NOTICE("[user] inserts [held] into [src]."), SPAN_NOTICE("You insert [held] into [src]."))
+			else
+				to_chat(user, SPAN_WARNING("There is no capacitor installed."))
+		return TRUE
+	if(!emagged && !allowed(user))
+		to_chat(user, SPAN_WARNING("You lack the engineering access to operate [src]."))
+		return TRUE
+	toggle_interdiction(user)
+	return TRUE
+
+/obj/machinery/interdictor/attackby(obj/item/I, mob/user, params)
+	if(isScrewdriver(I))
+		panel_open = !panel_open
+		user.visible_message(SPAN_NOTICE("[user] [panel_open ? "opens" : "closes"] the capacitor bay on [src]."), SPAN_NOTICE("You [panel_open ? "open" : "close"] the capacitor bay."))
+		return TRUE
+	if(isWrench(I) && !active)
+		anchored = !anchored
+		user.visible_message(SPAN_NOTICE("[user] [anchored ? "secures" : "unsecures"] [src]."), SPAN_NOTICE("You [anchored ? "secure" : "unsecure"] [src]."))
+		playsound(get_turf(src), 'sounds/items/Ratchet.ogg', 60, TRUE)
+		return TRUE
+	return ..()
+
+/obj/machinery/interdictor/attack_ai(mob/user)
+	return attack_hand(user)
+
+/obj/machinery/interdictor/emag_act(remaining_charges, mob/user, emag_source)
+	if(emagged)
+		return FALSE
+	emagged = TRUE
+	to_chat(user, SPAN_NOTICE("You bypass [src]'s access lock."))
+	return TRUE
+
+/obj/machinery/interdictor/power_change()
+	. = ..()
+	if(active && !powered())
+		turn_off()
+
+/proc/is_interdicted(atom/target, category = null)
+	if(!target || !length(GLOB.active_interdictors))
+		return FALSE
+	var/turf/target_turf = get_turf(target)
+	if(!target_turf)
+		return FALSE
+	for(var/obj/machinery/interdictor/I in GLOB.active_interdictors)
+		if(QDELETED(I) || !I.active || !I.loc || I.z != target_turf.z)
+			continue
+		if(category && !(category in I.categories))
+			continue
+		if(get_dist(target_turf, get_turf(I)) <= I.interdict_range)
+			return TRUE
+	return FALSE
+
+/obj/machinery/interdictor/active/Initialize()
+	. = ..()
+	turn_on(FALSE)
