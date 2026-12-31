@@ -704,12 +704,20 @@
 	if(. > firemodes.len)
 		. = 1
 
-/obj/item/gun/attack_self(mob/user)
-	var/datum/firemode/new_mode = switch_firemodes(user)
-	if(prob(20) && !user.skill_check(SKILL_WEAPONS, SKILL_BASIC))
-		new_mode = switch_firemodes(user)
-	if(new_mode)
+/obj/item/gun/proc/firemode_switch_action(mob/user)
+	var/datum/firemode/new_mode = switch_firemodes()
+	if(!new_mode)
+		return null
+	if(prob(20) && (!user || !user.skill_check(SKILL_WEAPONS, SKILL_BASIC)))
+		var/datum/firemode/fumbled_mode = switch_firemodes()
+		if(fumbled_mode)
+			new_mode = fumbled_mode
+	if(user)
 		balloon_alert(user, "set to [new_mode.name]")
+	return new_mode
+
+/obj/item/gun/attack_self(mob/user)
+	firemode_switch_action(user)
 
 /obj/item/gun/proc/toggle_safety(mob/user)
 	if (user?.is_physically_disabled())
