@@ -22,6 +22,16 @@
 	max_ammo = 6
 	multiple_sprites = 1
 
+/obj/item/ammo_magazine/a357
+	name = "speed loader (.357 magnum)"
+	desc = "A speed loader for revolvers."
+	icon_state = "38"
+	caliber = ".357"
+	ammo_type = /obj/item/ammo_casing/pistol/a357
+	matter = list(DEFAULT_WALL_MATERIAL = 1260)
+	max_ammo = 6
+	multiple_sprites = 1
+
 /obj/item/ammo_magazine/speedloader/small
 	caliber = CALIBER_REVOLVER_SMALL
 	ammo_type = /obj/item/ammo_casing/revolver/small

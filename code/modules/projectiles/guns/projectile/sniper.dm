@@ -73,6 +73,9 @@
 		return
 	..()
 
+/obj/item/gun/projectile/heavysniper/can_take_box_round(mob/user, silent = FALSE)
+	return bolt_open && ..()
+
 /obj/item/gun/projectile/heavysniper/unload_ammo(mob/user, allow_dump=1)
 	if(!bolt_open)
 		return

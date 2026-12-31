@@ -191,6 +191,10 @@
 	w_class = ITEM_SIZE_NORMAL
 	pickup_sound = 'sounds/items/pickup/ammobox.ogg'
 	throw_impact_sound = 'sounds/items/drop/ammobox.ogg'
+	/// time to load one round from this box into a gun
+	var/gun_load_delay = 0.8 SECONDS
+	/// time to load one round from this box into a magazine or speedloader
+	var/magazine_load_delay = 0.3 SECONDS
 
 /obj/item/ammo_magazine/Initialize()
 	. = ..()
@@ -217,6 +221,57 @@
 	initial_ammo = 0
 	for(var/i in 1 to rounds_to_create)
 		stored_ammo += new ammo_type(src)
+
+// whether a round from an ammo box fits right now; silent skips the reason once loading is under way
+/obj/item/proc/can_take_box_round(mob/user, silent = FALSE)
+	return FALSE
+
+/obj/item/proc/take_box_round(obj/item/ammo_casing/casing, mob/user)
+	return
+
+/obj/item/ammo_magazine/can_take_box_round(mob/user, silent = FALSE)
+	if(get_stored_ammo_count() < max_ammo)
+		return TRUE
+	if(!silent)
+		to_chat(user, SPAN_WARNING("[src] is full!"))
+	return FALSE
+
+/obj/item/ammo_magazine/take_box_round(obj/item/ammo_casing/casing, mob/user)
+	create_stored_ammo()
+	casing.forceMove(src)
+	stored_ammo.Insert(1, casing) // the head of the list fires last
+	playsound(user, SFX_BULLET_INSERT, rand(45, 60), FALSE)
+	update_icon()
+
+// loads one round per delay until the target is full or the box is empty; walking is fine but swapping hands stops it
+/obj/item/ammo_magazine/box/proc/load_rounds_into(obj/item/target, mob/user, delay)
+	set waitfor = FALSE
+
+	if(DOING_INTERACTION(user, "ammo_box_loading")) // extra clicks while loading do nothing
+		return
+	if(!get_stored_ammo_count())
+		to_chat(user, SPAN_WARNING("\The [src] is empty!"))
+		return
+	if(!target.can_take_box_round(user))
+		return
+
+	user.visible_message(SPAN_NOTICE("\The [user] starts reloading \the [target.name]."), SPAN_NOTICE("You start reloading \the [target.name]."), range = 3)
+	var/atom/target_loc = target.loc
+	while(get_stored_ammo_count() && target.can_take_box_round(user, silent = TRUE))
+		if(!do_after(user, delay, target, DO_DEFAULT | DO_USER_CAN_MOVE, interaction_key = "ammo_box_loading"))
+			return
+		// a target on a table can be walked away from or picked up by someone else
+		if(target.loc != target_loc || !CanPhysicallyInteractWith(user, target))
+			return
+		if(!get_stored_ammo_count() || !target.can_take_box_round(user, silent = TRUE))
+			return
+		create_stored_ammo()
+		var/obj/item/ammo_casing/casing = stored_ammo[1]
+		stored_ammo -= casing
+		target.take_box_round(casing, user)
+		update_icon()
+		if(!get_stored_ammo_count())
+			to_chat(user, SPAN_WARNING("\The [src] has run empty."))
 
 /obj/item/ammo_magazine/handle_atom_del(atom/A)
 	stored_ammo -= A
@@ -273,25 +328,11 @@
 	else ..()
 
 	if(istype(W, /obj/item/ammo_magazine/box))
-		var/obj/item/ammo_magazine/box/L = W
-		if(L.caliber != caliber)
-			user << SPAN_WARNING("The ammo in [L] does not fit into [src].")
+		var/obj/item/ammo_magazine/box/ammo_box = W
+		if(ammo_box.caliber != caliber)
+			to_chat(user, SPAN_WARNING("The ammo in [ammo_box] does not fit into [src]."))
 			return
-		if(!L.get_stored_ammo_count())
-			user << SPAN_WARNING("There's no more ammo [L]!")
-			return
-		if(get_stored_ammo_count() >= max_ammo)
-			user << SPAN_WARNING("[src] is full!")
-			return
-		L.create_stored_ammo()
-		create_stored_ammo()
-		var/obj/item/ammo_casing/AC = L.stored_ammo[1] //select the next casing.
-		L.stored_ammo -= AC //Remove this casing from loaded list of the clip.
-		AC.loc = src
-		stored_ammo.Insert(1, AC) //add it to the head of our magazine's list
-		L.update_icon()
-		update_icon()
-		playsound(user, SFX_BULLET_INSERT, rand(45, 60), FALSE)
+		ammo_box.load_rounds_into(src, user, ammo_box.magazine_load_delay)
 	update_icon()
 
 /obj/item/ammo_magazine/attack_self(mob/user)
