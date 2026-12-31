@@ -292,13 +292,18 @@
 
 //Used to change the direction of the projectile in flight.
 /obj/item/projectile/proc/redirect(new_x, new_y, atom/starting_loc, mob/new_firer=null, is_ricochet = FALSE)
-	var/turf/starting_turf = get_turf(src)
-	var/turf/new_target = locate(new_x, new_y, src.z)
+	var/turf/starting_turf = get_turf(starting_loc) || get_turf(src)
+	var/turf/new_target = locate(clamp(new_x, 1, world.maxx), clamp(new_y, 1, world.maxy), z)
+	if(!starting_turf || !new_target)
+		return
 
+	starting = starting_turf // range, accuracy and shield arcs count from the bounce
 	original = new_target
 	if(new_firer)
-		firer = src
-	var/new_Angle = Atan2(starting_turf, new_target)
+		firer = new_firer
+	if(hitscan && trajectory)
+		store_hitscan_collision(trajectory.copy_to()) // the drawn beam bends here
+	var/new_Angle = get_projectile_angle(starting_turf, new_target)
 	if(is_ricochet) // Add some dispersion.
 		new_Angle += (rand(-5,5) * 5)
 	setAngle(new_Angle)
