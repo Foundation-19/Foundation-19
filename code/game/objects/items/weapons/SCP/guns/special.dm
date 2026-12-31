@@ -45,7 +45,7 @@
 	return TRUE
 
 /obj/item/gun/projectile/scp/revolver/doublebarrel_shotgun/MiddleClick(mob/user)
-	if(!CanPhysicallyInteract(user))
+	if(isturf(loc) || !CanPhysicallyInteract(user))
 		return
 	rotate_cylinder()
 	to_chat(user, SPAN_NOTICE("You switch the barrel."))

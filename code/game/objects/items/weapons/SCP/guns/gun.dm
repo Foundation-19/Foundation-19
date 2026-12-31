@@ -112,7 +112,7 @@
 	return TRUE
 
 /obj/item/gun/projectile/scp/MiddleClick(mob/user)
-	if(!CanPhysicallyInteract(user))
+	if(isturf(loc) || !CanPhysicallyInteract(user)) // on the floor or a table it gets kicked instead
 		return
 	firemode_switch_action(user)
 	return TRUE

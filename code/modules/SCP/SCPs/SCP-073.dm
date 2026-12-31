@@ -176,6 +176,10 @@
 		last_attacker = M
 	return ..()
 
+/mob/living/carbon/human/scp073/kick_act(mob/living/carbon/human/kicker)
+	last_attacker = kicker
+	return ..()
+
 /mob/living/carbon/human/scp073/attackby(obj/item/O as obj, mob/user as mob)
 	if(istype(user) && user != src)
 		last_attacker = user

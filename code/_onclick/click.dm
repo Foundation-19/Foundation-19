@@ -229,13 +229,16 @@
 
 /*
 	Middle click
-	Swaps hands, unless the atom handles it (A.MiddleClick() returns TRUE)
+	Kicks or swaps hands, unless the atom handles it (A.MiddleClick() returns TRUE)
 */
 /mob/proc/MiddleClickOn(atom/A)
 	if(A.MiddleClick(src))
 		return
+	middle_click_action(A)
+
+// humans kick instead; everything without a kick still swaps hands
+/mob/proc/middle_click_action(atom/target)
 	swap_hand()
-	return
 
 /*
 	Middle-Alt click
@@ -254,7 +257,7 @@
 	pointed(A)
 	return
 
-/// Return TRUE to stop the click from swapping hands
+/// Return TRUE to stop the click from kicking or swapping hands
 /atom/proc/MiddleClick(mob/M as mob)
 	return
 
@@ -448,12 +451,8 @@
 
 /atom/movable/screen/click_catcher/Click(location, control, params)
 	var/list/modifiers = params2list(params)
-	if(LAZYACCESS(modifiers, MIDDLE_CLICK) && iscarbon(usr))
-		var/mob/living/carbon/C = usr
-		C.swap_hand()
-	else
-		var/turf/click_turf = parse_caught_click_modifiers(modifiers, get_turf(usr.client ? usr.client.eye : usr), usr.client)
-		if (click_turf)
-			modifiers["catcher"] = TRUE
-			click_turf.Click(click_turf, control, list2params(modifiers))
+	var/turf/click_turf = parse_caught_click_modifiers(modifiers, get_turf(usr.client ? usr.client.eye : usr), usr.client)
+	if (click_turf)
+		modifiers["catcher"] = TRUE
+		click_turf.Click(click_turf, control, list2params(modifiers))
 	. = 1

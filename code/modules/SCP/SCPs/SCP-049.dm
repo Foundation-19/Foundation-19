@@ -295,6 +295,17 @@
 
 	return ..()
 
+/mob/living/carbon/human/scp049/kick_act(mob/living/carbon/human/kicker)
+	if(isspecies(kicker, SPECIES_SCP049_1))
+		to_chat(kicker, SPAN_DANGER(SPAN_BOLD("Do not attack your master!")))
+		return FALSE
+
+	if(kicker.a_intent != I_HELP)
+		kicker.humanStageHandler.setStage("Pestilence", 1)
+		anger_timer = min(anger_timer + 2, anger_timer_max)
+
+	return ..()
+
 /mob/living/carbon/human/scp049/bullet_act(obj/item/projectile/P, def_zone)
 	if(!ishuman(P.firer))
 		return

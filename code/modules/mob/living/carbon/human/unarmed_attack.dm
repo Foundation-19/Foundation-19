@@ -284,3 +284,127 @@ var/global/list/sparring_attack_cache = list()
 	edge = TRUE
 	attack_name = "light hit"
 	should_attack_log = FALSE
+
+#define KICK_STAMINA_COST 10
+
+// tiles a kicked item flies by w_class, tiny to huge; a light kick of 0.2, 0.5, 1.35, 2.5 and 7.5 kg sliding to a stop
+var/global/list/kick_distances = list(7, 6, 3, 2, 1)
+
+// what the middle mouse button kicks; anything that can't be kicked costs nothing. TRUE if the kick was spent
+/atom/proc/kick_act(mob/living/carbon/human/kicker)
+	return FALSE
+
+/mob/living/carbon/human/middle_click_action(atom/target)
+	if(!get_kick_attack())
+		return ..()
+	kick(target)
+
+// a species without a kick stomps instead. null if it has neither
+/mob/living/carbon/human/proc/get_kick_attack()
+	return (locate(/datum/unarmed_attack/kick) in species.unarmed_attacks) || (locate(/datum/unarmed_attack/stomp) in species.unarmed_attacks)
+
+/mob/living/carbon/human/proc/kick(atom/target)
+	if(target == src || !(ishuman(target) || isitem(target)) || !target.Adjacent(src) || !can_kick())
+		return
+	face_atom(target)
+	if(!target.kick_act(src))
+		return
+	setClickCooldown(CLICK_CD_ATTACK * 2)
+	adjust_stamina(-KICK_STAMINA_COST)
+
+/mob/living/carbon/human/proc/can_kick()
+	if(GAME_STATE < RUNLEVEL_GAME || !canClick() || !isturf(loc))
+		return FALSE
+	if(incapacitated(INCAPACITATION_DISRUPTED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY) || length(pinned))
+		return FALSE
+	if(istype(wear_suit, /obj/item/clothing/suit/straight_jacket))
+		return FALSE
+	for(var/leg_tag in list(BP_L_LEG, BP_R_LEG))
+		var/obj/item/organ/external/leg = organs_by_name[leg_tag]
+		if(!leg || !leg.is_usable() || leg.is_broken())
+			to_chat(src, SPAN_WARNING("You need two working legs to kick!"))
+			return FALSE
+	if(get_stamina() < KICK_STAMINA_COST)
+		to_chat(src, SPAN_WARNING("You are too tired to kick!"))
+		return FALSE
+	return TRUE
+
+// drops the kicker on the floor
+/mob/living/carbon/human/proc/fall_from_kick(atom/target)
+	visible_message(SPAN_WARNING("\The [src] loses \his balance trying to kick \the [target]!"), SPAN_WARNING("You lose your balance!"))
+	Weaken(1)
+
+/obj/item/kick_act(mob/living/carbon/human/kicker)
+	if(anchored || throwing || !isturf(loc))
+		return FALSE
+	if(w_class > length(kick_distances))
+		to_chat(kicker, SPAN_WARNING("\The [src] won't budge!"))
+		return FALSE
+	if(kicker.handcuffed && !kicker.lying && prob(50))
+		kicker.fall_from_kick(src)
+		return TRUE
+	kicker.do_attack_animation(src)
+	kicker.visible_message(SPAN_NOTICE("\The [kicker] kicks \the [src]."), SPAN_NOTICE("You kick \the [src]."))
+	playsound(src, 'sounds/weapons/punchmiss.ogg', 25, TRUE, -1)
+	// an item on the kicker's own tile flies the way they face
+	var/distance = kick_distances[max(w_class, ITEM_SIZE_TINY)]
+	throw_at(get_ranged_target_turf(src, get_dir(kicker, src) || kicker.dir, distance), distance, throw_speed, kicker)
+	return TRUE
+
+/mob/living/carbon/human/kick_act(mob/living/carbon/human/kicker)
+	if(kicker.a_intent == I_HELP)
+		to_chat(kicker, SPAN_WARNING("You're not trying to hurt \the [src]."))
+		return FALSE
+	if(HAS_TRAIT(kicker, TRAIT_PACIFISM))
+		to_chat(kicker, SPAN_WARNING("You don't want to harm other living beings!"))
+		return FALSE
+
+	var/datum/unarmed_attack/attack = kicker.get_kick_attack()
+	var/hit_zone = kicker.zone_sel.selecting
+	if(lying && !kicker.lying)
+		attack = (locate(/datum/unarmed_attack/stomp) in kicker.species.unarmed_attacks) || attack
+	else if(!(hit_zone in list(BP_GROIN, BP_L_LEG, BP_R_LEG, BP_L_FOOT, BP_R_FOOT)))
+		hit_zone = pick(BP_L_LEG, BP_R_LEG) // nobody kicks a standing person in the head
+	if(kicker.pulling_punches)
+		attack = attack.get_sparring_variant() || attack
+
+	var/obj/item/organ/external/affecting = get_organ(hit_zone)
+	if(!affecting || affecting.is_stump())
+		to_chat(kicker, SPAN_DANGER("They are missing that limb!"))
+		return FALSE
+
+	remove_cloaking_source(species)
+	if(kicker.handcuffed && !kicker.lying && prob(50))
+		kicker.fall_from_kick(src)
+		return TRUE
+	kicker.do_attack_animation(src)
+	if(check_shields(0, null, kicker, hit_zone, "\the [kicker]'s kick"))
+		return TRUE
+
+	// same odds as a punch; someone held, helpless or off guard takes the full blow
+	var/kick_damage = rand(1, 5)
+	var/attack_result = "hit"
+	if(a_intent == I_HELP || length(grabbed_by) || !MayMove() || (kicker.species.species_flags & SPECIES_FLAG_NO_BLOCK))
+		kick_damage = 5
+	else if((a_intent in list(I_HURT, I_GRAB)) && prob(20))
+		attack_result = "blocked"
+		visible_message(SPAN_DANGER("\The [kicker]'s kick at \the [src]'s [affecting.name] was blocked!"))
+	else if(prob(15))
+		attack_result = "missed"
+		visible_message(SPAN_DANGER("\The [kicker] tried to kick \the [src] in the [affecting.name], but missed!"))
+		if(!kicker.lying && kicker.skill_fail_prob(SKILL_COMBAT, 40, SKILL_EXPERIENCED))
+			kicker.fall_from_kick(src)
+
+	if(attack.should_attack_log)
+		admin_attack_log(kicker, src, "Kicked their victim ([attack_result]).", "Was kicked ([attack_result]).", "kicked ([attack_result])")
+	if(attack_result != "hit")
+		playsound(src, attack.miss_sound, 25, TRUE, -1)
+		return TRUE
+
+	attack.show_attack(kicker, src, hit_zone, kick_damage)
+	attack.apply_effects(kicker, src, kick_damage, hit_zone)
+	apply_damage(max(1, kick_damage + attack.get_unarmed_damage(kicker)) * kicker.damage_multiplier, attack.get_damage_type(), hit_zone, damage_flags = attack.damage_flags())
+	ai_react_to_attack(kicker)
+	return TRUE
+
+#undef KICK_STAMINA_COST
