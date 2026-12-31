@@ -6581,12 +6581,15 @@
 	TEST_ASSERT(/datum/build_mode/smite in modes, "Smite build mode should exist.")
 
 	var/map_text = write_map(T.x, T.y, T.z, T.x, T.y, T.z, ALL)
+	var/area/export_area = get_area(T)
+	var/area_type_string = export_area ? "[export_area.type]" : ""
+	var/pen_type_string = "[test_pen.type]"
 	TEST_ASSERT(length(map_text) > 0, "Map export writer should produce DMM text.")
 	TEST_ASSERT(findtext(map_text, "[T.type]"), "Map export should include the exported turf type.")
-	TEST_ASSERT(findtext(map_text, "/area/"), "Map export should include the area type.")
-	TEST_ASSERT(findtext(map_text, "/obj/item/pen"), "Map export should include objects when object saving is enabled.")
+	TEST_ASSERT(length(area_type_string) && findtext(map_text, area_type_string), "Map export should include the area type.")
+	TEST_ASSERT(findtext(map_text, pen_type_string), "Map export should include objects when object saving is enabled.")
 	var/no_obj_map = write_map(T.x, T.y, T.z, T.x, T.y, T.z, SAVE_TURFS|SAVE_AREAS)
-	TEST_ASSERT(!findtext(no_obj_map, "/obj/item/pen"), "Map export should respect disabled object saving.")
+	TEST_ASSERT(!findtext(no_obj_map, pen_type_string), "Map export should respect disabled object saving.")
 	TEST_ASSERT(sanitize_map_export_filename("my/bad:name*") == "mybadname", "Map export filename sanitization should strip path and unsafe characters.")
 	TEST_ASSERT(findtext(generate_map_metadata(test_pen), "name = \"test pen\""), "Map export metadata should include changed variables.")
 
