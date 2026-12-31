@@ -12,7 +12,7 @@ jobs:
   CompileCL:
     permissions:
       contents: write # required to push the updated changelog commit
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     if: github.repository == 'Foundation-19/Foundation-19' # to prevent this running on forks
     steps:
       - name: Python setup

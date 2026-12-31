@@ -166,6 +166,7 @@
 			if(!detail_color)
 				detail_color = j.selection_color
 	update_icon()
+	apply_active_reta_grants_to_card(src)
 /*
 /obj/item/card/id/get_mob_overlay(mob/user_mob, slot)
 	var/image/ret = ..()

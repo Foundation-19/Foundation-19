@@ -7,6 +7,8 @@
 
 /decl/communication_channel/pray/do_communicate(mob/communicator, message, speech_method_type)
 	var/image/cross = image('icons/obj/storage.dmi',"bible")
+	if(communicator && message)
+		GLOB.requests.pray(communicator, message)
 	for(var/m in GLOB.player_list)
 		var/mob/M = m
 		if(!istype(M) || !M?.client)

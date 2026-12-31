@@ -474,7 +474,7 @@
 		"tgui.acs.css" = file("html/acs.css"),
 	)
 
-/datum/asset/simple/tgui_v76
+/datum/asset/simple/tgui_v77
 	keep_local_name = TRUE
 	assets = list(
 		"tgui76.bundle.js" = file("tgui/public/tgui.bundle.js"),

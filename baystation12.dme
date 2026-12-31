@@ -1517,6 +1517,7 @@
 #include "code\modules\admin\bccm\tgui_asn.dm"
 #include "code\modules\admin\bccm\tgui_whitelist.dm"
 #include "code\modules\admin\buildmode\_build_mode.dm"
+#include "code\modules\admin\buildmode\extra_modes.dm"
 #include "code\modules\admin\buildmode\_buttons.dm"
 #include "code\modules\admin\buildmode\_click_handler.dm"
 #include "code\modules\admin\buildmode\_color_pool.dm"

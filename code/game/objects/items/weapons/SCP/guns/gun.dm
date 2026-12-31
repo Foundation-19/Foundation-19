@@ -98,13 +98,6 @@
 	ammo_magazine = null
 	update_icon()
 
-/obj/item/gun/projectile/scp/proc/firemode_switch_action(mob/user)
-	var/datum/firemode/new_mode = switch_firemodes(user)
-	if(prob(20) && !user.skill_check(SKILL_WEAPONS, SKILL_BASIC))
-		new_mode = switch_firemodes(user)
-	if(new_mode)
-		balloon_alert(user, "set to [new_mode.name]")
-
 /obj/item/gun/projectile/scp/get_click_hints(mob/user)
 	. = ..()
 	if(length(firemodes) > 1)

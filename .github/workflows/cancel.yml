@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - dev
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   cancel:
@@ -12,5 +15,5 @@ jobs:
     steps:
       - uses: styfle/cancel-workflow-action@d07a454dad7609a92316b57b23c9ccfd4f59af66
         with:
-          workflow_id: 27212, 3545321
+          workflow_id: test.yml
           access_token: ${{ github.token }}

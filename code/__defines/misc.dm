@@ -286,3 +286,27 @@
 #define AQUARIUM_FLUID_AIR "Air"
 #define AQUARIUM_FLUID_ANADROMOUS "Adaptive to both Freshwater and Saltwater"
 #define AQUARIUM_COMPANY "Aquatech Ltd."
+
+// Vending crushing/tilting and map export
+#define SUCCESSFULLY_CRUSHED_MOB (1<<0)
+#define SUCCESSFULLY_CRUSHED_ATOM (1<<1)
+#define SUCCESSFULLY_FELL_OVER (1<<2)
+#define VENDOR_CRUSH_CRIT_PIN "vendor_crush_crit_pin"
+#define VENDOR_CRUSH_CRIT_GLASSCANDY "vendor_crush_crit_glasscandy"
+#define SAVE_OBJECTS (1<<0)
+#define SAVE_MOBS (1<<1)
+#define SAVE_TURFS (1<<2)
+#define SAVE_AREAS (1<<3)
+#define SAVE_SPACE (1<<4)
+#define SAVE_OBJECT_PROPERTIES (1<<5)
+#define SAVE_ATMOS (1<<6)
+
+// Requests / RETA
+#define REQUEST_PRAYER "request_prayer"
+#define REQUEST_CENTCOM "request_centcom"
+#define REQUEST_SYNDICATE "request_syndicate"
+#define REQUEST_NUKE "request_nuke"
+#define REQUEST_FAX "request_fax"
+#define REQUEST_INTERNET_SOUND "request_internet_sound"
+#define RETA_DEFAULT_DURATION_DS 3000
+#define RETA_DEFAULT_COOLDOWN_DS 150
