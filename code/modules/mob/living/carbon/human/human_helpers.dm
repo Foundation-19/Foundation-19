@@ -220,6 +220,11 @@
 		to_chat(src, SPAN_NOTICE("You hear no movement but your own."))
 
 /mob/living/carbon/human/reset_layer()
+	// Life() resets the layer; someone on a carrier's shoulders has to stay drawn above them
+	for(var/obj/item/grab/G in grabbed_by)
+		if(G.carrying)
+			G.draw_affecting_over()
+			return
 	if(hiding)
 		layer = HIDING_MOB_LAYER
 	else if(lying)

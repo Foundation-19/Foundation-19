@@ -356,7 +356,8 @@
 	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Set range")
 
 /obj/item/mining_scanner/advanced/AltClick(mob/user)
-	change_size()
+	if(Adjacent(user))
+		change_size()
 
 /obj/item/mining_scanner/advanced/verb/change_size()
 	set name = "Set Scanner Range"

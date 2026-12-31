@@ -148,3 +148,33 @@
 	else
 		pass("Biggest single step was [worst * 100]%.")
 	return TRUE
+
+/datum/unit_test/armor_integrity/repair_limit
+	name = "ARMOR INTEGRITY - Repairs lower how far a plate can be restored"
+
+/datum/unit_test/armor_integrity/repair_limit/start_test()
+	var/list/failures = list()
+	var/decl/armor_repair/steel = GET_DECL(/decl/armor_repair/steel)
+	// share of a broken plate that steel can bring back, by construction skill
+	var/list/expected = list(57, 62, 67, 73, 80)
+	for(var/skill in SKILL_MIN to SKILL_MAX)
+		var/obj/item/clothing/accessory/armorplate/medium/plate = new(get_safe_turf())
+		var/datum/extension/armor/ablative/integrity/armor_datum = get_extension(plate, /datum/extension/armor)
+		armor_datum.set_integrity(0)
+		for(var/i in 1 to 30)
+			if(!armor_datum.can_repair(steel, skill))
+				break
+			armor_datum.apply_repair(steel, skill)
+		var/restored = round(100 * armor_datum.integrity / armor_datum.max_integrity, 1)
+		if(abs(restored - expected[skill]) > 1)
+			failures += "skill [skill] restored [restored]%, expected [expected[skill]]%"
+		if(skill == SKILL_TRAINED)
+			armor_datum.apply_repair(GET_DECL(/decl/armor_repair/nanopaste), skill)
+			if(round(100 * armor_datum.integrity / armor_datum.max_integrity, 1) <= restored)
+				failures += "nanopaste did not raise the limit"
+		qdel(plate)
+	if(length(failures))
+		fail(jointext(failures, ", "))
+	else
+		pass("Every construction level reaches its own limit.")
+	return TRUE

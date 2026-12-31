@@ -355,7 +355,8 @@ GLOBAL_LIST_EMPTY(all_cataloguers)
 	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Highlight scannable objects")
 
 /obj/item/cataloguer/AltClick(mob/user)
-	pulse_scan(user)
+	if(Adjacent(user))
+		pulse_scan(user)
 
 /obj/item/cataloguer/proc/pulse_scan(mob/user)
 	if(busy)

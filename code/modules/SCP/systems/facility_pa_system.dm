@@ -9,32 +9,32 @@ SUBSYSTEM_DEF(facility_pa)
 	var/announcement_count = 0
 	var/next_auto_announce = 0
 
-	var/list/foundation_quotes = list(
-		"Reminder: all personnel must display valid identification at all times. Random checks are in effect.",
-		"Class-D personnel are reminded that movement beyond designated zones is grounds for immediate termination.",
-		"Containment maintenance crews, report to the nearest zone checkpoint for scheduled inspection.",
-		"Personnel are reminded that photography within containment zones is prohibited without Level 4 authorization.",
-		"All anomaly test proposals require Ethics Committee review prior to approval.",
-		"Report any unusual sounds, sights, or thoughts to your assigned psychological liaison.",
-		"Eyewash and decontamination stations are located at every zone checkpoint. Know their positions.",
-		"A scheduled fire-suppression systems test will occur within the hour. Audible chimes are expected.",
-		"Secure. Contain. Protect.",
-		"If you see something that should not be there, do not acknowledge it. Report to the nearest checkpoint.",
-		"SCP-173 chambers are under observation. Do not break eye contact for any reason.",
-		"Personnel who believe they are being watched are correct. This is normal. Resume duties.",
-		"Any personnel experiencing deja vu during this announcement should report to Medical.",
-		"Do not look directly at the mural. Proceed to your assigned station.",
-		"The walls are not listening. Continue working.",
-		"This is a routine reminder. There is nothing behind you. Continue working.",
-		"We die in the dark so you may live in the light.",
-		"The Foundation stands between the normal and the impossible.",
-		"No anomaly escapes. No secret leaks. This is our charge.",
-		"In the dark, we hold the line.",
-		"Some things must be contained so that others may sleep.",
-		"Order is maintained one chamber at a time.",
-		"Vigilance is the price of an ordinary world.",
-		"Anomalies do not rest. Neither do we.",
-	)
+var/list/foundation_quotes = list(
+	"Per Site Directive 4-12, all personnel must display valid identification at all times. Non-compliance will be noted.",
+	"Class-D personnel are advised that unauthorized movement beyond designated zones constitutes grounds for termination, effective immediately and without appeal.",
+	"Containment maintenance crews are to report to their nearest zone checkpoint for scheduled inspection. Please bring Form 27-B.",
+	"Photography within containment zones requires Level 4 authorization. Unapproved images will be confiscated and the photographer reassigned.",
+	"All anomaly test proposals must clear Ethics Committee review prior to approval. Submissions made after the fact will not be reviewed.",
+	"Personnel experiencing unusual sounds, sights, or thoughts are required to notify their assigned psychological liaison within one shift.",
+	"Eyewash and decontamination stations are located at every zone checkpoint. Familiarity with their locations is a condition of employment.",
+	"A scheduled fire-suppression systems test will take place within the hour. Audible chimes are anticipated and do not warrant a report.",
+	"Secure. Contain. Protect. This reminder is issued in accordance with Foundation charter.",
+	"Any object or entity observed in a location where it should not be present is not to be acknowledged. Report to the nearest checkpoint and file an incident summary.",
+	"SCP-173 chambers remain under continuous observation. Maintaining line of sight is mandatory. Lapses are subject to disciplinary review.",
+	"Personnel who believe they are being observed are advised that this is expected and consistent with policy. Please resume assigned duties.",
+	"Any personnel experiencing deja vu during this announcement should report to Medical. This is a routine notification and has been issued previously.",
+	"Direct viewing of the mural is not recommended. Please proceed to your assigned station at your earliest convenience.",
+	"The walls are not listening. This has been reviewed and confirmed. Continue working.",
+	"This is a routine reminder. There is nothing behind you. Per policy, no further action is required. Continue working.",
+	"We die in the dark so that you may live in the light. Condolence forms are available on request.",
+	"The Foundation stands between the normal and the impossible. Staff are reminded that this is a full-time responsibility.",
+	"No anomaly escapes. No secret leaks. Violations of either will be addressed through the appropriate channels.",
+	"In the dark, we hold the line. Shift handover procedures remain in effect.",
+	"Certain matters must remain contained so that others may sleep. Questions should be directed to your department head, in writing.",
+	"Order is maintained one chamber at a time. Please do not skip ahead.",
+	"Vigilance is the price of an ordinary world. Payment is due daily.",
+	"Anomalies do not rest. Neither do we. Overtime requests will be reviewed in due course."
+)
 
 /datum/controller/subsystem/facility_pa/Initialize()
 	. = ..()

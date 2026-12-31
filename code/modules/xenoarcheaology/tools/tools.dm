@@ -55,7 +55,8 @@ GLOBAL_LIST_EMPTY(GPS_list)
 	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Toggle tracking")
 
 /obj/item/device/gps/AltClick(mob/user)
-	toggletracking(user)
+	if(Adjacent(user))
+		toggletracking(user)
 
 /obj/item/device/gps/emp_act(severity)
 	emped = TRUE

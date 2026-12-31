@@ -41,7 +41,7 @@
 
 /obj/machinery/constructable_frame/machine_frame/AltClick(mob/user)
 	. = ..()
-	if(!anchored)
+	if(!anchored && CanPhysicallyInteract(user))
 		setDir(turn(dir, -90))
 		to_chat(user, SPAN_NOTICE("You turn \the [src] around."))
 
