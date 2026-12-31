@@ -37,9 +37,11 @@
 			to_chat(src, SPAN_WARNING("[message]"))
 
 		var/force_emote = species.get_pain_emote(src, power)
-		if(force_emote && prob(power))
+		if(force_emote && COOLDOWN_FINISHED(src, pain_emote_cooldown) && prob(power))
 			var/decl/emote/use_emote = usable_emotes[force_emote]
-			if(!(use_emote.message_type == AUDIBLE_MESSAGE && HAS_TRAIT(src, TRAIT_MUTE)))
+			// Some species list pain emotes they can't use.
+			if(use_emote && !(use_emote.message_type == AUDIBLE_MESSAGE && HAS_TRAIT(src, TRAIT_MUTE)))
+				COOLDOWN_START(src, pain_emote_cooldown, PAIN_EMOTE_COOLDOWN)
 				emote(force_emote)
 	next_pain_time = world.time + (100-power)
 
