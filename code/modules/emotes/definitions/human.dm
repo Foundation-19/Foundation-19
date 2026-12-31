@@ -11,7 +11,7 @@
 	key = "deathgasp"
 
 /decl/emote/human/deathgasp/get_emote_message_3p(mob/living/carbon/human/user)
-	return user.species.get_death_message(user)
+	return "USER [user.species.get_death_message()]"
 
 /decl/emote/human/swish
 	key = "swish"

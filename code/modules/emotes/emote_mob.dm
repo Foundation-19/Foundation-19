@@ -6,7 +6,7 @@
 
 /mob/proc/emote(act, m_type, message)
 	// s-s-snowflake
-	if((stat == DEAD || status_flags & FAKEDEATH) && act != "deathgasp")
+	if((stat == DEAD || status_flags & FAKEDEATH || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED)) && act != "deathgasp")
 		return
 	if(usr == src) //client-called emote
 		if (client && (client.prefs.muted & MUTE_IC))
@@ -53,7 +53,7 @@
 		to_chat(src, SPAN_WARNING("Unknown emote '[act]'. Type <b>say *help</b> for a list of usable emotes."))
 		return
 
-	if(use_emote.conscious && stat != CONSCIOUS)
+	if(m_type != use_emote.message_type && use_emote.conscious && stat != CONSCIOUS)
 		return
 
 	if(use_emote.message_type == AUDIBLE_MESSAGE && is_muzzled())

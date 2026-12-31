@@ -334,10 +334,6 @@
 
 /// Minimum time between emotes a player sends by hand.
 #define EMOTE_COOLDOWN (0.5 SECONDS)
-/// Minimum time between voice sounds (screams, coughs, gasps) from one mob.
-#define VOICE_SOUND_COOLDOWN (2 SECONDS)
-/// Minimum time between emotes that pain forces on a mob.
-#define PAIN_EMOTE_COOLDOWN (10 SECONDS)
 
 //used for getting species temp values
 #define COLD_LEVEL_1 -1

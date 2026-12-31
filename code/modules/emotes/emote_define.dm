@@ -16,10 +16,6 @@
 	// Two-dimensional array
 	// First is list of genders, associated to a list of the sound effects to use
 	var/list/emote_sound = null
-	/// Whether only the human species makes this sound. These also share voice_sound_cooldown.
-	var/human_sound_only = FALSE
-	/// Passed to playsound() as extrarange, higher carries farther. Null uses its default.
-	var/emote_extrarange
 
 	var/message_type = VISIBLE_MESSAGE // Audible/visual flag
 	var/targetted_emote                // Whether or not this emote needs a target.
@@ -121,22 +117,12 @@
 	return
 
 /decl/emote/proc/do_sound(atom/user)
-	if(!emote_sound)
-		return
-	if(human_sound_only)
-		if(!ishuman(user))
-			return
-		var/mob/living/carbon/human/H = user
-		if(H.species?.name != SPECIES_HUMAN || !COOLDOWN_FINISHED(H, voice_sound_cooldown))
-			return
-		COOLDOWN_START(H, voice_sound_cooldown, VOICE_SOUND_COOLDOWN)
-
-	var/sound_to_play = emote_sound
-	if(islist(emote_sound))
-		// Anyone who isn't male or female gets either voice.
-		sound_to_play = emote_sound[user.gender] || emote_sound[pick(MALE, FEMALE)] || emote_sound
-		sound_to_play = pick(sound_to_play)
-	return playsound(user.loc, sound_to_play, 50, 0, emote_extrarange)
+	if(emote_sound)
+		var/sound_to_play = emote_sound
+		if(islist(emote_sound))
+			sound_to_play = emote_sound[user.gender] || emote_sound
+			sound_to_play = pick(sound_to_play)
+		return playsound(user.loc, sound_to_play, 50, 0)
 
 /decl/emote/proc/check_user(atom/user)
 	return TRUE

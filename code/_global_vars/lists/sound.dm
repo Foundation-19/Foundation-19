@@ -222,12 +222,5 @@ GLOBAL_LIST_INIT(sfx_list, list(
 		'sounds/weapons/guns/casing_drop5.ogg',
 		'sounds/weapons/guns/casing_drop6.ogg',
 		'sounds/weapons/guns/casing_drop7.ogg'
-		),
-
-	SFX_BODYFALL = list(
-		'sound/effects/bodyfall1.ogg',
-		'sound/effects/bodyfall2.ogg',
-		'sound/effects/bodyfall3.ogg',
-		'sound/effects/bodyfall4.ogg'
 		)
 ))

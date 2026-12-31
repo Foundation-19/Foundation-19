@@ -10,39 +10,11 @@
 /decl/emote/audible/whimper
 	key = "whimper"
 	emote_message_3p = "whimpers."
-	emote_sound = list(
-		MALE = list(
-			'sounds/voice/emotes/male_whimper.ogg'
-		),
-		FEMALE = list(
-			'sounds/voice/emotes/female_whimper.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = -2
 
 /decl/emote/audible/gasp
 	key = "gasp"
 	emote_message_3p = "gasps."
 	conscious = 0
-	emote_sound = list(
-		MALE = list(
-			'sound/emotes/male/gasp_m1.ogg',
-			'sound/emotes/male/gasp_m2.ogg',
-			'sound/emotes/male/gasp_m3.ogg',
-			'sound/emotes/male/gasp_m4.ogg',
-			'sound/emotes/male/gasp_m5.ogg',
-			'sound/emotes/male/gasp_m6.ogg'
-		),
-		FEMALE = list(
-			'sound/emotes/female/gasp_f1.ogg',
-			'sound/emotes/female/gasp_f2.ogg',
-			'sound/emotes/female/gasp_f3.ogg',
-			'sound/emotes/female/gasp_f6.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = -2
 
 /decl/emote/audible/scretch
 	key = "scretch"
@@ -105,6 +77,10 @@
 	emote_message_3p = "snores."
 	conscious = 0
 
+/decl/emote/audible/whimper
+	key = "whimper"
+	emote_message_3p = "whimpers."
+
 /decl/emote/audible/yawn
 	key = "yawn"
 	emote_message_3p = "yawns."
@@ -127,37 +103,10 @@
 	key = "cough"
 	emote_message_3p = "coughs!"
 	conscious = 0
-	emote_sound = list(
-		MALE = list(
-			'sounds/voice/emotes/male_cough1.ogg',
-			'sounds/voice/emotes/male_cough2.ogg',
-			'sounds/voice/emotes/male_cough3.ogg',
-			'sounds/voice/emotes/male_cough4.ogg'
-		),
-		FEMALE = list(
-			'sounds/voice/emotes/female_cough1.ogg',
-			'sounds/voice/emotes/female_cough2.ogg',
-			'sounds/voice/emotes/female_cough3.ogg',
-			'sounds/voice/emotes/female_cough5.ogg',
-			'sounds/voice/emotes/female_cough6.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = -2
 
 /decl/emote/audible/cry
 	key = "cry"
 	emote_message_3p = "cries."
-	emote_sound = list(
-		MALE = list(
-			'sounds/voice/emotes/male_cry2.ogg'
-		),
-		FEMALE = list(
-			'sounds/voice/emotes/female_cry2.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = -2
 
 /decl/emote/audible/sigh
 	key = "sigh"
@@ -171,7 +120,14 @@
 		FEMALE = list('sounds/voice/human/womanlaugh.ogg'),
 		MALE = list('sounds/voice/human/manlaugh1.ogg', 'sounds/voice/human/manlaugh2.ogg')
 	)
-	human_sound_only = TRUE
+
+/decl/emote/audible/laugh/do_sound(atom/user)
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/H = user
+	if(H.species.name != SPECIES_HUMAN) // TODO: Add species-specific laugh sounds
+		return
+	return ..()
 
 /decl/emote/audible/mumble
 	key = "mumble"
@@ -185,49 +141,11 @@
 	key = "groan"
 	emote_message_3p = "groans!"
 	conscious = 0
-	emote_sound = list(
-		MALE = list(
-			'sound/voice/human/wounded/male_moan_1.ogg',
-			'sound/voice/human/wounded/male_moan_2.ogg',
-			'sound/voice/human/wounded/male_moan_3.ogg',
-			'sound/voice/human/wounded/male_moan_4.ogg',
-			'sound/voice/human/wounded/male_moan_5.ogg'
-		),
-		FEMALE = list(
-			'sound/voice/human/wounded/female_moan_wounded1.ogg',
-			'sound/voice/human/wounded/female_moan_wounded2.ogg',
-			'sound/voice/human/wounded/female_moan_wounded3.ogg',
-			'sound/voice/human/wounded/female_moan_wounded4.ogg',
-			'sound/voice/human/wounded/female_moan_wounded5.ogg',
-			'sound/voice/human/wounded/female_moan_wounded6.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = -2
 
 /decl/emote/audible/moan
 	key = "moan"
 	emote_message_3p = "moans!"
 	conscious = 0
-	emote_sound = list(
-		MALE = list(
-			'sound/voice/human/wounded/male_moan_1.ogg',
-			'sound/voice/human/wounded/male_moan_2.ogg',
-			'sound/voice/human/wounded/male_moan_3.ogg',
-			'sound/voice/human/wounded/male_moan_4.ogg',
-			'sound/voice/human/wounded/male_moan_5.ogg'
-		),
-		FEMALE = list(
-			'sound/voice/human/wounded/female_moan_wounded1.ogg',
-			'sound/voice/human/wounded/female_moan_wounded2.ogg',
-			'sound/voice/human/wounded/female_moan_wounded3.ogg',
-			'sound/voice/human/wounded/female_moan_wounded4.ogg',
-			'sound/voice/human/wounded/female_moan_wounded5.ogg',
-			'sound/voice/human/wounded/female_moan_wounded6.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = -2
 
 /decl/emote/audible/giggle
 	key = "giggle"
@@ -236,68 +154,10 @@
 /decl/emote/audible/scream
 	key = "scream"
 	emote_message_3p = "screams!"
-	emote_sound = list(
-		MALE = list(
-			'sounds/voice/human_male_scream_1.ogg',
-			'sounds/voice/human_male_scream_2.ogg',
-			'sounds/voice/human_male_scream_3.ogg',
-			'sounds/voice/human_male_scream_4.ogg',
-			'sounds/voice/human_male_scream_5.ogg',
-			'sounds/voice/emotes/male_scream1.ogg',
-			'sound/voice/human/malescream_1.ogg',
-			'sound/voice/human/malescream_2.ogg',
-			'sound/voice/human/malescream_3.ogg',
-			'sound/voice/human/malescream_4.ogg',
-			'sound/voice/human/malescream_5.ogg',
-			'sound/voice/human/malescream_6.ogg',
-			'sound/voice/human/malescream_7.ogg',
-			'sound/voice/human/agony/male_scream_pain1.ogg',
-			'sound/voice/human/agony/male_scream_pain2.ogg',
-			'sound/voice/human/agony/male_scream_pain3.ogg'
-		),
-		FEMALE = list(
-			'sounds/voice/human_female_scream_2.ogg',
-			'sounds/voice/human_female_scream_3.ogg',
-			'sounds/voice/human_female_scream_4.ogg',
-			'sounds/voice/human_female_scream_5.ogg',
-			'sounds/voice/emotes/female_scream1.ogg',
-			'sounds/voice/emotes/female_scream2.ogg',
-			'sound/voice/human/femalescream_1.ogg',
-			'sound/voice/human/femalescream_2.ogg',
-			'sound/voice/human/femalescream_3.ogg',
-			'sound/voice/human/femalescream_4.ogg',
-			'sound/voice/human/femalescream_5.ogg',
-			'sound/voice/human/femalescream_7.ogg',
-			'sound/voice/human/agony/fem_scream_pain1.ogg',
-			'sound/voice/human/agony/fem_scream_pain2.ogg',
-			'sound/voice/human/agony/fem_scream_pain3.ogg',
-			'sound/voice/human/agony/fem_scream_pain4.ogg',
-			'sound/voice/human/agony/fem_scream_pain5.ogg',
-			'sound/voice/human/agony/fem_scream_pain6.ogg',
-			'sound/voice/human/agony/fem_scream_pain7.ogg',
-			'sound/voice/human/agony/fem_scream_pain8.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = 0
 
 /decl/emote/audible/grunt
 	key = "grunt"
 	emote_message_3p = "grunts."
-	emote_sound = list(
-		MALE = list(
-			'sounds/voice/human_male_pain_1.ogg',
-			'sounds/voice/human_male_pain_2.ogg',
-			'sounds/voice/human_male_pain_3.ogg'
-		),
-		FEMALE = list(
-			'sounds/voice/human_female_pain_1.ogg',
-			'sounds/voice/human_female_pain_2.ogg',
-			'sounds/voice/human_female_pain_3.ogg'
-		)
-	)
-	human_sound_only = TRUE
-	emote_extrarange = -2
 
 /decl/emote/audible/slap
 	key = "slap"

@@ -798,7 +798,6 @@
 
 //Updates lying and icons
 /mob/proc/UpdateLyingBuckledAndVerbStatus()
-	var/was_lying = lying
 	if(!resting && cannot_stand() && can_stand_overridden())
 		lying = 0
 	else if(buckled)
@@ -843,10 +842,6 @@
 		if (ishuman(src))
 			var/mob/living/carbon/human/H = src
 			H.update_vision_cone()
-
-	// Only a real fall thuds; lying down on purpose or being strapped to a bed stays quiet.
-	if(lying && !was_lying && !resting && !buckled && ishuman(src) && isturf(loc) && has_gravity(src))
-		playsound(loc, SFX_BODYFALL, 50, 1)
 
 // Simply handles density
 /mob/proc/HandleLyingDensity()
