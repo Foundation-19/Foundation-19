@@ -344,7 +344,7 @@
 		return ..()
 	var/datum/unarmed_attack/attack = user.get_unarmed_attack(src)
 	var/dealt_damage = attack ? attack.damage : 3
-	var/harm_verb = attack ? pick(attack.attack_verb) : "punches"
+	var/harm_verb = attack ? pick(attack.attack_verb) : "punched"
 	if(attack)
 		playsound(loc, attack.attack_sound, 25, 1, -1)
 	adjustBruteLoss(dealt_damage)
@@ -353,7 +353,7 @@
 		SPAN_WARNING("[user] [harm_verb] you!"),
 		exclude_mobs = list(user)
 	)
-	user.show_message(SPAN_WARNING("You [attack ? harm_verb : "punch"] \the [src]!"), VISIBLE_MESSAGE)
+	user.show_message(SPAN_WARNING("You [harm_verb] \the [src]!"), VISIBLE_MESSAGE)
 	user.do_attack_animation(src)
 	ai_react_to_attack(user)
 	return

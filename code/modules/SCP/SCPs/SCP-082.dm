@@ -471,7 +471,12 @@
 			return
 
 		var/mob/living/carbon/human/grabbed = grab.affecting
-		visible_message(SPAN_WARNING("[src] consumes the rest of [grab.affecting], eating [grabbed.p_them()] whole!"), SPAN_WARNING("You consume the rest of [grabbed]!"))
+		visible_message(
+			SPAN_WARNING("[src] consumes the rest of [grabbed], eating [grabbed.p_them()] whole!"),
+			SPAN_WARNING("You consume the rest of [grabbed]!"),
+			exclude_mobs = list(grabbed)
+		)
+		grabbed.show_message(SPAN_WARNING("[src] consumes the rest of you, eating you whole!"), VISIBLE_MESSAGE)
 		playsound(src, pick('sounds/weapons/alien_bite1.ogg', 'sounds/weapons/alien_bite2.ogg'), 70, TRUE)
 		grabbed.blood_squirt(1, get_turf(grabbed))
 		stop_hunger()
@@ -485,7 +490,12 @@
 			to_chat(src, SPAN_WARNING("[grab.affecting] is already missing that limb!"))
 			return
 		var/mob/living/carbon/human/grabbed = grab.affecting
-		visible_message(SPAN_WARNING("[src] messily bites off [grab.affecting]'s [grab.affecting.organs_by_name[limb_to_tear]], eating it whole!"), SPAN_WARNING("You bite off [grab.affecting]'s [grab.affecting.organs_by_name[limb_to_tear]], satiating your hunger."))
+		visible_message(
+			SPAN_WARNING("[src] messily bites off [grabbed]'s [grabbed.organs_by_name[limb_to_tear]], eating it whole!"),
+			SPAN_WARNING("You bite off [grabbed]'s [grabbed.organs_by_name[limb_to_tear]], satiating your hunger."),
+			exclude_mobs = list(grabbed)
+		)
+		grabbed.show_message(SPAN_WARNING("[src] messily bites off your [grabbed.organs_by_name[limb_to_tear]], eating it whole!"), VISIBLE_MESSAGE)
 		grab.affecting.organs_by_name[limb_to_tear]:droplimb(FALSE, DROPLIMB_BLUNT) // It may not be actually blunt, but the gib effect is what we're after
 		if(grabbed.stat != DEAD)
 			grabbed.emote("scream", AUDIBLE_MESSAGE)

@@ -385,7 +385,11 @@
 		return
 	if(!isopen)
 		isopen = TRUE
-	visible_message(SPAN_NOTICE("The suit storage unit spits out [occupant]."))
+	visible_message(
+		SPAN_NOTICE("The suit storage unit spits out [occupant]."),
+		exclude_mobs = list(occupant)
+	)
+	occupant.show_message(SPAN_NOTICE("The suit storage unit spits you out."), VISIBLE_MESSAGE)
 	occupant.reset_view()
 	occupant.dropInto(loc)
 	occupant = null

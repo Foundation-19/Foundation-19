@@ -20,9 +20,9 @@
 	turns_per_move = 5
 	see_in_dark = 6
 
-	response_help  = "plays with"
-	response_disarm = "gently nudges aside"
-	response_harm   = "kicks"
+	response_help  = "played with"
+	response_disarm = "gently nudged aside"
+	response_harm   = "kicked"
 
 	ai_holder_type = null
 	ai_controller_type = /datum/ai_controller/basic_follower/skittish

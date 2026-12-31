@@ -16,7 +16,7 @@
 		damage += Proj.agony / 6
 		if(health < Proj.agony * 3)
 			Paralyse(Proj.agony / 20)
-			visible_message(SPAN_WARNING("[src] is stunned momentarily!"))
+			visible_message(SPAN_WARNING("[src] is stunned momentarily!"), SPAN_WARNING("You are stunned momentarily!"))
 
 	bullet_impact_visuals(Proj)
 	adjustBruteLoss(damage)
@@ -56,7 +56,7 @@
 			if (health > 0)
 				M.visible_message(
 					SPAN_NOTICE("[M] [response_help] \the [src]."),
-					SPAN_NOTICE("You [second_person_verb(response_help)] \the [src]."),
+					SPAN_NOTICE("You [response_help] \the [src]."),
 					exclude_mobs = list(src)
 				)
 				show_message(SPAN_NOTICE("[M] [response_help] you."), VISIBLE_MESSAGE)
@@ -64,7 +64,7 @@
 		if(I_DISARM)
 			M.visible_message(
 				SPAN_NOTICE("[M] [response_disarm] \the [src]."),
-				SPAN_NOTICE("You [second_person_verb(response_disarm)] \the [src]."),
+				SPAN_NOTICE("You [response_disarm] \the [src]."),
 				exclude_mobs = list(src)
 			)
 			show_message(SPAN_NOTICE("[M] [response_disarm] you."), VISIBLE_MESSAGE)
@@ -84,7 +84,7 @@
 			adjustBruteLoss(dealt_damage)
 			M.visible_message(
 				SPAN_WARNING("[M] [harm_verb] \the [src]!"),
-				SPAN_WARNING("You [second_person_verb(harm_verb)] \the [src]!"),
+				SPAN_WARNING("You [harm_verb] \the [src]!"),
 				exclude_mobs = list(src)
 			)
 			show_message(SPAN_WARNING("[M] [harm_verb] you!"), VISIBLE_MESSAGE)

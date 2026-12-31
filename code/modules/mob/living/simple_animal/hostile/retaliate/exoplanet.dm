@@ -174,9 +174,9 @@
 	maxHealth = 45
 	natural_weapon = /obj/item/natural_weapon/charbaby
 	movement_cooldown = 5
-	response_help =  "pats briefly"
-	response_disarm = "gently pushes"
-	response_harm = "strikes"
+	response_help =  "patted briefly"
+	response_disarm = "gently pushed"
+	response_harm = "struck"
 	return_damage_min = 2
 	return_damage_max = 3
 	harm_intent_damage = 1

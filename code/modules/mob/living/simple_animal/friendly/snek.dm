@@ -7,9 +7,9 @@
 	health = 20
 	maxHealth = 20
 	natural_weapon = /obj/item/natural_weapon/bite/weak
-	response_help = "boops"
-	response_disarm = "shoos"
-	response_harm = "kicks"
+	response_help = "booped"
+	response_disarm = "shooed"
+	response_harm = "kicked"
 	mob_size = MOB_SMALL
 	possession_candidate = 1
 	can_escape = TRUE

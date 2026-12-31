@@ -477,7 +477,11 @@
 		return FALSE
 	breakout = TRUE
 	escapee.setClickCooldown(100)
-	visible_message(SPAN_DANGER("\The [src] bursts open as \the [escapee] forces their way out!"))
+	visible_message(
+		SPAN_DANGER("\The [src] bursts open as \the [escapee] forces their way out!"),
+		exclude_mobs = list(escapee)
+	)
+	escapee.show_message(SPAN_DANGER("\The [src] bursts open as you force your way out!"), VISIBLE_MESSAGE)
 	playsound(loc, 'sounds/weapons/smash.ogg', 50, TRUE)
 	playsound(loc, 'sounds/effects/grillehit.ogg', 100, TRUE)
 	animate_shake()

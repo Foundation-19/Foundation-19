@@ -320,7 +320,12 @@
 			else
 				apply_damage_type(L, 40, DAMAGE_ABSTRACT_ANOMALOUS)
 			apply_damage_type(L, 20, DAMAGE_ABSTRACT_BURN)
-			L.visible_message(SPAN_DANGER("[S] savages [L]!"), SPAN_USERDANGER("[S] tears into you!"))
+			L.visible_message(
+				SPAN_DANGER("[S] savages [L]!"),
+				SPAN_USERDANGER("[S] tears into you!"),
+				exclude_mobs = list(S)
+			)
+			S.show_message(SPAN_DANGER("You savage [L]!"), VISIBLE_MESSAGE)
 	for(var/obj/machinery/door/D in range(2, S))
 		if(D.density)
 			D.open()

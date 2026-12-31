@@ -217,8 +217,10 @@
 				if(safety < FLASH_PROTECTION_MODERATE)
 					M.Weaken(10)
 					M.flash_eyes()
-					for(var/mob/O in viewers(M, null))
-						O.show_message(SPAN_CLASS("disarm","[M] is blinded by the [name]!"))
+					M.visible_message(
+						SPAN_CLASS("disarm", "[M] is blinded by the [name]!"),
+						SPAN_CLASS("disarm", "You are blinded by the [name]!")
+					)
 	..()
 
 /obj/item/device/flash/synthetic //not for regular use, weaker effects

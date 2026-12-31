@@ -5,9 +5,9 @@
 	icon_state = "carp" //for mapping purposes
 	icon_gib = "carp_gib"
 	turns_per_move = 3
-	response_help = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm = "punches"
+	response_help = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm = "punched"
 	movement_cooldown = 3
 	maxHealth = 50
 	health = 50

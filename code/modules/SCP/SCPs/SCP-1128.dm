@@ -111,7 +111,12 @@
 	grab_cooldown = world.time + 100
 	apply_damage_type(victim, drown_damage, DAMAGE_ABSTRACT_ANOMALOUS)
 	victim.adjustOxyLoss(20)
-	victim.visible_message(SPAN_DANGER("[src] drags [victim] beneath the water!"), SPAN_USERDANGER("Something grabs you from below and drags you under! You can't breathe!"))
+	victim.visible_message(
+		SPAN_DANGER("[src] drags [victim] beneath the water!"),
+		SPAN_USERDANGER("Something grabs you from below and drags you under! You can't breathe!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_DANGER("You drag [victim] beneath the water!"), VISIBLE_MESSAGE)
 	if(victim.sanity)
 		victim.sanity.add_trauma(TRAUMA_SCP_EXPOSURE, 15)
 

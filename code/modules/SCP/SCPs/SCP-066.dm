@@ -6,9 +6,9 @@
 	icon_state = "066"
 	icon_living = "066"
 	icon_dead = "dead"
-	response_help = "plays with"
-	response_disarm = "gently pushes aside"
-	response_harm = "kicks"
+	response_help = "played with"
+	response_disarm = "gently pushed aside"
+	response_harm = "kicked"
 
 	maxHealth = 500
 	health = 500

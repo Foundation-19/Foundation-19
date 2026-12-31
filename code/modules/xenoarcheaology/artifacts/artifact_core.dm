@@ -326,7 +326,11 @@ GLOBAL_LIST_EMPTY(anomalous_artifacts)
 		return
 	var/turf/T = get_turf(O)
 	if(T)
-		T.visible_message(SPAN_DANGER("\The [cosmeticSource] spits a jet of flame at [user]!"))
+		T.visible_message(
+			SPAN_DANGER("\The [cosmeticSource] spits a jet of flame at [user]!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("\The [cosmeticSource] spits a jet of flame at you!"), VISIBLE_MESSAGE)
 	playsound(T || O, 'sounds/effects/Explosion1.ogg', 35, 1)
 	user.adjustFireLoss(15)
 
@@ -369,7 +373,11 @@ GLOBAL_LIST_EMPTY(anomalous_artifacts)
 		return
 	var/turf/T = get_turf(O)
 	if(T)
-		T.visible_message(SPAN_DANGER("\The [cosmeticSource] warps [user] away!"))
+		T.visible_message(
+			SPAN_DANGER("\The [cosmeticSource] warps [user] away!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("\The [cosmeticSource] warps you away!"), VISIBLE_MESSAGE)
 	playsound(T || O, 'sounds/effects/fastbeep.ogg', 60, 1)
 	user.forceMove(destination)
 
@@ -383,7 +391,11 @@ GLOBAL_LIST_EMPTY(anomalous_artifacts)
 		return
 	var/turf/T = get_turf(O)
 	if(T)
-		T.visible_message(SPAN_DANGER("\The [cosmeticSource] shocks [user] with an arc of electricity!"))
+		T.visible_message(
+			SPAN_DANGER("\The [cosmeticSource] shocks [user] with an arc of electricity!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("\The [cosmeticSource] shocks you with an arc of electricity!"), VISIBLE_MESSAGE)
 	var/datum/effect/effect/system/spark_spread/sparks = new /datum/effect/effect/system/spark_spread()
 	sparks.set_up(4, 1, get_turf(user))
 	sparks.start()
@@ -401,7 +413,11 @@ GLOBAL_LIST_EMPTY(anomalous_artifacts)
 		return
 	var/turf/T = get_turf(O)
 	if(T)
-		T.visible_message(SPAN_DANGER("<b>\The [cosmeticSource] utterly annihilates [user]!</b>"))
+		T.visible_message(
+			SPAN_DANGER("<b>\The [cosmeticSource] utterly annihilates [user]!</b>"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("<b>\The [cosmeticSource] utterly annihilates you!</b>"), VISIBLE_MESSAGE)
 	playsound(T || O, 'sounds/effects/Explosion1.ogg', 50, 1)
 	user.gib()
 
@@ -1301,7 +1317,11 @@ GLOBAL_LIST_EMPTY(anomalous_artifacts)
 		return
 	var/turf/T = get_turf(O)
 	if(T)
-		T.visible_message(SPAN_ALERT("\The [O] jabs [user] with a needle and injects something!"))
+		T.visible_message(
+			SPAN_ALERT("\The [O] jabs [user] with a needle and injects something!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_ALERT("\The [O] jabs you with a needle and injects something!"), VISIBLE_MESSAGE)
 	playsound(T || O, 'sounds/effects/fastbeep.ogg', 40, 1)
 	for(var/reagent_type in reagent_types)
 		if(QDELETED(C) || !C.reagents)
@@ -1478,7 +1498,11 @@ GLOBAL_LIST_EMPTY(anomalous_artifacts)
 		return
 	var/turf/T = get_turf(O)
 	if(T)
-		T.visible_message(SPAN_ALERT("<b>\The [O]</b> envelops [user] in a strange light!"))
+		T.visible_message(
+			SPAN_ALERT("<b>\The [O]</b> envelops [user] in a strange light!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_ALERT("<b>\The [O]</b> envelops you in a strange light!"), VISIBLE_MESSAGE)
 	playsound(T || O, 'sounds/effects/fastbeep.ogg', 50, 1)
 	user.mutations.Add(mutation_granted)
 	user.update_mutations()

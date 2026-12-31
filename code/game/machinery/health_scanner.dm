@@ -75,7 +75,12 @@ GLOBAL_LIST_EMPTY(health_scanners)
 /obj/machinery/health_scanner/wall/proc/notify_crit(mob/living/carbon/human/H, area/location)
 	crit_alert_active = TRUE
 	update_icon()
-	visible_message(SPAN_DANGER("\The [src] flashes a critical alert for [H] in [location ? location.name : "an unknown location"]!"))
+	var/location_name = location ? location.name : "an unknown location"
+	visible_message(
+		SPAN_DANGER("\The [src] flashes a critical alert for [H] in [location_name]!"),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_DANGER("\The [src] flashes a critical alert for you in [location_name]!"), VISIBLE_MESSAGE)
 	addtimer(CALLBACK(src, PROC_REF(clear_crit_alert)), 10 SECONDS)
 
 /obj/machinery/health_scanner/wall/proc/clear_crit_alert()

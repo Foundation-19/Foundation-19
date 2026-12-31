@@ -125,7 +125,13 @@
 	if(world.time < sob_cooldown_track)
 		return
 	sob_cooldown_track = world.time + 15 SECONDS
-	audible_message(pick("[src] sobs.", "[src] wails softly.", "[src] lets out a broken whimper."))
+	switch(rand(1, 3))
+		if(1)
+			audible_message("[src] sobs.", "You sob.")
+		if(2)
+			audible_message("[src] wails softly.", "You wail softly.")
+		if(3)
+			audible_message("[src] lets out a broken whimper.", "You let out a broken whimper.")
 	playsound(src, 'sounds/scp/096/096-idle.ogg', 60, ignore_walls = TRUE)
 
 /mob/living/scp096/verb/sense_viewers()
@@ -613,7 +619,12 @@
 		if(ishuman(user))
 			S.bagged = FALSE
 			S.docile_grace_until = world.time
-			user.visible_message(SPAN_NOTICE("[user] pulls the containment bag off [S], exposing its face."), SPAN_NOTICE("You pull the containment bag off [S]."))
+			user.visible_message(
+				SPAN_NOTICE("[user] pulls the containment bag off [S], exposing its face."),
+				SPAN_NOTICE("You pull the containment bag off [S]."),
+				exclude_mobs = list(S)
+			)
+			S.show_message(SPAN_NOTICE("[user] pulls the containment bag off you, exposing your face."), VISIBLE_MESSAGE)
 		return TRUE
 	if(!ishuman(user))
 		return ..()
@@ -623,7 +634,12 @@
 	S.bagged = TRUE
 	S.return_to_docile(TRUE)
 	S.docile_grace_until = world.time + 30 MINUTES
-	user.visible_message(SPAN_NOTICE("[user] yanks the containment bag down over [S]'s face!"), SPAN_NOTICE("You bag [S]. Its rage quiets."))
+	user.visible_message(
+		SPAN_NOTICE("[user] yanks the containment bag down over [S]'s face!"),
+		SPAN_NOTICE("You bag [S]. Its rage quiets."),
+		exclude_mobs = list(S)
+	)
+	S.show_message(SPAN_NOTICE("[user] yanks the containment bag down over your face!"), VISIBLE_MESSAGE)
 	playsound(S, 'sounds/effects/rustle1.ogg', 40, TRUE)
 	var/obj/item/card/id/id_card = user.GetIdCard()
 	if(id_card && (ACCESS_SECURITY in id_card.access))

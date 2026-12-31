@@ -15,9 +15,9 @@
 	attacktext = list("bitten")
 	attack_sound = 'sounds/weapons/bite.ogg'
 
-	response_help = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm = "hits"
+	response_help = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm = "hit"
 
 	harm_intent_damage = 10
 

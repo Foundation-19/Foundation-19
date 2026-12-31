@@ -12,8 +12,8 @@
 	icon_dead = "goat_dead"
 	speak_emote = list("brays in a booming voice")
 	meat_amount = 12
-	response_help  = "placates"
-	response_harm   = "assaults"
+	response_help  = "placated"
+	response_harm   = "assaulted"
 	health = 500
 	maxHealth = 500
 	mob_size = MOB_LARGE

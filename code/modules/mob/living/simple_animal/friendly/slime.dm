@@ -8,9 +8,9 @@
 	speak_emote = list("chirps")
 	health = 100
 	maxHealth = 100
-	response_help  = "pets"
-	response_disarm = "shoos"
-	response_harm   = "stomps on"
+	response_help  = "petted"
+	response_disarm = "shooed"
+	response_harm   = "stomped on"
 	var/colour = "grey"
 	pass_flags = PASS_FLAG_TABLE
 
@@ -30,9 +30,9 @@
 	icon_state = "grey adult slime"
 	icon_living = "grey adult slime"
 	icon_dead = "grey baby slime dead"
-	response_help  = "pets"
-	response_disarm = "shoos"
-	response_harm   = "stomps on"
+	response_help  = "petted"
+	response_disarm = "shooed"
+	response_harm   = "stomped on"
 	var/colour = "grey"
 
 /mob/living/simple_animal/adultslime/Initialize()

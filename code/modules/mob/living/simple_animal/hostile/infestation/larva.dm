@@ -4,9 +4,9 @@
 	icon_state = "larva"
 	icon_living = "larva"
 	icon_dead = "larva_dead"
-	response_help = "pets"
-	response_disarm = "pushes aside"
-	response_harm = "stomps on"
+	response_help = "petted"
+	response_disarm = "pushed aside"
+	response_harm = "stomped on"
 	destroy_surroundings = FALSE
 	mob_size = MOB_MINISCULE
 	density = FALSE

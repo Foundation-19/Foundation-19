@@ -206,7 +206,11 @@
 /mob/living/carbon/human/scp073/UnarmedAttack(atom/target)
 	// Organic matter rots at his touch.
 	if(istype(target, /obj/item/reagent_containers/food) || istype(target, /obj/item/seeds) || istype(target, /obj/item/reagent_containers/food/snacks/grown))
-		target.visible_message(SPAN_DANGER("[target] rapidly decays at [src]'s touch!"))
+		target.visible_message(
+			SPAN_DANGER("[target] rapidly decays at [src]'s touch!"),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_DANGER("[target] rapidly decays at your touch!"), VISIBLE_MESSAGE)
 		var/obj/effect/decal/cleanable/ash/rot = new(get_turf(target))
 		rot.name = "decayed organic matter"
 		qdel(target)
@@ -224,7 +228,12 @@
 			to_chat(src, SPAN_WARNING("Your touch has scrambled someone's memory too recently."))
 			return
 		memory_wipe_cooldown = world.time + memory_wipe_duration
-		H.visible_message(SPAN_NOTICE("[src] touches [H] gently."), SPAN_USERDANGER("Your mind goes blank -- you can't remember who you are or why you're here."))
+		H.visible_message(
+			SPAN_NOTICE("[src] touches [H] gently."),
+			SPAN_USERDANGER("Your mind goes blank -- you can't remember who you are or why you're here."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_NOTICE("You touch [H] gently."), VISIBLE_MESSAGE)
 		H.adjust_confusion(memory_wipe_duration)
 		if(H.sanity)
 			H.sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 5)
@@ -352,7 +361,11 @@
 		else
 			to_chat(S, SPAN_WARNING("[H] has nothing organic to decay."))
 	else
-		chosen.visible_message(SPAN_DANGER("[chosen] rapidly decays at [S]'s touch!"))
+		chosen.visible_message(
+			SPAN_DANGER("[chosen] rapidly decays at [S]'s touch!"),
+			exclude_mobs = list(S)
+		)
+		S.show_message(SPAN_DANGER("[chosen] rapidly decays at your touch!"), VISIBLE_MESSAGE)
 		var/obj/effect/decal/cleanable/ash/rot = new(get_turf(chosen))
 		rot.name = "decayed organic matter"
 		qdel(chosen)

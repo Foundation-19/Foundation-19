@@ -308,7 +308,12 @@
 	nutrition = min(nutrition_max, nutrition + nutrition_gain)
 	if(ishuman(target))
 		learn_voice(target)
-	target.visible_message(SPAN_DANGER("[src] devours [target]'s body!"), SPAN_USERDANGER("[src] devours your body!"))
+	target.visible_message(
+		SPAN_DANGER("[src] devours [target]'s body!"),
+		SPAN_USERDANGER("[src] devours your body!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_DANGER("You devour [target]'s body!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
 	// A meal is the one thing that settles a hungry 939. Feeding resets
 	// the neglect clock: attention is what keeps it contained.
@@ -501,7 +506,12 @@
 		var/mob/living/carbon/human/H = target
 		H.reagents?.add_reagent(/datum/reagent/medicine/amnestics/classh, 2)
 		learn_voice(H)
-	target.visible_message(SPAN_DANGER("[src] pounces on [target]!"), SPAN_USERDANGER("[src] pounces on you!"))
+	target.visible_message(
+		SPAN_DANGER("[src] pounces on [target]!"),
+		SPAN_USERDANGER("[src] pounces on you!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_DANGER("You pounce on [target]!"), VISIBLE_MESSAGE)
 	// The pounce reveals the target at point-blank: smell supersedes sound.
 	add_perceived(target, "touch")
 

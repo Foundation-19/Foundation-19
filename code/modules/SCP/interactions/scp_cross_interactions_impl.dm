@@ -65,19 +65,22 @@
 	return FALSE
 
 /proc/interact_2343_benevolence_049(atom/scp1, atom/scp2)
-	var/atom/doctor = cross_partner(scp1, scp2, "049")
+	var/mob/doctor = cross_partner(scp1, scp2, "049")
 	if(!doctor || !ismob(doctor))
 		return FALSE
 	if(istype(doctor, /mob/living/carbon/human/scp049))
 		var/mob/living/carbon/human/scp049/D = doctor
 		D.compulsion_suppressed_until = max(D.compulsion_suppressed_until, world.time + 30 SECONDS)
 		D.anger_timer = max(0, D.anger_timer - 2)
-	doctor.visible_message(SPAN_NOTICE("[doctor] seems calmer in the benevolent presence, its compulsion diminished."))
+	doctor.visible_message(
+		SPAN_NOTICE("[doctor] seems calmer in the benevolent presence, its compulsion diminished."),
+		SPAN_NOTICE("You feel calmer in the benevolent presence, your compulsion diminished.")
+	)
 	return TRUE
 
 /proc/interact_999_calm_096(atom/scp1, atom/scp2)
-	var/atom/slime = cross_partner(scp1, scp2, "999")
-	var/atom/shy = cross_partner(scp1, scp2, "096")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
+	var/mob/shy = cross_partner(scp1, scp2, "096")
 	if(!slime || !shy)
 		return FALSE
 	var/calmed = FALSE
@@ -85,9 +88,17 @@
 		var/mob/living/scp096/S = shy
 		calmed = S.soothe_rage()
 	if(calmed)
-		shy.visible_message(SPAN_NOTICE("[slime] wraps itself around [shy]... the rage drains away."))
+		shy.visible_message(
+			SPAN_NOTICE("[slime] wraps itself around [shy]... the rage drains away."),
+			SPAN_NOTICE("[slime] wraps itself around you... the rage drains away."),
+			exclude_mobs = list(slime)
+		)
+		slime.show_message(SPAN_NOTICE("You wrap yourself around [shy]... the rage drains away."), VISIBLE_MESSAGE)
 	else
-		slime.visible_message(SPAN_NOTICE("[slime] approaches, emanating warmth and comfort. The air feels lighter."))
+		slime.visible_message(
+			SPAN_NOTICE("[slime] approaches, emanating warmth and comfort. The air feels lighter."),
+			SPAN_NOTICE("You approach, emanating warmth and comfort. The air feels lighter.")
+		)
 	for(var/mob/living/carbon/human/H in range(5, slime))
 		if(H.sanity)
 			H.sanity.adjust_sanity(15, "scp999_comfort")
@@ -185,7 +196,7 @@
 	return TRUE
 
 /proc/interact_280_shadow_106(atom/scp1, atom/scp2)
-	var/atom/shadow = cross_partner(scp1, scp2, "280")
+	var/mob/shadow = cross_partner(scp1, scp2, "280")
 	var/atom/larry = cross_partner(scp1, scp2, "106")
 	if(!shadow || !larry)
 		return FALSE
@@ -197,7 +208,10 @@
 				turfs += T
 		if(length(turfs))
 			S.forceMove(pick(turfs))
-	shadow.visible_message(SPAN_WARNING("[shadow] slips through shadows into a dimensional pocket, emerging elsewhere as a scout!"))
+	shadow.visible_message(
+		SPAN_WARNING("[shadow] slips through shadows into a dimensional pocket, emerging elsewhere as a scout!"),
+		SPAN_WARNING("You slip through shadows into a dimensional pocket, emerging elsewhere as a scout!")
+	)
 	return TRUE
 
 /proc/interact_017_shadow_173(atom/scp1, atom/scp2)
@@ -251,10 +265,13 @@
 	return FALSE
 
 /proc/interact_017_shadow_096(atom/scp1, atom/scp2)
-	var/atom/shy = cross_partner(scp1, scp2, "096")
+	var/mob/shy = cross_partner(scp1, scp2, "096")
 	if(!shy)
 		return FALSE
-	shy.visible_message(SPAN_NOTICE("The shadow entity instinctively retreats from [shy], refusing to perceive its face."))
+	shy.visible_message(
+		SPAN_NOTICE("The shadow entity instinctively retreats from [shy], refusing to perceive its face."),
+		SPAN_NOTICE("The shadow entity instinctively retreats from you, refusing to perceive your face.")
+	)
 	return TRUE
 
 /proc/interact_131_watch_096(atom/scp1, atom/scp2)
@@ -272,13 +289,16 @@
 	return TRUE
 
 /proc/interact_247_illusion_096(atom/scp1, atom/scp2)
-	var/atom/shy = cross_partner(scp1, scp2, "096")
+	var/mob/shy = cross_partner(scp1, scp2, "096")
 	if(!shy)
 		return FALSE
 	if(istype(shy, /mob/living/scp096))
 		var/mob/living/scp096/S = shy
 		S.illusion_concealed_until = max(S.illusion_concealed_until, world.time + 20 SECONDS)
-	shy.visible_message(SPAN_NOTICE("An illusory tiger casually pads between onlookers and [shy]... no one can see the face."))
+	shy.visible_message(
+		SPAN_NOTICE("An illusory tiger casually pads between onlookers and [shy]... no one can see the face."),
+		SPAN_NOTICE("An illusory tiger casually pads between onlookers and you... no one can see your face.")
+	)
 	return TRUE
 
 /proc/interact_035_corrupt_939_voice(atom/scp1, atom/scp2)
@@ -591,17 +611,20 @@
 	return TRUE
 
 /proc/interact_343_god_999(atom/scp1, atom/scp2)
-	var/atom/slime = cross_partner(scp1, scp2, "999")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
 	if(!slime)
 		return FALSE
-	slime.visible_message(SPAN_NOTICE("[slime]'s aura glows brighter in the divine presence!"))
+	slime.visible_message(
+		SPAN_NOTICE("[slime]'s aura glows brighter in the divine presence!"),
+		SPAN_NOTICE("Your aura glows brighter in the divine presence!")
+	)
 	for(var/mob/living/carbon/human/H in range(7, slime))
 		if(H.sanity)
 			H.sanity.adjust_sanity(10, "scp343_999_blessing")
 	return TRUE
 
 /proc/interact_527_trade_082(atom/scp1, atom/scp2)
-	var/atom/chef = cross_partner(scp1, scp2, "082")
+	var/mob/chef = cross_partner(scp1, scp2, "082")
 	var/atom/dragon = cross_partner(scp1, scp2, "527")
 	if(!chef || !dragon)
 		return FALSE
@@ -609,7 +632,10 @@
 		var/mob/living/carbon/human/scp082/C = chef
 		if(C.hungering)
 			C.stop_hunger(FALSE)
-	chef.visible_message(SPAN_NOTICE("[chef] accepts ingredients from a small dragon-like creature and begins cooking!"))
+	chef.visible_message(
+		SPAN_NOTICE("[chef] accepts ingredients from a small dragon-like creature and begins cooking!"),
+		SPAN_NOTICE("You accept ingredients from a small dragon-like creature and begin cooking!")
+	)
 	return TRUE
 
 /proc/interact_529_half_cat_131(atom/scp1, atom/scp2)
@@ -741,8 +767,8 @@
 	return FALSE
 
 /proc/interact_682_999(atom/scp1, atom/scp2)
-	var/atom/slime = cross_partner(scp1, scp2, "999")
-	var/atom/beast = cross_partner(scp1, scp2, "682")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
+	var/mob/beast = cross_partner(scp1, scp2, "682")
 	if(!slime || !beast)
 		return FALSE
 	if(istype(beast, /mob/living/scp/scp682))
@@ -752,15 +778,20 @@
 			S.SetBreachPhase("contained")
 		if(S.ai_controller)
 			S.ai_controller.clear_blackboard_key(AI_BB_TARGET)
-	beast.visible_message(SPAN_NOTICE("[slime] nuzzles against [beast]... the towering rage subsides, its aggression momentarily forgotten."))
+	beast.visible_message(
+		SPAN_NOTICE("[slime] nuzzles against [beast]... the towering rage subsides, its aggression momentarily forgotten."),
+		SPAN_NOTICE("[slime] nuzzles against you... your towering rage subsides, your aggression momentarily forgotten."),
+		exclude_mobs = list(slime)
+	)
+	slime.show_message(SPAN_NOTICE("You nuzzle against [beast]... the towering rage subsides, its aggression momentarily forgotten."), VISIBLE_MESSAGE)
 	for(var/mob/living/carbon/human/H in range(5, slime))
 		if(H.sanity)
 			H.sanity.adjust_sanity(10, "scp999_682_calm")
 	return TRUE
 
 /proc/interact_682_076(atom/scp1, atom/scp2)
-	var/atom/beast = cross_partner(scp1, scp2, "682")
-	var/atom/abel = cross_partner(scp1, scp2, "076")
+	var/mob/beast = cross_partner(scp1, scp2, "682")
+	var/mob/abel = cross_partner(scp1, scp2, "076")
 	if(!beast || !abel)
 		return FALSE
 	if(istype(beast, /mob/living/scp/scp682))
@@ -775,7 +806,12 @@
 		var/mob/living/scp076/A = abel
 		A.rage_meter = min(A.max_rage, A.rage_meter + 20)
 		A.respects_opponent = TRUE
-	beast.visible_message(SPAN_DANGER("[abel] and [beast] crash together in a titanic clash!"))
+	beast.visible_message(
+		SPAN_DANGER("[abel] and [beast] crash together in a titanic clash!"),
+		SPAN_DANGER("You and [abel] crash together in a titanic clash!"),
+		exclude_mobs = list(abel)
+	)
+	abel.show_message(SPAN_DANGER("You and [beast] crash together in a titanic clash!"), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_682_096(atom/scp1, atom/scp2)
@@ -795,7 +831,12 @@
 	if(S.evolution_system)
 		S.evolution_system.adapt_to_damage("brute", 25)
 		S.evolution_system.adapt_to_threat(T, "melee")
-	beast.visible_message(SPAN_DANGER("[T] tears into [S] only to be thrown back by its shifting hide!"))
+	S.visible_message(
+		SPAN_DANGER("[T] tears into [S] only to be thrown back by its shifting hide!"),
+		SPAN_DANGER("[T] tears into you only to be thrown back by your shifting hide!"),
+		exclude_mobs = list(T)
+	)
+	T.show_message(SPAN_DANGER("You tear into [S] only to be thrown back by its shifting hide!"), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_073_076(atom/scp1, atom/scp2)
@@ -815,7 +856,7 @@
 	return TRUE
 
 /proc/interact_073_096(atom/scp1, atom/scp2)
-	var/atom/cain = cross_partner(scp1, scp2, "073")
+	var/mob/cain = cross_partner(scp1, scp2, "073")
 	var/atom/shy = cross_partner(scp1, scp2, "096")
 	if(!cain || !shy)
 		return FALSE
@@ -827,12 +868,17 @@
 	if(istype(cain, /mob/living/carbon/human/scp073))
 		var/mob/living/carbon/human/scp073/C = cain
 		C.reflections_count++
-	cain.visible_message(SPAN_DANGER("[T] strikes [cain] and is thrown back as its own violence rebounds upon it!"))
+	cain.visible_message(
+		SPAN_DANGER("[T] strikes [cain] and is thrown back as its own violence rebounds upon it!"),
+		SPAN_DANGER("[T] strikes you and is thrown back as its own violence rebounds upon it!"),
+		exclude_mobs = list(T)
+	)
+	T.show_message(SPAN_DANGER("You strike [cain] and are thrown back as your own violence rebounds upon you!"), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_076_079(atom/scp1, atom/scp2)
 	var/atom/abel = cross_partner(scp1, scp2, "076")
-	var/atom/ai = cross_partner(scp1, scp2, "079")
+	var/mob/ai = cross_partner(scp1, scp2, "079")
 	if(!abel || !ai)
 		return FALSE
 	if(istype(abel, /mob/living/scp076))
@@ -842,12 +888,15 @@
 	if(istype(ai, /mob/living/scp079))
 		var/mob/living/scp079/M = ai
 		M.processing_power = min(M.max_processing_power, M.processing_power + 10)
-	ai.visible_message(SPAN_WARNING("[ai]'s screen flickers with cold calculation as the sarcophagus seals unlock one by one..."))
+	ai.visible_message(
+		SPAN_WARNING("[ai]'s screen flickers with cold calculation as the sarcophagus seals unlock one by one..."),
+		SPAN_WARNING("Your screen flickers with cold calculation as the sarcophagus seals unlock one by one...")
+	)
 	return TRUE
 
 /proc/interact_939_079(atom/scp1, atom/scp2)
-	var/atom/hunter = cross_partner(scp1, scp2, "939")
-	var/atom/ai = cross_partner(scp1, scp2, "079")
+	var/mob/hunter = cross_partner(scp1, scp2, "939")
+	var/mob/ai = cross_partner(scp1, scp2, "079")
 	if(!hunter || !ai)
 		return FALSE
 	if(istype(hunter, /mob/living/simple_animal/hostile/scp939))
@@ -860,7 +909,12 @@
 	if(istype(ai, /mob/living/scp079))
 		var/mob/living/scp079/M = ai
 		M.processing_power = max(0, M.processing_power - 5)
-	hunter.visible_message(SPAN_WARNING("[hunter] chitters in borrowed tones, sampling [ai]'s synthetic broadcast."))
+	hunter.visible_message(
+		SPAN_WARNING("[hunter] chitters in borrowed tones, sampling [ai]'s synthetic broadcast."),
+		SPAN_WARNING("You chitter in borrowed tones, sampling [ai]'s synthetic broadcast."),
+		exclude_mobs = list(ai)
+	)
+	ai.show_message(SPAN_WARNING("[hunter] chitters in borrowed tones, sampling your synthetic broadcast."), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_247_1507(atom/scp1, atom/scp2)
@@ -873,7 +927,10 @@
 		if(istype(K.ai_controller, /datum/ai_controller/scp247))
 			var/datum/ai_controller/scp247/KA = K.ai_controller
 			KA.reset_lure()
-		K.visible_message(SPAN_NOTICE("[K] pads toward the plastic flock, its eyes fixed on the fluttering shapes..."))
+		K.visible_message(
+			SPAN_NOTICE("[K] pads toward the plastic flock, its eyes fixed on the fluttering shapes..."),
+			SPAN_NOTICE("You pad toward the plastic flock, your eyes fixed on the fluttering shapes...")
+		)
 		for(var/mob/living/simple_animal/hostile/retaliate/scp1507/F in range(6, K))
 			if(F.stat == DEAD)
 				continue
@@ -891,7 +948,10 @@
 		var/mob/living/carbon/human/scp082/C = chef
 		if(C.hungering)
 			C.stop_hunger(FALSE)
-		C.visible_message(SPAN_NOTICE("[C] examines the plastic flock with baffled disappointment - nothing here can be eaten."))
+		C.visible_message(
+			SPAN_NOTICE("[C] examines the plastic flock with baffled disappointment - nothing here can be eaten."),
+			SPAN_NOTICE("You examine the plastic flock with baffled disappointment - nothing here can be eaten.")
+		)
 		return TRUE
 	return FALSE
 
@@ -914,7 +974,7 @@
 	return found
 
 /proc/interact_999_966(atom/scp1, atom/scp2)
-	var/atom/slime = cross_partner(scp1, scp2, "999")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
 	var/atom/insomnia = cross_partner(scp1, scp2, "966")
 	if(!slime || !insomnia)
 		return FALSE
@@ -927,11 +987,15 @@
 	if(istype(insomnia, /mob/living/scp/scp966))
 		var/mob/living/scp/scp966/S = insomnia
 		S.next_sleep_drain = max(S.next_sleep_drain, world.time + 15 SECONDS)
-	insomnia.visible_message(SPAN_NOTICE("[slime]'s warmth pushes back the oppressive exhaustion hanging in the air."))
+	insomnia.visible_message(
+		SPAN_NOTICE("[slime]'s warmth pushes back the oppressive exhaustion hanging in the air."),
+		exclude_mobs = list(slime)
+	)
+	slime.show_message(SPAN_NOTICE("Your warmth pushes back the oppressive exhaustion hanging in the air."), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_999_1048(atom/scp1, atom/scp2)
-	var/atom/slime = cross_partner(scp1, scp2, "999")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
 	var/atom/bear = cross_partner(scp1, scp2, "1048")
 	if(!slime || !bear)
 		return FALSE
@@ -941,7 +1005,12 @@
 			B.collection_system.collection_cooldown = max(B.collection_system.collection_cooldown, world.time + 45 SECONDS)
 		B.build_cooldown = max(B.build_cooldown, world.time + 30 SECONDS)
 		B.follow_target = null
-		B.visible_message(SPAN_NOTICE("[slime] wraps around [B] in a cheerful hug; the little bear forgets its grim work for a while."))
+		B.visible_message(
+			SPAN_NOTICE("[slime] wraps around [B] in a cheerful hug; the little bear forgets its grim work for a while."),
+			SPAN_NOTICE("[slime] wraps around you in a cheerful hug; you forget your grim work for a while."),
+			exclude_mobs = list(slime)
+		)
+		slime.show_message(SPAN_NOTICE("You wrap around [B] in a cheerful hug; the little bear forgets its grim work for a while."), VISIBLE_MESSAGE)
 		return TRUE
 	return FALSE
 
@@ -959,8 +1028,12 @@
 	var/mob/living/carbon/human/viewer = G.loc
 	S.stealth_active = FALSE
 	addtimer(CALLBACK(S, TYPE_PROC_REF(/mob/living/scp/scp966, restore_stealth)), 15 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
-	viewer.visible_message(SPAN_NOTICE("Through [G], [viewer] makes out a shimmering outline near [S]."))
-	to_chat(viewer, SPAN_WARNING("The glasses sharpen the creature's blurred shape - it isn't invisible to you!"))
+	viewer.visible_message(
+		SPAN_NOTICE("Through [G], [viewer] makes out a shimmering outline near [S]."),
+		SPAN_WARNING("The glasses sharpen the creature's blurred shape - it isn't invisible to you!"),
+		exclude_mobs = list(S)
+	)
+	S.show_message(SPAN_NOTICE("Through [G], [viewer] makes out your shimmering outline."), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_714_035(atom/scp1, atom/scp2)
@@ -1006,8 +1079,8 @@
 	return TRUE
 
 /proc/interact_079_2427_3(atom/scp1, atom/scp2)
-	var/atom/ai = cross_partner(scp1, scp2, "079")
-	var/atom/android = cross_partner(scp1, scp2, "2427-3")
+	var/mob/ai = cross_partner(scp1, scp2, "079")
+	var/mob/android = cross_partner(scp1, scp2, "2427-3")
 	if(!ai || !android)
 		return FALSE
 	if(istype(ai, /mob/living/scp079))
@@ -1019,7 +1092,12 @@
 	if(istype(android, /mob/living/simple_animal/hostile/scp2427_3))
 		var/mob/living/simple_animal/hostile/scp2427_3/A = android
 		A.AdjustSatiety(10)
-	ai.visible_message(SPAN_WARNING("Data streams blur between [ai]'s screen and [android]'s chattering frame; the machines seem to recognize one another."))
+	ai.visible_message(
+		SPAN_WARNING("Data streams blur between [ai]'s screen and [android]'s chattering frame; the machines seem to recognize one another."),
+		SPAN_WARNING("Data streams blur between your screen and [android]'s chattering frame; you seem to recognize one another."),
+		exclude_mobs = list(android)
+	)
+	android.show_message(SPAN_WARNING("Data streams blur between [ai]'s screen and your chattering frame; you seem to recognize one another."), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_049_sense_610_flesh(atom/scp1, atom/scp2)
@@ -1057,7 +1135,10 @@
 		return FALSE
 	var/mob/living/scp/scp3199/R = repro
 	R.egg_cooldown = max(0, R.egg_cooldown - 300)
-	R.visible_message(SPAN_DANGER("[R]'s brood swells unnaturally, spurred on by the creeping flesh nearby!"))
+	R.visible_message(
+		SPAN_DANGER("[R]'s brood swells unnaturally, spurred on by the creeping flesh nearby!"),
+		SPAN_DANGER("Your brood swells unnaturally, spurred on by the creeping flesh nearby!")
+	)
 	return TRUE
 
 /proc/interact_294_500(atom/scp1, atom/scp2)
@@ -1106,12 +1187,15 @@
 	var/mob/living/carbon/human/scp082/C = chef
 	if(C.hungering)
 		C.stop_hunger(FALSE)
-	C.visible_message(SPAN_NOTICE("[C] opens [box] and a fresh pizza appears, perfectly attuned to [C.p_their()] appetite. The hunger quiets."))
+	C.visible_message(
+		SPAN_NOTICE("[C] opens [box] and a fresh pizza appears, perfectly attuned to [C.p_their()] appetite. The hunger quiets."),
+		SPAN_NOTICE("You open [box] and a fresh pizza appears, perfectly attuned to your appetite. The hunger quiets.")
+	)
 	return TRUE
 
 /proc/interact_458_999(atom/scp1, atom/scp2)
 	var/atom/box = cross_partner(scp1, scp2, "458")
-	var/atom/slime = cross_partner(scp1, scp2, "999")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
 	if(!box || !slime)
 		return FALSE
 	if(istype(slime, /mob/living/scp999))
@@ -1124,12 +1208,15 @@
 		H.adjustFireLoss(-3)
 		if(H.sanity)
 			H.sanity.adjust_sanity(10, "scp458_999_pizza")
-	slime.visible_message(SPAN_NOTICE("A box of hot pizza appears beside [slime], and the whole room shares a moment of comfort."))
+	slime.visible_message(
+		SPAN_NOTICE("A box of hot pizza appears beside [slime], and the whole room shares a moment of comfort."),
+		SPAN_NOTICE("A box of hot pizza appears beside you, and the whole room shares a moment of comfort.")
+	)
 	return TRUE
 
 /proc/interact_420_J_999(atom/scp1, atom/scp2)
 	var/atom/blunt = cross_partner(scp1, scp2, "420-J")
-	var/atom/slime = cross_partner(scp1, scp2, "999")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
 	if(!blunt || !slime)
 		return FALSE
 	if(istype(slime, /mob/living/scp999))
@@ -1142,7 +1229,11 @@
 		if(H.sanity)
 			H.sanity.adjust_sanity(8, "scp420j_999_high")
 			H.sanity.hallucination_level = max(0, H.sanity.hallucination_level - 5)
-	blunt.visible_message(SPAN_WARNING("The radical blunt's fragrant smoke curls around [slime], and the slime wobbles in delight!"))
+	blunt.visible_message(
+		SPAN_WARNING("The radical blunt's fragrant smoke curls around [slime], and the slime wobbles in delight!"),
+		exclude_mobs = list(slime)
+	)
+	slime.show_message(SPAN_WARNING("The radical blunt's fragrant smoke curls around you, and you wobble in delight!"), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_079_1981(atom/scp1, atom/scp2)
@@ -1207,7 +1298,7 @@
 
 /proc/interact_078_999(atom/scp1, atom/scp2)
 	var/atom/sign = cross_partner(scp1, scp2, "078")
-	var/atom/slime = cross_partner(scp1, scp2, "999")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
 	if(!sign || !slime)
 		return FALSE
 	for(var/mob/living/carbon/human/H in range(5, sign))
@@ -1219,24 +1310,32 @@
 			H.sanity.adjust_sanity(5, "scp999_078_calm")
 		if(prob(25))
 			to_chat(H, SPAN_NOTICE("The neon sign's taunting feels distant and silly next to the orange slime's warmth."))
-	slime.visible_message(SPAN_NOTICE("[slime] wobbles near [sign], and the sign's flickering taunts lose their bite."))
+	slime.visible_message(
+		SPAN_NOTICE("[slime] wobbles near [sign], and the sign's flickering taunts lose their bite."),
+		SPAN_NOTICE("You wobble near [sign], and the sign's flickering taunts lose their bite.")
+	)
 	return TRUE
 
 /proc/interact_912_076(atom/scp1, atom/scp2)
-	var/atom/armor = cross_partner(scp1, scp2, "912")
-	var/atom/abel = cross_partner(scp1, scp2, "076")
+	var/mob/armor = cross_partner(scp1, scp2, "912")
+	var/mob/abel = cross_partner(scp1, scp2, "076")
 	if(!armor || !abel)
 		return FALSE
 	if(istype(abel, /mob/living/scp076))
 		var/mob/living/scp076/A = abel
 		A.respects_opponent = TRUE
 		A.rage_meter = min(A.max_rage, A.rage_meter + 10)
-	armor.visible_message(SPAN_DANGER("[abel] sizes up [armor] and gives a slow, approving nod. A worthy opponent!"))
+	armor.visible_message(
+		SPAN_DANGER("[abel] sizes up [armor] and gives a slow, approving nod. A worthy opponent!"),
+		SPAN_DANGER("[abel] sizes you up and gives a slow, approving nod. A worthy opponent!"),
+		exclude_mobs = list(abel)
+	)
+	abel.show_message(SPAN_DANGER("You size up [armor] and give a slow, approving nod. A worthy opponent!"), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_912_035(atom/scp1, atom/scp2)
 	var/atom/mask = cross_partner(scp1, scp2, "035")
-	var/atom/armor = cross_partner(scp1, scp2, "912")
+	var/mob/armor = cross_partner(scp1, scp2, "912")
 	if(!mask || !armor)
 		return FALSE
 	if(!istype(mask, /obj/item/clothing/mask/scp035))
@@ -1244,12 +1343,15 @@
 	var/obj/item/clothing/mask/scp035/M = mask
 	if(M.influence_levels && (armor in M.influence_levels))
 		M.influence_levels -= armor
-	armor.visible_message(SPAN_NOTICE("[armor]'s helmet tilts slightly, the mask's whispers failing to find purchase in its disciplined mind."))
+	armor.visible_message(
+		SPAN_NOTICE("[armor]'s helmet tilts slightly, the mask's whispers failing to find purchase in its disciplined mind."),
+		SPAN_NOTICE("Your helmet tilts slightly, the mask's whispers failing to find purchase in your disciplined mind.")
+	)
 	return TRUE
 
 /proc/interact_1102_079(atom/scp1, atom/scp2)
 	var/atom/case = cross_partner(scp1, scp2, "1102")
-	var/atom/ai = cross_partner(scp1, scp2, "079")
+	var/mob/ai = cross_partner(scp1, scp2, "079")
 	if(!case || !ai)
 		return FALSE
 	if(istype(ai, /mob/living/scp079))
@@ -1258,13 +1360,17 @@
 		M.tier_progress += 5
 		if(M.tier_progress >= M.tier_threshold && M.tier < M.max_tier)
 			M.advance_tier()
-	case.visible_message(SPAN_WARNING("Strings of data crawl along [case]'s seams as [ai]'s signal bleeds through the impossible passage."))
+	case.visible_message(
+		SPAN_WARNING("Strings of data crawl along [case]'s seams as [ai]'s signal bleeds through the impossible passage."),
+		exclude_mobs = list(ai)
+	)
+	ai.show_message(SPAN_WARNING("Strings of data crawl along [case]'s seams as your signal bleeds through the impossible passage."), VISIBLE_MESSAGE)
 	return TRUE
 
 // ---------------- Phase 3 interaction batch ----------------
 
 /proc/interact_013_999_comfort(atom/scp1, atom/scp2)
-	var/atom/slime = cross_partner(scp1, scp2, "999")
+	var/mob/slime = cross_partner(scp1, scp2, "999")
 	if(!slime)
 		return FALSE
 	var/found = FALSE
@@ -1277,7 +1383,10 @@
 		if(H.sanity)
 			H.sanity.adjust_sanity(5, "scp999_013_comfort")
 	if(found)
-		slime.visible_message(SPAN_NOTICE("[slime]'s warmth dulls the strange blue compulsion nearby..."))
+		slime.visible_message(
+			SPAN_NOTICE("[slime]'s warmth dulls the strange blue compulsion nearby..."),
+			SPAN_NOTICE("Your warmth dulls the strange blue compulsion nearby...")
+		)
 	return found
 
 /proc/interact_458_294_lunch_special(atom/scp1, atom/scp2)
@@ -1340,7 +1449,7 @@
 	return TRUE
 
 /proc/interact_1048_458_picnic(atom/scp1, atom/scp2)
-	var/atom/bear = cross_partner(scp1, scp2, "1048")
+	var/mob/bear = cross_partner(scp1, scp2, "1048")
 	var/atom/pizza = cross_partner(scp1, scp2, "458")
 	if(!bear || !pizza)
 		return FALSE
@@ -1354,7 +1463,10 @@
 		to_chat(H, SPAN_NOTICE("A warm slice and the quiet padding of small paws put you at ease."))
 		found = TRUE
 	if(found)
-		bear.visible_message(SPAN_NOTICE("[bear] pauses its work to investigate the pizza box."))
+		bear.visible_message(
+			SPAN_NOTICE("[bear] pauses its work to investigate the pizza box."),
+			SPAN_NOTICE("You pause your work to investigate the pizza box.")
+		)
 	return found
 
 // ---------------- Phase 3 content batch ----------------
@@ -1385,19 +1497,27 @@
 	if(istype(reptile, /mob/living/scp/scp682))
 		var/mob/living/scp/scp682/R = reptile
 		R.adjust_scp_health(-20)
-		reptile.visible_message(SPAN_DANGER("SCP-682's assault rebounds violently, tearing into its own hide!"))
+		R.visible_message(
+			SPAN_DANGER("SCP-682's assault rebounds violently, tearing into its own hide!"),
+			SPAN_DANGER("Your assault rebounds violently, tearing into your own hide!")
+		)
 		return TRUE
 	return FALSE
 
 /proc/interact_076_096_abel_blade(atom/scp1, atom/scp2)
-	var/atom/abel = cross_partner(scp1, scp2, "076")
-	var/atom/shy = cross_partner(scp1, scp2, "096")
+	var/mob/abel = cross_partner(scp1, scp2, "076")
+	var/mob/shy = cross_partner(scp1, scp2, "096")
 	if(!abel || !shy)
 		return FALSE
 	if(istype(shy, /mob/living/scp096))
 		var/mob/living/scp096/S = shy
 		S.stagger_for(10 SECONDS)
-	shy.visible_message(SPAN_WARNING("[shy] is driven back by a relentless assault from [abel]!"))
+	shy.visible_message(
+		SPAN_WARNING("[shy] is driven back by a relentless assault from [abel]!"),
+		SPAN_WARNING("You are driven back by a relentless assault from [abel]!"),
+		exclude_mobs = list(abel)
+	)
+	abel.show_message(SPAN_WARNING("You drive [shy] back with a relentless assault!"), VISIBLE_MESSAGE)
 	return TRUE
 
 /proc/interact_1048_714_bear_ward(atom/scp1, atom/scp2)
@@ -1447,43 +1567,55 @@
 
 /proc/interact_280_096_shadow_face(atom/scp1, atom/scp2)
 	var/atom/shadow = cross_partner(scp1, scp2, "280")
-	var/atom/shy = cross_partner(scp1, scp2, "096")
+	var/mob/shy = cross_partner(scp1, scp2, "096")
 	if(!shadow || !shy)
 		return FALSE
 	if(istype(shy, /mob/living/scp096))
 		var/mob/living/scp096/S = shy
 		S.illusion_concealed_until = max(S.illusion_concealed_until, world.time + 10 SECONDS)
-	shy.visible_message(SPAN_NOTICE("A veil of living shadow obscures [shy]'s face from every angle."))
+	shy.visible_message(
+		SPAN_NOTICE("A veil of living shadow obscures [shy]'s face from every angle."),
+		SPAN_NOTICE("A veil of living shadow obscures your face from every angle.")
+	)
 	return TRUE
 
 /proc/interact_408_096_butterfly_veil(atom/scp1, atom/scp2)
 	var/atom/swarm = cross_partner(scp1, scp2, "408")
-	var/atom/shy = cross_partner(scp1, scp2, "096")
+	var/mob/shy = cross_partner(scp1, scp2, "096")
 	if(!swarm || !shy)
 		return FALSE
 	if(istype(shy, /mob/living/scp096))
 		var/mob/living/scp096/S = shy
 		S.illusion_concealed_until = max(S.illusion_concealed_until, world.time + 12 SECONDS)
-	shy.visible_message(SPAN_NOTICE("A swirling cloud of butterflies settles over [shy]'s face, hiding it completely."))
+	shy.visible_message(
+		SPAN_NOTICE("A swirling cloud of butterflies settles over [shy]'s face, hiding it completely."),
+		SPAN_NOTICE("A swirling cloud of butterflies settles over your face, hiding it completely.")
+	)
 	return TRUE
 
 /proc/interact_529_966_half_cat_sense(atom/scp1, atom/scp2)
-	var/atom/cat = cross_partner(scp1, scp2, "529")
+	var/mob/cat = cross_partner(scp1, scp2, "529")
 	var/atom/killer = cross_partner(scp1, scp2, "966")
 	if(!cat || !killer)
 		return FALSE
-	cat.visible_message(SPAN_NOTICE("[cat] stares intently at empty air and hisses softly."))
+	cat.visible_message(
+		SPAN_NOTICE("[cat] stares intently at empty air and hisses softly."),
+		SPAN_NOTICE("You stare intently at empty air and hiss softly.")
+	)
 	for(var/mob/living/carbon/human/H in range(5, cat))
 		if(H.stat != DEAD && !H.SCP && H.sanity)
 			H.sanity.adjust_sanity(2, "scp529_966_sense")
 	return TRUE
 
 /proc/interact_079_113_data_analysis(atom/scp1, atom/scp2)
-	var/atom/ai = cross_partner(scp1, scp2, "079")
+	var/mob/ai = cross_partner(scp1, scp2, "079")
 	var/atom/quartz = cross_partner(scp1, scp2, "113")
 	if(!ai || !quartz)
 		return FALSE
-	ai.visible_message(SPAN_NOTICE("[ai]'s speakers crackle as it processes a dense stream of transmutation data."))
+	ai.visible_message(
+		SPAN_NOTICE("[ai]'s speakers crackle as it processes a dense stream of transmutation data."),
+		SPAN_NOTICE("Your speakers crackle as you process a dense stream of transmutation data.")
+	)
 	if(GLOB.scp_research_tracker)
 		for(var/desg in list("079", "113"))
 			var/datum/scp_research/R = GLOB.scp_research_tracker.get_research(desg)

@@ -152,7 +152,11 @@
 	var/mob/living/T = get_atom_closest_to_atom(src, targets)
 	var/obj/item/projectile/bone_shard/bs = new(get_turf(src), owner)
 	setDir(get_dir(src, T))
-	visible_message(SPAN_DANGER("<b>\The [src]</b> fires a small dart at \the [T]"))
+	visible_message(
+		SPAN_DANGER("<b>\The [src]</b> fires a small dart at \the [T]"),
+		exclude_mobs = list(T)
+	)
+	T.show_message(SPAN_DANGER("<b>\The [src]</b> fires a small dart at you"), VISIBLE_MESSAGE)
 	bs.firer = src
 	bs.launch(T, BP_CHEST)
 	playsound(src, 'sounds/effects/hypospray.ogg', 25, 1)

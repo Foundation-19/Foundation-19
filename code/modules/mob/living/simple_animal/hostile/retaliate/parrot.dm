@@ -48,9 +48,9 @@
 	turns_per_move = 5
 	meat_type = /obj/item/reagent_containers/food/snacks/cracker/
 
-	response_help  = "pets"
-	response_disarm = "gently moves aside"
-	response_harm   = "swats"
+	response_help  = "petted"
+	response_disarm = "gently moved aside"
+	response_harm   = "swatted"
 	universal_speak = TRUE
 
 	meat_type = /obj/item/reagent_containers/food/snacks/meat/chicken/game

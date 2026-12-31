@@ -221,7 +221,10 @@
 	if(length(candidates))
 		var/mob/living/carbon/human/new_host = pick(candidates)
 		if(possess(new_host))
-			visible_message(SPAN_DANGER("The mask tears itself free and latches onto [new_host]!"))
+			visible_message(
+				SPAN_DANGER("The mask tears itself free and latches onto [new_host]!"),
+				exclude_mobs = list(new_host)
+			)
 			to_chat(new_host, SPAN_USERDANGER("The mask leaps onto your face! You feel its consciousness merge with yours!"))
 
 // ---------------------------------------------------------------------------

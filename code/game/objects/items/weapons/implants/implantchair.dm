@@ -131,8 +131,7 @@
 	for(var/obj/item/implant/loyalty/imp in implant_list)
 		if(!imp)	continue
 		if(istype(imp, /obj/item/implant/loyalty))
-			for (var/mob/O in viewers(M, null))
-				O.show_message(SPAN_WARNING("\The [M] has been implanted by \the [src]."), 1)
+			M.visible_message(SPAN_WARNING("\The [M] has been implanted by \the [src]."), SPAN_WARNING("You have been implanted by \the [src]."))
 
 			if(imp.implanted(M))
 				imp.forceMove(M)

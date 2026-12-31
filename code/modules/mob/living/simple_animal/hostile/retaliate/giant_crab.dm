@@ -6,9 +6,9 @@
 	icon_dead = "bluecrab_dead"
 	mob_size = MOB_LARGE
 	turns_per_move = 5
-	response_help  = "pats"
-	response_disarm = "gently nudges"
-	response_harm   = "strikes"
+	response_help  = "patted"
+	response_disarm = "gently nudged"
+	response_harm   = "struck"
 	meat_amount = 12
 	can_escape = TRUE //snip snip
 	break_stuff_probability = 15

@@ -99,8 +99,7 @@
 		var/obj/item/I = target
 		I.forceMove(src)
 		loaded_item = I
-		for(var/mob/M in viewers())
-			M.show_message(text(SPAN_NOTICE("[user] adds the [I] to the [src].")), 1)
+		user.visible_message(SPAN_NOTICE("[user] adds \the [I] to \the [src]."), SPAN_NOTICE("You add \the [I] to \the [src]."))
 		desc = initial(desc) + "<br>It is holding \the [loaded_item]."
 		flick("portable_analyzer_load", src)
 		icon_state = "portable_analyzer_full"

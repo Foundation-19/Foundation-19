@@ -26,9 +26,9 @@
 	var/turns_per_move = 1
 	var/turns_since_move = 0
 	//Interaction
-	var/response_help   = "tries to help"
-	var/response_disarm = "tries to disarm"
-	var/response_harm   = "tries to hurt"
+	var/response_help   = "tried to help"
+	var/response_disarm = "tried to disarm"
+	var/response_harm   = "tried to hurt"
 	var/can_escape = FALSE // 'smart' simple animals such as human enemies, or things small, big, sharp or strong enough to power out of a net
 
 	//Temperature effect

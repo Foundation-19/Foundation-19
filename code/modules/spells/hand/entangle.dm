@@ -16,6 +16,7 @@
 	hud_state = "wiz_entangle"
 	cast_sound = 'sounds/magic/staff_door.ogg'
 	show_message = " points towards the ground, causing plants to erupt"
+	self_show_message = " point towards the ground, causing plants to erupt"
 	var/datum/seed/seed
 
 	spell_cost = 2

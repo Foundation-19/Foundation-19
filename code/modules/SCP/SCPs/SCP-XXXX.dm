@@ -159,14 +159,24 @@
 	if(!(gun in H) || get_dist(owner, H) > 1)
 		to_chat(owner, SPAN_WARNING("[H] carries a weapon. [guide] commands you to take it."))
 		return
-	owner.visible_message(SPAN_DANGER("[owner] lunges at [H], trying to wrest [gun] away! \"Let go, in the name of God let go!\""), SPAN_USERDANGER("You must take the weapon. [guide] commands it."))
+	owner.visible_message(
+		SPAN_DANGER("[owner] lunges at [H], trying to wrest [gun] away! \"Let go, in the name of God let go!\""),
+		SPAN_USERDANGER("You must take the weapon. [guide] commands it."),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_DANGER("[owner] lunges at you, trying to wrest [gun] away! \"Let go, in the name of God let go!\""), VISIBLE_MESSAGE)
 	owner.do_attack_animation(H)
 	playsound(get_turf(owner), 'sounds/weapons/thudswoosh.ogg', 40, TRUE)
 	// The struggle: 25% to knock the weapon loose, always a scuffle.
 	if(prob(25))
 		H.drop_from_inventory(gun)
 		gun.forceMove(get_turf(H))
-		owner.visible_message(SPAN_DANGER("[gun] is wrested from [H]'s grip!"))
+		owner.visible_message(
+			SPAN_DANGER("[gun] is wrested from [H]'s grip!"),
+			SPAN_DANGER("You wrest [gun] from [H]'s grip!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("[gun] is wrested from your grip!"), VISIBLE_MESSAGE)
 		// Jameson dumped the weapons in trash bins afterwards.
 		if(prob(50) && owner.put_in_hands(gun))
 			addtimer(CALLBACK(src, PROC_REF(dump_weapon), gun), 10 SECONDS)

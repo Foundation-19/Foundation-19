@@ -631,7 +631,13 @@
 			if(G.affecting == M)
 				continue
 			if(prob(25))
-				visible_message(SPAN_WARNING("\The [src] fails to pull \the [M] away from \the [G.affecting]!"), SPAN_WARNING("You fail to pull \the [M] away from \the [G.affecting]!"))
+				visible_message(
+					SPAN_WARNING("\The [src] fails to pull \the [M] away from \the [G.affecting]!"),
+					SPAN_WARNING("You fail to pull \the [M] away from \the [G.affecting]!"),
+					exclude_mobs = list(M, G.affecting)
+				)
+				M.show_message(SPAN_WARNING("\The [src] fails to pull you away from \the [G.affecting]!"), VISIBLE_MESSAGE)
+				G.affecting.show_message(SPAN_WARNING("\The [src] fails to pull \the [M] away from you!"), VISIBLE_MESSAGE)
 				return
 			qdel(G) // a grab held from the far end of a pull would never break on its own~
 

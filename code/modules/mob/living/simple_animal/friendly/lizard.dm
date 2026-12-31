@@ -9,9 +9,9 @@
 	health = 5
 	maxHealth = 5
 	natural_weapon = /obj/item/natural_weapon/bite/weak
-	response_help  = "pets"
-	response_disarm = "shoos"
-	response_harm   = "stomps on"
+	response_help  = "petted"
+	response_disarm = "shooed"
+	response_harm   = "stomped on"
 	mob_size = MOB_MINISCULE
 	possession_candidate = 1
 	can_escape = TRUE

@@ -278,7 +278,12 @@
 	var/turf/T = pick_area_turf(pocket_dimension_area_type, list(GLOBAL_PROC_REF(not_turf_contains_dense_objects)))
 	if(!istype(T)) // Fail-safe
 		T = get_turf(src)
-	visible_message(SPAN_DANGER("[L] is warped away!"))
+	visible_message(
+		SPAN_DANGER("[L] is warped away!"),
+		SPAN_DANGER("You warp [L] away!"),
+		exclude_mobs = list(L)
+	)
+	L.show_message(SPAN_DANGER("You are warped away!"), VISIBLE_MESSAGE)
 	playsound(L, pick('sounds/scp/106/decay1.ogg', 'sounds/scp/106/decay2.ogg', 'sounds/scp/106/decay3.ogg'), 50, TRUE)
 	if(L.buckled)
 		L.buckled.unbuckle_mob()

@@ -596,7 +596,11 @@
 		return 0
 	spawn(0)
 		throw_item.throw_at(target, rand(1,2), 3)
-	src.visible_message(SPAN_WARNING("\The [src] launches \a [throw_item] at \the [target]!"))
+	visible_message(
+		SPAN_WARNING("\The [src] launches \a [throw_item] at \the [target]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_WARNING("\The [src] launches \a [throw_item] at you!"), VISIBLE_MESSAGE)
 	return 1
 
 /*

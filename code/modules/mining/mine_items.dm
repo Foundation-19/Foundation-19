@@ -2110,9 +2110,13 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 /obj/item/kinetic_analyzer/afterattack(atom/target, mob/living/user, proximity, params)
 	if(!user || !target)
 		return ..()
+	var/mob/target_mob = ismob(target) && target != user ? target : null // null unless it is another mob~
 	user.visible_message(
 		SPAN_WARNING("\The [user] scans \the [target] with \the [src]."),
-		SPAN_INFO("You scan \the [target] with \the [src]."))
+		SPAN_INFO("You scan \the [target] with \the [src]."),
+		exclude_mobs = list(target_mob)
+	)
+	target_mob?.show_message(SPAN_WARNING("\The [user] scans you with \the [src]."), VISIBLE_MESSAGE)
 	flick("kinetic_analyzer_scan", src)
 	if(istype(target, /obj/item/gun/custom_ka))
 		playsound(src, 'sounds/machines/ping.ogg', 10, 1)

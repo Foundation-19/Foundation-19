@@ -11,9 +11,9 @@
 	turns_per_move = 5
 	speak_emote = list("purrs", "meows", "chirps")
 
-	response_help = "strokes"
-	response_disarm = "gently pushes aside"
-	response_harm = "kicks"
+	response_help = "stroked"
+	response_disarm = "gently pushed aside"
+	response_harm = "kicked"
 
 	minbodytemp = 223		//Below -50 Degrees Celsius
 	maxbodytemp = 323	//Above 50 Degrees Celsius

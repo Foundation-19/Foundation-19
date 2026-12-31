@@ -4,9 +4,9 @@
 	desc = "A small, quivering sluglike creature."
 	speak_emote = list("chirrups")
 	// emote_hear = list("chirrups")
-	response_help  = "pokes"
-	response_disarm = "prods"
-	response_harm   = "stomps on"
+	response_help  = "poked"
+	response_disarm = "prodded"
+	response_harm   = "stomped on"
 	icon_state = "brainslug"
 	item_state = "voxslug" // For the lack of a better sprite...
 	icon_living = "brainslug"

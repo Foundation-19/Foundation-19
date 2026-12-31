@@ -50,8 +50,11 @@
 		if(WT.remove_fuel(0,user))
 			var/obj/item/stack/material/steel/new_item = new(usr.loc)
 			new_item.add_to_stacks(usr)
-			for (var/mob/M in viewers(src))
-				M.show_message(SPAN_NOTICE("[src] is shaped into metal by [user.name] with the weldingtool."), 3, SPAN_NOTICE("You hear welding."), 2)
+			user.visible_message(
+				SPAN_NOTICE("[src] is shaped into metal by [user.name] with the weldingtool."),
+				SPAN_NOTICE("You shape [src] into metal with the weldingtool."),
+				SPAN_NOTICE("You hear welding.")
+			)
 			var/obj/item/stack/material/rods/R = src
 			src = null
 			var/replace = (user.get_inactive_hand()==R)

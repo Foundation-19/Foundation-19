@@ -184,9 +184,14 @@
 				return
 
 			T.take_blood(src, amount)
-			to_chat(user, SPAN_NOTICE("You take a blood sample from [target]."))
-			for(var/mob/O in viewers(4, user))
-				O.show_message(SPAN_NOTICE("[user] takes a blood sample from [target]."), 1)
+			user.visible_message(
+				SPAN_NOTICE("[user] takes a blood sample from [T]."),
+				SPAN_NOTICE("You take a blood sample from [T]."),
+				range = 4,
+				exclude_mobs = T == user ? null : list(T)
+			)
+			if(T != user)
+				T.show_message(SPAN_NOTICE("[user] takes a blood sample from you."), VISIBLE_MESSAGE)
 
 			if(ishuman(target))
 				var/mob/living/carbon/human/H = target
@@ -328,8 +333,12 @@
 			return
 
 		if (target != user && H.get_blocked_ratio(target_zone, BRUTE, damage_flags=DAM_SHARP) > 0.1 && prob(50))
-			for(var/mob/O in viewers(world.view, user))
-				O.show_message(text(SPAN_DANGER("[user] tries to stab [target] in \the [hit_area] with [src.name], but the attack is deflected by armor!")), 1)
+			user.visible_message(
+				SPAN_DANGER("[user] tries to stab [target] in \the [hit_area] with [src.name], but the attack is deflected by armor!"),
+				SPAN_DANGER("You try to stab [target] in \the [hit_area] with [src.name], but the attack is deflected by armor!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_DANGER("[user] tries to stab you in \the [hit_area] with [src.name], but the attack is deflected by your armor!"), VISIBLE_MESSAGE)
 			qdel(src)
 
 			admin_attack_log(user, target, "Attacked using \a [src]", "Was attacked with \a [src]", "used \a [src] to attack")

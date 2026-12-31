@@ -77,7 +77,10 @@
 	patient.adjustToxLoss(20)
 	apply_damage_type(patient, 20, DAMAGE_CORE_BURN)
 	to_chat(patient, SPAN_NOTICE("A soothing wave washes over you. Your cells feel stable again."))
-	visible_message(SPAN_NOTICE("[src] stabilizes [patient]'s cellular structure."))
+	visible_message(
+		SPAN_NOTICE("[src] stabilizes [patient]'s cellular structure."),
+		exclude_mobs = list(patient)
+	)
 	hook_scp_recontainment("427", list(user, patient))
 
 /obj/machinery/scp3199_cryo_unit
@@ -122,7 +125,10 @@
 	cooldown = world.time + cooldown_time
 	target.adjustBrainLoss(15)
 	to_chat(target, SPAN_WARNING("A sharp pain lances through your skull! Your memories of... something... fade away."))
-	visible_message(SPAN_NOTICE("[src] activates, cleansing [target]'s memetic contamination."))
+	visible_message(
+		SPAN_NOTICE("[src] activates, cleansing [target]'s memetic contamination."),
+		exclude_mobs = list(target)
+	)
 	for(var/obj/item/device/scp1471/phone in target)
 		phone.manifestation_level = max(0, phone.manifestation_level - 50)
 		phone.view_count = max(0, phone.view_count - 5)

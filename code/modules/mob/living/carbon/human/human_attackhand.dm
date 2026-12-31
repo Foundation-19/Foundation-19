@@ -399,24 +399,28 @@
 	if(istype(l_hand, /obj/item/grab))
 		var/obj/item/grab/lgrab = l_hand
 		if(lgrab.affecting)
+			var/mob/other_mob = lgrab.affecting == user ? null : lgrab.affecting // null when it was the user who broke free~
 			user.visible_message(
 				SPAN_DANGER("[user] has broken [src]'s grip on [lgrab.affecting]!"),
-				SPAN_DANGER("You have broken [src]'s grip on [lgrab.affecting]!"),
-				exclude_mobs = list(src)
+				SPAN_DANGER("You have broken [src]'s grip on [other_mob || "you"]!"),
+				exclude_mobs = list(src, other_mob)
 			)
 			show_message(SPAN_DANGER("[user] has broken your grip on [lgrab.affecting]!"), VISIBLE_MESSAGE)
+			other_mob?.show_message(SPAN_DANGER("[user] has broken [src]'s grip on you!"), VISIBLE_MESSAGE)
 			success = 1
 		spawn(1)
 			qdel(lgrab)
 	if(istype(r_hand, /obj/item/grab))
 		var/obj/item/grab/rgrab = r_hand
 		if(rgrab.affecting)
+			var/mob/other_mob = rgrab.affecting == user ? null : rgrab.affecting // null when it was the user who broke free~
 			user.visible_message(
 				SPAN_DANGER("[user] has broken [src]'s grip on [rgrab.affecting]!"),
-				SPAN_DANGER("You have broken [src]'s grip on [rgrab.affecting]!"),
-				exclude_mobs = list(src)
+				SPAN_DANGER("You have broken [src]'s grip on [other_mob || "you"]!"),
+				exclude_mobs = list(src, other_mob)
 			)
 			show_message(SPAN_DANGER("[user] has broken your grip on [rgrab.affecting]!"), VISIBLE_MESSAGE)
+			other_mob?.show_message(SPAN_DANGER("[user] has broken [src]'s grip on you!"), VISIBLE_MESSAGE)
 			success = 1
 		spawn(1)
 			qdel(rgrab)

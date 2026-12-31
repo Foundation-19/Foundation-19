@@ -131,7 +131,7 @@
 		return
 	if(user)
 		user.put_in_hands(src)
-		airlock.visible_message("\The [user] removes \the [src] from \the [airlock]!")
+		user.visible_message("\The [user] removes \the [src] from \the [airlock]!", "You remove \the [src] from \the [airlock]!")
 	else
 		dropInto(loc)
 	airlock.brace = null

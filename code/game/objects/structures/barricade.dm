@@ -125,4 +125,5 @@
 		damage_holder = (damage / 4)
 
 	victim.apply_damage(damage_holder, BRUTE, target_zone, damage_flags = DAM_SHARP, used_weapon = src)
-	visible_message(SPAN_DANGER("\The [victim] is [pick(poke_description)] by \the [src]!"))
+	var/poke = pick(poke_description)
+	victim.visible_message(SPAN_DANGER("\The [victim] is [poke] by \the [src]!"), SPAN_DANGER("You are [poke] by \the [src]!"))

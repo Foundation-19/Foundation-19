@@ -6,9 +6,9 @@
 	icon_dead = "clown_dead"
 	icon_gib = "clown_gib"
 	turns_per_move = 5
-	response_help = "pokes"
-	response_disarm = "gently pushes aside"
-	response_harm = "hits"
+	response_help = "poked"
+	response_disarm = "gently pushed aside"
+	response_harm = "hit"
 	a_intent = I_HURT
 	maxHealth = 75
 	health = 75

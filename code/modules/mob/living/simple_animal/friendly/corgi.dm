@@ -8,9 +8,9 @@
 	icon_dead = "corgi_dead"
 	speak_emote = list("barks", "woofs")
 	turns_per_move = 10
-	response_help  = "pets"
-	response_disarm = "bops"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "bopped"
+	response_harm   = "kicked"
 	see_in_dark = 5
 	mob_size = 8
 	possession_candidate = 1
@@ -36,9 +36,9 @@
 	desc = "It's a corgi."
 	var/turns_since_scan = 0
 	var/obj/movement_target
-	response_help  = "pets"
-	response_disarm = "bops"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "bopped"
+	response_harm   = "kicked"
 
 /mob/living/simple_animal/friendly/corgi/Ian/Life()
 	. = ..()
@@ -99,9 +99,12 @@
 /mob/living/simple_animal/friendly/corgi/attackby(obj/item/O as obj, mob/user as mob)  //Marker -Agouri
 	if(istype(O, /obj/item/newspaper))
 		if(!stat)
-			for(var/mob/M in viewers(user, null))
-				if ((M.client && can_see()))
-					M.show_message(SPAN_NOTICE("[user] baps [name] on the nose with the rolled up [O]"))
+			user.visible_message(
+				SPAN_NOTICE("[user] baps [name] on the nose with the rolled up [O]"),
+				SPAN_NOTICE("You bap [name] on the nose with the rolled up [O]"),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_NOTICE("[user] baps you on the nose with the rolled up [O]"), VISIBLE_MESSAGE)
 			spawn(0)
 				for(var/i in list(1,2,4,8,4,2,1,2))
 					setDir(i)
@@ -157,9 +160,9 @@
 	icon_state = "lisa"
 	icon_living = "lisa"
 	icon_dead = "lisa_dead"
-	response_help  = "pets"
-	response_disarm = "bops"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "bopped"
+	response_harm   = "kicked"
 	var/turns_since_scan = 0
 	var/puppies = 0
 

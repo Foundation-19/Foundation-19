@@ -7,9 +7,17 @@
 		return
 	var/obj/O = get_targeted_organ()
 	if(affecting != assailant)
-		visible_message(SPAN_WARNING("[assailant] has grabbed [affecting]'s [O.name]!"))
+		assailant.visible_message(
+			SPAN_WARNING("[assailant] has grabbed [affecting]'s [O.name]!"),
+			SPAN_WARNING("You have grabbed [affecting]'s [O.name]!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_WARNING("[assailant] has grabbed your [O.name]!"), VISIBLE_MESSAGE)
 	else
-		visible_message(SPAN_NOTICE("[assailant] has grabbed [assailant.p_their()] [O.name]!"))
+		assailant.visible_message(
+			SPAN_NOTICE("[assailant] has grabbed [assailant.p_their()] [O.name]!"),
+			SPAN_NOTICE("You have grabbed your [O.name]!")
+		)
 
 	if(!(affecting.a_intent == I_HELP))
 		upgrade(TRUE)

@@ -6,7 +6,7 @@
 	icon_living = "white_night"
 	icon_dead = "white_night"
 	speak_emote = list("proclaims")
-	response_harm = "strikes"
+	response_harm = "struck"
 	faction = "apostle"
 
 	default_pixel_x = -16

@@ -8,9 +8,9 @@
 	icon_gib = "pine_1"
 	turns_per_move = 5
 	meat_type = /obj/item/reagent_containers/food/snacks/fish
-	response_help = "brushes"
-	response_disarm = "pushes"
-	response_harm = "hits"
+	response_help = "brushed"
+	response_disarm = "pushed"
+	response_harm = "hit"
 	movement_cooldown = 4
 	maxHealth = 250
 	health = 250

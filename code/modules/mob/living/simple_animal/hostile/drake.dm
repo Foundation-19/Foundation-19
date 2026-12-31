@@ -7,9 +7,9 @@
 	icon_dead = "drake_dead"
 	mob_size = MOB_LARGE
 	speak_emote = list("hisses")
-	response_help  = "pats"
-	response_disarm = "nudges"
-	response_harm   = "strikes"
+	response_help  = "patted"
+	response_disarm = "nudged"
+	response_harm   = "struck"
 	break_stuff_probability = 15
 	faction = "drakes"
 	pry_time = 4 SECONDS

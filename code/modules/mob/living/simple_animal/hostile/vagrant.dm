@@ -10,9 +10,9 @@
 	health = 20
 	movement_cooldown = 4
 	turns_per_move = 4
-	response_help = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm = "hits"
+	response_help = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm = "hit"
 	break_stuff_probability = 0
 	faction = "vagrant"
 	harm_intent_damage = 3

@@ -19,8 +19,13 @@
 			R.adjustFireLoss(-15)
 			R.updatehealth()
 			use(1)
-			user.visible_message(SPAN_NOTICE("\The [user] applied some [src] on [R]'s damaged areas."),\
-				SPAN_NOTICE("You apply some [src] at [R]'s damaged areas."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] applied some [src] on [R]'s damaged areas."),
+				SPAN_NOTICE("You apply some [src] on [R]'s damaged areas."),
+				exclude_mobs = R == user ? null : list(R)
+			)
+			if(R != user)
+				R.show_message(SPAN_NOTICE("\The [user] applied some [src] on your damaged areas."), VISIBLE_MESSAGE)
 		else
 			to_chat(user, SPAN_NOTICE("All [R]'s systems are nominal."))
 

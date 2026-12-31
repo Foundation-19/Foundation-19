@@ -7,7 +7,12 @@
 	if(!(. = ..()))
 		return
 	assailant.unEquip(assailant.get_inactive_hand())
-	visible_message(SPAN_WARNING("[assailant] has nabbed [affecting] passively!"))
+	assailant.visible_message(
+		SPAN_WARNING("[assailant] has nabbed [affecting] passively!"),
+		SPAN_WARNING("You have nabbed [affecting] passively!"),
+		exclude_mobs = list(affecting)
+	)
+	affecting.show_message(SPAN_WARNING("[assailant] has nabbed you passively!"), VISIBLE_MESSAGE)
 
 /datum/grab/nab
 

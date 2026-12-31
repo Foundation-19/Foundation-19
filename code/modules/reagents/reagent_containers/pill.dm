@@ -73,13 +73,11 @@
 		if(!target.reagents.total_volume)
 			to_chat(user, SPAN_NOTICE("[target] is empty. Can't dissolve \the [src]."))
 			return
-		to_chat(user, SPAN_NOTICE("You dissolve \the [src] in [target]."))
 
 		if (reagents.should_admin_log())
 			admin_attacker_log(user, "spiked \a [target] with a pill. Reagents: [reagentlist()]")
 		reagents.trans_to(target, reagents.total_volume)
-		for(var/mob/O in viewers(2, user))
-			O.show_message(SPAN_WARNING("[user] puts something in \the [target]."), 1)
+		user.visible_message(SPAN_WARNING("[user] puts something in \the [target]."), SPAN_NOTICE("You dissolve \the [src] in \the [target]."), range = 2)
 		qdel(src)
 	return
 

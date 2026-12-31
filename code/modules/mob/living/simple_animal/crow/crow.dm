@@ -22,9 +22,9 @@
 
 	natural_weapon = /obj/item/natural_weapon/crow_claws
 
-	response_help  = "pets"
-	response_disarm = "gently moves aside"
-	response_harm   = "swats"
+	response_help  = "petted"
+	response_disarm = "gently moved aside"
+	response_harm   = "swatted"
 	universal_speak = TRUE
 	pass_flags = PASS_FLAG_TABLE
 

@@ -7,7 +7,7 @@
 	icon_dead = "antlion_dead"
 	mob_size = MOB_MEDIUM
 	speak_emote = list("clicks")
-	response_harm   = "strikes"
+	response_harm   = "struck"
 	faction = "antlions"
 	bleed_colour = COLOR_SKY_BLUE
 

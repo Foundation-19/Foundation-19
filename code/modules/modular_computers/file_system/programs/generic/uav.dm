@@ -303,7 +303,7 @@
 	return
 
 /obj/item/uav/attack_generic(mob/user, damage = 10, attack_message = "attacks")
-	visible_message(SPAN_DANGER("[user] [attack_message] \the [src]!"))
+	user.visible_message(SPAN_DANGER("[user] [attack_message] \the [src]!"), SPAN_DANGER("You attack \the [src]!"))
 	playsound(src, 'sounds/weapons/smash.ogg', 50, 1)
 	user.do_attack_animation(src)
 	health -= damage

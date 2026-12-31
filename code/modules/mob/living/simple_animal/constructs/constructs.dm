@@ -3,7 +3,7 @@
 	real_name = "Construct"
 	desc = ""
 	speak_emote = list("hisses")
-	response_help  = "thinks better of touching"
+	response_help  = "thought better of touching"
 	response_disarm = "flailed at"
 	response_harm   = "punched"
 	icon_dead = "shade_dead"
@@ -90,7 +90,7 @@
 	maxHealth = 250
 	health = 250
 	speak_emote = list("rumbles")
-	response_harm   = "harmlessly punches"
+	response_harm   = "harmlessly punched"
 	harm_intent_damage = 0
 	natural_weapon = /obj/item/natural_weapon/juggernaut
 	mob_size = MOB_LARGE
@@ -183,7 +183,7 @@
 	icon_living = "artificer"
 	maxHealth = 50
 	health = 50
-	response_harm = "viciously beaten"
+	response_harm = "viciously beat"
 	harm_intent_damage = 5
 	natural_weapon = /obj/item/natural_weapon/cult_builder
 	movement_cooldown = 4

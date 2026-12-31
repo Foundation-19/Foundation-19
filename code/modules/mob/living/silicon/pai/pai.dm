@@ -136,8 +136,12 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	to_chat(src, "<font color=green><b>Communication circuit overload. Shutting down and reloading communication circuits - speech and messaging functionality will be unavailable until the reboot is complete.</b></font>")
 	if(prob(20))
 		var/turf/T = get_turf_or_move(loc)
-		for (var/mob/M in viewers(T))
-			M.show_message(SPAN_WARNING("A shower of sparks spray from [src]'s inner workings."), 3, SPAN_WARNING("You hear and smell the ozone hiss of electrical sparks being expelled violently."), 2)
+		T.visible_message(
+			SPAN_WARNING("A shower of sparks spray from [src]'s inner workings."),
+			SPAN_WARNING("You hear and smell the ozone hiss of electrical sparks being expelled violently."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_WARNING("A shower of sparks spray from your inner workings."), VISIBLE_MESSAGE)
 		return death(0)
 
 	switch(pick(1,2,3))
@@ -190,8 +194,10 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 					affecting.implants -= card
 					H.visible_message(
 						SPAN_DANGER("\The [src] explodes out of \the [H]'s [affecting.name] in a shower of gore!"),
-						SPAN_DANGER("\The [src] explodes out of your [affecting.name] in a shower of gore!")
+						SPAN_DANGER("\The [src] explodes out of your [affecting.name] in a shower of gore!"),
+						exclude_mobs = list(src)
 					)
+					show_message(SPAN_DANGER("You explode out of \the [H]'s [affecting.name] in a shower of gore!"), VISIBLE_MESSAGE)
 					break
 		holder.drop_from_inventory(card)
 
@@ -202,8 +208,10 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	card.forceMove(src)
 	card.screen_loc = null
 	is_in_card = FALSE
-	var/turf/T = get_turf(src)
-	if(istype(T)) T.visible_message("<b>[src]</b> folds outwards, expanding into a mobile form.")
+	visible_message(
+		"<b>[src]</b> folds outwards, expanding into a mobile form.",
+		"You fold outwards, expanding into a mobile form."
+	)
 
 /mob/living/silicon/pai/verb/fold_up()
 	set category = "pAI Commands"
@@ -243,7 +251,11 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	is_in_card = TRUE
 	var/turf/T = get_turf(src)
 	if(istype(T))
-		T.visible_message("<b>[src]</b> neatly folds inwards, compacting down to a rectangular card.")
+		T.visible_message(
+			"<b>[src]</b> neatly folds inwards, compacting down to a rectangular card.",
+			exclude_mobs = list(src)
+		)
+		show_message("You neatly fold inwards, compacting down to a rectangular card.", VISIBLE_MESSAGE)
 
 /mob/living/silicon/pai/lay_down()
 	// Pass lying down or getting up to our pet human, if we're in a rig.

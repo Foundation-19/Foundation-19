@@ -12,9 +12,9 @@
 	maxHealth = 50
 	health = 50
 
-	response_help = "passes through"
-	response_disarm = "shoves"
-	response_harm = "hits"
+	response_help = "passed through"
+	response_disarm = "shoved"
+	response_harm = "hit"
 
 	attack_armor_pen = 5	//It's a horror from beyond, I ain't gotta explain 5 AP
 

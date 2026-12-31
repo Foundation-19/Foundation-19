@@ -417,15 +417,33 @@ The slots that you can use are found in items_clothing.dm and are the inventory 
 		switch(H.zone_sel.selecting)
 			if(BP_R_HAND)
 				if(U.has_organ(BP_R_HAND))
-					H.visible_message(SPAN_NOTICE("\The [H] shakes \the [U]'s hand."), SPAN_NOTICE("You shake \the [U]'s hand."))
+					H.visible_message(
+						SPAN_NOTICE("\The [H] shakes \the [U]'s hand."),
+						SPAN_NOTICE("You shake \the [U]'s hand."),
+						exclude_mobs = U == H ? null : list(U)
+					)
+					if(U != H)
+						U.show_message(SPAN_NOTICE("\The [H] shakes your hand."), VISIBLE_MESSAGE)
 					zonefound = TRUE
 			if(BP_L_HAND)
 				if(U.has_organ(BP_L_HAND))
-					H.visible_message(SPAN_NOTICE("\The [H] shakes \the [U]'s hand."), SPAN_NOTICE("You shake \the [U]'s hand."))
+					H.visible_message(
+						SPAN_NOTICE("\The [H] shakes \the [U]'s hand."),
+						SPAN_NOTICE("You shake \the [U]'s hand."),
+						exclude_mobs = U == H ? null : list(U)
+					)
+					if(U != H)
+						U.show_message(SPAN_NOTICE("\The [H] shakes your hand."), VISIBLE_MESSAGE)
 					zonefound = TRUE
 
 	if(!zonefound) //If they are not human or we don't have the specified body part, default to hugs
-		H.visible_message(SPAN_NOTICE("[H] hugs [target] to make [t_him] feel better!"), SPAN_NOTICE("You hug [target] to make [t_him] feel better!"))
+		H.visible_message(
+			SPAN_NOTICE("[H] hugs [target] to make [t_him] feel better!"),
+			SPAN_NOTICE("You hug [target] to make [t_him] feel better!"),
+			exclude_mobs = target == H ? null : list(target)
+		)
+		if(target != H)
+			target.show_message(SPAN_NOTICE("[H] hugs you to make you feel better!"), VISIBLE_MESSAGE)
 
 		if(H != target)
 			SEND_SIGNAL(H, COMSIG_GAVE_HUG, target)

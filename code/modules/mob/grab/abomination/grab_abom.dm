@@ -6,7 +6,12 @@
 	. = ..()
 	if(!.)
 		return
-	visible_message("<span class='warning'>[assailant] has grabbed [affecting] passively!</span>")
+	assailant.visible_message(
+		SPAN_WARNING("[assailant] has grabbed [affecting] passively!"),
+		SPAN_WARNING("You have grabbed [affecting] passively!"),
+		exclude_mobs = list(affecting)
+	)
+	affecting.show_message(SPAN_WARNING("[assailant] has grabbed you passively!"), VISIBLE_MESSAGE)
 
 /datum/grab/abomination
 	type_name = GRAB_ABOMINATION
@@ -114,7 +119,9 @@
 		target.visible_message(
 			SPAN_DANGER("[user] cuts [target]'s [damaging.name] open!"),
 			SPAN_USERDANGER("[user] cuts your [damaging.name] open!"),
-			)
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("You cut [target]'s [damaging.name] open!"), VISIBLE_MESSAGE)
 		admin_attack_log(user, target, "Cuts open their victim.", "Has been cut.", "cut")
 		return
 

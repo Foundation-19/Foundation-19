@@ -512,8 +512,12 @@ GLOBAL_LIST_EMPTY(available_ai_shells)
 			adjustBruteLoss(-30)
 			updatehealth()
 			add_fingerprint(user)
-			for(var/mob/O in viewers(user, null))
-				O.show_message(text(SPAN_WARNING("[user] has fixed some of the dents on [src]!")), 1)
+			user.visible_message(
+				SPAN_WARNING("[user] has fixed some of the dents on [src]!"),
+				SPAN_WARNING("You have fixed some of the dents on [src]!"),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_WARNING("[user] has fixed some of the dents on you!"), VISIBLE_MESSAGE)
 		else
 			to_chat(user, "Need more welding fuel!")
 			return
@@ -527,8 +531,13 @@ GLOBAL_LIST_EMPTY(available_ai_shells)
 			user.setClickCooldown(CLICK_CD_ATTACK)
 			adjustFireLoss(-30)
 			updatehealth()
-			for(var/mob/O in viewers(user, null))
-				O.show_message(text(SPAN_WARNING("[user] has fixed some of the burnt wires on [src]!")), 1)
+			user.visible_message(
+				SPAN_WARNING("[user] has fixed some of the burnt wires on [src]!"),
+				SPAN_WARNING("You have fixed some of the burnt wires on [src]!"),
+				exclude_mobs = src == user ? null : list(src)
+			)
+			if(src != user)
+				show_message(SPAN_WARNING("[user] has fixed some of your burnt wires!"), VISIBLE_MESSAGE)
 
 	else if(isCrowbar(W) && user.a_intent != I_HURT)	// crowbar means open or close the cover - we all know what a crowbar is by now
 		if(opened)

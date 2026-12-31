@@ -879,7 +879,10 @@
 	if(infection.infection_progress < 50)
 		target.remove_status_effect(/datum/status_effect/scp610_infection)
 		to_chat(target, SPAN_NOTICE("The burning in your flesh subsides. The infection has been purged!"))
-		visible_message(SPAN_NOTICE("[target]'s flesh stops writhing as the treatment takes effect."))
+		visible_message(
+			SPAN_NOTICE("[target]'s flesh stops writhing as the treatment takes effect."),
+			exclude_mobs = list(target)
+		)
 		return TRUE
 	else
 		to_chat(target, SPAN_WARNING("The infection has progressed too far for standard treatment!"))

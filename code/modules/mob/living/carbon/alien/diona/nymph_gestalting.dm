@@ -17,7 +17,11 @@
 
 	if(istype(loc, /obj/structure/diona_gestalt)) // Handle nymph katamari.
 		var/obj/structure/diona_gestalt/gestalt = loc
-		gestalt.visible_message(SPAN_NOTICE("\The [src] wriggles out of \the [gestalt] and plops to the ground."))
+		gestalt.visible_message(
+			SPAN_NOTICE("\The [src] wriggles out of \the [gestalt] and plops to the ground."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_NOTICE("You wriggle out of \the [gestalt] and plop to the ground."), VISIBLE_MESSAGE)
 		gestalt.shed_atom(src, TRUE, FALSE)
 		return
 
@@ -35,8 +39,9 @@
 				to_chat(H, "You feel a pang of loss as \the [src] splits away from your gestalt.")
 				H.visible_message(
 					"\The [src] wriggles out of the depths of \the [H] and plops to the ground.",
-					exclude_mobs = list(H)
+					exclude_mobs = list(H, src)
 				)
+				show_message("You wriggle out of the depths of \the [H] and plop to the ground.", VISIBLE_MESSAGE)
 				dropInto(loc)
 			return
 

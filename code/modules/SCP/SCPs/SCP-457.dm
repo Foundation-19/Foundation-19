@@ -1039,7 +1039,12 @@
 	fireball_cooldown = world.time + 20 SECONDS
 	ConsumeHeat(10)
 	var/damage = 5 + (current_heat / 4)
-	target.visible_message(SPAN_DANGER("A fireball from [src] strikes [target]!"), SPAN_USERDANGER("A fireball hits you!"))
+	target.visible_message(
+		SPAN_DANGER("A fireball from [src] strikes [target]!"),
+		SPAN_USERDANGER("A fireball hits you!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_DANGER("Your fireball strikes [target]!"), VISIBLE_MESSAGE)
 	target.apply_damage(damage, BURN)
 	if(CanIgnite(target))
 		target.adjust_fire_stacks(3)

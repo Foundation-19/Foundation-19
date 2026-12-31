@@ -8,9 +8,9 @@
 	speak_emote = list("brays")
 	turns_per_move = 5
 	see_in_dark = 6
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "kicked"
 	faction = "goat"
 	health = 40
 	natural_weapon = /obj/item/natural_weapon/hooves
@@ -100,9 +100,9 @@
 	speak_emote = list("moos","moos hauntingly")
 	turns_per_move = 5
 	see_in_dark = 6
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "kicked"
 	health = 50
 
 	meat_type = /obj/item/reagent_containers/food/snacks/meat/beef
@@ -169,9 +169,9 @@
 	speak_emote = list("baas","baas hauntingly")
 	turns_per_move = 5
 	see_in_dark = 6
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "kicked"
 	health = 50
 
 	meat_type = /obj/item/reagent_containers/food/snacks/meat
@@ -224,9 +224,9 @@
 	icon_gib = "chick_gib"
 	speak_emote = list("cheeps")
 	turns_per_move = 2
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "kicked"
 	health = 1
 	pass_flags = PASS_FLAG_TABLE | PASS_FLAG_GRILLE
 	mob_size = MOB_MINISCULE
@@ -268,9 +268,9 @@ var/global/chicken_count = 0
 	icon_dead = "chicken_dead"
 	speak_emote = list("clucks","croons")
 	turns_per_move = 3
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "kicked"
 	health = 10
 	pass_flags = PASS_FLAG_TABLE
 	mob_size = MOB_SMALL

@@ -681,20 +681,26 @@ GLOBAL_LIST_INIT(random_book_templates, list(
 		M.visible_message(
 			SPAN_DANGER("[user] smacks \the [M]'s lifeless corpse with \the [src]."),
 			SPAN_DANGER("[user] smacks your lifeless corpse with \the [src]."),
-			SPAN_NOTICE("You hear smacking.")
+			SPAN_NOTICE("You hear smacking."),
+			exclude_mobs = list(user)
 		)
+		user.show_message(SPAN_DANGER("You smack \the [M]'s lifeless corpse with \the [src]."), VISIBLE_MESSAGE, SPAN_NOTICE("You hear smacking."), AUDIBLE_MESSAGE)
 	else if(L in M.languages)
 		M.visible_message(
 			SPAN_DANGER("[user] beats \the [M] over the head with \the [src]!"),
 			SPAN_DANGER("[user] beats you over the head with \the [src]!"),
-			SPAN_NOTICE("You hear smacking.")
+			SPAN_NOTICE("You hear smacking."),
+			exclude_mobs = list(user)
 		)
+		user.show_message(SPAN_DANGER("You beat \the [M] over the head with \the [src]!"), VISIBLE_MESSAGE, SPAN_NOTICE("You hear smacking."), AUDIBLE_MESSAGE)
 	else
 		M.visible_message(
 			SPAN_NOTICE("[user] teaches \the [M] by beating \the [M] over the head with \the [src]!"),
 			SPAN_NOTICE("As [user] hits you with \the [src], [flavour_text]."),
-			SPAN_NOTICE("You hear smacking.")
+			SPAN_NOTICE("You hear smacking."),
+			exclude_mobs = list(user)
 		)
+		user.show_message(SPAN_NOTICE("You teach \the [M] by beating \the [M] over the head with \the [src]!"), VISIBLE_MESSAGE, SPAN_NOTICE("You hear smacking."), AUDIBLE_MESSAGE)
 		M.add_language(L.name)
 		use_charge(user)
 	return TRUE

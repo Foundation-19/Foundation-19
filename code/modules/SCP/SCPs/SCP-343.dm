@@ -298,7 +298,12 @@
 	if(target.sanity)
 		target.sanity.adjust_sanity(25, "scp343_cleanse")
 		target.sanity.hallucination_level = 0
-	target.visible_message(SPAN_NOTICE("\The [src] lays a hand on [target], and a calm light washes their afflictions away."), SPAN_NOTICE("A warm, weightless calm washes over you. Your afflictions are gone."))
+	target.visible_message(
+		SPAN_NOTICE("\The [src] lays a hand on [target], and a calm light washes their afflictions away."),
+		SPAN_NOTICE("A warm, weightless calm washes over you. Your afflictions are gone."),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_NOTICE("You lay a hand on [target], and a calm light washes their afflictions away."), VISIBLE_MESSAGE)
 	hook_scp_interaction("343", src, "cleansed [target.real_name]")
 
 /mob/living/carbon/human/scp343/verb/divine_step()

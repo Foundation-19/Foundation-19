@@ -338,8 +338,11 @@
 				user.put_in_hands(recharging_atom)
 				user.visible_message(
 					SPAN_NOTICE("\The [user] pops \the [recharging_atom] out of \the [src]'s recharging port."),
-					SPAN_NOTICE("You pop \the [recharging_atom] out of \the [src]'s recharging port.")
+					SPAN_NOTICE("You pop \the [recharging_atom] out of \the [src]'s recharging port."),
+					exclude_mobs = src == user ? null : list(src)
 				)
+				if(src != user)
+					show_message(SPAN_NOTICE("\The [user] pops \the [recharging_atom] out of your recharging port."), VISIBLE_MESSAGE)
 			recharging = null
 			return TRUE
 		if(try_remove_cargo(user))
@@ -356,8 +359,11 @@
 			recharge_complete = FALSE
 			user.visible_message(
 				SPAN_NOTICE("\The [user] slots \the [W] into \the [src]'s recharging port."),
-				SPAN_NOTICE("You slot \the [W] into \the [src]'s recharging port.")
+				SPAN_NOTICE("You slot \the [W] into \the [src]'s recharging port."),
+				exclude_mobs = src == user ? null : list(src)
 			)
+			if(src != user)
+				show_message(SPAN_NOTICE("\The [user] slots \the [W] into your recharging port."), VISIBLE_MESSAGE)
 		return TRUE
 	return ..()
 
@@ -460,8 +466,10 @@
 			else if(user)
 				user.visible_message(
 					SPAN_NOTICE("\The [user] pulls \the [ejecting] from \the [src]'s cargo compartment."),
-					SPAN_NOTICE("You pull \the [ejecting] from \the [src]'s cargo compartment.")
+					SPAN_NOTICE("You pull \the [ejecting] from \the [src]'s cargo compartment."),
+					exclude_mobs = list(src)
 				)
+				show_message(SPAN_NOTICE("\The [user] pulls \the [ejecting] from your cargo compartment."), VISIBLE_MESSAGE)
 
 /mob/living/silicon/robot/platform/proc/try_remove_cargo(mob/user)
 	var/obj/item/robot_module/robot/platform/thinktank_module = module

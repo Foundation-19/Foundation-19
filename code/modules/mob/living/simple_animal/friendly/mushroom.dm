@@ -8,9 +8,9 @@
 	turns_per_move = 1
 	maxHealth = 5
 	health = 5
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "whacks"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "whacked"
 	harm_intent_damage = 5
 	pass_flags = PASS_FLAG_TABLE
 

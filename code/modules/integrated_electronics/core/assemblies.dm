@@ -401,10 +401,13 @@
 	. = ..()
 	for(var/obj/item/integrated_circuit/input/S in assembly_components)
 		if(S.sense(target,user,proximity))
+			var/mob/target_mob = ismob(target) && target != user ? target : null // null unless it is another mob~
 			if(proximity)
-				user.visible_message(SPAN_NOTICE("\The [user] waves \the [src] around \the [target]."), SPAN_NOTICE("You wave \the [src] around \the [target]."))
+				user.visible_message(SPAN_NOTICE("\The [user] waves \the [src] around \the [target]."), SPAN_NOTICE("You wave \the [src] around \the [target]."), exclude_mobs = list(target_mob))
+				target_mob?.show_message(SPAN_NOTICE("\The [user] waves \the [src] around you."), VISIBLE_MESSAGE)
 			else
-				user.visible_message(SPAN_NOTICE("\The [user] points \the [src] towards \the [target]."), SPAN_NOTICE("You point \the [src] towards \the [target]."))
+				user.visible_message(SPAN_NOTICE("\The [user] points \the [src] towards \the [target]."), SPAN_NOTICE("You point \the [src] towards \the [target]."), exclude_mobs = list(target_mob))
+				target_mob?.show_message(SPAN_NOTICE("\The [user] points \the [src] towards you."), VISIBLE_MESSAGE)
 
 
 /obj/item/device/electronic_assembly/attackby(obj/item/I, mob/living/user)

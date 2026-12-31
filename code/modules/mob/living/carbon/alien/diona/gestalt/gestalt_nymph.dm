@@ -18,7 +18,12 @@
 	if(!istype(chirp))
 		return
 	if(!silent)
-		visible_message(SPAN_NOTICE("\The [chirp] is engulfed by \the [src]."))
+		var/mob/engulfed_mob = ismob(chirp) ? chirp : null // null for items~
+		visible_message(
+			SPAN_NOTICE("\The [chirp] is engulfed by \the [src]."),
+			exclude_mobs = list(engulfed_mob)
+		)
+		engulfed_mob?.show_message(SPAN_NOTICE("You are engulfed by \the [src]."), VISIBLE_MESSAGE)
 	if(istype(chirp, /mob/living/carbon/alien/diona))
 		nymphs[chirp] = TRUE
 		queue_icon_update()
@@ -40,7 +45,12 @@
 			update_nymphs = TRUE
 		shedding.dropInto(loc)
 		if(!silent)
-			visible_message(SPAN_DANGER("\The [shedding] splits away from \the [src]!"))
+			var/mob/shedding_mob = ismob(shedding) ? shedding : null // null for items~
+			visible_message(
+				SPAN_DANGER("\The [shedding] splits away from \the [src]!"),
+				exclude_mobs = list(shedding_mob)
+			)
+			shedding_mob?.show_message(SPAN_DANGER("You split away from \the [src]!"), VISIBLE_MESSAGE)
 		if(forcefully)
 			shedding.throw_at(get_edge_target_turf(src,pick(GLOB.alldirs)),rand(1,3),rand(3,5))
 		if(update_nymphs)

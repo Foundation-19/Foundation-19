@@ -6,7 +6,12 @@
 	. = ..()
 	if(!.)
 		return
-	visible_message(SPAN_WARNING("[assailant] has grabbed [affecting] passively!"))
+	assailant.visible_message(
+		SPAN_WARNING("[assailant] has grabbed [affecting] passively!"),
+		SPAN_WARNING("You have grabbed [affecting] passively!"),
+		exclude_mobs = list(affecting)
+	)
+	affecting.show_message(SPAN_WARNING("[assailant] has grabbed you passively!"), VISIBLE_MESSAGE)
 
 /datum/grab/plague_doctor
 	type_name = GRAB_PLAGUE_DOCTOR

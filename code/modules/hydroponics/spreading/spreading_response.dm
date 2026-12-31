@@ -87,7 +87,7 @@
 		if(H.species.species_flags & SPECIES_FLAG_NO_TANGLE)
 			return
 		if(victim.loc != loc && istype(H.shoes, /obj/item/clothing/shoes/magboots) && (H.shoes.item_flags & ITEM_FLAG_NOSLIP) || H.species.check_no_slip(H))
-			visible_message(
+			victim.visible_message(
 				SPAN_WARNING("Tendrils lash to drag \the [victim] but \the [src] can't pull them across the ground!"),
 				SPAN_WARNING("Tendrils lash to drag you but \the [src] can't pull you across the ground!")
 			)

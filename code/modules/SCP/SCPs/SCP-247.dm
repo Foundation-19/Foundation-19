@@ -10,9 +10,9 @@
 	maxHealth = 300
 	health = 300
 
-	response_help = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm = "hits"
+	response_help = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm = "hit"
 
 	harm_intent_damage = 5
 

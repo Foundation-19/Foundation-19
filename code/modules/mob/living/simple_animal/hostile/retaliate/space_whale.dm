@@ -26,9 +26,9 @@
 
 	faction = "whales"
 	natural_weapon = /obj/item/natural_weapon/whalebone
-	response_help = "strokes"
-	response_disarm = "bumps"
-	response_harm = "strikes"
+	response_help = "stroked"
+	response_disarm = "bumped"
+	response_harm = "struck"
 
 	natural_armor = list(melee = ARMOR_MELEE_RESISTANT,
 						bullet = ARMOR_BALLISTIC_SMALL)

@@ -98,7 +98,12 @@
 				if(isliving(M))
 					var/mob/living/LL = M
 					LL.Weaken(3)
-					LL.visible_message(SPAN_NOTICE("[M] seems to calm down momentarily near [src]."))
+					LL.visible_message(
+						SPAN_NOTICE("[M] seems to calm down momentarily near [src]."),
+						SPAN_NOTICE("You calm down momentarily near [src]."),
+						exclude_mobs = list(src)
+					)
+					show_message(SPAN_NOTICE("[M] seems to calm down momentarily near you."), VISIBLE_MESSAGE)
 				if(M.SCP.designation == "049" && ishuman(M))
 					to_chat(M, SPAN_NOTICE("The Pestilence... it feels less pressing near this creature."))
 				if(M.SCP.designation == "082")
@@ -187,9 +192,12 @@
 /mob/living/scp999/attack_hand(mob/living/L)
 	if(ishuman(L) && L.a_intent == I_HELP && stat != DEAD)
 		var/mob/living/carbon/human/H = L
-		H.visible_message(\
-			SPAN_NOTICE("[H] pats [src], which ripples happily around their hand!"),\
-			SPAN_NOTICE("You pat [src]. It feels like touching a warm, wobbly pillow."))
+		H.visible_message(
+			SPAN_NOTICE("[H] pats [src], which ripples happily around their hand!"),
+			SPAN_NOTICE("You pat [src]. It feels like touching a warm, wobbly pillow."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_NOTICE("[H] pats you, and you ripple happily around their hand!"), VISIBLE_MESSAGE)
 		H.make_reagent(3, /datum/reagent/medicine/antidepressant/anomalous_happiness)
 		H.adjust_sanity(2, "scp999")
 		playsound(loc, 'sounds/effects/refill.ogg', 25, TRUE)
