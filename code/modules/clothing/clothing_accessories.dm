@@ -124,29 +124,37 @@
 
 	A.on_removed(user)
 	accessories -= A
+	if(!length(get_removable_accessories()))
+		verbs -= /obj/item/clothing/proc/removetie_verb
 	update_accessory_slowdown()
 	update_clothing_icon()
+
+/obj/item/clothing/proc/get_removable_accessories()
+	. = list()
+	for(var/obj/item/clothing/accessory/A in accessories)
+		if(A.removable)
+			. += A
+
+// Asks user which of these accessories they mean, with a radial menu around anchor; a lone accessory is picked without asking.
+/obj/item/clothing/proc/choose_accessory(mob/user, atom/anchor, list/choices)
+	if(length(choices) <= 1)
+		return length(choices) ? choices[1] : null
+	var/list/options = list()
+	for(var/obj/item/clothing/accessory/A in choices)
+		options[A] = A
+	return show_radial_menu(user, anchor, options, radius = 42, require_near = TRUE)
 
 /obj/item/clothing/proc/removetie_verb()
 	set name = "Remove Accessory"
 	set category = "Object"
 	set src in usr
-	if(!istype(usr, /mob/living)) return
-	if(usr.stat) return
-	if(!accessories.len) return
-	var/obj/item/clothing/accessory/A
-	var/list/removables = list()
-	for(var/obj/item/clothing/accessory/ass in accessories)
-		if(ass.removable)
-			removables |= ass
-	if(accessories.len > 1)
-		A = input("Select an accessory to remove from [src]") as null|anything in removables
-	else
-		A = accessories[1]
-	src.remove_accessory(usr,A)
-	removables -= A
-	if(!removables.len)
-		src.verbs -= /obj/item/clothing/proc/removetie_verb
+	if(!isliving(usr) || usr.stat)
+		return
+	var/obj/item/clothing/accessory/A = choose_accessory(usr, usr, get_removable_accessories())
+	// the clothing may have left them while the menu was open.
+	if(!A || usr.stat || !(src in usr))
+		return
+	remove_accessory(usr, A)
 
 /obj/item/clothing/emp_act(severity)
 	if(accessories.len)
