@@ -20,7 +20,7 @@
 /obj/structure/adherent_bath/attackby(obj/item/thing, mob/user)
 	if(istype(thing, /obj/item/grab))
 		var/obj/item/grab/G = thing
-		if(enter_bath(G.affecting))
+		if(enter_bath(G.affecting, user))
 			qdel(G)
 		return
 	. = ..()
