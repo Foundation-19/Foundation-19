@@ -78,13 +78,14 @@
 	icon = 'icons/obj/stickynotes.dmi'
 	color = COLOR_YELLOW
 	slot_flags = 0
+	var/stickytype = /datum/persistent/paper/sticky
 
 /obj/item/paper/sticky/Initialize()
 	. = ..()
 	RegisterSignal(src, COMSIG_MOVED, TYPE_PROC_REF(/obj/item/paper/sticky, reset_persistence_tracking))
 
 /obj/item/paper/sticky/proc/reset_persistence_tracking()
-	SSpersistence.forget_value(src, /datum/persistent/paper/sticky)
+	SSpersistence.forget_value(src, stickytype)
 	pixel_x = 0
 	pixel_y = 0
 
@@ -122,7 +123,7 @@
 			return
 
 	if(user.unEquip(src, source_turf))
-		SSpersistence.track_value(src, /datum/persistent/paper/sticky)
+		SSpersistence.track_value(src, stickytype)
 		if(params)
 			var/list/mouse_control = params2list(params)
 			if(mouse_control["icon-x"])
@@ -137,3 +138,37 @@
 					pixel_y += 32
 				else if(dir_offset & SOUTH)
 					pixel_y -= 32
+
+/obj/item/sticky_pad/poster
+	name = "adhesive poster stack"
+	desc = "A stack of A3 papers with adhesive strips for attaching to walls."
+	icon = 'icons/obj/stickyposter.dmi'
+	color = COLOR_WHITE
+	icon_state = "poster_full"
+	paper_type = /obj/item/paper/sticky/poster
+
+/obj/item/sticky_pad/poster/on_update_icon()
+	if(papers <= 15)
+		icon_state = "poster_empty"
+	else if(papers <= 50)
+		icon_state = "poster_used"
+	else
+		icon_state = "poster_full"
+	if(written_text)
+		icon_state = "[icon_state]_writing"
+
+/obj/item/sticky_pad/poster/yellow
+	color = COLOR_YELLOW
+
+/obj/item/sticky_pad/poster/blue
+	color = COLOR_CYAN
+
+/obj/item/sticky_pad/poster/command
+	color = COLOR_COMMAND_BLUE
+
+/obj/item/paper/sticky/poster
+	name = "adhesive poster"
+	desc = "An A3 sheet of paper with adhesive strips for attaching to walls."
+	icon = 'icons/obj/stickyposter.dmi'
+	color = COLOR_WHITE
+	stickytype = /datum/persistent/paper/sticky/poster

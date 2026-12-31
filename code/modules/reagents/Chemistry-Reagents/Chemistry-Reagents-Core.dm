@@ -315,7 +315,7 @@
 	chilling_prod_english = "<span codexlink='water (chemical)'>water</span>"
 	chilling_point =   99 CELSIUS
 	chilling_message = "stops boiling."
-	heating_products =  list(null)
+	heating_products = null
 	heating_point =    null
 
 // Ice is a drink for some reason.

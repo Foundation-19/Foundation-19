@@ -15,5 +15,6 @@
 		100;/obj/machinery/replicator,
 		150;/obj/structure/crystal,
 		500;/obj/machinery/anomalous_artifact,
-		1000;/obj/machinery/artifact
+		1000;/obj/machinery/artifact,
+		50;/obj/machinery/artifact/predefined/hungry_statue
 	)

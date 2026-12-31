@@ -229,3 +229,94 @@
 	for(var/entry in entries)
 		pretty_print += log_info_line(entry)
 	priv_print(ut, type, key, jointext(pretty_print, "\n"))
+
+/datum/unit_test/material_definitions_shall_be_valid
+	name = "UNIQUENESS: Material definitions shall be unique and valid"
+
+/datum/unit_test/material_definitions_shall_be_valid/start_test()
+	var/list/materials = SSmaterials.materials
+	if(!length(materials))
+		fail("The materials subsystem did not populate any material definitions.")
+		return 1
+
+	var/list/problems = list()
+	var/list/names = list()
+	for(var/material/M in materials)
+		if(!istext(M.name) || !length(M.name))
+			problems += "[M.type] has no material name."
+			continue
+		var/name_key = lowertext(M.name)
+		if(names[name_key])
+			problems += "[M.type] reuses the material name '[M.name]' already used by [names[name_key]]."
+		else
+			names[name_key] = M.type
+		if(!M.display_name)
+			problems += "[M.type] has no display name."
+		if(!isnum(M.units_per_sheet) || M.units_per_sheet <= 0)
+			problems += "[M.type] has an invalid units_per_sheet value: [M.units_per_sheet]."
+		if(M.stack_type && !ispath(M.stack_type, /obj/item/stack))
+			problems += "[M.type] has an invalid stack_type: [M.stack_type]."
+		if(M.chem_products)
+			if(!islist(M.chem_products))
+				problems += "[M.type] has a non-list chem_products value."
+			else
+				for(var/reagent_type in M.chem_products)
+					if(!ispath(reagent_type, /datum/reagent))
+						problems += "[M.type] chem_products references an invalid reagent: [reagent_type]."
+					var/chem_amount = M.chem_products[reagent_type]
+					if(!isnum(chem_amount) || chem_amount <= 0)
+						problems += "[M.type] chem_products has an invalid amount for [reagent_type]: [chem_amount]."
+		if(M.alloy_materials)
+			if(!islist(M.alloy_materials))
+				problems += "[M.type] has a non-list alloy_materials value."
+			else
+				for(var/component in M.alloy_materials)
+					if(!istext(component) || !SSmaterials.materials_by_name[lowertext(component)])
+						problems += "[M.type] alloy_materials references an unknown material: [component]."
+					var/alloy_amount = M.alloy_materials[component]
+					if(!isnum(alloy_amount) || alloy_amount <= 0)
+						problems += "[M.type] alloy_materials has an invalid amount for [component]: [alloy_amount]."
+		if(M.ore_smelts_to && !SSmaterials.materials_by_name[lowertext(M.ore_smelts_to)])
+			problems += "[M.type] ore_smelts_to references an unknown material: [M.ore_smelts_to]."
+		if(M.ore_compresses_to && !SSmaterials.materials_by_name[lowertext(M.ore_compresses_to)])
+			problems += "[M.type] ore_compresses_to references an unknown material: [M.ore_compresses_to]."
+
+	if(length(problems))
+		for(var/problem in problems)
+			log_bad(problem)
+		fail("[length(problems)] material definition issue\s found.")
+	else
+		pass("All [length(materials)] material definitions are unique and valid.")
+	return 1
+
+/datum/unit_test/quirk_names_shall_be_unique
+	name = "UNIQUENESS: Quirk names shall be unique"
+
+/datum/unit_test/quirk_names_shall_be_unique/start_test()
+	var/issues = 0
+	var/list/names = list()
+	for(var/quirk_type in subtypesof(/datum/quirk))
+		var/datum/quirk/Q = quirk_type
+		if(initial(Q.abstract_type) == quirk_type)
+			continue
+		var/quirk_name = initial(Q.name)
+		if(!istext(quirk_name) || !length(quirk_name))
+			log_bad("[quirk_type] has no quirk name.")
+			issues++
+			continue
+		if(names[quirk_name])
+			log_bad("[quirk_type] reuses quirk name '[quirk_name]' already used by [names[quirk_name]].")
+			issues++
+		else
+			names[quirk_name] = quirk_type
+
+	var/list/registered_quirks = SSquirks.get_quirks()
+	if(length(registered_quirks) != length(names))
+		log_bad("Quirk registry holds [length(registered_quirks)] entries for [length(names)] concrete quirk types.")
+		issues++
+
+	if(issues)
+		fail("[issues] quirk definition issue\s found.")
+	else
+		pass("All [length(names)] quirks have unique names.")
+	return 1

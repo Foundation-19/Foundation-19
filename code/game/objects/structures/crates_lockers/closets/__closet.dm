@@ -353,6 +353,10 @@
 	if(user.stat || !isturf(src.loc))
 		return
 
+	if(isscp106(user))
+		if(mob_breakout(user))
+			return
+
 	if(!src.open())
 		to_chat(user, SPAN_NOTICE("It won't budge!"))
 
@@ -413,6 +417,8 @@
 	return (!welded) //closed but not welded...
 
 /obj/structure/closet/mob_breakout(mob/living/escapee)
+	if(isscp106(escapee))
+		return scp106_mob_breakout(escapee)
 
 	. = ..()
 	var/breakout_time = 2 //2 minutes by default
@@ -461,6 +467,23 @@
 		var/obj/structure/bigDelivery/BD = loc
 		BD.unwrap()
 	open()
+
+/obj/structure/closet/proc/scp106_mob_breakout(mob/living/carbon/human/scp106/escapee)
+	if(!istype(escapee) || escapee.loc != src)
+		return FALSE
+	if(breakout)
+		return FALSE
+	breakout = TRUE
+	escapee.setClickCooldown(100)
+	visible_message(SPAN_DANGER("\The [src] bursts open as \the [escapee] forces their way out!"))
+	playsound(loc, 'sounds/weapons/smash.ogg', 50, TRUE)
+	playsound(loc, 'sounds/effects/grillehit.ogg', 100, TRUE)
+	animate_shake()
+	breakout = FALSE
+	break_open()
+	if(escapee.loc == src)
+		escapee.forceMove(get_turf(src))
+	return TRUE
 
 /obj/structure/closet/proc/animate_shake()
 	var/init_px = pixel_x

@@ -1,5 +1,6 @@
 /mob/observer/ghost
 	var/list/spooky_cooldowns
+	var/spooky_light_timer
 
 /mob/observer/ghost/proc/spooky_ready(key)
 	if(!spooky_cooldowns)
@@ -126,3 +127,65 @@
 	to_chat(src, SPAN_NOTICE("You whisper into [target]'s dreams."))
 	spooky_use("whisper", 1 MINUTES)
 	log_game("Ghost [key_name(src)] dream-whispered '[message]' to [key_name(target)]")
+
+/mob/observer/ghost/verb/spooky_ghost_light()
+	set name = "Ghastly Light"
+	set desc = "Emit faint light for a short period of time."
+	set category = "Ghostly"
+
+	spooky_activate_ghost_light()
+
+/mob/observer/ghost/proc/spooky_activate_ghost_light()
+	if(!spooky_ready("ghost_light"))
+		return FALSE
+	if(spooky_light_timer)
+		deltimer(spooky_light_timer)
+	spooky_light_timer = addtimer(CALLBACK(src, PROC_REF(spooky_light_timeout)), 60 SECONDS, TIMER_STOPPABLE)
+	set_light(0.8, 0.5, 5, 2, "#7bfc6a")
+	spooky_use("ghost_light", 5 MINUTES)
+	log_game("Ghost [key_name(src)] emitted ghastly light ([get_area(src)])")
+	return TRUE
+
+/mob/observer/ghost/proc/spooky_disable_light()
+	if(spooky_light_timer)
+		deltimer(spooky_light_timer)
+		spooky_light_timer = null
+	if(!QDELETED(src))
+		set_light(0, 0, 0)
+
+/mob/observer/ghost/proc/spooky_light_timeout()
+	spooky_light_timer = null
+	if(!QDELETED(src))
+		set_light(0, 0, 0)
+
+/mob/observer/ghost/verb/spooky_resonance()
+	set name = "Resonance"
+	set desc = "Vibrate a nearby glass object enough to cause integrity failure."
+	set category = "Ghostly"
+
+	if(!spooky_ready("resonance"))
+		return
+	var/atom/target = spooky_pick_target("a glass object", list(/obj/structure/window, /obj/structure/table/glass))
+	if(!target)
+		return
+	spooky_resonance_target(target)
+
+/mob/observer/ghost/proc/spooky_resonance_target(atom/target)
+	if(!spooky_ready("resonance"))
+		return FALSE
+	var/area/target_area = get_area(target)
+	if(istype(target, /obj/structure/window))
+		var/obj/structure/window/W = target
+		if(W.reinf_material)
+			to_chat(src, SPAN_WARNING("I cannot shatter that, it is too strong."))
+			return FALSE
+		W.shatter()
+	else if(istype(target, /obj/structure/table/glass))
+		var/obj/structure/table/T = target
+		T.visible_message(SPAN_WARNING("\The [T] shatters!"))
+		T.break_to_parts()
+	else
+		return FALSE
+	spooky_use("resonance", 30 MINUTES)
+	log_game("Ghost [key_name(src)] shattered \the [target] ([target_area])")
+	return TRUE

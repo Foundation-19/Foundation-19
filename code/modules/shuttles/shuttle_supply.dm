@@ -46,6 +46,9 @@
 				sleep(rand(0,max_late_time))
 
 			attempt_move(destination)
+			if(at_station())
+				var/datum/atc_conversation/atc_convo = new()
+				INVOKE_ASYNC(atc_convo, TYPE_PROC_REF(/datum/atc_conversation, chatter))
 
 		moving_status = SHUTTLE_IDLE
 

@@ -134,7 +134,6 @@
 	if(SCP && SCP.research)
 		SCP.research.add_research_points(25, "079_tier_up")
 
-// F19 zones: HCZ/LCZ/EZ keyed to site53 area prefixes.
 /mob/living/scp079/proc/zone_matches(area/A, zone)
 	if(!A)
 		return FALSE

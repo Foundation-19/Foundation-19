@@ -380,6 +380,13 @@
 	germ_level = 0
 	blood_color = null
 	gunshot_residue = null
+	if(clean_forensics)
+		fingerprints = null
+		suit_fibers = null
+		if(istype(src, /obj/item))
+			var/obj/item/cleaned_item = src
+			cleaned_item.trace_DNA = null
+		clean_forensic()
 	if(istype(blood_DNA, /list))
 		blood_DNA = null
 		return TRUE

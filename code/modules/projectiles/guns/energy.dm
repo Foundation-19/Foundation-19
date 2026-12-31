@@ -6,6 +6,7 @@
 	fire_sound = 'sounds/weapons/Taser.ogg'
 	fire_sound_text = "laser blast"
 	accuracy = 1
+	needspin = TRUE
 
 	var/obj/item/cell/power_supply //What type of power cell this uses
 	var/charge_cost = 20 //How much energy is needed to fire.
@@ -71,6 +72,11 @@
 	if(!ispath(projectile_type)) return null
 	if(!power_supply.checked_use(charge_cost)) return null
 	return new projectile_type(src)
+
+/obj/item/gun/energy/get_ammo()
+	if(!power_supply || !charge_cost)
+		return 0
+	return round(power_supply.charge / charge_cost)
 
 /obj/item/gun/energy/proc/get_external_power_supply()
 	if(isrobot(loc) || istype(loc, /obj/item/rig_module) || istype(loc, /obj/item/mech_equipment))

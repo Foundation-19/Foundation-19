@@ -42,3 +42,36 @@
 
 		if(WIRE_CAM_ALARM)
 			CD.announce_tampering()
+
+/datum/wires/ecto_sniffer
+	proper_name = "Ectoscopic Sniffer"
+	randomize = TRUE
+	holder_type = /obj/machinery/ecto_sniffer
+	wire_count = 1
+
+/datum/wires/ecto_sniffer/New(atom/_holder)
+	wires = list(WIRE_ECTO_SNIFFER_ACTIVATE)
+	return ..()
+
+/datum/wires/ecto_sniffer/interactable(mob/user)
+	var/obj/machinery/ecto_sniffer/S = holder
+	return S && S.panel_open
+
+/datum/wires/ecto_sniffer/get_status()
+	. = ..()
+	var/obj/machinery/ecto_sniffer/S = holder
+	if(!S)
+		return
+	. += "The activation light is [S.sensor_enabled ? "on." : "off."]"
+
+/datum/wires/ecto_sniffer/on_pulse(wire)
+	var/obj/machinery/ecto_sniffer/S = holder
+	if(S && wire == WIRE_ECTO_SNIFFER_ACTIVATE)
+		S.activate()
+	return ..()
+
+/datum/wires/ecto_sniffer/on_cut(wire, mend)
+	var/obj/machinery/ecto_sniffer/S = holder
+	if(S && wire == WIRE_ECTO_SNIFFER_ACTIVATE)
+		S.sensor_enabled = mend
+		S.update_icon()

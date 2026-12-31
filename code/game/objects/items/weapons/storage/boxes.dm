@@ -675,3 +675,14 @@
 
 /obj/item/storage/box/aluminium/has_contraband()
 	return FALSE
+
+/obj/item/storage/box/darts
+	name = "lawn darts box"
+	desc = "Contains three throwing darts, hours of outdoor fun guaranteed!"
+	startswith = list(/obj/item/dart = 3)
+
+
+/obj/item/storage/box/gostones
+	name = "go stone box"
+	desc = "A box containing a full set of black and white go stones."
+	startswith = list(/obj/item/gostone/black = 60, /obj/item/gostone/white = 60)

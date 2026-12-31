@@ -22,7 +22,6 @@
 											// This uses strings and not refs to allow for disguises, and to avoid needing to use weakrefs.
 	var/destructive = FALSE					// Will target 'neutral' structures/objects and not just 'hostile' ones.
 
-// A lot of this is based off of /TG/'s AI code.
 
 /// Step 1, find out what we can see.
 /datum/ai_holder/proc/list_targets()

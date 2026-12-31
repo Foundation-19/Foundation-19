@@ -15,6 +15,8 @@
 	anchored = TRUE
 	density = TRUE
 	var/obj/item/book/cache		// Last scanned book
+	var/list/inventory
+	var/list/checkouts
 
 /obj/machinery/libraryscanner/attackby(obj/O as obj, mob/user as mob)
 	if(istype(O, /obj/item/book))
@@ -83,3 +85,24 @@
 		qdel(O)
 	else
 		..()
+
+/obj/machinery/libraryscanner/proc/add_to_inventory(datum/book_info/info)
+	if(!istype(info))
+		return FALSE
+	if(!inventory)
+		inventory = list()
+	var/datum/book_info/our_copy = info.return_copy()
+	inventory[ref(our_copy)] = our_copy
+	return TRUE
+
+/obj/machinery/libraryscanner/proc/check_in_book(datum/book_info/info)
+	if(!istype(info))
+		return FALSE
+	if(!checkouts)
+		checkouts = list()
+	for(var/checkout_ref in checkouts)
+		var/datum/book_info/checked_out = checkouts[checkout_ref]
+		if(istype(checked_out) && checked_out.compare(info))
+			checkouts -= checkout_ref
+			return TRUE
+	return FALSE

@@ -749,15 +749,25 @@
 
 	lastpuke = TRUE
 	if(delay)
-		sleep(delay)
-	to_chat(src, SPAN_WARNING("You feel nauseous..."))
+		addtimer(CALLBACK(src, PROC_REF(vomit_first_warning_message)), delay)
+	else
+		vomit_first_warning_message()
+	var/stage_time = delay // all timers start now; each stage adds its wait to the ones before it
 	if(level > 1)
-		sleep(150 / timevomit)	//15 seconds until second warning
-		to_chat(src, SPAN_WARNING("You feel like you are about to throw up!"))
+		stage_time += 15 SECONDS / timevomit // up to 15 seconds until the second warning
+		addtimer(CALLBACK(src, PROC_REF(vomit_second_warning_message)), stage_time)
 		if(level > 2)
-			sleep(100 / timevomit)	//and you have 10 more for mad dash to the bucket
-			empty_stomach()
-	sleep(350)	//wait 35 seconds before next volley
+			stage_time += 10 SECONDS / timevomit // up to 10 more for a mad dash to the bucket
+			addtimer(CALLBACK(src, PROC_REF(empty_stomach)), stage_time)
+	addtimer(CALLBACK(src, PROC_REF(reset_vomit_cooldown)), stage_time + 35 SECONDS) // 35 seconds before the next volley
+
+/mob/living/carbon/human/proc/vomit_first_warning_message()
+	to_chat(src, SPAN_WARNING("You feel nauseous..."))
+
+/mob/living/carbon/human/proc/vomit_second_warning_message()
+	to_chat(src, SPAN_WARNING("You feel like you are about to throw up!"))
+
+/mob/living/carbon/human/proc/reset_vomit_cooldown()
 	lastpuke = FALSE
 
 /mob/living/carbon/human/proc/morph()
@@ -2072,3 +2082,95 @@ GLOBAL_LIST_INIT(dream_tokens, list(
 	if(istype(species))
 		return species.get_blood_colour(src)
 	return COLOR_BLOOD_HUMAN
+
+// Exercise verbs
+/mob/living/carbon/human/verb/pushup()
+	set name = "Do Pushup"
+	set desc = "Makes you do a pushup."
+	set category = "IC"
+
+	do_pushups()
+
+/mob/living/carbon/human/proc/do_pushups()
+	if(!can_do_pushup())
+		return
+	set_face_dir(WEST)
+	visible_message(SPAN_NOTICE("[src] gets down and prepares to do some pushups."), SPAN_NOTICE("You get down for some pushups."), SPAN_NOTICE("You hear rustling."))
+	switch(tgui_alert(src, "Regular pushups or on your knees?", "Pushups", list("Regular", "On Knees")))
+		if("Regular")
+			visible_message(SPAN_NOTICE("[src] shifts their weight onto their hands and feet."), SPAN_NOTICE("You move your weight onto your hands and feet."), SPAN_NOTICE("You hear rustling."))
+			execute_pushups(on_knees = FALSE)
+		if("On Knees")
+			visible_message(SPAN_NOTICE("[src] shifts their weight onto their knees."), SPAN_NOTICE("You move your weight onto your knees."), SPAN_NOTICE("You hear rustling."))
+			execute_pushups(on_knees = TRUE)
+
+/mob/living/carbon/human/proc/stop_pushups()
+	set_face_dir(null)
+
+/mob/living/carbon/human/proc/execute_pushups(on_knees = FALSE)
+	if(!can_do_pushup())
+		return
+	var/target_y = -5
+	var/pushups_in_a_row = 0
+	while(has_stamina_for_pushup())
+		if(!can_do_pushup())
+			stop_pushups()
+			return
+		animate(src, pixel_y = target_y, time = 0.8 SECONDS, easing = QUAD_EASING)
+		if(!lying || !do_after(src, 0.6 SECONDS, incapacitation_flags = (INCAPACITATION_RESTRAINED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY|INCAPACITATION_KNOCKOUT)))
+			visible_message(SPAN_NOTICE("[src] stops doing pushups."), SPAN_NOTICE("You stop doing pushups."), SPAN_NOTICE("You hear movements."))
+			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
+			stop_pushups()
+			return
+		animate(src, pixel_y = 0, time = 0.8 SECONDS, easing = QUAD_EASING)
+		if(!lying || !do_after(src, 0.6 SECONDS, incapacitation_flags = (INCAPACITATION_RESTRAINED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY|INCAPACITATION_KNOCKOUT)))
+			visible_message(SPAN_NOTICE("[src] stops doing pushups."), SPAN_NOTICE("You stop doing pushups."), SPAN_NOTICE("You hear movements."))
+			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
+			stop_pushups()
+			return
+		pushups_in_a_row++
+		visible_message(SPAN_NOTICE("[src] does a pushup - [pushups_in_a_row] done so far!"), SPAN_NOTICE("You do a pushup - [pushups_in_a_row] done so far!"), SPAN_NOTICE("You hear rustling."))
+		adjust_stamina(-calculate_stamina_loss_per_pushup(on_knees))
+	to_chat(src, SPAN_WARNING("You slump down to the floor, too tired to keep going."))
+	stop_pushups()
+
+/mob/living/carbon/human/proc/has_stamina_for_pushup()
+	return get_stamina() >= 10
+
+/mob/living/carbon/human/proc/can_do_pushup()
+	if(incapacitated(INCAPACITATION_RESTRAINED|INCAPACITATION_STUNNED|INCAPACITATION_KNOCKOUT))
+		return FALSE
+	if(!resting)
+		to_chat(src, SPAN_WARNING("You need to lie on the floor to do a pushup."))
+		return FALSE
+	if(buckled)
+		to_chat(src, SPAN_WARNING("You need to lie on the floor to do a pushup."))
+		return FALSE
+	var/list/extremities = list(BP_L_HAND, BP_R_HAND, BP_L_FOOT, BP_R_FOOT, BP_L_ARM, BP_R_ARM, BP_L_LEG, BP_R_LEG)
+	for(var/zone in extremities)
+		if(!get_organ(zone))
+			to_chat(src, SPAN_WARNING("You can't do pushups with missing limbs."))
+			return FALSE
+	if(!has_stamina_for_pushup())
+		to_chat(src, SPAN_WARNING("You feel far too weak to do a pushup!"))
+		return FALSE
+	if(!isturf(loc))
+		to_chat(src, SPAN_WARNING("You cannot do that here!"))
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/proc/calculate_stamina_loss_per_pushup(on_knees = FALSE)
+	var/stamina_loss = 8
+	if(wear_suit)
+		stamina_loss += 2
+	if(back)
+		stamina_loss += 2
+	if(nutrition < 100)
+		stamina_loss += 2
+	if(on_knees)
+		stamina_loss -= 2
+	if(health < maxHealth * 0.9)
+		stamina_loss += 2
+	var/hauling_skill = get_skill_value(SKILL_HAULING)
+	var/conditioning_multiplier = 1 + (0.15 * hauling_skill)
+	return max(round(stamina_loss / conditioning_multiplier), 2)

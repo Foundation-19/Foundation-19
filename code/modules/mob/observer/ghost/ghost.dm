@@ -70,6 +70,9 @@ var/global/list/image/ghost_sightless_images = list() //this is a list of images
 
 /mob/observer/ghost/Destroy()
 	GLOB.ghost_mob_list -= src
+	if(spooky_light_timer)
+		deltimer(spooky_light_timer)
+		spooky_light_timer = null
 	stop_following()
 	qdel(ghost_multitool)
 	ghost_multitool = null

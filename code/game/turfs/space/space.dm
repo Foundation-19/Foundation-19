@@ -123,7 +123,6 @@
 	return
 
 
-// Ported from unstable r355
 
 /turf/space/Entered(atom/movable/A as mob|obj)
 	..()

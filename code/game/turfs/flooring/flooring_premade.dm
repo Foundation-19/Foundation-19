@@ -457,6 +457,8 @@
 	name = "water"
 	icon_state = "water"
 	turf_flags = TURF_IS_WET
+	var/datum/fishing_water/fishing
+	var/fishing_is_pool = FALSE
 
 /turf/simulated/floor/beach/water/is_flooded(lying_mob, absolute)
 	. = absolute ? ..() : lying_mob
@@ -467,9 +469,25 @@
 /turf/simulated/floor/beach/water/ocean
 	icon_state = "seadeep"
 
+/turf/simulated/floor/beach/water/pool
+	name = "pool water"
+	fishing_is_pool = TRUE
+
 /turf/simulated/floor/beach/water/New()
 	..()
 	add_overlay(image("icon"='icons/misc/beach.dmi',"icon_state"="water5","layer"=MOB_LAYER+0.1))
+
+/turf/simulated/floor/beach/water/attackby(obj/item/P, mob/user, params)
+	if(istype(P, /obj/item/material/fishing_rod))
+		if(!fishing)
+			fishing = new /datum/fishing_water(fishing_is_pool)
+		return fishing.cast(src, P, user)
+	return ..()
+
+/turf/simulated/floor/beach/water/ex_act(severity)
+	if(fishing)
+		fishing.ex_act(severity, src)
+	return ..()
 
 /turf/simulated/floor/crystal
 	name = "crystal floor"

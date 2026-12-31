@@ -705,6 +705,8 @@ var/global/list/damage_icon_parts = list()
 
 	if(update_icons)
 		queue_icon_update()
+	if(hud_used)
+		hud_used.update_gun_actions()
 
 /mob/living/carbon/human/update_inv_l_hand(update_icons=1)
 	if(l_hand)
@@ -719,6 +721,8 @@ var/global/list/damage_icon_parts = list()
 
 	if(update_icons)
 		queue_icon_update()
+	if(hud_used)
+		hud_used.update_gun_actions()
 
 /mob/living/carbon/human/proc/update_tail_showing(update_icons=1)
 	overlays_standing[HO_TAIL_LAYER] = null

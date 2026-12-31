@@ -29,7 +29,6 @@
 	id = "cognitohazard_exposure"
 	duration = -1
 	tick_interval = 2 SECONDS
-	// F19 has no STATUS_EFFECT_CHANGE: REFRESH re-runs refresh() with the
 	// apply args when re-applied -- we consume the extra arg as exposure.
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/cognitohazard_exposure
@@ -134,7 +133,6 @@
 	if(istype(H.head, /obj/item/clothing/head/bio_hood))
 		protection_level += COGNITOHAZARD_PROTECTION_PARTIAL
 
-	// F19 memetic insulation gear provides protection.
 	if(istype(H.wear_mask, /obj/item/clothing/mask/gas))
 		protection_level += COGNITOHAZARD_PROTECTION_PARTIAL
 

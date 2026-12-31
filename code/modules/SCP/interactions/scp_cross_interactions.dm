@@ -174,7 +174,6 @@ SUBSYSTEM_DEF(scp_cross_interactions)
 	interactions[id] = I
 
 // ---------------------------------------------------------------------------
-// Atom resolution (F19: atoms hold .SCP datums keyed by designation)
 // ---------------------------------------------------------------------------
 
 /proc/find_scp_atoms(designation, include_dead = FALSE)

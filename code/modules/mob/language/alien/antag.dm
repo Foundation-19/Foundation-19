@@ -132,3 +132,28 @@
 	for(var/i=0 to length)
 		new_name += pick(syllables)
 	return capitalize(new_name)
+
+/datum/language/codespeak
+	name = LANGUAGE_CODESPEAK
+	desc = "Operatives can use a series of codewords to convey complex information, while sounding like random concepts and drinks to anyone listening in."
+	colour = "say_quote"
+	key = "l"
+	flags = RESTRICTED
+	shorthand = "CS"
+	machine_understands = 0
+	hidden_from_codex = TRUE
+
+/datum/language/codespeak/scramble(input, list/known_languages)
+	. = ""
+	var/list/phrases = GLOB.syndicate_code_phrase
+	if(!length(phrases))
+		phrases = list("cardinal", "syndicate", "operative", "recon", "red star", "black site", "sleeper agent", "dead drop", "extraction", "cipher", "shadow", "protocol")
+	var/list/words = list()
+	while(length(.) < length(input))
+		words += pick(phrases)
+		. = jointext(words, ", ")
+	. = capitalize(.)
+	var/ending = copytext(input, length(input))
+	if(ending in list(".", "!", "?"))
+		. += ending
+	return .

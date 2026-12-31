@@ -110,7 +110,6 @@ SUBSYSTEM_DEF(dclass)
 		dclass_players[ckey] = P
 	log_game("D-Class: loaded [dclass_players.len] player records")
 
-// Escape routes: F19 map generic routes (expanded by map placement later).
 /datum/dclass_manager/proc/initialize_escape_routes()
 	escape_routes = list(
 		list("id" = "tram_tunnel", "name" = "Tram Tunnel Breach", "difficulty" = 3, "needs" = list("cutters", "stealth")),
@@ -265,7 +264,6 @@ SUBSYSTEM_DEF(dclass)
 		successful_escapes++
 		reputation += 25
 		earn_credits(200)
-	// In F19 terms: escaping = leaving D-class zones; the round system decides
 	// what "escaped" means. Announce it.
 	if(success)
 		priority_announcement.Announce("Class-D personnel [dclass_number] has breached the site perimeter. All units respond.", "Security Alert")

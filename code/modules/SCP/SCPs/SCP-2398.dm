@@ -41,7 +41,7 @@
 	explosion(M, explosion_size * 0.25, explosion_size * 0.25, explosion_size * 0.5, explosion_size, TRUE)
 	M.gib()
 
-	admin_attack_log(user, M, null, null, "[user] has attacked [M] with an instance of SCP-[SCP.designation]!") //TODO: switch to admin macros once they are ported.
+	admin_attack_log(user, M, null, null, "[user] has attacked [M] with an instance of SCP-[SCP.designation]!")
 	log_and_message_staff("[user]/[user.ckey] has swung SCP-2398 at [M]/[M.ckey]!", user, get_turf(user))
 
 /obj/item/material/twohanded/baseballbat/scp2398/ex_act(severity) //We shouldent explode ourselves as a result
