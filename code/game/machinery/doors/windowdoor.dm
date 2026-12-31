@@ -30,15 +30,9 @@
 		setDir(assembly.dir)
 		set_density(0)
 		if(assembly.electronics)
-			if(assembly.electronics.autoset)
-				autoset_access = FALSE // Being careful in case of subtypes or something.
-			else
-				req_access = assembly.electronics.conf_access
-				if(assembly.electronics.one_access)
-					req_access = list(req_access)
-				autoset_access = FALSE
 			electronics = assembly.electronics
 			electronics.forceMove(src)
+			apply_electronics_access(electronics)
 	. = ..()
 
 /obj/machinery/door/window/on_update_icon()

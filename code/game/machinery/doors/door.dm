@@ -588,10 +588,18 @@
 	electronics.autoset = autoset_access
 	return electronics
 
+// gives a door built by a player the access its electronics were set to
+/obj/machinery/door/proc/apply_electronics_access(obj/item/airlock_electronics/installed_electronics)
+	autoset_access = FALSE // settled here, so LateInitialize() must not redo it
+	if(installed_electronics.autoset)
+		inherit_access_from_area()
+	else
+		req_access = installed_electronics.get_configured_access()
+
 /obj/machinery/door/proc/access_area_by_dir(direction)
-	var/turf/T = get_turf(get_step(src, direction))
-	if(T && !T.density)
-		return get_area(T)
+	var/turf/neighbor = get_turf(get_step(src, direction))
+	if(neighbor && !neighbor.density)
+		return get_area(neighbor)
 
 /obj/machinery/door/proc/inherit_access_from_area()
 	var/area/fore = access_area_by_dir(dir)
