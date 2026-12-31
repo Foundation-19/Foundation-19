@@ -64,6 +64,26 @@ var/list/global/tank_gauge_cache = list()
 
 	. = ..()
 
+// what the gauge says, and how that compares to the fill this kind of tank normally starts with
+/obj/item/tank/proc/get_gauge_text()
+	var/full_pressure = 0
+	for(var/gas in starting_pressure)
+		full_pressure += starting_pressure[gas]
+	if(full_pressure <= 0)
+		full_pressure = TANK_IDEAL_PRESSURE
+
+	// counted in moles, so a hot tank doesn't look fuller than it is
+	var/full_moles = full_pressure * volume / (R_IDEAL_GAS_EQUATION * T20C)
+	var/fullness = air_contents ? air_contents.total_moles / full_moles * 100 : 0
+	var/pressure = round(air_contents?.return_pressure())
+	if(fullness < 1)
+		return SPAN_WARNING("[pressure] kPa, empty")
+	if(fullness < 20)
+		return SPAN_WARNING("[pressure] kPa, almost empty (about [ceil(fullness)]%)")
+	if(fullness <= 105)
+		return "[pressure] kPa, about [min(round(fullness, 5), 100)]% full"
+	return "[pressure] kPa, about [round(fullness, 5)]% of its normal fill"
+
 /obj/item/tank/examine(mob/user, distance)
 	. = ..()
 
@@ -83,6 +103,7 @@ var/list/global/tank_gauge_cache = list()
 			to_chat(user, SPAN_WARNING("The emergency relief valve has been welded shut!"))
 		else if (GET_FLAGS(tank_flags, TANK_FLAG_FORCED))
 			to_chat(user, SPAN_WARNING("The emergency relief valve has been forced open!"))
+		to_chat(user, SPAN_NOTICE("Its gauge reads [get_gauge_text()]."))
 	else
 		return
 
@@ -423,7 +444,8 @@ var/list/global/tank_gauge_cache = list()
 			LAZYADD(overlays_to_add, tank_gauge_cache[indicator])
 		previous_gauge_pressure = gauge_pressure
 
-	set_overlays(overlays_to_add)
+	if(overlays_to_add) // empty means the gauge hasn't moved; keep what is drawn
+		set_overlays(overlays_to_add)
 
 //Handle exploding, leaking, and rupturing of the tank
 /obj/item/tank/proc/check_status()

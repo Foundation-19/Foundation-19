@@ -173,6 +173,7 @@
 		I.on_active_hand(src)
 	if(hud_used)
 		hud_used.update_gun_actions()
+	update_mouse_pointer()
 
 /mob/living/carbon/proc/activate_hand(selhand) //0 or "r" or "right" for right hand; 1 or "l" or "left" for left hand.
 

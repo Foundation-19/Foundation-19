@@ -242,7 +242,8 @@ var/list/airlock_overlays = list()
 
 /obj/machinery/door/airlock/external/inherit_access_from_area()
 	..()
-	if(is_station_area(get_area(src)))
+	// no job holds this access by default; adding it where the area asks for nothing would lock everyone out
+	if(length(req_access) && is_station_area(get_area(src)))
 		add_access_requirement(req_access, ACCESS_EXTERNAL_AIRLOCKS)
 
 /obj/machinery/door/airlock/external/escapepod
@@ -1050,23 +1051,24 @@ About the new airlock wires panel:
 			src.unlock(1) //force it
 		return 1
 
-/obj/machinery/door/airlock/attackby(obj/item/C, mob/user)
+/obj/machinery/door/airlock/attackby(obj/item/tool, mob/user)
 	// Brace is considered installed on the airlock, so interacting with it is protected from electrification.
-	if(brace && C && (istype(C.GetIdCard(), /obj/item/card/id/) || istype(C, /obj/item/crowbar/brace_jack)))
-		return brace.attackby(C, user)
+	if(brace && tool && (istype(tool.GetIdCard(), /obj/item/card/id/) || istype(tool, /obj/item/crowbar/brace_jack)))
+		return brace.attackby(tool, user)
 
-	if(!brace && istype(C, /obj/item/airlock_brace))
-		var/obj/item/airlock_brace/A = C
+	if(!brace && istype(tool, /obj/item/airlock_brace))
+		var/obj/item/airlock_brace/new_brace = tool
 		if(!density)
-			to_chat(user, SPAN_WARNING("You must close \the [src] before installing \the [A]!"))
+			to_chat(user, SPAN_WARNING("You must close \the [src] before installing \the [new_brace]!"))
 			return
 
-		if(!length(A.req_access) && (alert("\the [A]'s 'Access Not Set' light is flashing. Install it anyway?", "Access not set", "Yes", "No") == "No"))
+		new_brace.update_access() // its electronics may have been changed since the last swipe
+		if(!length(new_brace.req_access) && (alert("\the [new_brace]'s 'Access Not Set' light is flashing. Install it anyway?", "Access not set", "Yes", "No") == "No"))
 			return
 
-		if(do_after(user, 7 SECONDS, src, bonus_percentage = 25) && density && A && user.unEquip(A, src))
-			to_chat(user, SPAN_NOTICE("You successfully install \the [A]."))
-			brace = A
+		if(do_after(user, 7 SECONDS, src, bonus_percentage = 25) && density && new_brace && user.unEquip(new_brace, src))
+			to_chat(user, SPAN_NOTICE("You successfully install \the [new_brace]."))
+			brace = new_brace
 			brace.airlock = src
 			update_icon()
 		return
@@ -1075,18 +1077,18 @@ About the new airlock wires panel:
 		if(src.isElectrified())
 			if(src.shock(user, 75))
 				return
-	if(istype(C, /obj/item/taperoll))
+	if(istype(tool, /obj/item/taperoll))
 		return
 
 	if (!repairing && (stat & BROKEN) && src.locked) //bolted and broken
-		if (!cut_bolts(C,user))
+		if (!cut_bolts(tool,user))
 			..()
 		return
 
-	if(!repairing && isWelder(C) && !( operating > 0 ) && density)
-		var/obj/item/weldingtool/W = C
-		if(!W.remove_fuel(0,user))
-			to_chat(user, SPAN_NOTICE("Your [W.name] doesn't have enough fuel."))
+	if(!repairing && isWelder(tool) && !( operating > 0 ) && density)
+		var/obj/item/weldingtool/welder = tool
+		if(!welder.remove_fuel(0,user))
+			to_chat(user, SPAN_NOTICE("Your [welder.name] doesn't have enough fuel."))
 			return
 		playsound(src, 'sounds/items/Welder.ogg', 50, 1)
 		show_sound_effect(get_turf(src), soundicon = SFX_ICON_SMALL)
@@ -1102,7 +1104,7 @@ About the new airlock wires panel:
 		else
 			to_chat(user, SPAN_NOTICE("You must remain still to complete this task."))
 			return
-	else if(isScrewdriver(C))
+	else if(isScrewdriver(tool))
 		if (src.p_open)
 			if (stat & BROKEN)
 				to_chat(user, SPAN_WARNING("The panel is broken, and cannot be closed."))
@@ -1117,16 +1119,16 @@ About the new airlock wires panel:
 			playsound(src.loc, "sounds/items/Screwdriver.ogg", 20)
 			show_sound_effect(get_turf(src), soundicon = SFX_ICON_SMALL)
 		src.update_icon()
-	else if(isWirecutter(C))
+	else if(isWirecutter(tool))
 		return src.attack_hand(user)
-	else if(isMultitool(C))
+	else if(isMultitool(tool))
 		return src.attack_hand(user)
-	else if(istype(C, /obj/item/device/assembly/signaller))
+	else if(istype(tool, /obj/item/device/assembly/signaller))
 		return src.attack_hand(user)
-	else if(istype(C, /obj/item/pai_cable))	// -- TLE
-		var/obj/item/pai_cable/cable = C
+	else if(istype(tool, /obj/item/pai_cable))	// -- TLE
+		var/obj/item/pai_cable/cable = tool
 		cable.plugin(src, user)
-	else if(!repairing && isCrowbar(C))
+	else if(!repairing && isCrowbar(tool))
 		if(src.p_open && (operating < 0 || (!operating && welded && !src.arePowerSystemsOn() && density && !src.locked)) && !brace)
 			playsound(src.loc, 'sounds/items/Crowbar.ogg', 100, 1)
 			show_sound_effect(get_turf(src), soundicon = SFX_ICON_SMALL)
@@ -1148,55 +1150,55 @@ About the new airlock wires panel:
 				spawn(0)	close(1)
 
 			//if door is unbroken, hit with fire axe using harm intent
-	else if (istype(C, /obj/item/material/twohanded/fireaxe) && !(stat & BROKEN) && user.a_intent == I_HURT)
-		var/obj/item/material/twohanded/fireaxe/F = C
-		if (F.wielded)
+	else if (istype(tool, /obj/item/material/twohanded/fireaxe) && !(stat & BROKEN) && user.a_intent == I_HURT)
+		var/obj/item/material/twohanded/fireaxe/fireaxe_tool = tool
+		if (fireaxe_tool.wielded)
 			user.setClickCooldown(CLICK_CD_ATTACK) // same swing rate as any other weapon on a door
 			user.do_attack_animation(src)
 			playsound(src, 'sounds/weapons/smash.ogg', 100, 1)
 			show_sound_effect(get_turf(src))
-			health -= F.force_wielded * 2
+			health -= fireaxe_tool.force_wielded * 2
 			if(health <= 0)
-				user.visible_message(SPAN_DANGER("[user] smashes \the [C] into the airlock's control panel! It explodes in a shower of sparks!"), SPAN_DANGER("You smash \the [C] into the airlock's control panel! It explodes in a shower of sparks!"))
+				user.visible_message(SPAN_DANGER("[user] smashes \the [tool] into the airlock's control panel! It explodes in a shower of sparks!"), SPAN_DANGER("You smash \the [tool] into the airlock's control panel! It explodes in a shower of sparks!"))
 				health = 0
 				set_broken(TRUE)
 			else
-				user.visible_message(SPAN_DANGER("[user] smashes \the [C] into the airlock's control panel!"))
+				user.visible_message(SPAN_DANGER("[user] smashes \the [tool] into the airlock's control panel!"))
 		else
 			..()
 			return
 
-	else if(istype(C, /obj/item/material/twohanded/fireaxe) && (!arePowerSystemsOn() || ((stat & BROKEN) && !locked))) // a bolted, broken door can still be hacked apart below
+	else if(istype(tool, /obj/item/material/twohanded/fireaxe) && (!arePowerSystemsOn() || ((stat & BROKEN) && !locked))) // a bolted, broken door can still be hacked apart below
 		if(locked)
 			to_chat(user, SPAN_NOTICE("The airlock's bolts prevent it from being forced."))
 		else if( !welded && !operating )
 			if(density)
-				var/obj/item/material/twohanded/fireaxe/F = C
-				if(F.wielded)
+				var/obj/item/material/twohanded/fireaxe/fireaxe_tool = tool
+				if(fireaxe_tool.wielded)
 					spawn(0)	open(1)
 				else
-					to_chat(user, SPAN_WARNING("You need to be wielding \the [C] to do that."))
+					to_chat(user, SPAN_WARNING("You need to be wielding \the [tool] to do that."))
 			else
-				var/obj/item/material/twohanded/fireaxe/F = C
-				if(F.wielded)
+				var/obj/item/material/twohanded/fireaxe/fireaxe_tool = tool
+				if(fireaxe_tool.wielded)
 					spawn(0)	close(1)
 				else
-					to_chat(user, SPAN_WARNING("You need to be wielding \the [C] to do that."))
+					to_chat(user, SPAN_WARNING("You need to be wielding \the [tool] to do that."))
 
-	else if(istype(C, /obj/item/device/paint_sprayer))
+	else if(istype(tool, /obj/item/device/paint_sprayer))
 		return
 	else if((stat & (BROKEN|NOPOWER)) && istype(user, /mob/living/simple_animal))
-		var/mob/living/simple_animal/A = user
-		var/obj/item/I = A.get_natural_weapon()
-		if(I.force >= 10)
+		var/mob/living/simple_animal/animal = user
+		var/obj/item/natural_weapon = animal.get_natural_weapon()
+		if(natural_weapon.force >= 10)
 			if(density)
-				visible_message(SPAN_DANGER("\The [A] forces \the [src] open!"))
+				visible_message(SPAN_DANGER("\The [animal] forces \the [src] open!"))
 				open(1)
 			else
-				visible_message(SPAN_DANGER("\The [A] forces \the [src] closed!"))
+				visible_message(SPAN_DANGER("\The [animal] forces \the [src] closed!"))
 				close(1)
 		else
-			visible_message(SPAN_NOTICE("\The [A] strains fruitlessly to force \the [src] [density ? "open" : "closed"]."))
+			visible_message(SPAN_NOTICE("\The [animal] strains fruitlessly to force \the [src] [density ? "open" : "closed"]."))
 		return
 	else
 		..()
@@ -1363,10 +1365,10 @@ About the new airlock wires panel:
 /obj/machinery/door/airlock/proc/toggle_lock(forced = 0)
 	return locked ? unlock() : lock()
 
-/obj/machinery/door/airlock/allowed(mob/M)
+/obj/machinery/door/airlock/allowed(mob/user)
 	if(locked)
 		return 0
-	return ..(M)
+	return ..(user)
 
 /obj/machinery/door/airlock/New(newloc, obj/structure/door_assembly/assembly=null)
 	..()
@@ -1379,13 +1381,7 @@ About the new airlock wires panel:
 		electronics.forceMove(src)
 
 		//update the door's access to match the electronics'
-		if(electronics.autoset)
-			autoset_access = FALSE
-		else
-			req_access = electronics.conf_access
-			if(electronics.one_access)
-				req_access = list(req_access)
-			autoset_access = FALSE // We just set it, so don't try and do anything fancy later.
+		apply_electronics_access(electronics)
 		secured_wires = electronics.secure
 
 		//get the name from the assembly
@@ -1405,8 +1401,8 @@ About the new airlock wires panel:
 		queue_icon_update()
 
 	//wires
-	var/turf/T = get_turf(newloc)
-	if(T && (T.z in GLOB.using_map.admin_levels))
+	var/turf/door_turf = get_turf(newloc)
+	if(door_turf && (door_turf.z in GLOB.using_map.admin_levels))
 		secured_wires = 1
 	if (secured_wires)
 		wires = new/datum/wires/airlock/secure(src)
@@ -1415,16 +1411,17 @@ About the new airlock wires panel:
 
 /obj/machinery/door/airlock/Initialize()
 	if(src.closeOtherId != null)
-		for (var/obj/machinery/door/airlock/A in world)
-			if(A.closeOtherId == src.closeOtherId && A != src)
-				src.closeOther = A
+		for (var/obj/machinery/door/airlock/other_airlock in world)
+			if(other_airlock.closeOtherId == src.closeOtherId && other_airlock != src)
+				src.closeOther = other_airlock
 				break
-	var/turf/T = loc
-	var/obj/item/airlock_brace/A = locate(/obj/item/airlock_brace) in T
-	if(!brace && A)
-		brace = A
+	var/turf/door_turf = loc
+	var/obj/item/airlock_brace/mapped_brace = locate(/obj/item/airlock_brace) in door_turf
+	if(!brace && mapped_brace)
+		brace = mapped_brace
 		brace.airlock = src
 		brace.forceMove(src)
+		brace.update_access()
 		if(brace.electronics && !length(brace.req_access))
 			brace.electronics.set_access(src)
 			brace.update_access()

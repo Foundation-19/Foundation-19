@@ -1,5 +1,6 @@
 /datum/status_effect/jitter
 	id = "jitter"
+	scan_name = "tremors"
 	tick_interval = 2 SECONDS
 	alert_type = null
 	remove_on_fullheal = TRUE

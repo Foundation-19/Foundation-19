@@ -1,5 +1,6 @@
 /datum/status_effect/dizziness
 	id = "dizziness"
+	scan_name = "dizziness"
 	tick_interval = 2 SECONDS
 	alert_type = null
 	remove_on_fullheal = TRUE

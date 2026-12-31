@@ -357,6 +357,18 @@
 	containertype = /obj/structure/closet/crate/secure
 	access = ACCESS_MEDICAL_EQUIP
 
+/decl/hierarchy/supply_pack/medical/airway
+	name = "Triage - Ambu bags and oxygen"
+	contains = list(/obj/item/bag_valve_mask = 3, /obj/item/tank/emergency/oxygen/double = 3)
+	cost = 30
+	containername = "airway crate"
+
+/decl/hierarchy/supply_pack/medical/iv_access
+	name = "Triage - Catheters and tourniquets"
+	contains = list(/obj/item/iv_catheter = 10, /obj/item/tourniquet = 5, /obj/item/storage/pill_bottle/lidocaine = 1)
+	cost = 20
+	containername = "IV access crate"
+
 /decl/hierarchy/supply_pack/medical/carpotoxin
 	name = "Chemical Bottle - Carpotoxin"
 	contains = list(/obj/item/reagent_containers/glass/bottle/carpotoxin)

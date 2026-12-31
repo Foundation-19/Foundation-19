@@ -43,3 +43,12 @@
 
 /datum/fabricator_recipe/medical/hypospray/autoinjector
 	path = /obj/item/reagent_containers/hypospray/autoinjector/empty
+
+/datum/fabricator_recipe/medical/bag_valve_mask
+	path = /obj/item/bag_valve_mask
+
+/datum/fabricator_recipe/medical/iv_catheter
+	path = /obj/item/iv_catheter
+
+/datum/fabricator_recipe/medical/tourniquet
+	path = /obj/item/tourniquet

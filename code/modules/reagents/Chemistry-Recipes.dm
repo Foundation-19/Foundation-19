@@ -134,6 +134,12 @@
 	required_reagents = list(/datum/reagent/medicine/inaprovaline = 1, /datum/reagent/ethanol = 1, /datum/reagent/acetone = 1)
 	result_amount = 3
 
+/datum/chemical_reaction/lidocaine
+	name = "Lidocaine"
+	result = /datum/reagent/medicine/painkiller/lidocaine
+	required_reagents = list(/datum/reagent/medicine/inaprovaline = 1, /datum/reagent/ammonia = 1, /datum/reagent/acetone = 1)
+	result_amount = 3
+
 /datum/chemical_reaction/paracetamol
 	name = "Paracetamol"
 	result = /datum/reagent/medicine/painkiller/paracetamol

@@ -1,6 +1,7 @@
 /// Applies a blur to the user's screen, increasing in strength depending on duration remaining.
 /datum/status_effect/eye_blur
 	id = "eye_blur"
+	scan_name = "blurred vision"
 	tick_interval = 1 SECONDS
 	alert_type = null
 	remove_on_fullheal = TRUE

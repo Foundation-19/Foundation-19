@@ -920,7 +920,7 @@
 			return
 
 		if(config.allow_admin_rev)
-			L.revive()
+			L.admin_heal()
 			log_and_message_staff("healed / Revived [key_name(L)]")
 		else
 			to_chat(usr, "Admin Rejuvinates have been disabled")

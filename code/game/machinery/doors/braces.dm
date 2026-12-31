@@ -75,40 +75,40 @@
 	electronics.attack_self(user)
 
 
-/obj/item/airlock_brace/attackby(obj/item/W as obj, mob/user as mob)
+/obj/item/airlock_brace/attackby(obj/item/tool as obj, mob/user as mob)
 	..()
-	if (istype(W.GetIdCard(), /obj/item/card/id))
+	if (istype(tool.GetIdCard(), /obj/item/card/id))
 		if(!airlock)
 			attack_self(user)
 			return
 		else
-			var/obj/item/card/id/C = W.GetIdCard()
+			var/obj/item/card/id/id_card = tool.GetIdCard()
 			update_access()
-			if(check_access(C))
-				to_chat(user, "You swipe \the [C] through \the [src].")
+			if(check_access(id_card))
+				to_chat(user, "You swipe \the [id_card] through \the [src].")
 				if(do_after(user, 1 SECOND, airlock, bonus_percentage = 75))
 					to_chat(user, "\The [src] clicks a few times and detaches itself from \the [airlock]!")
 					unlock_brace(usr)
 			else
-				to_chat(user, "You swipe \the [C] through \the [src], but it does not react.")
+				to_chat(user, "You swipe \the [id_card] through \the [src], but it does not react.")
 		return
 
-	if (istype(W, /obj/item/crowbar/brace_jack))
+	if (istype(tool, /obj/item/crowbar/brace_jack))
 		if(!airlock)
 			return
-		var/obj/item/crowbar/brace_jack/C = W
-		to_chat(user, "You begin forcibly removing \the [src] with \the [C].")
+		var/obj/item/crowbar/brace_jack/jack = tool
+		to_chat(user, "You begin forcibly removing \the [src] with \the [jack].")
 		if(do_after(user, 25 SECONDS, airlock, bonus_percentage = 25))
 			to_chat(user, "You finish removing \the [src].")
 			unlock_brace(user)
 		return
 
-	if(isWelder(W))
-		var/obj/item/weldingtool/C = W
+	if(isWelder(tool))
+		var/obj/item/weldingtool/welder = tool
 		if(cur_health == max_health)
 			to_chat(user, "\The [src] does not require repairs.")
 			return
-		if(C.remove_fuel(0,user))
+		if(welder.remove_fuel(0,user))
 			playsound(src, 'sounds/items/Welder.ogg', 100, 1)
 			cur_health = min(cur_health + rand(80,120), max_health)
 			if(cur_health == max_health)
@@ -148,6 +148,4 @@
 /obj/item/airlock_brace/proc/update_access()
 	if(!electronics)
 		return
-	req_access = electronics.conf_access
-	if(electronics.one_access)
-		req_access = list(req_access)
+	req_access = electronics.get_configured_access()

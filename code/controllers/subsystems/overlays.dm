@@ -54,9 +54,9 @@
 	overlays += build_appearance_list(overlays_list)
 
 /atom/proc/set_overlays(list/overlays_list, priority = FALSE)	// Sets overlays to a list, equivalent to cut_overlays() + add_overlays().
-	if (!overlays_list)
-		return
 	overlays = null
+	if (!overlays_list) // nothing to draw; the old overlays still have to go
+		return
 	overlays += build_appearance_list(overlays_list)
 
 /atom/proc/copy_overlays(atom/other, cut_old = FALSE)	//copys our_overlays from another atom
