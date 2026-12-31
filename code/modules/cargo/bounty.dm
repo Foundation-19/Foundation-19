@@ -1,7 +1,6 @@
 // Export bounties: the station is asked to deliver a quantity of a resource
 // to the cargo shuttle. Progress is credited when the shuttle is sold
 // (see SSsupply.sell), and completion awards supply points.
-// Adapted in concept from Aurora.3's cargo bounties, simplified for our
 // supply subsystem.
 
 /// Pool of possible bounty templates rolled each round.

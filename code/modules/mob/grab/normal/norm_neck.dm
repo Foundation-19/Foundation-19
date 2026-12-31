@@ -19,6 +19,7 @@
 	can_throw = 1
 	force_danger = 1
 	restrains = 1
+	can_grab_self = 0
 
 	icon_state = "kill"
 

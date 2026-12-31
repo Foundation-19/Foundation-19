@@ -29,7 +29,6 @@
 	id = "cognitohazard_exposure"
 	duration = -1
 	tick_interval = 2 SECONDS
-	// F19 has no STATUS_EFFECT_CHANGE: REFRESH re-runs refresh() with the
 	// apply args when re-applied -- we consume the extra arg as exposure.
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/cognitohazard_exposure
@@ -134,8 +133,13 @@
 	if(istype(H.head, /obj/item/clothing/head/bio_hood))
 		protection_level += COGNITOHAZARD_PROTECTION_PARTIAL
 
-	// F19 memetic insulation gear provides protection.
 	if(istype(H.wear_mask, /obj/item/clothing/mask/gas))
+		protection_level += COGNITOHAZARD_PROTECTION_PARTIAL
+
+	var/telekill_level = H.get_telekill_shield_level()
+	if(telekill_level >= TELEKILL_SHIELD_FULL)
+		protection_level = COGNITOHAZARD_PROTECTION_FULL
+	else if(telekill_level >= TELEKILL_SHIELD_PARTIAL)
 		protection_level += COGNITOHAZARD_PROTECTION_PARTIAL
 
 	protection_level = clamp(protection_level, 0, 1)
@@ -213,8 +217,11 @@
 	if(!owner.client)
 		return
 
-	var/hallucination_type = rand(1, 3)
+	var/hallucination_type = rand(1, 4)
 	switch(hallucination_type)
+		if(4)
+			if(!spawn_crew_apparition(owner, pick(list("watcher", "walker", "chatter")), rand(15, 25) SECONDS))
+				to_chat(owner, SPAN_CLASS("boldannounce", "Something is watching you from the shadows..."))
 		if(1)
 			var/list/sounds = list(
 				'sounds/effects/ghost.ogg',
@@ -278,4 +285,8 @@
 /proc/apply_cognitohazard_exposure(mob/living/carbon/human/target, amount, source_id = "generic")
 	if(!istype(target) || target.stat == DEAD || target.SCP)
 		return
+	if(GLOB.scp_research_director)
+		var/resist = clamp(GLOB.scp_research_director.get_tech_effect("cognitohazard_resist"), 0, 0.75)
+		if(resist > 0)
+			amount *= (1 - resist)
 	target.apply_status_effect(/datum/status_effect/cognitohazard_exposure, source_id, amount)

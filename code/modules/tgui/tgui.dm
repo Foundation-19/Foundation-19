@@ -96,7 +96,7 @@
 	process_status()
 	if(status < UI_UPDATE)
 		return FALSE
-	window = SStgui.request_pooled_window(user)
+	window = SStgui.request_pooled_window(user, interface)
 	if(!window)
 		return FALSE
 	opened_at = world.time
@@ -106,7 +106,7 @@
 			strict_mode = TRUE,
 			fancy = user.client.get_preference_value(/datum/client_preference/fancy_tgui) == GLOB.PREF_YES,
 			assets = list(
-				get_asset_datum(/datum/asset/simple/tgui_v25),
+				get_asset_datum(/datum/asset/simple/tgui_v76),
 			))
 	else
 		window.send_message("ping")

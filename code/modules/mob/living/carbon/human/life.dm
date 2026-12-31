@@ -38,9 +38,14 @@
 	var/heartbeat = 0
 	var/stamina = 100
 	var/max_stamina = 100
-	var/atom/movable/screen/fov/fov = null//The screen object because I can't figure out how the hell TG does their screen objects so I'm just using legacy code.
+	var/atom/movable/screen/fov/fov = null
 	var/atom/movable/screen/fov/fov_mask/fov_mask
 	var/usefov = 1
+
+/mob/living/carbon/human/ssd_check()
+	if(SCP)
+		return FALSE
+	return ..()
 
 /mob/living/carbon/human/Life()
 	set invisibility = 0
@@ -54,6 +59,10 @@
 	//TODO: separate this out
 	// update the current life tick, can be used to e.g. only do something every 4 ticks
 	life_tick++
+
+	// count pain afresh each tick, dead or in stasis too: the scanner and succumb read it, and a few
+	// writers (chems, surgery steps) change bones or organs without clearing it themselves
+	pain_cache = null
 
 	// This is not an ideal place for this but it will do for now.
 	if(wearing_rig && wearing_rig.offline)
@@ -77,6 +86,7 @@
 
 		//Organs and blood
 		handle_organs()
+		pain_cache = null // organs just healed and pain wore off; handle_shock() below has to see that~
 		stabilize_body_temperature() //Body temperature adjusts itself (self-regulation)
 
 		handle_shock()
@@ -660,11 +670,16 @@
 					total_phoronloss += vsc.plc.CONTAMINATION_LOSS
 			adjustToxLoss(total_phoronloss)
 
-		// nutrition decrease
+		var/travel = 0
+		if(isturf(last_hunger_turf) && isturf(loc))
+			travel = min(get_dist(last_hunger_turf, loc), 6)
+		last_hunger_turf = loc
+		hunger_activity = min(hunger_activity * ACTIVITY_HUNGER_DECAY + travel, ACTIVITY_HUNGER_MAX)
+		var/exertion_drain = hunger_activity * ACTIVITY_HUNGER_MULT
 		if(nutrition > 0)
-			adjust_nutrition(-species.hunger_factor)
+			adjust_nutrition(-(species.hunger_factor + exertion_drain))
 		if(hydration > 0)
-			adjust_hydration(-species.thirst_factor)
+			adjust_hydration(-(species.thirst_factor + exertion_drain * 0.5))
 
 	return 1
 
@@ -1257,8 +1272,12 @@
 			var/atom/movable/screen/fullscreen/full_overlay = overlay
 			clear_fullscreen("hud_[initial(full_overlay.icon_state)]", animated = FALSE)
 	if(machine)
-		var/viewflags = machine.check_eye(src)
-		machine.apply_visual(src)
+		var/obj/machinery/current_machine = machine
+		var/viewflags = current_machine.check_eye(src)
+		if(machine == current_machine)
+			current_machine.apply_visual(src)
+		else
+			current_machine.remove_visual(src)
 		if(viewflags < 0)
 			reset_view(null, 0)
 		else if(viewflags)
@@ -1270,7 +1289,7 @@
 		var/isRemoteObserve = 0
 		if(z_eye && client.eye == z_eye && !is_physically_disabled())
 			isRemoteObserve = 1
-		else if((mRemote in mutations) && remoteview_target)
+		else if((mRemote in mutations) && !QDELETED(remoteview_target))
 			if(remoteview_target.stat == CONSCIOUS)
 				isRemoteObserve = 1
 		if(!isRemoteObserve && client && !client.adminobs)
@@ -1284,3 +1303,10 @@
 	..()
 	if((CE_THIRDEYE in chem_effects) || (MUTATION_XRAY in mutations))
 		set_sight(sight|SEE_TURFS|SEE_MOBS|SEE_OBJS)
+
+/mob/living/carbon/human/proc/add_hunger_activity(amount)
+	hunger_activity = min(hunger_activity + amount, ACTIVITY_HUNGER_MAX)
+
+/mob/living/carbon/human/do_attack_animation(atom/A)
+	. = ..()
+	add_hunger_activity(1)

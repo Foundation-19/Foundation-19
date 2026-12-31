@@ -66,6 +66,10 @@
 	if (usr.incapacitated())
 		return
 
+	// dragging worn clothing off costs its time_to_unequip like clicking it does; it can be stripped meanwhile~
+	if(time_to_unequip && (!usr.do_equip_delay(src, time_to_unequip, TRUE) || loc != usr))
+		return
+
 	if (!usr.unEquip(src))
 		return
 
@@ -79,7 +83,8 @@
 /obj/item/clothing/examine(mob/user)
 	. = ..()
 	for(var/obj/item/clothing/accessory/A in accessories)
-		to_chat(user, "[icon2html(A, user)] \A [A] is attached to it.")
+		var/condition = A.get_armor_condition()
+		to_chat(user, "[icon2html(A, user)] \A [A] is attached to it.[condition ? " It is [condition]." : ""]")
 	switch(ironed_state)
 		if(WRINKLES_WRINKLY)
 			to_chat(user, SPAN_BAD("It's wrinkly."))

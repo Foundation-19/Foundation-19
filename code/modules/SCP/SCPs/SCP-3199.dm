@@ -8,7 +8,8 @@
 	max_scp_health = 100
 	scp_health = 100
 	persistence_id = "SCP-3199"
-	ai_enabled = TRUE
+	ai_enabled = FALSE
+	ai_controller_type = /datum/ai_controller/scp3199
 
 	var/egg_cooldown = 0
 	var/egg_time = 3000
@@ -21,6 +22,7 @@
 	var/eggs_produced = 0
 	var/is_adult = TRUE
 	var/acid_cooldown = 0
+	var/next_protect_heal = 0
 	var/datum/action/innate/scp3199_acid/acid_action
 
 /mob/living/scp/scp3199/Initialize()
@@ -38,6 +40,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 	ProcessReproduction()
 	ProcessContainment()
 	ProcessAmbient()
@@ -50,7 +54,7 @@
 	if(prob(2))
 		egg_cooldown = egg_time
 		visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"))
-		playsound(src, 'sounds/effects/explosion1.ogg', 100, TRUE, 10)
+		playsound(src, 'sounds/effects/Explosion1.ogg', 100, TRUE, 10)
 		var/turf/T = get_turf(src)
 		if(T)
 			var/obj/item/scp3199_egg/egg = new /obj/item/scp3199_egg(T)
@@ -116,28 +120,66 @@
 /mob/living/scp/scp3199/proc/ai_find_prey()
 	return find_ai_target()
 
-/mob/living/scp/scp3199/proc/ai_protect_hatchlings_check()
+/mob/living/scp/scp3199/proc/ai_protect_hatchlings_check(datum/ai_controller/controller)
 	var/mob/living/scp/scp3199/hurt_hatchling = null
 	for(var/mob/living/scp/scp3199/H in range(7, src))
-		if(H != src)
-			if(H.scp_health < H.max_scp_health * 0.5)
-				hurt_hatchling = H
-	if(hurt_hatchling && prob(40))
-		if(get_dist(src, hurt_hatchling) > 1)
-			step_to(src, hurt_hatchling)
+		if(H != src && H.scp_health < H.max_scp_health * 0.5)
+			hurt_hatchling = H
+			break
+	if(!hurt_hatchling)
+		return FALSE
+	if(get_dist(src, hurt_hatchling) > 1)
+		if(controller)
+			if(controller.follow_path(hurt_hatchling) || controller.path_pending)
+				return TRUE
+			var/turf/next = get_step_towards(src, hurt_hatchling)
+			if(next)
+				controller.move_to_turf(next)
 		else
-			hurt_hatchling.adjust_scp_health(10)
-		visible_message(SPAN_DANGER("[src] lets out a protective screech, defending its young!"))
-		playsound(src, 'sounds/effects/explosion1.ogg', 80, TRUE, 5)
+			step_to(src, hurt_hatchling)
 		return TRUE
-	return FALSE
+	if(world.time < next_protect_heal)
+		return TRUE
+	next_protect_heal = world.time + 5 SECONDS
+	hurt_hatchling.adjust_scp_health(10)
+	visible_message(SPAN_DANGER("[src] lets out a protective screech, defending its young!"))
+	playsound(src, 'sounds/effects/Explosion1.ogg', 80, TRUE, 5)
+	return TRUE
+
+/datum/bt_node/action/scp3199_protect/tick(datum/ai_controller/controller)
+	var/mob/living/scp/scp3199/entity = controller.get_pawn()
+	if(!istype(entity))
+		return BT_FAILURE
+	if(entity.ai_protect_hatchlings_check(controller))
+		return BT_RUNNING
+	return BT_FAILURE
+
+/datum/ai_controller/scp3199
+	process_interval = 1
+	idle_process_interval = 3
+
+/datum/ai_controller/scp3199/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	root.add_child(new /datum/bt_node/action/scp3199_protect)
+	var/datum/bt_node/sequence/attack_sequence = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = 7
+	attack_sequence.add_child(find_target)
+	attack_sequence.add_child(new /datum/bt_node/action/move_to_key)
+	attack_sequence.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(attack_sequence)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	idle.add_child(new /datum/bt_node/action/wander)
+	root.add_child(idle)
+	behavior = root
 
 /mob/living/scp/scp3199/proc/lay_egg_at(turf/T)
 	if(!T || egg_cooldown > 0)
 		return
 	egg_cooldown = egg_time
 	visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"))
-	playsound(src, 'sounds/effects/explosion1.ogg', 100, TRUE, 10)
+	playsound(src, 'sounds/effects/Explosion1.ogg', 100, TRUE, 10)
 	var/obj/item/scp3199_egg/egg = new /obj/item/scp3199_egg(T)
 	egg.parent_entity = src
 	eggs_produced++
@@ -226,7 +268,7 @@
 	if(parent_entity)
 		hook_scp_interaction("3199", hatchling, "egg_hatching")
 		scp_award_research("3199", 50, "reproduction")
-	playsound(egg_turf, 'sounds/effects/explosion1.ogg', 75, TRUE, 5)
+	playsound(egg_turf, 'sounds/effects/Explosion1.ogg', 75, TRUE, 5)
 	visible_message(SPAN_DANGER("The SCP-3199 egg ruptures violently, producing a hatchling!"))
 	qdel(src)
 

@@ -64,3 +64,14 @@
 		to_chat(user, SPAN_NOTICE("You set the text to '[str]'."))
 	else
 		to_chat(user, SPAN_NOTICE("You turn off \the [src]."))
+
+/*
+ * Hand labeler refill
+ */
+
+/obj/item/hand_labeler_refill
+	name = "hand labeler refill roll"
+	desc = "A replacement roll of adhesive labels, suitable for refilling a ticket machine."
+	icon = 'icons/obj/bureaucracy.dmi'
+	icon_state = "labeler0"
+	w_class = ITEM_SIZE_TINY

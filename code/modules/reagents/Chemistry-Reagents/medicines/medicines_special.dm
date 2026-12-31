@@ -20,6 +20,7 @@
 		M.add_chemical_effect(CE_PAINKILLER, min(10 * volume, 20))
 	M.add_chemical_effect(CE_PULSE, 2)
 	M.add_chemical_effect(CE_STIMULANT, 2)
+	M.adjust_drowsiness(-5 SECONDS)
 	if (M.chem_doses[type] > 10)
 		M.adjust_jitter(5 SECONDS * removed)
 	if (volume >= 5 && M.is_asystole())
@@ -51,37 +52,36 @@
 
 /datum/reagent/medicine/penicillin
 	name = "Penicillin"
-	description = "An all-purpose antiviral agent. Prevents most diseases from progressing further."
+	description = "A broad-spectrum antibiotic. Effective against bacterial infections, but has no effect on viruses."
 	color = "#c1c1c1"
 	metabolism = REM * 0.1
 	overdose = REAGENTS_OVERDOSE * 0.5
 	value = 2.5
-	var/antiviral_multiplier = 1
 
 /datum/reagent/medicine/penicillin/affect_blood(mob/living/carbon/M, alien, removed)
-	M.immunity = max(M.immunity - 0.1, 0)
-	M.add_chemical_effect(CE_ANTIVIRAL, ANTIVIRAL_WEAK * antiviral_multiplier)
 	M.add_chemical_effect(CE_ANTIBIOTIC, 1)
 	if (volume > 10)
-		M.immunity = max(M.immunity - 0.3, 0)
-		M.add_chemical_effect(CE_ANTIVIRAL, ANTIVIRAL_MEDIUM * antiviral_multiplier)
-	if (M.chem_doses[type] > 15)
-		M.immunity = max(M.immunity - 0.25, 0)
+		M.add_chemical_effect(CE_ANTIBIOTIC, 1)
 
 /datum/reagent/medicine/penicillin/overdose(mob/living/carbon/M, alien)
 	..()
-	M.immunity = max(M.immunity - 0.25, 0)
-	M.add_chemical_effect(CE_ANTIVIRAL, ANTIVIRAL_STRONG * antiviral_multiplier)
-	if (prob(2))
-		M.immunity_norm = max(M.immunity_norm - 1, 0)
+	if (prob(3))
+		M.adjustToxLoss(1)
 
-// Uncraftable silly chemical that stops pretty much every disease
 /datum/reagent/medicine/penicillin/spaceacillin
 	name = "Spaceacillin"
-	description = "A powerful antiviral agent derived from unknown reagents. This seems rather futuristic"
+	description = "An advanced broad-spectrum antiviral that slows viral replication and aids immune clearance."
 	color = "#b6d9db"
 	value = 4
-	antiviral_multiplier = 2
+
+/datum/reagent/medicine/penicillin/spaceacillin/affect_blood(mob/living/carbon/M, alien, removed)
+	M.add_chemical_effect(CE_ANTIVIRAL, ANTIVIRAL_STRONG)
+	if (volume > 10)
+		M.add_chemical_effect(CE_ANTIVIRAL, ANTIVIRAL_STRONG)
+
+/datum/reagent/medicine/penicillin/spaceacillin/overdose(mob/living/carbon/M, alien)
+	..()
+	M.add_chemical_effect(CE_ANTIVIRAL, ANTIVIRAL_OVERPOWERING)
 
 
 /datum/reagent/medicine/immunobooster

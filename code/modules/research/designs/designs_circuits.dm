@@ -417,6 +417,48 @@
 	build_path = /obj/item/stock_parts/circuitboard/pacman/super/potato/reactor
 	sort_string = "JBAAE"
 
+/datum/design/circuit/thermoelectric_generator
+	name = "thermoelectric generator"
+	id = "teg"
+	req_tech = list(TECH_POWER = 4, TECH_ENGINEERING = 4)
+	build_path = /obj/item/stock_parts/circuitboard/thermoelectric_generator
+	sort_string = "JBAAF"
+
+/datum/design/circuit/rtg
+	name = "radioisotope thermoelectric generator"
+	id = "rtg"
+	req_tech = list(TECH_POWER = 4, TECH_ENGINEERING = 3, TECH_MATERIAL = 3)
+	build_path = /obj/item/stock_parts/circuitboard/rtg
+	sort_string = "JBAAG"
+
+/datum/design/circuit/rtg_advanced
+	name = "advanced radioisotope thermoelectric generator"
+	id = "rtg_advanced"
+	req_tech = list(TECH_POWER = 5, TECH_ENGINEERING = 4, TECH_MATERIAL = 4)
+	build_path = /obj/item/stock_parts/circuitboard/rtg/advanced
+	sort_string = "JBAAH"
+
+/datum/design/circuit/supermatter
+	name = "supermatter crystal"
+	id = "supermatter"
+	req_tech = list(TECH_POWER = 5, TECH_ENGINEERING = 5, TECH_MATERIAL = 4, TECH_PHORON = 4)
+	build_path = /obj/item/stock_parts/circuitboard/supermatter
+	sort_string = "JBAAI"
+
+/datum/design/circuit/tesla_coil
+	name = "tesla coil"
+	id = "tesla_coil"
+	req_tech = list(TECH_POWER = 5, TECH_ENGINEERING = 5)
+	build_path = /obj/item/stock_parts/circuitboard/tesla_coil
+	sort_string = "JBAAJ"
+
+/datum/design/circuit/turbine_control
+	name = "turbine control console"
+	id = "turbine_control"
+	req_tech = list(TECH_POWER = 4, TECH_ENGINEERING = 4, TECH_DATA = 3)
+	build_path = /obj/item/stock_parts/circuitboard/turbine_control
+	sort_string = "JBAAK"
+
 /datum/design/circuit/batteryrack
 	name = "cell rack PSU"
 	id = "batteryrack"
@@ -863,7 +905,7 @@
 	sort_string = "XAAAF"
 
 /datum/design/circuit/shipmap
-	name = "ship holomap"
+	name = "station map"
 	id = "shipmap"
 	req_tech = list(TECH_ENGINEERING = 1)
 	build_path = /obj/item/stock_parts/circuitboard/shipmap
@@ -875,3 +917,38 @@
 	req_tech = list(TECH_ENGINEERING = 2, TECH_MATERIAL)
 	build_path = /obj/item/stock_parts/circuitboard/contraband_detector
 	sort_string = "QAAAA"
+
+/datum/design/circuit/reagent_pipe
+	name = "reagent pipe segment"
+	id = "plumbing_pipe"
+	req_tech = list(TECH_ENGINEERING = 1)
+	build_path = /obj/item/stock_parts/circuitboard/reagent_pipe
+	sort_string = "JCAF1"
+
+/datum/design/circuit/reagent_pump
+	name = "reagent pump"
+	id = "plumbing_pump"
+	req_tech = list(TECH_POWER = 2, TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/reagent_pump
+	sort_string = "JCAF2"
+
+/datum/design/circuit/reagent_drain
+	name = "reagent drain"
+	id = "plumbing_drain"
+	req_tech = list(TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/reagent_drain
+	sort_string = "JCAF3"
+
+/datum/design/circuit/reaction_chamber
+	name = "reaction chamber"
+	id = "plumbing_reactor"
+	req_tech = list(TECH_ENGINEERING = 2, TECH_MATERIAL = 1)
+	build_path = /obj/item/stock_parts/circuitboard/reaction_chamber
+	sort_string = "JCAF4"
+
+/datum/design/circuit/containment_maintenance_console
+	name = "containment maintenance console"
+	id = "containment_maintenance"
+	req_tech = list(TECH_DATA = 2, TECH_ENGINEERING = 2)
+	build_path = /obj/item/stock_parts/circuitboard/containment_maintenance_console
+	sort_string = "JCAF5"

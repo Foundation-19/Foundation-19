@@ -32,6 +32,8 @@
 	var/active = 1 //No sales pitches if off!
 	var/vend_ready = 1 //Are we ready to vend?? Is it time??
 	var/vend_delay = 10 //How long does it take to vend?
+	var/vend_synchronous = FALSE //Complete vending without waiting for a spawn.
+	var/extra_vend_chance = 1 //Chance of an extra item being dispensed.
 	var/categories = CAT_NORMAL // Bitmask of cats we're currently showing
 	var/datum/stored_items/vending_products/currently_vending = null // What we're requesting payment for right now
 	var/status_message = "" // Status screen messages like "insufficient funds", displayed in NanoUI
@@ -152,7 +154,8 @@
 
 	var/obj/item/card/id/I = W.GetIdCard()
 
-	if (currently_vending && vendor_account && !vendor_account.suspended)
+	var/datum/money_account/account = get_vendor_account()
+	if (currently_vending && account && !account.suspended)
 		var/paid = 0
 		var/handled = 0
 
@@ -286,15 +289,40 @@
 			src.status_error = 1
 			return 0
 
+	return charge_account(customer_account)
+
+/**
+ *  Charge a customer account for the current purchase.
+ */
+/obj/machinery/vending/proc/charge_account(datum/money_account/customer_account)
+	if(!currently_vending)
+		return FALSE
+	if(!customer_account || customer_account.suspended)
+		src.status_message = "Unable to access account."
+		src.status_error = 1
+		return FALSE
 	if(currently_vending.price > customer_account.money)
 		src.status_message = "Insufficient funds in account."
 		src.status_error = 1
-		return 0
-	else
-		// Okay to move the money at this point
-		customer_account.transfer(vendor_account, currently_vending.price, "Purchase of [currently_vending.item_name]")
+		return FALSE
+	var/datum/money_account/account = get_vendor_account()
+	if(!account || account.suspended)
+		src.status_message = "This machine is currently unable to process payments due to problems with the associated account."
+		src.status_error = 1
+		return FALSE
+	if(!customer_account.transfer(account, currently_vending.price, "Purchase of [currently_vending.item_name]"))
+		src.status_message = "Transaction failed."
+		src.status_error = 1
+		return FALSE
+	src.status_message = ""
+	src.status_error = 0
+	return TRUE
 
-		return 1
+/**
+ *  Get the money account this vendor pays into.
+ */
+/obj/machinery/vending/proc/get_vendor_account()
+	return vendor_account
 
 /**
  *  Add money for current purchase to the vendor account.
@@ -302,7 +330,11 @@
  *  Called after the money has already been taken from the customer.
  */
 /obj/machinery/vending/proc/credit_purchase(target as text)
-	vendor_account.deposit(currently_vending.price, "Purchase of [currently_vending.item_name]", target)
+	var/datum/money_account/account = get_vendor_account()
+	if(account)
+		account.deposit(currently_vending.price, "Purchase of [currently_vending.item_name]", target)
+		return TRUE
+	return FALSE
 
 /obj/machinery/vending/physical_attack_hand(mob/user)
 	if(src.seconds_electrified != 0)
@@ -365,19 +397,7 @@
 				return
 			if(!(R.category & categories))
 				return
-			if(R.price <= 0)
-				vend(R, usr)
-			else if(istype(usr, /mob/living/silicon))
-				to_chat(usr, SPAN_DANGER("Artificial unit recognized.  Artificial units cannot complete this transaction.  Purchase canceled."))
-			else
-				currently_vending = R
-				if(!vendor_account || vendor_account.suspended)
-					status_message = "This machine is currently unable to process payments due to problems with the associated account."
-					status_error = 1
-				else
-					status_message = "Please swipe a card or insert cash to pay for the item."
-					status_error = 0
-			return TRUE
+			return try_vend_from_ui(R, usr)
 
 		if("cancel_purchase")
 			currently_vending = null
@@ -407,11 +427,52 @@
 		return list()
 	return ..()
 
+/obj/machinery/vending/proc/try_vend_from_ui(datum/stored_items/vending_products/R, mob/user)
+	if(R.price <= 0)
+		vend(R, user)
+	else if(istype(user, /mob/living/silicon))
+		to_chat(user, SPAN_DANGER("Artificial unit recognized.  Artificial units cannot complete this transaction.  Purchase canceled."))
+	else
+		currently_vending = R
+		var/datum/money_account/account = get_vendor_account()
+		if(!account || account.suspended)
+			status_message = "This machine is currently unable to process payments due to problems with the associated account."
+			status_error = 1
+		else
+			status_message = "Please swipe a card or insert cash to pay for the item."
+			status_error = 0
+	return TRUE
+
+/obj/machinery/vending/proc/get_vend_turf()
+	return get_turf(src)
+
+/obj/machinery/vending/proc/finish_vend(datum/stored_items/vending_products/R, mob/user)
+	var/turf/T = get_vend_turf()
+	if(T && prob(diona_spawn_chance)) //Hehehe
+		var/mob/living/carbon/alien/diona/S = new(T)
+		src.visible_message(SPAN_NOTICE("\The [src] makes an odd grinding noise before coming to a halt as \a [S.name] slurmps out from the receptacle."))
+	else if(T) //Just a normal vend, then
+		R.get_product(T)
+		src.visible_message("\The [src] clunks as it vends \the [R.item_name].")
+		playsound(src, 'sounds/machines/vending_machine.ogg', 25, 1)
+		show_sound_effect(src.loc, soundicon = SFX_ICON_SMALL)
+		if(extra_vend_chance && prob(extra_vend_chance)) //The vending gods look favorably upon you
+			sleep(3)
+			if(R.get_product(T))
+				src.visible_message(SPAN_NOTICE("\The [src] clunks as it vends an additional [R.item_name]."))
+
+	src.status_message = ""
+	src.status_error = 0
+	src.vend_ready = 1
+	currently_vending = null
+	SStgui.update_uis(src)
+	return TRUE
+
 /obj/machinery/vending/proc/vend(datum/stored_items/vending_products/R, mob/user)
 	if((!allowed(user)) && !emagged && scan_id)	//For SECURE VENDING MACHINES YEAH
 		to_chat(user, SPAN_WARNING("Access denied."))//Unless emagged of course
 		flick(src.icon_deny,src)
-		return
+		return FALSE
 	src.vend_ready = 0 //One thing at a time!!
 	src.status_message = "Vending..."
 	src.status_error = 0
@@ -420,7 +481,7 @@
 	if (R.category & CAT_COIN)
 		if(!coin)
 			to_chat(user, SPAN_NOTICE("You need to insert a coin to get this item."))
-			return
+			return FALSE
 		if(!isnull(coin.string_colour))
 			if(prob(50))
 				to_chat(user, SPAN_NOTICE("You successfully pull the coin out before \the [src] could swallow it."))
@@ -442,26 +503,11 @@
 	use_power_oneoff(vend_power_usage)	//actuators and stuff
 	if (src.icon_vend) //Show the vending animation if needed
 		flick(src.icon_vend,src)
+	if(vend_synchronous)
+		return finish_vend(R, user)
 	spawn(src.vend_delay) //Time to vend
-		if(prob(diona_spawn_chance)) //Hehehe
-			var/turf/T = get_turf(src)
-			var/mob/living/carbon/alien/diona/S = new(T)
-			src.visible_message(SPAN_NOTICE("\The [src] makes an odd grinding noise before coming to a halt as \a [S.name] slurmps out from the receptacle."))
-		else //Just a normal vend, then
-			R.get_product(get_turf(src))
-			src.visible_message("\The [src] clunks as it vends \the [R.item_name].")
-			playsound(src, 'sounds/machines/vending_machine.ogg', 25, 1)
-			show_sound_effect(src.loc, soundicon = SFX_ICON_SMALL)
-			if(prob(1)) //The vending gods look favorably upon you
-				sleep(3)
-				if(R.get_product(get_turf(src)))
-					src.visible_message(SPAN_NOTICE("\The [src] clunks as it vends an additional [R.item_name]."))
-
-		src.status_message = ""
-		src.status_error = 0
-		src.vend_ready = 1
-		currently_vending = null
-		SStgui.update_uis(src)
+		finish_vend(R, user)
+	return TRUE
 
 /**
  * Add item to the machine
@@ -1120,7 +1166,6 @@
 	icon_vend = "dinnerware-vend"
 	icon_deny = "dinnerware-deny"
 	base_type = /obj/machinery/vending/dinnerware
-	// Aurora cooking port: containers for the new machines
 	products = list(
 	/obj/item/reagent_containers/glass/beaker/bowl = 2,
 	/obj/item/tray = 8,
@@ -1484,3 +1529,551 @@
 	product_slogans = ";STARFIGHTER TESTED!, STARFIGHTER RECOMMENDED!, STARFIGHTER APPROVED!;YOU ARE NOT ALLOWED A JELLY DOUGHNUT!;YOU DONT WANT TO DIE HUNGRY SOLDIER!"
 	product_ads = "Everything the body needs!;Now transfat free;Vegan options are available.;Rated for all known species!"
 	base_type = /obj/machinery/vending/mredispenser
+
+/obj/machinery/vending/custom
+	name = "Custom Vendor"
+	icon_state = "generic"
+	icon_deny = "generic-deny"
+	icon_vend = "generic-vend"
+	construct_state = null
+	uncreated_component_parts = list(/obj/item/stock_parts/power/apc)
+	stat_immune = NOSCREEN | NOINPUT
+	shut_up = FALSE
+	vend_synchronous = TRUE
+	diona_spawn_chance = 0
+	extra_vend_chance = 0
+	scan_id = FALSE
+
+	var/datum/money_account/linked_account
+	var/max_loaded_items = 20
+	var/default_price = 10
+
+/obj/machinery/vending/custom/Initialize(mapload, d = 0, populate_parts = TRUE)
+	. = ..()
+	set_max_health(400)
+	update_icon()
+
+/obj/machinery/vending/custom/get_vendor_account()
+	return linked_account
+
+/obj/machinery/vending/custom/get_vend_turf()
+	var/turf/drop_turf = drop_location()
+	return drop_turf || get_turf(src)
+
+/obj/machinery/vending/custom/proc/get_loaded_count()
+	var/total = 0
+	for(var/datum/stored_items/vending_products/R in product_records)
+		total += R.get_amount()
+	return total
+
+/obj/machinery/vending/custom/proc/link_account(datum/money_account/account, mob/user)
+	if(!account)
+		return FALSE
+	linked_account = account
+	if(user)
+		to_chat(user, SPAN_NOTICE("\The [src] has been linked to [account.account_name]."))
+	SStgui.update_uis(src)
+	return TRUE
+
+/obj/machinery/vending/custom/proc/compartmentLoadAccessCheck(mob/user)
+	if(!linked_account || !isliving(user))
+		return FALSE
+	var/obj/item/card/id/C = user.GetIdCard()
+	if(!C || !C.associated_account_number)
+		return FALSE
+	var/datum/money_account/A = get_account(C.associated_account_number)
+	return A && A == linked_account
+
+/obj/machinery/vending/custom/proc/set_vendor_identity(new_name, new_desc, new_slogan)
+	if(!isnull(new_name) && length("[new_name]"))
+		name = "[new_name]"
+	if(!isnull(new_desc))
+		desc = "[new_desc]"
+	if(!isnull(new_slogan))
+		var/slogan = "[new_slogan]"
+		if(length(slogan))
+			slogan_list = list(slogan)
+			last_slogan = world.time + rand(0, slogan_delay)
+		else
+			slogan_list = list()
+	SStgui.update_uis(src)
+	return TRUE
+
+/obj/machinery/vending/custom/proc/find_record_for_item(obj/item/I)
+	if(!I)
+		return null
+	for(var/datum/stored_items/vending_products/R in product_records)
+		if(R.item_path == I.type && R.item_name == I.name)
+			return R
+	return null
+
+/obj/machinery/vending/custom/proc/set_record_price(datum/stored_items/vending_products/R, new_price, mob/user)
+	if(!R || !(R in product_records))
+		return FALSE
+	var/price = max(0, round(new_price))
+	R.price = price
+	if(user)
+		to_chat(user, SPAN_NOTICE("You set the price of [R.item_name] to [price] [GLOB.using_map.local_currency_name]."))
+	SStgui.update_uis(src)
+	return TRUE
+
+/obj/machinery/vending/custom/proc/stock_item(obj/item/I, mob/user, price = null)
+	if(!I || QDELETED(I))
+		return null
+	if(user && !compartmentLoadAccessCheck(user))
+		to_chat(user, SPAN_WARNING("You do not have permission to stock \the [src]."))
+		return null
+	if(get_loaded_count() >= max_loaded_items)
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [src] is already full."))
+		return null
+	if(istype(I, /obj/item/stack))
+		if(user)
+			to_chat(user, SPAN_WARNING("Loose stacks cannot be stocked in \the [src]."))
+		return null
+	var/datum/stored_items/vending_products/existing = find_record_for_item(I)
+	var/used_price = default_price
+	if(!isnull(price))
+		used_price = max(0, round(price))
+	else if(existing)
+		used_price = existing.price
+	if(user)
+		if(!user.unEquip(I, src))
+			return null
+	if(existing)
+		existing.price = used_price
+		if(!existing.add_product(I))
+			if(user)
+				to_chat(user, SPAN_WARNING("\The [src] rejects \the [I]."))
+			return null
+		SStgui.update_uis(src)
+		if(user)
+			to_chat(user, SPAN_NOTICE("You stock \the [I] in \the [src] for [used_price] [GLOB.using_map.local_currency_name]."))
+		return existing
+	var/datum/stored_items/vending_products/new_record = new /datum/stored_items/vending_products(src, I.type, I.name, 0, used_price)
+	if(!new_record.add_product(I))
+		qdel(new_record)
+		if(user)
+			to_chat(user, SPAN_WARNING("\The [src] rejects \the [I]."))
+		return null
+	product_records += new_record
+	SStgui.update_uis(src)
+	if(user)
+		to_chat(user, SPAN_NOTICE("You stock \the [I] in \the [src] for [used_price] [GLOB.using_map.local_currency_name]."))
+	return new_record
+
+/obj/machinery/vending/custom/proc/open_owner_menu(mob/user)
+	if(!user || !user.client)
+		return FALSE
+	var/list/options = list("Set name", "Set description", "Set slogan", "Set default price")
+	if(length(product_records))
+		options += "Set product price"
+	var/choice = tgui_input_list(user, "Configure \the [src]", name, options)
+	if(!choice)
+		return FALSE
+	switch(choice)
+		if("Set name")
+			var/new_name = tgui_input_text(user, "Set name", "Vendor Configuration", name, 20)
+			if(!isnull(new_name))
+				set_vendor_identity(new_name, null, null)
+		if("Set description")
+			var/new_desc = tgui_input_text(user, "Set description", "Vendor Configuration", desc, 60)
+			if(!isnull(new_desc))
+				set_vendor_identity(null, new_desc, null)
+		if("Set slogan")
+			var/current_slogan = length(slogan_list) ? slogan_list[1] : "Epic"
+			var/new_slogan = tgui_input_text(user, "Set slogan", "Vendor Configuration", current_slogan, 60)
+			if(!isnull(new_slogan))
+				set_vendor_identity(null, null, new_slogan)
+		if("Set default price")
+			var/new_price = tgui_input_number(user, "Set default stock price", "Vendor Configuration", default_price, 100000, 0)
+			if(!isnull(new_price))
+				default_price = max(0, round(new_price))
+				to_chat(user, SPAN_NOTICE("Default stock price set to [default_price] [GLOB.using_map.local_currency_name]."))
+		if("Set product price")
+			var/list/names = list()
+			for(var/datum/stored_items/vending_products/R in product_records)
+				names += "[R.item_name] ([R.price] cr)"
+			var/selection = tgui_input_list(user, "Choose a product to reprice", "Vendor Configuration", names)
+			if(!selection)
+				return FALSE
+			var/index = names.Find(selection)
+			if(index && index <= length(product_records))
+				var/datum/stored_items/vending_products/selected = product_records[index]
+				var/new_price = tgui_input_number(user, "Set price for [selected.item_name]", "Vendor Configuration", selected.price, 100000, 0)
+				if(!isnull(new_price))
+					set_record_price(selected, new_price, user)
+	return TRUE
+
+/obj/machinery/vending/custom/try_vend_from_ui(datum/stored_items/vending_products/R, mob/user)
+	if(R && (R.price <= 0 || compartmentLoadAccessCheck(user)))
+		vend(R, user)
+		return TRUE
+	return ..()
+
+/obj/machinery/vending/custom/attackby(obj/item/W, mob/user)
+	if(!W)
+		return ..()
+	var/obj/item/card/id/I = W.GetIdCard()
+	if(currently_vending)
+		var/datum/money_account/account = get_vendor_account()
+		if(!account || account.suspended)
+			to_chat(user, SPAN_WARNING("This machine cannot process payments right now."))
+			return TRUE
+		var/paid = FALSE
+		var/handled = FALSE
+		if(I)
+			paid = pay_with_card(I, W)
+			handled = TRUE
+		else if(istype(W, /obj/item/spacecash/ewallet))
+			paid = pay_with_ewallet(W)
+			handled = TRUE
+		else if(istype(W, /obj/item/spacecash/bundle))
+			paid = pay_with_cash(W)
+			handled = TRUE
+		if(paid)
+			vend(currently_vending, user)
+			return TRUE
+		if(handled)
+			SStgui.update_uis(src)
+			return TRUE
+		to_chat(user, SPAN_WARNING("Please pay with an ID card or cash."))
+		return TRUE
+	if(!linked_account && I)
+		var/datum/money_account/account = I.associated_account_number ? get_account(I.associated_account_number) : null
+		if(account)
+			link_account(account, user)
+			return TRUE
+		to_chat(user, SPAN_WARNING("That ID card is not linked to a bank account."))
+		return TRUE
+	if(compartmentLoadAccessCheck(user))
+		if(istype(W, /obj/item/pen))
+			open_owner_menu(user)
+			return TRUE
+		if(user.a_intent == I_HELP)
+			stock_item(W, user)
+			return TRUE
+	if(I || istype(W, /obj/item/spacecash))
+		return TRUE
+	return ..()
+
+/obj/machinery/vending/custom/attempt_to_stock(obj/item/I, mob/user)
+	if(!I)
+		return FALSE
+	if(!compartmentLoadAccessCheck(user))
+		return FALSE
+	var/result = stock_item(I, user)
+	return !!result
+
+/obj/machinery/vending/custom/vend(datum/stored_items/vending_products/R, mob/user)
+	if(!vend_ready || !istype(R))
+		return FALSE
+	if(R.get_amount() <= 0)
+		status_message = "Out of stock."
+		status_error = 1
+		SStgui.update_uis(src)
+		return FALSE
+	return ..()
+
+/obj/machinery/vending/custom/charge_account(datum/money_account/customer_account)
+	if(!currently_vending)
+		return FALSE
+	var/datum/money_account/account = get_vendor_account()
+	if(!account || account.suspended)
+		status_message = "This machine is currently unable to process payments due to problems with the associated account."
+		status_error = 1
+		return FALSE
+	if(!customer_account || customer_account.suspended)
+		status_message = "Unable to access account."
+		status_error = 1
+		return FALSE
+	if(customer_account == account || currently_vending.price <= 0)
+		status_message = ""
+		status_error = 0
+		return TRUE
+	return ..()
+
+/obj/machinery/vending/custom/pay_with_cash(obj/item/spacecash/bundle/cashmoney)
+	var/datum/money_account/account = get_vendor_account()
+	if(!currently_vending || !account || account.suspended)
+		return FALSE
+	return ..()
+
+/obj/machinery/vending/custom/pay_with_ewallet(obj/item/spacecash/ewallet/wallet)
+	var/datum/money_account/account = get_vendor_account()
+	if(!currently_vending || !account || account.suspended)
+		return FALSE
+	return ..()
+
+/obj/machinery/vending/custom/pay_with_card(obj/item/card/id/I, obj/item/ID_container)
+	var/datum/money_account/account = get_vendor_account()
+	if(!currently_vending || !account || account.suspended)
+		status_message = "This machine cannot process payments."
+		status_error = 1
+		return FALSE
+	return ..()
+
+/obj/machinery/gumballmachine
+	name = "gumball machine"
+	desc = "A lithe device with a glass globe on top, which can be operated to dispense various candies."
+	icon = 'icons/obj/vending.dmi'
+	icon_state = "gumball_100"
+	anchored = TRUE
+	density = TRUE
+	idle_power_usage = 10
+	use_power = POWER_USE_IDLE
+	var/typeofcandy = "gumballs"
+	var/initialicon = "gumball"
+	var/amountleft = 20
+	var/max_amount = 20
+	var/vendingtype = /obj/item/clothing/mask/chewable/candy/gum
+	var/gumprice = 1
+	var/is_broken = FALSE
+
+/obj/machinery/gumballmachine/Initialize()
+	. = ..()
+	update_icon()
+
+/obj/machinery/gumballmachine/on_update_icon()
+	if(is_broken)
+		icon_state = "[initialicon]_broken"
+		return
+	var/percent = max_amount > 0 ? round(amountleft * 100 / max_amount) : 0
+	switch(percent)
+		if(76 to 100)
+			icon_state = "[initialicon]_100"
+		if(51 to 75)
+			icon_state = "[initialicon]_75"
+		if(26 to 50)
+			icon_state = "[initialicon]_50"
+		if(1 to 25)
+			icon_state = "[initialicon]_25"
+		else
+			icon_state = "[initialicon]_empty"
+
+/obj/machinery/gumballmachine/power_change()
+	. = ..()
+	update_icon()
+
+/obj/machinery/gumballmachine/attackby(obj/item/attacking_item, mob/living/user)
+	if(istype(attacking_item, /obj/item/spacecash))
+		if(is_broken)
+			to_chat(user, SPAN_WARNING("\The [src] is broken."))
+			return TRUE
+		if(stat & NOPOWER)
+			to_chat(user, SPAN_WARNING("\The [src] has no power!"))
+			return TRUE
+		if(amountleft <= 0)
+			to_chat(user, SPAN_WARNING("There's no more [typeofcandy] left!"))
+			return TRUE
+		var/obj/item/spacecash/cash = attacking_item
+		if(cash.worth < gumprice)
+			to_chat(user, SPAN_WARNING("You don't think this is enough to buy what you want from this."))
+			return TRUE
+		visible_message(SPAN_INFO("\The [user] inserts some cash into \the [src]."))
+		var/changeleftover = cash.worth - gumprice
+		user.drop_from_inventory(cash)
+		buygumball()
+		if(changeleftover > 0)
+			var/obj/item/spacecash/bundle/change_bundle = new(get_turf(src))
+			change_bundle.worth = changeleftover
+			change_bundle.update_icon()
+		qdel(cash)
+		return TRUE
+	if(istype(attacking_item, /obj/item) && user.a_intent == I_HURT)
+		if(is_broken)
+			return TRUE
+		if(prob(25))
+			smashgumball()
+		else
+			visible_message(SPAN_WARNING("\The [user] bashes \the [src] with \the [attacking_item]."))
+		return TRUE
+
+/obj/machinery/gumballmachine/proc/buygumball()
+	playsound(src.loc, 'sounds/machines/vending_machine.ogg', 50, 0, -4)
+	new vendingtype(src.loc)
+	amountleft = max(0, amountleft - 1)
+	update_icon()
+
+/obj/machinery/gumballmachine/proc/smashgumball()
+	playsound(get_turf(src), 'sounds/effects/Glassbr1.ogg', 75, 1)
+	if(amountleft)
+		var/amount_left_inside = amountleft
+		for(var/i = 1 to amount_left_inside)
+			new vendingtype(src.loc)
+		visible_message("\The [src] shatters and [typeofcandy] fall out on the floor.", blind_message = "You hear glass shatter!")
+	stat |= BROKEN
+	anchored = FALSE
+	is_broken = TRUE
+	amountleft = 0
+	update_icon()
+
+/obj/machinery/gumballmachine/sucker
+	name = "sucker machine"
+	icon_state = "sucker_100"
+	typeofcandy = "sucker"
+	initialicon = "sucker"
+	amountleft = 25
+	max_amount = 25
+	vendingtype = /obj/item/clothing/mask/chewable/candy/lolli
+	gumprice = 2
+
+/**********************Clothing Booth**************************/
+
+/datum/clothingbooth_outfit
+	var/name = "Outfit"
+	var/desc = "A set of clothing."
+	var/price = 25
+	var/list/items = list()
+
+/datum/clothingbooth_outfit/security
+	name = "Security Officer"
+	desc = "Standard security uniform and boots."
+	price = 30
+	items = list(
+		/obj/item/clothing/under/rank/security,
+		/obj/item/clothing/shoes/black,
+		/obj/item/clothing/gloves/thick
+	)
+
+/datum/clothingbooth_outfit/scientist
+	name = "Research Scientist"
+	desc = "A junior researcher's uniform, shoes and safety glasses."
+	price = 30
+	items = list(
+		/obj/item/clothing/under/rank/scientist_new/junior,
+		/obj/item/clothing/shoes/black,
+		/obj/item/clothing/glasses/science
+	)
+
+/datum/clothingbooth_outfit/medical
+	name = "Medical Doctor"
+	desc = "A medical uniform, latex gloves and shoes."
+	price = 30
+	items = list(
+		/obj/item/clothing/under/rank/medical,
+		/obj/item/clothing/gloves/latex,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/engineer
+	name = "Maintenance Engineer"
+	desc = "An engineering uniform, hardhat and insulated gloves."
+	price = 35
+	items = list(
+		/obj/item/clothing/under/rank/engineer,
+		/obj/item/clothing/head/hardhat,
+		/obj/item/clothing/gloves/insulated,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/cargo
+	name = "Supply Cargo"
+	desc = "A cargo uniform, work gloves and shoes."
+	price = 25
+	items = list(
+		/obj/item/clothing/under/rank/cargo,
+		/obj/item/clothing/gloves/thick,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/chaplain
+	name = "Chaplain"
+	desc = "A plain chaplain's uniform and shoes."
+	price = 25
+	items = list(
+		/obj/item/clothing/under/rank/chaplain,
+		/obj/item/clothing/shoes/black
+	)
+
+/datum/clothingbooth_outfit/janitor
+	name = "Janitor"
+	desc = "A janitor's uniform, latex gloves and shoes."
+	price = 25
+	items = list(
+		/obj/item/clothing/under/rank/janitor,
+		/obj/item/clothing/gloves/latex,
+		/obj/item/clothing/shoes/black
+	)
+
+/obj/machinery/clothingbooth
+	name = "clothing booth"
+	desc = "A self-service booth that dispenses complete outfits for a small fee."
+	icon = 'icons/obj/vending.dmi'
+	icon_state = "uniform"
+	anchored = TRUE
+	density = TRUE
+	var/credits = 0
+	var/everything_is_free = FALSE
+	var/list/outfits = list()
+
+/obj/machinery/clothingbooth/Initialize()
+	. = ..()
+	for(var/outfit_type in subtypesof(/datum/clothingbooth_outfit))
+		if(outfit_type == /datum/clothingbooth_outfit)
+			continue
+		outfits += new outfit_type()
+
+/obj/machinery/clothingbooth/examine(mob/user, distance)
+	. = ..()
+	to_chat(user, SPAN_NOTICE("It holds [credits] credits and offers [length(outfits)] outfits. Insert cash to add credits."))
+	if(everything_is_free)
+		to_chat(user, SPAN_NOTICE("The booth is currently set to dispense outfits for free."))
+	return .
+
+/obj/machinery/clothingbooth/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/spacecash/bundle))
+		var/obj/item/spacecash/cash = I
+		if(cash.worth <= 0)
+			to_chat(user, SPAN_WARNING("\The [I] isn't worth anything."))
+			return TRUE
+		credits += cash.worth
+		to_chat(user, SPAN_NOTICE("You insert \the [I] into \the [src]. It holds [credits] credits."))
+		visible_message(SPAN_NOTICE("\The [user] inserts some credits into \the [src]."))
+		qdel(cash)
+		return TRUE
+	return ..()
+
+/obj/machinery/clothingbooth/emag_act(remaining_charges, mob/user, emag_source)
+	if(!everything_is_free)
+		everything_is_free = TRUE
+		if(user)
+			to_chat(user, SPAN_NOTICE("You short out \the [src]'s payment system."))
+		return 1
+	return 0
+
+/obj/machinery/clothingbooth/attack_hand(mob/user)
+	if(!user || user.is_physically_disabled())
+		return
+	open_menu(user)
+
+/obj/machinery/clothingbooth/proc/open_menu(mob/user)
+	var/list/choices = list()
+	for(var/datum/clothingbooth_outfit/outfit in outfits)
+		choices += "[outfit.name] ([everything_is_free ? "free" : "[outfit.price] credits"])"
+	var/selection = tgui_input_list(user, "Select an outfit. Booth credits: [credits][everything_is_free ? " (free mode)" : ""]", "Clothing Booth", choices)
+	if(!selection)
+		return
+	for(var/datum/clothingbooth_outfit/outfit in outfits)
+		if(selection == "[outfit.name] ([everything_is_free ? "free" : "[outfit.price] credits"])"){
+			purchase_outfit(outfit, user)
+			return
+		}
+
+/obj/machinery/clothingbooth/proc/purchase_outfit(datum/clothingbooth_outfit/outfit, mob/user)
+	if(!outfit)
+		return FALSE
+	if(!everything_is_free)
+		if(credits < outfit.price)
+			to_chat(user, SPAN_WARNING("\The [src] chimes: insufficient credits ([credits]/[outfit.price])."))
+			return FALSE
+		credits -= outfit.price
+	var/turf/T = get_turf(src)
+	if(!T)
+		return FALSE
+	for(var/item_path in outfit.items)
+		if(ispath(item_path, /obj/item))
+			new item_path(T)
+	to_chat(user, SPAN_NOTICE("\The [src] dispenses \the [outfit.name] outfit."))
+	visible_message(SPAN_NOTICE("\The [src] dispenses an outfit for \the [user]."))
+	return TRUE

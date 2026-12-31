@@ -105,6 +105,9 @@ default behaviour is:
 			return
 
 		now_pushing = 1
+		if (!AM || AM.z != z)
+			now_pushing = 0
+			return
 		if (istype(AM, /mob/living))
 			var/mob/living/tmob = AM
 
@@ -215,6 +218,8 @@ default behaviour is:
 
 /mob/living/proc/can_swap_with(mob/living/tmob)
 	if(!tmob) return
+	if(tmob.z != z)
+		return 0
 	if(tmob.buckled || buckled || tmob.anchored)
 		return 0
 	//BubbleWrap: people in handcuffs are always switched around as if they were on 'help' intent to prevent a person being pulled from being seperated from their puller
@@ -287,7 +292,10 @@ default behaviour is:
 /mob/living/proc/adjustBruteLoss(amount)
 	if (status_flags & GODMODE)
 		return
+	var/old_health = health
 	health = Clamp(health - amount, 0, maxHealth)
+	if(health > old_health && prob(35))
+		particle_burst(src, /particles/fx/healing, 1 SECOND)
 
 /mob/living/proc/setBruteLoss(amount)
 	adjustBruteLoss(amount - getBruteLoss())
@@ -706,6 +714,10 @@ default behaviour is:
 			process_resist()
 
 /mob/living/proc/process_resist()
+	if(istype(src.loc, /mob/living/silicon/robot/platform))
+		var/mob/living/silicon/robot/platform/R = src.loc
+		R.drop_stored_atom(src, src)
+		return TRUE
 	//Getting out of someone's inventory.
 	if(istype(src.loc, /obj/item/holder))
 		escape_inventory(src.loc)
@@ -903,6 +915,27 @@ default behaviour is:
 	return 1
 
 /mob/living/Destroy()
+	if(ai_holder)
+		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
+		QDEL_NULL(ai_holder)
+	QDEL_NULL(ai_controller)
+	QDEL_NULL(SCP)
+
+	if(aiming)
+		qdel(aiming)
+		aiming = null
+	if(aimed)
+		aimed.Cut()
+	QDEL_NULL(psi)
+	QDEL_NULL(say_list)
+	QDEL_NULL(mood_datum)
+	QDEL_NULL_LIST(diseases)
+	for(var/datum/status_effect/effect as anything in status_effects)
+		if(effect.on_remove_on_mob_delete)
+			qdel(effect)
+		else
+			effect.be_replaced()
+
 	if(auras)
 		for(var/a in auras)
 			remove_aura(a)
@@ -917,7 +950,7 @@ default behaviour is:
 	. = 0
 	if(incapacitated(INCAPACITATION_UNRESISTING))
 		. += 100
-	if(can_see())
+	if(is_blind()) // was can_see(); that put the blind penalty on everyone who could see~
 		. += 75
 	if(has_status_effect(/datum/status_effect/eye_blur))
 		. += 15

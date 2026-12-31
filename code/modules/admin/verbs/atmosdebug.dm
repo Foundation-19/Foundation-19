@@ -27,17 +27,22 @@
 			to_chat(usr, "Unconnected [pipe.name] located at [pipe.x],[pipe.y],[pipe.z] ([get_area(pipe.loc)])")
 
 	to_chat(usr, "Checking for overlapping pipes...")
-	next_turf:
-		for(var/turf/T)
-			for(var/dir in GLOB.cardinal)
-				var/list/connect_types = alist(1 = 0, 2 = 0, 3 = 0)
-				for(var/obj/machinery/atmospherics/pipe in T)
-					if(dir & pipe.initialize_directions)
-						for(var/connect_type in pipe.connect_types)
-							connect_types[connect_type] += 1
-						if(connect_types[1] > 1 || connect_types[2] > 1 || connect_types[3] > 1)
-							to_chat(usr, "Overlapping pipe ([pipe.name]) located at [T.x],[T.y],[T.z] ([get_area(T)])")
-							continue next_turf
+	for(var/turf/T in world)
+		var/overlapping = FALSE
+		for(var/dir in GLOB.cardinal)
+			if(overlapping)
+				break
+			var/list/connect_types = alist(1 = 0, 2 = 0, 3 = 0)
+			for(var/obj/machinery/atmospherics/pipe in T)
+				if(overlapping)
+					break
+				if(dir & pipe.initialize_directions)
+					for(var/connect_type in pipe.connect_types)
+						connect_types[connect_type] += 1
+					if(connect_types[1] > 1 || connect_types[2] > 1 || connect_types[3] > 1)
+						to_chat(usr, "Overlapping pipe ([pipe.name]) located at [T.x],[T.y],[T.z] ([get_area(T)])")
+						overlapping = TRUE
+						break
 	to_chat(usr, "Done")
 
 /client/proc/powerdebug()
@@ -49,12 +54,11 @@
 	SSstatistics.add_field_details("admin_verb","CPOW") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 	for (var/datum/powernet/PN in SSmachines.powernets)
-		if (!PN.nodes || !PN.nodes.len)
-			if(PN.cables && (PN.cables.len > 1))
-				var/obj/structure/cable/C = PN.cables[1]
-				to_chat(usr, "Powernet with no nodes! (number [PN.number]) - example cable at [C.x], [C.y], [C.z] in area [get_area(C.loc)]")
+		if (!LAZYLEN(PN.nodes) && LAZYLEN(PN.cables) > 1)
+			var/obj/structure/cable/C = PN.cables[1]
+			to_chat(usr, "Powernet with no nodes! (number [PN.number]) - example cable at [C.x], [C.y], [C.z] in area [get_area(C.loc)]")
 
-		if (!PN.cables || (PN.cables.len < 10))
-			if(PN.cables && (PN.cables.len > 1))
+		if (LAZYLEN(PN.cables) < 10)
+			if(LAZYLEN(PN.cables) > 1)
 				var/obj/structure/cable/C = PN.cables[1]
 				to_chat(usr, "Powernet with fewer than 10 cables! (number [PN.number]) - example cable at [C.x], [C.y], [C.z] in area [get_area(C.loc)]")

@@ -1,5 +1,7 @@
 
 
+#define SANITY_SCAN_INTERVAL 3
+
 // Core sanity datum, attached to humans on init.
 // (State/trauma/insanity defines are in sanity_defines.dm.)
 /datum/sanity
@@ -22,7 +24,6 @@
 	// tracker left; LCZ staff train against it (apply_job_resistances).
 	var/isolation_resist_factor = 1.0
 
-	// Hallucination pressure (0..100); feeds into F19 hallucinations when high.
 	var/hallucination_level = 0
 	var/hallucination_cooldown = 0
 
@@ -32,6 +33,7 @@
 
 	// SCP exposure tracking
 	var/list/scp_exposures = list()
+	var/list/scp_observation_cooldowns = list()
 	var/scp_exposure_multiplier = 1.0
 	var/list/seen_creatures = list()
 	var/max_seen_creatures = 30
@@ -58,6 +60,10 @@
 	var/total_sanity_lost = 0
 	var/total_sanity_gained = 0
 	var/sanity_breakdowns = 0
+
+	// Cached view(7) for the environmental scan; rebuilt every SANITY_SCAN_INTERVAL ticks.
+	var/scan_ticks = 0
+	var/list/visible_cache
 
 /datum/sanity/New(mob/living/carbon/human/H)
 	. = ..()
@@ -163,6 +169,7 @@
 	remove_skill_debuff()
 	QDEL_NULL(episode)
 	paranoia_target = null
+	visible_cache = null
 	owner = null
 	return ..()
 
@@ -217,14 +224,19 @@
 		if(episode)
 			end_episode()
 		return
-	var/list/visible = view(7, owner)
+	scan_ticks++
+	if(scan_ticks >= SANITY_SCAN_INTERVAL || !visible_cache)
+		scan_ticks = 0
+		visible_cache = view(7, owner)
+	var/list/visible = visible_cache
 	update_isolation(visible)
 	update_seen_creatures(visible)
 	update_environmental_factors(visible)
 	update_sanity()
+	check_sanity_state_change()
+	update_recovery()
 	update_hallucinations()
 	update_insanity_effects()
-	check_sanity_state_change()
 	apply_behavioral_effects()
 	update_episode()
 
@@ -298,9 +310,19 @@
 				scp_exposures[desg] = 0
 	if(breach_pressure > 0)
 		if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
-			breach_pressure *= max(0, 1 - GLOB.scp_research_director.tech_tree.get_sanity_resist())
+			breach_pressure *= max(0, 1 - GLOB.scp_research_director.get_sanity_resist_total())
 		if(breach_pressure > 0)
 			adjust_sanity(-min(breach_pressure, 1.0), "breach_exposure")
+	if(SSweather)
+		var/datum/weather/ambient = SSweather.get_weather_for_z(owner.z)
+		if(ambient)
+			var/dread = ambient.ambient_dread()
+			if(dread > 0)
+				if(GLOB.scp_research_director && GLOB.scp_research_director.tech_tree)
+					dread *= max(0, 1 - GLOB.scp_research_director.get_sanity_resist_total())
+				if(dread > 0)
+					hallucination_level = clamp(hallucination_level + dread, 0, 100)
+					adjust_sanity(-dread, "weather")
 
 /datum/sanity/proc/update_seen_creatures(list/visible)
 	if(!owner)
@@ -344,7 +366,9 @@
 		trauma_throttle += (severity / 100) * 0.5 * resist
 		// Time heals: traumas fade slowly on their own now that they no
 		// longer drain sanity per-tick. ~1 point per 20 seconds.
-		traumas[trauma_type] = max(0, severity - 0.1)
+		var/trauma_loss = min(severity, 0.1)
+		traumas[trauma_type] = max(0, severity - trauma_loss)
+		insanity_level = max(0, insanity_level - trauma_loss * 0.3)
 		if(traumas[trauma_type] == 0)
 			traumas -= trauma_type
 	sanity_change = max(sanity_change - min(trauma_throttle, sanity_change * 0.9), 0)
@@ -368,14 +392,39 @@
 			if(MOOD_LEVEL_SAD1)
 				sanity_change -= 0.2
 
+	if(owner)
+		var/obj/item/clothing/suit/charm/calm_charm = owner.get_equipped_item(slot_wear_suit)
+		if(istype(calm_charm) && calm_charm.stain_kind == "calm")
+			sanity_change += 0.3
+			hallucination_level = max(0, hallucination_level - 0.25)
 	sanity_change = max(sanity_change, 0)
+	if(sanity_change > 0 && GLOB.scp_research_director)
+		var/recovery_bonus = clamp(GLOB.scp_research_director.get_tech_effect("sanity_recovery"), 0, 1)
+		if(recovery_bonus > 0)
+			sanity_change *= (1 + recovery_bonus)
 	adjust_sanity(sanity_change)
+
+/datum/sanity/proc/update_recovery()
+	if(!owner || owner.stat == DEAD)
+		return
+	var/decay = 0
+	if(sanity_level >= 85)
+		decay = 3
+	else if(sanity_level >= 65)
+		decay = 1
+	if(decay > 0)
+		insanity_level = max(0, insanity_level - decay)
+		hallucination_level = max(0, hallucination_level - decay)
 
 /datum/sanity/proc/adjust_sanity(amount, source)
 	if(amount < 0 && owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
 		return
 	if(amount < 0 && owner && HAS_TRAIT(owner, TRAIT_INSANE))
 		amount *= 2
+	if(amount < 0 && owner)
+		var/obj/item/clothing/suit/charm/ward_charm = owner.get_equipped_item(slot_wear_suit)
+		if(istype(ward_charm))
+			amount = ward_charm.apply_sanity_ward(owner, amount)
 	var/old = sanity_level
 	sanity_level = clamp(sanity_level + amount, min_sanity, max_sanity)
 	if(sanity_level < old)
@@ -407,11 +456,11 @@
 
 /datum/sanity/proc/remove_trauma(trauma_type, amount)
 	if(traumas[trauma_type])
+		var/removed = min(traumas[trauma_type], amount)
 		traumas[trauma_type] = max(0, traumas[trauma_type] - amount)
 		if(traumas[trauma_type] == 0)
 			traumas -= trauma_type
-	// Therapy/medication also heals insanity slowly.
-	insanity_level = clamp(insanity_level - amount * 0.2, 0, 100)
+		insanity_level = clamp(insanity_level - removed * 0.3, 0, 100)
 
 // Public entry points used by SCP interactions and events.
 /datum/sanity/proc/on_scp_exposure(designation, severity = 10)
@@ -419,7 +468,7 @@
 		return
 	// Site tech tree (Cognitive branch) reduces SCP exposure severity.
 	if(GLOB.scp_research_director)
-		severity = round(severity * (1 - GLOB.scp_research_director.tech_tree.get_sanity_resist()), 1)
+		severity = round(severity * (1 - GLOB.scp_research_director.get_sanity_resist_total()), 1)
 		if(severity <= 0)
 			return
 	// A contained anomaly examined through its window is part of the daily
@@ -431,6 +480,22 @@
 	add_trauma(TRAUMA_SCP_EXPOSURE, severity)
 	hallucination_level = clamp(hallucination_level + severity, 0, 100)
 	adjust_sanity(-severity * scp_exposure_multiplier)
+
+/datum/sanity/proc/on_scp_observed(designation, severity = 10)
+	if(!owner || owner.SCP)
+		return
+	if(owner && HAS_TRAIT(owner, TRAIT_DESENSITIZED))
+		return
+	if(!designation)
+		designation = "unknown"
+	if(world.time < (scp_observation_cooldowns[designation] || 0))
+		return
+	scp_observation_cooldowns[designation] = world.time + 60 SECONDS
+	var/datum/scp_research/research = GLOB.scp_research_tracker.get_research(designation)
+	if(research && research.containment_status == SCP_BREACHED)
+		on_scp_exposure(designation, severity)
+	else
+		adjust_sanity(-max(0.5, round(severity * 0.1, 1)), "scp_observation")
 
 /datum/sanity/proc/on_witness_death(severity = 15)
 	add_trauma(TRAUMA_DEATH, severity)
@@ -449,17 +514,27 @@
 /datum/sanity/proc/apply_medication(med_name, ticks)
 	active_medications[med_name] = max(active_medications[med_name] || 0, ticks)
 	// Amnestics and mood stabilizers also clear some trauma.
-	remove_trauma(TRAUMA_PSYCHOLOGICAL, 10)
+	var/relief = max(1, round(ticks / 5))
+	for(var/trauma_type in traumas.Copy())
+		var/amount = (trauma_type == TRAUMA_PSYCHOLOGICAL) ? relief : relief * 0.5
+		remove_trauma(trauma_type, amount)
+	insanity_level = max(0, insanity_level - relief)
+	hallucination_level = max(0, hallucination_level - relief)
 
 /datum/sanity/proc/update_hallucinations()
-	// High hallucination pressure bleeds into F19's native hallucination system.
-	if(hallucination_level > 40 && world.time > hallucination_cooldown)
+	if(owner && !QDELETED(owner))
+		if(sanity_level < 65 && hallucination_level > 40)
+			if(!owner.get_particle_holder("sanity_aura"))
+				owner.update_particles(new /particles/fx/sanity_aura, "sanity_aura")
+		else
+			owner.clear_specific_particles("sanity_aura")
+	// only while sanity is actually low.
+	if(sanity_level < 65 && hallucination_level > 40 && world.time > hallucination_cooldown)
 		if(owner.stat == CONSCIOUS)
 			owner.adjust_hallucination(20 SECONDS, hallucination_level / 10)
+			if(owner.client && prob(35))
+				spawn_crew_apparition(owner, pick(list("watcher", "walker", "chatter")), rand(20, 35) SECONDS)
 			hallucination_cooldown = world.time + 30 SECONDS
-	// Pressure decays as sanity recovers.
-	if(sanity_level > 70)
-		hallucination_level = max(0, hallucination_level - 0.5)
 
 /datum/sanity/proc/update_insanity_effects()
 	active_insanity_effects.Cut()
@@ -491,7 +566,6 @@
 			current_sanity_state = SANITY_CATASTROPHIC
 	if(current_sanity_state == SANITY_CATASTROPHIC && previous_sanity_state != SANITY_CATASTROPHIC)
 		sanity_breakdowns++
-		owner.emote("scream")
 	// Research web: surviving full insanity and recovering is an insight trigger.
 	if(previous_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC))
 		if(!(current_sanity_state in list(SANITY_INSANE, SANITY_CATASTROPHIC)) && GLOB.scp_research_director)
@@ -504,7 +578,7 @@
 	if(INSANITY_DISSOCIATION in active_insanity_effects)
 		if(prob(0.5))
 			owner.adjust_dizzy(10 SECONDS)
-	if(current_sanity_state == SANITY_PANIC || current_sanity_state == SANITY_INSANE)
+	if(current_sanity_state == SANITY_PANIC || current_sanity_state == SANITY_INSANE || current_sanity_state == SANITY_CATASTROPHIC)
 		owner.hallucination_duration = max(owner.hallucination_duration, 5)
 
 	update_skill_suppression()
@@ -586,9 +660,9 @@
 		if(SANITY_PANIC)
 			return /datum/sanity_episode/panic_attack
 		if(SANITY_INSANE)
-			return /datum/sanity_episode/psychotic_break
+			return pick(/datum/sanity_episode/psychotic_break, /datum/sanity_episode/dissociative, /datum/sanity_episode/flashback)
 		if(SANITY_CATASTROPHIC)
-			return /datum/sanity_episode/catatonic
+			return pick(/datum/sanity_episode/catatonic, /datum/sanity_episode/dissociative, /datum/sanity_episode/flashback, /datum/sanity_episode/psychotic_break)
 	return null
 
 /datum/sanity/proc/start_episode(episode_type)
@@ -658,35 +732,47 @@
 /datum/sanity_episode/panic_attack/on_start()
 	if(!owner)
 		return
-	to_chat(owner, SPAN_USERDANGER("Your heart hammers against your ribs. The room tilts around you."))
-	owner.adjust_stamina(-15)
+	owner.adjust_hallucination(10 SECONDS, 15)
+	to_chat(owner, SPAN_USERDANGER("Your pulse thunders in your ears. The edges of the room seem to darken and shift."))
 
 /datum/sanity_episode/panic_attack/on_symptom(episode_phase)
 	if(!owner)
 		return
+	owner.adjust_hallucination(5 SECONDS, 10)
 	switch(episode_phase)
 		if("build")
-			owner.adjust_stamina(-10)
 			owner.adjust_eye_blur(3 SECONDS)
-			owner.adjust_stutter(3 SECONDS)
+			if(prob(40))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+				)))
 		if("climax")
-			owner.adjust_stamina(-20)
 			owner.adjust_eye_blur(5 SECONDS)
-			owner.adjust_stutter(5 SECONDS)
+			owner.do_unique_hallucination(list(pick(
+				/datum/hallucination/whisper,
+				/datum/hallucination/talking,
+				/datum/hallucination/sound/danger,
+				/datum/hallucination/sound/spooky,
+				/datum/hallucination/peripheral_figure,
+			)))
 			to_chat(owner, SPAN_USERDANGER(pick(
 				"You can't breathe -- everything is closing in!",
-				"Your hands are shaking too badly to hold steady!",
-				"You feel like you're about to lose it completely!",
 				"Your pulse thunders in your ears.",
+				"Whispers crawl at the edge of your hearing.",
+				"Something moves in the corner of your eye.",
 			)))
 		if("fade")
-			owner.adjust_stamina(-5)
 			owner.adjust_eye_blur(2 SECONDS)
-			owner.adjust_stutter(2 SECONDS)
+			if(prob(30))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+				)))
 
 /datum/sanity_episode/panic_attack/on_end()
 	if(owner)
-		to_chat(owner, SPAN_NOTICE("The panic begins to ebb, leaving you shaky and hollow."))
+		to_chat(owner, SPAN_NOTICE("The whispers fade and your heart begins to slow, leaving you shaken but steady."))
 
 /datum/sanity_episode/psychotic_break
 	duration = 40 SECONDS
@@ -738,25 +824,148 @@
 /datum/sanity_episode/catatonic/on_start()
 	if(!owner)
 		return
-	owner.visible_message(SPAN_DANGER("[owner] crumples to the floor, overwhelmed by [pick("hysteria", "uncontrollable sobbing", "sheer terror", "blinding panic")]!"))
-	owner.Weaken(6)
+	sanity.hallucination_level = clamp(sanity.hallucination_level + 20, 0, 100)
+	owner.adjust_hallucination(25 SECONDS, 55)
+	to_chat(owner, SPAN_USERDANGER("The world fractures at the edges of your vision. Sounds bend, and every shadow seems to move on its own."))
 
 /datum/sanity_episode/catatonic/on_symptom(episode_phase)
 	if(!owner)
 		return
+	owner.adjust_hallucination(10 SECONDS, 20)
 	switch(episode_phase)
 		if("build")
-			owner.adjust_stutter(4 SECONDS)
+			if(prob(45))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+					/datum/hallucination/peripheral_figure,
+				)))
 		if("climax")
-			owner.Weaken(4)
-			owner.adjust_stutter(6 SECONDS)
-			owner.adjust_eye_blur(4 SECONDS)
+			owner.do_unique_hallucination(list(pick(
+				/datum/hallucination/peripheral_figure,
+				/datum/hallucination/whisper,
+				/datum/hallucination/apparition,
+				/datum/hallucination/talking,
+				/datum/hallucination/sound/danger,
+			)))
 		if("fade")
-			owner.adjust_eye_blur(2 SECONDS)
+			if(prob(30))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/whisper,
+					/datum/hallucination/sound/spooky,
+				)))
 
 /datum/sanity_episode/catatonic/on_end()
 	if(owner)
-		to_chat(owner, SPAN_NOTICE("Sensation slowly returns. You push yourself upright, hollow and spent."))
+		to_chat(owner, SPAN_NOTICE("The shapes and voices slowly resolve back into the ordinary world. You are left trembling, but lucid."))
+
+/datum/sanity_episode/dissociative
+	duration = 45 SECONDS
+	symptom_interval = 5 SECONDS
+
+/datum/sanity_episode/dissociative/on_start()
+	if(!owner)
+		return
+	sanity.hallucination_level = clamp(sanity.hallucination_level + 20, 0, 100)
+	owner.adjust_hallucination(20 SECONDS, 30)
+	owner.adjust_dizzy(10 SECONDS)
+	owner.adjust_eye_blur(4 SECONDS)
+	to_chat(owner, SPAN_USERDANGER("You feel yourself slipping away. Your hands don't look like yours anymore. Nothing feels real."))
+
+/datum/sanity_episode/dissociative/on_symptom(episode_phase)
+	if(!owner)
+		return
+	owner.adjust_hallucination(8 SECONDS, 15)
+	switch(episode_phase)
+		if("build")
+			if(prob(20))
+				var/step_dir = pick(NORTH, SOUTH, EAST, WEST)
+				owner.Move(get_step(owner, step_dir), step_dir)
+			if(prob(15))
+				to_chat(owner, SPAN_WARNING(pick(
+					"Where are you? What is this place?",
+					"Your hands... are those your hands?",
+					"You can't feel your legs. Are they still there?")))
+		if("climax")
+			owner.adjust_dizzy(3 SECONDS)
+			if(prob(35))
+				var/step_dir = pick(NORTH, SOUTH, EAST, WEST)
+				owner.Move(get_step(owner, step_dir), step_dir)
+			if(prob(20))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/peripheral_figure,
+					/datum/hallucination/whisper)))
+			if(prob(15))
+				to_chat(owner, SPAN_WARNING(pick(
+					"Someone else is in your body. Moving it.",
+					"Nothing is real. None of this is real.",
+					"You are watching yourself from very far away.")))
+		if("fade")
+			owner.adjust_eye_blur(2 SECONDS)
+			if(prob(15))
+				to_chat(owner, SPAN_WARNING("The world feels thin and far away."))
+
+/datum/sanity_episode/dissociative/on_end()
+	if(owner)
+		to_chat(owner, SPAN_NOTICE("Reality snaps back into focus. You are back, and you are yourself again."))
+
+/datum/sanity_episode/flashback
+	duration = 30 SECONDS
+	symptom_interval = 4 SECONDS
+
+/datum/sanity_episode/flashback/on_start()
+	if(!owner)
+		return
+	sanity.hallucination_level = clamp(sanity.hallucination_level + 25, 0, 100)
+	sanity.insanity_level = clamp(sanity.insanity_level + 10, 0, 100)
+	owner.adjust_hallucination(25 SECONDS, 45)
+	shake_camera(owner, 8, 4)
+	if(prob(60))
+		owner.emote("scream")
+	to_chat(owner, SPAN_USERDANGER("The memories come flooding back! You are there again!"))
+	to_chat(owner, SPAN_DANGER(pick(
+		"You relive the moment of your SCP exposure...",
+		"The containment breach plays out before your eyes again...",
+		"You couldn't save them. You couldn't save any of them...",
+		"You are back in the dark. Something is breathing in the dark with you.")))
+
+/datum/sanity_episode/flashback/on_symptom(episode_phase)
+	if(!owner)
+		return
+	owner.adjust_hallucination(8 SECONDS, 15)
+	switch(episode_phase)
+		if("build")
+			if(prob(25))
+				shake_camera(owner, 3, 2)
+			if(prob(20))
+				to_chat(owner, SPAN_DANGER(pick(
+					"You smell it again. Copper and rot.",
+					"Your hands are shaking. Just like before.",
+					"The sound of footsteps. Heavy. Getting closer.")))
+		if("climax")
+			shake_camera(owner, 4, 3)
+			if(prob(25))
+				owner.emote("scream")
+			if(prob(30))
+				owner.do_unique_hallucination(list(pick(
+					/datum/hallucination/apparition,
+					/datum/hallucination/peripheral_figure,
+					/datum/hallucination/whisper)))
+			if(prob(25))
+				to_chat(owner, SPAN_DANGER(pick(
+					"You hear the alarm. The containment alarm. It is happening again.",
+					"Blood on the floor. On your hands. On the walls.",
+					"You see them die, over and over.")))
+		if("fade")
+			owner.adjust_eye_blur(2 SECONDS)
+			if(prob(20))
+				to_chat(owner, SPAN_DANGER("The vision starts to blur and pull apart at the edges."))
+
+/datum/sanity_episode/flashback/on_end()
+	if(owner)
+		to_chat(owner, SPAN_NOTICE("The visions fade, but the memories remain."))
+	if(sanity)
+		sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 5)
 
 /datum/sanity/proc/get_data()
 	return list(
@@ -776,10 +985,6 @@
 
 /mob/living/carbon/human/New()
 	sanity = new /datum/sanity(src)
-	return ..()
-
-/mob/living/carbon/human/Destroy()
-	QDEL_NULL(sanity)
 	return ..()
 
 

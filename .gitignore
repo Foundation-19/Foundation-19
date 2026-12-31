@@ -70,3 +70,5 @@ __pycache__
 flyway.conf
 
 .cache
+tgui/public/tgui.bundle.js
+tgui/public/tgui.bundle.js

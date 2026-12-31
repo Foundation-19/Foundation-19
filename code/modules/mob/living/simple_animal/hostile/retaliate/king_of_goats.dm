@@ -1,5 +1,4 @@
 //Visager's tracks 'Battle!' and 'Miniboss Fight' from the album 'Songs from an Unmade World 2' are available here
-//http://freemusicarchive.org/music/Visager/Songs_From_An_Unmade_World_2/ and are made available under the CC BY 4.0 Attribution license,
 //which is available for viewing here: https://creativecommons.org/licenses/by/4.0/legalcode
 
 

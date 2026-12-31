@@ -355,7 +355,6 @@
 
 
 	natural_weapon = /obj/item/natural_weapon/claws
-	// TG melee 18-28 converted: averaged force 23 on claws
 
 	faction = "scp610"
 
@@ -421,7 +420,6 @@
 
 
 	natural_weapon = /obj/item/natural_weapon/claws
-	// TG melee 25-40 converted: averaged force 32 on claws
 
 	faction = "scp610"
 
@@ -486,7 +484,6 @@
 
 
 	natural_weapon = /obj/item/natural_weapon/claws
-	// TG melee 10-18 converted: averaged force 14 on claws
 
 	faction = "scp610"
 
@@ -763,17 +760,23 @@
 	if(stat == DEAD)
 		return
 
-	for(var/mob/living/carbon/human/scp049/doctor in range(7, src))
+	for(var/mob/living/carbon/human/scp049/doctor in range(8, src))
 		if(doctor.stat != DEAD && prob(5))
-			hook_scp_cross_interaction("SCP-610", "SCP-049", "049_sense_610_flesh")
+			if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+				SSscp_cross_interactions.trigger_cross_interaction("049_sense_610_flesh", doctor, src)
+			else
+				hook_scp_cross_interaction("SCP-610", "SCP-049", "049_sense_610_flesh")
 
 /mob/living/simple_animal/hostile/scp610_flesh_walker/proc/check_scp_interactions()
 	if(stat == DEAD)
 		return
 
-	for(var/mob/living/carbon/human/scp049/doctor in range(7, src))
+	for(var/mob/living/carbon/human/scp049/doctor in range(8, src))
 		if(doctor.stat != DEAD && prob(5))
-			hook_scp_cross_interaction("SCP-610", "SCP-049", "049_sense_610_flesh")
+			if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
+				SSscp_cross_interactions.trigger_cross_interaction("049_sense_610_flesh", doctor, src)
+			else
+				hook_scp_cross_interaction("SCP-610", "SCP-049", "049_sense_610_flesh")
 
 /mob/living/simple_animal/hostile/scp610_fleshman/Life()
 	. = ..()

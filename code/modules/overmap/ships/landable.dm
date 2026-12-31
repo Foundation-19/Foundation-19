@@ -1,6 +1,5 @@
 // These come with shuttle functionality. Need to be assigned a (unique) shuttle datum name.
 // Mapping location doesn't matter, so long as on a map loaded at the same time as the shuttle areas.
-// Multiz shuttles currently not supported. Non-autodock shuttles currently not supported.
 
 /obj/effect/overmap/visitable/ship/landable
 	var/shuttle                                         // Name of associated shuttle. Must be autodock.
@@ -51,6 +50,9 @@
 
 	if(multiz)
 		new /obj/effect/landmark/map_data(center_loc, (multiz + 1))
+
+	if(LAZYLEN(extra_z_levels))
+		map_z |= extra_z_levels
 
 /obj/effect/overmap/visitable/ship/landable/get_areas()
 	var/datum/shuttle/shuttle_datum = SSshuttle.shuttles[shuttle]

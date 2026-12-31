@@ -7,6 +7,7 @@
 */
 /datum/firemode
 	var/name = "default"
+	var/button_icon_state
 	var/list/settings = list()
 	var/list/original_settings
 
@@ -51,6 +52,8 @@
 	pickup_sound = 'sounds/items/equip/gun_equip.ogg'
 	obj_flags =  OBJ_FLAG_CONDUCTIBLE
 	slot_flags = SLOT_BELT|SLOT_HOLSTER
+	time_to_equip = 0.3 SECONDS // slinging or clipping it to a worn slot; holsters and storage pay the same wait~
+	time_to_unequip = 0.3 SECONDS
 	matter = list(MATERIAL_STEEL = 2000)
 	w_class = ITEM_SIZE_NORMAL
 	throwforce = 5
@@ -71,7 +74,7 @@
 	var/fire_anim = null
 	var/screen_shake = 0 //shouldn't be greater than 2 unless zoomed
 	var/silenced = FALSE
-	var/accuracy = 0   //accuracy is measured in tiles. +1 accuracy means that everything is effectively one tile closer for the purpose of miss chance, -1 means the opposite. launchers are not supported, at the moment.
+	var/accuracy = 0
 	var/accuracy_power = 5  //increase of to-hit chance per 1 point of accuracy
 	var/bulk = 0			//how unwieldy this weapon for its size, affects accuracy when fired without aiming
 	var/last_handled		//time when hand gun's in became active, for purposes of aiming bonuses
@@ -87,6 +90,7 @@
 
 	var/sel_mode = 1 //index of the currently selected mode
 	var/list/firemodes = list()
+	var/obj/item/dnalockingchip/attached_lock
 	var/selector_sound = 'sounds/weapons/guns/selector.ogg'
 
 	//aiming system stuff
@@ -111,6 +115,16 @@
 
 	var/codex_special_info = null	// special info shown in the codex entry
 
+	var/needspin = FALSE
+	var/obj/item/firing_pin/pin
+	var/can_suppress = FALSE
+	var/can_unsuppress = TRUE
+	var/obj/item/suppressor/suppressor
+	var/pre_suppressor_silenced = FALSE
+	var/can_ammo_display = TRUE
+	var/obj/item/ammo_display/ammo_display
+	var/has_unique_gun_action = FALSE
+
 /obj/item/gun/Initialize()
 	. = ..()
 	for(var/i in 1 to firemodes.len)
@@ -122,11 +136,24 @@
 	if(scope_zoom)
 		verbs += /obj/item/gun/proc/scope
 
+	if(needspin)
+		if(!pin)
+			pin = /obj/item/firing_pin
+		pin = new pin(src)
+	else
+		pin = null
+
 /obj/item/gun/Destroy()
 	// autofire timer is automatically cleaned up
 	autofiring_at = null
 	autofiring_by = null
+	QDEL_NULL(suppressor)
+	QDEL_NULL(ammo_display)
+	QDEL_NULL(pin)
 	. = ..()
+
+/obj/item/gun/equip_delay_action(taking_off)
+	return taking_off ? "drawing" : "stowing"
 
 /obj/item/gun/proc/set_autofire(atom/fire_at, mob/fire_by)
 	. = TRUE
@@ -192,6 +219,7 @@
 			add_overlay(image('icons/obj/guns/gui.dmi',"safety[safety()]"))
 	if(safety_icon)
 		add_overlay(image(icon,"[safety_icon][safety()]"))
+	update_gun_actions()
 
 //Checks whether a given mob can use the gun
 //Any checks that shouldn't result in handle_click_empty() being called if they fail should go here.
@@ -267,6 +295,13 @@
 		return
 	if(target.z != user.z)
 		return
+	if(attached_lock && !authorized_user(user))
+		if(attached_lock.safety_level)
+			to_chat(user, SPAN_DANGER("\The [src] rejects your DNA and begins to self-destruct!"))
+			addtimer(CALLBACK(src, TYPE_PROC_REF(/obj/item/gun, dnalock_detonate)), 10 SECONDS)
+		else
+			to_chat(user, SPAN_WARNING("\The [src] buzzes and rejects your DNA."))
+		return
 
 	add_fingerprint(user)
 
@@ -278,6 +313,16 @@
 
 	if (HAS_TRAIT(user, TRAIT_PACIFISM))
 		return
+
+	if(needspin)
+		if(!pin)
+			balloon_alert(user, "firing pin missing!")
+			handle_click_empty(user)
+			return
+		if(!pin.emagged && !pin.pin_auth(user))
+			pin.auth_fail(user)
+			handle_click_empty(user)
+			return
 
 	if(safety())
 		if(user.a_intent == I_HURT && !user.skill_fail_prob(SKILL_WEAPONS, 100, SKILL_EXPERIENCED, 0.5)) //reflex un-safeying
@@ -524,11 +569,19 @@
 	if(!ishuman(user))
 		return
 	var/mob/living/carbon/human/M = user
+	if(safety())
+		handle_click_safety(user)
+		return
+
+	if(needspin && (!pin || (!pin.emagged && !pin.pin_auth(user))))
+		handle_click_empty(user)
+		return
 
 	mouthshoot = 1
 	admin_attacker_log(user, "is attempting to suicide with \a [src]")
 	M.visible_message(SPAN_DANGER("[user] sticks their gun in their mouth, ready to pull the trigger..."))
-	if(!do_after(user, 4 SECONDS))
+	// the gun has to still be in the active hand after the wait; it could have been dropped or swapped~
+	if(!do_after(user, 4 SECONDS) || user.get_active_hand() != src)
 		M.visible_message(SPAN_NOTICE("[user] decided life was worth living"))
 		mouthshoot = 0
 		return
@@ -542,18 +595,23 @@
 			playsound(user, shot_sound, 50, 1)
 		if(istype(in_chamber, /obj/item/projectile/beam/lastertag))
 			user.show_message("<span class = 'warning'>You feel rather silly, trying to commit suicide with a toy.</span>")
+			qdel(in_chamber)
+			handle_post_fire(user, M)
 			mouthshoot = 0
 			return
 
-		in_chamber.on_hit(M)
-		if (in_chamber.damage_type != PAIN)
+		// the shot lands in the mouth so its hit effects go to the head~
+		in_chamber.on_hit(M, 0, BP_HEAD)
+		// tasers and rubber rounds carry a token burn or brute value; only a round that does more harm than pain is lethal~
+		if(in_chamber.nodamage || in_chamber.damage_type == PAIN || in_chamber.damage_type == STUN || in_chamber.agony >= in_chamber.damage)
+			to_chat(user, SPAN_NOTICE("Ow..."))
+			user.apply_effect(110,PAIN,0)
+		else
 			admin_attacker_log(user, "commited suicide using \a [src]")
 			user.apply_damage(in_chamber.damage*2.5, in_chamber.damage_type, BP_HEAD, in_chamber.damage_flags(), used_weapon = "Point blank shot in the mouth with \a [in_chamber]")
 			user.death()
-		else
-			to_chat(user, SPAN_NOTICE("Ow..."))
-			user.apply_effect(110,PAIN,0)
 		qdel(in_chamber)
+		handle_post_fire(user, M)
 		mouthshoot = 0
 		return
 	else
@@ -595,6 +653,7 @@
 	if(!zoom)
 		accuracy = initial(accuracy)
 		screen_shake = initial(screen_shake)
+	update_gun_actions()
 
 /obj/item/gun/examine(mob/user)
 	. = ..()
@@ -604,6 +663,16 @@
 			to_chat(user, "The fire selector is set to [current_mode.name].")
 	if(has_safety)
 		to_chat(user, "The safety is [safety() ? "on" : "off"].")
+	if(needspin)
+		if(pin)
+			to_chat(user, "\The [pin] is installed in the trigger mechanism.")
+			pin.examine_info(user)
+		else
+			to_chat(user, "It doesn't have a firing pin installed, and won't fire.")
+	if(suppressor)
+		to_chat(user, "It has a suppressor attached.")
+	if(ammo_display)
+		to_chat(user, SPAN_NOTICE("Its ammo display reads: [get_ammo()] shot\s remaining."))
 	last_safety_check = world.time
 
 /obj/item/gun/proc/switch_firemodes()
@@ -619,6 +688,7 @@
 	var/datum/firemode/new_mode = firemodes[sel_mode]
 	new_mode.apply_to(src)
 	playsound(loc, selector_sound, 25, 1)
+	update_gun_actions()
 	return new_mode
 
 /obj/item/gun/proc/get_next_firemode()
@@ -641,6 +711,7 @@
 
 	safety_state = !safety_state
 	update_icon()
+	update_gun_actions()
 	if(user)
 		user.visible_message(SPAN_WARNING("[user] switches the safety of \the [src] [safety_state ? "on" : "off"]."), SPAN_NOTICE("You switch the safety of \the [src] [safety_state ? "on" : "off"]."), range = 3)
 		last_safety_check = world.time
@@ -669,6 +740,7 @@
 
 /obj/item/gun/on_active_hand()
 	last_handled = world.time
+	update_gun_actions()
 
 /obj/item/gun/on_disarm_attempt(mob/target, mob/attacker)
 	var/list/turfs = list()
@@ -696,3 +768,506 @@
 			var/picked = pick(targets)
 			afterattack(picked, user)
 			return 1
+
+/obj/item/dnalockingchip
+	name = "DNA Chip Lock"
+	desc = "A state of the art technological chip that can be installed in a firearm. It allows the user to store their DNA and lock the gun's use from unwanted users."
+	icon = 'icons/obj/ammo.dmi'
+	icon_state = "dnalockchip"
+	w_class = ITEM_SIZE_TINY
+	origin_tech = list(TECH_COMBAT = 4, TECH_DATA = 4, TECH_BIO = 4)
+	var/list/stored_dna = list()
+	var/safety_level = 0
+	var/controller_dna = null
+	var/controller_lock = 0
+	var/exploding = 0
+
+/obj/item/gun/proc/dnalock_detonate()
+	if(attached_lock && attached_lock.safety_level && !QDELETED(src))
+		explosion(get_turf(src), 1, 2, 4)
+		qdel(src)
+
+/obj/item/gun/attackby(obj/item/I, mob/user, params)
+	if(istype(I, /obj/item/dnalockingchip))
+		if(attached_lock)
+			to_chat(user, SPAN_WARNING("\The [src] already has a DNA lock installed."))
+			return TRUE
+		if(user.unEquip(I))
+			I.forceMove(src)
+			attached_lock = I
+			to_chat(user, SPAN_NOTICE("You install \the [I] into \the [src]."))
+		return TRUE
+	if(istype(I, /obj/item/firing_pin))
+		return try_insert_pin(I, user)
+	if(istype(I, /obj/item/suppressor))
+		return attach_suppressor(I, user)
+	if(istype(I, /obj/item/ammo_display))
+		return attach_ammo_display(I, user)
+	if(isWrench(I) && ammo_display)
+		return detach_ammo_display(user)
+	if(isScrewdriver(I) && pin)
+		to_chat(user, SPAN_WARNING("You begin to pry out \the [src]'s firing pin."))
+		playsound(src, 'sounds/items/Screwdriver.ogg', 50, 1)
+		if(do_after(user, 4.5 SECONDS, src, bonus_percentage = 25, focus_sound = 'sounds/items/Screwdriver.ogg'))
+			if(!pin)
+				return TRUE
+			var/obj/item/firing_pin/old_pin = pin
+			pin = null
+			old_pin.gun = null
+			if(old_pin.durable || prob(50))
+				old_pin.forceMove(get_turf(src))
+				user.put_in_hands(old_pin)
+				to_chat(user, SPAN_NOTICE("You pop \the [old_pin] out of \the [src]!"))
+			else
+				to_chat(user, SPAN_WARNING("You break some electronics free from \the [src] with a crack."))
+				qdel(old_pin)
+			update_gun_actions()
+		return TRUE
+	return ..()
+
+/obj/item/gun/AltClick(mob/user)
+	if(loc == user && suppressor && can_unsuppress)
+		detach_suppressor(user)
+		return TRUE
+	. = ..()
+
+/obj/item/gun/proc/try_insert_pin(obj/item/firing_pin/P, mob/user)
+	if(!needspin)
+		to_chat(user, SPAN_WARNING("\The [src] doesn't take firing pins."))
+		return TRUE
+	if(pin && !(P.force_replace || pin.pin_replaceable))
+		to_chat(user, "This firearm already has a firing pin installed.")
+		return TRUE
+	if(user && user.l_hand != P && user.r_hand != P)
+		balloon_alert(user, "not in hand!")
+		return TRUE
+	if(pin)
+		var/obj/item/firing_pin/old_pin = pin
+		pin = null
+		old_pin.gun = null
+		old_pin.forceMove(get_turf(src))
+		to_chat(user, SPAN_NOTICE("You remove \the [old_pin]."))
+	P.gun_insert(user, src)
+	to_chat(user, SPAN_NOTICE("You insert \the [P] into \the [src]."))
+	update_gun_actions()
+	return TRUE
+
+/obj/item/gun/proc/attach_suppressor(obj/item/suppressor/S, mob/user)
+	if(!can_suppress)
+		balloon_alert(user, "doesn't fit!")
+		return TRUE
+	if(suppressor)
+		balloon_alert(user, "already has a suppressor!")
+		return TRUE
+	if(user && user.l_hand != S && user.r_hand != S)
+		balloon_alert(user, "not in hand!")
+		return TRUE
+	if(user)
+		user.drop_from_inventory(S, src)
+	else
+		S.forceMove(src)
+	pre_suppressor_silenced = silenced
+	suppressor = S
+	silenced = TRUE
+	balloon_alert(user, "suppressor attached")
+	update_icon()
+	return TRUE
+
+/obj/item/gun/proc/detach_suppressor(mob/user)
+	if(!suppressor || !can_unsuppress)
+		return FALSE
+	var/obj/item/suppressor/S = suppressor
+	suppressor = null
+	silenced = pre_suppressor_silenced
+	S.forceMove(get_turf(src))
+	if(user)
+		user.put_in_hands(S)
+		to_chat(user, SPAN_NOTICE("You detach \the [S] from \the [src]."))
+	update_icon()
+	return TRUE
+
+/obj/item/gun/proc/attach_ammo_display(obj/item/ammo_display/D, mob/user)
+	if(!can_ammo_display)
+		balloon_alert(user, "doesn't fit!")
+		return TRUE
+	if(ammo_display)
+		balloon_alert(user, "already has an ammo display!")
+		return TRUE
+	if(user && user.l_hand != D && user.r_hand != D)
+		balloon_alert(user, "not in hand!")
+		return TRUE
+	if(user)
+		user.drop_from_inventory(D, src)
+	else
+		D.forceMove(src)
+	ammo_display = D
+	balloon_alert(user, "ammo display attached")
+	update_icon()
+	return TRUE
+
+/obj/item/gun/proc/detach_ammo_display(mob/user)
+	if(!ammo_display)
+		return FALSE
+	var/obj/item/ammo_display/D = ammo_display
+	ammo_display = null
+	D.forceMove(get_turf(src))
+	if(user)
+		user.put_in_hands(D)
+		to_chat(user, SPAN_NOTICE("You wrench the ammo display loose from \the [src]."))
+	update_icon()
+	return TRUE
+
+/obj/item/gun/proc/get_ammo()
+	return 0
+
+/obj/item/gun/proc/unique_action(mob/user)
+	return
+
+/obj/item/gun/proc/authorized_user(mob/user)
+	if(!attached_lock || !attached_lock.stored_dna || !attached_lock.stored_dna.len)
+		return TRUE
+	if(!(user?.dna in attached_lock.stored_dna))
+		return FALSE
+	return TRUE
+
+/obj/item/gun/proc/get_dna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M))
+		return FALSE
+	if(attached_lock.controller_lock)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a locked symbol. It is not allowing DNA samples at this time."))
+		return FALSE
+	if(M.dna in attached_lock.stored_dna)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a symbol showing the gun already contains your DNA."))
+		return FALSE
+	attached_lock.stored_dna += M.dna
+	to_chat(M, SPAN_NOTICE("\The [src] pings and a needle flicks out from the grip, taking a DNA sample from you."))
+	if(!attached_lock.controller_dna)
+		attached_lock.controller_dna = M.dna
+		to_chat(M, SPAN_NOTICE("\The [src] processes the dna sample and pings, acknowledging you as the primary controller."))
+	return TRUE
+
+/obj/item/gun/proc/clear_dna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M))
+		return FALSE
+	if(attached_lock.controller_lock)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays a locked symbol. It is not allowing DNA modification at this time."))
+		return FALSE
+	if(!authorized_user(M))
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays an invalid user symbol."))
+		return FALSE
+	attached_lock.stored_dna -= M.dna
+	to_chat(M, SPAN_NOTICE("\The [src] beeps and clears the DNA it has stored."))
+	if(M.dna == attached_lock.controller_dna)
+		attached_lock.controller_dna = null
+		attached_lock.controller_lock = 0
+		to_chat(M, SPAN_NOTICE("\The [src] beeps and removes you as the primary controller."))
+	return TRUE
+
+/obj/item/gun/proc/toggledna(mob/user)
+	if(!attached_lock)
+		return FALSE
+	var/mob/living/M = user
+	if(!istype(M) || !authorized_user(M) || M.dna != attached_lock.controller_dna)
+		to_chat(M, SPAN_WARNING("\The [src] buzzes and displays an invalid user symbol."))
+		return FALSE
+	attached_lock.controller_lock = !attached_lock.controller_lock
+	to_chat(M, SPAN_NOTICE("\The [src] beeps and displays a [attached_lock.controller_lock ? "locked" : "unlocked"] symbol."))
+	return TRUE
+
+/obj/item/gun/verb/give_dna()
+	set name = "Give DNA"
+	set category = "Object"
+	set src in usr
+	get_dna(usr)
+
+/obj/item/gun/verb/remove_dna()
+	set name = "Remove DNA"
+	set category = "Object"
+	set src in usr
+	clear_dna(usr)
+
+/obj/item/gun/verb/allow_dna()
+	set name = "Toggle DNA Samples Allowance"
+	set category = "Object"
+	set src in usr
+	toggledna(usr)
+
+
+/obj/item/broken_gun
+	name = "broken gun"
+	desc = "The remains of an unfortunate firearm."
+	icon = 'icons/obj/guns/energy.dmi'
+	icon_state = "energy"
+	w_class = ITEM_SIZE_NORMAL
+	var/obj/item/gun/my_guntype = null
+	var/list/material_needs = list()
+
+/obj/item/broken_gun/Initialize(ml, path)
+	. = ..()
+	if(path && setup_gun(path))
+		setup_repair_needs()
+
+/obj/item/broken_gun/proc/setup_gun(path)
+	if(!ispath(path, /obj/item/gun))
+		return FALSE
+	var/obj/item/gun/G = path
+	name = "[pick("busted", "broken", "shattered", "scrapped")] [initial(G.name)]"
+	icon = G.icon
+	icon_state = G.icon_state
+	my_guntype = path
+	w_class = G.w_class
+	return TRUE
+
+/obj/item/broken_gun/proc/setup_repair_needs()
+	material_needs = list()
+	if(prob(40))
+		material_needs[pick(/obj/item/stack/material/plastic, /obj/item/stack/material/plasteel, /obj/item/stack/material/glass)] = rand(1, 3)
+	if(prob(30))
+		material_needs[pick(/obj/item/stock_parts/manipulator, /obj/item/stock_parts/scanning_module, /obj/item/stock_parts/capacitor)] = rand(1, 3)
+	material_needs[/obj/item/stack/material/steel] = rand(1, 5)
+
+/obj/item/broken_gun/examine(mob/user, distance, infix, suffix)
+	. = ..()
+	for(var/resource in material_needs)
+		if(material_needs[resource] > 0)
+			. += SPAN_NOTICE("- x [material_needs[resource]] [resource]")
+
+/obj/item/broken_gun/attackby(obj/item/W, mob/user, params)
+	if(can_repair_with(W, user))
+		if(do_after(user, 5 SECONDS, target = src))
+			repair_with(W, user)
+		return TRUE
+	return ..()
+
+/obj/item/broken_gun/proc/can_repair_with(obj/item/I, mob/user)
+	for(var/path in material_needs)
+		if(!ispath(path) || !istype(I, path) || material_needs[path] <= 0)
+			continue
+		if(istype(I, /obj/item/stack))
+			var/obj/item/stack/S = I
+			if(S.can_use(material_needs[path]))
+				return TRUE
+			to_chat(user, SPAN_NOTICE("You do not have enough [path] to continue repairs."))
+		else
+			return TRUE
+	return FALSE
+
+/obj/item/broken_gun/proc/repair_with(obj/item/I, mob/user)
+	for(var/path in material_needs)
+		if(!ispath(path) || !istype(I, path) || material_needs[path] <= 0)
+			continue
+		if(istype(I, /obj/item/stack))
+			var/obj/item/stack/S = I
+			if(S.can_use(material_needs[path]))
+				S.use(material_needs[path])
+				material_needs[path] = 0
+		else
+			material_needs[path] = max(0, material_needs[path] - 1)
+			user.drop_from_inventory(I)
+			qdel(I)
+		to_chat(user, SPAN_NOTICE("You repair part of \the [src]."))
+	check_complete_repair(user)
+
+/obj/item/broken_gun/proc/check_complete_repair(mob/user)
+	for(var/resource in material_needs)
+		if(material_needs[resource] > 0)
+			return
+	if(my_guntype)
+		var/obj/item/gun/fixed = new my_guntype(get_turf(src))
+		fixed.name = "[pick("salvaged", "repaired", "old")] [initial(my_guntype.name)]"
+		to_chat(user, SPAN_NOTICE("You finish your repairs on \the [fixed]."))
+	qdel(src)
+
+/obj/item/ammo_display
+	name = "holographic ammo display"
+	desc = "A device that can be attached to most firearms, providing a holographic display of the remaining ammunition to the user."
+	icon = 'icons/obj/weapons.dmi'
+	icon_state = "ammo_display"
+	item_state = "pen"
+	origin_tech = list(TECH_BLUESPACE = 3, TECH_MATERIAL = 4, TECH_DATA = 4)
+	w_class = ITEM_SIZE_TINY
+
+/obj/item/suppressor
+	name = "suppressor"
+	desc = "A removable suppressor that can be attached to most firearms to reduce their report."
+	icon = 'icons/obj/guns/attachments/suppressor.dmi'
+	icon_state = "suppressor_item"
+	origin_tech = list(TECH_MATERIAL = 2, TECH_COMBAT = 3)
+	w_class = ITEM_SIZE_SMALL
+
+/obj/item/firing_pin
+	name = "electronic firing pin"
+	desc = "A small authentication device inserted into a firearm receiver to allow operation."
+	icon = 'icons/obj/firingpins.dmi'
+	icon_state = "firing_pin"
+	item_state = "pen"
+	origin_tech = list(TECH_MATERIAL = 2, TECH_COMBAT = 2)
+	obj_flags = OBJ_FLAG_CONDUCTIBLE
+	w_class = ITEM_SIZE_TINY
+	attack_verb = list("poked")
+	pickup_sound = 'sounds/items/pickup/component.ogg'
+	var/emagged = FALSE
+	var/fail_message = "INVALID USER."
+	var/selfdestruct = 0
+	var/force_replace = 0
+	var/pin_replaceable = 0
+	var/durable = FALSE
+	var/obj/item/gun/gun
+
+/obj/item/firing_pin/Initialize()
+	. = ..()
+	if(istype(loc, /obj/item/gun))
+		gun = loc
+
+/obj/item/firing_pin/proc/examine_info(mob/user)
+	return
+
+/obj/item/firing_pin/afterattack(atom/target, mob/user, proximity_flag, params)
+	if(proximity_flag && istype(target, /obj/item/gun))
+		target.attackby(src, user)
+		return
+
+/obj/item/firing_pin/emag_act(remaining_charges, mob/user, emag_source)
+	if(!emagged)
+		emagged = TRUE
+		if(user)
+			to_chat(user, SPAN_NOTICE("You override the authentication mechanism."))
+		return 1
+	return 0
+
+/obj/item/firing_pin/proc/gun_insert(mob/living/user, obj/item/gun/G)
+	gun = G
+	if(user)
+		user.drop_from_inventory(src, G)
+	else
+		forceMove(G)
+	G.pin = src
+	return
+
+/obj/item/firing_pin/proc/gun_remove(mob/living/user)
+	if(gun)
+		gun.pin = null
+	gun = null
+	qdel(src)
+	return
+
+/obj/item/firing_pin/proc/pin_auth(mob/living/user)
+	return 1
+
+/obj/item/firing_pin/proc/auth_fail(mob/living/user)
+	if(user)
+		to_chat(user, fail_message)
+	if(selfdestruct && ishuman(user))
+		var/mob/living/carbon/human/H = user
+		H.show_message(SPAN_DANGER("SELF-DESTRUCTING...<br>"), 1)
+		visible_message(SPAN_DANGER("\The [gun] explodes!"))
+		playsound(H, 'sounds/weapons/lawgiver_idfail.ogg', 40, 1)
+		var/obj/item/organ/external/E = H.get_organ(H.hand ? BP_L_HAND : BP_R_HAND)
+		if(E)
+			E.droplimb(0, DROPLIMB_BLUNT)
+		explosion(get_turf(gun), -1, 0, 2, 3)
+		if(gun)
+			qdel(gun)
+
+/obj/item/firing_pin/psionic
+	name = "psionics firing pin"
+	desc = "A psionics-locked firing pin that only authorizes users capable of psionics."
+	fail_message = "PSIONICS CHECK FAILED."
+
+/obj/item/firing_pin/psionic/pin_auth(mob/living/user)
+	if(user && user.psi)
+		return 1
+	return 0
+
+/obj/item/firing_pin/implant
+	name = "implant-keyed firing pin"
+	desc = "An implant-locked firing pin that only authorizes users with a certain implant."
+	fail_message = "IMPLANT CHECK FAILED."
+	var/req_implant
+
+/obj/item/firing_pin/implant/pin_auth(mob/living/user)
+	if(req_implant && (locate(req_implant) in user))
+		return 1
+	return 0
+
+/obj/item/firing_pin/implant/loyalty
+	name = "loyalty firing pin"
+	desc = "An implant-locked firing pin that only authorizes users with a loyalty implant."
+	icon_state = "firing_pin_loyalty"
+	req_implant = /obj/item/implant/loyalty
+
+/obj/item/firing_pin/clown
+	name = "hilarious firing pin"
+	desc = "Advanced clown technology that can convert any firearm into a far more useful object."
+	color = "#FFFF00"
+	fail_message = "HONK!"
+	force_replace = 1
+
+/obj/item/firing_pin/clown/pin_auth(mob/living/user)
+	playsound(src.loc, 'sounds/items/bikehorn.ogg', 50, 1)
+	return 0
+
+/obj/item/firing_pin/dna
+	name = "DNA-keyed firing pin"
+	desc = "A DNA-locked firing pin that only authorizes one user. Attempt to fire once to DNA-link."
+	icon_state = "firing_pin_dna"
+	fail_message = "DNA CHECK FAILED."
+	var/unique_enzymes = null
+
+/obj/item/firing_pin/dna/afterattack(atom/target, mob/user, proximity_flag, params)
+	..()
+	if(proximity_flag && iscarbon(target))
+		var/mob/living/carbon/M = target
+		if(M.dna && M.dna.unique_enzymes)
+			unique_enzymes = M.dna.unique_enzymes
+			to_chat(user, SPAN_NOTICE("DNA-LOCK SET."))
+
+/obj/item/firing_pin/dna/pin_auth(mob/living/carbon/user)
+	if(istype(user) && user.dna && user.dna.unique_enzymes)
+		if(user.dna.unique_enzymes == unique_enzymes)
+			return 1
+	return 0
+
+/obj/item/firing_pin/dna/auth_fail(mob/living/user)
+	if(!unique_enzymes)
+		if(iscarbon(user))
+			var/mob/living/carbon/C = user
+			if(C.dna && C.dna.unique_enzymes)
+				unique_enzymes = C.dna.unique_enzymes
+				to_chat(user, SPAN_NOTICE("DNA-LOCK SET."))
+				return
+	..()
+
+/obj/item/firing_pin/dna/dredd
+	desc = "A DNA-locked firing pin that only authorizes one user. Attempt to fire once to DNA-link. It has a small explosive charge on it."
+	selfdestruct = 1
+
+/obj/item/firing_pin/access
+	name = "access-keyed firing pin"
+	desc = "An access-locked firing pin that allows weapons to be fired only when the user has the required access."
+	fail_message = "ACCESS CHECK FAILED."
+	req_access = list(ACCESS_SECURITY)
+
+/obj/item/firing_pin/access/pin_auth(mob/living/user)
+	return allowed(user)
+
+/obj/item/firing_pin/away_site
+	name = "away site firing pin"
+	desc = "An access-locked firing pin that allows weapons to be fired only when the user is not on a station level."
+	fail_message = "USER ON STATION LEVEL."
+
+/obj/item/firing_pin/away_site/pin_auth(mob/living/user)
+	var/turf/T = get_turf(src)
+	return T ? !isStationLevel(T.z) : TRUE
+
+/obj/item/firing_pin/Destroy()
+	if(gun)
+		gun.pin = null
+	gun = null
+	return ..()

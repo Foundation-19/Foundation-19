@@ -24,7 +24,7 @@ var/global/list/severity_to_string = alist(EVENT_LEVEL_MUNDANE = "Mundane", EVEN
 	if(!next_event_time)
 		set_event_delay()
 
-	if(delayed || !config.allow_random_events)
+	if(delayed || !config.allow_random_events || (SSfoundation_events && (!SSfoundation_events.events_enabled || SSfoundation_events.time_locked)))
 		next_event_time += (world.time - last_world_time)
 	else if(world.time > next_event_time)
 		start_event()
@@ -125,7 +125,10 @@ var/global/list/severity_to_string = alist(EVENT_LEVEL_MUNDANE = "Mundane", EVEN
 		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Mundane News", 							/datum/event/mundane_news, 				200),
 		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "SCiPnet Protection Failure",			/datum/event/scipnet_protection_fail,	30,		list(ASSIGNMENT_ENGINEER = 10), 1),
 		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Shipping Error",						/datum/event/shipping_error	, 			30, 	list(ASSIGNMENT_ANY = 2), 0),
+		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Clogged Vents",							/datum/event/vent_clog,					55),
+		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "False Alarm",							/datum/event/false_alarm,					100),
 		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Sensor Suit Jamming",					/datum/event/sensor_suit_jamming,		30,		list(ASSIGNMENT_MEDICAL = 20, ASSIGNMENT_AIC = 20), 1),
+		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Supply Drop",							/datum/event/supply_drop,					80),
 		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Trivial News",							/datum/event/trivial_news, 				200),
 		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Vermin Infestation",					/datum/event/infestation, 				100,	list(ASSIGNMENT_JANITOR = 50)),
 		new /datum/event_meta(EVENT_LEVEL_MUNDANE, "Disposals Explosion",					/datum/event/disposals_explosion,		20,		list(ASSIGNMENT_ENGINEER = 40)),

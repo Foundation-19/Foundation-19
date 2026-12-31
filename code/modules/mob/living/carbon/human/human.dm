@@ -69,6 +69,10 @@
 	LAZYCLEARLIST(blink_causers)
 	for(var/organ in organs)
 		qdel(organ)
+	QDEL_NULL(vessel)
+	QDEL_NULL(sanity)
+	for(var/image/hud_image in hud_list)
+		hud_image.loc = null
 	return ..()
 
 /mob/living/carbon/human/get_ingested_reagents()
@@ -117,24 +121,19 @@
 		. += "Chemical Storage: [mind.changeling.chem_charges]"
 		. += "Genetic Damage Time: [mind.changeling.genetic_damage]"
 
-/mob/living/carbon/human/proc/implant_loyalty(mob/living/carbon/human/M, override = FALSE) // Won't override by default.
-	if(!config.use_loyalty_implants && !override) return // Nuh-uh.
+/mob/living/carbon/human/proc/implant_loyalty(mob/living/carbon/human/victim, override = FALSE) // Won't override by default.
+	if(!config.use_loyalty_implants && !override)
+		return // Nuh-uh.
 
-	var/obj/item/implant/loyalty/L = new/obj/item/implant/loyalty(M)
-	L.imp_in = M
-	L.implanted = 1
-	var/obj/item/organ/external/affected = M.organs_by_name[BP_HEAD]
-	affected.implants += L
-	L.part = affected
-	L.implanted(src)
+	var/obj/item/implant/loyalty/loyalty_implant = new /obj/item/implant/loyalty(victim)
+	loyalty_implant.implant_in_mob(victim, src, BP_HEAD)
 
-/mob/living/carbon/human/proc/is_loyalty_implanted(mob/living/carbon/human/M)
-	for(var/L in M.contents)
-		if(istype(L, /obj/item/implant/loyalty))
-			for(var/obj/item/organ/external/O in M.organs)
-				if(L in O.implants)
-					return 1
-	return 0
+/mob/living/carbon/human/proc/is_loyalty_implanted(mob/living/carbon/human/victim)
+	for(var/obj/item/implant/loyalty/loyalty_implant in victim.contents)
+		// the implant has to sit in a limb the victim still has~
+		if(loyalty_implant.part && victim.get_organ(loyalty_implant.part.organ_tag) == loyalty_implant.part)
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/human/restrained()
 	if (handcuffed)
@@ -701,6 +700,34 @@
 			vessel.trans_to_obj(splat, blood_count)
 		splat.update_icon()
 
+/mob/living/carbon/human/proc/defecate(power = 1)
+	if(isSynthetic() || stat == DEAD)
+		return FALSE
+	if(world.time < last_defecation + (20 SECONDS))
+		return FALSE
+	last_defecation = world.time
+	Stun(2)
+	adjust_hydration(-(2 * power))
+	adjust_nutrition(-1 * power)
+	if(w_uniform)
+		w_uniform.blood_DNA = list("SOIL" = "O")
+		w_uniform.blood_color = "#5a3d1e"
+		update_inv_w_uniform()
+	var/turf/T = get_turf(src)
+	visible_message(
+		SPAN_DANGER("\The [src] doubles over as diarrhea runs down their legs!"),
+		SPAN_WARNING("You lose control of your bowels!"),
+		SPAN_WARNING("You hear a wet, unpleasant sound.")
+		)
+	playsound(loc, 'sounds/effects/splat.ogg', 30, 1)
+	if(istype(T, /turf/simulated))
+		new /obj/effect/decal/cleanable/feces(T)
+		if(prob(35))
+			var/turf/extra = get_step(T, pick(GLOB.alldirs))
+			if(istype(extra, /turf/simulated))
+				new /obj/effect/decal/cleanable/feces(extra)
+	return TRUE
+
 /mob/living/carbon/human/proc/vomit(timevomit = 1, level = 3, delay = 0, deliberate = FALSE)
 
 	set waitfor = 0
@@ -722,15 +749,25 @@
 
 	lastpuke = TRUE
 	if(delay)
-		sleep(delay)
-	to_chat(src, SPAN_WARNING("You feel nauseous..."))
+		addtimer(CALLBACK(src, PROC_REF(vomit_first_warning_message)), delay)
+	else
+		vomit_first_warning_message()
+	var/stage_time = delay // all timers start now; each stage adds its wait to the ones before it
 	if(level > 1)
-		sleep(150 / timevomit)	//15 seconds until second warning
-		to_chat(src, SPAN_WARNING("You feel like you are about to throw up!"))
+		stage_time += 15 SECONDS / timevomit // up to 15 seconds until the second warning
+		addtimer(CALLBACK(src, PROC_REF(vomit_second_warning_message)), stage_time)
 		if(level > 2)
-			sleep(100 / timevomit)	//and you have 10 more for mad dash to the bucket
-			empty_stomach()
-	sleep(350)	//wait 35 seconds before next volley
+			stage_time += 10 SECONDS / timevomit // up to 10 more for a mad dash to the bucket
+			addtimer(CALLBACK(src, PROC_REF(empty_stomach)), stage_time)
+	addtimer(CALLBACK(src, PROC_REF(reset_vomit_cooldown)), stage_time + 35 SECONDS) // 35 seconds before the next volley
+
+/mob/living/carbon/human/proc/vomit_first_warning_message()
+	to_chat(src, SPAN_WARNING("You feel nauseous..."))
+
+/mob/living/carbon/human/proc/vomit_second_warning_message()
+	to_chat(src, SPAN_WARNING("You feel like you are about to throw up!"))
+
+/mob/living/carbon/human/proc/reset_vomit_cooldown()
 	lastpuke = FALSE
 
 /mob/living/carbon/human/proc/morph()
@@ -1641,27 +1678,33 @@
 			var/feels = 1 + round(org.pain/100, 0.1)
 			var/brutedamage = org.brute_dam * feels
 			var/burndamage = org.burn_dam * feels
+			// the bands are a share of what the limb can take, so a hand close to breaking reads worse than a chest with the same damage
+			var/limb_health = max(org.max_damage, 1)
 
-			switch(brutedamage)
-				if(1 to 20)
-					status += "slightly sore"
-				if(20 to 40)
-					status += "very sore"
-				if(40 to INFINITY)
-					status += "throbbing with agony"
+			if(brutedamage >= 1) // under one point stays OK like before~
+				switch(brutedamage / limb_health)
+					if(0 to 0.35)
+						status += "slightly sore"
+					if(0.35 to 0.65)
+						status += "very sore"
+					if(0.65 to INFINITY)
+						status += "throbbing with agony"
 
-			switch(burndamage)
-				if(1 to 10)
-					status += "tingling"
-				if(10 to 40)
-					status += "stinging"
-				if(40 to INFINITY)
-					status += "burning fiercely"
+			if(burndamage >= 1)
+				switch(burndamage / limb_health)
+					if(0 to 0.35)
+						status += "tingling"
+					if(0.35 to 0.65)
+						status += "stinging"
+					if(0.65 to INFINITY)
+						status += "burning fiercely"
 
 			if(org.is_stump())
 				status += "MISSING"
 			if(org.status & ORGAN_MUTATED)
 				status += "misshapen"
+			if(org.status & ORGAN_BLEEDING)
+				status += "<b>bleeding</b>"
 			if(org.dislocated == 2)
 				status += "dislocated"
 			if(org.status & ORGAN_BROKEN)
@@ -1712,6 +1755,15 @@
 	var/blood_result = get_blood_circulation()
 	return "[Floor((120+rand(-5,5))*(blood_result/100))]/[Floor((80+rand(-5,5))*(blood_result/100))]"
 
+/mob/living/carbon/human/proc/get_blood_pressure_status()
+	if(status_flags & FAKEDEATH)
+		return "NORMAL"
+	if(get_blood_circulation() < 83)
+		return "HYPOTENSIVE"
+	if(get_blood_volume() > 117)
+		return "HYPERTENSIVE"
+	return "NORMAL"
+
 //Point at which you dun breathe no more. Separate from asystole crit, which is heart-related.
 /mob/living/carbon/human/nervous_system_failure()
 	return getBrainLoss() >= maxHealth * 0.75
@@ -1723,6 +1775,8 @@
 	if(shock_stage > 10)
 		. += 15
 	if(shock_stage > 30)
+		. += 15
+	if(weakened) // swinging from the floor; blindness and blur and confusion are already counted by the living proc~
 		. += 15
 
 /mob/living/carbon/human/ranged_accuracy_mods()
@@ -1843,9 +1897,15 @@
 
 /mob/living/carbon/human/get_exp_list(minutes)
 	. = ..()
+	if(!mind)
+		return
 
 	var/list/valid_jobs = SSjobs.job_lists_by_map_name[GLOB.using_map.full_name]
+	if(!valid_jobs)
+		return
 	valid_jobs = valid_jobs["jobs"]
+	if(!islist(valid_jobs))
+		return
 
 	if(mind.role_alt_title && istype(mind.assigned_job, /datum/job/goirep)) //We track alt titles for goi rep as they are different reps/jobs and not just renames
 		.[mind.role_alt_title] = minutes
@@ -1967,6 +2027,7 @@ GLOBAL_LIST_INIT(dream_tokens, list(
 						E.dislocated = -1
 						E.arterial_bleed_severity = 0
 						E.limb_flags = 0
+					pain_cache = null
 					skillset.on_levels_change()
 					playsound(src, 'sounds/effects/screech2.ogg', 150, FALSE, 32)
 					to_chat(src, SPAN_USERDANGER(pick("POWER! UNLIMITED POWER!!!", "I AM UNSTOPPABLE!", "HAHAHAHAHA!!!", "FEAR ME MORTALS!")))
@@ -2021,3 +2082,95 @@ GLOBAL_LIST_INIT(dream_tokens, list(
 	if(istype(species))
 		return species.get_blood_colour(src)
 	return COLOR_BLOOD_HUMAN
+
+// Exercise verbs
+/mob/living/carbon/human/verb/pushup()
+	set name = "Do Pushup"
+	set desc = "Makes you do a pushup."
+	set category = "IC"
+
+	do_pushups()
+
+/mob/living/carbon/human/proc/do_pushups()
+	if(!can_do_pushup())
+		return
+	set_face_dir(WEST)
+	visible_message(SPAN_NOTICE("[src] gets down and prepares to do some pushups."), SPAN_NOTICE("You get down for some pushups."), SPAN_NOTICE("You hear rustling."))
+	switch(tgui_alert(src, "Regular pushups or on your knees?", "Pushups", list("Regular", "On Knees")))
+		if("Regular")
+			visible_message(SPAN_NOTICE("[src] shifts their weight onto their hands and feet."), SPAN_NOTICE("You move your weight onto your hands and feet."), SPAN_NOTICE("You hear rustling."))
+			execute_pushups(on_knees = FALSE)
+		if("On Knees")
+			visible_message(SPAN_NOTICE("[src] shifts their weight onto their knees."), SPAN_NOTICE("You move your weight onto your knees."), SPAN_NOTICE("You hear rustling."))
+			execute_pushups(on_knees = TRUE)
+
+/mob/living/carbon/human/proc/stop_pushups()
+	set_face_dir(null)
+
+/mob/living/carbon/human/proc/execute_pushups(on_knees = FALSE)
+	if(!can_do_pushup())
+		return
+	var/target_y = -5
+	var/pushups_in_a_row = 0
+	while(has_stamina_for_pushup())
+		if(!can_do_pushup())
+			stop_pushups()
+			return
+		animate(src, pixel_y = target_y, time = 0.8 SECONDS, easing = QUAD_EASING)
+		if(!lying || !do_after(src, 0.6 SECONDS, incapacitation_flags = (INCAPACITATION_RESTRAINED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY|INCAPACITATION_KNOCKOUT)))
+			visible_message(SPAN_NOTICE("[src] stops doing pushups."), SPAN_NOTICE("You stop doing pushups."), SPAN_NOTICE("You hear movements."))
+			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
+			stop_pushups()
+			return
+		animate(src, pixel_y = 0, time = 0.8 SECONDS, easing = QUAD_EASING)
+		if(!lying || !do_after(src, 0.6 SECONDS, incapacitation_flags = (INCAPACITATION_RESTRAINED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY|INCAPACITATION_KNOCKOUT)))
+			visible_message(SPAN_NOTICE("[src] stops doing pushups."), SPAN_NOTICE("You stop doing pushups."), SPAN_NOTICE("You hear movements."))
+			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
+			stop_pushups()
+			return
+		pushups_in_a_row++
+		visible_message(SPAN_NOTICE("[src] does a pushup - [pushups_in_a_row] done so far!"), SPAN_NOTICE("You do a pushup - [pushups_in_a_row] done so far!"), SPAN_NOTICE("You hear rustling."))
+		adjust_stamina(-calculate_stamina_loss_per_pushup(on_knees))
+	to_chat(src, SPAN_WARNING("You slump down to the floor, too tired to keep going."))
+	stop_pushups()
+
+/mob/living/carbon/human/proc/has_stamina_for_pushup()
+	return get_stamina() >= 10
+
+/mob/living/carbon/human/proc/can_do_pushup()
+	if(incapacitated(INCAPACITATION_RESTRAINED|INCAPACITATION_STUNNED|INCAPACITATION_KNOCKOUT))
+		return FALSE
+	if(!resting)
+		to_chat(src, SPAN_WARNING("You need to lie on the floor to do a pushup."))
+		return FALSE
+	if(buckled)
+		to_chat(src, SPAN_WARNING("You need to lie on the floor to do a pushup."))
+		return FALSE
+	var/list/extremities = list(BP_L_HAND, BP_R_HAND, BP_L_FOOT, BP_R_FOOT, BP_L_ARM, BP_R_ARM, BP_L_LEG, BP_R_LEG)
+	for(var/zone in extremities)
+		if(!get_organ(zone))
+			to_chat(src, SPAN_WARNING("You can't do pushups with missing limbs."))
+			return FALSE
+	if(!has_stamina_for_pushup())
+		to_chat(src, SPAN_WARNING("You feel far too weak to do a pushup!"))
+		return FALSE
+	if(!isturf(loc))
+		to_chat(src, SPAN_WARNING("You cannot do that here!"))
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/proc/calculate_stamina_loss_per_pushup(on_knees = FALSE)
+	var/stamina_loss = 8
+	if(wear_suit)
+		stamina_loss += 2
+	if(back)
+		stamina_loss += 2
+	if(nutrition < 100)
+		stamina_loss += 2
+	if(on_knees)
+		stamina_loss -= 2
+	if(health < maxHealth * 0.9)
+		stamina_loss += 2
+	var/hauling_skill = get_skill_value(SKILL_HAULING)
+	var/conditioning_multiplier = 1 + (0.15 * hauling_skill)
+	return max(round(stamina_loss / conditioning_multiplier), 2)

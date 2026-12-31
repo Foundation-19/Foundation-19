@@ -23,8 +23,13 @@
 
 GLOBAL_DATUM(unit_test_last_obj_random_creation, /atom/movable)
 /obj/random/proc/unit_test_spawn_item()
-	var/build_path = unit_test_select_heaviest(spawn_choices())
+	var/list/choices = length(spawnlist) ? spawnlist : spawn_choices()
+	var/build_path = unit_test_select_heaviest(choices)
+	if(!build_path)
+		return
 	GLOB.unit_test_last_obj_random_creation = new build_path()
+	if(has_postspawn)
+		post_spawn(GLOB.unit_test_last_obj_random_creation)
 
 
 /proc/unit_test_select_heaviest(list/choices)

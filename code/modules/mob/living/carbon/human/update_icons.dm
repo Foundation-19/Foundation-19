@@ -189,6 +189,8 @@ Please contact me on #coderbus IRC. ~Carn x
 		overlays_to_apply += auras
 
 	overlays = overlays_to_apply
+	if(triage_tag_image)
+		overlays += triage_tag_image
 
 	var/matrix/M = matrix()
 	if(lying)
@@ -703,6 +705,8 @@ var/global/list/damage_icon_parts = list()
 
 	if(update_icons)
 		queue_icon_update()
+	if(hud_used)
+		hud_used.update_gun_actions()
 
 /mob/living/carbon/human/update_inv_l_hand(update_icons=1)
 	if(l_hand)
@@ -717,6 +721,8 @@ var/global/list/damage_icon_parts = list()
 
 	if(update_icons)
 		queue_icon_update()
+	if(hud_used)
+		hud_used.update_gun_actions()
 
 /mob/living/carbon/human/proc/update_tail_showing(update_icons=1)
 	overlays_standing[HO_TAIL_LAYER] = null

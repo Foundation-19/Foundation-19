@@ -3,7 +3,7 @@
 /obj/machinery/door
 	name = "Door"
 	desc = "It opens and closes."
-	icon = 'icons/obj/doors/Doorint.dmi'
+	icon = 'icons/obj/doors/doorint.dmi'
 	icon_state = "door1"
 	anchored = TRUE
 	opacity = 1
@@ -11,6 +11,7 @@
 	layer = CLOSED_DOOR_LAYER
 	plane = DEFAULT_PLANE
 	interact_offline = TRUE
+	smoothing_groups = SMOOTH_GROUP_AIRLOCK
 
 	var/open_layer = OPEN_DOOR_LAYER
 	var/closed_layer = CLOSED_DOOR_LAYER
@@ -104,6 +105,7 @@
 /obj/machinery/door/Destroy()
 	set_density(0)
 	update_nearby_tiles()
+	QUEUE_SMOOTH_NEIGHBORS(src)
 	. = ..()
 
 /obj/machinery/door/Process()
@@ -442,7 +444,8 @@
 	operating = 1
 
 	do_animate("opening")
-	icon_state = "door0"
+	if(!istype(src, /obj/machinery/door/airlock))
+		icon_state = "door0"
 	set_opacity(0)
 	if(width > 1)
 		set_fillers_opacity(0)
@@ -554,9 +557,7 @@
 		if( istype(T, /turf/simulated/wall))
 			success = 1
 			if(propagate)
-				var/turf/simulated/wall/W = T
-				W.update_connections(1)
-				W.update_icon()
+				QUEUE_SMOOTH(T)
 
 		else if( istype(T, /turf/simulated/shuttle/wall) ||	istype(T, /turf/unsimulated/wall))
 			success = 1

@@ -179,3 +179,68 @@
 	transmit_on_change = list("valve_toggle" = /decl/public_access/public_variable/button_active)
 	frequency = FUEL_FREQ
 	filter = RADIO_ATMOSIA
+
+/*
+ * Ticket machine button
+ */
+
+/obj/machinery/button/ticket_machine
+	name = "increment ticket counter"
+	desc = "Use this button after you've served someone to tell the next person to come forward."
+	req_access = list()
+	id_tag = "ticket_machine_default"
+	var/weakref/linked
+
+/obj/machinery/button/ticket_machine/Initialize()
+	. = ..()
+	find_machine()
+	return .
+
+/obj/machinery/button/ticket_machine/proc/find_machine()
+	linked = null
+	for(var/obj/machinery/ticket_machine/machine in GLOB.ticket_machines)
+		if(machine.id_tag == id_tag)
+			linked = weakref(machine)
+			return TRUE
+	return FALSE
+
+/obj/machinery/button/ticket_machine/proc/get_linked_machine()
+	var/obj/machinery/ticket_machine/machine = linked ? linked.resolve() : null
+	if(!istype(machine))
+		if(find_machine())
+			machine = linked ? linked.resolve() : null
+	return machine
+
+/obj/machinery/button/ticket_machine/proc/reset_button()
+	operating = FALSE
+	update_icon()
+
+/obj/machinery/button/ticket_machine/activate(mob/living/user)
+	if(operating)
+		return
+	var/obj/machinery/ticket_machine/machine = get_linked_machine()
+	if(!machine)
+		if(user)
+			to_chat(user, SPAN_WARNING("[src] is not linked to a ticket machine."))
+		return
+	operating = TRUE
+	if(istype(user, /mob/living/carbon))
+		playsound(src, SFX_MACHINE_BUTTON, 60)
+	machine.increment()
+	update_icon()
+	addtimer(CALLBACK(src, PROC_REF(reset_button)), cooldown)
+
+/obj/machinery/button/ticket_machine/attackby(obj/item/W, mob/user)
+	if(istype(W, /obj/item/device/multitool))
+		var/obj/item/device/multitool/M = W
+		var/obj/machinery/ticket_machine/machine = M.get_buffer(/obj/machinery/ticket_machine)
+		if(!machine)
+			if(user)
+				to_chat(user, SPAN_WARNING("The multitool's buffer does not contain a ticket machine."))
+			return TRUE
+		linked = weakref(machine)
+		id_tag = machine.id_tag
+		if(user)
+			to_chat(user, SPAN_WARNING("You've linked [src] to [machine]."))
+		return TRUE
+	return ..()

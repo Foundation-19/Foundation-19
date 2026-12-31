@@ -40,6 +40,7 @@
 	if(new_leaking && !leaking)
 		START_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 		leaking = TRUE
+		update_particles(new /particles/fx/steam_leak, "steam_leak")
 		if(parent)
 			parent.leaks |= src
 			if(parent.network)
@@ -48,6 +49,7 @@
 		update_sound(0)
 		STOP_PROCESSING_MACHINE(src, MACHINERY_PROCESS_SELF)
 		leaking = FALSE
+		clear_specific_particles("steam_leak")
 		if(parent)
 			parent.leaks -= src
 			if(parent.network)

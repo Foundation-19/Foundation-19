@@ -2,8 +2,9 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 
 /datum/controller/subsystem/scp_security
 	name = "SCP Security"
-	flags = SS_NO_FIRE
+	wait = 30 SECONDS
 	var/list/tracked_breaches = list()
+	var/breaches_this_round = 0
 	var/breach_escalation_cooldown = 2 MINUTES
 	var/auto_mtf_call_timer
 	var/auto_mtf_delay = 5 MINUTES
@@ -16,6 +17,8 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 	. = ..()
 
 /datum/controller/subsystem/scp_security/fire(resumed = FALSE)
+	if(!SSticker || !SSticker.HasRoundStarted())
+		breaches_this_round = 0
 	check_breach_status()
 
 /datum/controller/subsystem/scp_security/proc/on_breach(datum/source, datum/scp_research/research, datum/scp/scp_datum)
@@ -23,18 +26,19 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 	if(!scp_datum)
 		return
 	tracked_breaches["[scp_datum.designation]"] = world.time
+	breaches_this_round++
+	if(GLOB.scp_research_director)
+		GLOB.scp_research_director.observe_progress("failure_analysis", breaches_this_round, 3, null, null)
 	INVOKE_ASYNC(src, PROC_REF(escalate_security), scp_datum)
 
 /datum/controller/subsystem/scp_security/proc/escalate_security(datum/scp/scp_datum)
 	var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
 	if(!security_state)
 		return
-	var/target_level = calculate_target_security_level()
-	if(!target_level)
-		return
-	if(security_state.current_security_level_is_lower_than(target_level))
-		security_state.set_security_level(target_level)
+	if(security_state.current_security_level_is_same_or_higher_than(/decl/security_level/code_black))
 		check_auto_mtf_call()
+	else if(scp_lowpop_suppression_active() && get_scp_active_security_count() <= 1)
+		check_auto_mtf_call(TRUE)
 
 /datum/controller/subsystem/scp_security/proc/calculate_target_security_level()
 	var/active_keter = 0
@@ -77,18 +81,21 @@ var/datum/controller/subsystem/scp_security/SSscp_security
 			continue
 		any_breached = TRUE
 	if(!any_breached)
-		var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
-		if(security_state && security_state.current_security_level_is_same_or_higher_than(/decl/security_level/code_red))
-			security_state.decrease_security_level()
+		return
 
-/datum/controller/subsystem/scp_security/proc/check_auto_mtf_call()
+/datum/controller/subsystem/scp_security/proc/check_auto_mtf_call(force_alert = FALSE)
 	if(auto_mtf_call_timer)
 		return
-	var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
-	if(!security_state)
-		return
-	if(security_state.current_security_level_is_same_or_higher_than(/decl/security_level/code_black))
-		auto_mtf_call_timer = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(call_mtf)), auto_mtf_delay, TIMER_STOPPABLE)
+	if(!force_alert)
+		var/decl/security_state/security_state = decls_repository.get_decl(GLOB.using_map.security_state)
+		if(!security_state)
+			return
+		if(!security_state.current_security_level_is_same_or_higher_than(/decl/security_level/code_black))
+			return
+	var/delay = auto_mtf_delay
+	if(scp_lowpop_suppression_active())
+		delay = min(delay, 2 MINUTES)
+	auto_mtf_call_timer = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(call_mtf)), delay, TIMER_STOPPABLE)
 
 /proc/call_mtf()
 	priority_announcement.Announce(

@@ -1,9 +1,29 @@
 /mob/living/proc/modify_damage_by_armor(def_zone, damage, damage_type, damage_flags, mob/living/victim, armor_pen, silent = FALSE)
 	var/list/armors = get_armors_by_zone(def_zone, damage_type, damage_flags)
-	. = args.Copy(2)
+	var/list/layer_args = args.Copy(2)
+	// Every layer runs quietly, then the whole stack gets one message below.
+	layer_args[6] = TRUE
+	var/passed_share = 1
+	var/top_block = 0
+	var/datum/extension/armor/top_layer
 	for(var/armor in armors)
 		var/datum/extension/armor/armor_datum = armor
-		. = armor_datum.apply_damage_modifications(arglist(.))
+		if(layer_args[1] > 0)
+			var/layer_block = armor_datum.get_blocked(layer_args[2], layer_args[3], layer_args[5], layer_args[1])
+			passed_share *= 1 - layer_block
+			if(layer_block > top_block)
+				top_block = layer_block
+				top_layer = armor_datum
+		layer_args = armor_datum.apply_damage_modifications(arglist(layer_args))
+	. = layer_args
+	if(silent || !top_layer || damage_type == IRRADIATE)
+		return
+	// Wording comes from whichever layer stopped the most, so psionic shielding can still speak for itself.
+	var/total_block = 1 - passed_share
+	if(total_block > 0.7)
+		to_chat(victim, SPAN_NOTICE(top_layer.full_block_message))
+	else if(total_block > 0.2)
+		to_chat(victim, SPAN_NOTICE(top_layer.partial_block_message))
 
 /mob/living/proc/get_blocked_ratio(def_zone, damage_type, damage_flags, armor_pen, damage)
 	var/list/armors = get_armors_by_zone(def_zone, damage_type, damage_flags)
@@ -42,10 +62,18 @@
 	// Share of the hit that armor stopped, worked out even when armor soaked all of the damage so the hit's effects scale too.
 	// on_hit() takes it as a percentage (0 to 100), like every other caller of on_hit() and the melee code.
 	. = get_blocked_ratio(def_zone, P.damage_type, flags, P.armor_penetration, P.damage)
+	var/wear = P.nodamage ? 0 : P.get_armor_wear() // read before on_hit(), that can change or delete the round
 	P.on_hit(src, . * 100, def_zone)
+	// last on purpose, this hit's damage, stun and pain all met the armor in the same condition
+	if(wear)
+		wear_armor(def_zone, wear)
 
-	if(ai_holder && P.firer)
-		ai_holder.react_to_attack(P.firer)
+	if(P.firer)
+		ai_react_to_attack(P.firer)
+
+// wears down whatever protects the zone, only humans have gear that wears
+/mob/living/proc/wear_armor(def_zone, amount)
+	return
 
 // For visuals and blood splatters etc
 /mob/living/proc/bullet_impact_visuals(obj/item/projectile/P, def_zone, damage)
@@ -94,7 +122,8 @@
 		adjust_eye_blur(stun_amount SECONDS)
 
 	if (agony_amount)
-		apply_damage(agony_amount, PAIN, def_zone, used_weapon)
+		// used_weapon is named; passed fourth it lands in damage_flags and the armor checks bitwise and the weapon itself~
+		apply_damage(agony_amount, PAIN, def_zone, used_weapon = used_weapon)
 		adjust_stutter((agony_amount/5) SECONDS)
 		adjust_eye_blur((agony_amount/10) SECONDS)
 
@@ -121,13 +150,14 @@
 	visible_message(SPAN_DANGER("\The [src] has been [I.attack_verb.len? pick(I.attack_verb) : "attacked"][weapon_mention] by \the [user]!"))
 
 	. = standard_weapon_hit_effects(I, user, effective_force, hit_zone)
+	hit_twitch(src)
+	attack_particle(user, src)
 
 	if(I.damtype == BRUTE && prob(33)) // Added blood for whacking non-humans too
 		var/turf/simulated/location = get_turf(src)
 		if(istype(location)) location.add_blood_floor(src)
 
-	if (ai_holder)
-		ai_holder.react_to_attack(user)
+	ai_react_to_attack(user)
 
 ///returns false if the effects failed to apply for some reason, true otherwise.
 /mob/living/proc/standard_weapon_hit_effects(obj/item/I, mob/living/user, effective_force, hit_zone)
@@ -177,8 +207,7 @@
 			if(assailant)
 				admin_attack_log(TT.thrower, src, "Threw \an [O] at the victim.", "Had \an [O] thrown at them.", "threw \an [O] at")
 
-			if (ai_holder)
-				ai_holder.react_to_attack(TT.thrower)
+			ai_react_to_attack(TT.thrower)
 
 		// Begin BS12 momentum-transfer code.
 		var/mass = 1.5
@@ -246,8 +275,7 @@
 	user.do_attack_animation(src)
 	spawn(1) updatehealth()
 
-	if (ai_holder)
-		ai_holder.react_to_attack(user)
+	ai_react_to_attack(user)
 
 	return TRUE
 

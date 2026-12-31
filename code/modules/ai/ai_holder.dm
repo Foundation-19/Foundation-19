@@ -16,14 +16,6 @@
 	var/ai_holder_type = null
 	var/image/ai_status_image
 
-/mob/living/Destroy()
-	if (ai_holder)
-		ai_holder.UnregisterSignal(src, COMSIG_SET_STAT)
-		QDEL_NULL(ai_holder)
-	QDEL_NULL(ai_controller)
-
-	return ..()
-
 /mob/living/Login()
 	if (!stat && ai_holder)
 		ai_holder.manage_processing(AI_NO_PROCESS)
@@ -150,12 +142,16 @@
 /datum/ai_holder/proc/handle_tactics()
 	if (holder.key && !autopilot)
 		return
+	if (holder.SCP && !scp_can_run_autonomous_ai(holder))
+		return
 	handle_special_tactic()
 	handle_stance_tactical()
 
 /// 'Strategical' processes that are more expensive on the CPU and so don't get run as often as the above proc, such as A* pathfinding or robust targeting.
 /datum/ai_holder/proc/handle_strategicals()
 	if (holder.key && !autopilot)
+		return
+	if (holder.SCP && !scp_can_run_autonomous_ai(holder))
 		return
 	handle_special_strategical()
 	handle_stance_strategical()
@@ -329,6 +325,11 @@
 /mob/living/proc/set_AI_busy(value)
 	if (ai_holder)
 		ai_holder.set_busy(value)
+	if (ai_controller)
+		if (value)
+			ai_controller.pause()
+		else
+			ai_controller.resume()
 
 ///Set an AI's busy status. Stops the mob from performing any actions while true.
 /mob/living/proc/is_AI_busy()

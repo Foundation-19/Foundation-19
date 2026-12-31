@@ -17,6 +17,7 @@
 #define COMSIG_GLOB_SPELL_CAST "!spell_cast"
 /// When hand type spell cast_hand is called; (user, spell, target)
 #define COMSIG_GLOB_SPELL_CAST_HAND "!spell_cast_hand"
+#define COMSIG_GLOB_HOLOMAPS_READY "!holomaps_ready"
 
 //////////////////////////////////////////////////////////////////
 
@@ -38,6 +39,8 @@
 #define COMSIG_ELEMENT_DETACH "element_detach"
 /// fires when the game starts
 #define COMSIG_TICKER_STARTED "game_started"
+#define COMSIG_HOLOMAP_VIEWER_GAINED "comsig_holomap_add_viewer"
+#define COMSIG_HOLOMAP_VIEWER_REMOVED "comsig_holomap_remove_viewer"
 /// fires when the pre-game lobby opens (world boot or round restart)
 #define COMSIG_TICKER_LOBBY_OPENED "ticker_lobby_opened"
 /// fires when the round ends
@@ -59,6 +62,8 @@
 #define COMSIG_ENTER_AREA "enter_area"
 /// Called when a mob leaves an area: (mob/living, area/old_area)
 #define COMSIG_EXIT_AREA "exit_area"
+/// Called by /area/proc/adjust_spook_level: (area/source, old_spook_level)
+#define AREA_SPOOK_LEVEL_CHANGED "area_spook_level_changed"
 /// Called when a mob's stat changes: (mob, new_stat)
 #define COMSIG_MOB_STATCHANGE "mob_statchange"
 /// Called after a mob's HUD datum is created/replaced: (mob, datum/hud/hud)
@@ -145,6 +150,10 @@
 #define COMSIG_ATOM_ATTACKBY "atom_attackby"
 /// Called from `/obj/item/proc/attack` once a hit is confirmed: (/mob/living/target, /mob/living/user, hit_zone)
 #define COMSIG_ITEM_HIT_MOB "item_hit_mob"
+// sent on the item by /datum/extension/armor/ablative/integrity/proc/wear_down when the armor takes a hit and holds, (/mob/living/victim, amount)
+#define COMSIG_ITEM_ARMOR_HIT "item_armor_hit"
+// sent on the item by /datum/extension/armor/ablative/integrity/proc/wear_down when a hit breaks the armor, (/mob/living/victim)
+#define COMSIG_ITEM_ARMOR_BROKEN "item_armor_broken"
 /// Called from `/atom/movable/Bump`: (/atom/bumped_into)
 #define COMSIG_MOVABLE_BUMP "movable_bump"
 /// Called from `/mob/living/simple_animal/hostile/proc/AttackingTarget` after a successful attack: (/atom/target, succeeded)

@@ -23,6 +23,7 @@
 		hud_used.screentips_enabled = client.prefs.screentips_enabled
 		hud_used.screentip_color = client.prefs.screentip_color
 	InitializePlanes()
+	hud_used.update_gun_actions()
 
 /mob/proc/InitializePlanes()
 	if(!client)
@@ -64,10 +65,6 @@
 	atom_flags |= ATOM_FLAG_INITIALIZED
 	return ..()
 
-/mob/Destroy()
-	QDEL_LIST_ASSOC_VAL(effects_planemasters)
-	return ..()
-
 /datum/hud
 	var/mob/mymob
 
@@ -91,6 +88,7 @@
 
 	var/atom/movable/screen/movable/action_button/hide_toggle/hide_actions_toggle
 	var/action_buttons_hidden = 0
+	var/list/atom/movable/screen/gun_action/gun_actions = list()
 
 /datum/hud/New(mob/owner)
 	mymob = owner
@@ -98,6 +96,9 @@
 	return ..()
 
 /datum/hud/Destroy()
+	if(mymob?.client)
+		mymob.client.screen -= gun_actions
+	QDEL_LIST(gun_actions)
 	. = ..()
 	stamina_bar = null
 	lingchemdisplay = null
@@ -282,6 +283,7 @@
 	hud_used.hidden_inventory_update()
 	hud_used.persistant_inventory_update()
 	update_action_buttons()
+	hud_used.update_gun_actions()
 
 //Similar to button_pressed_F12() but keeps zone_sel, gun_setting_icon, and healths.
 /mob/proc/toggle_zoom_hud()
@@ -319,6 +321,7 @@
 	hud_used.hidden_inventory_update()
 	hud_used.persistant_inventory_update()
 	update_action_buttons()
+	hud_used.update_gun_actions()
 
 /atom/movable/screen/stamina
 	name = "stamina"

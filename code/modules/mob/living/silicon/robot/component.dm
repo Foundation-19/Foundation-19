@@ -20,6 +20,11 @@
 /datum/robot_component/New(mob/living/silicon/robot/R)
 	src.owner = R
 
+/datum/robot_component/Destroy()
+	owner = null
+	wrapped = null
+	return ..()
+
 /datum/robot_component/proc/accepts_component(obj/item/thing)
 	. = istype(thing, external_type)
 
@@ -88,6 +93,11 @@
 	external_type = /obj/item/robot_parts/robot_component/armour/light
 	max_damage = 75
 
+/datum/robot_component/armour/platform
+	name = "platform armour plating"
+	external_type = /obj/item/robot_parts/robot_component/armour/platform
+	max_damage = 240
+
 /datum/robot_component/armour/accepts_component(obj/item/thing)
 	. = (!istype(thing, /obj/item/robot_parts/robot_component/armour/exosuit) && ..())
 
@@ -102,7 +112,6 @@
 	max_damage = 50
 
 
-//A fixed and much cleaner implementation of /tg/'s special snowflake code.
 /datum/robot_component/actuator/is_powered()
 	return (installed == 1) && (brute_damage + electronics_damage < max_damage)
 
@@ -114,6 +123,10 @@
 	name = "power cell"
 	max_damage = 50
 	var/obj/item/cell/stored_cell = null
+
+/datum/robot_component/cell/Destroy()
+	stored_cell = null
+	return ..()
 
 /datum/robot_component/cell/destroy()
 	..()
@@ -159,6 +172,10 @@
 /datum/robot_component/camera/New(mob/living/silicon/robot/R)
 	..()
 	camera = R.camera
+
+/datum/robot_component/camera/Destroy()
+	camera = null
+	return ..()
 
 /datum/robot_component/camera/update_power_state()
 	..()
@@ -269,6 +286,12 @@
 	desc = "A pair of flexible, light armor plates, used to protect the internals of robots equipped with anti-gravity frames."
 	icon_state = "armor_l"
 	icon_state_broken = "armor_l_broken"
+
+/obj/item/robot_parts/robot_component/armour/platform
+	name = "platform armour plating"
+	desc = "Heavy armor plating designed for large support platforms."
+	icon_state = "armor"
+	icon_state_broken = "armor_broken"
 
 /obj/item/robot_parts/robot_component/camera
 	name = "camera"

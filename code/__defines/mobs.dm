@@ -99,6 +99,7 @@
 #define ROBOT_NOTIFICATION_NEW_NAME 2
 #define ROBOT_NOTIFICATION_NEW_MODULE 3
 #define ROBOT_NOTIFICATION_MODULE_RESET 4
+#define ROBOT_NOTIFICATION_AI_SHELL 5
 
 // Appearance change flags
 #define APPEARANCE_ALL              (~0)
@@ -189,6 +190,11 @@
 #define V_INSL_IMPERFECT 	1
 #define V_INSL_PERFECT 		2
 
+//Telekill shielding levels (SCP-148)
+#define TELEKILL_SHIELD_NONE    0
+#define TELEKILL_SHIELD_PARTIAL 1
+#define TELEKILL_SHIELD_FULL    2
+
 #define ANIMAL_SPAWN_DELAY	round(config.respawn_delay / 6)
 #define DRONE_SPAWN_DELAY	round(config.respawn_delay / 3)
 #define SCP_SPAWN_DELAY		round(config.respawn_delay / 3)
@@ -260,6 +266,8 @@
 #define BP_AUGMENT_CHEST_ARMOUR  "chest armor augment"
 #define BP_AUGMENT_CHEST_ACTIVE  "active chest augment"
 #define BP_AUGMENT_HEAD          "head augment"
+#define BP_AUGMENT_HEAD_MINOR    "minor head augment"
+#define BP_AUGMENT_EYES          "eye augment"
 
 //Augment flags
 #define AUGMENTATION_MECHANIC 1
@@ -411,6 +419,8 @@
 
 #define ROBOT_MODULE_TYPE_GROUNDED "grounded"
 #define ROBOT_MODULE_TYPE_FLYING   "flying"
+#define ROBOT_MODULE_TYPE_PLATFORM "platform"
+#define BORG_BRAINTYPE_PLATFORM "Platform"
 #define ROBOT_MODULE_DISABLED	"disabled"
 
 #define RADIO_INTERRUPT_DEFAULT 30
@@ -449,7 +459,7 @@
 
 #define FAKE_INVIS_ALPHA_THRESHOLD 127 // If something's alpha var is at or below this number, certain things will pretend it is invisible.
 
-#define ADJUSTED_GLIDE_SIZE(DELAY) (CEILING((WORLD_ICON_SIZE / max((DELAY), world.tick_lag) * world.tick_lag) - world.tick_lag, 1) + (config.glide_size_delay))
+#define ADJUSTED_GLIDE_SIZE(DELAY) max(1, (WORLD_ICON_SIZE * min((DELAY), world.tick_lag) / (DELAY)) + (config.glide_size_delay - 1))
 
 /// Returns whether or not the given mob can succumb
 /// In some kind of critical condition. Is able to succumb.

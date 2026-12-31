@@ -131,10 +131,12 @@
 #define ui_genetic_master "EAST-1:16,NORTH-3:16"
 
 // Ghost
-#define ui_ghost_orbit "SOUTH:6,CENTER-1"
-#define ui_ghost_reenter_corpse "SOUTH:6,CENTER"
-#define ui_ghost_teleport "SOUTH:6,CENTER+1"
-#define ui_ghost_become_scp "SOUTH:6,CENTER+2"
+#define ui_ghost_orbit "SOUTH:6,CENTER-2"
+#define ui_ghost_move_down "SOUTH:6,CENTER-1"
+#define ui_ghost_move_up "SOUTH:6,CENTER"
+#define ui_ghost_reenter_corpse "SOUTH:6,CENTER+1"
+#define ui_ghost_teleport "SOUTH:6,CENTER+2"
+#define ui_ghost_become_scp "SOUTH:6,CENTER+3"
 
 //pai
 #define ui_pai_software "NORTH,WEST:6"
@@ -155,6 +157,8 @@
 #define ui_ai_view_images "CENTER+1:24,BOTTOM:5"
 #define ui_ai_state_laws "CENTER+2:26,BOTTOM:5"
 #define ui_ai_call_shuttle "RIGHT-4:28,BOTTOM:5"
+#define ui_ai_multicam "RIGHT-3:30,BOTTOM:5"
+#define ui_ai_add_multicam "RIGHT-2:30,BOTTOM:5"
 
 #define ui_ai_up "RIGHT-1:30,BOTTOM+1:5"
 #define ui_ai_down "RIGHT-1:30,BOTTOM:5"

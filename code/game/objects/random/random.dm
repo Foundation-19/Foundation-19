@@ -1,3 +1,26 @@
+GLOBAL_LIST_EMPTY(consistent_pick_cache)
+
+/proc/pick_consistent(list/choices, scope_key, identifier)
+	if(!length(choices))
+		return null
+	if(!scope_key || !identifier)
+		return pickweight(choices)
+	var/list/scope_cache = GLOB.consistent_pick_cache[scope_key]
+	if(scope_cache && scope_cache[identifier])
+		return scope_cache[identifier]
+	var/picked = pickweight(choices)
+	if(!scope_cache)
+		scope_cache = list()
+		GLOB.consistent_pick_cache[scope_key] = scope_cache
+	scope_cache[identifier] = picked
+	return picked
+
+/proc/pick_area_consistent(list/choices, area/a, identifier)
+	return pick_consistent(choices, a, identifier)
+
+/proc/pick_maptemplate_consistent(list/choices, datum/map_template/t, identifier)
+	return pick_consistent(choices, t, identifier)
+
 /obj/random
 	name = "random object"
 	desc = "This item type is used to spawn random objects at round-start."
@@ -6,6 +29,16 @@
 	var/spawn_nothing_percentage = 0 // this variable determines the likelyhood that this random object will not spawn anything
 
 	var/spawn_method = TYPE_PROC_REF(/obj/random, spawn_item)
+
+	// Spawn list of type paths, optionally weighted as path = weight.
+	// When set, it is used instead of spawn_choices().
+	var/list/spawnlist = null
+	// Whether post_spawn() should be called with the spawned object.
+	var/has_postspawn = FALSE
+	// If true, the same spawnlist choice is picked once per area.
+	var/is_area_consistent = FALSE
+	// If true, the same spawnlist choice is picked once per map load.
+	var/is_map_template_consistent = FALSE
 
 // creates a new object and deletes itself
 /obj/random/Initialize()
@@ -21,14 +54,32 @@
 	if(isnull(loc))
 		return
 
-	var/build_path = pickweight(spawn_choices())
+	var/build_path
+	if(length(spawnlist))
+		if(is_area_consistent)
+			build_path = pick_area_consistent(spawnlist, get_area(src), src.type)
+		else if(is_map_template_consistent)
+			build_path = pick_maptemplate_consistent(spawnlist, GLOB.using_map, src.type)
+		else
+			build_path = pickweight(spawnlist)
+	else
+		build_path = pickweight(spawn_choices())
+
+	if(!build_path)
+		return
 
 	var/atom/A = new build_path(src.loc)
 	if(pixel_x || pixel_y)
 		A.pixel_x = pixel_x
 		A.pixel_y = pixel_y
+	if(has_postspawn)
+		post_spawn(A)
 
 	return A
+
+// Any post-spawn actions for the item
+/obj/random/proc/post_spawn(atom/thing)
+	return
 
 // Returns an associative list in format path:weight
 /obj/random/proc/spawn_choices()

@@ -20,6 +20,8 @@
 	can_be_buckled = FALSE
 	can_pull_size = 0
 
+	ai_controller_type = /datum/ai_controller/scp076
+
 	// State machine
 	var/current_state = SCP076_STATE_DORMANT
 	var/awakening_timer = 0
@@ -94,6 +96,8 @@
 	. = ..()
 	if(stat == DEAD)
 		return
+	if(!client && !scp_can_run_autonomous_ai(src))
+		return
 
 	switch(current_state)
 		if(SCP076_STATE_DORMANT)
@@ -133,6 +137,15 @@
 /mob/living/scp076/proc/process_awakening()
 	if(world.time >= awakening_timer)
 		enter_active()
+
+// Cross-anomaly influence (SCP-079): push the sarcophagus cycle toward waking.
+/mob/living/scp076/proc/accelerate_awakening(seconds = 30 SECONDS)
+	if(current_state == SCP076_STATE_DORMANT)
+		begin_awakening()
+	if(current_state == SCP076_STATE_AWAKENING)
+		awakening_timer = max(world.time, awakening_timer - seconds)
+		return TRUE
+	return FALSE
 
 /mob/living/scp076/proc/enter_active()
 	current_state = SCP076_STATE_ACTIVE
@@ -198,7 +211,6 @@
 /mob/living/scp076/proc/is_worthy_opponent(mob/living/carbon/human/H)
 	if(!istype(H))
 		return FALSE
-	// F19 has no combat_mode toggle; harm intent is the "wanting a fight" signal.
 	if(H.a_intent == I_HURT)
 		return TRUE
 	var/obj/item/held = H.get_active_hand()
@@ -220,6 +232,25 @@
 /mob/living/scp076/proc/scp076_end_berserk()
 	remove_movespeed_modifier(/datum/movespeed_modifier/scp076_rage)
 	to_chat(src, SPAN_NOTICE("Your berserk frenzy subsides."))
+
+/mob/living/scp076/proc/scp076_ai_leap(mob/living/target)
+	if(current_state != SCP076_STATE_ACTIVE || world.time < leap_cooldown)
+		return FALSE
+	if(!target || QDELETED(target) || target.stat == DEAD || !is_valid_ai_target(target))
+		return FALSE
+	var/turf/target_turf = get_step(target, get_dir(target, src))
+	if(!target_turf || target_turf.density)
+		target_turf = get_turf(target)
+	if(!target_turf)
+		return FALSE
+	leap_cooldown = world.time + 20 SECONDS
+	visible_message(SPAN_DANGER("[src] leaps through the air towards [target]!"))
+	playsound(src, 'sounds/effects/thud.ogg', 60, TRUE)
+	forceMove(target_turf)
+	var/damage = 25 + (rage_meter * 0.15)
+	target.apply_damage(damage, BRUTE)
+	rage_meter = min(rage_meter + 10, max_rage)
+	return TRUE
 
 /mob/living/scp076/death(gibbed)
 	if(current_state == SCP076_STATE_ACTIVE)
@@ -284,13 +315,26 @@
 		kill_count++
 		rage_meter = max(rage_meter - 15, 0)
 
+/mob/living/scp076/attack_hand(mob/living/carbon/human/user)
+	if(!istype(user) || user.a_intent != I_HURT)
+		return ..()
+	var/datum/unarmed_attack/attack = user.get_unarmed_attack(src)
+	var/dealt_damage = attack ? attack.damage : 3
+	var/harm_verb = attack ? pick(attack.attack_verb) : "punches"
+	if(attack)
+		playsound(loc, attack.attack_sound, 25, 1, -1)
+	adjustBruteLoss(dealt_damage)
+	visible_message(SPAN_WARNING("[user] [harm_verb] \the [src]!"))
+	user.do_attack_animation(src)
+	ai_react_to_attack(user)
+	return
+
 /mob/living/scp076/examine(mob/user)
 	. = ..()
 	if(ishuman(user))
 		to_chat(user, SPAN_WARNING("This is SCP-076-2, 'Abel'. A Keter-class hostile entity with infinite regenerative abilities. He follows a warrior's code -- unworthy opponents are beneath his notice."))
 
 // ============================================================================
-// ABILITIES (F19 action datums)
 // ============================================================================
 
 /datum/action/scp076_battle_cry
@@ -590,6 +634,55 @@
 	if(contained_scp && contained_scp.current_state == SCP076_STATE_DORMANT)
 		to_chat(user, SPAN_WARNING("You hear faint scratching from inside the sarcophagus..."))
 	..()
+
+/mob/living/scp076/is_valid_ai_target(mob/living/target)
+	if(current_state != SCP076_STATE_ACTIVE)
+		return FALSE
+	if(!ishuman(target) || target == src || target.SCP || target.stat == DEAD)
+		return FALSE
+	return is_worthy_opponent(target)
+
+/datum/ai_controller/scp076
+	var/target_range = 12
+
+/datum/ai_controller/scp076/process()
+	var/mob/living/scp076/abel = pawn
+	if(istype(abel) && abel.current_state != SCP076_STATE_ACTIVE)
+		return
+	return ..()
+
+/datum/bt_node/action/scp076_skill_think/tick(datum/ai_controller/controller)
+	var/mob/living/scp076/abel = controller.get_pawn()
+	if(!istype(abel) || abel.current_state != SCP076_STATE_ACTIVE)
+		return BT_FAILURE
+	var/mob/living/target = controller.get_blackboard_value(AI_BB_TARGET)
+	if(!target || QDELETED(target) || target.stat == DEAD || !abel.is_valid_ai_target(target))
+		return BT_FAILURE
+	var/distance = get_dist(abel, target)
+	if(distance <= 1 && abel.berserk_action && abel.berserk_action.IsAvailable())
+		abel.berserk_action.Activate()
+		return BT_SUCCESS
+	if(distance <= 5 && abel.cry_action && abel.cry_action.IsAvailable())
+		abel.cry_action.Activate()
+		return BT_SUCCESS
+	if(distance > 1 && distance <= 7 && abel.scp076_ai_leap(target))
+		return BT_SUCCESS
+	return BT_SUCCESS
+
+/datum/ai_controller/scp076/setup_behavior()
+	var/datum/bt_node/selector/root = new
+	var/datum/bt_node/sequence/hunt = new
+	var/datum/bt_node/action/acquire_target/find_target = new
+	find_target.range = target_range
+	hunt.add_child(find_target)
+	hunt.add_child(new /datum/bt_node/action/scp076_skill_think)
+	hunt.add_child(new /datum/bt_node/action/move_to_key)
+	hunt.add_child(new /datum/bt_node/action/attack_key)
+	root.add_child(hunt)
+	var/datum/bt_node/selector/idle = new
+	idle.add_child(new /datum/bt_node/action/speak)
+	root.add_child(idle)
+	behavior = root
 
 #undef SCP076_STATE_DORMANT
 #undef SCP076_STATE_AWAKENING

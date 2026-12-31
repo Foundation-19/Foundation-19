@@ -296,6 +296,12 @@ SUBSYSTEM_DEF(zcopy)
 
 		OO.appearance = OO.associated_atom
 		OO.plane = OPENTURF_MAX_PLANE - OO.depth
+		var/list/rebuilt_overlays = rebase_mimic_planes(OO.overlays, OO.plane, OO.layer, 1)
+		if(rebuilt_overlays)
+			OO.overlays = rebuilt_overlays
+		var/list/rebuilt_underlays = rebase_mimic_planes(OO.underlays, OO.plane, OO.layer, -1)
+		if(rebuilt_underlays)
+			OO.underlays = rebuilt_underlays
 
 		OO.opacity = FALSE
 		OO.queued = FALSE
@@ -311,6 +317,29 @@ SUBSYSTEM_DEF(zcopy)
 	if (qo_idex > 1)
 		curr_ov.Cut(1, qo_idex)
 		qo_idex = 1
+
+/datum/controller/subsystem/zcopy/proc/rebase_mimic_planes(list/source, target_plane, base_layer, direction)
+	if(!length(source))
+		return null
+	var/needs_rebase = FALSE
+	for(var/thing in source)
+		var/image/entry = thing
+		if(entry.plane != FLOAT_PLANE)
+			needs_rebase = TRUE
+			break
+	if(!needs_rebase)
+		return null
+	var/list/result = list()
+	var/offset = 0
+	for(var/thing in source)
+		var/mutable_appearance/copy = new()
+		copy.appearance = thing
+		if(copy.plane != FLOAT_PLANE)
+			offset++
+			copy.plane = target_plane
+			copy.layer = base_layer + direction * offset * 0.01
+		result += copy
+	return result
 
 #define FMT_DEPTH(X) (X == null ? "(null)" : X)
 

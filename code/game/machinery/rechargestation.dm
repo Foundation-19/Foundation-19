@@ -211,6 +211,10 @@
 	if(occupant)
 		return
 
+	if(istype(M, /mob/living/silicon/robot/platform))
+		to_chat(M, SPAN_WARNING("You are too large to fit into \the [src]."))
+		return
+
 	if(!hascell(M))
 		playsound(src.loc, 'sounds/machines/buzz-sigh.ogg', 50, 1)
 		show_sound_effect(src.loc, soundicon = SFX_ICON_SMALL)
@@ -243,6 +247,12 @@
 			return R.cell
 		return H.internal_organs_by_name["cell"]
 	return 0
+
+/obj/machinery/recharge_station/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		occupant = null
+		update_icon()
 
 /obj/machinery/recharge_station/proc/go_out()
 	if(!occupant)

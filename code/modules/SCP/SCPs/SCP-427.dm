@@ -59,6 +59,9 @@
 
 	time_used[user] += 1
 
+	if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && user.SCP && findtext(user.SCP.designation, "008-") == 1)
+		SSscp_cross_interactions.trigger_cross_interaction("427_heal_008_infection", src, user)
+
 	// Do healing
 	user.heal_overall_damage(10, 10)
 	user.adjustCloneLoss(-5)
@@ -97,6 +100,7 @@
 			O.status &= ~ORGAN_DEAD
 		if(prob(25))
 			O.status &= ~ORGAN_BROKEN
+			user.pain_cache = null
 		if(prob(35))
 			O.status &= ~ORGAN_TENDON_CUT
 		if(prob(35))
@@ -156,6 +160,11 @@
 		if(safe_use_timer_id)
 			deltimer(safe_use_timer_id)
 			safe_use_timer_id = null
+
+/obj/item/clothing/accessory/scp_427/proc/accelerate_corruption(mob/user, ticks = 120)
+	if(!user)
+		return
+	time_used[user] = (time_used[user] || 0) + ticks
 
 /obj/item/clothing/accessory/scp_427/proc/safe_auto_close()
 	if(!open)

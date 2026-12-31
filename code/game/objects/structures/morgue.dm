@@ -13,8 +13,8 @@
 /obj/structure/morgue
 	name = "morgue"
 	desc = "Used to keep bodies in until someone fetches them."
-	icon = 'icons/obj/stationobjs.dmi'
-	icon_state = "morgue1"
+	icon = 'icons/obj/structures/morgue.dmi'
+	icon_state = "morgue_closed"
 	dir = EAST
 	density = TRUE
 	var/obj/structure/m_tray/connected = null
@@ -28,12 +28,12 @@
 
 /obj/structure/morgue/proc/update()
 	if (src.connected)
-		src.icon_state = "morgue0"
+		src.icon_state = "morgue_open"
 	else
 		if (src.contents.len)
-			src.icon_state = "morgue2"
+			src.icon_state = "morgue_filled"
 		else
-			src.icon_state = "morgue1"
+			src.icon_state = "morgue_closed"
 	return
 
 /obj/structure/morgue/ex_act(severity)
@@ -75,10 +75,10 @@
 		var/turf/T = get_step(src, src.dir)
 		if (list_find(T.contents, src.connected))
 			src.connected.connected = src
-			src.icon_state = "morgue0"
+			src.icon_state = "morgue_open"
 			for(var/atom/movable/A as mob|obj in src)
 				A.forceMove(src.connected.loc)
-			src.connected.icon_state = "morguet"
+			src.connected.icon_state = "morgue_tray"
 			src.connected.setDir(src.dir)
 		else
 			qdel(src.connected)
@@ -115,10 +115,10 @@
 	var/turf/T = get_step(src, EAST)
 	if (list_find(T.contents, src.connected))
 		src.connected.connected = src
-		src.icon_state = "morgue0"
+		src.icon_state = "morgue_open"
 		for(var/atom/movable/A as mob|obj in src)
 			A.forceMove(src.connected.loc)
-		src.connected.icon_state = "morguet"
+		src.connected.icon_state = "morgue_tray"
 	else
 		qdel(src.connected)
 		src.connected = null
@@ -131,8 +131,8 @@
 /obj/structure/m_tray
 	name = "morgue tray"
 	desc = "Apply corpse before closing."
-	icon = 'icons/obj/stationobjs.dmi'
-	icon_state = "morguet"
+	icon = 'icons/obj/structures/morgue.dmi'
+	icon_state = "morgue_tray"
 	density = TRUE
 	layer = BELOW_OBJ_LAYER
 	var/obj/structure/morgue/connected = null
@@ -284,7 +284,12 @@
 	return
 
 /obj/structure/crematorium/relaymove(mob/user as mob)
-	if (user.stat || locked)
+	if (user.stat)
+		return
+	if(isscp106(user))
+		if(scp106_escape(user))
+			return
+	if(locked)
 		return
 	src.connected = new /obj/structure/c_tray( src.loc )
 	step(src.connected, SOUTH)
@@ -299,6 +304,37 @@
 		src.connected = null
 	return
 
+/obj/structure/crematorium/proc/scp106_escape(mob/living/carbon/human/scp106/oldman)
+	if(!isscp106(oldman) || oldman.loc != src)
+		return FALSE
+	visible_message(SPAN_DANGER("\The [src] shudders and bursts open as \the [oldman] forces the door from the inside!"))
+	playsound(loc, 'sounds/weapons/smash.ogg', 50, 1)
+	playsound(loc, 'sounds/effects/clang.ogg', 45, 1)
+	shake_animation(9)
+	cremating = FALSE
+	locked = FALSE
+	update()
+	var/turf/target = get_step(src, dir)
+	if(!istype(target) || target.density)
+		target = null
+		for(var/d in GLOB.alldirs)
+			var/turf/candidate = get_step(src, d)
+			if(!istype(candidate) || candidate.density)
+				continue
+			var/blocked = FALSE
+			for(var/atom/movable/AM in candidate)
+				if(AM.density && AM != oldman)
+					blocked = TRUE
+					break
+			if(!blocked)
+				target = candidate
+				break
+	if(!target)
+		target = get_turf(src)
+	oldman.forceMove(target)
+	oldman.dir = get_dir(target, src)
+	return TRUE
+
 /obj/structure/crematorium/proc/cremate(atom/A, mob/user as mob)
 	if(cremating)
 		return //don't let you cremate something twice or w/e
@@ -311,6 +347,14 @@
 		if(length(search_contents_for(/obj/item/disk/nuclear)))
 			to_chat(loc, "The button's status indicator flashes yellow, indicating that something important is inside the crematorium, and must be removed.")
 			return
+		for(var/mob/living/carbon/human/scp106/oldman in contents)
+			scp106_escape(oldman)
+			return
+		for(var/obj/structure/closet/body_bag/bag in contents)
+			for(var/mob/living/carbon/human/scp106/oldman in bag)
+				bag.scp106_mob_breakout(oldman)
+				scp106_escape(oldman)
+				return
 		src.audible_message(SPAN_WARNING("You hear a roar as the [src] activates."), 1)
 
 		cremating = TRUE
@@ -318,6 +362,11 @@
 		update()
 
 		for(var/mob/living/M in contents)
+			if(isscp106(M))
+				scp106_escape(M)
+				if(!cremating)
+					update()
+				continue
 			admin_attack_log(A, M, "Began cremating their victim.", "Has begun being cremated.", "began cremating")
 			if(iscarbon(M))
 				var/mob/living/carbon/C = M
@@ -336,9 +385,9 @@
 						var/desperation = rand(1,5)
 						switch(desperation) //This is messy. A better solution would probably be to make more sounds, but...
 							if(1)
-								playsound(src.loc, 'sounds/weapons/genhit.ogg', 45, 1)
+								playsound(src.loc, 'sounds/weapons/Genhit.ogg', 45, 1)
 								shake_animation(2)
-								playsound(src.loc, 'sounds/weapons/genhit.ogg', 45, 1)
+								playsound(src.loc, 'sounds/weapons/Genhit.ogg', 45, 1)
 							if(2)
 								playsound(src.loc, 'sounds/effects/grillehit.ogg', 45, 1)
 								shake_animation(3)

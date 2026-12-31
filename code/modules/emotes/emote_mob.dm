@@ -64,9 +64,10 @@
 
 	SEND_SIGNAL(src, COMSIG_MOB_EMOTE, act, use_emote)
 
-	for (var/obj/item/implant/I in src)
-		if (I.implanted)
-			I.trigger(act, src)
+	for(var/obj/item/implant/implant in src)
+		if(!implant.implanted)
+			continue
+		implant.trigger(act, src)
 
 /mob/proc/format_emote(emoter = null, message = null)
 	var/pretext
@@ -147,7 +148,7 @@
 			if(floating_mob.client)
 				floating_to += floating_mob.client
 		if(length(floating_to) && input)
-			src.animate_chat(strip_html_properly(input), null, FALSE, floating_to, FALSE, null, 5 SECONDS, (m_type == AUDIBLE_MESSAGE))
+			src.animate_chat(strip_html_properly(input), null, FALSE, floating_to, FALSE, null, 5 SECONDS, (m_type == AUDIBLE_MESSAGE), TRUE)
 	//do not show NPC animal emotes to ghosts, it turns into hellscape
 	var/check_ghosts = client ? /datum/client_preference/ghost_sight : null
 	if(m_type == VISIBLE_MESSAGE)

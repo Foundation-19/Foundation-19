@@ -4,7 +4,7 @@
 	icon_state = "cigroll"
 	item_state = "cigoff"
 	type_butt = /obj/item/trash/cigbutt
-	chem_volume = 50
+	chem_volume = 10
 	brand = "handrolled"
 	filling = list()
 	var/filter = 0
@@ -18,7 +18,6 @@
 	. = ..()
 	if(!lit)
 		icon_state = filter ? "cigoff" : "cigroll"
-/////////// //Ported Straight from TG. I am not sorry. - BloodyMan  //YOU SHOULD BE
 //ROLLING//
 ///////////
 /obj/item/rolling_paper

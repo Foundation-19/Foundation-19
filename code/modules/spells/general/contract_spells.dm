@@ -14,6 +14,8 @@
 
 /datum/spell/contract/New(mob/M)
 	..()
+	if(!M)
+		return
 	subject = M
 	name += " ([M.real_name])"
 
@@ -26,7 +28,8 @@
 		return null
 
 	if(istype(target,/list))
-		target = target[1]
+		var/list/target_list = target
+		target = target_list[1]
 	return target
 
 

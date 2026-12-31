@@ -139,25 +139,35 @@
 	if(SScontainment_upgrades && scp_designation)
 		chance -= SScontainment_upgrades.get_breach_reduction(scp_designation)
 	chance *= scp_alert_breach_chance_mult()
+	if(chance <= 0)
+		return 0
 	return clamp(chance, 1, 90)
 
-/mob/living/scp/proc/attempt_containment_breach()
+/mob/living/scp/proc/attempt_containment_breach(forced = FALSE)
 	if(breached)
 		return FALSE
+	if(!forced && !scp_can_autonomously_breach(src, forced))
+		return FALSE
 	if(prob(calculate_breach_chance()))
-		breach_containment()
+		breach_containment(forced)
 		return TRUE
 	return FALSE
 
-/mob/living/scp/proc/breach_containment()
+/mob/living/scp/proc/breach_containment(forced = FALSE)
 	if(breached)
 		return
+	if((SCP && SCP.classification == SCP_SAFE) || scp_class == SCP_SAFE)
+		return
+	if(!forced && !scp_can_autonomously_breach(src, forced))
+		return FALSE
 	breached = TRUE
 	containment_status = SCP_STATUS_BREACHED
 	breach_count++
 	last_breach_time = world.time
 	if(scp_designation)
 		hook_scp_breach(scp_designation, src)
+	if(SCP && SCP.research && SCP.research.containment_status != SCP_BREACHED)
+		SCP.research.set_containment_status(SCP_BREACHED)
 	scp_set_agitated(2 MINUTES)
 
 /mob/living/scp/proc/return_to_containment()

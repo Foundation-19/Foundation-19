@@ -221,8 +221,6 @@
 
 	. = ..()	//calls mob.Login()
 
-	try_reconnect_to_body()
-
 	GLOB.using_map.map_info(src)
 
 	if (config.event)
@@ -234,6 +232,8 @@
 	if(holder)
 		add_admin_verbs()
 		admin_memo_show()
+	if(SSmentor)
+		SSmentor.on_client_login(src)
 
 	// Forcibly enable hardware-accelerated graphics, as we need them for the lighting overlays.
 	// (but turn them off first, since sometimes BYOND doesn't turn them on properly otherwise)
@@ -293,32 +293,12 @@
 	/// Initializes jobtime datum
 	jobtime = new /datum/jobtime(src)
 
-/client/proc/try_reconnect_to_body()
-	if(!ckey)
-		return FALSE
-	var/mob/living/body
-	for(var/mob/living/M in GLOB.living_mob_list_)
-		if(QDELETED(M) || M.client || M.stat == DEAD)
-			continue
-		if(!M.mind || ckey(M.mind.key) != ckey)
-			continue
-		body = M
-		break
-	if(!body)
-		return FALSE
-	var/mob/old_mob = mob
-	body.ckey = ckey
-	if(mob != body)
-		return FALSE
-	if(old_mob && old_mob != body)
-		qdel(old_mob)
-	to_chat(body, SPAN_NOTICE("You reconnect to your body after the disconnect."))
-	return TRUE
-
 //////////////
 //DISCONNECT//
 //////////////
 /client/Del()
+	if(SSmentor)
+		SSmentor.on_client_logout(src)
 	ticket_panels -= src
 	if(src && watched_variables_window)
 		STOP_PROCESSING(SSprocessing, watched_variables_window)
@@ -335,23 +315,10 @@
 	return ..()
 
 /client/Destroy()
-	// Drop the large UI/visual object graph before deletion. Deleting a client
-	// used to walk all of its screen atoms/images/tgui synchronously on the
-	// logout path (log showed 0.8-1.7s per disconnect). Clearing these lets the
-	// screen atoms be collected independently, and queuing the hard delete
-	// (QDEL_HINT_HARDDEL) keeps the remainder off the disconnect call stack.
-	if(islist(screen_texts))
-		QDEL_LIST(screen_texts)
-		screen_texts = null
-	if(islist(completed_asset_jobs))
-		completed_asset_jobs = null
-	if(screen)
-		screen.Cut()
-	if(images)
-		images.Cut()
-	mob = null
 	..()
-	return QDEL_HINT_HARDDEL
+	// kicks and bans qdel the client; it has to be deleted this tick so never queue it~
+	// leave mob alone here. del() logs the player out of it and keeps its key, so they can reconnect to it.
+	return QDEL_HINT_HARDDEL_NOW
 
 /**
  * Handles incoming messages from the stat-panel TGUI.
@@ -376,19 +343,27 @@
 	stoplag(2 SECONDS)
 	if(!src)
 		return
-	var/datum/asset/simple/tgui_v25 = get_asset_datum(/datum/asset/simple/tgui_v25)
-	tgui_v25.send(src)
+	var/datum/asset/simple/tgui_v76 = get_asset_datum(/datum/asset/simple/tgui_v76)
+	tgui_v76.send(src)
 	var/datum/asset/simple/tgui_panel = get_asset_datum(/datum/asset/simple/tgui_panel)
 	tgui_panel.send(src)
 
 /// compiles a full list of verbs and sends it to the browser
 /client/proc/init_verbs()
+	if(QDELETED(src))
+		return
 	var/list/verblist = list()
-	var/list/verbstoprocess = verbs.Copy()
+	var/list/verbstoprocess = list()
+	if(islist(verbs))
+		verbstoprocess += verbs
 	if(mob)
-		verbstoprocess += mob.verbs
+		if(islist(mob.verbs))
+			verbstoprocess += mob.verbs
 		for(var/atom/movable/thing as anything in mob.contents)
-			verbstoprocess += thing.verbs
+			if(islist(thing.verbs))
+				verbstoprocess += thing.verbs
+	if(!islist(panel_tabs))
+		panel_tabs = list()
 	panel_tabs.Cut() // panel_tabs get reset in init_verbs on JS side anyway
 	for(var/procpath/verb_to_init as anything in verbstoprocess)
 		if(!verb_to_init)
@@ -399,7 +374,8 @@
 			continue
 		panel_tabs |= verb_to_init.category
 		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
-	src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
+	if(src.stat_panel)
+		src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
 
 /client/proc/check_panel_loaded()
 	if(stat_panel.is_ready())
@@ -748,6 +724,8 @@
 	movement_keys = list()
 	var/list/communication_hotkeys = list()
 	for(var/key in D.key_bindings)
+		if(!D.hotkeys && SSinput.is_printable(key))
+			continue
 		for(var/kb_name in D.key_bindings[key])
 			switch(kb_name)
 				if("North")
@@ -759,16 +737,16 @@
 				if("South")
 					movement_keys[key] = SOUTH
 				if("Say")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=.say")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = ".say"))
 					communication_hotkeys += key
 				if("OOC")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=ooc")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = "ooc"))
 					communication_hotkeys += key
 				if("LOOC")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=looc")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = "looc"))
 					communication_hotkeys += key
 				if("Me")
-					winset(src, "default-\ref[key]", "parent=default;name=[key];command=.me")
+					winset(src, "default-\ref[key]", list("parent" = "default", "name" = SSinput.get_macro_name(key), "command" = ".me"))
 					communication_hotkeys += key
 		calculate_move_dir()
 	// winget() does not work for F1 and F2

@@ -102,7 +102,7 @@ SUBSYSTEM_DEF(explosions)
 
 	// Handles recursive propagation of explosions.
 	if(z_transfer)
-		var/multi_z_scalar = 0.35
+		var/multi_z_scalar = config.multi_z_explosion_scalar
 		var/adj_dev   = max(0, (multi_z_scalar * devastation_range) - (shaped ? 2 : 0) )
 		var/adj_heavy = max(0, (multi_z_scalar * heavy_impact_range) - (shaped ? 2 : 0) )
 		var/adj_light = max(0, (multi_z_scalar * light_impact_range) - (shaped ? 2 : 0) )
@@ -159,6 +159,7 @@ SUBSYSTEM_DEF(explosions)
 				if(E.is_bruised() && prob(E.damage + 50))
 					H.flash_eyes()
 					E.damage += rand(1, 5)
+					H.pain_cache = null
 			if(O.can_see())
 				if (istype(O,/mob/living/silicon/ai))
 					return

@@ -38,6 +38,14 @@
 	var/obj/structure/scp_914_part/output_booth/output_part = null
 	/// world.time until which a swiped card grants operation access
 	var/swipe_granted_until = 0
+	/// Lifetime usage stats
+	var/refinements_performed = 0
+	var/objects_enhanced = 0
+	var/objects_destroyed = 0
+	var/total_items_processed = 0
+	/// Grows with use, shortens the cooldown between activations
+	var/refinement_efficiency = 1.0
+	var/max_efficiency = 2.0
 
 /obj/structure/scp_914/Initialize()
 	. = ..()
@@ -70,6 +78,8 @@
 /obj/structure/scp_914/examine(mob/user)
 	. = ..()
 	to_chat(user, SPAN_NOTICE("The knob is currently pointing towards \"[current_mode]\"."))
+	to_chat(user, SPAN_NOTICE("Refinements performed: [refinements_performed] (enhanced [objects_enhanced], destroyed [objects_destroyed])."))
+	to_chat(user, SPAN_NOTICE("Refinement efficiency: [round(refinement_efficiency, 0.01)]x."))
 
 /obj/structure/scp_914/attack_hand(mob/user)
 	if(!CanOperate(user))
@@ -210,9 +220,16 @@
 	for(var/atom/movable/A in upgrade_items)
 		// Even if it gets deleted, some objects have effects on destruction, so let's keep them at output
 		A.forceMove(get_turf(output_part))
+		if(SSscp_cross_interactions && SSscp_cross_interactions.setup_complete && handle_914_cross_interaction(A, src))
+			objects_enhanced++
+			continue
 		var/CR = A.Conversion914(current_mode, user)
 		if(CR == A)
 			continue
+		if(isnull(CR))
+			objects_destroyed++
+		else
+			objects_enhanced++
 		QDEL_NULL(A)
 		if(islist(CR))
 			for(var/AR_path in CR)
@@ -237,7 +254,12 @@
 			NA.pixel_y = rand(-16, 16)
 	upgrade_items = null
 
-	activation_cooldown = world.time + activation_cooldown_time
+	refinements_performed++
+	goi_notify("scp914_refinement", list("user" = user))
+	total_items_processed += current_count
+	refinement_efficiency = min(max_efficiency, refinement_efficiency + 0.01)
+
+	activation_cooldown = world.time + round(activation_cooldown_time / refinement_efficiency)
 	processing = FALSE
 
 	animate(D1, pixel_z = 16, alpha = 0, time = (1 SECONDS))

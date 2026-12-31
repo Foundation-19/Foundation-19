@@ -25,6 +25,8 @@ GLOBAL_VAR_CONST(PREF_SHORTHAND, "Shorthand")
 GLOBAL_VAR_CONST(PREF_NEVER, "Never")
 GLOBAL_VAR_CONST(PREF_NON_ANTAG, "Non-Antag Only")
 GLOBAL_VAR_CONST(PREF_ALWAYS, "Always")
+GLOBAL_VAR_CONST(PREF_HOTKEY, "Hotkey")
+GLOBAL_VAR_CONST(PREF_FOCUS_CHAT, "Focus Chat")
 
 var/list/_client_preferences
 var/list/_client_preferences_by_key
@@ -112,6 +114,12 @@ var/list/_client_preferences_by_type
 	if(new_value == GLOB.PREF_NO)
 		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.lobby_sound_channel))
 		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.ambience_sound_channel))
+		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.forced_ambience_sound_channel))
+		sound_to(preference_mob, sound(null, repeat = 0, wait = 0, volume = 0, channel = GLOB.zone_ambience_sound_channel))
+		if(preference_mob?.client)
+			preference_mob.client.forced_ambience_file = null
+			preference_mob.client.ambience_playing = null
+		forced_ambiance_list -= preference_mob
 
 /datum/client_preference/play_announcement_sfx
 	description = "Play announcement sound effects"
@@ -262,6 +270,9 @@ var/list/_client_preferences_by_type
 	// Push the new config (with light_mode) to every open tgui window so
 	// the theme flips live instead of on next reopen.
 	SStgui.update_user_uis(preference_mob)
+	// Keep the chat panel's own theme in sync with the same pref.
+	if(preference_mob?.client?.tgui_panel)
+		preference_mob.client.tgui_panel.send_config()
 
 /datum/client_preference/fast_mc_refresh
 	description = "Fast MC Refresh"
@@ -296,6 +307,22 @@ var/list/_client_preferences_by_type
 /datum/client_preference/widescreen/changed(mob/preference_mob, new_value)
 	var/new_view = getScreenSize(new_value == GLOB.PREF_YES)
 	preference_mob.client.change_view(new_view)
+
+/datum/client_preference/hotkey_mode
+	description = "Keyboard mode"
+	key = "HOTKEY_MODE"
+	options = list(GLOB.PREF_HOTKEY, GLOB.PREF_FOCUS_CHAT)
+
+/datum/client_preference/hotkey_mode/changed(mob/preference_mob, new_value)
+	var/client/user = preference_mob?.client
+	if(!user?.prefs)
+		return
+	user.prefs.hotkeys = (new_value == GLOB.PREF_HOTKEY)
+	user.set_macros()
+
+/datum/client_preference/focus_chat_warning
+	description = "Warn about unusable Focus Chat keys"
+	key = "FOCUS_CHAT_WARNING"
 
 /********************
 * General Staff Preferences *

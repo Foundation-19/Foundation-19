@@ -59,6 +59,17 @@
 /mob/proc/PostIncorporealMovement()
 	return
 
+// Remote machine movement
+/datum/movement_handler/mob/machine/DoMove(direction, mob/mover)
+	if(IS_NOT_SELF(mover))
+		return
+	if(!mob.machine)
+		return
+	if(mob.machine.check_eye(mob) < 0)
+		return
+	if(mob.machine.relaymove(mob, direction))
+		return MOVEMENT_HANDLED
+
 // Eye movement
 /datum/movement_handler/mob/eye/DoMove(direction, mob/mover)
 	if(IS_NOT_SELF(mover)) // We only care about direct movement
@@ -139,6 +150,8 @@
 			delay *= sqrt(2)
 		next_move = world.time + delay
 		mob.glide_size = ADJUSTED_GLIDE_SIZE(delay)
+		if(istype(mob.move_intent, /decl/move_intent/run) && mob.loc)
+			sprint_particle(mob)
 
 /datum/movement_handler/mob/delay/MayMove(mover, is_external)
 	if(IS_NOT_SELF(mover) && is_external)
@@ -194,6 +207,10 @@
 
 	for(var/obj/item/grab/G in mob.grabbed_by)
 		if(G.assailant != mob && G.stop_move())
+			// the grabber got knocked or teleported away; a hold from another tile or z can't stop us~
+			if(get_dist(G.assailant, mob) > 1 || G.assailant.z != mob.z)
+				qdel(G)
+				continue
 			if(mover == mob)
 				to_chat(mob, SPAN_NOTICE("You're stuck in a grab!"))
 			mob.ProcessGrabs()

@@ -1,21 +1,38 @@
+// HAL_HEARING_DEPENDENT: won't manifest for a holder who cannot hear.
+// HAL_NO_EMOTE: the holder won't visibly emote in reaction.
+// HAL_NO_THOUGHT: the datum won't send its thought/to_chat line.
+#define HAL_HEARING_DEPENDENT (1<<0)
+#define HAL_NO_EMOTE (1<<1)
+#define HAL_NO_THOUGHT (1<<2)
+
 /mob/living/carbon/var/hallucination_power = 0
 /mob/living/carbon/var/hallucination_duration = 0
+/mob/living/carbon/var/tmp/last_hallucination_tick = 0
 /mob/living/carbon/var/next_hallucination
 /mob/living/carbon/var/list/hallucinations = list()
 
 /mob/living/carbon/proc/hallucination(duration, power)
 	hallucination_duration = max(hallucination_duration, duration)
 	hallucination_power = max(hallucination_power, power)
+	if(hallucination_power > 0)
+		last_hallucination_tick = 0
 
 /mob/living/carbon/proc/adjust_hallucination(duration, power)
+	var/was_inactive = !hallucination_power
 	hallucination_duration = max(0, hallucination_duration + duration)
 	hallucination_power = max(0, hallucination_power + power)
+	if(was_inactive && hallucination_power > 0)
+		last_hallucination_tick = 0
 
 /mob/living/carbon/proc/handle_hallucinations()
-	//Tick down the duration
-	hallucination_duration = max(0, hallucination_duration - 1)
+	//Tick down the duration by elapsed deciseconds
+	var/tick_delta = SSmobs.wait
+	if(last_hallucination_tick && world.time > last_hallucination_tick)
+		tick_delta = min(world.time - last_hallucination_tick, 10 SECONDS)
+	last_hallucination_tick = world.time
+	hallucination_duration = max(0, hallucination_duration - tick_delta)
 	if(chem_effects[CE_HALLUCINATION] > 0)
-		hallucination_duration = max(0, hallucination_duration - 1)
+		hallucination_duration = max(0, hallucination_duration - tick_delta)
 
 	//Adjust power if we have some chems that affect it
 	if(chem_effects[CE_HALLUCINATION] < 0)
@@ -28,9 +45,11 @@
 	//See if hallucination is gone
 	if(!hallucination_power)
 		hallucination_duration = 0
+		last_hallucination_tick = 0
 		return
 	if(!hallucination_duration)
 		hallucination_power = 0
+		last_hallucination_tick = 0
 		return
 
 	if(!client || stat || world.time < next_hallucination)
@@ -82,6 +101,7 @@
 	var/duration = 0
 	var/min_power = 0 //at what levels of hallucination power mobs should get it
 	var/max_power = INFINITY
+	var/special_flags = 0 // HAL_* flags controlling hearing/emote/thought behaviour
 
 /datum/hallucination/proc/start()
 
@@ -90,6 +110,10 @@
 /datum/hallucination/proc/can_affect(mob/living/carbon/C)
 	if(!C.client)
 		return 0
+	if((special_flags & HAL_HEARING_DEPENDENT) && ishuman(C))
+		var/mob/living/carbon/human/H = C
+		if(!H.can_hear())
+			return 0
 	if(min_power > C.hallucination_power)
 		return 0
 	if(max_power < C.hallucination_power)
@@ -97,6 +121,31 @@
 	if(!allow_duplicates && (locate(type) in C.hallucinations))
 		return 0
 	return 1
+
+// True if the holder is currently unable to hear (so sound-based effects should be skipped).
+/datum/hallucination/proc/holder_is_deaf()
+	if(ishuman(holder))
+		var/mob/living/carbon/human/H = holder
+		return !H.can_hear()
+	return FALSE
+
+// Make the holder visibly emote in reaction, unless this hallucination is flagged silent.
+/datum/hallucination/proc/hal_emote(emote_type)
+	if(!holder || (special_flags & HAL_NO_EMOTE))
+		return
+	holder.emote(emote_type)
+
+// Send the holder a thought/chat line, unless this hallucination is flagged thoughtless.
+/datum/hallucination/proc/hal_think(message)
+	if(!holder || (special_flags & HAL_NO_THOUGHT))
+		return
+	to_chat(holder, message)
+
+// Play a local sound to the holder, skipping if they cannot hear.
+/datum/hallucination/proc/hal_playsound(atom/origin, soundin, volume)
+	if(!holder || holder_is_deaf())
+		return
+	holder.playsound_local(origin, soundin, volume)
 
 /datum/hallucination/Destroy()
 	. = ..()
@@ -116,11 +165,12 @@
 
 //Playing a random sound
 /datum/hallucination/sound
+	special_flags = HAL_HEARING_DEPENDENT
 	var/list/sounds = list('sounds/machines/airlock.ogg','sounds/effects/explosionfar.ogg','sounds/machines/windowdoor.ogg','sounds/machines/twobeep.ogg')
 
 /datum/hallucination/sound/start()
 	var/turf/T = locate(holder.x + rand(6,11), holder.y + rand(6,11), holder.z)
-	holder.playsound_local(T,pick(sounds),70)
+	hal_playsound(T, pick(sounds), 70)
 
 /datum/hallucination/sound/tools
 	sounds = list('sounds/items/Ratchet.ogg','sounds/items/Welder.ogg','sounds/items/Crowbar.ogg','sounds/items/Screwdriver.ogg')
@@ -139,6 +189,7 @@
 
 //Hearing someone being shot twice
 /datum/hallucination/gunfire
+	special_flags = HAL_HEARING_DEPENDENT
 	var/gunshot
 	var/turf/origin
 	duration = 15
@@ -147,12 +198,15 @@
 /datum/hallucination/gunfire/start()
 	gunshot = pick('sounds/weapons/gunshot/gunshot_strong.ogg', 'sounds/weapons/gunshot/gunshot2.ogg', 'sounds/weapons/gunshot/shotgun.ogg', 'sounds/weapons/gunshot/gunshot.ogg','sounds/weapons/Taser.ogg')
 	origin = locate(holder.x + rand(4,8), holder.y + rand(4,8), holder.z)
-	holder.playsound_local(origin,gunshot,50)
+	hal_playsound(origin, gunshot, 50)
 
 /datum/hallucination/gunfire/end()
-	holder.playsound_local(origin,gunshot,50)
+	hal_playsound(origin, gunshot, 50)
 
 //Hearing someone talking to/about you.
+/datum/hallucination/talking
+	special_flags = HAL_HEARING_DEPENDENT
+
 /datum/hallucination/talking/can_affect(mob/living/carbon/C)
 	if(!..())
 		return 0
@@ -190,6 +244,9 @@
 			return
 
 //Spiderling skitters
+/datum/hallucination/skitter
+	special_flags = HAL_HEARING_DEPENDENT
+
 /datum/hallucination/skitter/start()
 	to_chat(holder,SPAN_NOTICE("The spiderling skitters[pick(" away"," around","")]."))
 
@@ -280,7 +337,6 @@
 	holder.custom_pain(SPAN_WARNING("You feel a tiny prick!"), 1, TRUE)
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-// Additional hallucination types (adapted from Aurora.3, reimplemented on our datum base)
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // A disembodied voice whispers directly into your mind.
@@ -291,8 +347,8 @@
 
 /datum/hallucination/whisper/start()
 	to_chat(holder, SPAN_WARNING("<b>[pick(voices)]</b> whispers directly into your mind, <i>\"[pick(messages)]\"</i>"))
-	holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/behind_you1.ogg', 'sounds/hallucinations/behind_you2.ogg', 'sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/turn_around1.ogg', 'sounds/hallucinations/turn_around2.ogg'), 50)
-	holder.emote("shiver")
+	hal_playsound(get_turf(holder), pick('sounds/hallucinations/behind_you1.ogg', 'sounds/hallucinations/behind_you2.ogg', 'sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/turn_around1.ogg', 'sounds/hallucinations/turn_around2.ogg'), 50)
+	hal_emote("shiver")
 
 // Imagining a nearby person acting against you.
 /datum/hallucination/paranoia
@@ -443,6 +499,7 @@
 	duration = 7 SECONDS
 	allow_duplicates = 0
 	var/image/figure
+	var/variant = "shadow"
 
 /datum/hallucination/peripheral_figure/can_affect(mob/living/carbon/C)
 	if(!..())
@@ -455,30 +512,96 @@
 /datum/hallucination/peripheral_figure/start()
 	if(!holder || !holder.client)
 		return
+	var/turf/owner_turf = get_turf(holder)
+	if(!owner_turf)
+		return
 	var/list/candidates = list()
-	for(var/turf/T in view(7, holder))
-		if(get_dist(holder, T) >= 6)
-			candidates += T
+	var/list/preferred = list()
+	for(var/turf/T in view(7, owner_turf))
+		if(T.density)
+			continue
+		var/dist = get_dist(owner_turf, T)
+		if(dist < 3 || dist > 7)
+			continue
+		candidates += T
+		if(peripheral_to_side(T, owner_turf))
+			preferred += T
 	if(!length(candidates))
 		return
-	var/turf/spot = pick(candidates)
+	var/turf/spot
+	if(length(preferred) && prob(60))
+		spot = pick(preferred)
+	else
+		spot = pick(candidates)
+	variant = get_variant()
 	figure = image(icon = 'icons/mob/human.dmi', loc = spot, icon_state = "body_m_s", layer = MOB_LAYER + 0.1)
 	figure.color = "#0b0b0d"
-	figure.alpha = 220
-	figure.pixel_x = rand(-8, 8)
-	figure.pixel_y = rand(-4, 4)
+	apply_variant()
 	holder.client.images += figure
 	if(prob(50))
-		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
-	spawn(20)
-		if(figure && holder && holder.client)
-			figure.pixel_x += rand(-24, 24)
-			figure.pixel_y += rand(-16, 16)
+		hal_playsound(owner_turf, pick('sounds/hallucinations/far_noise.ogg', 'sounds/hallucinations/veryfar_noise.ogg', 'sounds/hallucinations/look_up1.ogg'), 35)
+	addtimer(CALLBACK(src, PROC_REF(drift)), 2 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(proximity_check)), 1 SECONDS)
 
-/datum/hallucination/peripheral_figure/end()
+/datum/hallucination/peripheral_figure/proc/peripheral_to_side(turf/T, turf/owner_turf)
+	var/rel_x = T.x - owner_turf.x
+	var/rel_y = T.y - owner_turf.y
+	switch(holder.dir)
+		if(NORTH, SOUTH)
+			return abs(rel_x) > 1
+		if(EAST, WEST)
+			return abs(rel_y) > 1
+	return FALSE
+
+/datum/hallucination/peripheral_figure/proc/get_variant()
+	if(holder && holder.hallucination_power >= 70)
+		return "watcher"
+	if(holder && holder.hallucination_power >= 45)
+		return "crawler"
+	return "shadow"
+
+/datum/hallucination/peripheral_figure/proc/apply_variant()
+	if(!figure)
+		return
+	var/matrix/M = matrix()
+	figure.alpha = 220
+	figure.pixel_y = rand(-4, 4)
+	switch(variant)
+		if("watcher")
+			figure.alpha = 235
+			figure.pixel_y = rand(6, 12)
+			M.Scale(1, 1.35)
+		if("crawler")
+			figure.alpha = 200
+			figure.pixel_y = rand(-10, -4)
+			M.Scale(1.2, 0.6)
+	figure.transform = M
+	figure.pixel_x = rand(-8, 8)
+
+/datum/hallucination/peripheral_figure/proc/drift()
+	if(!figure || !holder || !holder.client)
+		return
+	figure.pixel_x += rand(-24, 24)
+	figure.pixel_y += rand(-16, 16)
+
+/datum/hallucination/peripheral_figure/proc/proximity_check()
+	if(!figure || !holder)
+		return
+	var/turf/figure_turf = figure.loc
+	if(figure_turf && get_dist(figure_turf, holder) <= 2)
+		vanish()
+		return
+	if(figure)
+		addtimer(CALLBACK(src, PROC_REF(proximity_check)), 1 SECONDS)
+
+/datum/hallucination/peripheral_figure/proc/vanish()
 	if(figure && holder && holder.client)
 		holder.client.images -= figure
 	qdel(figure)
+	figure = null
+
+/datum/hallucination/peripheral_figure/end()
+	vanish()
 
 /datum/hallucination/apparition
 	min_power = 35
@@ -500,7 +623,7 @@
 		borrowed_name = source["name"]
 		ghost = image(icon = source["icon"], loc = spot, layer = MOB_LAYER + 0.1)
 		to_chat(holder, SPAN_WARNING("[borrowed_name] is standing there, watching you. They should not be here."))
-		holder.playsound_local(get_turf(holder), pick('sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/behind_you1.ogg'), 45)
+		hal_playsound(get_turf(holder), pick('sounds/hallucinations/i_see_you1.ogg', 'sounds/hallucinations/i_see_you2.ogg', 'sounds/hallucinations/behind_you1.ogg'), 45)
 	else
 		ghost = image(icon = 'icons/mob/human.dmi', icon_state = "body_m_s", loc = spot, layer = MOB_LAYER + 0.1)
 		ghost.color = "#0b0b0d"
@@ -511,12 +634,20 @@
 
 /datum/hallucination/apparition/proc/pick_source()
 	var/mob/living/carbon/human/H = holder
-	if(!istype(H) || !H.sanity)
+	if(!istype(H))
 		return null
-	var/list/seen = H.sanity.seen_creatures
-	if(!length(seen))
-		return null
-	return seen[pick(seen)]
+	var/list/nearby = list()
+	for(var/mob/living/carbon/human/other in GLOB.human_mob_list)
+		if(other == H || other.stat == DEAD || QDELETED(other))
+			continue
+		if(get_dist(H, other) <= 12)
+			nearby += other
+	if(length(nearby))
+		var/mob/living/carbon/human/borrowed = pick(nearby)
+		return list("icon" = getFlatIcon(borrowed), "name" = borrowed.real_name || borrowed.name)
+	if(H.sanity && length(H.sanity.seen_creatures))
+		return H.sanity.seen_creatures[pick(H.sanity.seen_creatures)]
+	return null
 
 /datum/hallucination/apparition/proc/pick_spawn_turf()
 	var/list/candidates = list()
@@ -533,18 +664,34 @@
 
 /datum/hallucination/apparition/proc/run_actor()
 	set waitfor = FALSE
-	for(var/i in 1 to 10)
+	var/list/path = get_path_to(holder, ghost_turf, 12, min_target_dist = 1)
+	if(length(path) > 1)
+		reverseRange(path)
+	var/path_index = 2
+	for(var/i in 1 to 14)
 		if(!ghost || !holder || !holder.client)
 			return
-		var/turf/dest = get_step_towards(ghost_turf, get_turf(holder))
-		if(!dest || dest == ghost_turf)
+		var/turf/holder_turf = get_turf(holder)
+		if(!holder_turf)
+			break
+		var/turf/dest
+		if(length(path) && path_index <= length(path))
+			dest = path[path_index]
+			path_index++
+		else
+			dest = get_step_towards(ghost_turf, holder_turf)
+		if(!dest || dest == ghost_turf || dest.density)
 			break
 		ghost_turf = dest
 		ghost.loc = ghost_turf
-		if((i == 3 || i == 6) && prob(75))
+		if(i >= 2 && is_observed())
+			break
+		if((i == 3 || i == 6) && prob(75) && !holder_is_deaf())
 			speak_line()
 			sleep(12)
-		if(get_dist(ghost_turf, get_turf(holder)) <= 1)
+			if(!ghost)
+				return
+		if(get_dist(ghost_turf, holder_turf) <= 1)
 			break
 		sleep(7)
 	if(!ghost)
@@ -553,6 +700,14 @@
 	if(holder && holder.client)
 		to_chat(holder, SPAN_USERDANGER("[ghost_name] is gone the instant you look straight at it."))
 	remove_ghost()
+
+/datum/hallucination/apparition/proc/is_observed()
+	if(!holder || !ghost_turf)
+		return FALSE
+	var/turf/holder_turf = get_turf(holder)
+	if(!holder_turf || get_dist(holder_turf, ghost_turf) > 4)
+		return FALSE
+	return get_dir(holder_turf, ghost_turf) == holder.dir
 
 /datum/hallucination/apparition/proc/speak_line()
 	if(!holder || !holder.client || !ghost_turf)

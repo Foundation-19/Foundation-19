@@ -101,9 +101,6 @@ SUBSYSTEM_DEF(jobs)
 
 		GLOB.syndicate_code_response_regex = codeword_match
 
-	// Set up AI spawn locations
-	spawn_empty_ai()
-
 	. = ..()
 
 /datum/controller/subsystem/jobs/proc/guest_jobbans(job)
@@ -274,26 +271,16 @@ SUBSYSTEM_DEF(jobs)
 			if(!job)	continue
 			var/list/candidates = find_occupation_candidates(job, level)
 			if(!candidates.len)	continue
-			// Build a weighted list, weight by age.
-			var/list/weightedCandidates = list()
+			var/list/available_candidates = list()
 			for(var/mob/V in candidates)
 				// Log-out during round-start? What a bad boy, no head position for you!
 				if(!V.client) continue
-				var/age = V.client.prefs.age
-				if(age < job.minimum_character_age) // Nope.
+				if(V.client.prefs.age < job.minimum_character_age) // Nope.
 					continue
-				if(age >= job.minimum_character_age && age <= (job.minimum_character_age+10))
-					weightedCandidates[V] = 3 // Still a bit young.
-				else if(age >= (job.minimum_character_age+10) && age <= (job.ideal_character_age-10))
-					weightedCandidates[V] = 6 // Better.
-				else if(age >= (job.ideal_character_age-10) && age <= (job.ideal_character_age+10))
-					weightedCandidates[V] = 10 // Great.
-				else if(age >= (job.ideal_character_age+10) && age <= (job.ideal_character_age+20))
-					weightedCandidates[V] = 6 // Still good.
-				else if(age >= (job.ideal_character_age+20))
-					weightedCandidates[V] = 3 // Geezer.
-			var/mob/new_player/candidate = pickweight(weightedCandidates)
-			if(assign_role(candidate, command_position, mode = mode))
+				available_candidates += V
+			if(!length(available_candidates))
+				continue
+			if(assign_role(pick(available_candidates), command_position, mode = mode))
 				return 1
 	return 0
 
@@ -481,8 +468,11 @@ SUBSYSTEM_DEF(jobs)
 			H.forceMove(S.loc)
 		else
 			var/datum/spawnpoint/spawnpoint = job.get_spawnpoint(H.client)
-			H.forceMove(pick(spawnpoint.turfs))
-			spawnpoint.after_join(H)
+			if(spawnpoint && length(spawnpoint.turfs))
+				H.forceMove(pick(spawnpoint.turfs))
+				spawnpoint.after_join(H)
+			else if(length(GLOB.latejoin))
+				H.forceMove(pick(GLOB.latejoin))
 
 		// Moving wheelchair if they have one
 		if(H.buckled && istype(H.buckled, /obj/structure/bed/chair/wheelchair))
@@ -554,12 +544,19 @@ SUBSYSTEM_DEF(jobs)
 	return distinct_department_positions["[dept]"] || list()
 
 /datum/controller/subsystem/jobs/proc/spawn_empty_ai()
-	for(var/obj/effect/landmark/start/S in landmarks_list)
+	var/ai_landmarks = 0
+	var/ai_created = 0
+	for(var/obj/effect/landmark/S in landmarks_list)
 		if(S.name != "AI")
 			continue
+		ai_landmarks++
 		if(locate(/mob/living) in S.loc)
 			continue
+		if(locate(/obj/structure/AIcore/deactivated) in S.loc)
+			continue
 		empty_playable_ai_cores += new /obj/structure/AIcore/deactivated(get_turf(S))
+		ai_created++
+	log_world("AI cores: [ai_landmarks] AI landmark(s) in landmarks_list, [ai_created] created, [length(empty_playable_ai_cores)] available.")
 	return 1
 
 /proc/show_location_blurb(client/C, duration)

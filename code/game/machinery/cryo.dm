@@ -247,6 +247,18 @@
 	if(air_contents.total_moles < 1)
 		return
 
+/obj/machinery/atmospherics/unary/cryo_cell/handle_atom_del(atom/deleting_atom)
+	. = ..()
+	if(deleting_atom == occupant)
+		clear_occupant()
+
+/obj/machinery/atmospherics/unary/cryo_cell/proc/clear_occupant()
+	occupant = null
+	current_heat_capacity = initial(current_heat_capacity)
+	update_use_power(POWER_USE_IDLE)
+	update_icon()
+	SetName(initial(name))
+
 /obj/machinery/atmospherics/unary/cryo_cell/proc/go_out()
 	if(!( occupant ))
 		return
@@ -258,12 +270,7 @@
 	occupant.forceMove(get_step(loc, SOUTH))
 	if (occupant.bodytemperature < 261 && occupant.bodytemperature >= 70)
 		occupant.bodytemperature = 261
-	occupant = null
-	current_heat_capacity = initial(current_heat_capacity)
-	update_use_power(POWER_USE_IDLE)
-	update_icon()
-	SetName(initial(name))
-	return
+	clear_occupant()
 
 /obj/machinery/atmospherics/unary/cryo_cell/AltClick(mob/user)
 	if(CanDefaultInteract(user))

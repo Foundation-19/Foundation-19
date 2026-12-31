@@ -53,6 +53,11 @@
 
 /datum/effect/system/explosion/proc/start()
 	new/obj/effect/explosion( location )
+	if(location)
+		new /obj/effect/temp_visual/shockwave(location, 3)
+		particle_burst(location, /particles/fx/embers, 2 SECONDS)
+		particle_burst(location, /particles/fx/barrel_smoke, 2 SECONDS)
+		particle_burst(location, /particles/fx/debris, 1 SECOND)
 	var/datum/effect/system/expl_particles/P = new/datum/effect/system/expl_particles()
 	P.set_up(10,location)
 	P.start()

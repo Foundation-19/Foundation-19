@@ -176,7 +176,6 @@
 
 	// Block 1. Assembly.
 	blocks["assembly"] = assembly.save()
-	// (implant assemblies are not yet supported)
 
 
 	// Block 2. Components.
@@ -228,7 +227,6 @@
 // Returns assembly (type: list) if the save is valid.
 // Returns error code (type: text) if loading has failed.
 // The following parameters area calculated during validation and added to the returned save list:
-// "requires_upgrades", "unsupported_circuit", "cost", "complexity", "max_complexity", "used_space", "max_space"
 /datum/controller/subsystem/processing/circuit/proc/validate_electronic_assembly(program)
 	var/list/blocks = json_decode(program)
 	if(!blocks)

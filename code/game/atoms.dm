@@ -23,6 +23,12 @@
 	/// How this atom should react to having its pathfinding blocking checked
 	var/can_astar_pass = CANPATHINGPASS_DENSITY
 
+	var/tmp/smoothing_flags = NONE
+	var/tmp/smoothing_junction = null
+	var/tmp/smoothing_groups = NONE
+	var/tmp/canSmoothWith = null
+	var/tmp/smoothing_base_icon_state = null
+
 /atom/New(loc, ...)
 	//atom creation method that preloads variables at creation
 	if(GLOB.use_preloader && (src.type == GLOB._preloader.target_path))//in case the instanciated atom is creating other atoms in New()
@@ -41,6 +47,8 @@
 			argument_list = args.Copy(2)
 		if(argument_list || do_initialize == INITIALIZATION_INSSATOMS_LATE)
 			created[src] = argument_list
+		else
+			SSatoms.untracked_atoms = TRUE
 
 	if(atom_flags & ATOM_FLAG_CLIMBABLE)
 		verbs += /atom/proc/climb_on
@@ -360,6 +368,13 @@
 	germ_level = 0
 	blood_color = null
 	gunshot_residue = null
+	if(clean_forensics)
+		fingerprints = null
+		suit_fibers = null
+		if(istype(src, /obj/item))
+			var/obj/item/cleaned_item = src
+			cleaned_item.trace_DNA = null
+		clean_forensic()
 	if(istype(blood_DNA, /list))
 		blood_DNA = null
 		return TRUE
@@ -419,6 +434,9 @@
 			M.show_message(message, VISIBLE_MESSAGE, blind_message, AUDIBLE_MESSAGE)
 		else if(blind_message)
 			M.show_message(blind_message, AUDIBLE_MESSAGE)
+	var/atom/movable/movable_src = src
+	if(istype(movable_src) && movable_src.bound_overlay)
+		movable_src.bound_overlay.visible_message(message, blind_message, range, checkghosts, exclude_objs, exclude_mobs)
 
 // Show a message to all mobs and objects in earshot of this atom
 // Use for objects performing audible actions
@@ -444,6 +462,8 @@
 			exclude_objs -= O
 			continue
 		O.show_message(message,2,deaf_message,1)
+	if(istype(src, /atom/movable))
+		broadcast_multiz_audible(src, message, deaf_message, hearing_distance, checkghosts, exclude_objs, exclude_mobs)
 
 /atom/movable/proc/dropInto(atom/destination)
 	while(istype(destination))

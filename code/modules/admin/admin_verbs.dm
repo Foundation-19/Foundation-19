@@ -15,6 +15,25 @@ var/list/admin_verbs_default = list(
 //	/client/proc/deadchat				//toggles deadchat on/off,
 	)
 var/list/admin_verbs_admin = list(
+	/client/proc/set_intensity_tier,
+	/client/proc/set_storyteller_policy,
+	/client/proc/force_storyteller_event,
+	/client/proc/force_foundation_event,
+	/client/proc/event_controller,
+	/datum/admins/proc/paintings_manager,
+	/client/proc/spawn_artifact,
+	/client/proc/artifact_controller,
+	/client/proc/goi_adjust_relations,
+	/client/proc/goi_force_interference,
+	/client/proc/goi_force_incursion,
+	/client/proc/goi_grant_favour,
+	/client/proc/goi_assign_objective,
+	/client/proc/goi_complete_objective,
+	/client/proc/goi_reset_operations,
+	/client/proc/goi_force_asset,
+	/client/proc/spawn_pocket_dimension,
+	/client/proc/toggle_atc_squelch,
+	/client/proc/admin_minimap,
 	/client/proc/invisimin,				//allows our mob to go invisible/visible,
 //	/datum/admins/proc/show_traitor_panel,	//interface which shows a mob's mind, -Removed due to rare practical use. Moved to debug verbs ~Errorage,
 	/datum/admins/proc/show_game_mode,  //Configuration window for the current game mode.,
@@ -24,6 +43,7 @@ var/list/admin_verbs_admin = list(
 	/datum/admins/proc/toggleguests,	//toggles whether guests can join the current game,
 	/datum/admins/proc/announce,		//priority announce something to all clients.,
 	/client/proc/cmd_admin_screen_text,	//show a cinematic typewriter screen text to a player,
+	/client/proc/cmd_admin_induce_hallucination,	//force a specific hallucination on a player,
 	/client/proc/cmd_admin_teach_martial_art,	//teach a martial art to a player,
 	/client/proc/station_traits_panel,	//view/revert the round's station traits,
 	/client/proc/colorooc,				//allows us to set a custom colour for everythign we say in ooc,
@@ -59,6 +79,7 @@ var/list/admin_verbs_admin = list(
 	/client/proc/check_antagonists,
 	/client/proc/admin_memo,			//admin memo system. show/delete/write. +SERVER needed to delete admin memos of others,
 	/client/proc/mentor_memo,			//Ditto but for mentors,
+	/client/proc/mentor_panel,			//mentor roster and help panel,
 	/client/proc/dsay,					//talk in deadchat using our ckey
 //	/client/proc/toggle_hear_deadcast,	//toggles whether we hear deadchat,
 	/client/proc/investigate_show,		//various admintools for investigation. Such as a singulo grief-log,
@@ -109,7 +130,10 @@ var/list/admin_verbs_admin = list(
 	/client/proc/view_db_notes,
 	/client/proc/add_watchlist,
 	/client/proc/view_watchlist,
-	/client/proc/set_weather_verb
+	/client/proc/set_weather_verb,
+	/client/proc/weather_status_verb,
+	/client/proc/visual_artifact_scan,
+	/client/proc/toggle_vision_cone
 )
 var/list/admin_verbs_ban = list(
 	/client/proc/unban_panel,
@@ -173,7 +197,8 @@ var/list/admin_verbs_server = list(
 	/client/proc/panicbunker,
 	/client/proc/panicbunker_ckey_bypass,
 	/datum/admins/proc/shutdown_server,
-	/client/proc/BCCM_ASNPanel
+	/client/proc/BCCM_ASNPanel,
+	/client/proc/cmd_admin_import_legacy_bans
 	)
 var/list/admin_verbs_debug = list(
 	/datum/admins/proc/jump_to_fluid_source,
@@ -331,9 +356,8 @@ var/list/admin_verbs_mod = list(
 )
 var/list/admin_verbs_mentors = list(
 	/client/proc/cmd_mentor_say,
-	/client/proc/mentorpm_mob,
-	/client/proc/mentorpm_panel,
 	/client/proc/mentor_memo,
+	/client/proc/mentor_panel,
 	/client/proc/deadmin_self
 )
 
@@ -989,3 +1013,110 @@ var/list/admin_verbs_mentors = list(
 		return
 
 	dressup_menu_open(usr.client, M)
+
+// ---------------------------------------------------------------------------
+// Persistent painting administration
+// ---------------------------------------------------------------------------
+
+/datum/admins/proc/paintings_manager()
+	set name = "Paintings Manager"
+	set category = "Admin"
+
+	if(!check_rights(R_ADMIN))
+		return
+	var/datum/paintings_manager/ui = new(usr)
+	ui.tgui_interact(usr)
+
+/datum/paintings_manager
+	var/datum/tgui/ui
+
+/datum/paintings_manager/tgui_state(mob/user)
+	return GLOB.admin_tgui_state
+
+/datum/paintings_manager/tgui_close(mob/user)
+	qdel(src)
+
+/datum/paintings_manager/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PaintingAdminPanel", "Painting Admin Panel", 800, 600)
+		ui.open()
+
+/datum/paintings_manager/tgui_data(mob/user)
+	var/list/data = list()
+	data["paintings"] = SSpersistent_paintings.painting_ui_data(0, TRUE)
+	return data
+
+/datum/paintings_manager/tgui_act(action, list/params, datum/tgui/ui, datum/tgui_state/state)
+	if(..())
+		return TRUE
+	if(!check_rights(R_ADMIN, FALSE))
+		return TRUE
+	var/mob/user = ui?.user || usr
+	var/datum/painting/chosen_painting = locate(params["ref"]) in SSpersistent_paintings.paintings
+	if(!chosen_painting)
+		return TRUE
+	switch(action)
+		if("delete")
+			var/png = "data/paintings/images/[chosen_painting.md5].png"
+			if(fexists(png))
+				fdel(file(png))
+			SSpersistent_paintings.paintings -= chosen_painting
+			SSpersistent_paintings.deleted_paintings_md5s |= chosen_painting.md5
+			SSpersistent_paintings.cache_paintings()
+			SSpersistent_paintings.save_to_file()
+			for(var/obj/structure/sign/painting/painting in SSpersistent_paintings.painting_frames)
+				if(painting.current_canvas && painting.current_canvas.painting_metadata == chosen_painting)
+					QDEL_NULL(painting.current_canvas)
+					painting.update_icon()
+			log_admin("[key_name(user)] has deleted a persistent painting made by [chosen_painting.creator_ckey].")
+			message_admins(SPAN_NOTICE("[key_name_admin(user)] has deleted persistent painting made by [chosen_painting.creator_ckey]."))
+			return TRUE
+		if("rename")
+			var/old_title = chosen_painting.title
+			var/new_title = tgui_input_text(user, "New painting title?", "Painting Rename", chosen_painting.title)
+			if(!new_title)
+				return TRUE
+			chosen_painting.title = new_title
+			SSpersistent_paintings.cache_paintings()
+			SSpersistent_paintings.save_to_file()
+			log_admin("[key_name(user)] has renamed a persistent painting made by [chosen_painting.creator_ckey] with id [chosen_painting.md5] from [old_title] to [chosen_painting.title].")
+			return TRUE
+		if("rename_author")
+			var/old_name = chosen_painting.creator_name
+			var/new_name = tgui_input_text(user, "New painting author name?", "Painting Rename", chosen_painting.creator_name)
+			if(!new_name)
+				return TRUE
+			chosen_painting.creator_name = new_name
+			SSpersistent_paintings.cache_paintings()
+			SSpersistent_paintings.save_to_file()
+			log_admin("[key_name(user)] has renamed a persistent painting author with id [chosen_painting.md5] from [old_name] to [chosen_painting.creator_name].")
+			return TRUE
+		if("dumpit")
+			chosen_painting.patron_name = ""
+			chosen_painting.patron_ckey = ""
+			chosen_painting.credit_value = 0
+			chosen_painting.frame_type = initial(chosen_painting.frame_type)
+			SSpersistent_paintings.cache_paintings()
+			SSpersistent_paintings.save_to_file()
+			log_admin("[key_name(user)] has reset patronage data on a persistent painting made by [chosen_painting.creator_ckey] with id [chosen_painting.md5].")
+			return TRUE
+		if("remove_tag")
+			if(chosen_painting.tags)
+				chosen_painting.tags -= params["tag"]
+			SSpersistent_paintings.cache_paintings()
+			SSpersistent_paintings.save_to_file()
+			log_admin("[key_name(user)] has removed tag [params["tag"]] from persistent painting made by [chosen_painting.creator_ckey] with id [chosen_painting.md5].")
+			return TRUE
+		if("add_tag")
+			var/tag_name = tgui_input_text(user, "New tag name?", "Add Tag")
+			if(!tag_name)
+				return TRUE
+			if(!chosen_painting.tags)
+				chosen_painting.tags = list()
+			chosen_painting.tags |= tag_name
+			SSpersistent_paintings.cache_paintings()
+			SSpersistent_paintings.save_to_file()
+			log_admin("[key_name(user)] has added tag [tag_name] to persistent painting made by [chosen_painting.creator_ckey] with id [chosen_painting.md5].")
+			return TRUE
+	return FALSE

@@ -166,7 +166,6 @@
 			var/list/rawinfo = found_blank["info"]
 			if(!islist(rawinfo))
 				rawinfo = list(rawinfo)
-			// daedalus forms carry <input type=text> markers; F19's paper
 			// engine uses [field] pencode spans instead -- convert inline
 			// (attributes like maxlength/size are irrelevant here since
 			// field writes are prompted separately and clamped by free_space).
@@ -189,8 +188,6 @@
 				result += copytext(flat, p, i) + "\[field\]"
 				p = gt + 1
 			flat = result
-			// keep the ASCII underline separators daedalus prints via CSS
-			// (F19's paper renderer styles .paper_field itself)
 			printblank.set_content_direct(flat)
 			toner--
 			if(toner == 0)

@@ -11,6 +11,23 @@
 		crash_with("[src] destroyed with elements in its progressbars_recipient list")
 		progressbars_recipient = null
 	QDEL_NULL(hud_used)
+	QDEL_NULL(mob_panel)
+	QDEL_NULL(ability_master)
+	QDEL_LIST_ASSOC_VAL(effects_planemasters)
+	QDEL_NULL_LIST(click_handlers)
+	for(var/datum/action/action in actions)
+		action.Remove(src)
+	for(var/category in alerts)
+		clear_alert(category, TRUE)
+	// free whatever we were pulling or sitting on; else it stays taken until we are collected
+	if(pulling)
+		if(pulling.pulledby == src)
+			pulling.pulledby = null
+		pulling = null
+	if(buckled)
+		if(buckled.buckled_mob == src)
+			buckled.buckled_mob = null
+		buckled = null
 	if(istype(skillset))
 		QDEL_NULL(skillset)
 	for(var/obj/item/grab/G in grabbed_by)
@@ -23,11 +40,14 @@
 			if(!istype(screenobj) || !screenobj.globalscreen)
 				qdel(screenobj)
 		client.screen = list()
-	if(mind && mind.current == src)
-		spellremove(src)
+	if(mind)
+		mind.handle_mob_deletion(src)
 	ghostize()
-	..()
-	return QDEL_HINT_HARDDEL
+	teleop = null // ghostize() reads this to spot an aghosted admin's body
+	. = ..()
+	if(client)
+		return QDEL_HINT_HARDDEL // observers don't get ghosted; don't leave their player in nullspace for minutes
+	key = null // BYOND never collects a mob that still has a key
 
 /mob/proc/remove_screen_obj_references()
 	hands = null
@@ -232,6 +252,7 @@
 			exclude_objs -= O
 			continue
 		O.show_message(message, AUDIBLE_MESSAGE, deaf_message, VISIBLE_MESSAGE)
+	broadcast_multiz_audible(src, message, deaf_message, hearing_distance, checkghosts, exclude_objs, exclude_mobs)
 
 /mob/proc/add_ghost_track(message, mob/observer/ghost/M)
 	ASSERT(istype(M))
@@ -324,11 +345,17 @@
 	if((sdisabilities & DEAFENED) || ear_deaf || incapacitated(INCAPACITATION_KNOCKOUT) || HAS_TRAIT(src, TRAIT_DEAF))
 		return FALSE
 	if(origin)
+		var/turf/T = get_turf(src)
+		var/turf/O = get_turf(origin)
+		if(!T || !O)
+			return FALSE
+		if(T.z != O.z)
+			return can_hear_through_openspace(src, origin, 7)
 		if(isturf(origin.loc))
-			if(!(origin in hear(7, get_turf(src))))
+			if(!(origin in hear(7, T)))
 				return FALSE
 		else
-			if(!(get_turf(origin) in hear(7,get_turf(src))))
+			if(!(O in hear(7, T)))
 				return FALSE
 	return TRUE
 
@@ -442,6 +469,33 @@
 	if(!A.examine(src, distance))
 		crash_with("Improper /examine() override: [log_info_line(A)]")
 
+/atom/movable/proc/point_at(atom/pointed_atom, intentional = FALSE)
+	if(!pointed_atom)
+		return FALSE
+	if(pointed_atom in src)
+		create_point_bubble(pointed_atom)
+		return FALSE
+	if(!isturf(loc))
+		return FALSE
+	var/turf/tile = get_turf(pointed_atom)
+	if(!tile)
+		return FALSE
+	var/turf/our_tile = get_turf(src)
+	if(!our_tile)
+		return FALSE
+	var/obj/point_visual = new /obj/effect/decal/point(our_tile)
+	point_visual.plane = MOB_PLANE
+	point_visual.set_invisibility(invisibility)
+	animate(point_visual, pixel_x = (tile.x - our_tile.x) * world.icon_size + pointed_atom.pixel_x, pixel_y = (tile.y - our_tile.y) * world.icon_size + pointed_atom.pixel_y, time = 3, easing = EASE_OUT)
+	if(ismob(src) && intentional)
+		var/mob/pointer = src
+		pointer.face_atom(pointed_atom)
+	return point_visual
+
+/atom/movable/proc/create_point_bubble(atom/pointed_atom)
+	visible_message(SPAN_NOTICE("[src] points to \the [pointed_atom]."), SPAN_NOTICE("You point to \the [pointed_atom]."))
+	return TRUE
+
 /mob/verb/pointed(atom/A as mob|obj|turf in view())
 	set name = "Point To"
 	set category = "Object"
@@ -453,16 +507,10 @@
 	if(istype(A, /obj/effect/decal/point))
 		return FALSE
 
-	var/turf/T = get_turf(A)
-	if(!istype(T))
+	if(!get_turf(A))
 		return FALSE
 
-	var/turf/mob_tile = get_turf(src)
-	var/obj/P = new /obj/effect/decal/point(mob_tile)
-	P.plane = MOB_PLANE
-	P.set_invisibility(invisibility)
-	animate(P, pixel_x = (T.x - mob_tile.x) * world.icon_size + A.pixel_x, pixel_y = (T.y - mob_tile.y) * world.icon_size + A.pixel_y, time = 3, easing = EASE_OUT)
-	face_atom(A)
+	point_at(A, TRUE)
 	setClickCooldown(CLICK_CD_QUICK)
 	return TRUE
 
@@ -633,6 +681,16 @@
 		// If your size is larger than theirs and you have some
 		// kind of mob pull value AT ALL, you will be able to pull
 		// them, so don't bother checking that explicitly.
+
+		// they hold someone; dragging them off makes them let go~
+		// holds they have on themselves are skipped; i.e; pressing on their own wound~
+		for(var/obj/item/grab/G in M)
+			if(G.affecting == M)
+				continue
+			if(prob(25))
+				visible_message(SPAN_WARNING("\The [src] fails to pull \the [M] away from \the [G.affecting]!"), SPAN_WARNING("You fail to pull \the [M] away from \the [G.affecting]!"))
+				return
+			qdel(G) // a grab held from the far end of a pull would never break on its own~
 
 		if(!iscarbon(src))
 			M.LAssailant = null
@@ -1267,7 +1325,7 @@
 
 	client.mouse_pointer_icon = initial(client.mouse_pointer_icon)
 
-	if(examine_cursor_icon && client.keys_held["Shift"])
+	if(examine_cursor_icon && client.keys_held && client.keys_held["Shift"])
 		client.mouse_pointer_icon = examine_cursor_icon
 
 /mob/keybind_face_direction(direction)

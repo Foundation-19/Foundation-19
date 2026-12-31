@@ -902,7 +902,6 @@
 	desc = "A ancient human bird idol, worshipped by clerks and desk jockeys."
 	icon_state= "dippybird"
 
-// tg station ports
 
 /obj/item/toy/eightball
 	name = "magic eightball"

@@ -155,8 +155,6 @@ SUBSYSTEM_DEF(garbage)
 
 		count++
 		var/datum/D = L[GC_QUEUE_ITEM_REF]
-		if(isnull(D))
-			continue
 
 		// If that's all we've got, send er off
 		if (refcount(D) == REFS_WE_EXPECT) // So if something else coincidently gets the same ref, it's not deleted by mistake
@@ -202,7 +200,9 @@ SUBSYSTEM_DEF(garbage)
 				var/last_logged = last_failure_log[type]
 				if(isnull(last_logged) || (world.time - last_logged) >= GC_FAILURE_LOG_COOLDOWN)
 					last_failure_log[type] = world.time
+					#ifdef TESTING
 					log_world("## TESTING: GC: -- \ref[D] | [type] was unable to be GC'd --")
+					#endif
 					var/detail = D.dump_harddel_info()
 					if(detail)
 						LAZYADD(I.extra_details, detail)
@@ -284,13 +284,13 @@ SUBSYSTEM_DEF(garbage)
 
 	if (time > 0.1 SECONDS)
 		postpone(time)
-	var/threshold = 0.5 // Default, make a config
+	var/threshold = config.qdel_hard_delete_threshold
 	if (threshold && (time > threshold SECONDS))
 		if (!(I.qdel_flags & QDEL_ITEM_ADMINS_WARNED))
-			log_and_message_staff("Error: [type]([refID]) took longer than [threshold] seconds to delete (took [round(time/10, 0.1)] seconds to delete)")
+			log_world("Slow hard delete: [type]([refID]) took longer than [threshold] seconds to delete (took [round(time/10, 0.1)] seconds to delete)")
 			I.qdel_flags |= QDEL_ITEM_ADMINS_WARNED
 		I.hard_deletes_over_threshold++
-		var/overrun_limit = 0 // Default, make a config
+		var/overrun_limit = config.qdel_hard_delete_overrun_limit
 		if (overrun_limit && I.hard_deletes_over_threshold >= overrun_limit)
 			I.qdel_flags |= QDEL_ITEM_SUSPENDED_FOR_LAG
 

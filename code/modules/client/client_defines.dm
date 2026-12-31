@@ -24,6 +24,7 @@
 		///////////////
 	var/ambience_playing= null
 	var/played			= 0
+	var/forced_ambience_file = null
 	var/next_scp106_sound = -1
 	var/next_scp012_sound = -1
 
@@ -61,6 +62,11 @@
 	var/list/movement_keys = list()
 	///Are we locking our movement input?
 	var/movement_locked = FALSE
+
+	/// TRUE while set_macros() is rebuilding this client's macros
+	var/macro_update_running = FALSE
+	/// TRUE when set_macros() was called during a rebuild and has to run once more
+	var/macro_update_queued = FALSE
 
 	/// A buffer of currently held keys.
 	var/list/keys_held = list()

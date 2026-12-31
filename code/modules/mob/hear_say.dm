@@ -61,6 +61,8 @@
 		if(get_preference_value(/datum/client_preference/ghost_ears) == GLOB.PREF_ALL_SPEECH && (can_see(speaker)))
 			message = "<b>[message]</b>"
 
+	message = emoji_parse(message, src)
+
 	if(!can_hear() || get_sound_volume_multiplier() < 0.2)
 		if(!language || !(language.flags & INNATE)) // INNATE is the flag for audible-emote-language, so we don't want to show an "x talks but you cannot hear them" message if it's set
 			if(speaker == src)
@@ -86,7 +88,7 @@
 			on_hear_say(SPAN_CLASS("game say","[track]<span class='name'>[speaker_name]</span>[alt_name] [language.format_message(message, nverb)]"))
 		else
 			on_hear_say(SPAN_CLASS("game say","[track]<span class='name'>[speaker_name]</span>[alt_name] [verb], <span class='message'><span class='body'>\"[message]\"</span></span>"))
-		if (speech_sound && (get_dist(speaker, src) <= world.view && src.z == speaker.z))
+		if (speech_sound && get_dist(speaker, src) <= world.view)
 			var/turf/source = speaker? get_turf(speaker) : get_turf(src)
 			src.playsound_local(source, speech_sound, sound_vol, 1)
 

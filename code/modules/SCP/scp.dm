@@ -14,6 +14,7 @@
 	var/custom_possession_announce = FALSE
 
 	var/atom/parent
+	var/manages_containment = FALSE
 
 	//Components
 
@@ -45,6 +46,7 @@
 	metaFlags = vMetaFlags
 
 	parent = creation
+	parent.SCP = src
 
 	if(LAZYLEN(name))
 		parent.SetName(name)
@@ -59,6 +61,7 @@
 		if(LAZYLEN(name))
 			pMob.fully_replace_character_name(name)
 		pMob.status_flags |= NO_ANTAG // Not +=: most SCPs already have NO_ANTAG, and adding it twice cleared it and set NOTARGET.
+		pMob.verbs |= /mob/proc/scp_objective_status
 
 	if(metaFlags & SCP_DISABLED)
 		log_and_message_staff("Disabled SCP-[designation] spawned and subsequently deleted! Do not spawn disabled SCPs!", location = get_turf(parent))
@@ -87,6 +90,9 @@
 	if(parent)
 		GLOB.SCP_list -= parent
 		UnregisterSignal(parent, COMSIG_ATOM_EXAMINED)
+		if(ismob(parent))
+			var/mob/pMob = parent
+			pMob.verbs -= /mob/proc/scp_objective_status
 	if(research)
 		QDEL_NULL(research)
 	if(containment_zone)
@@ -103,6 +109,23 @@
 
 /datum/scp/proc/isCompatible(atom/A)
 	return 1
+
+/// Whether movement/containment changes for this SCP should trigger site-wide
+/// breach or recontainment alerts. Safe-class subjects, immobile entities,
+/// and non-sentient simple animals are handled quietly.
+/datum/scp/proc/is_alertable_containment()
+	if(classification == SCP_SAFE)
+		return FALSE
+	if(!parent || QDELETED(parent))
+		return FALSE
+	if(!istype(parent, /mob/living))
+		return FALSE
+	var/mob/living/L = parent
+	if(L.anchored)
+		return FALSE
+	if(istype(L, /mob/living/simple_animal) && !(metaFlags & SCP_PLAYABLE))
+		return FALSE
+	return TRUE
 
 /datum/scp/proc/Remove()
 	if(parent)
@@ -127,7 +150,7 @@
 	// Gazing upon an anomaly is stressful. Keter SCPs are worse.
 	if(H.sanity)
 		var/exposure_sev = (classification == SCP_KETER) ? 8 : 4
-		H.sanity.on_scp_exposure(designation, exposure_sev)
+		H.sanity.on_scp_observed(designation, exposure_sev)
 	// Codex: record the first observation.
 	codex_on_first_examine(H, designation)
 	var/datum/job/job = SSjobs.get_by_title(H.job)
@@ -140,12 +163,157 @@
 	// population requirement for spawning SCPs.
 	return length(GLOB.round_player_list) >= min_playercount
 
+/proc/get_scp_population_count()
+	return length(GLOB.round_player_list)
+
+/proc/get_scp_active_security_count()
+	var/datum/controller/subsystem/foundation_events/foundation = SSfoundation_events
+	if(foundation)
+		return foundation.get_alive_security_count()
+	var/count = 0
+	for(var/mob/M in GLOB.player_list)
+		if(QDELETED(M) || !M.client || istype(M, /mob/new_player))
+			continue
+		if(M.stat == DEAD || !ishuman(M))
+			continue
+		var/mob/living/carbon/human/H = M
+		var/datum/job/J = H.mind?.assigned_job
+		if(J && (J.department_flag & SEC))
+			count++
+	return count
+
+/proc/scp_lowpop_override_active()
+	var/datum/controller/subsystem/foundation_events/foundation = SSfoundation_events
+	return foundation ? foundation.scp_lowpop_override : FALSE
+
+/proc/scp_lowpop_suppression_active()
+	if(scp_lowpop_override_active())
+		return FALSE
+	return get_scp_population_count() < SCP_LOWPOP_THRESHOLD
+
+/proc/scp_autonomous_containment_scale()
+	if(scp_lowpop_suppression_active())
+		return 0
+	return 1
+
+/proc/get_scp_autonomous_threat_cap()
+	if(scp_lowpop_override_active())
+		return SCP_AUTONOMOUS_THREAT_CAP_MAX
+	if(scp_lowpop_suppression_active())
+		return 0
+	var/pop = get_scp_population_count()
+	var/pop_cap = max(1, ceil(pop / 8))
+	var/sec_cap = max(1, get_scp_active_security_count())
+	return clamp(min(sec_cap, pop_cap), 1, SCP_AUTONOMOUS_THREAT_CAP_MAX)
+
+/proc/scp_is_breached(atom/A)
+	if(!A || !A.SCP)
+		return FALSE
+	if(istype(A, /mob/living/scp))
+		var/mob/living/scp/S = A
+		return S.breached
+	var/datum/scp_research/research = A.SCP.research
+	if(!research && GLOB.scp_research_tracker)
+		research = GLOB.scp_research_tracker.get_research(A.SCP.designation)
+	return research && research.containment_status == SCP_BREACHED
+
+/proc/scp_has_nearby_reacting_player(mob/living/scp_mob, react_range = 15)
+	if(!scp_mob)
+		return FALSE
+	for(var/mob/living/carbon/human/H in range(react_range, scp_mob))
+		if(H == scp_mob || !H.client || H.stat == DEAD || H.SCP)
+			continue
+		return TRUE
+	return FALSE
+
+/proc/scp_can_run_autonomous_ai(mob/living/M)
+	if(!istype(M) || !M.SCP)
+		return TRUE
+	if(M.client)
+		return FALSE
+	if(scp_lowpop_override_active())
+		return TRUE
+	if(M.SCP.classification == SCP_SAFE)
+		return M.SCP.has_minimum_players()
+	if(scp_lowpop_suppression_active())
+		return scp_has_nearby_reacting_player(M)
+	if(!M.SCP.has_minimum_players())
+		return scp_has_nearby_reacting_player(M)
+	var/datum/storyteller_policy/policy = SSintensity_director ? SSintensity_director.policy : null
+	if(policy && !policy.allow_automatic_containment_threats)
+		return FALSE
+	var/cap = get_scp_autonomous_threat_cap()
+	if(cap <= 0)
+		return FALSE
+	var/used = 0
+	var/seen_self = FALSE
+	for(var/atom/A in GLOB.SCP_list)
+		if(!isliving(A))
+			continue
+		var/mob/living/L = A
+		if(!L.SCP || L.SCP.classification == SCP_SAFE || L.stat == DEAD)
+			continue
+		if(L.client)
+			used++
+			continue
+		if(!L.SCP.has_minimum_players())
+			continue
+		if(!L.ai_controller && !L.ai_holder)
+			continue
+		if(A == M)
+			seen_self = TRUE
+			continue
+		if(!seen_self)
+			used++
+	if(!seen_self)
+		return FALSE
+	return used < cap
+
+/proc/scp_can_autonomously_breach(atom/A, forced = FALSE)
+	if(!A || !A.SCP)
+		return FALSE
+	if(forced)
+		return TRUE
+	if(A.SCP.classification == SCP_SAFE)
+		return FALSE
+	var/mob/living/M = A
+	if(M && M.client)
+		return TRUE
+	if(scp_lowpop_override_active())
+		return TRUE
+	if(scp_lowpop_suppression_active())
+		return FALSE
+	if(!A.SCP.has_minimum_players())
+		return FALSE
+	var/datum/storyteller_policy/policy = SSintensity_director ? SSintensity_director.policy : null
+	if(policy && !policy.allow_automatic_containment_threats)
+		return FALSE
+	if(scp_autonomous_containment_scale() <= 0)
+		return FALSE
+	if(!scp_is_breached(A))
+		var/cap = get_scp_autonomous_threat_cap()
+		if(cap <= 0)
+			return FALSE
+		var/used = 0
+		for(var/atom/Other in GLOB.SCP_list)
+			if(Other == A || !isliving(Other))
+				continue
+			var/mob/living/L = Other
+			if(!L.SCP || L.SCP.classification == SCP_SAFE || L.stat == DEAD)
+				continue
+			if(L.client || scp_is_breached(Other))
+				used++
+			else if((L.ai_controller || L.ai_holder) && L.SCP.has_minimum_players())
+				used++
+			if(used >= cap)
+				return FALSE
+	return TRUE
+
 /datum/scp/proc/record_possession_join(mob/observer/ghost/possessor)
 	// A ghost possessing an SCP becomes a round participant.
 	if(!possessor?.ckey)
 		return
-	if(!(possessor in GLOB.round_player_list))
-		GLOB.round_player_list += possessor
+	GLOB.round_player_list |= weakref(possessor)
 
 /// Generic takeover announcement, fired by every possession flow once the
 /// ckey transfer succeeds. Facility staff learn the anomaly just woke up.
@@ -175,6 +343,17 @@
 
 /atom/proc/canBeSCP(datum/scp/SCP_)
 	return SCP_.isCompatible(src)
+
+/atom/proc/scp_possession_occupied()
+	if(ismob(src))
+		var/mob/M = src
+		return (M.client || M.key) ? TRUE : FALSE
+	return TRUE
+
+/datum/scp/proc/is_held()
+	if(!possessed || !parent)
+		return FALSE
+	return parent.scp_possession_occupied()
 
 // Chat for SCP
 /client/verb/scp_say(message as text)

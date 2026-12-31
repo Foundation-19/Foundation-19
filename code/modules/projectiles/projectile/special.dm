@@ -198,3 +198,55 @@
 		to_chat(target, SPAN_WARNING("You feel a wave of heat wash over you!"))
 		L.adjust_fire_stacks(rand(5,8))
 		L.IgniteMob()
+
+/obj/item/projectile/kinetic
+	name = "kinetic force"
+	icon_state = null
+	damage = 0
+	damage_type = BRUTE
+	nondirectional_sprite = TRUE
+	range = 5
+	ignore_source_check = TRUE
+	var/base_damage = 0
+	var/mineral_damage = 0
+	var/aoe = 1
+	var/struck = FALSE
+
+/obj/item/projectile/kinetic/on_hit(atom/target, blocked = 0, def_zone = null)
+	. = ..()
+	var/turf/target_turf = get_turf(target)
+	if(!target_turf)
+		target_turf = get_turf(src)
+	if(istype(target_turf))
+		strike_thing(target_turf)
+
+/obj/item/projectile/kinetic/on_impact(atom/A)
+	if(!struck && A && A.density && !isliving(A))
+		var/turf/target_turf = get_turf(A)
+		if(istype(target_turf))
+			strike_thing(target_turf)
+	return ..()
+
+/obj/item/projectile/kinetic/proc/do_damage(turf/T, living_damage = 1, mineral_damage = 1)
+	if(!istype(T))
+		return
+	var/pressure = 0
+	var/datum/gas_mixture/environment = T.return_air()
+	if(environment)
+		pressure = environment.return_pressure()
+	living_damage *= max(1 - (pressure / 100) * 0.75, 0)
+	new /obj/effect/temp_visual/kinetic_blast(T)
+	for(var/mob/living/L in T)
+		L.take_overall_damage(min(living_damage, 50), 0)
+		L.visible_message(SPAN_DANGER("\The [L] is hit by \the [src]!"), SPAN_DANGER("You are hit by \the [src]!"))
+	if(istype(T, /turf/simulated/mineral))
+		var/turf/simulated/mineral/M = T
+		M.kinetic_hit(mineral_damage)
+
+/obj/item/projectile/kinetic/proc/strike_thing(turf/target_turf)
+	if(struck)
+		return
+	struck = TRUE
+	for(var/new_target in RANGE_TURFS(target_turf, aoe))
+		var/turf/aoe_turf = new_target
+		do_damage(aoe_turf, max(base_damage - base_damage * get_dist(aoe_turf, target_turf) * 0.25, 0), mineral_damage)

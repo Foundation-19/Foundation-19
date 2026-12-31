@@ -78,7 +78,7 @@
 /atom/proc/move_camera_by_click()
 	if(istype(usr, /mob/living/silicon/ai))
 		var/mob/living/silicon/ai/AI = usr
-		if(AI.eyeobj && AI.client.eye == AI.eyeobj)
+		if(AI.eyeobj && AI.client && AI.client.eye == AI.eyeobj)
 			AI.eyeobj.setLoc(src)
 
 // Return to the Core.
@@ -89,6 +89,8 @@
 	view_core()
 
 /mob/living/silicon/ai/proc/view_core()
+	if(multicam_on)
+		end_multicam()
 	camera = null
 	unset_machine()
 
@@ -127,7 +129,7 @@
 
 	var/area/A = get_area(eyeobj)
 	if(A)
-		var/obj/machinery/power/apc/P = A.get_apc()
+		var/obj/machinery/apc/P = A.get_apc()
 		if(P && P.attack_ai(src))
 			return
 	to_chat(usr, SPAN_WARNING("Unable to interface with area APC."))

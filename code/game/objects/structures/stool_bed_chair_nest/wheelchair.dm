@@ -185,7 +185,6 @@
 		return FALSE
 	return TRUE
 
-/// catches the pusher being moved some other way, like getting thrown, teleported or stuffed in a locker
 /obj/structure/bed/chair/wheelchair/proc/on_pusher_moved(mob/living/pusher, atom/old_loc, atom/new_loc)
 	SIGNAL_HANDLER
 	if(!driving)

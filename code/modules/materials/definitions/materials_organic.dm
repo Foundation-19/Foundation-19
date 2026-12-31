@@ -61,14 +61,6 @@
 	hidden_from_codex = TRUE
 	construction_difficulty = MATERIAL_NORMAL_DIY
 
-/material/cloth/carpet
-	name = "carpet"
-	display_name = "red"
-	use_name = "red upholstery"
-	icon_colour = "#9d2300"
-	sheet_singular_name = "tile"
-	sheet_plural_name = "tiles"
-
 /material/cloth/yellow
 	name = "yellow"
 	display_name ="yellow"

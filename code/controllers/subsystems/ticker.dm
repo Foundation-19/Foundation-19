@@ -48,6 +48,7 @@ SUBSYSTEM_DEF(ticker)
 		to_world("Please, setup your character and select ready. Game will start in [round(pregame_timeleft/10)] seconds.")
 	round_start_time = world.time
 	gametime_offset = rand(0, 23) HOURS
+	populate_tip_list()
 	SEND_SIGNAL(src, COMSIG_TICKER_LOBBY_OPENED)
 	return ..()
 
@@ -68,6 +69,8 @@ SUBSYSTEM_DEF(ticker)
 		return
 	if(round_progressing && last_fire)
 		pregame_timeleft -= world.time - last_fire
+	if(!SSintensity_director.difficulty_vote_started && pregame_timeleft <= config.vote_period + 60 SECONDS)
+		SSintensity_director.begin_difficulty_vote()
 	if(pregame_timeleft <= 0)
 		Master.SetRunLevel(RUNLEVEL_SETUP)
 		return
@@ -113,12 +116,20 @@ SUBSYSTEM_DEF(ticker)
 	spawn(0)//Forking here so we dont have to wait for this to finish
 		mode.post_setup() // Drafts antags who don't override jobs.
 		to_world(SPAN_INFO("<B>Enjoy the game!</B>"))
+		send_tip_of_the_round()
 		sound_to(world, sound(GLOB.using_map.welcome_sound))
 
 	if(!length(GLOB.admins))
 		send2adminirc("Round has started with no admins online.")
 
 	SEND_SIGNAL(src, COMSIG_TICKER_STARTED)
+
+/datum/controller/subsystem/ticker/proc/send_tip_of_the_round(tip_override)
+	var/message = tip_override
+	if(!message)
+		message = get_random_tip()
+	if(message)
+		to_world(SPAN_NOTICE(SPAN_BOLD("Tip of the round:") + " [html_encode(message)]"))
 
 /datum/controller/subsystem/ticker/proc/OnRoundstart(datum/callback/cb)
 	if(!HasRoundStarted())

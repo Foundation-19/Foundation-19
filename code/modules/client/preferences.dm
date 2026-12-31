@@ -29,6 +29,7 @@
 	//game-preferences
 	var/lastchangelog = ""				//Saved changlog filesize to detect if there was a change
 
+	/// TRUE in Hotkey mode and FALSE in Focus Chat; mirrors the saved HOTKEY_MODE setting
 	var/hotkeys = TRUE
 	var/list/key_bindings = list()
 
@@ -358,6 +359,7 @@
 
 	//For species that don't care about your silly prefs
 	character.species.handle_limbs_setup(character)
+	character.pain_cache = null // limbs were just removed, reset or made robotic~
 	if(!is_preview_copy)
 		for(var/name in list(BP_HEART,BP_EYES,BP_BRAIN,BP_LUNGS,BP_LIVER,BP_KIDNEYS,BP_STOMACH))
 			var/status = organ_data[name]

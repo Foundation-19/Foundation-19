@@ -4,26 +4,33 @@
 	var/list/grid_sensors
 	var/active_sensor = null	//name_tag of the currently selected sensor
 
-/datum/tgui_module/power_monitor/New()
-	. = ..()
+/datum/tgui_module/power_monitor/New(host)
+	. = ..(host)
 	refresh_sensors()
 
+/datum/tgui_module/power_monitor/tgui_interact(mob/user, datum/tgui/ui)
+	if(!ui)
+		refresh_sensors()
+	return ..()
+
 /datum/tgui_module/power_monitor/tgui_data(mob/user)
+	if(!length(grid_sensors))
+		refresh_sensors()
 	var/list/data = list()
 
 	var/list/sensors = list()
 	// Focus: If it remains null if no sensor is selected and UI will display sensor list, otherwise it will display sensor reading.
-	var/obj/machinery/power/sensor/focus = null
+	var/obj/machinery/power_sensor/focus = null
 
 	// Build list of data from sensor readings.
-	for(var/obj/machinery/power/sensor/S in grid_sensors)
+	for(var/obj/machinery/power_sensor/S in grid_sensors)
 		if(!(S.z in GLOB.using_map.station_levels))
 			continue
 		sensors.Add(list(list(
 			"name" = S.name_tag,
 			"alarm" = S.check_grid_warning()
 		)))
-		if(S.name_tag == active_sensor)
+		if(active_sensor && S.name_tag == active_sensor)
 			focus = S
 
 	data["all_sensors"] = sensors
@@ -48,9 +55,22 @@
 		if("setsensor")
 			active_sensor = params["id"]
 			. = TRUE
+		if("cycle_channel")
+			var/obj/machinery/apc/A = locate(params["ref"])
+			var/obj/machinery/power_sensor/focus
+			for(var/obj/machinery/power_sensor/S in grid_sensors)
+				if(S.name_tag == active_sensor)
+					focus = S
+					break
+			if(istype(A) && focus)
+				var/datum/powernet/PN = focus.get_powernet()
+				var/obj/machinery/power/terminal/T = A.terminal()
+				if(PN && T && T.powernet == PN)
+					A.cycle_power_channel(params["channel"])
+			. = TRUE
 
 /datum/tgui_module/power_monitor/proc/has_alarm()
-	for(var/obj/machinery/power/sensor/S in grid_sensors)
+	for(var/obj/machinery/power_sensor/S in grid_sensors)
 		if(S.check_grid_warning())
 			return TRUE
 	return FALSE
@@ -61,8 +81,10 @@
 	// Handle ultranested programs
 	var/turf/T = get_turf(tgui_host())
 
-	for(var/obj/machinery/power/sensor/S in SSmachines.machinery)
-		if(T && (S.loc.z == T.z) || (S.loc.z in GLOB.using_map.station_levels) || (S.long_range)) // Consoles have range on their Z-Level. Sensors with long_range var will work between Z levels.
+	for(var/obj/machinery/power_sensor/S in SSmachines.machinery)
+		if(!S.loc)
+			continue
+		if((T && S.loc.z == T.z) || (S.loc.z in GLOB.using_map.station_levels) || S.long_range) // Consoles have range on their Z-Level. Sensors with long_range var will work between Z levels.
 			if(S.name_tag == "#UNKN#") // Default name. Shouldn't happen!
 				warning("Powernet sensor with unset ID Tag! [S.x]X [S.y]Y [S.z]Z")
 			else

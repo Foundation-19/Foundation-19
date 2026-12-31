@@ -318,6 +318,7 @@
 
 /datum/reagent/medicine/sterilizine/touch_turf(turf/T)
 	T.germ_level -= min(volume*20, T.germ_level)
+	clear_pathogen_contamination(T)
 	for (var/obj/item/I in T.contents)
 		I.was_bloodied = null
 	for (var/obj/effect/decal/cleanable/blood/B in T)
@@ -670,7 +671,7 @@
 
 	for(var/thing in M.diseases)
 		var/datum/disease/infection = thing
-		if(infection.GetDiseaseID() in data)
+		if((infection.disease_flags & CURABLE) && (infection.GetDiseaseID() in data))
 			infection.Cure()
 	LAZYOR(M.disease_resistances, data)
 
@@ -733,7 +734,7 @@
 // Laich - Reagent needed for creating of larva cube.
 /datum/reagent/laich
 	name = "Laich"
-	description = "An important ingridient in creation of life. Causes mild suffocation. When consumed/injected alongside with Grauel - the later's healing properties were increased."
+	description = "An important ingredient in creation of life. Causes mild suffocation. When consumed/injected alongside with Grauel - the later's healing properties were increased."
 	taste_description = "disgusting mess"
 	color = COLOR_ORANGE
 
@@ -812,6 +813,7 @@
 				E.status &= ~ORGAN_BLEEDING
 			if(E.status & ORGAN_BROKEN)
 				E.status &= ~ORGAN_BROKEN
+				E.owner?.pain_cache = null
 			if(E.status & ORGAN_DEAD)
 				E.revive()
 
