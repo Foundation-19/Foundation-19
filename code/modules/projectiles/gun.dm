@@ -742,15 +742,32 @@
 	last_handled = world.time
 	update_gun_actions()
 
-/obj/item/gun/on_disarm_attempt(mob/target, mob/attacker)
+/obj/item/gun/on_disarm_attempt(mob/living/target, mob/living/attacker)
+	if(!istype(target) || !istype(attacker))
+		return FALSE
+	if(safety() || target.a_intent == I_HELP || target.lying || target.incapacitated() || HAS_TRAIT(target, TRAIT_PACIFISM))
+		return FALSE
+
+	// reaction; the holder's aim against the attacker's hands decides if the trigger is pulled in time
+	var/attacker_combat = attacker.get_skill_value(SKILL_COMBAT)
+	if(!prob(DISARM_GUNFIRE_CHANCE(target.get_skill_value(SKILL_WEAPONS) - attacker_combat)))
+		return FALSE
+
+	// struggle; whoever is better in a fight decides where the barrel points
+	if(prob(DISARM_GUNFIRE_CHANCE(target.get_skill_value(SKILL_COMBAT) - attacker_combat)))
+		target.visible_message(SPAN_DANGER("\The [target] pulls the trigger of \the [src] point-blank at \the [attacker]!"))
+		Fire(attacker, target, pointblank = TRUE)
+		return TRUE
+
 	var/list/turfs = list()
-	for(var/turf/T in view())
+	for(var/turf/T in view(target))
 		turfs += T
-	if(turfs.len)
-		var/turf/shoot_to = pick(turfs)
-		target.visible_message(SPAN_DANGER("\The [src] goes off during the struggle!"))
-		afterattack(shoot_to,target)
-		return 1
+	turfs -= get_turf(target)
+	turfs -= get_turf(attacker)
+	target.visible_message(SPAN_DANGER("\The [attacker] knocks \the [src] aside as \the [target] pulls the trigger!"))
+	if(length(turfs))
+		Fire(pick(turfs), target)
+	return TRUE
 
 /obj/item/gun/dropped(mob/living/user)
 	. = ..()

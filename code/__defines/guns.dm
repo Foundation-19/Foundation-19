@@ -47,3 +47,6 @@
 #define SOUNDS_ARMOR_CERAMIC_BREAK  list('sounds/effects/projectile_impact/armor_stone4.ogg')
 #define SOUNDS_LASER_MEAT  list('sounds/effects/projectile_impact/energy_meat1.ogg','sounds/effects/projectile_impact/energy_meat2.ogg')
 #define SOUNDS_LASER_METAL  list('sounds/effects/projectile_impact/energy_metal1.ogg','sounds/effects/projectile_impact/energy_metal2.ogg')
+
+// percent chance for a gun holder to win one of the two rolls when disarmed; advantage is their skill lead in levels.
+#define DISARM_GUNFIRE_CHANCE(advantage) clamp(50 + 10 * (advantage), 0, 100)
