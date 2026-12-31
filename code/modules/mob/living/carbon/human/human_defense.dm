@@ -532,6 +532,12 @@ meteor_act
 			if (prob(20))
 				Weaken(2)
 
+	// head and chest armor soak the blast wave; checked before the damage below wears it down
+	var/blast_strength = 4 - severity
+	var/blast_blocked = (get_blocked_ratio(BP_HEAD, BRUTE, DAM_EXPLODE, damage = blast_strength * 20) + get_blocked_ratio(BP_CHEST, BRUTE, DAM_EXPLODE, damage = blast_strength * 20)) / 2
+	if(blast_blocked < 1)
+		set_confusion_if_lower(blast_strength * (1 - blast_blocked) * 12 SECONDS)
+
 	// focus most of the blast on one organ
 	apply_damage(0.7 * b_loss, BRUTE, null, DAM_EXPLODE, used_weapon = "Explosive blast")
 	apply_damage(0.7 * f_loss, BURN, null, DAM_EXPLODE, used_weapon = "Explosive blast")
