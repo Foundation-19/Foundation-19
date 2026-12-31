@@ -210,6 +210,8 @@
 		"offer_time" = world.time,
 		"expires" = world.time + (5 MINUTES),
 	)
+	if(ishuman(player))
+		add_verb(player, /mob/living/carbon/human/proc/accept_promotion_offer)
 
 /datum/rehabilitation_manager/proc/accept_promotion(mob/living/carbon/human/player, choice)
 	if(!player?.ckey)
@@ -280,7 +282,7 @@
 		message += SPAN_GOOD("PROMOTION OFFER PENDING -- 'Accept Promotion Offer' verb available.") + "\n"
 	to_chat(src, message)
 
-/mob/living/carbon/human/verb/accept_promotion_offer()
+/mob/living/carbon/human/proc/accept_promotion_offer()
 	set name = "Accept Promotion Offer"
 	set category = "IC"
 	set desc = "Accept your promotion to Foundation staff"
@@ -291,19 +293,23 @@
 	var/list/rehab_data = SSrehabilitation.manager.player_rehab_data[ckey]
 	if(!rehab_data || !rehab_data["promotion_offer"])
 		to_chat(src, SPAN_WARNING("No promotion offer available."))
+		remove_verb(src, /mob/living/carbon/human/proc/accept_promotion_offer)
 		return
 	var/list/offer = rehab_data["promotion_offer"]
 	if(world.time > offer["expires"])
 		to_chat(src, SPAN_WARNING("Your promotion offer has expired."))
 		rehab_data -= "promotion_offer"
+		remove_verb(src, /mob/living/carbon/human/proc/accept_promotion_offer)
 		return
 	var/list/positions = offer["positions"]
 	var/choice = input(src, "Select a staff position to accept:", "Promotion Acceptance") as null|anything in positions
 	if(!choice)
 		to_chat(src, SPAN_NOTICE("Promotion offer declined."))
 		rehab_data -= "promotion_offer"
+		remove_verb(src, /mob/living/carbon/human/proc/accept_promotion_offer)
 		return
-	SSrehabilitation.manager.accept_promotion(src, choice)
+	if(SSrehabilitation.manager.accept_promotion(src, choice))
+		remove_verb(src, /mob/living/carbon/human/proc/accept_promotion_offer)
 
 // === Subsystem ===
 SUBSYSTEM_DEF(rehabilitation)
