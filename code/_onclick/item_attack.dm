@@ -35,11 +35,6 @@ avoid code duplication. This includes items that may sometimes act as a standard
 	user.interact_log += "([time_stamp()]) (<b>[src.x]X, [src.y]Y, [src.z]Z</b>) - Interacted with [src], using [W]. (Intent: [user.a_intent] | Location: [get_area(src)])"
 	return
 
-/atom/movable/attackby(obj/item/W, mob/user)
-	if(W?.item_flags & ITEM_FLAG_NO_BLUDGEON)
-		visible_message(SPAN_DANGER("[src] has been hit by [user] with [W]."))
-	return ..() //removed return above to return ..() here to call the proc above.
-
 /mob/living/attackby(obj/item/I, mob/user)
 	if(!ismob(user))
 		return 0
@@ -67,6 +62,15 @@ avoid code duplication. This includes items that may sometimes act as a standard
 /obj/item/proc/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
 	SEND_SIGNAL(src, COMSIG_ITEM_AFTERATTACK, target, user, proximity_flag, click_parameters)
 	return
+
+// Tells onlookers that this item sprayed the target; open floor stays quiet so cleaning it doesn't fill the chat.
+/obj/item/proc/show_spray_message(atom/target, mob/user)
+	if(isturf(target) && !target.density)
+		return
+	if(target == user)
+		user.visible_message(SPAN_NOTICE("\The [user] sprays themselves with \the [src]."))
+	else
+		user.visible_message(SPAN_NOTICE("\The [user] sprays \the [target] with \the [src]."))
 
 /datum/attack_result
 	var/hit_zone = 0

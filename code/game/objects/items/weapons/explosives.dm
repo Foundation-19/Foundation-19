@@ -45,7 +45,10 @@
 		return
 	if (ismob(target) || istype(target, /turf/unsimulated) || istype(target, /turf/simulated/shuttle) || istype(target, /obj/item/storage/) || istype(target, /obj/item/clothing/accessory/storage/) || istype(target, /obj/item/clothing/under))
 		return
-	to_chat(user, "Planting explosives...")
+	if(isturf(target))
+		to_chat(user, "Planting explosives...")
+	else
+		user.visible_message(SPAN_DANGER("\The [user] starts planting \the [src] on \the [target]."), "Planting explosives...")
 	user.do_attack_animation(target)
 
 	if(do_after(user, 7 SECONDS, target, bonus_percentage = 25) && in_range(user, target))
