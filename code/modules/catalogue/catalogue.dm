@@ -351,7 +351,8 @@ GLOBAL_LIST_EMPTY(all_cataloguers)
 			to_chat(user, SPAN_NOTICE("Shared discovery with [length(contributers)] other contributer\s."))
 
 /obj/item/cataloguer/AltClick(mob/user)
-	pulse_scan(user)
+	if(Adjacent(user))
+		pulse_scan(user)
 
 /obj/item/cataloguer/proc/pulse_scan(mob/user)
 	if(busy)

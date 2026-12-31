@@ -59,6 +59,11 @@
 		return
 
 	var/list/modifiers = params2list(params)
+	var/disabled = stat || paralysis || stunned || weakened || sleeping
+
+	// Examining, pointing, peering and swapping hands stay available; each checks what it needs
+	if(disabled && (modifiers["alt"] || modifiers["ctrl"]) && !modifiers["middle"] && !modifiers["right"])
+		return
 
 	if(modifiers["right"] && modifiers["ctrl"])
 		CtrlRightClickOn(A)
@@ -88,7 +93,7 @@
 		CtrlClickOn(A)
 		return 1
 
-	if(stat || paralysis || stunned || weakened || sleeping)
+	if(disabled)
 		return
 
 	// Do not allow player facing change in fixed chairs
