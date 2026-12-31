@@ -26,6 +26,7 @@
 			pulse_result = 0
 		else
 			pulse_result = H.get_pulse(GETPULSE_TOOL)
+		scan["scp3349_heartbeat"] = (heart?.SCP?.designation == "3349-1") // the console prints an EKG for this one
 	else
 		pulse_result = -1
 
@@ -33,12 +34,12 @@
 		pulse_result = -3
 	if(length(pulse_result) > 5)	// SCP-3349 message. Yes this is shitcode
 		pulse_result = -4
-	scan["pulse"] = text2num(pulse_result)
+	scan["pulse"] = istext(pulse_result) ? text2num(pulse_result) : pulse_result
 
 	scan["blood_pressure"] = H.get_blood_pressure()
 	scan["blood_pressure_status"] = H.get_blood_pressure_status()
-	scan["blood_o2"] = H.get_blood_oxygenation()
-	scan["blood_volume"] = H.vessel.get_reagent_amount(/datum/reagent/blood)
+	scan["blood_o2"] = round(H.get_blood_oxygenation())
+	scan["blood_volume"] = round(H.vessel?.get_reagent_amount(/datum/reagent/blood))
 	scan["blood_volume_max"] = H.species.blood_volume
 	scan["temperature"] = H.bodytemperature
 	scan["trauma"] = H.getBruteLoss()
@@ -49,7 +50,8 @@
 	scan["genetic"] = H.getCloneLoss()
 	scan["paralysis"] = H.paralysis
 	scan["immune_system"] = H.virus_immunity()
-	scan["worms"] = H.has_brain_worms()
+	scan["worms"] = !!H.has_brain_worms() // no live mobs in here, a saved scan would keep them from being deleted
+	scan["conditions"] = H.get_scan_conditions()
 
 	scan["reagents"] = list()
 	scan["ingested"] = list()
@@ -71,7 +73,7 @@
 			reagent["scannable"] = R.scannable
 			scan["reagents"] += list(reagent)
 
-	scan["addictions"] = H.active_addictions
+	scan["addictions"] = H.active_addictions?.Copy()
 
 	scan["external_organs"] = list()
 
@@ -84,13 +86,26 @@
 		O["limb_flags"] = E.limb_flags
 		O["brute_dam"] = E.brute_dam
 		O["burn_dam"] = E.burn_dam
+		O["artery_cut"] = !!(E.status & ORGAN_ARTERY_CUT)
 		O["scan_results"] = E.get_scan_results(tag)
 
 		scan["external_organs"] += list(O)
 
 	scan["internal_organs"] = list()
+	scan["parasites"] = list()
 
 	for(var/obj/item/organ/internal/I in H.internal_organs)
+		if(istype(I, /obj/item/organ/internal/parasite))
+			var/obj/item/organ/internal/parasite/parasite = I
+			var/obj/item/organ/external/host_limb = H.get_organ(parasite.parent_organ)
+			scan["parasites"] += list(list(
+				"name" = parasite.name,
+				"location" = host_limb ? host_limb.name : "unknown",
+				"stage" = parasite.stage,
+				"max_stage" = parasite.max_stage,
+				"drug_resistant" = parasite.drug_resistance
+			))
+			continue
 		if (istype(I, /obj/item/organ/internal/augment))
 			var/obj/item/organ/internal/augment/A = I
 			if (!A.known) // Hidden augments don't appear on scans
@@ -122,9 +137,70 @@
 	for(var/datum/disease/D in H.diseases)
 		if(D.visibility_flags & HIDDEN_ADVSCANNER)
 			continue
-		scan["diseases"] += D
+		var/list/potential_cures = list()
+		for(var/datum/reagent/cure as anything in D.cures)
+			potential_cures |= initial(cure.name)
+		scan["diseases"] += list(list(
+			"agent" = D.agent,
+			"desc" = D.desc,
+			"stage" = D.stage,
+			"max_stages" = D.max_stages,
+			"pathogen_class" = D.pathogen_class,
+			"phase" = D.get_phase_name(),
+			"severity" = D.severity,
+			"viral_load" = round(D.viral_load),
+			"max_viral_load" = D.max_viral_load,
+			"immune_response" = round(D.immune_response * 100),
+			"drug_resistance" = round(D.drug_resistance * 100),
+			"treatment" = LAZYLEN(D.cures) ? null : D.get_treatment_text(),
+			"cures" = potential_cures
+		))
 
 	return scan
+
+// what's affecting them right now, in words a body scanner can print or say
+/mob/living/carbon/human/proc/get_scan_conditions()
+	. = list()
+	if(stat == UNCONSCIOUS)
+		. += "unconsciousness"
+	if(shock_stage >= 30)
+		. += "traumatic shock"
+	if(losebreath > 0)
+		. += "trouble breathing"
+	if(hallucination_power > 0)
+		. += "hallucinations"
+
+	for(var/datum/status_effect/effect as anything in status_effects)
+		if(effect.scan_name)
+			. |= effect.scan_name
+
+// the parts of a scan that need someone's attention, worst first
+/proc/get_medical_alerts(list/scan)
+	. = list()
+	if(scan["pulse"] == 0)
+		. += "cardiac arrest"
+	else if(scan["pulse"] == -3)
+		. += "dangerously fast pulse"
+
+	if(scan["brain_activity"] == 0)
+		. += "no brain activity"
+	else if(scan["brain_activity"] > 0 && scan["brain_activity"] <= 50)
+		. += "severe brain damage"
+
+	if(scan["blood_volume_max"] && scan["blood_volume"] / scan["blood_volume_max"] <= 0.7)
+		. += "severe blood loss"
+	for(var/list/limb in scan["external_organs"])
+		if(limb["artery_cut"])
+			. += "arterial bleeding"
+			break
+	if(scan["pulse"] != 0 && scan["blood_o2"] <= 70)
+		. += "low blood oxygen"
+	if(scan["radiation"] > 60)
+		. += "radiation poisoning"
+	if(length(scan["parasites"]) || scan["worms"])
+		. += "abnormal growths or parasites"
+
+	. += scan["conditions"]
 
 /proc/display_medical_data_header(list/scan, skill_level = SKILL_DEFAULT)
 	//In case of problems, abort.
@@ -215,7 +291,7 @@
 			dat+= "<tr><td colspan='2'><span class='average'>Patient is bradycardic.</span></td></tr>"
 
 
-	var/ratio = scan["blood_volume"]/scan["blood_volume_max"]
+	var/ratio = scan["blood_volume_max"] ? scan["blood_volume"] / scan["blood_volume_max"] : 1 // some species have no blood at all
 	var/bp_text = "[scan["blood_pressure"]] ([scan["blood_pressure_status"]])"
 	if(scan["blood_pressure_status"] != "NORMAL")
 		bp_text = "<span class='average'>[bp_text]</span>"
@@ -239,7 +315,7 @@
 	/*
 		<tr><td><strong>Body Temperature:</strong></td><td>40&deg;C (98.6&deg;F)</td></tr>
 	*/
-	dat += "<tr><td><strong>Body temperature:</strong></td><td>[scan["temperature"]-T0C]&deg;C ([scan["temperature"]*1.8-459.67]&deg;F)</td></tr>"
+	dat += "<tr><td><strong>Body temperature:</strong></td><td>[round(scan["temperature"] - T0C, 0.1)]&deg;C ([round(scan["temperature"] * 1.8 - 459.67, 0.1)]&deg;F)</td></tr>"
 
 	//Information Summary
 	/*
@@ -260,16 +336,19 @@
 		subdat += "<tr><td><strong>Genetic Tissue Damage:</strong></td><td>\t[get_severity(scan["genetic"],TRUE)]</td></tr>"
 
 		if(scan["paralysis"])
-			subdat += "<tr><td><strong>Paralysis Summary:</strong></td><td>approx. [scan["paralysis"]/4] seconds left</td></tr>"
+			subdat += "<tr><td><strong>Paralysis Summary:</strong></td><td>approx. [round(scan["paralysis"] / 4)] seconds left</td></tr>"
 
 		dat += subdat
 
 		subdat = null
 		//Immune System
-		dat += "<tr><td colspan = '2'>Antibody levels and immune system perfomance are at [scan["immune_system"]*100]% of baseline.</td></tr>"
+		dat += "<tr><td colspan = '2'>Antibody levels and immune system perfomance are at [round(scan["immune_system"] * 100)]% of baseline.</td></tr>"
 
 		if(scan["worms"])
 			dat += "<tr><td colspan='2'><span class='bad'><center>Large growth detected in frontal lobe, possibly cancerous.</center></span></td></tr>"
+
+		if(length(scan["conditions"]))
+			dat += "<tr><td><strong>Conditions:</strong></td><td><span class='average'>[capitalize(english_list(scan["conditions"]))]</span></td></tr>"
 
 		//Reagent scan
 		var/other_reagent = FALSE
@@ -304,16 +383,12 @@
 		subdat = null
 		if(LAZYLEN(scan["diseases"]))
 			dat += "<tr><td><strong>Diseases detected:</strong></td>"
-			for(var/datum/disease/D in scan["diseases"])
-				subdat += "<td>\t[D.agent] - [D.desc]</td>"
-				subdat += "<td>\tStage: [D.stage]/[D.max_stages]</td>"
-				subdat += "<td>\tType: [D.pathogen_class]; phase: [D.get_phase_name()]; severity: [D.severity]; titer: [round(D.viral_load)]/[D.max_viral_load]; immune response: [round(D.immune_response * 100)]%[LAZYLEN(D.cures) ? "" : "; treatment: [D.get_treatment_text()]"][D.drug_resistance > 0 ? "; resistance: [round(D.drug_resistance * 100)]%" : ""]</td>"
-				var/list/potential_cures = list()
-				for(var/cure in D.cures)
-					var/datum/reagent/R = cure
-					potential_cures |= initial(R.name)
-				if(LAZYLEN(potential_cures))
-					subdat += "<td>\tCure: [english_list(potential_cures)].</td>"
+			for(var/list/disease in scan["diseases"])
+				subdat += "<td>\t[disease["agent"]] - [disease["desc"]]</td>"
+				subdat += "<td>\tStage: [disease["stage"]]/[disease["max_stages"]]</td>"
+				subdat += "<td>\tType: [disease["pathogen_class"]]; phase: [disease["phase"]]; severity: [disease["severity"]]; titer: [disease["viral_load"]]/[disease["max_viral_load"]]; immune response: [disease["immune_response"]]%[disease["treatment"] ? "; treatment: [disease["treatment"]]" : ""][disease["drug_resistance"] > 0 ? "; resistance: [disease["drug_resistance"]]%" : ""]</td>"
+				if(length(disease["cures"]))
+					subdat += "<td>\tCure: [english_list(disease["cures"])].</td>"
 		if(subdat)
 			dat += subdat
 
@@ -396,29 +471,39 @@
 				</table>
 			</center></td></tr>
 	*/
-	if(skill_level >= SKILL_BASIC)
-		dat += "<tr><th colspan='3'><center>Internal Organs</center></th></tr>"
-		for(var/list/I in scan["internal_organs"])
-			var/row = list()
-			var/inflamed = I["inflamed"] || FALSE
-			row += "<tr><td><span[inflamed ? " class='bad'" : ""]>[I["name"]]</span></td>"
-			if(I["is_broken"])
-				row += "<td><span class='bad'>Severe</span></td>"
-			else if(I["is_bruised"])
-				row += "<td><span class='average'>Moderate</span></td>"
-			else if(I["is_damaged"])
-				row += "<td><span class='mild'>Minor</span></td>"
-			else
-				row += "<td>None</td>"
-			row += "<td>"
-			row += SPAN_BAD("[english_list(I["scan_results"], nothing_text="&nbsp;")]")
-			row += "</td></tr>"
+	// anyone can read which organs are there; how bad it is and why takes training
+	dat += "<tr><th colspan='3'><center>Internal Organs</center></th></tr>"
+	for(var/list/I in scan["internal_organs"])
+		var/row = list()
+		var/inflamed = skill_level >= SKILL_BASIC && I["inflamed"]
+		row += "<tr><td><span[inflamed ? " class='bad'" : ""]>[I["name"]]</span></td>"
+		if(skill_level < SKILL_BASIC)
+			row += (I["is_broken"] || I["is_bruised"] || I["is_damaged"]) ? "<td><span class='bad'>Damaged</span></td>" : "<td>None</td>"
+			row += "<td>&nbsp;</td></tr>"
 			subdat += jointext(row, null)
+			continue
 
-	if(skill_level <= SKILL_TRAINED)
-		dat += shuffle(subdat)
-	else
-		dat += subdat
+		if(I["is_broken"])
+			row += "<td><span class='bad'>Severe</span></td>"
+		else if(I["is_bruised"])
+			row += "<td><span class='average'>Moderate</span></td>"
+		else if(I["is_damaged"])
+			row += "<td><span class='mild'>Minor</span></td>"
+		else
+			row += "<td>None</td>"
+		row += "<td>"
+		row += SPAN_BAD("[english_list(I["scan_results"], nothing_text="&nbsp;")]")
+		row += "</td></tr>"
+		subdat += jointext(row, null)
+
+	dat += subdat
+
+	if(skill_level >= SKILL_BASIC && length(scan["parasites"]))
+		dat += "<tr><th colspan='3'><center>Parasites and Growths</center></th></tr>"
+		for(var/list/parasite in scan["parasites"])
+			var/treatment = parasite["drug_resistant"] ? "Drug resistant, remove surgically" : "Antiparasitic or surgery"
+			dat += "<tr><td>[capitalize(parasite["name"])]</td><td><span class='bad'>Stage [parasite["stage"]]/[parasite["max_stage"]]</span></td><td>In the [parasite["location"]]. [treatment]</td></tr>"
+
 	for(var/organ_name in scan["missing_organs"])
 		if(organ_name != "appendix")
 			dat += "<tr><td colspan='3'><span class='bad'>No [organ_name] detected.</span></td></tr>"

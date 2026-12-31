@@ -977,7 +977,11 @@
 		/obj/item/stack/medical/advanced/ointment = 10,
 		/obj/item/stack/medical/splint = 5,
 		/obj/item/reagent_containers/hypospray/autoinjector/pain = 15,
-		/obj/item/storage/box/bodybags = 4
+		/obj/item/storage/box/bodybags = 4,
+		/obj/item/bag_valve_mask = 4,
+		/obj/item/iv_catheter = 12,
+		/obj/item/tourniquet = 6,
+		/obj/item/storage/pill_bottle/lidocaine = 2
 	)
 
 	contraband = list(
@@ -1013,6 +1017,7 @@
 		/obj/item/stack/medical/advanced/bruise_pack = 4,
 		/obj/item/stack/medical/ointment = 6,
 		/obj/item/reagent_containers/pill/paracetamol = 8,
+		/obj/item/tourniquet = 2,
 		/obj/item/storage/med_pouch/trauma = 2,
 		/obj/item/storage/med_pouch/burn = 2,
 		/obj/item/storage/med_pouch/oxyloss = 2,

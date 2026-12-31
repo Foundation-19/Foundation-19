@@ -1,5 +1,6 @@
 /datum/status_effect/discoordinated
 	id = "discoordinated"
+	scan_name = "loss of coordination"
 	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/discoordinated
 

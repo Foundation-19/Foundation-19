@@ -24,6 +24,15 @@
 				)
 				to_chat(src, SPAN_INFO("You feel a sudden euphoric sensation!"))
 
+/mob/living/carbon/human/proc/cure_scp3349()
+	UnregisterSignal(src, COMSIG_CARBON_LIFE) // handle_3349() needs the heart it started in
+	var/obj/item/organ/internal/heart/heart = internal_organs_by_name[BP_HEART]
+	if(!heart?.SCP)
+		return
+	if(SCP == heart.SCP) // a relapse marks the whole patient as the anomaly, not just the heart
+		SCP = null
+	QDEL_NULL(heart.SCP)
+
 // SETUP
 
 GLOBAL_VAR(scp3349_precedent)

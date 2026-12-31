@@ -1,6 +1,7 @@
 /// Drugginess / "high" effect, makes your screen rainbow
 /datum/status_effect/drugginess
 	id = "drugged"
+	scan_name = "drug intoxication"
 	alert_type = /atom/movable/screen/alert/status_effect/high
 	remove_on_fullheal = TRUE
 

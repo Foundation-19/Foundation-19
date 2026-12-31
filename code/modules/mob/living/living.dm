@@ -535,6 +535,21 @@ default behaviour is:
 	reload_fullscreen()
 	return
 
+// full reset for the admin heal: everything bad goes, everything that makes them who they are stays.
+// Cures used in play call revive() or rejuvenate() instead, so what's added here doesn't make those stronger
+/mob/living/proc/admin_heal()
+	clear_status_effects()
+	revive()
+	SetSleeping(0)
+	SEND_SIGNAL(src, COMSIG_LIVING_REVIVE, TRUE) // clears passing bad moods
+
+// ends every temporary effect on this mob, good or bad
+/mob/living/proc/clear_status_effects()
+	for(var/datum/status_effect/effect as anything in status_effects)
+		if(istype(effect, /datum/status_effect/grouped)) // blindness and poor sight last as long as their cause, like a blindfold or a quirk
+			continue
+		qdel(effect)
+
 /mob/living/proc/basic_revival(repair_brain = TRUE)
 
 	if(repair_brain && getBrainLoss() > 50)

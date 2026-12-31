@@ -83,7 +83,11 @@
 		var/mob/living/carbon/human/H = M
 		var/obj/item/organ/external/affecting = H.get_organ(user.zone_sel.selecting) //nullchecked by ..()
 
-		if(affecting.is_bandaged())
+		if(affecting.is_bandaged() && affecting.catheter && !affecting.catheter.taped)
+			if(affecting.catheter.secure(user, src))
+				use(1)
+			return 1
+		else if(affecting.is_bandaged())
 			to_chat(user, SPAN_WARNING("The wounds on [M]'s [affecting.name] have already been bandaged."))
 			return 1
 		else

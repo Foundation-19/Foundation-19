@@ -148,6 +148,16 @@
 	color = reagents.get_color()
 
 
+/obj/item/reagent_containers/pill/lidocaine
+	name = "Lidocaine (15u)"
+	desc = "A local anaesthetic. Weak when swallowed; dissolve it and inject it into a limb to numb that limb."
+	icon_state = "pill3"
+
+/obj/item/reagent_containers/pill/lidocaine/New()
+	..()
+	reagents.add_reagent(/datum/reagent/medicine/painkiller/lidocaine, 15)
+	color = reagents.get_color()
+
 /obj/item/reagent_containers/pill/tramadol
 	name = "Tramadol (15u)"
 	desc = "A simple painkiller."

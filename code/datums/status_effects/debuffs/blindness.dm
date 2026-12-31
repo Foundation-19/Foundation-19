@@ -96,6 +96,7 @@
 /// This status effect handles applying a temporary blind to the mob.
 /datum/status_effect/temporary_blindness
 	id = "temporary_blindness"
+	scan_name = "temporary blindness"
 	tick_interval = 2 SECONDS
 	alert_type = null
 	remove_on_fullheal = TRUE

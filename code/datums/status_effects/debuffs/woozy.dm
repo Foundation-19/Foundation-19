@@ -1,5 +1,6 @@
 /datum/status_effect/woozy
 	id = "woozy"
+	scan_name = "wooziness"
 	tick_interval = -1
 	status_type = STATUS_EFFECT_UNIQUE
 	alert_type = /atom/movable/screen/alert/status_effect/woozy

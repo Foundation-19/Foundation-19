@@ -54,6 +54,7 @@
 
 /datum/status_effect/speech/stutter
 	id = "stutter"
+	scan_name = "stuttering"
 	/// The probability of adding a stutter to any character
 	var/stutter_prob = 80
 	/// Regex of characters we won't apply a stutter to
@@ -80,6 +81,7 @@
 	return modified_char
 
 /datum/status_effect/speech/slurring
+	scan_name = "slurred speech"
 	/// The chance that any given character in a message will be replaced with a common character
 	var/common_prob = 25
 	/// The chance that any given character in a message will be replaced with an uncommon character

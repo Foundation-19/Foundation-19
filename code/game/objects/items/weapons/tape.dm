@@ -74,6 +74,11 @@
 			else
 				to_chat(user, SPAN_WARNING("\The [H] isn't wearing a spacesuit for you to reseal."))
 
+		else if(H.get_iv_port(user))
+			var/obj/item/iv_catheter/catheter = H.get_iv_port(user)
+			if(catheter.secure(user, src))
+				playsound(src, 'sounds/effects/tape.ogg',25)
+
 		else
 			return ..()
 		return 1

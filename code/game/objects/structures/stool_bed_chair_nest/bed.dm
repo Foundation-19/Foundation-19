@@ -200,7 +200,8 @@
 	buckle_pixel_shift = "x=0;y=0;z=6"
 	var/item_form_type = /obj/item/roller	//The folded-up object path.
 	var/obj/item/reagent_containers/beaker
-	var/iv_attached = 0
+	/// What the IV line is plugged into; null while nobody is hooked up.
+	var/obj/item/iv_catheter/catheter
 	var/iv_stand = TRUE
 
 /obj/structure/bed/roller/on_update_icon()
@@ -210,7 +211,7 @@
 	else
 		icon_state = "down"
 	if(beaker)
-		var/image/iv = image(icon, "iv[iv_attached]")
+		var/image/iv = image(icon, "iv[catheter ? 1 : 0]")
 		var/percentage = round((beaker.reagents.total_volume / beaker.volume) * 100, 25)
 		var/image/filling = image(icon, "iv_filling[percentage]")
 		filling.color = beaker.reagents.get_color()
@@ -221,14 +222,17 @@
 			iv.pixel_y = 6
 		add_overlay(iv)
 
-/obj/structure/bed/roller/attackby(obj/item/I, mob/user)
-	if(isWrench(I) || istype(I, /obj/item/stack) || isWirecutter(I))
+/obj/structure/bed/roller/attackby(obj/item/attacking_item, mob/user)
+	if(isWrench(attacking_item) || istype(attacking_item, /obj/item/stack) || isWirecutter(attacking_item))
 		return 1
-	if(iv_stand && !beaker && istype(I, /obj/item/reagent_containers/ivbag))
-		if(!user.unEquip(I, src))
-			return
-		to_chat(user, "You attach \the [I] to \the [src].")
-		beaker = I
+	if(iv_stand && !beaker && istype(attacking_item, /obj/item/reagent_containers/ivbag))
+		var/obj/item/reagent_containers/ivbag/new_bag = attacking_item
+		if(!can_hang_iv_bag(new_bag, user) || !user.unEquip(new_bag, src))
+			return 1
+
+		beaker = new_bag
+		to_chat(user, "You attach \the [new_bag] to \the [src].")
+		take_over_iv_line(new_bag)
 		queue_icon_update()
 		return 1
 	..()
@@ -246,6 +250,7 @@
 
 /obj/structure/bed/roller/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	catheter?.come_off_iv()
 	// drop the IV bag so a live beaker isn't pinned by this deleting bed
 	if(beaker)
 		beaker.dropInto(get_turf(src))
@@ -259,25 +264,28 @@
 		queue_icon_update()
 	else
 		set_density(0)
-		if(iv_attached)
-			detach_iv(M, usr)
+		catheter?.detach_iv(usr)
 		queue_icon_update()
 
 /obj/structure/bed/roller/Process()
-	if(!iv_attached || !buckled_mob || !beaker)
+	var/mob/living/carbon/human/patient = catheter?.get_patient()
+	if(!patient || !beaker)
+		return PROCESS_KILL
+	if(!Adjacent(patient))
+		catheter.pull_iv()
 		return PROCESS_KILL
 
 	//SSObj fires twice as fast as SSMobs, so gotta slow down to not OD our victims.
 	if(SSobj.times_fired % 2)
 		return
 
-	if(beaker.volume > 0)
-		beaker.reagents.trans_to_mob(buckled_mob, beaker.amount_per_transfer_from_this, CHEM_BLOOD)
+	if(beaker.reagents.total_volume > 0)
+		beaker.reagents.trans_to_mob(patient, beaker.amount_per_transfer_from_this, CHEM_BLOOD)
 		queue_icon_update()
 
 /obj/structure/bed/roller/proc/remove_beaker(mob/user)
-	to_chat(user, "You detach \the [beaker] to \the [src].")
-	iv_attached = FALSE
+	to_chat(user, "You detach \the [beaker] from \the [src].")
+	catheter?.detach_iv(user)
 	beaker.dropInto(loc)
 	beaker = null
 	queue_icon_update()
@@ -285,24 +293,29 @@
 /obj/structure/bed/roller/proc/attach_iv(mob/living/carbon/human/target, mob/user)
 	if(!beaker)
 		return
-	if(do_IV_hookup(target, user, beaker))
-		iv_attached = TRUE
-		queue_icon_update()
-		START_PROCESSING(SSobj,src)
+	hook_up_iv(target, user)
 
-/obj/structure/bed/roller/proc/detach_iv(mob/living/carbon/human/target, mob/user)
-	visible_message("\The [target] is taken off the IV on \the [src].")
-	iv_attached = FALSE
+/obj/structure/bed/roller/can_connect_iv(mob/living/carbon/human/target, obj/item/reagent_containers/ivbag/new_bag)
+	return ..() && !catheter && (beaker || new_bag) && buckled_mob == target
+
+/obj/structure/bed/roller/on_iv_connected(obj/item/iv_catheter/new_catheter)
+	catheter = new_catheter
 	queue_icon_update()
-	STOP_PROCESSING(SSobj,src)
+	START_PROCESSING(SSobj, src)
+
+/obj/structure/bed/roller/on_iv_disconnected(obj/item/iv_catheter/old_catheter)
+	catheter = null
+	STOP_PROCESSING(SSobj, src)
+	if(!QDELETED(src))
+		queue_icon_update()
 
 /obj/structure/bed/roller/MouseDrop(over_object, src_location, over_location)
 	..()
 	if(!CanMouseDrop(over_object))	return
 	if(!(ishuman(usr) || isrobot(usr)))	return
 	if(over_object == buckled_mob && beaker)
-		if(iv_attached)
-			detach_iv(buckled_mob, usr)
+		if(catheter)
+			catheter.detach_iv(usr)
 		else
 			attach_iv(buckled_mob, usr)
 		return

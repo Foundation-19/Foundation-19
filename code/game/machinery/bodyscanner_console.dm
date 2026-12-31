@@ -1,5 +1,6 @@
 /obj/machinery/body_scanconsole
 	var/obj/machinery/bodyscanner/connected
+	/// Name of whoever the stored scan is of.
 	var/stored_scan_subject
 	name = "body scanner console"
 	desc = "A small terminal used to operate an adjacent body scanner, view the results of a scan, and send those results to connected medical displays."
@@ -15,7 +16,6 @@
 	machine_desc = "A small touchscreen terminal, used to operate an adjacent body scanner, as well as viewing and manipulating its readouts."
 
 	var/list/connected_displays = list()
-	var/list/data = list()
 	var/scan_data
 	// Scan-result flags: persist between UI refreshes (tgui_data is rebuilt
 	// every tick, so local-act state would be discarded instantly).
@@ -46,11 +46,12 @@
 	for(var/D in GLOB.cardinal)
 		connected = locate(/obj/machinery/bodyscanner, get_step(src, D))
 		if(connected)
+			RegisterSignal(connected, COMSIG_PARENT_QDELETING, PROC_REF(unlink_scanner))
 			break
-		RegisterSignal(connected, COMSIG_PARENT_QDELETING, PROC_REF(unlink_scanner))
 
 /obj/machinery/body_scanconsole/proc/unlink_scanner(obj/machinery/bodyscanner/scanner)
-	UnregisterSignal(scanner, COMSIG_PARENT_QDELETING)
+	if(scanner)
+		UnregisterSignal(scanner, COMSIG_PARENT_QDELETING)
 	connected = null
 
 /obj/machinery/body_scanconsole/proc/FindDisplays()
@@ -100,12 +101,19 @@
 	else
 		data["scanEnabled"] = FALSE
 
+	return data
+
+// the report only changes when someone scans or erases, so it's not rebuilt on every refresh
+/obj/machinery/body_scanconsole/tgui_static_data(mob/user)
+	var/list/data = list()
 	var/has_scan = length(scan_data) && islist(scan_data)
 	data["scan"] = has_scan
+
 	if(has_scan)
-		data["html_scan_header"] = display_medical_data_header(scan_data, user.get_skill_value(SKILL_MEDICAL))
-		data["html_scan_health"] = display_medical_data_health(scan_data, user.get_skill_value(SKILL_MEDICAL))
-		data["html_scan_body"] = display_medical_data_body(scan_data, user.get_skill_value(SKILL_MEDICAL))
+		var/skill_level = user.get_skill_value(SKILL_MEDICAL)
+		data["html_scan_header"] = display_medical_data_header(scan_data, skill_level)
+		data["html_scan_health"] = display_medical_data_health(scan_data, skill_level)
+		data["html_scan_body"] = display_medical_data_body(scan_data, skill_level)
 	else
 		data["html_scan_header"] = "<center>No scan loaded.</center>"
 		data["html_scan_health"] = "&nbsp;"
@@ -125,7 +133,7 @@
 			to_chat(usr, SPAN_WARNING("[icon2html(src, usr)]The body scanner cannot scan that lifeform."))
 			return TRUE
 		scan_data = connected.occupant.get_raw_medical_data(TRUE)
-		stored_scan_subject = connected.occupant
+		stored_scan_subject = connected.occupant.name
 		eraseEnabled = TRUE
 		printEnabled = TRUE
 		pushEnabled = TRUE
@@ -136,7 +144,8 @@
 			SPAN_ITALIC("You hear a series of beeps, followed by a deep humming sound.")
 		)
 		playsound(connected.loc, 'sounds/machines/medbayscanner.ogg', 50)
-		SStgui.update_uis(src)
+		announce_alerts()
+		update_static_data_for_all_viewers()
 		return TRUE
 
 	if(action == "print")
@@ -144,8 +153,7 @@
 			to_chat(usr, SPAN_WARNING("[icon2html(src, usr)]Error: No scan stored."))
 			return TRUE
 		new /obj/item/paper/bodyscan(loc, "Printout error.", "Body scan report - [stored_scan_subject]", scan_data)
-		var/obj/item/organ/internal/heart/heart_organ = connected.occupant?.internal_organs_by_name[BP_HEART]
-		if(istype(heart_organ) && (heart_organ.SCP?.designation == "3349-1"))
+		if(scan_data["scp3349_heartbeat"]) // from the stored scan; whoever lies in the scanner by now may be someone else
 			new /obj/item/paper/scp3349_ekg(loc, "<img src = scp3349_ekg.png>", "EKG report - [stored_scan_subject]")
 		return TRUE
 
@@ -168,8 +176,16 @@
 		eraseEnabled = FALSE
 		printEnabled = FALSE
 		pushEnabled = FALSE
-		SStgui.update_uis(src)
+		update_static_data_for_all_viewers()
 		return TRUE
+
+// reads out what needs attention in the stored scan
+/obj/machinery/body_scanconsole/proc/announce_alerts()
+	var/list/alerts = get_medical_alerts(scan_data)
+	if(length(alerts))
+		audible_message(SPAN_WARNING("<b>\The [src]</b> beeps, \"Attention. Detected: [english_list(alerts)].\""), hearing_distance = 4)
+	else
+		audible_message(SPAN_NOTICE("<b>\The [src]</b> beeps, \"No immediate threats detected.\""), hearing_distance = 4)
 
 /obj/machinery/body_scanconsole/state_transition(decl/machine_construction/default/new_state)
 	. = ..()

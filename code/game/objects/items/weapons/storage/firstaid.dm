@@ -357,6 +357,13 @@
 	startswith = list(/obj/item/reagent_containers/pill/paracetamol = 21)
 	wrapper_color = "#a2819e"
 
+/obj/item/storage/pill_bottle/lidocaine
+	name = "pill bottle (Lidocaine)"
+	desc = "Local anaesthetic. Dissolve a pill and inject it into a limb to numb that limb."
+
+	startswith = list(/obj/item/reagent_containers/pill/lidocaine = 14)
+	wrapper_color = COLOR_CYAN_BLUE
+
 /obj/item/storage/pill_bottle/assorted
 	name = "pill bottle (assorted)"
 	desc = "Commonly found on paramedics, these assorted pill bottles contain all the basics."

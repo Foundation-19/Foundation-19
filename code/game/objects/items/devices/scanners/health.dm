@@ -142,7 +142,7 @@
 	if(H.should_have_organ(BP_HEART))
 		if(H.get_blood_volume() <= 70)
 			dat += SPAN_CLASS("scan_danger","Severe blood loss detected.")
-		var/oxygenation_string = "[H.get_blood_oxygenation()]% blood oxygenation"
+		var/oxygenation_string = "[round(H.get_blood_oxygenation())]% blood oxygenation"
 		switch(H.get_blood_oxygenation())
 			if(BLOOD_VOLUME_OKAY to BLOOD_VOLUME_SAFE)
 				oxygenation_string = SPAN_CLASS("scan_notice","[oxygenation_string]")
@@ -161,7 +161,7 @@
 		dat += "[b]Blood pressure:[endb] N/A"
 
 	// Body temperature.
-	dat += "Body temperature: [H.bodytemperature-T0C]&deg;C ([H.bodytemperature*1.8-459.67]&deg;F)"
+	dat += "Body temperature: [round(H.bodytemperature - T0C, 0.1)]&deg;C ([round(H.bodytemperature * 1.8 - 459.67, 0.1)]&deg;F)"
 
 	// Radiation.
 	switch(H.radiation)
