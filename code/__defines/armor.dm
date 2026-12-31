@@ -85,6 +85,9 @@
 // share of the armor that still works on a crack
 #define ARMOR_CRACK_MULT 0.6
 
+// how much each construction level below or above trained changes the limit a repair costs
+#define ARMOR_REPAIR_SKILL_STEP 0.25
+
 // picks the impact sounds
 #define ARMOR_MATERIAL_SOFT "soft"
 #define ARMOR_MATERIAL_METAL "metal"

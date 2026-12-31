@@ -38,6 +38,8 @@
 		if (can_attach_accessory(I, user) && user.unEquip(I))
 			attach_accessory(user, I)
 		return
+	if (try_repair_armor(I, user))
+		return TRUE
 	if (length(accessories))
 		for (var/obj/item/clothing/accessory/A in accessories)
 			A.attackby(I, user)
