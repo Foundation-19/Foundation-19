@@ -33,6 +33,10 @@
 
 #define GUN_BULK_RIFLE  5
 
+// How automatic fire settles after a pause; the delay has to outlast the slowest automatic gun, or holding the trigger never builds up
+#define AUTOFIRE_RECOVERY_DELAY (0.5 SECONDS)
+#define AUTOFIRE_RECOVERY_STEP (0.1 SECONDS)
+
 #define BULLET_IMPACT_NONE  "none"
 #define BULLET_IMPACT_METAL "metal"
 #define BULLET_IMPACT_MEAT  "meat"

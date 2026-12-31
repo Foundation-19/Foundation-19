@@ -110,8 +110,10 @@
 	var/atom/autofiring_at
 	var/mob/autofiring_by
 	var/autofiring_timer
-	/// Shots fired since the trigger was pressed. Holding it walks through the firemode's burst_accuracy and dispersion lists, as a burst does.
+	/// Built up automatic fire. Each shot walks further through the firemode's burst_accuracy and dispersion lists, a pause walks back.
 	var/autofire_shots = 0
+	/// When the last automatic shot left the barrel, the recovery is counted from here.
+	var/last_autofire_shot = 0
 
 	var/codex_special_info = null	// special info shown in the codex entry
 
@@ -174,7 +176,6 @@
 /obj/item/gun/proc/clear_autofire()
 	autofiring_at = null
 	autofiring_by = null
-	autofire_shots = 0
 	if(autofiring_timer)
 		deltimer(autofiring_timer)
 		autofiring_timer = null
@@ -194,8 +195,6 @@
 	if(!.)
 		clear_autofire()
 	else if(can_autofire())
-		if(world.time >= next_fire_time) // this tick fires a round
-			autofire_shots++
 		autofiring_by.setDir(get_dir(src, autofiring_at))
 		Fire(autofiring_at, autofiring_by, null, (get_dist(autofiring_at, autofiring_by) <= 1), FALSE, FALSE, TRUE)
 
@@ -488,8 +487,11 @@
 	if(!istype(P))
 		return //default behaviour only applies to true projectiles
 
-	// Held-down automatic fire climbs the same accuracy and dispersion steps as a burst; each autofire pull is a burst of 1
-	if(autofiring_by == user)
+	// Automatic fire climbs the same accuracy and dispersion steps as a burst; letting go of the trigger only helps after a pause
+	if(autofire_enabled)
+		var/recovered = max(0, floor((world.time - last_autofire_shot - AUTOFIRE_RECOVERY_DELAY) / AUTOFIRE_RECOVERY_STEP))
+		autofire_shots = min(max(0, autofire_shots - recovered) + 1, max(length(burst_accuracy), length(dispersion)))
+		last_autofire_shot = world.time
 		burst = max(burst, autofire_shots)
 	var/acc_mod = burst_accuracy[min(burst, burst_accuracy.len)]
 	var/disp_mod = dispersion[min(burst, dispersion.len)]
