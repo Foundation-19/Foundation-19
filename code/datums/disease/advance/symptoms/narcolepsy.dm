@@ -37,7 +37,7 @@ Bonus
 		suppress_warning = TRUE
 	if(A.properties["transmittable"] >= 4) //yawning (mostly just some copy+pasted code from sneezing, with a few tweaks)
 		yawning = TRUE
-	if(A.properties["stage_speed"] >= 10) //act more often
+	if(A.properties["stage_rate"] >= 10) //act more often
 		symptom_delay_min = 10
 		symptom_delay_max = 20
 
