@@ -209,6 +209,12 @@
 	///Stops players spamming emotes, see [EMOTE_COOLDOWN]
 	COOLDOWN_DECLARE(emote_spam_cooldown)
 
+	///Keeps voice sounds from overlapping, see [VOICE_SOUND_COOLDOWN]. The emote text still shows
+	COOLDOWN_DECLARE(voice_sound_cooldown)
+
+	///Spaces out emotes forced by pain, see [PAIN_EMOTE_COOLDOWN]
+	COOLDOWN_DECLARE(pain_emote_cooldown)
+
 	var/datum/player_panel/mob_panel
 
 	var/list/datum/action/actions = list()
