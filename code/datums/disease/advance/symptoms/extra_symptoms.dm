@@ -20,10 +20,10 @@
 /datum/symptom/chills/Start(datum/disease/advance/A)
 	if(!..())
 		return
-	if(A.properties["stage_speed"] >= 5)
+	if(A.properties["stage_rate"] >= 5)
 		power = 1.5
 		unsafe = TRUE
-	if(A.properties["stage_speed"] >= 10)
+	if(A.properties["stage_rate"] >= 10)
 		power = 2.5
 
 /datum/symptom/chills/Activate(datum/disease/advance/A)
@@ -59,7 +59,7 @@
 /datum/symptom/hallucigen/Start(datum/disease/advance/A)
 	if(!..())
 		return
-	if(A.properties["stage_speed"] >= 7)
+	if(A.properties["stage_rate"] >= 7)
 		power = 2
 
 /datum/symptom/hallucigen/Activate(datum/disease/advance/A)
