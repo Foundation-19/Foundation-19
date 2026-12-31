@@ -49,8 +49,7 @@
 
 		if(WIRE_BORG_CAMERA)
 			if(!isnull(R.camera) && R.camera.can_use() && !R.scrambledcodes)
-				R.visible_message("[R]'s camera lense focuses loudly.")
-				to_chat(R, "Your camera lense focuses loudly.")
+				R.visible_message("[R]'s camera lense focuses loudly.", "Your camera lense focuses loudly.")
 
 		if(WIRE_BORG_LOCKED)
 			R.SetLockdown(!R.lockcharge) // Toggle

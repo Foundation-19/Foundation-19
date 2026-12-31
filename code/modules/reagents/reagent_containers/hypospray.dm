@@ -40,7 +40,12 @@
 
 	if (allow == INJECTION_PORT)
 		if(M != user)
-			user.visible_message(SPAN_WARNING("\The [user] begins hunting for an injection port on \the [M]'s suit!"))
+			user.visible_message(
+				SPAN_WARNING("\The [user] begins hunting for an injection port on \the [M]'s suit!"),
+				SPAN_WARNING("You begin hunting for an injection port on \the [M]'s suit!"),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_WARNING("\The [user] begins hunting for an injection port on your suit!"), VISIBLE_MESSAGE)
 		else
 			to_chat(user, SPAN_NOTICE("You begin hunting for an injection port on your suit."))
 		if(!user.do_skilled(INJECTION_PORT_DELAY, SKILL_MEDICAL, M))
@@ -50,20 +55,35 @@
 	user.do_attack_animation(M)
 
 	if(user != M && !M.incapacitated() && time) // you're injecting someone else who is concious, so apply the device's intrisic delay
-		to_chat(user, SPAN_WARNING("\The [user] is trying to inject \the [M] with \the [name]."))
+		user.visible_message(
+			SPAN_WARNING("\The [user] is trying to inject \the [M] with \the [name]."),
+			SPAN_WARNING("You are trying to inject \the [M] with \the [name]."),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_WARNING("\The [user] is trying to inject you with \the [name]."), VISIBLE_MESSAGE)
 		if(!user.do_skilled(time, SKILL_MEDICAL, M))
 			return
 
 	if(single_use && reagents.total_volume <= 0) // currently only applies to autoinjectors
 		atom_flags &= ~ATOM_FLAG_OPEN_CONTAINER // Prevents autoinjectors to be refilled.
 
-	to_chat(user, SPAN_NOTICE("You inject [M] with [src]."))
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
 		H.custom_pain(SPAN_WARNING("You feel a tiny prick!"), 1, TRUE, H.get_organ(user.zone_sel.selecting))
 
 	playsound(src, 'sounds/effects/hypospray.ogg',25)
-	user.visible_message(SPAN_WARNING("[user] injects [M] with [src]."))
+	if(user == M)
+		user.visible_message(
+			SPAN_WARNING("[user] injects [user.p_themself()] with [src]."),
+			SPAN_NOTICE("You inject yourself with [src].")
+		)
+	else
+		user.visible_message(
+			SPAN_WARNING("[user] injects [M] with [src]."),
+			SPAN_NOTICE("You inject [M] with [src]."),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_WARNING("[user] injects you with [src]."), VISIBLE_MESSAGE)
 
 	if(M.reagents)
 		var/should_admin_log = reagents.should_admin_log()

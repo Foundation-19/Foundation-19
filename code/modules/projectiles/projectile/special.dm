@@ -106,8 +106,11 @@
 			if(prob(15))
 				H.apply_damage((rand(30,80)),IRRADIATE, damage_flags = DAM_DISPERSED)
 				H.Weaken(5)
-				for (var/mob/V in viewers(src))
-					V.show_message(SPAN_WARNING("[M] writhes in pain as \his vacuoles boil."), 3, SPAN_WARNING("You hear the crunching of leaves."), 2)
+				M.visible_message(
+					SPAN_WARNING("[M] writhes in pain as [M.p_their()] vacuoles boil."),
+					SPAN_WARNING("You writhe in pain as your vacuoles boil."),
+					SPAN_WARNING("You hear the crunching of leaves.")
+				)
 			if(prob(35))
 				if(prob(80))
 					randmutb(M)

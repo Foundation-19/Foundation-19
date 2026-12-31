@@ -80,14 +80,20 @@
 	if(!T)
 		to_chat(user, SPAN_WARNING("The suitcase appears empty!"))
 		return
-	user.visible_message(SPAN_NOTICE("\The [user] begins to try to climb into [src]!"))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] begins to try to climb into [src]!"),
+		SPAN_NOTICE("You begin to try to climb into [src]!")
+	)
 	if(!do_after(user, 2 SECONDS))
 		return
 	user.drop_from_inventory(src, get_turf(user))
 	user.forceMove(T)
 	playsound(src, pick(enter_point.climbsounds), 50)
 	playsound(enter_point, pick(enter_point.climbsounds), 50)
-	visible_message(SPAN_WARNING("The [user] has opened the [src] and climbed down into it!"))
+	user.visible_message(
+		SPAN_WARNING("The [user] has opened the [src] and climbed down into it!"),
+		SPAN_WARNING("You open \the [src] and climb down into it!")
+	)
 	explorations++
 	dimension_depth = 1
 	dimension_stability = max(0, dimension_stability - 5)

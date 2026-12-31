@@ -5,6 +5,7 @@
 	spell_flags = 0
 	invocation_type = INVOKE_NONE
 	show_message = " snaps their fingers."
+	self_show_message = " snap your fingers."
 	spell_delay = 50
 	hud_state = "gen_ice"
 	cast_sound = 'sounds/magic/summonitems_generic.ogg'

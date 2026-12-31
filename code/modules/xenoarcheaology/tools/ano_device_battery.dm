@@ -194,9 +194,21 @@
 	if(activated && inserted_battery.battery_effect.effect == EFFECT_TOUCH && !isnull(inserted_battery))
 		inserted_battery.battery_effect.DoEffectTouch(M)
 		inserted_battery.use_power(energy_consumed_on_touch)
-		user.visible_message(SPAN_NOTICE("[user] taps [M] with [src], and it shudders on contact."))
+		user.visible_message(
+			SPAN_NOTICE("[user] taps [M] with [src], and it shudders on contact."),
+			SPAN_NOTICE("You tap [M] with [src], and it shudders on contact."),
+			exclude_mobs = M == user ? null : list(M)
+		)
+		if(M != user)
+			M.show_message(SPAN_NOTICE("[user] taps you with [src], and it shudders on contact."), VISIBLE_MESSAGE)
 	else
-		user.visible_message(SPAN_NOTICE("[user] taps [M] with [src], but nothing happens."))
+		user.visible_message(
+			SPAN_NOTICE("[user] taps [M] with [src], but nothing happens."),
+			SPAN_NOTICE("You tap [M] with [src], but nothing happens."),
+			exclude_mobs = M == user ? null : list(M)
+		)
+		if(M != user)
+			M.show_message(SPAN_NOTICE("[user] taps you with [src], but nothing happens."), VISIBLE_MESSAGE)
 
 	if(inserted_battery.battery_effect)
 		admin_attack_log(user, M, "Tapped their victim with \a [src] (EFFECT: [inserted_battery.battery_effect.name])", "Was tapped by \a [src] (EFFECT: [inserted_battery.battery_effect.name])", "used \a [src] (EFFECT: [inserted_battery.battery_effect.name]) to tap")

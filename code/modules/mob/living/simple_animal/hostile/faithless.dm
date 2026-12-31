@@ -12,9 +12,9 @@
 	maxHealth = 50
 	health = 50
 
-	response_help = "passes through"
-	response_disarm = "shoves"
-	response_harm = "hits"
+	response_help = "passed through"
+	response_disarm = "shoved"
+	response_harm = "hit"
 
 	attack_armor_pen = 5	//It's a horror from beyond, I ain't gotta explain 5 AP
 
@@ -43,7 +43,7 @@
 		var/mob/living/L = A
 		if(prob(12))
 			L.Weaken(3)
-			L.visible_message(SPAN_DANGER("\the [src] knocks down \the [L]!"))
+			L.visible_message(SPAN_DANGER("\The [src] knocks down \the [L]!"), SPAN_DANGER("\The [src] knocks you down!"))
 
 // Strong Variant
 /mob/living/simple_animal/hostile/faithless/strong

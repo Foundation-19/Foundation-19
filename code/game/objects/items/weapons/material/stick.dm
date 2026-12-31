@@ -29,7 +29,13 @@
 /obj/item/material/stick/attack(mob/M, mob/user)
 	if(user != M && user.a_intent == I_HELP)
 		//Playful poking is its own thing
-		user.visible_message(SPAN_NOTICE("[user] pokes [M] with [src]."), SPAN_NOTICE("You poke [M] with [src]."))
+		user.visible_message(
+			SPAN_NOTICE("[user] pokes [M] with [src]."),
+			SPAN_NOTICE("You poke [M] with [src]."),
+			exclude_mobs = M == user ? null : list(M)
+		)
+		if(M != user)
+			M.show_message(SPAN_NOTICE("[user] pokes you with [src]."), VISIBLE_MESSAGE)
 		//Consider adding a check to see if target is dead
 		user.setClickCooldown(CLICK_CD_ATTACK)
 		user.do_attack_animation(M)

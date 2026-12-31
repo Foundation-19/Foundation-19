@@ -95,18 +95,24 @@
 	else if(((world.time - effect_cooldown_counter) > effect_cooldown) || abs((world.time - effect_cooldown_counter) - effect_cooldown) < 0.1 SECONDS)
 		H.Stun(60)
 		if(prob(60) && H.getBruteLoss())
-			H.visible_message(SPAN_WARNING("[H] smears [H.p_their()] blood on \"[name]\", writing musical notes..."))
+			H.visible_message(
+				SPAN_WARNING("[H] smears [H.p_their()] blood on \"[name]\", writing musical notes..."),
+				SPAN_WARNING("You smear your blood on \"[name]\", writing musical notes...")
+			)
 		else if(prob(50))
-			H.visible_message(SPAN_DANGER("[H] rips into [H.p_their()] own flesh and covers [H.p_their()] hands in blood!"))
+			H.visible_message(
+				SPAN_DANGER("[H] rips into [H.p_their()] own flesh and covers [H.p_their()] hands in blood!"),
+				SPAN_DANGER("You rip into your own flesh and cover your hands in blood!")
+			)
 			H.emote("scream")
 			H.apply_damage(25, BRUTE, prob(50) ? BP_L_ARM : BP_R_ARM)
 			H.drip(50)
 		else if(prob(30))
 			if(prob(50))
-				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and sighs dejectedly."))
+				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and sighs dejectedly."), SPAN_NOTICE("You look at the \"[name]\" and sigh dejectedly."))
 				playsound(H, "sounds/voice/emotes/sigh_[gender2text(H.gender)].ogg", 100)
 			else
-				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and cries."))
+				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and cries."), SPAN_NOTICE("You look at the \"[name]\" and cry."))
 				playsound(H, "sounds/voice/emotes/[gender2text(H.gender)]_cry[pick(list("1","2"))].ogg", 100)
 		effect_cooldown_counter = world.time
 	if(!H || H.stat == UNCONSCIOUS)
@@ -117,18 +123,24 @@
 	else if(((world.time - effect_cooldown_counter) > effect_cooldown) || abs((world.time - effect_cooldown_counter) - effect_cooldown) < 0.1 SECONDS)
 		H.Stun(60)
 		if(prob(60) && H.getBruteLoss())
-			H.visible_message(SPAN_WARNING("[H] smears [H.p_their()] blood on \"[name]\", writing musical notes..."))
+			H.visible_message(
+				SPAN_WARNING("[H] smears [H.p_their()] blood on \"[name]\", writing musical notes..."),
+				SPAN_WARNING("You smear your blood on \"[name]\", writing musical notes...")
+			)
 		else if(prob(50))
-			H.visible_message(SPAN_DANGER("[H] rips into [H.p_their()] own flesh and covers [H.p_their()] hands in blood!"))
+			H.visible_message(
+				SPAN_DANGER("[H] rips into [H.p_their()] own flesh and covers [H.p_their()] hands in blood!"),
+				SPAN_DANGER("You rip into your own flesh and cover your hands in blood!")
+			)
 			H.emote("scream")
 			H.apply_damage(25, BRUTE, prob(50) ? BP_L_ARM : BP_R_ARM)
 			H.drip(50)
 		else if(prob(30))
 			if(prob(50))
-				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and sighs dejectedly."))
+				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and sighs dejectedly."), SPAN_NOTICE("You look at the \"[name]\" and sigh dejectedly."))
 				playsound(H, "sounds/voice/emotes/sigh_[gender2text(H.gender)].ogg", 100)
 			else
-				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and cries."))
+				H.visible_message(SPAN_NOTICE("[H] looks at the \"[name]\" and cries."), SPAN_NOTICE("You look at the \"[name]\" and cry."))
 				playsound(H, "sounds/voice/emotes/[gender2text(H.gender)]_cry[pick(list("1","2"))].ogg", 100)
 		effect_cooldown_counter = world.time
 

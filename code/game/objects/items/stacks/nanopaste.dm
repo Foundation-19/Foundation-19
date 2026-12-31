@@ -19,8 +19,13 @@
 			R.adjustFireLoss(-15)
 			R.updatehealth()
 			use(1)
-			user.visible_message(SPAN_NOTICE("\The [user] applied some [src] on [R]'s damaged areas."),\
-				SPAN_NOTICE("You apply some [src] at [R]'s damaged areas."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] applied some [src] on [R]'s damaged areas."),
+				SPAN_NOTICE("You apply some [src] on [R]'s damaged areas."),
+				exclude_mobs = R == user ? null : list(R)
+			)
+			if(R != user)
+				R.show_message(SPAN_NOTICE("\The [user] applied some [src] on your damaged areas."), VISIBLE_MESSAGE)
 		else
 			to_chat(user, SPAN_NOTICE("All [R]'s systems are nominal."))
 
@@ -44,5 +49,10 @@
 				S.heal_damage(15, 15, robo_repair = 1)
 				H.updatehealth()
 				use(1)
-				user.visible_message(SPAN_NOTICE("\The [user] applies some nanite paste on [user != M ? "[M]'s [S.name]" : "[S]"] with [src]."),\
-				SPAN_NOTICE("You apply some nanite paste on [user == M ? "your" : "[M]'s"] [S.name]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] applies some nanite paste on [user == M ? user.p_their() : "\the [M]'s"] [S.name] with \the [src]."),
+					SPAN_NOTICE("You apply some nanite paste on [user == M ? "your" : "[M]'s"] [S.name]."),
+					exclude_mobs = M == user ? null : list(M)
+				)
+				if(M != user)
+					M.show_message(SPAN_NOTICE("\The [user] applies some nanite paste on your [S.name] with \the [src]."), VISIBLE_MESSAGE)

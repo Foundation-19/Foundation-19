@@ -18,10 +18,20 @@
 		to_chat(usr, SPAN_WARNING("You can't give someone a grab."))
 		return
 
-	usr.visible_message(SPAN_NOTICE("\The [usr] holds out \the [I] to \the [target]."), SPAN_NOTICE("You hold out \the [I] to \the [target], waiting for them to accept it."))
+	usr.visible_message(
+		SPAN_NOTICE("\The [usr] holds out \the [I] to \the [target]."),
+		SPAN_NOTICE("You hold out \the [I] to \the [target], waiting for them to accept it."),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_NOTICE("\The [usr] holds out \the [I] to you."), VISIBLE_MESSAGE)
 
 	if(alert(target,"[usr] wants to give you \a [I]. Will you accept it?",,"Yes","No") == "No")
-		target.visible_message(SPAN_NOTICE("\The [usr] tried to hand \the [I] to \the [target], but \the [target] didn't want it."))
+		target.visible_message(
+			SPAN_NOTICE("\The [usr] tried to hand \the [I] to \the [target], but \the [target] didn't want it."),
+			SPAN_NOTICE("\The [usr] tried to hand \the [I] to you, but you didn't want it."),
+			exclude_mobs = list(usr)
+		)
+		usr.show_message(SPAN_NOTICE("You tried to hand \the [I] to \the [target], but \the [target] didn't want it."), VISIBLE_MESSAGE)
 		return
 
 	if(!I) return
@@ -43,4 +53,9 @@
 
 	if(usr.unEquip(I))
 		target.put_in_hands(I) // If this fails it will just end up on the floor, but that's fitting for things like dionaea.
-		usr.visible_message(SPAN_NOTICE("\The [usr] handed \the [I] to \the [target]."), SPAN_NOTICE("You give \the [I] to \the [target]."))
+		usr.visible_message(
+			SPAN_NOTICE("\The [usr] handed \the [I] to \the [target]."),
+			SPAN_NOTICE("You give \the [I] to \the [target]."),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_NOTICE("\The [usr] handed \the [I] to you."), VISIBLE_MESSAGE)

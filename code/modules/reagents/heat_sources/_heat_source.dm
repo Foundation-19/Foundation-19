@@ -106,7 +106,7 @@
 			to_chat(user, SPAN_WARNING("Turn \the [src] off first!"))
 		else
 			anchored = !anchored
-			visible_message(SPAN_NOTICE("\The [user] [anchored ? "secured" : "unsecured"] \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] [anchored ? "secures" : "unsecures"] \the [src]."), SPAN_NOTICE("You [anchored ? "secure" : "unsecure"] \the [src]."))
 			playsound(src.loc, 'sounds/items/Ratchet.ogg', 75, 1)
 		return
 
@@ -118,7 +118,7 @@
 				else if(user.unEquip(thing))
 					thing.forceMove(src)
 					container = thing
-					visible_message(SPAN_NOTICE("\The [user] places \the [container] on \the [src]."))
+					user.visible_message(SPAN_NOTICE("\The [user] places \the [container] on \the [src]."), SPAN_NOTICE("You place \the [container] on \the [src]."))
 					update_icon()
 				return
 		to_chat(user, SPAN_WARNING("\The [src] cannot accept \the [thing]."))

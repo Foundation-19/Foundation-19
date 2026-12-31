@@ -538,9 +538,15 @@ update_flag
 
 	if (!isWrench(W) && !istype(W, /obj/item/tank) && !istype(W, /obj/item/device/scanner/gas) && !istype(W, /obj/item/modular_computer/pda))
 		if (W.force < 5 || W.damtype != BRUTE)
-			visible_message(SPAN_WARNING("\The [user] hits \the [src] with \the [W], but it bounces off!"))
+			user.visible_message(
+				SPAN_WARNING("\The [user] hits \the [src] with \the [W], but it bounces off!"),
+				SPAN_WARNING("You hit \the [src] with \the [W], but it bounces off!")
+			)
 		else
-			visible_message(SPAN_DANGER("\The [user] hits \the [src] with \the [W]!"))
+			user.visible_message(
+				SPAN_DANGER("\The [user] hits \the [src] with \the [W]!"),
+				SPAN_DANGER("You hit \the [src] with \the [W]!")
+			)
 			health -= W.force
 			healthcheck()
 		user.do_attack_animation(src)

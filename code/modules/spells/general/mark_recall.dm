@@ -71,7 +71,7 @@
 
 /obj/effect/cleanable/wizard_mark/attack_hand(mob/user)
 	if(user == spell.holder)
-		user.visible_message("\The [user] mutters an incantation and \the [src] disappears!")
+		user.visible_message("\The [user] mutters an incantation and \the [src] disappears!", "You mutter an incantation and \the [src] disappears!")
 		qdel(src)
 	..()
 

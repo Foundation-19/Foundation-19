@@ -56,12 +56,12 @@
 	if(usr.incapacitated()) return
 
 	if(kickstand)
-		usr.visible_message("\The [usr] puts up \the [src]'s kickstand.")
+		usr.visible_message("\The [usr] puts up \the [src]'s kickstand.", "You put up \the [src]'s kickstand.")
 	else
 		if(istype(src.loc,/turf/space))
 			to_chat(usr, SPAN_WARNING(" You don't think kickstands work in space..."))
 			return
-		usr.visible_message("\The [usr] puts down \the [src]'s kickstand.")
+		usr.visible_message("\The [usr] puts down \the [src]'s kickstand.", "You put down \the [src]'s kickstand.")
 		if(pulledby)
 			pulledby.stop_pulling()
 
@@ -111,7 +111,7 @@
 			if(engine)
 				to_chat(user, SPAN_WARNING("There is already an engine block in \the [src]."))
 				return 1
-			user.visible_message(SPAN_WARNING("\The [user] installs \the [W] into \the [src]."))
+			user.visible_message(SPAN_WARNING("\The [user] installs \the [W] into \the [src]."), SPAN_WARNING("You install \the [W] into \the [src]."))
 			load_engine(W)
 			return
 		else if(engine && engine.attackby(W,user))
@@ -137,7 +137,7 @@
 		return
 	if(user.incapacitated())
 		unload(user)
-		visible_message(SPAN_WARNING("\The [user] falls off \the [src]!"))
+		user.visible_message(SPAN_WARNING("\The [user] falls off \the [src]!"), SPAN_WARNING("You fall off \the [src]!"))
 		return
 	return Move(get_step(src, direction))
 

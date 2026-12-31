@@ -6,9 +6,9 @@
 	icon_living = "goose"
 	icon_dead = "goose_dead"
 	speak_emote = list("honks")
-	response_help =  "pets"
-	response_disarm = "gently pushes aside"
-	response_harm = "strikes"
+	response_help =  "petted"
+	response_disarm = "gently pushed aside"
+	response_harm = "struck"
 	health = 45
 	maxHealth = 45
 	natural_weapon = /obj/item/natural_weapon/goosefeet

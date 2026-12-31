@@ -320,7 +320,7 @@ Class Procs:
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		if(H.getBrainLoss() >= 55)
-			visible_message(SPAN_WARNING("[H] stares cluelessly at \the [src]."))
+			H.visible_message(SPAN_WARNING("[H] stares cluelessly at \the [src]."), SPAN_WARNING("You stare cluelessly at \the [src]."))
 			return TRUE
 		else if(prob(H.getBrainLoss()))
 			to_chat(user, SPAN_WARNING("You momentarily forget how to use \the [src]."))

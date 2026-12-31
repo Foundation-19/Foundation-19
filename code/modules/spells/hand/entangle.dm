@@ -16,6 +16,7 @@
 	hud_state = "wiz_entangle"
 	cast_sound = 'sounds/magic/staff_door.ogg'
 	show_message = " points towards the ground, causing plants to erupt"
+	self_show_message = " point towards the ground, causing plants to erupt"
 	var/datum/seed/seed
 
 	spell_cost = 2
@@ -44,7 +45,10 @@
 
 	P.buckle_mob(M)
 	M.setDir(pick(GLOB.cardinal))
-	M.visible_message(SPAN_DANGER("[P] appear from the floor, spinning around \the [M] tightly!"))
+	M.visible_message(
+		SPAN_DANGER("[P] appear from the floor, spinning around \the [M] tightly!"),
+		SPAN_DANGER("[P] appear from the floor, spinning around you tightly!")
+	)
 	return ..()
 
 /datum/spell/hand/charges/entangle/ImproveSpellPower()

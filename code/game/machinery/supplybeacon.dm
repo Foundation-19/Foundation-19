@@ -8,13 +8,13 @@
 	var/deploy_time = 4 SECONDS
 
 /obj/item/supply_beacon/attack_self(mob/user)
-	user.visible_message(SPAN_NOTICE("\The [user] begins setting up \the [src]."))
+	user.visible_message(SPAN_NOTICE("\The [user] begins setting up \the [src]."), SPAN_NOTICE("You begin setting up \the [src]."))
 	if(!do_after(user, deploy_time, src, bonus_percentage = 25))
 		return
 	if(!user.unEquip(src))
 		return
 	var/obj/S = new deploy_path(get_turf(user))
-	user.visible_message(SPAN_NOTICE("\The [user] deploys \the [S]."))
+	user.visible_message(SPAN_NOTICE("\The [user] deploys \the [S]."), SPAN_NOTICE("You deploy \the [S]."))
 	qdel(src)
 
 /obj/machinery/power/supply_beacon
@@ -42,7 +42,7 @@
 			to_chat(user, SPAN_WARNING("This device must be placed over an exposed cable."))
 			return
 		anchored = !anchored
-		user.visible_message(SPAN_NOTICE("\The [user] [anchored ? "secures" : "unsecures"] \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] [anchored ? "secures" : "unsecures"] \the [src]."), SPAN_NOTICE("You [anchored ? "secure" : "unsecure"] \the [src]."))
 		playsound(src.loc, 'sounds/items/Ratchet.ogg', 50, 1)
 		return
 	return ..()

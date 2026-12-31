@@ -231,7 +231,10 @@
 
 /obj/item/organ/internal/voxstack/removed()
 	var/obj/item/organ/external/head = owner.get_organ(parent_organ)
-	owner.visible_message(SPAN_DANGER("\The [src] rips gaping holes in \the [owner]'s [head.name] as it is torn loose!"))
+	owner.visible_message(
+		SPAN_DANGER("\The [src] rips gaping holes in \the [owner]'s [head.name] as it is torn loose!"),
+		SPAN_DANGER("\The [src] rips gaping holes in your [head.name] as it is torn loose!")
+	)
 	head.take_external_damage(rand(15,20))
 	for(var/obj/item/organ/internal/O in head.contents)
 		O.take_internal_damage(rand(30,70))
@@ -242,7 +245,7 @@
 	if(owner.mind && owner.ckey) //Someone is already in this body!
 		if(owner.mind == backup) // Oh, it's the same mind in the backup. Someone must've spammed the 'Start Procedure' button in a panic.
 			return
-		owner.visible_message(SPAN_DANGER("\The [owner] spasms violently!"))
+		owner.visible_message(SPAN_DANGER("\The [owner] spasms violently!"), SPAN_DANGER("You spasm violently!"))
 		if(prob(66))
 			to_chat(owner, SPAN_DANGER("You fight off the invading tendrils of another mind, holding onto your own body!"))
 			return

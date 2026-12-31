@@ -18,7 +18,7 @@
 		return
 
 	to_chat(user, SPAN_INFO("You can see... everything!")) // This never actually happens.
-	visible_message(SPAN_DANGER("[user] stares into [src], their eyes glazing over."))
+	user.visible_message(SPAN_DANGER("[user] stares into [src], their eyes glazing over."), SPAN_DANGER("You stare into [src], your eyes glazing over."))
 
 	user.teleop = user.ghostize(1)
 	announce_ghost_joinleave(user.teleop, 1, "You feel that they used a powerful artifact to [pick("invade","disturb","disrupt","infest","taint","spoil","blight")] this place with their presence.")

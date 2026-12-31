@@ -72,7 +72,7 @@
 
 /obj/machinery/optable/physical_attack_hand(mob/user)
 	if(MUTATION_HULK in user.mutations)
-		visible_message(SPAN_DANGER("\The [usr] destroys \the [src]!"))
+		usr.visible_message(SPAN_DANGER("\The [usr] destroys \the [src]!"), SPAN_DANGER("You destroy \the [src]!"))
 		src.set_density(0)
 		qdel(src)
 		return TRUE
@@ -82,7 +82,10 @@
 		return TRUE
 
 	if(user != victim && !suppressing) // Skip checks if you're doing it to yourself or turning it off, this is an anti-griefing mechanic more than anything.
-		user.visible_message(SPAN_WARNING("\The [user] begins switching on \the [src]'s neural suppressor."))
+		user.visible_message(
+			SPAN_WARNING("\The [user] begins switching on \the [src]'s neural suppressor."),
+			SPAN_WARNING("You begin switching on \the [src]'s neural suppressor.")
+		)
 		if(!do_after(user, 4 SECONDS, src, bonus_percentage = 25))
 			return TRUE
 		if(!victim)
@@ -90,7 +93,10 @@
 			return TRUE
 
 	suppressing = !suppressing
-	user.visible_message(SPAN_NOTICE("\The [user] switches [suppressing ? "on" : "off"] \the [src]'s neural suppressor."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] switches [suppressing ? "on" : "off"] \the [src]'s neural suppressor."),
+		SPAN_NOTICE("You switch [suppressing ? "on" : "off"] \the [src]'s neural suppressor.")
+	)
 	if (victim.stat == UNCONSCIOUS)
 		to_chat(victim, SPAN_NOTICE(SPAN_BOLD("... [pick("good feeling", "white light", "pain fades away", "safe now")] ...")))
 	return TRUE
@@ -136,7 +142,8 @@
 	if (C == user)
 		user.visible_message("[user] climbs on \the [src].","You climb on \the [src].")
 	else
-		visible_message(SPAN_NOTICE("\The [C] has been laid on \the [src] by [user]."))
+		user.visible_message(SPAN_NOTICE("\The [user] lays \the [C] on \the [src]."), SPAN_NOTICE("You lay \the [C] on \the [src]."), exclude_mobs = list(C))
+		C.show_message(SPAN_NOTICE("\The [user] lays you on \the [src]."), VISIBLE_MESSAGE)
 	if (C.client)
 		C.client.perspective = EYE_PERSPECTIVE
 		C.client.eye = src

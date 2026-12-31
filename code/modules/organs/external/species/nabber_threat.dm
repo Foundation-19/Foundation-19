@@ -24,7 +24,9 @@
 					return
 				else if(message == "Yes")
 					owner.visible_message("<span class='warning'>[owner]'s skin shifts to a deep red colour with dark chevrons running down in an almost hypnotic \
-						pattern. Standing tall, \he strikes, sharp spikes aimed at those threatening \him, claws whooshing through the air past them.</span>")
+						pattern. Standing tall, \he strikes, sharp spikes aimed at those threatening \him, claws whooshing through the air past them.</span>", \
+						"<span class='warning'>Your skin shifts to a deep red colour with dark chevrons running down in an almost hypnotic \
+						pattern. Standing tall, you strike, sharp spikes aimed at those threatening you, claws whooshing through the air past them.</span>")
 				playsound(owner.loc, 'sounds/effects/angrybug.ogg', 60, 0)
 				owner.skin_state = SKIN_THREAT
 				owner.update_skin()

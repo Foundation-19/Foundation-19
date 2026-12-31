@@ -739,7 +739,10 @@
 		if(incapacitated())
 			to_chat(src, SPAN_WARNING("You cannot do that right now."))
 			return
-		visible_message(SPAN_DANGER("\The [src] starts sticking a finger down [p_their()] own throat. It looks like [p_they()] [p_are()] trying to throw up!"))
+		visible_message(
+			SPAN_DANGER("\The [src] starts sticking a finger down [p_their()] own throat. It looks like [p_they()] [p_are()] trying to throw up!"),
+			SPAN_DANGER("You start sticking a finger down your own throat, trying to throw up!")
+		)
 		if(!do_after(src, 3 SECONDS))
 			return
 		timevomit = max(timevomit, 5)
@@ -1069,7 +1072,13 @@
 					user.put_in_active_hand(S)
 					removed_splint = 1
 	if(removed_splint)
-		user.visible_message(SPAN_DANGER("\The [user] removes \the [src]'s splints!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] removes \the [src]'s splints!"),
+			SPAN_DANGER("You remove \the [src]'s splints!"),
+			exclude_mobs = src == user ? null : list(src)
+		)
+		if(src != user)
+			show_message(SPAN_DANGER("\The [user] removes your splints!"), VISIBLE_MESSAGE)
 	else
 		to_chat(user, SPAN_WARNING("\The [src] has no splints that can be removed."))
 	remove_verb(src, /mob/living/carbon/human/proc/remove_splints)
@@ -1087,8 +1096,12 @@
 	if(usr == src)
 		self = 1
 	if(!self)
-		usr.visible_message(SPAN_NOTICE("[usr] kneels down, puts \his hand on [src]'s wrist and begins counting their pulse."),\
-		"You begin counting [src]'s pulse")
+		usr.visible_message(
+			SPAN_NOTICE("[usr] kneels down, puts \his hand on [src]'s wrist and begins counting their pulse."),
+			"You begin counting [src]'s pulse",
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_NOTICE("[usr] kneels down, puts \his hand on your wrist and begins counting your pulse."), VISIBLE_MESSAGE)
 	else
 		usr.visible_message(SPAN_NOTICE("[usr] begins counting their pulse."),\
 		"You begin counting your pulse.")
@@ -1513,18 +1526,24 @@
 	if(self)
 		fail_prob += U.skill_fail_chance(SKILL_MEDICAL, 20, SKILL_EXPERIENCED, 1)
 	if(prob(fail_prob))
-		visible_message( \
-		SPAN_DANGER("[U] pops [self ? "[p_their()]" : "[S]'s"] [current_limb.joint] in the WRONG place!"), \
-		SPAN_DANGER("[self ? "You pop" : "[U] pops"] your [current_limb.joint] in the WRONG place!") \
+		U.visible_message(
+			SPAN_DANGER("[U] pops [self ? "[p_their()]" : "[S]'s"] [current_limb.joint] in the WRONG place!"),
+			SPAN_DANGER("You pop [self ? "your" : "[S]'s"] [current_limb.joint] in the WRONG place!"),
+			exclude_mobs = self ? null : list(S)
 		)
+		if(!self)
+			S.show_message(SPAN_DANGER("[U] pops your [current_limb.joint] in the WRONG place!"), VISIBLE_MESSAGE)
 		current_limb.add_pain(30)
 		current_limb.take_external_damage(5)
 		shock_stage += 20
 	else
-		visible_message( \
-		SPAN_DANGER("[U] pops [self ? "[p_their()]" : "[S]'s"] [current_limb.joint] back in!"), \
-		SPAN_DANGER("[self ? "You pop" : "[U] pops"] your [current_limb.joint] back in!") \
+		U.visible_message(
+			SPAN_DANGER("[U] pops [self ? "[p_their()]" : "[S]'s"] [current_limb.joint] back in!"),
+			SPAN_DANGER("You pop [self ? "your" : "[S]'s"] [current_limb.joint] back in!"),
+			exclude_mobs = self ? null : list(S)
 		)
+		if(!self)
+			S.show_message(SPAN_DANGER("[U] pops your [current_limb.joint] back in!"), VISIBLE_MESSAGE)
 		current_limb.undislocate()
 
 /mob/living/carbon/human/reset_view(atom/A, update_hud = 1)
@@ -1733,9 +1752,9 @@
 			if(L)
 				active_breaths = L.active_breathing
 		if(!nervous_system_failure() && active_breaths)
-			visible_message("\The [src] jerks and gasps for breath!")
+			visible_message("\The [src] jerks and gasps for breath!", "You jerk and gasp for breath!")
 		else
-			visible_message("\The [src] twitches a bit as \his heart restarts!")
+			visible_message("\The [src] twitches a bit as \his heart restarts!", "You twitch a bit as your heart restarts!")
 		shock_stage = min(shock_stage, 100) // 120 is the point at which the heart stops.
 		if(getOxyLoss() >= 75)
 			setOxyLoss(75)

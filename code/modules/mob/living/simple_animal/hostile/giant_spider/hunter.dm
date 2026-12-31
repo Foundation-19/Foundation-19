@@ -85,7 +85,7 @@
 
 	if(victim)
 		victim.Weaken(2)
-		victim.visible_message(SPAN_DANGER("\The [src] knocks down \the [victim]!"))
+		victim.visible_message(SPAN_DANGER("\The [src] knocks down \the [victim]!"), SPAN_DANGER("\The [src] knocks you down!"))
 		to_chat(victim, SPAN_CLASS("critical","\The [src] jumps on you!"))
 		. = TRUE
 

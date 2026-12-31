@@ -60,7 +60,7 @@
 		to_chat(user, "\The [src] is empty.")
 		return
 	container.finish_bulk_removal()
-	visible_message("\The [user] empties \the [src].", range = 5)
+	user.visible_message("\The [user] empties \the [src].", "You empty \the [src].", range = 5)
 
 /obj/item/clothing/accessory/storage/webbing
 	name = "webbing"

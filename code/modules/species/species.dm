@@ -417,15 +417,33 @@ The slots that you can use are found in items_clothing.dm and are the inventory 
 		switch(H.zone_sel.selecting)
 			if(BP_R_HAND)
 				if(U.has_organ(BP_R_HAND))
-					H.visible_message(SPAN_NOTICE("\The [H] shakes \the [U]'s hand."), SPAN_NOTICE("You shake \the [U]'s hand."))
+					H.visible_message(
+						SPAN_NOTICE("\The [H] shakes \the [U]'s hand."),
+						SPAN_NOTICE("You shake \the [U]'s hand."),
+						exclude_mobs = U == H ? null : list(U)
+					)
+					if(U != H)
+						U.show_message(SPAN_NOTICE("\The [H] shakes your hand."), VISIBLE_MESSAGE)
 					zonefound = TRUE
 			if(BP_L_HAND)
 				if(U.has_organ(BP_L_HAND))
-					H.visible_message(SPAN_NOTICE("\The [H] shakes \the [U]'s hand."), SPAN_NOTICE("You shake \the [U]'s hand."))
+					H.visible_message(
+						SPAN_NOTICE("\The [H] shakes \the [U]'s hand."),
+						SPAN_NOTICE("You shake \the [U]'s hand."),
+						exclude_mobs = U == H ? null : list(U)
+					)
+					if(U != H)
+						U.show_message(SPAN_NOTICE("\The [H] shakes your hand."), VISIBLE_MESSAGE)
 					zonefound = TRUE
 
 	if(!zonefound) //If they are not human or we don't have the specified body part, default to hugs
-		H.visible_message(SPAN_NOTICE("[H] hugs [target] to make [t_him] feel better!"), SPAN_NOTICE("You hug [target] to make [t_him] feel better!"))
+		H.visible_message(
+			SPAN_NOTICE("[H] hugs [target] to make [t_him] feel better!"),
+			SPAN_NOTICE("You hug [target] to make [t_him] feel better!"),
+			exclude_mobs = target == H ? null : list(target)
+		)
+		if(target != H)
+			target.show_message(SPAN_NOTICE("[H] hugs you to make you feel better!"), VISIBLE_MESSAGE)
 
 		if(H != target)
 			SEND_SIGNAL(H, COMSIG_GAVE_HUG, target)
@@ -638,10 +656,22 @@ The slots that you can use are found in items_clothing.dm and are the inventory 
 		var/armor_check = 100 * target.get_blocked_ratio(affecting, BRUTE, damage = 20)
 		playsound(target.loc, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 		if(armor_check < 100)
-			target.visible_message(SPAN_DANGER("[attacker] has pushed [target]!"))
+			target.visible_message(
+				SPAN_DANGER("[attacker] has pushed [target]!"),
+				SPAN_DANGER("[attacker] has pushed you!"),
+				exclude_mobs = attacker == target ? null : list(attacker)
+			)
+			if(attacker != target)
+				attacker.show_message(SPAN_DANGER("You have pushed [target]!"), VISIBLE_MESSAGE)
 			target.apply_effect(push_mod, WEAKEN, armor_check)
 		else
-			target.visible_message(SPAN_WARNING("[attacker] attempted to push [target]!"))
+			target.visible_message(
+				SPAN_WARNING("[attacker] attempted to push [target]!"),
+				SPAN_WARNING("[attacker] attempted to push you!"),
+				exclude_mobs = attacker == target ? null : list(attacker)
+			)
+			if(attacker != target)
+				attacker.show_message(SPAN_WARNING("You attempted to push [target]!"), VISIBLE_MESSAGE)
 
 	if(disarm_value > 50)
 		//See about breaking grips or pulls
@@ -652,12 +682,24 @@ The slots that you can use are found in items_clothing.dm and are the inventory 
 		//Actually disarm them
 		for(var/obj/item/I in holding)
 			if(I && target.unEquip(I))
-				target.visible_message(SPAN_DANGER("[attacker] has disarmed [target]!"))
+				target.visible_message(
+					SPAN_DANGER("[attacker] has disarmed [target]!"),
+					SPAN_DANGER("[attacker] has disarmed you!"),
+					exclude_mobs = attacker == target ? null : list(attacker)
+				)
+				if(attacker != target)
+					attacker.show_message(SPAN_DANGER("You have disarmed [target]!"), VISIBLE_MESSAGE)
 				playsound(target.loc, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 				return
 
 	playsound(target.loc, 'sounds/weapons/punchmiss.ogg', 25, 1, -1)
-	target.visible_message(SPAN_DANGER("[attacker] attempted to disarm \the [target]!"))
+	target.visible_message(
+		SPAN_DANGER("[attacker] attempted to disarm \the [target]!"),
+		SPAN_DANGER("[attacker] attempted to disarm you!"),
+		exclude_mobs = attacker == target ? null : list(attacker)
+	)
+	if(attacker != target)
+		attacker.show_message(SPAN_DANGER("You attempted to disarm \the [target]!"), VISIBLE_MESSAGE)
 
 /datum/species/proc/disfigure_msg(mob/living/carbon/human/H) //Used for determining the message a disfigured face has on examine. To add a unique message, just add this onto a specific species and change the "return" message.
 	return "<span class='danger'>[H.p_their(TRUE)] face is horribly mangled!</span>\n"

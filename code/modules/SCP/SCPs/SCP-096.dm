@@ -112,8 +112,7 @@
 		return
 	cower_cooldown_track = world.time + 30 SECONDS
 	cowering = TRUE
-	visible_message(SPAN_NOTICE("[src] folds in on itself, hiding its face and weeping."))
-	to_chat(src, SPAN_NOTICE("You cover your face and weep."))
+	visible_message(SPAN_NOTICE("[src] folds in on itself, hiding its face and weeping."), SPAN_NOTICE("You cover your face and weep."))
 	playsound(src, 'sounds/scp/096/096-idle.ogg', 80, ignore_walls = TRUE)
 	addtimer(CALLBACK(src, PROC_REF(end_cower)), 10 SECONDS)
 
@@ -126,7 +125,13 @@
 	if(world.time < sob_cooldown_track)
 		return
 	sob_cooldown_track = world.time + 15 SECONDS
-	audible_message(pick("[src] sobs.", "[src] wails softly.", "[src] lets out a broken whimper."))
+	switch(rand(1, 3))
+		if(1)
+			audible_message("[src] sobs.", "You sob.")
+		if(2)
+			audible_message("[src] wails softly.", "You wail softly.")
+		if(3)
+			audible_message("[src] lets out a broken whimper.", "You let out a broken whimper.")
 	playsound(src, 'sounds/scp/096/096-idle.ogg', 60, ignore_walls = TRUE)
 
 /mob/living/scp096/verb/sense_viewers()
@@ -318,14 +323,14 @@
 		if(AR.secured_wires)
 			open_time += 0.5 SECONDS
 
-	visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"))
+	visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"), SPAN_WARNING("You begin to pry open \the [A]!"))
 	playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 	if(!do_after(src, open_time, A))
 		return
 
 	if(istype(A, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/DB = A
-		DB.visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"))
+		visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"), SPAN_DANGER("You forcefully open \the [DB]!"))
 		DB.force_open()
 		return
 
@@ -335,7 +340,10 @@
 		AR.welded = FALSE
 	A.set_broken(TRUE)
 	var/check = A.open(1)
-	src.visible_message("\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]")
+	visible_message(
+		"\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]",
+		"You slice \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]"
+	)
 
 // AI procs
 
@@ -481,15 +489,25 @@
 		else
 			A.attack_generic(src, rand(120,350), "smashes")
 	else if(ismob(A) && (A != target))
-		visible_message(SPAN_DANGER("[src] rips [A] apart trying to get at [target]!"))
 		var/mob/obstacle = A
+		visible_message(
+			SPAN_DANGER("[src] rips [obstacle] apart trying to get at [target]!"),
+			SPAN_DANGER("You rip [obstacle] apart trying to get at [target]!"),
+			exclude_mobs = list(obstacle)
+		)
+		obstacle.show_message(SPAN_DANGER("[src] rips you apart trying to get at [target]!"), VISIBLE_MESSAGE)
 		obstacle.gib()
 	else if(A == target)
 		current_state = STATE_096_SLAUGHTER
 
 		target.loc = loc
 		target.anchored = TRUE //Only humans can use grab so we have to do this ugly shit
-		visible_message(SPAN_DANGER("[src] grabs [target] and starts trying to pull [target.p_them()] apart!"))
+		visible_message(
+			SPAN_DANGER("[src] grabs [target] and starts trying to pull [target.p_them()] apart!"),
+			SPAN_DANGER("You grab [target] and start trying to pull [target.p_them()] apart!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_DANGER("[src] grabs you and starts trying to pull you apart!"), VISIBLE_MESSAGE)
 
 		playsound(src, 'sounds/scp/096/096-kill.ogg', 100)
 		target.emote("scream")
@@ -502,7 +520,12 @@
 			current_state = STATE_096_CHASING
 			return
 
-		visible_message(SPAN_DANGER("[src] tears [target] apart!"))
+		visible_message(
+			SPAN_DANGER("[src] tears [target] apart!"),
+			SPAN_DANGER("You tear [target] apart!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_DANGER("[src] tears you apart!"), VISIBLE_MESSAGE)
 		target.anchored = FALSE
 		target.gib()
 
@@ -526,9 +549,15 @@
 	if(!Proj || Proj.damage <= 0)
 		return
 	if(Proj.damage < 100)
-		visible_message(SPAN_DANGER("[src] is hit by [Proj], but the flesh regenerates and [src] seems unaffected!"))
+		visible_message(
+			SPAN_DANGER("[src] is hit by [Proj], but the flesh regenerates and [src] seems unaffected!"),
+			SPAN_DANGER("You are hit by [Proj], but your flesh regenerates and you seem unaffected!")
+		)
 	else if(current_state != STATE_096_IDLE)
-		visible_message(SPAN_DANGER("[src] is hit by [Proj] blowing a large chunk of flesh off! [src] is momentarily staggered!"))
+		visible_message(
+			SPAN_DANGER("[src] is hit by [Proj] blowing a large chunk of flesh off! [src] is momentarily staggered!"),
+			SPAN_DANGER("You are hit by [Proj], blowing a large chunk of your flesh off! You are momentarily staggered!")
+		)
 		if(current_state == STATE_096_STAGGERED)
 			stagger_counter = stagger_counter + 1 SECOND
 		else
@@ -543,7 +572,7 @@
 /mob/living/scp096/ex_act(severity)
 	. = ..()
 	if(current_state != STATE_096_IDLE)
-		visible_message(SPAN_DANGER("[src] is staggered by the explosion!"))
+		visible_message(SPAN_DANGER("[src] is staggered by the explosion!"), SPAN_DANGER("You are staggered by the explosion!"))
 		if(current_state == STATE_096_STAGGERED)
 			stagger_counter = stagger_counter + 5 SECOND
 		else
@@ -590,7 +619,12 @@
 		if(ishuman(user))
 			S.bagged = FALSE
 			S.docile_grace_until = world.time
-			user.visible_message(SPAN_NOTICE("[user] pulls the containment bag off [S], exposing its face."), SPAN_NOTICE("You pull the containment bag off [S]."))
+			user.visible_message(
+				SPAN_NOTICE("[user] pulls the containment bag off [S], exposing its face."),
+				SPAN_NOTICE("You pull the containment bag off [S]."),
+				exclude_mobs = list(S)
+			)
+			S.show_message(SPAN_NOTICE("[user] pulls the containment bag off you, exposing your face."), VISIBLE_MESSAGE)
 		return TRUE
 	if(!ishuman(user))
 		return ..()
@@ -600,7 +634,12 @@
 	S.bagged = TRUE
 	S.return_to_docile(TRUE)
 	S.docile_grace_until = world.time + 30 MINUTES
-	user.visible_message(SPAN_NOTICE("[user] yanks the containment bag down over [S]'s face!"), SPAN_NOTICE("You bag [S]. Its rage quiets."))
+	user.visible_message(
+		SPAN_NOTICE("[user] yanks the containment bag down over [S]'s face!"),
+		SPAN_NOTICE("You bag [S]. Its rage quiets."),
+		exclude_mobs = list(S)
+	)
+	S.show_message(SPAN_NOTICE("[user] yanks the containment bag down over your face!"), VISIBLE_MESSAGE)
 	playsound(S, 'sounds/effects/rustle1.ogg', 40, TRUE)
 	var/obj/item/card/id/id_card = user.GetIdCard()
 	if(id_card && (ACCESS_SECURITY in id_card.access))

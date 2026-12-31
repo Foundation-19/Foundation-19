@@ -105,10 +105,13 @@
 					pixel_y = 0
 		return
 	else if(isWrench(thing))
-		visible_message(SPAN_WARNING("\The [user] begins dismantling \the [src]."))
+		user.visible_message(
+			SPAN_WARNING("\The [user] begins dismantling \the [src]."),
+			SPAN_WARNING("You begin dismantling \the [src].")
+		)
 		playsound(loc, 'sounds/items/Ratchet.ogg', 50, 1)
 		if(do_after(user, 7 SECONDS, src, bonus_percentage = 25))
-			visible_message(SPAN_DANGER("\The [user] has dismantled \the [src]!"))
+			user.visible_message(SPAN_DANGER("\The [user] has dismantled \the [src]!"), SPAN_DANGER("You have dismantled \the [src]!"))
 			dismantle()
 		return
 	else if(istype(thing, /obj/item/paper) || istype(thing, /obj/item/photo))

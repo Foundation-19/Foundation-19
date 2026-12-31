@@ -154,9 +154,11 @@
 		if(aiming_at == target)
 			return
 		cancel_aiming(1)
-		owner.visible_message(SPAN_DANGER("\The [owner] turns \the [thing] on \the [target]!"))
+		owner.visible_message(SPAN_DANGER("\The [owner] turns \the [thing] on \the [target]!"), SPAN_DANGER("You turn \the [thing] on \the [target]!"), exclude_mobs = list(target))
+		target.show_message(SPAN_DANGER("\The [owner] turns \the [thing] on you!"), VISIBLE_MESSAGE)
 	else
-		owner.visible_message(SPAN_DANGER("\The [owner] aims \the [thing] at \the [target]!"))
+		owner.visible_message(SPAN_DANGER("\The [owner] aims \the [thing] at \the [target]!"), SPAN_DANGER("You aim \the [thing] at \the [target]!"), exclude_mobs = list(target))
+		target.show_message(SPAN_DANGER("\The [owner] aims \the [thing] at you!"), VISIBLE_MESSAGE)
 
 	if(owner.client)
 		owner.client.add_gun_icons()
@@ -211,7 +213,7 @@
 	if(!aiming_with || !aiming_at)
 		return
 	if(!no_message)
-		owner.visible_message(SPAN_NOTICE("\The [owner] lowers \the [aiming_with]."))
+		owner.visible_message(SPAN_NOTICE("\The [owner] lowers \the [aiming_with]."), SPAN_NOTICE("You lower \the [aiming_with]."))
 		if(istype(aiming_with, /obj/item/gun))
 			sound_to(aiming_at, sound('sounds/weapons/TargetOff.ogg'))
 			sound_to(owner, sound('sounds/weapons/TargetOff.ogg'))

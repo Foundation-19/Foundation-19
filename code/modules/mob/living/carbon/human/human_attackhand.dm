@@ -54,7 +54,13 @@
 			var/damage = rand(0, 9)
 			if(!damage)
 				playsound(loc, 'sounds/weapons/punchmiss.ogg', 25, 1, -1)
-				visible_message(SPAN_DANGER("\The [H] has attempted to punch \the [src]!"))
+				visible_message(
+					SPAN_DANGER("\The [H] has attempted to punch \the [src]!"),
+					SPAN_DANGER("\The [H] has attempted to punch you!"),
+					exclude_mobs = H == src ? null : list(H)
+				)
+				if(H != src)
+					H.show_message(SPAN_DANGER("You have attempted to punch \the [src]!"), VISIBLE_MESSAGE)
 				return 0
 			var/obj/item/organ/external/affecting = get_organ(ran_zone(H.zone_sel.selecting))
 
@@ -63,12 +69,24 @@
 
 			playsound(loc, SFX_PUNCH, 25, 1, -1)
 
-			visible_message(SPAN_DANGER("[H] has punched \the [src]!"))
+			visible_message(
+				SPAN_DANGER("[H] has punched \the [src]!"),
+				SPAN_DANGER("[H] has punched you!"),
+				exclude_mobs = H == src ? null : list(H)
+			)
+			if(H != src)
+				H.show_message(SPAN_DANGER("You have punched \the [src]!"), VISIBLE_MESSAGE)
 
 			apply_damage(damage, PAIN, affecting)
 			ai_react_to_attack(H)
 			if(damage >= 9)
-				visible_message(SPAN_DANGER("[H] has weakened \the [src]!"))
+				visible_message(
+					SPAN_DANGER("[H] has weakened \the [src]!"),
+					SPAN_DANGER("[H] has weakened you!"),
+					exclude_mobs = H == src ? null : list(H)
+				)
+				if(H != src)
+					H.show_message(SPAN_DANGER("You have weakened \the [src]!"), VISIBLE_MESSAGE)
 				var/armor_block = 100 * get_blocked_ratio(affecting, BRUTE, damage = damage)
 				apply_effect(4, WEAKEN, armor_block)
 
@@ -265,7 +283,12 @@
 		return
 
 	cpr_performer = medic
-	medic.visible_message(SPAN_NOTICE("\The [medic] is trying to perform CPR on \the [src]."))
+	medic.visible_message(
+		SPAN_NOTICE("\The [medic] is trying to perform CPR on \the [src]."),
+		SPAN_NOTICE("You are trying to perform CPR on \the [src]."),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_NOTICE("\The [medic] is trying to perform CPR on you."), VISIBLE_MESSAGE)
 
 	while(cpr_performer == medic && medic.Adjacent(src) && needs_cpr())
 		// the "cpr" key keeps one medic from looping on two patients at once
@@ -344,7 +367,13 @@
 	if(!damage || !istype(user))
 		return
 	admin_attack_log(user, src, "Attacked their victim", "Was attacked", "has [attack_message]")
-	src.visible_message(SPAN_DANGER("[user] has [attack_message] [src]!"))
+	src.visible_message(
+		SPAN_DANGER("[user] has [attack_message] [src]!"),
+		SPAN_DANGER("[user] has [attack_message] you!"),
+		exclude_mobs = user == src ? null : list(user)
+	)
+	if(user != src)
+		user.show_message(SPAN_DANGER("You have [attack_message] [src]!"), VISIBLE_MESSAGE)
 	user.do_attack_animation(src)
 
 	var/dam_zone = pick(organs_by_name)
@@ -358,21 +387,40 @@
 /mob/living/carbon/human/proc/break_all_grabs(mob/living/carbon/user)
 	var/success = 0
 	if(pulling)
-		visible_message(SPAN_DANGER("[user] has broken [src]'s grip on [pulling]!"))
+		user.visible_message(
+			SPAN_DANGER("[user] has broken [src]'s grip on [pulling]!"),
+			SPAN_DANGER("You have broken [src]'s grip on [pulling]!"),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_DANGER("[user] has broken your grip on [pulling]!"), VISIBLE_MESSAGE)
 		success = 1
 		stop_pulling()
 
 	if(istype(l_hand, /obj/item/grab))
 		var/obj/item/grab/lgrab = l_hand
 		if(lgrab.affecting)
-			visible_message(SPAN_DANGER("[user] has broken [src]'s grip on [lgrab.affecting]!"))
+			var/mob/other_mob = lgrab.affecting == user ? null : lgrab.affecting // null when it was the user who broke free~
+			user.visible_message(
+				SPAN_DANGER("[user] has broken [src]'s grip on [lgrab.affecting]!"),
+				SPAN_DANGER("You have broken [src]'s grip on [other_mob || "you"]!"),
+				exclude_mobs = list(src, other_mob)
+			)
+			show_message(SPAN_DANGER("[user] has broken your grip on [lgrab.affecting]!"), VISIBLE_MESSAGE)
+			other_mob?.show_message(SPAN_DANGER("[user] has broken [src]'s grip on you!"), VISIBLE_MESSAGE)
 			success = 1
 		spawn(1)
 			qdel(lgrab)
 	if(istype(r_hand, /obj/item/grab))
 		var/obj/item/grab/rgrab = r_hand
 		if(rgrab.affecting)
-			visible_message(SPAN_DANGER("[user] has broken [src]'s grip on [rgrab.affecting]!"))
+			var/mob/other_mob = rgrab.affecting == user ? null : rgrab.affecting // null when it was the user who broke free~
+			user.visible_message(
+				SPAN_DANGER("[user] has broken [src]'s grip on [rgrab.affecting]!"),
+				SPAN_DANGER("You have broken [src]'s grip on [other_mob || "you"]!"),
+				exclude_mobs = list(src, other_mob)
+			)
+			show_message(SPAN_DANGER("[user] has broken your grip on [rgrab.affecting]!"), VISIBLE_MESSAGE)
+			other_mob?.show_message(SPAN_DANGER("[user] has broken [src]'s grip on you!"), VISIBLE_MESSAGE)
 			success = 1
 		spawn(1)
 			qdel(rgrab)
@@ -398,7 +446,12 @@
 	if(user == src)
 		user.visible_message("\The [user] starts applying pressure to \his [organ.name]!", "You start applying pressure to your [organ.name]!")
 	else
-		user.visible_message("\The [user] starts applying pressure to [src]'s [organ.name]!", "You start applying pressure to [src]'s [organ.name]!")
+		user.visible_message(
+			"\The [user] starts applying pressure to [src]'s [organ.name]!",
+			"You start applying pressure to [src]'s [organ.name]!",
+			exclude_mobs = list(src)
+		)
+		show_message("\The [user] starts applying pressure to your [organ.name]!", VISIBLE_MESSAGE)
 	spawn(0)
 		organ.applied_pressure = user
 
@@ -410,7 +463,12 @@
 		if(user == src)
 			user.visible_message("\The [user] stops applying pressure to \his [organ.name]!", "You stop applying pressure to your [organ.name]!")
 		else
-			user.visible_message("\The [user] stops applying pressure to [src]'s [organ.name]!", "You stop applying pressure to [src]'s [organ.name]!")
+			user.visible_message(
+				"\The [user] stops applying pressure to [src]'s [organ.name]!",
+				"You stop applying pressure to [src]'s [organ.name]!",
+				exclude_mobs = list(src)
+			)
+			show_message("\The [user] stops applying pressure to your [organ.name]!", VISIBLE_MESSAGE)
 
 	return 1
 

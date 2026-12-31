@@ -51,7 +51,7 @@
 /obj/item/flame/candle/proc/light(mob/user)
 	if(!lit)
 		lit = 1
-		visible_message(SPAN_NOTICE("\The [user] lights the [name]."))
+		user.visible_message(SPAN_NOTICE("\The [user] lights the [name]."), SPAN_NOTICE("You light the [name]."))
 		set_light(candle_max_bright, candle_inner_range, candle_outer_range, candle_falloff)
 		START_PROCESSING(SSobj, src)
 

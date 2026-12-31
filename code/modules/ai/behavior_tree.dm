@@ -537,7 +537,7 @@
 		return BT_FAILURE
 	controller.move_away(threat)
 	if(prob(15))
-		pawn.visible_message(SPAN_WARNING("[pawn] babbles rapidly in a panicked tone!"))
+		pawn.visible_message(SPAN_WARNING("[pawn] babbles rapidly in a panicked tone!"), SPAN_WARNING("You babble rapidly in a panicked tone!"))
 	return BT_RUNNING
 
 /datum/bt_node/action/flee_to_darkness

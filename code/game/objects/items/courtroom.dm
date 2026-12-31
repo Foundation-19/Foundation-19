@@ -24,7 +24,7 @@
 /obj/item/gavelblock/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/gavelhammer))
 		playsound(loc, 'sounds/items/gavel.ogg', 100, TRUE)
-		user.visible_message(SPAN_WARNING("[user] strikes \the [src] with \the [I]."))
+		user.visible_message(SPAN_WARNING("[user] strikes \the [src] with \the [I]."), SPAN_WARNING("You strike \the [src] with \the [I]."))
 		user.setClickCooldown(CLICK_CD_ATTACK)
 	else
 		return ..()

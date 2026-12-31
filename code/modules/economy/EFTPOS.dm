@@ -223,9 +223,12 @@
 	if (istype(I, /obj/item/card/id))
 		var/obj/item/card/id/C = I
 		if(I==ID_container || ID_container == null)
-			usr.visible_message(SPAN_INFO("\The [usr] swipes a card through \the [src]."))
+			usr.visible_message(SPAN_INFO("\The [usr] swipes a card through \the [src]."), SPAN_INFO("You swipe a card through \the [src]."))
 		else
-			usr.visible_message(SPAN_INFO("\The [usr] swipes \the [ID_container] through \the [src]."))
+			usr.visible_message(
+				SPAN_INFO("\The [usr] swipes \the [ID_container] through \the [src]."),
+				SPAN_INFO("You swipe \the [ID_container] through \the [src].")
+			)
 		if(transaction_locked && !transaction_paid)
 			if(linked_account)
 				if(!linked_account.suspended)
@@ -256,7 +259,7 @@
 				transaction_locked = 0
 				transaction_paid = 0
 			else
-				usr.visible_message(SPAN_INFO("\The [usr] swipes a card through \the [src]."))
+				usr.visible_message(SPAN_INFO("\The [usr] swipes a card through \the [src]."), SPAN_INFO("You swipe a card through \the [src]."))
 				playsound(src, 'sounds/machines/chime.ogg', 50, 1)
 				src.visible_message("[icon2html(src, usr)] \The [src] chimes.")
 				transaction_paid = 1

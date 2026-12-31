@@ -1,5 +1,5 @@
 /obj/proc/analyze_gases(obj/A, mob/user, mode)
-	user.visible_message(SPAN_NOTICE("\The [user] has used \an [src] on \the [A]."))
+	user.visible_message(SPAN_NOTICE("\The [user] has used \an [src] on \the [A]."), SPAN_NOTICE("You use \the [src] on \the [A]."))
 	A.add_fingerprint(user)
 
 	var/air_contents = A.return_air()

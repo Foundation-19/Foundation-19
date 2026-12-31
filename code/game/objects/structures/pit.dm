@@ -10,9 +10,15 @@
 
 /obj/structure/pit/attackby(obj/item/W, mob/user)
 	if( istype(W,/obj/item/shovel) )
-		visible_message(SPAN_NOTICE("\The [user] starts [open ? "filling" : "digging open"] \the [src]"))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] starts [open ? "filling" : "digging open"] \the [src]."),
+			SPAN_NOTICE("You start [open ? "filling" : "digging open"] \the [src].")
+		)
 		if( do_after(user, 7 SECONDS, bonus_percentage = 25) )
-			visible_message(SPAN_NOTICE("\The [user] [open ? "fills" : "digs open"] \the [src]!"))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] [open ? "fills" : "digs open"] \the [src]!"),
+				SPAN_NOTICE("You [open ? "fill" : "dig open"] \the [src]!")
+			)
 			if(open)
 				close(user)
 			else
@@ -24,9 +30,12 @@
 		if(locate(/obj/structure/gravemarker) in src.loc)
 			to_chat(user, SPAN_NOTICE("There's already a grave marker here."))
 		else
-			visible_message(SPAN_NOTICE("\The [user] starts making a grave marker on top of \the [src]"))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts making a grave marker on top of \the [src]."),
+				SPAN_NOTICE("You start making a grave marker on top of \the [src].")
+			)
 			if( do_after(user, 7 SECONDS, bonus_percentage = 25) )
-				visible_message(SPAN_NOTICE("\The [user] finishes the grave marker"))
+				user.visible_message(SPAN_NOTICE("\The [user] finishes the grave marker."), SPAN_NOTICE("You finish the grave marker."))
 				var/obj/item/stack/material/wood/plank = W
 				plank.use(1)
 				new/obj/structure/gravemarker(src.loc)
@@ -90,8 +99,10 @@
 		if(i == 6*breakout_time)
 			to_chat(escapee, SPAN_WARNING("Halfway there..."))
 
-	to_chat(escapee, SPAN_WARNING("You successfuly dig yourself out!"))
-	visible_message(SPAN_DANGER("\the [escapee] emerges from \the [src]!"))
+	escapee.visible_message(
+		SPAN_DANGER("\The [escapee] emerges from \the [src]!"),
+		SPAN_WARNING("You successfully dig yourself out!")
+	)
 	playsound(src.loc, 'sounds/effects/squelch1.ogg', 100, 1)
 	open()
 

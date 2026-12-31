@@ -77,7 +77,7 @@
 				playsound(src, 'sounds/items/Ratchet.ogg', 80, 1)
 				if (do_after(user, flooring.remove_timer, src, bonus_percentage = 25, focus_sound = 'sounds/items/Ratchet.ogg'))
 					user.visible_message(
-						SPAN_NOTICE("\The [user] unwrench \the [flooring.descriptor] with \the [C]!"),
+						SPAN_NOTICE("\The [user] unwrenches \the [flooring.descriptor] with \the [C]!"),
 						SPAN_NOTICE("You unwrench \the [flooring.descriptor] with \the [C].")
 					)
 					make_plating(TRUE)
@@ -140,7 +140,10 @@
 		else if(isCrowbar(C))
 			if(broken || burnt)
 				playsound(src, 'sounds/items/Crowbar.ogg', 80, 1)
-				visible_message(SPAN_NOTICE("[user] has begun prying off the damaged plating."))
+				user.visible_message(
+					SPAN_NOTICE("[user] has begun prying off the damaged plating."),
+					SPAN_NOTICE("You have begun prying off the damaged plating.")
+				)
 				var/turf/T = GetBelow(src)
 				if(T)
 					T.visible_message(SPAN_WARNING("The ceiling above looks as if it's being pried off."))
@@ -149,7 +152,10 @@
 						return
 					if(!broken && !burnt || !(is_plating()))
 						return
-					visible_message(SPAN_WARNING("[user] has pried off the damaged plating."))
+					user.visible_message(
+						SPAN_WARNING("[user] has pried off the damaged plating."),
+						SPAN_WARNING("You have pried off the damaged plating.")
+					)
 					new /obj/item/stack/tile/floor(src)
 					src.ReplaceWithLattice()
 					playsound(src, 'sounds/items/Deconstruct.ogg', 80, 1)
@@ -172,9 +178,15 @@
 				else
 					if(welder.remove_fuel(0, user))
 						playsound(src, 'sounds/items/Welder.ogg', 80, 1)
-						visible_message(SPAN_NOTICE("[user] has started melting the plating's reinforcements!"))
+						user.visible_message(
+							SPAN_NOTICE("[user] has started melting the plating's reinforcements!"),
+							SPAN_NOTICE("You have started melting the plating's reinforcements!")
+						)
 						if(do_after(user, 6 SECONDS, bonus_percentage = 25, focus_sound = 'sounds/items/Welder.ogg') && welder.isOn() && welder_melt())
-							visible_message(SPAN_WARNING("[user] has melted the plating's reinforcements! It should be possible to pry it off."))
+							user.visible_message(
+								SPAN_WARNING("[user] has melted the plating's reinforcements! It should be possible to pry it off."),
+								SPAN_WARNING("You have melted the plating's reinforcements! It should be possible to pry it off.")
+							)
 							playsound(src, 'sounds/items/Welder.ogg', 80, 1)
 					return
 		else if(istype(C, /obj/item/gun/energy/plasmacutter) && (is_plating()) && !broken && !burnt)
@@ -182,9 +194,15 @@
 			if(!cutter.slice(user))
 				return ..()
 			playsound(src, 'sounds/items/Welder.ogg', 80, 1)
-			visible_message(SPAN_NOTICE("[user] has started slicing through the plating's reinforcements!"))
+			user.visible_message(
+				SPAN_NOTICE("[user] has started slicing through the plating's reinforcements!"),
+				SPAN_NOTICE("You have started slicing through the plating's reinforcements!")
+			)
 			if(do_after(user, 4 SECONDS, bonus_percentage = 25, focus_sound = 'sounds/items/Welder.ogg') && welder_melt())
-				visible_message(SPAN_WARNING("[user] has sliced through the plating's reinforcements! It should be possible to pry it off."))
+				user.visible_message(
+					SPAN_WARNING("[user] has sliced through the plating's reinforcements! It should be possible to pry it off."),
+					SPAN_WARNING("You have sliced through the plating's reinforcements! It should be possible to pry it off.")
+				)
 				playsound(src, 'sounds/items/Welder.ogg', 80, 1)
 
 	return ..()

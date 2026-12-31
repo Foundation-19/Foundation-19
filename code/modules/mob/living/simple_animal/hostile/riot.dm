@@ -6,9 +6,9 @@
 	icon_living = "riot"
 	icon_dead = "riot"
 	turns_per_move = 5
-	response_help = "pokes"
-	response_disarm = "shoves"
-	response_harm = "hits"
+	response_help = "poked"
+	response_disarm = "shoved"
+	response_harm = "hit"
 	movement_cooldown = 4
 	maxHealth = 200
 	health = 200

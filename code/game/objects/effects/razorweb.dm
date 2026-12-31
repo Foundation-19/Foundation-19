@@ -77,7 +77,7 @@
 	qdel_self()
 
 /obj/effect/razorweb/attack_hand(mob/living/user)
-	user.visible_message(SPAN_DANGER("\The [user] yanks on \the [src]!"))
+	user.visible_message(SPAN_DANGER("\The [user] yanks on \the [src]!"), SPAN_DANGER("You yank on \the [src]!"))
 	entangle(user, TRUE)
 	qdel_self()
 
@@ -85,7 +85,7 @@
 
 	var/destroy_self
 	if(thing.force)
-		visible_message(SPAN_DANGER("\The [user] breaks \the [src] with \the [thing]!"))
+		user.visible_message(SPAN_DANGER("\The [user] breaks \the [src] with \the [thing]!"), SPAN_DANGER("You break \the [src] with \the [thing]!"))
 		destroy_self = TRUE
 
 	if(prob(15) && user.unEquip(thing))
@@ -112,10 +112,11 @@
 	var/mob/living/M = unbuckle_mob()
 	if(M)
 		if(M != user)
-			visible_message(SPAN_NOTICE("\The [user] drags \the [M] free of \the [src]!"))
+			user.visible_message(SPAN_NOTICE("\The [user] drags \the [M] free of \the [src]!"), SPAN_NOTICE("You drag \the [M] free of \the [src]!"), exclude_mobs = list(M))
+			M.show_message(SPAN_NOTICE("\The [user] drags you free of \the [src]!"), VISIBLE_MESSAGE)
 			entangle(user, silent = TRUE)
 		else
-			visible_message(SPAN_NOTICE("\The [M] writhes free of \the [src]!"))
+			user.visible_message(SPAN_NOTICE("\The [user] writhes free of \the [src]!"), SPAN_NOTICE("You writhe free of \the [src]!"))
 		entangle(M, silent = TRUE)
 		add_fingerprint(user)
 	return M
@@ -136,7 +137,7 @@
 			return
 
 	if(!silent)
-		visible_message(SPAN_DANGER("\The [L] blunders into \the [src]!"))
+		L.visible_message(SPAN_DANGER("\The [L] blunders into \the [src]!"), SPAN_DANGER("You blunder into \the [src]!"))
 
 	var/severed = FALSE
 	var/armour_prob = prob(100 * L.get_blocked_ratio(null, BRUTE, damage = ARMOR_MELEE_RESISTANT))
@@ -156,13 +157,16 @@
 				break
 		if(E && !armour_prob)
 			E = H.organs_by_name[E]
-			visible_message(SPAN_DANGER("The crystalline strands slice straight through \the [H]'s [E.amputation_point || E.name]!"))
+			H.visible_message(
+				SPAN_DANGER("The crystalline strands slice straight through \the [H]'s [E.amputation_point || E.name]!"),
+				SPAN_DANGER("The crystalline strands slice straight through your [E.amputation_point || E.name]!")
+			)
 			E.droplimb()
 			severed = TRUE
 
 	if(!severed && !armour_prob)
 		L.apply_damage(rand(25, 50), used_weapon = src)
-		visible_message(SPAN_DANGER("The crystalline strands cut deeply into \the [L]!"))
+		L.visible_message(SPAN_DANGER("The crystalline strands cut deeply into \the [L]!"), SPAN_DANGER("The crystalline strands cut deeply into you!"))
 
 	if(prob(break_chance))
 		visible_message(SPAN_DANGER("\The [src] breaks apart!"))

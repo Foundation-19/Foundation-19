@@ -42,11 +42,13 @@
 		to_chat(user, SPAN_NOTICE("You try to free \the [buckled_mob] from \the [src]."))
 		var/chance = round(100/(20*seed.get_trait(TRAIT_POTENCY)/100))
 		if(prob(chance))
-			buckled_mob.visible_message(
+			user.visible_message(
 				"\The [user] frees \the [buckled_mob] from \the [src].",
-				SPAN_NOTICE("\The [user] frees you from \the [src]."),
-				SPAN_WARNING("You hear shredding and ripping.")
+				"You free \the [buckled_mob] from \the [src].",
+				SPAN_WARNING("You hear shredding and ripping."),
+				exclude_mobs = list(buckled_mob)
 			)
+			buckled_mob.show_message(SPAN_NOTICE("\The [user] frees you from \the [src]."), VISIBLE_MESSAGE)
 			unbuckle_mob()
 	else
 		user.setClickCooldown(100)
@@ -85,7 +87,7 @@
 		if(H.species.species_flags & SPECIES_FLAG_NO_TANGLE)
 			return
 		if(victim.loc != loc && istype(H.shoes, /obj/item/clothing/shoes/magboots) && (H.shoes.item_flags & ITEM_FLAG_NOSLIP) || H.species.check_no_slip(H))
-			visible_message(
+			victim.visible_message(
 				SPAN_WARNING("Tendrils lash to drag \the [victim] but \the [src] can't pull them across the ground!"),
 				SPAN_WARNING("Tendrils lash to drag you but \the [src] can't pull you across the ground!")
 			)

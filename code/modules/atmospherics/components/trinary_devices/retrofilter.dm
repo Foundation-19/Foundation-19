@@ -165,7 +165,7 @@
 	emagged = TRUE
 	if(user)
 		add_fingerprint(user)
-		visible_message(SPAN_ALERT("\The [user] has shorted out \the [src] with an electromagnetic card!"))
+		user.visible_message(SPAN_ALERT("\The [user] has shorted out \the [src] with an electromagnetic card!"), SPAN_ALERT("You short out \the [src] with an electromagnetic card!"))
 	update_icon()
 	return TRUE
 

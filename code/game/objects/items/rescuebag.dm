@@ -103,7 +103,7 @@
 	else
 		..()
 
-/obj/structure/closet/body_bag/rescue/fold(user)
+/obj/structure/closet/body_bag/rescue/fold(mob/user)
 	var/obj/item/tank/my_tank = airtank
 	airtank = null // Apparently this is required to avoid breaking my_tank checks further down after the parent proc runs qdel(src)
 	var/obj/item/bodybag/rescue/folded = ..()

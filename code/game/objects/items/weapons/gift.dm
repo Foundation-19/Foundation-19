@@ -30,7 +30,7 @@ GLOBAL_LIST_EMPTY(any_possible_gifts)
 	qdel(src)
 
 	var/obj/item/I = new contains_type(get_turf(M))
-	M.visible_message(SPAN_NOTICE("[M] unwraps \the [src], finding \a [I] inside!"))
+	M.visible_message(SPAN_NOTICE("[M] unwraps \the [src], finding \a [I] inside!"), SPAN_NOTICE("You unwrap \the [src], finding \a [I] inside!"))
 	M.put_in_hands(I)
 	I.add_fingerprint(M)
 

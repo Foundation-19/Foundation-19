@@ -43,7 +43,7 @@
 		return
 	if (isrobot(user))
 		user.apply_damage(150, BURN, def_zone = BP_CHEST)
-		visible_message(SPAN_DANGER("Electricity arcs off [user] as it touches \the [src]!"))
+		user.visible_message(SPAN_DANGER("Electricity arcs off [user] as it touches \the [src]!"), SPAN_DANGER("Electricity arcs off you as you touch \the [src]!"))
 		to_chat(user, SPAN_DANGER("<b>You detect damage to your components!</b>"))
 	else
 		user.electrocute_act(100, src, def_zone = BP_CHEST)
@@ -54,10 +54,11 @@
 	if (!istype(G) || !istype(G.affecting))
 		return
 	var/mob/M = G.affecting
-	M.visible_message(
-		SPAN_DANGER("\The [user] slams \the [M] into \the [src]!"),
-		SPAN_DANGER("\The [user] slams you into \the [src]!")
-	)
+	if(user == M) // a grab can be on yourself~
+		user.visible_message(SPAN_DANGER("\The [user] slams into \the [src]!"), SPAN_DANGER("You slam yourself into \the [src]!"))
+	else
+		user.visible_message(SPAN_DANGER("\The [user] slams \the [M] into \the [src]!"), SPAN_DANGER("You slam \the [M] into \the [src]!"), exclude_mobs = list(M))
+		M.show_message(SPAN_DANGER("\The [user] slams you into \the [src]!"), VISIBLE_MESSAGE)
 	G.force_drop() // Get rid of the grab since they're going to be flying across the room
 	charge_user(M)
 

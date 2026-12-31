@@ -48,7 +48,7 @@
 
 	if(missed) // Most likely we have a slow attack and they dodged it or we somehow got moved.
 		playsound(src, 'sounds/weapons/punchmiss.ogg', 75, 1)
-		visible_message(SPAN_WARNING("\The [src] misses their attack."))
+		visible_message(SPAN_WARNING("\The [src] misses their attack."), SPAN_WARNING("You miss your attack."))
 		return FALSE
 
 	var/obj/item/natural_weapon/weapon = get_natural_weapon()
@@ -92,7 +92,13 @@
 	if(stat == DEAD) // In case you died during that attack_delay
 		return
 
-	visible_message(SPAN_DANGER("<b>\The [src]</b> fires at \the [A]!"))
+	var/mob/A_mob = ismob(A) && A != src ? A : null // null unless it is another mob~
+	visible_message(
+		SPAN_DANGER("<b>\The [src]</b> fires at \the [A]!"),
+		SPAN_DANGER("You fire at \the [A]!"),
+		exclude_mobs = list(A_mob)
+	)
+	A_mob?.show_message(SPAN_DANGER("<b>\The [src]</b> fires at you!"), VISIBLE_MESSAGE)
 	shoot(A)
 	if(ranged_burst_count > 1)
 		for(var/i = 1 to ranged_burst_count)

@@ -154,7 +154,6 @@
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target
 		affecting = H.get_organ(hit_zone)
-	var/abuser =  user ? "" : "by [user]"
 	if(user && user.a_intent == I_HURT)
 		. = ..()
 		if(.)
@@ -168,15 +167,9 @@
 			agony = 0	//Shouldn't really stun if it's off, should it?
 		//we can't really extract the actual hit zone from ..(), unfortunately. Just act like they attacked the area they intended to.
 	else if(!status)
-		if(affecting)
-			target.visible_message(SPAN_WARNING("[target] has been prodded in the [affecting.name] with [src][abuser]. Luckily it was off."))
-		else
-			target.visible_message(SPAN_WARNING("[target] has been prodded with [src][abuser]. Luckily it was off."))
+		show_prod_message(target, user, "[affecting ? " in the [affecting.name]" : ""] with [src]", ". Luckily it was off.")
 	else
-		if(affecting)
-			target.visible_message(SPAN_DANGER("[target] has been prodded in the [affecting.name] with [src]!"))
-		else
-			target.visible_message(SPAN_DANGER("[target] has been prodded with [src][abuser]!"))
+		show_prod_message(target, user, "[affecting ? " in the [affecting.name]" : ""] with [src]", "!")
 		playsound(loc, 'sounds/weapons/Egloves.ogg', 50, 1, -1)
 
 	//stun effects
@@ -190,6 +183,15 @@
 			H.forcesay(GLOB.hit_appends)
 
 	return 1
+
+/obj/item/melee/baton/proc/show_prod_message(mob/living/target, mob/living/user, where, ending)
+	target.visible_message(
+		SPAN_WARNING("[target] has been prodded[where][user ? " by [user == target ? target.p_themself() : user]" : ""][ending]"),
+		SPAN_WARNING("You have been prodded[where][user ? " by [user == target ? "yourself" : user]" : ""][ending]"),
+		exclude_mobs = user == target ? null : list(user)
+	)
+	if(user != target)
+		user?.show_message(SPAN_WARNING("You have prodded [target][where][ending]"), VISIBLE_MESSAGE)
 
 /obj/item/melee/baton/emp_act(severity)
 	if(bcell)

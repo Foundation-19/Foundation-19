@@ -26,7 +26,7 @@
 	attack_animation(user)
 	playsound(loc, 'sounds/weapons/tablehit1.ogg', 40, 1)
 	show_sound_effect(loc)
-	visible_message(SPAN_DANGER("[user] [attack_message] [src]!"))
+	user.visible_message(SPAN_DANGER("[user] [attack_message] [src]!"), SPAN_DANGER("You attack \the [src]!"))
 	if(wallbreaker)
 		kill_health()
 	else
@@ -221,7 +221,7 @@
 
 /obj/structure/girder/attack_hand(mob/user as mob)
 	if(MUTATION_HULK in user.mutations)
-		visible_message(SPAN_DANGER("[user] smashes [src] apart!"))
+		user.visible_message(SPAN_DANGER("[user] smashes [src] apart!"), SPAN_DANGER("You smash \the [src] apart!"))
 		dismantle()
 		return
 	return ..()

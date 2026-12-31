@@ -20,9 +20,12 @@
 	var/ans = alert(user,"The contract clearly states that signing this contract will bind your soul to \the [contract_master]. Are you sure you want to continue?","[src]","Yes","No")
 
 	if(ans == "Yes")
-		user.visible_message("\The [user] signs the contract, their body glowing a deep yellow.")
+		user.visible_message("\The [user] signs the contract, their body glowing a deep yellow.", "You sign the contract, your body glowing a deep yellow.")
 		if(!src.contract_effect(user))
-			user.visible_message("\The [src] visibly rejects \the [user], erasing their signature from the line.")
+			user.visible_message(
+				"\The [src] visibly rejects \the [user], erasing their signature from the line.",
+				"\The [src] visibly rejects you, erasing your signature from the line."
+			)
 			return
 		user.visible_message("\The [src] disappears with a flash of light.")
 		if(contract_spells.len && istype(contract_master,/mob/living)) //if it aint text its probably a mob or another user

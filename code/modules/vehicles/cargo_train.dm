@@ -171,8 +171,10 @@
 		var/mob/living/carbon/human/D = load
 		D.visible_message(
 			SPAN_DANGER("\The [src] ran over [H]!"),
-			SPAN_DANGER("You ran over [H]!")
+			SPAN_DANGER("You ran over [H]!"),
+			exclude_mobs = list(H)
 		)
+		H.show_message(SPAN_DANGER("\The [src] ran over you!"), VISIBLE_MESSAGE)
 		attack_log += text("\[[time_stamp()]\] <font color='red'>ran over [H.name] ([H.ckey]), driven by [D.name] ([D.ckey])</font>")
 		msg_admin_attack("[D.name] ([D.ckey]) ran over [H.name] ([H.ckey]). [ADMIN_JMP(src)]")
 	else

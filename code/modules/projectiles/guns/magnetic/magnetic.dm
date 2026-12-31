@@ -116,7 +116,7 @@
 				return
 			cell = thing
 			playsound(loc, 'sounds/machines/click.ogg', 10, 1)
-			user.visible_message(SPAN_NOTICE("\The [user] slots \the [cell] into \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] slots \the [cell] into \the [src]."), SPAN_NOTICE("You slot \the [cell] into \the [src]."))
 			update_icon()
 			return
 
@@ -125,7 +125,7 @@
 				to_chat(user, SPAN_WARNING("\The [src] has no capacitor installed."))
 				return
 			user.put_in_hands(capacitor)
-			user.visible_message(SPAN_NOTICE("\The [user] unscrews \the [capacitor] from \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] unscrews \the [capacitor] from \the [src]."), SPAN_NOTICE("You unscrew \the [capacitor] from \the [src]."))
 			playsound(loc, 'sounds/items/Screwdriver.ogg', 50, 1)
 			capacitor = null
 			update_icon()
@@ -140,7 +140,7 @@
 			capacitor = thing
 			playsound(loc, 'sounds/machines/click.ogg', 10, 1)
 			power_per_tick = (power_cost*0.15) * capacitor.rating
-			user.visible_message(SPAN_NOTICE("\The [user] slots \the [capacitor] into \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] slots \the [capacitor] into \the [src]."), SPAN_NOTICE("You slot \the [capacitor] into \the [src]."))
 			update_icon()
 			return
 
@@ -184,7 +184,7 @@
 			loaded = new load_type(src, 1)
 			ammo.use(1)
 
-		user.visible_message(SPAN_NOTICE("\The [user] loads \the [src] with \the [loaded]."))
+		user.visible_message(SPAN_NOTICE("\The [user] loads \the [src] with \the [loaded]."), SPAN_NOTICE("You load \the [src] with \the [loaded]."))
 		playsound(loc, 'sounds/weapons/flipblade.ogg', 50, 1)
 		update_icon()
 		return
@@ -203,7 +203,7 @@
 
 		if(removing)
 			user.put_in_hands(removing)
-			user.visible_message(SPAN_NOTICE("\The [user] removes \the [removing] from \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] removes \the [removing] from \the [src]."), SPAN_NOTICE("You remove \the [removing] from \the [src]."))
 			playsound(loc, 'sounds/machines/click.ogg', 10, 1)
 			update_icon()
 			return

@@ -43,19 +43,19 @@
 /datum/reagent/soporific/touch_mob(mob/living/L, amount)
 	if(istype(L, /mob/living/simple_animal/hostile/scp247))
 		L.Weaken(min(amount * 1.5, 45))
-		L.visible_message(SPAN_WARNING("\The [L] staggers, eyelids drooping!"))
+		L.visible_message(SPAN_WARNING("\The [L] staggers, eyelids drooping!"), SPAN_WARNING("You stagger, your eyelids drooping!"))
 		remove_self(amount)
 
 /datum/reagent/vecuronium_bromide/touch_mob(mob/living/L, amount)
 	if(istype(L, /mob/living/simple_animal/hostile/scp247))
 		L.Weaken(min(amount * 1.5, 45))
-		L.visible_message(SPAN_WARNING("\The [L] wobbles as its muscles slacken!"))
+		L.visible_message(SPAN_WARNING("\The [L] wobbles as its muscles slacken!"), SPAN_WARNING("You wobble as your muscles slacken!"))
 		remove_self(amount)
 
 /datum/reagent/chloral_hydrate/touch_mob(mob/living/L, amount)
 	if(istype(L, /mob/living/simple_animal/hostile/scp247))
 		L.Weaken(min(amount * 2, 60))
-		L.visible_message(SPAN_DANGER("\The [L] collapses into a dazed heap!"))
+		L.visible_message(SPAN_DANGER("\The [L] collapses into a dazed heap!"), SPAN_DANGER("You collapse into a dazed heap!"))
 		remove_self(amount)
 
 

@@ -26,9 +26,12 @@
 	if(!contained)
 		to_chat(user, SPAN_NOTICE("There's no animals inside \the [src]"))
 		return
-	user.visible_message("[user] begins undoing the locks and latches on \the [src].")
+	user.visible_message(
+		"[user] begins undoing the locks and latches on \the [src].",
+		"You begin undoing the locks and latches on \the [src]."
+	)
 	if(do_after(user, 2.5 SECONDS, src, bonus_percentage = 25))
-		user.visible_message("[user] releases \the [contained] from \the [src]!")
+		user.visible_message("[user] releases \the [contained] from \the [src]!", "You release \the [contained] from \the [src]!")
 		release()
 
 /obj/structure/stasis_cage/on_update_icon()
@@ -71,10 +74,20 @@
 			to_chat(usr, "It's going to be difficult to convince \the [src] to move into \the [over_object] without capturing it in a net.")
 			return
 
-		usr.visible_message("[usr] begins stuffing \the [src] into \the [over_object].", "You begin stuffing \the [src] into \the [over_object].")
+		usr.visible_message(
+			"[usr] begins stuffing \the [src] into \the [over_object].",
+			"You begin stuffing \the [src] into \the [over_object].",
+			exclude_mobs = list(src)
+		)
+		show_message("[usr] begins stuffing you into \the [over_object].", VISIBLE_MESSAGE)
 		Bumped(usr)
 		if(do_after(usr, 2.5 SECONDS, over_object, bonus_percentage = 25))
-			usr.visible_message("[usr] has stuffed \the [src] into \the [over_object].", "You have stuffed \the [src] into \the [over_object].")
+			usr.visible_message(
+				"[usr] has stuffed \the [src] into \the [over_object].",
+				"You have stuffed \the [src] into \the [over_object].",
+				exclude_mobs = list(src)
+			)
+			show_message("[usr] has stuffed you into \the [over_object].", VISIBLE_MESSAGE)
 			over_object.contain(src)
 	else
 		return ..()

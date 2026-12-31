@@ -24,7 +24,7 @@
 		to_chat(usr, SPAN_NOTICE("It won't budge."))
 		return
 
-	usr.visible_message(SPAN_WARNING("[usr] flips \the [src]!"))
+	usr.visible_message(SPAN_WARNING("[usr] flips \the [src]!"), SPAN_WARNING("You flip \the [src]!"))
 
 	if(atom_flags & ATOM_FLAG_CLIMBABLE)
 		object_shaken()

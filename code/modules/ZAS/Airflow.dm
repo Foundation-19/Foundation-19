@@ -104,8 +104,14 @@ Contains helper procs for airflow, handled in /connection_group.
 	airborne_acceleration = 0
 
 /mob/airflow_hit(atom/A)
-	for(var/mob/M in hearers(src))
-		M.show_message(SPAN_DANGER("\The [src] slams into \a [A]!"),1,SPAN_DANGER("You hear a loud slam!"),2)
+	var/mob/hit_mob = ismob(A) ? A : null // null unless it is another mob~
+	visible_message(
+		SPAN_DANGER("\The [src] slams into \a [A]!"),
+		SPAN_DANGER("You slam into \a [A]!"),
+		SPAN_DANGER("You hear a loud slam!"),
+		exclude_mobs = list(hit_mob)
+	)
+	hit_mob?.show_message(SPAN_DANGER("\The [src] slams into you!"), VISIBLE_MESSAGE, SPAN_DANGER("You hear a loud slam!"), AUDIBLE_MESSAGE)
 	playsound(src.loc, "smash.ogg", 25, 1, -1)
 	show_sound_effect(src.loc)
 	var/weak_amt = istype(A,/obj/item) ? A:w_class : rand(1,5) //Heheheh
@@ -113,8 +119,13 @@ Contains helper procs for airflow, handled in /connection_group.
 	. = ..()
 
 /obj/airflow_hit(atom/A)
-	for(var/mob/M in hearers(src))
-		M.show_message(SPAN_DANGER("\The [src] slams into \a [A]!"),1,SPAN_DANGER("You hear a loud slam!"),2)
+	var/mob/hit_mob = ismob(A) ? A : null // null unless it hits a mob~
+	visible_message(
+		SPAN_DANGER("\The [src] slams into \a [A]!"),
+		SPAN_DANGER("You hear a loud slam!"),
+		exclude_mobs = list(hit_mob)
+	)
+	hit_mob?.show_message(SPAN_DANGER("\The [src] slams into you!"), VISIBLE_MESSAGE, SPAN_DANGER("You hear a loud slam!"), AUDIBLE_MESSAGE)
 	playsound(src.loc, "smash.ogg", 25, 1, -1)
 	show_sound_effect(src.loc)
 	. = ..()

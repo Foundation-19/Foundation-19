@@ -59,7 +59,7 @@
 		var/turf/T = get_turf(target)
 		if(!T)
 			return
-		user.visible_message(SPAN_WARNING("[user] starts scrubbing \the [T]."))
+		user.visible_message(SPAN_WARNING("[user] starts scrubbing \the [T]."), SPAN_WARNING("You start scrubbing \the [T]."))
 		T.scrub(src, user, 80, SPAN_NOTICE("You scrub \the [target.name] clean."))
 	else if(istype(target,/obj/structure/hygiene/sink))
 		to_chat(user, SPAN_NOTICE("You wet \the [src] in the sink."))
@@ -76,7 +76,13 @@
 //attack_as_weapon
 /obj/item/soap/attack(mob/living/target, mob/living/user, target_zone)
 	if(target && user && ishuman(target) && ishuman(user) && !target.stat && !user.stat && user.zone_sel &&user.zone_sel.selecting == BP_MOUTH)
-		user.visible_message(SPAN_DANGER("\The [user] washes \the [target]'s mouth out with soap!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] washes \the [target]'s mouth out with soap!"),
+			SPAN_DANGER("You wash \the [target]'s mouth out with soap!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_DANGER("\The [user] washes your mouth out with soap!"), VISIBLE_MESSAGE)
 		if(reagents)
 			reagents.trans_to_mob(target, reagents.total_volume / 2, CHEM_INGEST)
 		user.setClickCooldown(CLICK_CD_QUICK) //prevent spam

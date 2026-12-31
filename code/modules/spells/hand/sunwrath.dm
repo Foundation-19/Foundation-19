@@ -6,6 +6,7 @@
 	invocation_type = INVOKE_SHOUT
 	invocation = "Herald! Bless me with your anger!"
 	show_message = " erupts fire from their hands"
+	self_show_message = " erupt fire from your hands"
 	hand_duration = 100
 	spell_delay = 30
 	range = 4

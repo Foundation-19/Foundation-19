@@ -54,7 +54,13 @@
 
 /obj/item/clothing/accessory/badge/attack(mob/living/carbon/human/M, mob/living/user)
 	if(isliving(user))
-		user.visible_message(SPAN_DANGER("[user] invades [M]'s personal space, thrusting \the [src] into their face insistently."),SPAN_DANGER("You invade [M]'s personal space, thrusting \the [src] into their face insistently."))
+		user.visible_message(
+			SPAN_DANGER("[user] invades [M]'s personal space, thrusting \the [src] into their face insistently."),
+			SPAN_DANGER("You invade [M]'s personal space, thrusting \the [src] into their face insistently."),
+			exclude_mobs = M == user ? null : list(M)
+		)
+		if(M != user)
+			M.show_message(SPAN_DANGER("[user] invades your personal space, thrusting \the [src] into your face insistently."), VISIBLE_MESSAGE)
 		if(stored_name)
 			to_chat(M, SPAN_WARNING("It reads: [stored_name], [badge_string]."))
 

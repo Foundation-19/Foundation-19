@@ -139,7 +139,8 @@ GLOBAL_LIST_EMPTY(hivemind_bank)
 		if(3)
 			mind.current.visible_message(
 				SPAN_WARNING(SPAN_BOLD("\The [mind.current] stabs \the [target] with the proboscis and begins sucking out their fluids!")),
-				SPAN_NOTICE("We stab \the [target] with the proboscis, and begin draining their fluids.")
+				SPAN_NOTICE("We stab \the [target] with the proboscis, and begin draining their fluids."),
+				exclude_mobs = list(target)
 			)
 			if(!target.mind?.changeling)
 				to_chat(target, SPAN_DANGER(FONT_LARGE("You feel a sharp, stabbing pain in your \the [affecting.name]. Your mind is exposed to a hundred voices. They want you to join them. Your memories are slowly stripped away like an old bandage as you fight to resist.")))
@@ -160,7 +161,8 @@ GLOBAL_LIST_EMPTY(hivemind_bank)
 /datum/power/changeling/absorb_dna/proc/chomp(mob/living/carbon/human/target)
 	mind.current.visible_message(
 		SPAN_WARNING(SPAN_BOLD("\The [mind.current] sucks the fluids from \the [target]!")),
-		SPAN_NOTICE("We have absorbed \the [target]!")
+		SPAN_NOTICE("We have absorbed \the [target]!"),
+		exclude_mobs = list(target)
 	)
 	if(!target.mind?.changeling)
 		to_chat(target, SPAN_DANGER(FONT_LARGE("You no longer have the strength to think. Your thoughts meld with the collective as they are consumed in an instant, subsumed into something that has outgrown individuality.")))
@@ -480,8 +482,10 @@ GLOBAL_LIST_EMPTY(hivemind_bank)
 	else
 		user.visible_message(
 			SPAN_WARNING("[user] fires an organic shard at \the [target]!"),
-			SPAN_WARNING("We fire an organic shard at \the [target]!")
+			SPAN_WARNING("We fire an organic shard at \the [target]!"),
+			exclude_mobs = list(target)
 		)
+		target.show_message(SPAN_WARNING("[user] fires an organic shard at you!"), VISIBLE_MESSAGE)
 
 	admin_attack_log(user, target, "Stung their victim using [name]", "Was stung using [name]", "stung using [name]")
 

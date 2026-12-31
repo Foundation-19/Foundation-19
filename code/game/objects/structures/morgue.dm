@@ -172,9 +172,14 @@
 		return
 	O.forceMove(src.loc)
 	if (user != O)
-		for(var/mob/B in viewers(user, 3))
-			if (B.client && B.can_see())
-				to_chat(B, SPAN_WARNING("\The [user] stuffs [O] into [src]!"))
+		var/mob/stuffed_mob = ismob(O) ? O : null // null for body bags~
+		user.visible_message(
+			SPAN_WARNING("\The [user] stuffs [O] into [src]!"),
+			SPAN_WARNING("You stuff [O] into [src]!"),
+			range = 3,
+			exclude_mobs = list(stuffed_mob)
+		)
+		stuffed_mob?.show_message(SPAN_WARNING("\The [user] stuffs you into [src]!"), VISIBLE_MESSAGE)
 	return
 
 
@@ -307,7 +312,11 @@
 /obj/structure/crematorium/proc/scp106_escape(mob/living/carbon/human/scp106/oldman)
 	if(!isscp106(oldman) || oldman.loc != src)
 		return FALSE
-	visible_message(SPAN_DANGER("\The [src] shudders and bursts open as \the [oldman] forces the door from the inside!"))
+	visible_message(
+		SPAN_DANGER("\The [src] shudders and bursts open as \the [oldman] forces the door from the inside!"),
+		exclude_mobs = list(oldman)
+	)
+	oldman.show_message(SPAN_DANGER("\The [src] shudders and bursts open as you force the door from the inside!"), VISIBLE_MESSAGE)
 	playsound(loc, 'sounds/weapons/smash.ogg', 50, 1)
 	playsound(loc, 'sounds/effects/clang.ogg', 45, 1)
 	shake_animation(9)
@@ -420,7 +429,10 @@
 						playsound(src, 'sounds/effects/ghost2.ogg', 10, 5)
 
 				admin_attack_log(M, A, "Cremated their victim.", "Was cremated.", "cremated alive")
-				M.audible_message("[M]'s screams cease, as does any movement within the [src]. All that remains is a dull, empty silence.")
+				M.audible_message(
+					"[M]'s screams cease, as does any movement within \the [src]. All that remains is a dull, empty silence.",
+					"Your screams cease, as does any movement within \the [src]. All that remains is a dull, empty silence."
+				)
 				M.dust()
 				var/mob/observer/ghost/g = find_dead_player(M.last_ckey, TRUE)
 				if(istype(g))
@@ -484,9 +496,14 @@
 		return
 	O.forceMove(src.loc)
 	if (user != O)
-		for(var/mob/B in viewers(user, 3))
-			if (B.client && B.can_see())
-				to_chat(B, text("<span class='warning'>[] stuffs [] into []!</span>", user, O, src))
+		var/mob/stuffed_mob = ismob(O) ? O : null // null for body bags~
+		user.visible_message(
+			SPAN_WARNING("\The [user] stuffs [O] into [src]!"),
+			SPAN_WARNING("You stuff [O] into [src]!"),
+			range = 3,
+			exclude_mobs = list(stuffed_mob)
+		)
+		stuffed_mob?.show_message(SPAN_WARNING("\The [user] stuffs you into [src]!"), VISIBLE_MESSAGE)
 
 /obj/machinery/button/crematorium
 	name = "crematorium igniter"

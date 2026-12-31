@@ -27,9 +27,31 @@
 
 	var/hand_used = user.hand ? BP_L_HAND : BP_R_HAND
 
-	visible_message(SPAN_DANGER("[user] begins to swing [src] at [M]!"))
+	if(user == M)
+		user.visible_message(
+			SPAN_DANGER("[user] begins to swing [src] at [user.p_themself()]!"),
+			SPAN_DANGER("You begin to swing [src] at yourself!")
+		)
+	else
+		user.visible_message(
+			SPAN_DANGER("[user] begins to swing [src] at [M]!"),
+			SPAN_DANGER("You begin to swing [src] at [M]!"),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_DANGER("[user] begins to swing [src] at you!"), VISIBLE_MESSAGE)
 	if(!do_after(user, swing_time, M))
-		visible_message(SPAN_DANGER("[user] misses [M] with \The [src]!"))
+		if(user == M)
+			user.visible_message(
+				SPAN_DANGER("[user] misses [user.p_themself()] with \the [src]!"),
+				SPAN_DANGER("You miss yourself with \the [src]!")
+			)
+		else
+			user.visible_message(
+				SPAN_DANGER("[user] misses [M] with \the [src]!"),
+				SPAN_DANGER("You miss [M] with \the [src]!"),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_DANGER("[user] misses you with \the [src]!"), VISIBLE_MESSAGE)
 		return
 
 	var/obj/item/organ/external/E = user.get_organ(hand_used)

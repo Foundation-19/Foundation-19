@@ -10,9 +10,9 @@
 	health = 50
 	universal_speak = TRUE
 	speak_emote = list("hisses")
-	response_help  = "puts their hand through"
-	response_disarm = "flails at"
-	response_harm   = "punches"
+	response_help  = "reached through"
+	response_disarm = "flailed at"
+	response_harm   = "punched"
 	natural_weapon = /obj/item/natural_weapon/shade
 	minbodytemp = 0
 	maxbodytemp = 4000
@@ -52,10 +52,11 @@
 /mob/living/simple_animal/shade/proc/OnDeathInLife()
 	if(stat == 2)
 		new /obj/item/ectoplasm (src.loc)
-		for(var/mob/M in viewers(src, null))
-			if((M.client && M.can_see()))
-				M.show_message(SPAN_WARNING("[src] lets out a contented sigh as their form unwinds."))
-				ghostize()
+		visible_message(
+			SPAN_WARNING("[src] lets out a contented sigh as their form unwinds."),
+			SPAN_WARNING("You let out a contented sigh as your form unwinds.")
+		)
+		ghostize()
 		qdel(src)
 		return
 

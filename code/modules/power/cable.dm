@@ -166,10 +166,16 @@ By design, d1 is the smallest direction and d2 is the highest
 		var/delay_holder
 
 		if(W.force < 5)
-			visible_message(SPAN_WARNING("[user] starts sawing away roughly at the cable with \the [W]."))
+			user.visible_message(
+				SPAN_WARNING("[user] starts sawing away roughly at the cable with \the [W]."),
+				SPAN_WARNING("You start sawing away roughly at the cable with \the [W].")
+			)
 			delay_holder = 8 SECONDS
 		else
-			visible_message(SPAN_WARNING("[user] begins to cut through the cable with \the [W]."))
+			user.visible_message(
+				SPAN_WARNING("[user] begins to cut through the cable with \the [W]."),
+				SPAN_WARNING("You begin to cut through the cable with \the [W].")
+			)
 			delay_holder = 3 SECONDS
 
 		if(user.do_skilled(delay_holder, SKILL_ELECTRICAL, src))
@@ -177,7 +183,10 @@ By design, d1 is the smallest direction and d2 is the highest
 			if(W.obj_flags & OBJ_FLAG_CONDUCTIBLE)
 				shock(user, 66, 0.7)
 		else
-			visible_message(SPAN_WARNING("[user] stops cutting before any damage is done."))
+			user.visible_message(
+				SPAN_WARNING("[user] stops cutting before any damage is done."),
+				SPAN_WARNING("You stop cutting before any damage is done.")
+			)
 
 	src.add_fingerprint(user)
 
@@ -199,7 +208,7 @@ By design, d1 is the smallest direction and d2 is the highest
 
 	new/obj/item/stack/cable_coil(T, (src.d1 ? 2 : 1), color)
 
-	visible_message(SPAN_WARNING("[user] cuts the cable."))
+	user.visible_message(SPAN_WARNING("[user] cuts the cable."), SPAN_WARNING("You cut the cable."))
 
 	if(HasBelow(z))
 		for(var/turf/turf in GetBelow(src))

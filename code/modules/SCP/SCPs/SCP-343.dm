@@ -85,7 +85,10 @@
 
 	//if(do_after(src, phase_time, target_object))
 	forceMove(get_step(src, dir))
-	visible_message(SPAN_NOTICE("[src] silently phases through [target_object]"))
+	visible_message(
+		SPAN_NOTICE("[src] silently phases through [target_object]."),
+		SPAN_NOTICE("You silently phase through [target_object].")
+	)
 
 	layer = old_layer
 	pixel_x = 0
@@ -187,12 +190,21 @@
 
 	if((a_intent == I_HELP) && ismob(A))
 		var/mob/living/target = A
-		to_chat(src, SPAN_WARNING("You start to heal [target]'s wounds"))
-		visible_message(SPAN_NOTICE("\The [src] starts to heal [target]'s wounds"))
+		visible_message(
+			SPAN_NOTICE("\The [src] starts to heal [target]'s wounds."),
+			SPAN_WARNING("You start to heal [target]'s wounds."),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_NOTICE("\The [src] starts to heal your wounds."), VISIBLE_MESSAGE)
 		if(!do_after(src, 12 SECONDS, A, bonus_percentage = 25))
 			return
 		target.revive()
-		visible_message(SPAN_NOTICE("\The [src] has fully healed [target]!"))
+		visible_message(
+			SPAN_NOTICE("\The [src] has fully healed [target]!"),
+			SPAN_NOTICE("You have fully healed [target]!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_NOTICE("\The [src] has fully healed you!"), VISIBLE_MESSAGE)
 		return
 
 	return ..()
@@ -259,7 +271,10 @@
 	if(!T)
 		return
 	var/obj/item/I = new path(T)
-	visible_message(SPAN_NOTICE("\The [src] gestures, and \a [I] simply appears out of nothing."))
+	visible_message(
+		SPAN_NOTICE("\The [src] gestures, and \a [I] simply appears out of nothing."),
+		SPAN_NOTICE("You gesture, and \a [I] simply appears out of nothing.")
+	)
 	hook_scp_interaction("343", src, "conjured [I.name]")
 
 /mob/living/carbon/human/scp343/verb/cleanse()
@@ -283,7 +298,12 @@
 	if(target.sanity)
 		target.sanity.adjust_sanity(25, "scp343_cleanse")
 		target.sanity.hallucination_level = 0
-	target.visible_message(SPAN_NOTICE("\The [src] lays a hand on [target], and a calm light washes their afflictions away."), SPAN_NOTICE("A warm, weightless calm washes over you. Your afflictions are gone."))
+	target.visible_message(
+		SPAN_NOTICE("\The [src] lays a hand on [target], and a calm light washes their afflictions away."),
+		SPAN_NOTICE("A warm, weightless calm washes over you. Your afflictions are gone."),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_NOTICE("You lay a hand on [target], and a calm light washes their afflictions away."), VISIBLE_MESSAGE)
 	hook_scp_interaction("343", src, "cleansed [target.real_name]")
 
 /mob/living/carbon/human/scp343/verb/divine_step()
@@ -299,6 +319,6 @@
 		to_chat(src, SPAN_WARNING("There is nowhere to step to."))
 		return
 	var/turf/dest = pick(candidates)
-	visible_message(SPAN_NOTICE("\The [src] simply... steps out of reality."))
+	visible_message(SPAN_NOTICE("\The [src] simply... steps out of reality."), SPAN_NOTICE("You simply... step out of reality."))
 	forceMove(dest)
-	visible_message(SPAN_NOTICE("\The [src] steps back into reality nearby."))
+	visible_message(SPAN_NOTICE("\The [src] steps back into reality nearby."), SPAN_NOTICE("You step back into reality nearby."))

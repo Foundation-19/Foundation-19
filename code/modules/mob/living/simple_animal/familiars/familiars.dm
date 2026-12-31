@@ -3,9 +3,9 @@
 	desc = "No wizard is complete without a mystical sidekick."
 	supernatural = 1
 
-	response_help = "pets"
-	response_disarm = "pushes"
-	response_harm = "hits"
+	response_help = "petted"
+	response_disarm = "pushed"
+	response_harm = "hit"
 
 	universal_speak = FALSE
 	universal_understand = TRUE
@@ -79,7 +79,7 @@
 
 	speak_emote = list("moans", "groans")
 
-	response_help = "thinks better of touching"
+	response_help = "thought better of touching"
 
 	health = 150
 	maxHealth = 150
@@ -146,7 +146,7 @@
 	pass_flags = PASS_FLAG_TABLE
 	mob_size = MOB_MINISCULE
 
-	response_harm = "stamps on"
+	response_harm = "stamped on"
 
 	health = 15
 	maxHealth = 15

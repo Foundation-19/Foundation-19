@@ -41,6 +41,10 @@
 		return
 	addtimer(CALLBACK(true_parent, TYPE_PROC_REF(/atom/movable, throw_at), thrown_by, boomerang_throw_range, throwing_datum.speed, null, TRUE), 1)
 	last_boomerang_throw = world.time + BOOMERANG_REBOUND_INTERVAL
-	true_parent.visible_message(SPAN_DANGER("[true_parent] is flying back at [thrown_by]!"))
+	true_parent.visible_message(
+		SPAN_DANGER("[true_parent] is flying back at [thrown_by]!"),
+		exclude_mobs = list(thrown_by)
+	)
+	thrown_by.show_message(SPAN_DANGER("[true_parent] is flying back at you!"), VISIBLE_MESSAGE)
 
 #undef BOOMERANG_REBOUND_INTERVAL

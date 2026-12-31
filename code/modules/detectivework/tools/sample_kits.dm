@@ -104,7 +104,12 @@
 		return 1
 
 	if(user != H && H.a_intent != I_HELP && !H.lying)
-		user.visible_message(SPAN_DANGER("\The [user] tries to take prints from \the [H], but they move away."))
+		user.visible_message(
+			SPAN_DANGER("\The [user] tries to take prints from \the [H], but they move away."),
+			SPAN_DANGER("You try to take prints from \the [H], but they move away."),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("\The [user] tries to take prints from you, but you move away."), VISIBLE_MESSAGE)
 		return 1
 
 	if(user.zone_sel.selecting == BP_R_HAND || user.zone_sel.selecting == BP_L_HAND)
@@ -119,7 +124,13 @@
 		if(!has_hand)
 			to_chat(user, SPAN_WARNING("They don't have any hands."))
 			return 1
-		user.visible_message("[user] takes a copy of \the [H]'s fingerprints.")
+		user.visible_message(
+			"[user] takes a copy of \the [H]'s fingerprints.",
+			"You take a copy of \the [H]'s fingerprints.",
+			exclude_mobs = H == user ? null : list(H)
+		)
+		if(H != user)
+			H.show_message("[user] takes a copy of your fingerprints.", VISIBLE_MESSAGE)
 		var/fullprint = H.get_full_print()
 		evidence[fullprint] = fullprint
 		copy_evidence(src)

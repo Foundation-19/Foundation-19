@@ -100,10 +100,10 @@
 	if(istype(L) && L.scp_containment_system)
 		var/datum/scp_containment_system/CS = L.scp_containment_system
 		if(CS.get_scp_id() == "106")
-			visible_message(SPAN_DANGER("[user] presses against the observation window, acid dripping from their fingers!"))
+			user.visible_message(SPAN_DANGER("[user] presses against the observation window, acid dripping from their fingers!"), SPAN_DANGER("You press against the observation window, acid dripping from your fingers!"))
 			integrity -= 5
 		else if(CS.get_scp_id() == "682")
-			visible_message(SPAN_DANGER("[user] slams against the observation window!"))
+			user.visible_message(SPAN_DANGER("[user] slams against the observation window!"), SPAN_DANGER("You slam against the observation window!"))
 			integrity -= 8
 		else
 			to_chat(user, SPAN_NOTICE("You press against the window but it holds firm."))

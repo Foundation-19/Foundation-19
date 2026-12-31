@@ -197,7 +197,12 @@
 				continue
 			if(L in been_hit)
 				continue
-			visible_message(SPAN_DANGER("[src] runs through [L]!"))
+			visible_message(
+				SPAN_DANGER("[src] runs through [L]!"),
+				SPAN_DANGER("You run through [L]!"),
+				exclude_mobs = list(L)
+			)
+			L.show_message(SPAN_DANGER("[src] runs through you!"), VISIBLE_MESSAGE)
 			L.apply_damage(spear_damage, BRUTE, null, DAM_DISPERSED)
 			new /obj/effect/temp_visual/bloodsplatter(get_turf(L), pick(GLOB.alldirs))
 			been_hit |= L

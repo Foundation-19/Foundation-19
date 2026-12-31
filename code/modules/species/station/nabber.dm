@@ -301,7 +301,10 @@
 	playsound(target.loc, 'sounds/weapons/pushhiss.ogg', 50, 1, -1)
 	if(!T.density)
 		step(target, get_dir(get_turf(attacker), get_turf(target)))
-		target.visible_message(SPAN_DANGER("[pick("[target] was sent flying backward!", "[target] staggers back from the impact!")]"))
+		if(prob(50))
+			target.visible_message(SPAN_DANGER("[target] was sent flying backward!"), SPAN_DANGER("You were sent flying backward!"))
+		else
+			target.visible_message(SPAN_DANGER("[target] staggers back from the impact!"), SPAN_DANGER("You stagger back from the impact!"))
 	else
 		target.turf_collision(T, target.throw_speed / 2)
 	if(prob(50))
@@ -351,12 +354,22 @@
 	if(prob(90) && grabber.make_grab(grabber, target, GRAB_NAB_SPECIAL))
 		target.Weaken(rand(1,3))
 		target.LAssailant = grabber
-		grabber.visible_message(SPAN_DANGER("\The [grabber] suddenly lunges out and grabs \the [target]!"))
+		grabber.visible_message(
+			SPAN_DANGER("\The [grabber] suddenly lunges out and grabs \the [target]!"),
+			SPAN_DANGER("You suddenly lunge out and grab \the [target]!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_DANGER("\The [grabber] suddenly lunges out and grabs you!"), VISIBLE_MESSAGE)
 		grabber.do_attack_animation(target)
 		playsound(grabber.loc, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 		return 1
 	else
-		grabber.visible_message(SPAN_DANGER("\The [grabber] suddenly lunges out, almost grabbing \the [target]!"))
+		grabber.visible_message(
+			SPAN_DANGER("\The [grabber] suddenly lunges out, almost grabbing \the [target]!"),
+			SPAN_DANGER("You suddenly lunge out, almost grabbing \the [target]!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_DANGER("\The [grabber] suddenly lunges out, almost grabbing you!"), VISIBLE_MESSAGE)
 
 /datum/species/nabber/toggle_stance(mob/living/carbon/human/H)
 	if(H.species.get_bodytype() == SPECIES_MONARCH_QUEEN)
@@ -365,7 +378,7 @@
 		return FALSE
 	to_chat(H, SPAN_NOTICE("You begin to adjust the fluids in your arms, dropping everything and getting ready to swap which set you're using."))
 	var/hidden = H.is_cloaked()
-	if(!hidden) H.visible_message(SPAN_WARNING("\The [H] shifts [H.p_their()] arms."))
+	if(!hidden) H.visible_message(SPAN_WARNING("\The [H] shifts [H.p_their()] arms."), exclude_mobs = list(H)) // they already got the line above~
 	H.unEquip(H.l_hand)
 	H.unEquip(H.r_hand)
 	if(do_after(H, 3 SECONDS, bonus_percentage = 25))
@@ -384,19 +397,22 @@
 		if(forced)
 			to_chat(H, SPAN_NOTICE("You can't keep your hunting arms prepared and they drop, forcing you to use your manipulation arms."))
 			if(!hidden)
-				H.visible_message(SPAN_NOTICE("[H] falters, [H.p_their()] hunting arms failing."))
+				H.visible_message(
+					SPAN_NOTICE("[H] falters, [H.p_their()] hunting arms failing."),
+					exclude_mobs = list(H)
+				)
 		else
 			to_chat(H, "<span class='notice'>You relax your hunting arms, lowering the pressure and folding them tight to your thorax. \
 			You reach out with your manipulation arms, ready to use complex items.</span>")
 			if(!hidden)
 				H.visible_message("<span class='notice'>[H] seems to relax as [H.p_them()] folds [H.p_their()] massive curved arms to [H.p_their()] thorax and reaches out \
-				with [H.p_their()] small handlike limbs.</span>")
+				with [H.p_their()] small handlike limbs.</span>", exclude_mobs = list(H))
 	else
 		H.current_grab_type = all_grabobjects[GRAB_NAB]
 		to_chat(H, SPAN_NOTICE("You pull in your manipulation arms, dropping any items and unfolding your massive hunting arms in preparation of grabbing prey."))
 		if(!hidden)
 			H.visible_message("<span class='warning'>[H] tenses as [H.p_them()] brings [H.p_their()] smaller arms in close to [H.p_their()] body. [H.p_their()] two massive spiked arms reach \
-			out. [H.p_them()] looks ready to attack.</span>")
+			out. [H.p_them()] looks ready to attack.</span>", exclude_mobs = list(H))
 
 /datum/species/nabber/check_background(datum/job/job, datum/preferences/prefs)
 	var/decl/cultural_info/culture/nabber/grade = SSculture.get_culture(prefs.cultural_info[TAG_CULTURE])

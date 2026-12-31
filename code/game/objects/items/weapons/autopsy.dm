@@ -161,7 +161,12 @@
 	if(!S.how_open())
 		to_chat(usr, SPAN_WARNING("You have to cut [S] open first!"))
 		return
-	M.visible_message(SPAN_NOTICE("\The [user] scans the wounds on [M]'s [S.name] with [src]"))
+	M.visible_message(
+		SPAN_NOTICE("\The [user] scans the wounds on [M]'s [S.name] with [src]"),
+		SPAN_NOTICE("\The [user] scans the wounds on your [S.name] with [src]"),
+		exclude_mobs = list(user)
+	)
+	user.show_message(SPAN_NOTICE("You scan the wounds on [M]'s [S.name] with [src]"), VISIBLE_MESSAGE)
 
 	add_data(S)
 	for(var/T in M.chem_doses)

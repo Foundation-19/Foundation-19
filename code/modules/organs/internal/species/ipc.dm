@@ -66,7 +66,11 @@
 			to_chat(user, SPAN_WARNING("\The [src] is damaged and requires repair first."))
 			return
 		if (searching != TIMER_ID_NULL)
-			visible_message("\The [user] flicks the activation switch on \the [src]. The lights go dark.", range = 3)
+			user.visible_message(
+				"\The [user] flicks the activation switch on \the [src]. The lights go dark.",
+				"You flick the activation switch on \the [src]. The lights go dark.",
+				range = 3
+			)
 			cancel_search()
 			return
 		start_search(user)
@@ -88,7 +92,7 @@
 			var/murder = alert(user, "\The [src] already has a mind! Are you sure? This is probably murder.", "Commit Robocide?", "Yes", "No")
 			if (murder == "No")
 				return
-		visible_message("\The [user] flicks the activation switch on \the [src].", range = 3)
+		user.visible_message("\The [user] flicks the activation switch on \the [src].", "You flick the activation switch on \the [src].", range = 3)
 	var/has_mind = brainmob && brainmob.key && brainmob.mind
 	var/protected = has_mind && brainmob.mind.special_role
 	if (has_mind)
@@ -251,10 +255,10 @@
 		if (damage > min_broken_damage)
 			if (prob(2))
 				if (prob(15) && owner.sleeping < 1)
-					owner.visible_message(SPAN_ITALIC("\The [owner] suddenly halts all activity."))
+					owner.visible_message(SPAN_ITALIC("\The [owner] suddenly halts all activity."), SPAN_ITALIC("You suddenly halt all activity."))
 					owner.sleeping += 10
 				else if (owner.anchored || isspace(get_turf(owner)))
-					owner.visible_message(SPAN_ITALIC("\The [owner] seizes and twitches!"))
+					owner.visible_message(SPAN_ITALIC("\The [owner] seizes and twitches!"), SPAN_ITALIC("You seize and twitch!"))
 					owner.Stun(2)
 				else
 					owner.visible_message(SPAN_ITALIC("\The [owner] seizes and clatters down in a heap!"), null, pick("Clang!", "Crash!", "Clunk!"))
@@ -310,7 +314,7 @@
 	death_time = world.time
 	var/mob/self = owner || brainmob
 	if (self && self.mind)
-		self.visible_message("\The [self] unceremoniously falls lifeless.")
+		self.visible_message("\The [self] unceremoniously falls lifeless.", "You unceremoniously fall lifeless.")
 		var/mob/observer/ghost/G = self.ghostize(FALSE)
 		G.timeofdeath = world.time
 

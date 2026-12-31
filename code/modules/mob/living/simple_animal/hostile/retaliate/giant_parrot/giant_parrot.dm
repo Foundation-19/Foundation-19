@@ -66,12 +66,20 @@
 		if(prob(70))
 			H.Weaken(rand(2,3))
 			// cooldown_ability(ability_cooldown / 1.5)
-			visible_message(SPAN_MFAUNA("\The [src] flaps its wings mightily and bowls over \the [H] with a gust!"))
+			visible_message(
+				SPAN_MFAUNA("\The [src] flaps its wings mightily and bowls over \the [H] with a gust!"),
+				exclude_mobs = list(H)
+			)
+			H.show_message(SPAN_MFAUNA("\The [src] flaps its wings mightily and bowls you over with a gust!"), VISIBLE_MESSAGE)
 
 		else if(H.get_equipped_item(slot_head))
 			var/obj/item/clothing/head/HAT = H.get_equipped_item(slot_head)
 			if(H.canUnEquip(HAT))
-				visible_message(SPAN_MFAUNA("\The [src] rips \the [H]'s [HAT] off!"))
+				visible_message(
+					SPAN_MFAUNA("\The [src] rips \the [H]'s [HAT] off!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_MFAUNA("\The [src] rips your [HAT] off!"), VISIBLE_MESSAGE)
 				// cooldown_ability(ability_cooldown)
 				H.unEquip(HAT, get_turf(src))
 

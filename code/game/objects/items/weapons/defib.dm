@@ -332,10 +332,20 @@
 		to_chat(find_dead_player(H.ckey, 1), SPAN_NOTICE("Someone is attempting to resuscitate you!"))
 
 	//beginning to place the paddles on patient's chest to allow some time for people to move away to stop the process
-	user.visible_message(SPAN_WARNING("\The [user] begins to place [src] on [H]'s chest."), SPAN_WARNING("You begin to place [src] on [H]'s chest..."))
+	user.visible_message(
+		SPAN_WARNING("\The [user] begins to place [src] on [H]'s chest."),
+		SPAN_WARNING("You begin to place [src] on [H]'s chest..."),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_WARNING("\The [user] begins to place [src] on your chest."), VISIBLE_MESSAGE)
 	if(!user.do_skilled(3 SECONDS, SKILL_MEDICAL, H))
 		return
-	user.visible_message(SPAN_NOTICE("\The [user] places [src] on [H]'s chest."), SPAN_WARNING("You place [src] on [H]'s chest."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] places [src] on [H]'s chest."),
+		SPAN_WARNING("You place [src] on [H]'s chest."),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_NOTICE("\The [user] places [src] on your chest."), VISIBLE_MESSAGE)
 	playsound(get_turf(src), 'sounds/machines/defib_charge.ogg', 50, 0)
 
 	var/error = can_defib(H)
@@ -390,7 +400,12 @@
 	if(prob(60))
 		playsound(get_turf(src), 'sounds/machines/defib_zap.ogg', 100, 1, -1)
 		H.electrocute_act(burn_damage_amt*4, src, def_zone = BP_CHEST)
-		user.visible_message(SPAN_WARNING("<i>The paddles were misaligned! \The [user] shocks [H] with \the [src]!</i>"), SPAN_WARNING("The paddles were misaligned! You shock [H] with \the [src]!"))
+		user.visible_message(
+			SPAN_WARNING("<i>The paddles were misaligned! \The [user] shocks [H] with \the [src]!</i>"),
+			SPAN_WARNING("The paddles were misaligned! You shock [H] with \the [src]!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_WARNING("<i>The paddles were misaligned! \The [user] shocks you with \the [src]!</i>"), VISIBLE_MESSAGE)
 		return 0
 	if(prob(50))
 		playsound(get_turf(src), 'sounds/machines/defib_zap.ogg', 100, 1, -1)
@@ -407,7 +422,18 @@
 		return
 
 	//no need to spend time carefully placing the paddles, we're just trying to shock them
-	user.visible_message(SPAN_DANGER("\The [user] slaps [src] onto [H]'s [affecting.name]."), SPAN_DANGER("You overcharge [src] and slap them onto [H]'s [affecting.name]."))
+	if(user == H)
+		user.visible_message(
+			SPAN_DANGER("\The [user] slaps [src] onto [user.p_their()] [affecting.name]."),
+			SPAN_DANGER("You overcharge [src] and slap them onto your [affecting.name].")
+		)
+	else
+		user.visible_message(
+			SPAN_DANGER("\The [user] slaps [src] onto [H]'s [affecting.name]."),
+			SPAN_DANGER("You overcharge [src] and slap them onto [H]'s [affecting.name]."),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("\The [user] slaps [src] onto your [affecting.name]."), VISIBLE_MESSAGE)
 
 	//Just stop at awkwardly slapping electrodes on people if the safety is enabled
 	if(safety)
@@ -426,7 +452,18 @@
 		playsound(get_turf(src), 'sounds/machines/defib_failed.ogg', 50, 0)
 		return
 
-	user.visible_message(SPAN_DANGER("<i>\The [user] shocks [H] with \the [src]!</i>"), SPAN_WARNING("You shock [H] with \the [src]!"))
+	if(user == H)
+		user.visible_message(
+			SPAN_DANGER("<i>\The [user] shocks [user.p_themself()] with \the [src]!</i>"),
+			SPAN_WARNING("You shock yourself with \the [src]!")
+		)
+	else
+		user.visible_message(
+			SPAN_DANGER("<i>\The [user] shocks [H] with \the [src]!</i>"),
+			SPAN_WARNING("You shock [H] with \the [src]!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("<i>\The [user] shocks you with \the [src]!</i>"), VISIBLE_MESSAGE)
 	playsound(get_turf(src), 'sounds/machines/defib_zap.ogg', 100, 1, -1)
 	playsound(loc, 'sounds/weapons/Egloves.ogg', 100, 1, -1)
 	set_cooldown(cooldowntime)

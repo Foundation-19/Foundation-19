@@ -134,7 +134,7 @@
 	playsound(get_turf(caster), 'sounds/magic/lightningshock.ogg', 50, TRUE)
 	playsound(get_turf(src), 'sounds/magic/lightningshock.ogg', 50, TRUE)
 
-	visible_message(SPAN_DANGER("Rays of powerful electricity dart from \the [src] towards \the [caster]!"))
+	visible_message(SPAN_DANGER("Rays of powerful electricity dart from \the [src] towards \the [caster]!"), exclude_mobs = list(caster)) // they get the line below~
 	to_chat(caster, SPAN_USERDANGER("The [src] strikes you with powerful blast of electricity!"))
 
 	var/damage = clamp(mana_used * damage_multiplier, 20, 500)

@@ -32,22 +32,36 @@
 					return affected
 
 /decl/surgery_step/internal/fix_organ/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/tool_name = "\the [tool]"
 	if (istype(tool, /obj/item/stack/medical/advanced/bruise_pack))
 		tool_name = "regenerative membrane"
 	else if (istype(tool, /obj/item/stack/medical/bruise_pack))
 		tool_name = "the bandaid"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("[user] starts treating damage within \the [target]'s [affected.name] with [tool_name].", \
-	"You start treating damage within \the [target]'s [affected.name] with [tool_name]." )
+	user.visible_message(
+		"[user] starts treating damage within [their] [affected.name] with [tool_name].",
+		"You start treating damage within [your] [affected.name] with [tool_name].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts treating damage within your [affected.name] with [tool_name].", VISIBLE_MESSAGE)
 	for(var/obj/item/organ/internal/I in affected.internal_organs)
 		if(I?.damage > 0 && !BP_IS_ROBOTIC(I) && (!(I.status & ORGAN_DEAD) || I.can_recover()) && (I.surface_accessible || affected.how_open() >= (affected.encased ? SURGERY_ENCASED : SURGERY_RETRACTED)))
-			user.visible_message("[user] starts treating damage to [target]'s [I.name] with [tool_name].", \
-			"You start treating damage to [target]'s [I.name] with [tool_name]." )
+			user.visible_message(
+				"[user] starts treating damage to [their] [I.name] with [tool_name].",
+				"You start treating damage to [your] [I.name] with [tool_name].",
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message("[user] starts treating damage to your [I.name] with [tool_name].", VISIBLE_MESSAGE)
 	target.custom_pain("The pain in your [affected.name] is living hell!",100,affecting = affected)
 	..()
 
 /decl/surgery_step/internal/fix_organ/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/tool_name = "\the [tool]"
 	if (istype(tool, /obj/item/stack/medical/advanced/bruise_pack))
 		tool_name = "regenerative membrane"
@@ -57,19 +71,38 @@
 	for(var/obj/item/organ/internal/I in affected.internal_organs)
 		if(I?.damage > 0 && !BP_IS_ROBOTIC(I) && (I.surface_accessible || affected.how_open() >= (affected.encased ? SURGERY_ENCASED : SURGERY_RETRACTED)))
 			if(I.status & ORGAN_DEAD && I.can_recover())
-				user.visible_message(SPAN_NOTICE("\The [user] treats damage to [target]'s [I.name] with [tool_name], though it needs to be recovered further."), \
-				SPAN_NOTICE("You treat damage to [target]'s [I.name] with [tool_name], though it needs to be recovered further.") )
+				user.visible_message(
+					SPAN_NOTICE("\The [user] treats damage to [their] [I.name] with [tool_name], though it needs to be recovered further."),
+					SPAN_NOTICE("You treat damage to [your] [I.name] with [tool_name], though it needs to be recovered further."),
+					exclude_mobs = list(patient)
+				)
+				patient?.show_message(SPAN_NOTICE("\The [user] treats damage to your [I.name] with [tool_name], though it needs to be recovered further."), VISIBLE_MESSAGE)
 			else
-				user.visible_message(SPAN_NOTICE("[user] treats damage to [target]'s [I.name] with [tool_name]."), \
-				SPAN_NOTICE("You treat damage to [target]'s [I.name] with [tool_name].") )
+				user.visible_message(
+					SPAN_NOTICE("[user] treats damage to [their] [I.name] with [tool_name]."),
+					SPAN_NOTICE("You treat damage to [your] [I.name] with [tool_name]."),
+					exclude_mobs = list(patient)
+				)
+				patient?.show_message(SPAN_NOTICE("[user] treats damage to your [I.name] with [tool_name]."), VISIBLE_MESSAGE)
 			I.surgical_fix(user)
-	user.visible_message("\The [user] finishes treating damage within \the [target]'s [affected.name] with [tool_name].", \
-	"You finish treating damage within \the [target]'s [affected.name] with [tool_name]." )
+	user.visible_message(
+		"\The [user] finishes treating damage within [their] [affected.name] with [tool_name].",
+		"You finish treating damage within [your] [affected.name] with [tool_name].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("\The [user] finishes treating damage within your [affected.name] with [tool_name].", VISIBLE_MESSAGE)
 
 /decl/surgery_step/internal/fix_organ/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_WARNING("[user]'s hand slips, getting mess and tearing the inside of [target]'s [affected.name] with \the [tool]!"), \
-	SPAN_WARNING("Your hand slips, getting mess and tearing the inside of [target]'s [affected.name] with \the [tool]!"))
+	user.visible_message(
+		SPAN_WARNING("[user]'s hand slips, getting mess and tearing the inside of [their] [affected.name] with \the [tool]!"),
+		SPAN_WARNING("Your hand slips, getting mess and tearing the inside of [your] [affected.name] with \the [tool]!"),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, getting mess and tearing the inside of your [affected.name] with \the [tool]!"), VISIBLE_MESSAGE)
 	var/dam_amt = 2
 	if(istype(tool, /obj/item/stack/medical/advanced/bruise_pack))
 		target.adjustToxLoss(5)
@@ -115,23 +148,44 @@
 	return FALSE
 
 /decl/surgery_step/internal/detatch_organ/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	user.visible_message("[user] starts to separate [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", \
-	"You start to separate [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]." )
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
+	user.visible_message(
+		"[user] starts to separate [their] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		"You start to separate [your] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts to separate your [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("Someone's ripping out your [LAZYACCESS(target.surgeries_in_progress, target_zone)]!",100)
 	..()
 
 /decl/surgery_step/internal/detatch_organ/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	user.visible_message(SPAN_NOTICE("[user] has separated [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].") , \
-	SPAN_NOTICE("You have separated [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."))
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
+	user.visible_message(
+		SPAN_NOTICE("[user] has separated [their] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."),
+		SPAN_NOTICE("You have separated [your] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("[user] has separated your [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."), VISIBLE_MESSAGE)
 
 	var/obj/item/organ/I = target.internal_organs_by_name[LAZYACCESS(target.surgeries_in_progress, target_zone)]
 	if(I && istype(I))
 		I.cut_away(user)
 
 /decl/surgery_step/internal/detatch_organ/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_WARNING("[user]'s hand slips, slicing an artery inside [target]'s [affected.name] with \the [tool]!"), \
-	SPAN_WARNING("Your hand slips, slicing an artery inside [target]'s [affected.name] with \the [tool]!"))
+	user.visible_message(
+		SPAN_WARNING("[user]'s hand slips, slicing an artery inside [their] [affected.name] with \the [tool]!"),
+		SPAN_WARNING("Your hand slips, slicing an artery inside [your] [affected.name] with \the [tool]!"),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, slicing an artery inside your [affected.name] with \the [tool]!"), VISIBLE_MESSAGE)
 	affected.take_external_damage(rand(30,50), 0, (DAM_SHARP|DAM_EDGE), used_weapon = tool)
 
 //////////////////////////////////////////////////////////////////
@@ -182,15 +236,29 @@
 		return ..()
 
 /decl/surgery_step/internal/remove_organ/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("\The [user] starts removing [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", \
-	"You start removing \the [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].")
+	user.visible_message(
+		"\The [user] starts removing [their] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		"You start removing [your] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("\The [user] starts removing your [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("The pain in your [affected.name] is living hell!",100,affecting = affected)
 	..()
 
 /decl/surgery_step/internal/remove_organ/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	user.visible_message(SPAN_NOTICE("\The [user] has removed \the [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."), \
-	SPAN_NOTICE("You have removed \the [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."))
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
+	user.visible_message(
+		SPAN_NOTICE("\The [user] has removed [their] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."),
+		SPAN_NOTICE("You have removed [your] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("\The [user] has removed your [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."), VISIBLE_MESSAGE)
 
 	// Extract the organ!
 	var/obj/item/organ/O = LAZYACCESS(target.surgeries_in_progress, target_zone)
@@ -211,9 +279,16 @@
 		brain.transfer_and_delete()
 
 /decl/surgery_step/internal/remove_organ/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_WARNING("[user]'s hand slips, damaging [target]'s [affected.name] with \the [tool]!"), \
-	SPAN_WARNING("Your hand slips, damaging [target]'s [affected.name] with \the [tool]!"))
+	user.visible_message(
+		SPAN_WARNING("[user]'s hand slips, damaging [their] [affected.name] with \the [tool]!"),
+		SPAN_WARNING("Your hand slips, damaging [your] [affected.name] with \the [tool]!"),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, damaging your [affected.name] with \the [tool]!"), VISIBLE_MESSAGE)
 	affected.take_external_damage(20, used_weapon = tool)
 
 //////////////////////////////////////////////////////////////////
@@ -269,16 +344,30 @@
 					. = TRUE
 
 /decl/surgery_step/internal/replace_organ/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message("[user] starts [robotic_surgery ? "reinstalling" : "transplanting"] \the [tool] into [target]'s [affected.name].", \
-	"You start [robotic_surgery ? "reinstalling" : "transplanting"] \the [tool] into [target]'s [affected.name].")
+	user.visible_message(
+		"[user] starts [robotic_surgery ? "reinstalling" : "transplanting"] \the [tool] into [their] [affected.name].",
+		"You start [robotic_surgery ? "reinstalling" : "transplanting"] \the [tool] into [your] [affected.name].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts [robotic_surgery ? "reinstalling" : "transplanting"] \the [tool] into your [affected.name].", VISIBLE_MESSAGE)
 	target.custom_pain("Someone's rooting around in your [affected.name]!",100,affecting = affected)
 	..()
 
 /decl/surgery_step/internal/replace_organ/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_NOTICE("\The [user] has [robotic_surgery ? "reinstalled" : "transplanted"] \the [tool] into [target]'s [affected.name]."), \
-	SPAN_NOTICE("You have [robotic_surgery ? "reinstalled" : "transplanted"] \the [tool] into [target]'s [affected.name]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] has [robotic_surgery ? "reinstalled" : "transplanted"] \the [tool] into [their] [affected.name]."),
+		SPAN_NOTICE("You have [robotic_surgery ? "reinstalled" : "transplanted"] \the [tool] into [your] [affected.name]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("\The [user] has [robotic_surgery ? "reinstalled" : "transplanted"] \the [tool] into your [affected.name]."), VISIBLE_MESSAGE)
 	var/obj/item/organ/O = tool
 	if(istype(O) && user.unEquip(O, target))
 		affected.implants |= O //move the organ into the patient. The organ is properly reattached in the next step
@@ -322,6 +411,7 @@
 		return ..()
 
 /decl/surgery_step/internal/attach_organ/pre_surgery_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
 
 	var/list/attachable_organs
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
@@ -354,7 +444,12 @@
 			return FALSE
 
 	if(BP_IS_ROBOTIC(organ_to_replace) && target.species.spawn_flags & SPECIES_NO_ROBOTIC_INTERNAL_ORGANS)
-		user.visible_message(SPAN_NOTICE("[target]'s biology has rejected the attempts to attach \the [organ_to_replace]."))
+		user.visible_message(
+			SPAN_NOTICE("[target]'s biology has rejected the attempts to attach \the [organ_to_replace]."),
+			SPAN_NOTICE("[patient ? "[target]'s" : "Your"] biology has rejected the attempts to attach \the [organ_to_replace]."),
+			exclude_mobs = list(patient)
+		)
+		patient?.show_message(SPAN_NOTICE("Your biology has rejected the attempts to attach \the [organ_to_replace]."), VISIBLE_MESSAGE)
 		return FALSE
 
 	var/obj/item/organ/internal/I = target.internal_organs_by_name[organ_to_replace.organ_tag]
@@ -364,16 +459,30 @@
 	return organ_to_replace
 
 /decl/surgery_step/internal/attach_organ/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	user.visible_message("[user] begins reattaching [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", \
-	"You start reattaching [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].")
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
+	user.visible_message(
+		"[user] begins reattaching [their] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		"You start reattaching [your] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] begins reattaching your [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("Someone's digging needles into your [LAZYACCESS(target.surgeries_in_progress, target_zone)]!",100)
 	..()
 
 /decl/surgery_step/internal/attach_organ/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/I = LAZYACCESS(target.surgeries_in_progress, target_zone)
 
-	user.visible_message(SPAN_NOTICE("[user] has reattached [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].") , \
-	SPAN_NOTICE("You have reattached [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."))
+	user.visible_message(
+		SPAN_NOTICE("[user] has reattached [their] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."),
+		SPAN_NOTICE("You have reattached [your] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_NOTICE("[user] has reattached your [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]."), VISIBLE_MESSAGE)
 
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 	if(istype(I) && I.parent_organ == target_zone && affected && (I in affected.implants))
@@ -382,9 +491,16 @@
 		I.replaced(target, affected)
 
 /decl/surgery_step/internal/attach_organ/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
-	user.visible_message(SPAN_WARNING("[user]'s hand slips, damaging the flesh in [target]'s [affected.name] with \the [tool]!"), \
-	SPAN_WARNING("Your hand slips, damaging the flesh in [target]'s [affected.name] with \the [tool]!"))
+	user.visible_message(
+		SPAN_WARNING("[user]'s hand slips, damaging the flesh in [their] [affected.name] with \the [tool]!"),
+		SPAN_WARNING("Your hand slips, damaging the flesh in [your] [affected.name] with \the [tool]!"),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, damaging the flesh in your [affected.name] with \the [tool]!"), VISIBLE_MESSAGE)
 	affected.take_external_damage(20, used_weapon = tool)
 
 //////////////////////////////////////////////////////////////////
@@ -434,12 +550,22 @@
 	return organ_to_fix
 
 /decl/surgery_step/internal/treat_necrosis/begin_step(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
-	user.visible_message("[user] starts applying medication to the affected tissue in [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool]." , \
-	"You start applying medication to the affected tissue in [target]'s [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].")
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
+	user.visible_message(
+		"[user] starts applying medication to the affected tissue in [their] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		"You start applying medication to the affected tissue in [your] [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].",
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message("[user] starts applying medication to the affected tissue in your [LAZYACCESS(target.surgeries_in_progress, target_zone)] with \the [tool].", VISIBLE_MESSAGE)
 	target.custom_pain("Something in your [LAZYACCESS(target.surgeries_in_progress, target_zone)] is causing you a lot of pain!",50, affecting = LAZYACCESS(target.surgeries_in_progress, target_zone))
 	..()
 
 /decl/surgery_step/internal/treat_necrosis/end_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/internal/affected = LAZYACCESS(target.surgeries_in_progress, target_zone)
 	var/obj/item/reagent_containers/container = tool
 
@@ -456,11 +582,18 @@
 			affected.status &= ~ORGAN_DEAD
 			affected.owner.update_body(1)
 
-		user.visible_message("<span class='notice'>[user] applies [trans] unit\s of the solution to affected tissue in [target]'s [affected.name]</span>.", \
-			SPAN_NOTICE("You apply [trans] unit\s of the solution to affected tissue in [target]'s [affected.name] with \the [tool]."))
+		user.visible_message(
+			SPAN_NOTICE("[user] applies [trans] unit\s of the solution to affected tissue in [their] [affected.name]."),
+			SPAN_NOTICE("You apply [trans] unit\s of the solution to affected tissue in [your] [affected.name] with \the [tool]."),
+			exclude_mobs = list(patient)
+		)
+		patient?.show_message(SPAN_NOTICE("[user] applies [trans] unit\s of the solution to affected tissue in your [affected.name]."), VISIBLE_MESSAGE)
 	qdel(temp_reagents)
 
 /decl/surgery_step/internal/treat_necrosis/fail_step(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool)
+	var/mob/patient = target == user ? null : target // null when operating on yourself~
+	var/their = patient ? "[target]'s" : user.p_their()
+	var/your = patient ? "[target]'s" : "your"
 	var/obj/item/organ/external/affected = target.get_organ(target_zone)
 
 	if (!istype(tool, /obj/item/reagent_containers))
@@ -470,7 +603,11 @@
 
 	var/trans = container.reagents.trans_to_mob(target, container.amount_per_transfer_from_this, CHEM_BLOOD)
 
-	user.visible_message(SPAN_WARNING("[user]'s hand slips, applying [trans] units of the solution to the wrong place in [target]'s [affected.name] with the [tool]!") , \
-	SPAN_WARNING("Your hand slips, applying [trans] units of the solution to the wrong place in [target]'s [affected.name] with the [tool]!"))
+	user.visible_message(
+		SPAN_WARNING("[user]'s hand slips, applying [trans] units of the solution to the wrong place in [their] [affected.name] with the [tool]!"),
+		SPAN_WARNING("Your hand slips, applying [trans] units of the solution to the wrong place in [your] [affected.name] with the [tool]!"),
+		exclude_mobs = list(patient)
+	)
+	patient?.show_message(SPAN_WARNING("[user]'s hand slips, applying [trans] units of the solution to the wrong place in your [affected.name] with the [tool]!"), VISIBLE_MESSAGE)
 
 	//no damage or anything, just wastes medicine

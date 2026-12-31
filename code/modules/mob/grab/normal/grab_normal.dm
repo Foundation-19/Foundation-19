@@ -7,9 +7,17 @@
 		return
 	var/obj/O = get_targeted_organ()
 	if(affecting != assailant)
-		visible_message(SPAN_WARNING("[assailant] has grabbed [affecting]'s [O.name]!"))
+		assailant.visible_message(
+			SPAN_WARNING("[assailant] has grabbed [affecting]'s [O.name]!"),
+			SPAN_WARNING("You have grabbed [affecting]'s [O.name]!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_WARNING("[assailant] has grabbed your [O.name]!"), VISIBLE_MESSAGE)
 	else
-		visible_message(SPAN_NOTICE("[assailant] has grabbed [assailant.p_their()] [O.name]!"))
+		assailant.visible_message(
+			SPAN_NOTICE("[assailant] has grabbed [assailant.p_their()] [O.name]!"),
+			SPAN_NOTICE("You have grabbed your [O.name]!")
+		)
 
 	if(!(affecting.a_intent == I_HELP))
 		upgrade(TRUE)
@@ -37,18 +45,51 @@
 
 	if(!G.attacking && !affecting.lying)
 
-		affecting.visible_message(SPAN_NOTICE("[assailant] is trying to pin [affecting] to the ground!"))
+		if(assailant == affecting)
+			assailant.visible_message(
+				SPAN_NOTICE("[assailant] is trying to pin [assailant.p_themself()] to the ground!"),
+				SPAN_NOTICE("You are trying to pin yourself to the ground!")
+			)
+		else
+			assailant.visible_message(
+				SPAN_NOTICE("[assailant] is trying to pin [affecting] to the ground!"),
+				SPAN_NOTICE("You are trying to pin [affecting] to the ground!"),
+				exclude_mobs = list(affecting)
+			)
+			affecting.show_message(SPAN_NOTICE("[assailant] is trying to pin you to the ground!"), VISIBLE_MESSAGE)
 		G.attacking = 1
 
 		if(do_after(assailant, action_cooldown - 1, affecting))
 			G.attacking = 0
 			G.action_used()
 			affecting.Weaken(2)
-			affecting.visible_message(SPAN_NOTICE("[assailant] pins [affecting] to the ground!"))
+			if(assailant == affecting)
+				assailant.visible_message(
+					SPAN_NOTICE("[assailant] pins [assailant.p_themself()] to the ground!"),
+					SPAN_NOTICE("You pin yourself to the ground!")
+				)
+			else
+				assailant.visible_message(
+					SPAN_NOTICE("[assailant] pins [affecting] to the ground!"),
+					SPAN_NOTICE("You pin [affecting] to the ground!"),
+					exclude_mobs = list(affecting)
+				)
+				affecting.show_message(SPAN_NOTICE("[assailant] pins you to the ground!"), VISIBLE_MESSAGE)
 
 			return TRUE
 		else
-			affecting.visible_message(SPAN_NOTICE("[assailant] fails to pin [affecting] to the ground."))
+			if(assailant == affecting)
+				assailant.visible_message(
+					SPAN_NOTICE("[assailant] fails to pin [assailant.p_themself()] to the ground."),
+					SPAN_NOTICE("You fail to pin yourself to the ground.")
+				)
+			else
+				assailant.visible_message(
+					SPAN_NOTICE("[assailant] fails to pin [affecting] to the ground."),
+					SPAN_NOTICE("You fail to pin [affecting] to the ground."),
+					exclude_mobs = list(affecting)
+				)
+				affecting.show_message(SPAN_NOTICE("[assailant] fails to pin you to the ground."), VISIBLE_MESSAGE)
 			G.attacking = 0
 			return 0
 	else
@@ -67,7 +108,19 @@
 		to_chat(assailant, SPAN_WARNING("[affecting] is missing that body part!"))
 		return 0
 
-	assailant.visible_message(SPAN_DANGER("[assailant] begins to [pick("bend", "twist")] [affecting]'s [O.name] into a jointlock!"))
+	var/twist_verb = pick("bend", "twist")
+	if(assailant == affecting)
+		assailant.visible_message(
+			SPAN_DANGER("[assailant] begins to [twist_verb] [assailant.p_their()] [O.name] into a jointlock!"),
+			SPAN_DANGER("You begin to [twist_verb] your [O.name] into a jointlock!")
+		)
+	else
+		assailant.visible_message(
+			SPAN_DANGER("[assailant] begins to [twist_verb] [affecting]'s [O.name] into a jointlock!"),
+			SPAN_DANGER("You begin to [twist_verb] [affecting]'s [O.name] into a jointlock!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_DANGER("[assailant] begins to [twist_verb] your [O.name] into a jointlock!"), VISIBLE_MESSAGE)
 	G.attacking = 1
 
 	if(do_after(assailant, action_cooldown - 1, affecting))
@@ -79,13 +132,32 @@
 		G.attacking = 0
 		G.action_used()
 		O.jointlock(assailant)
-		assailant.visible_message(SPAN_DANGER("[affecting]'s [O.name] is twisted!"))
+		if(assailant == affecting)
+			assailant.visible_message(SPAN_DANGER("[assailant]'s [O.name] is twisted!"), SPAN_DANGER("You twist your own [O.name]!"))
+		else
+			assailant.visible_message(
+				SPAN_DANGER("[affecting]'s [O.name] is twisted!"),
+				SPAN_DANGER("You twist [affecting]'s [O.name]!"),
+				exclude_mobs = list(affecting)
+			)
+			affecting.show_message(SPAN_DANGER("Your [O.name] is twisted!"), VISIBLE_MESSAGE)
 		playsound(assailant.loc, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 		return TRUE
 
 	else
 
-		affecting.visible_message(SPAN_NOTICE("[assailant] fails to jointlock [affecting]'s [O.name]."))
+		if(assailant == affecting)
+			assailant.visible_message(
+				SPAN_NOTICE("[assailant] fails to jointlock [assailant.p_their()] [O.name]."),
+				SPAN_NOTICE("You fail to jointlock your [O.name].")
+			)
+		else
+			assailant.visible_message(
+				SPAN_NOTICE("[assailant] fails to jointlock [affecting]'s [O.name]."),
+				SPAN_NOTICE("You fail to jointlock [affecting]'s [O.name]."),
+				exclude_mobs = list(affecting)
+			)
+			affecting.show_message(SPAN_NOTICE("[assailant] fails to jointlock your [O.name]."), VISIBLE_MESSAGE)
 		G.attacking = 0
 		return 0
 
@@ -104,7 +176,18 @@
 
 	if(!O.dislocated)
 
-		assailant.visible_message(SPAN_WARNING("[assailant] begins to dislocate [affecting]'s [O.joint]!"))
+		if(assailant == affecting)
+			assailant.visible_message(
+				SPAN_WARNING("[assailant] begins to dislocate [assailant.p_their()] [O.joint]!"),
+				SPAN_WARNING("You begin to dislocate your [O.joint]!")
+			)
+		else
+			assailant.visible_message(
+				SPAN_WARNING("[assailant] begins to dislocate [affecting]'s [O.joint]!"),
+				SPAN_WARNING("You begin to dislocate [affecting]'s [O.joint]!"),
+				exclude_mobs = list(affecting)
+			)
+			affecting.show_message(SPAN_WARNING("[assailant] begins to dislocate your [O.joint]!"), VISIBLE_MESSAGE)
 		G.attacking = 1
 
 		if(do_after(assailant, action_cooldown - 1, affecting))
@@ -116,13 +199,36 @@
 			G.attacking = 0
 			G.action_used()
 			O.dislocate(1)
-			assailant.visible_message(SPAN_DANGER("[affecting]'s [O.joint] [pick("gives way","caves in","crumbles","collapses")]!"))
+			var/joint_result = pick("gives way", "caves in", "crumbles", "collapses")
+			if(assailant == affecting)
+				assailant.visible_message(
+					SPAN_DANGER("[assailant]'s [O.joint] [joint_result]!"),
+					SPAN_DANGER("Your [O.joint] [joint_result]!")
+				)
+			else
+				assailant.visible_message(
+					SPAN_DANGER("[affecting]'s [O.joint] [joint_result]!"),
+					SPAN_DANGER("[affecting]'s [O.joint] [joint_result]!"),
+					exclude_mobs = list(affecting)
+				)
+				affecting.show_message(SPAN_DANGER("Your [O.joint] [joint_result]!"), VISIBLE_MESSAGE)
 			playsound(assailant.loc, 'sounds/weapons/thudswoosh.ogg', 50, 1, -1)
 			return TRUE
 
 		else
 
-			affecting.visible_message(SPAN_NOTICE("[assailant] fails to dislocate [affecting]'s [O.joint]."))
+			if(assailant == affecting)
+				assailant.visible_message(
+					SPAN_NOTICE("[assailant] fails to dislocate [assailant.p_their()] [O.joint]."),
+					SPAN_NOTICE("You fail to dislocate your [O.joint].")
+				)
+			else
+				assailant.visible_message(
+					SPAN_NOTICE("[assailant] fails to dislocate [affecting]'s [O.joint]."),
+					SPAN_NOTICE("You fail to dislocate [affecting]'s [O.joint]."),
+					exclude_mobs = list(affecting)
+				)
+				affecting.show_message(SPAN_NOTICE("[assailant] fails to dislocate your [O.joint]."), VISIBLE_MESSAGE)
 			G.attacking = 0
 			return 0
 
@@ -184,9 +290,19 @@
 		damage_flags = hat.damage_flags()
 
 	if(damage_flags & DAM_SHARP)
-		attacker.visible_message(SPAN_DANGER("[attacker] gores [target][istype(hat)? " with \the [hat]" : ""]!"))
+		attacker.visible_message(
+			SPAN_DANGER("[attacker] gores [target][istype(hat)? " with \the [hat]" : ""]!"),
+			SPAN_DANGER("You gore [target][istype(hat)? " with \the [hat]" : ""]!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_DANGER("[attacker] gores you[istype(hat)? " with \the [hat]" : ""]!"), VISIBLE_MESSAGE)
 	else
-		attacker.visible_message(SPAN_DANGER("[attacker] thrusts \his head into [target]'s skull!"))
+		attacker.visible_message(
+			SPAN_DANGER("[attacker] thrusts \his head into [target]'s skull!"),
+			SPAN_DANGER("You thrust your head into [target]'s skull!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_DANGER("[attacker] thrusts \his head into your skull!"), VISIBLE_MESSAGE)
 
 	var/armor = target.get_blocked_ratio(BP_HEAD, BRUTE, damage = 10)
 	target.apply_damage(damage, BRUTE, BP_HEAD, damage_flags)
@@ -194,7 +310,7 @@
 
 	if(armor < 0.5 && target.headcheck(BP_HEAD) && prob(damage))
 		target.apply_effect(20, PARALYZE)
-		target.visible_message(SPAN_DANGER("[target] [target.species.get_knockout_message(target)]"))
+		target.visible_message(SPAN_DANGER("[target] [target.species.get_knockout_message(target)]"), SPAN_DANGER("You have been knocked unconscious!"))
 
 	playsound(attacker.loc, SFX_SWING_HIT, 25, 1, -1)
 
@@ -216,9 +332,19 @@
 		return
 	switch(new_zone)
 		if(BP_MOUTH)
-			G.assailant.visible_message(SPAN_WARNING("\The [G.assailant] covers [G.affecting]'s mouth!"))
+			G.assailant.visible_message(
+				SPAN_WARNING("\The [G.assailant] covers [G.affecting]'s mouth!"),
+				SPAN_WARNING("You cover [G.affecting]'s mouth!"),
+				exclude_mobs = list(G.affecting)
+			)
+			G.affecting.show_message(SPAN_WARNING("\The [G.assailant] covers your mouth!"), VISIBLE_MESSAGE)
 		if(BP_EYES)
-			G.assailant.visible_message(SPAN_WARNING("\The [G.assailant] covers [G.affecting]'s eyes!"))
+			G.assailant.visible_message(
+				SPAN_WARNING("\The [G.assailant] covers [G.affecting]'s eyes!"),
+				SPAN_WARNING("You cover [G.affecting]'s eyes!"),
+				exclude_mobs = list(G.affecting)
+			)
+			G.affecting.show_message(SPAN_WARNING("\The [G.assailant] covers your eyes!"), VISIBLE_MESSAGE)
 
 
 /datum/grab/normal/check_special_target(obj/item/grab/G)
@@ -248,7 +374,12 @@
 
 	if(!W.edge || !W.force || W.damtype != BRUTE)
 		return 0 //unsuitable weapon
-	user.visible_message(SPAN_DANGER("\The [user] begins to slit [affecting]'s throat with \the [W]!"))
+	user.visible_message(
+		SPAN_DANGER("\The [user] begins to slit [affecting]'s throat with \the [W]!"),
+		SPAN_DANGER("You begin to slit [affecting]'s throat with \the [W]!"),
+		exclude_mobs = list(affecting)
+	)
+	affecting.show_message(SPAN_DANGER("\The [user] begins to slit your throat with \the [W]!"), VISIBLE_MESSAGE)
 
 	user.setClickCooldown(2 SECONDS)
 
@@ -274,7 +405,12 @@
 
 
 	if(total_damage)
-		user.visible_message(SPAN_DANGER("\The [user] slit [affecting]'s throat open with \the [W]!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] slits [affecting]'s throat open with \the [W]!"),
+			SPAN_DANGER("You slit [affecting]'s throat open with \the [W]!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_DANGER("\The [user] slits your throat open with \the [W]!"), VISIBLE_MESSAGE)
 
 		if(W.hitsound)
 			playsound(affecting.loc, W.hitsound, 50, 1, -1)
@@ -300,7 +436,18 @@
 	if(!O || O.is_stump() || !(O.limb_flags & ORGAN_FLAG_HAS_TENDON) || (O.status & ORGAN_TENDON_CUT))
 		return FALSE
 
-	user.visible_message(SPAN_DANGER("\The [user] begins to cut \the [affecting]'s [O.tendon_name] with \the [W]!"))
+	if(user == affecting)
+		user.visible_message(
+			SPAN_DANGER("\The [user] begins to cut [user.p_their()] [O.tendon_name] with \the [W]!"),
+			SPAN_DANGER("You begin to cut your [O.tendon_name] with \the [W]!")
+		)
+	else
+		user.visible_message(
+			SPAN_DANGER("\The [user] begins to cut \the [affecting]'s [O.tendon_name] with \the [W]!"),
+			SPAN_DANGER("You begin to cut \the [affecting]'s [O.tendon_name] with \the [W]!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_DANGER("\The [user] begins to cut your [O.tendon_name] with \the [W]!"), VISIBLE_MESSAGE)
 	user.next_move = world.time + 20
 
 	if(!do_after(user, 2 SECONDS, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25))
@@ -310,7 +457,18 @@
 	if(!O || O.is_stump() || !O.sever_tendon())
 		return 0
 
-	user.visible_message(SPAN_DANGER("\The [user] cut \the [affecting]'s [O.tendon_name] with \the [W]!"))
+	if(user == affecting)
+		user.visible_message(
+			SPAN_DANGER("\The [user] cuts [user.p_their()] [O.tendon_name] with \the [W]!"),
+			SPAN_DANGER("You cut your [O.tendon_name] with \the [W]!")
+		)
+	else
+		user.visible_message(
+			SPAN_DANGER("\The [user] cuts \the [affecting]'s [O.tendon_name] with \the [W]!"),
+			SPAN_DANGER("You cut \the [affecting]'s [O.tendon_name] with \the [W]!"),
+			exclude_mobs = list(affecting)
+		)
+		affecting.show_message(SPAN_DANGER("\The [user] cuts your [O.tendon_name] with \the [W]!"), VISIBLE_MESSAGE)
 	if(W.hitsound) playsound(affecting.loc, W.hitsound, 50, 1, -1)
 	G.last_action = world.time
 	admin_attack_log(user, affecting, "hamstrung their victim", "was hamstrung", "hamstrung")

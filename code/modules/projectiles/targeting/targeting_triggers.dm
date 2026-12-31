@@ -24,7 +24,7 @@
 		owner.stop_aiming(aiming_with)
 		return
 	owner.setClickCooldown(CLICK_CD_QUICK) // Spam prevention, essentially.
-	owner.visible_message(SPAN_DANGER("\The [owner] pulls the trigger reflexively!"))
+	owner.visible_message(SPAN_DANGER("\The [owner] pulls the trigger reflexively!"), SPAN_DANGER("You pull the trigger reflexively!"))
 	var/obj/item/gun/G = aiming_with
 	if(istype(G))
 		G.Fire(aiming_at, owner)

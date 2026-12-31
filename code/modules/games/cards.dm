@@ -98,7 +98,7 @@
 	H.cards += P
 	cards -= P
 	H.update_icon()
-	user.visible_message("\The [user] draws a card.")
+	user.visible_message("\The [user] draws a card.", "You draw a card.")
 	to_chat(user, "It's the [P].")
 
 /obj/item/deck/verb/deal_card()
@@ -133,9 +133,14 @@
 	H.concealed = 1
 	H.update_icon()
 	if(user==target)
-		user.visible_message("\The [user] deals a card to \himself.")
+		user.visible_message("\The [user] deals a card to \himself.", "You deal a card to yourself.")
 	else
-		user.visible_message("\The [user] deals a card to \the [target].")
+		user.visible_message(
+			"\The [user] deals a card to \the [target].",
+			"You deal a card to \the [target].",
+			exclude_mobs = list(target)
+		)
+		target.show_message("\The [user] deals a card to you.", VISIBLE_MESSAGE)
 	H.throw_at(get_step(target,target.dir),10,1,user)
 
 /obj/item/hand/attackby(obj/O, mob/user)
@@ -152,7 +157,7 @@
 /obj/item/deck/attack_self(mob/user)
 
 	cards = shuffle(cards)
-	user.visible_message("\The [user] shuffles [src].")
+	user.visible_message("\The [user] shuffles [src].", "You shuffle [src].")
 
 /obj/item/deck/MouseDrop(atom/over)
 	if(!usr || !over) return
@@ -183,7 +188,7 @@
 	return
 
 /obj/item/pack/attack_self(mob/user)
-	user.visible_message("[user] rips open \the [src]!")
+	user.visible_message("[user] rips open \the [src]!", "You rip open \the [src]!")
 	var/obj/item/hand/H = new()
 
 	H.cards += cards
@@ -206,7 +211,7 @@
 /obj/item/hand/attack_self(mob/user)
 	concealed = !concealed
 	update_icon()
-	user.visible_message("\The [user] [concealed ? "conceals" : "reveals"] their hand.")
+	user.visible_message("\The [user] [concealed ? "conceals" : "reveals"] their hand.", "You [concealed ? "conceal" : "reveal"] your hand.")
 
 /obj/item/hand/attack_hand(mob/user)
 	if(src.loc == user)

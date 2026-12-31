@@ -402,12 +402,18 @@
 	if(!vandal || vandal.incapacitated() || !Adjacent(vandal) || !tool.loc == vandal)
 		return FALSE
 
-	vandal.visible_message(SPAN_WARNING("\The [vandal] begins carving something into \the [src]."))
+	vandal.visible_message(
+		SPAN_WARNING("\The [vandal] begins carving something into \the [src]."),
+		SPAN_WARNING("You begin carving something into \the [src].")
+	)
 
 	if(!do_after(vandal, max(3 SECONDS, length(message)), src, bonus_percentage = 25))
 		return FALSE
 
-	vandal.visible_message(SPAN_DANGER("\The [vandal] carves some graffiti into \the [src]."))
+	vandal.visible_message(
+		SPAN_DANGER("\The [vandal] carves some graffiti into \the [src]."),
+		SPAN_DANGER("You carve some graffiti into \the [src].")
+	)
 	var/obj/effect/decal/writing/graffiti = new(src)
 	graffiti.message = message
 	graffiti.author = vandal.ckey

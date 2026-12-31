@@ -87,7 +87,7 @@
 	else if(istype(W, /obj/item/organ))
 		if(!user.unEquip(W))
 			return
-		user.visible_message(SPAN_DANGER("\The [user] feeds \the [W] into \the [src], obliterating it."))
+		user.visible_message(SPAN_DANGER("\The [user] feeds \the [W] into \the [src], obliterating it."), SPAN_DANGER("You feed \the [W] into \the [src], obliterating it."))
 		qdel(W)
 	else
 		return ..()
@@ -120,11 +120,33 @@
 		to_chat(user, SPAN_DANGER("\The [victim] may not have any abiotic items on."))
 		return
 
-	user.visible_message(SPAN_DANGER("\The [user] starts to put \the [victim] into \the [src]!"))
+	if(user == victim)
+		user.visible_message(
+			SPAN_DANGER("\The [user] starts to put [user.p_themself()] into \the [src]!"),
+			SPAN_DANGER("You start to put yourself into \the [src]!")
+		)
+	else
+		user.visible_message(
+			SPAN_DANGER("\The [user] starts to put \the [victim] into \the [src]!"),
+			SPAN_DANGER("You start to put \the [victim] into \the [src]!"),
+			exclude_mobs = list(victim)
+		)
+		victim.show_message(SPAN_DANGER("\The [user] starts to put you into \the [src]!"), VISIBLE_MESSAGE)
 	src.add_fingerprint(user)
 	// TODO: this should use callbacks
 	if(do_after(user, 4 SECONDS, victim, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25) && victim.Adjacent(src) && user.Adjacent(src) && !occupant)
-		user.visible_message(SPAN_DANGER("\The [user] stuffs \the [victim] into \the [src]!"))
+		if(user == victim)
+			user.visible_message(
+				SPAN_DANGER("\The [user] stuffs [user.p_themself()] into \the [src]!"),
+				SPAN_DANGER("You stuff yourself into \the [src]!")
+			)
+		else
+			user.visible_message(
+				SPAN_DANGER("\The [user] stuffs \the [victim] into \the [src]!"),
+				SPAN_DANGER("You stuff \the [victim] into \the [src]!"),
+				exclude_mobs = list(victim)
+			)
+			victim.show_message(SPAN_DANGER("\The [user] stuffs you into \the [src]!"), VISIBLE_MESSAGE)
 		if(victim.client)
 			victim.client.perspective = EYE_PERSPECTIVE
 			victim.client.eye = src

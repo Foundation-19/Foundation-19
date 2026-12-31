@@ -80,7 +80,7 @@
 			MC.paired_uavs = list()
 		MC.paired_uavs |= weakref(src)
 		playsound(src, 'sounds/machines/buttonbeep.ogg', 50, 1)
-		visible_message(SPAN_NOTICE("[user] pairs [I] to [nickname]."))
+		user.visible_message(SPAN_NOTICE("[user] pairs [I] to [nickname]."), SPAN_NOTICE("You pair [I] to [nickname]."))
 		toggle_pairing()
 	else if(isScrewdriver(I) && cell)
 		if(do_after(user, 3 SECONDS, src))
@@ -303,7 +303,7 @@
 	return
 
 /obj/item/uav/attack_generic(mob/user, damage = 10, attack_message = "attacks")
-	visible_message(SPAN_DANGER("[user] [attack_message] \the [src]!"))
+	user.visible_message(SPAN_DANGER("[user] [attack_message] \the [src]!"), SPAN_DANGER("You attack \the [src]!"))
 	playsound(src, 'sounds/weapons/smash.ogg', 50, 1)
 	user.do_attack_animation(src)
 	health -= damage

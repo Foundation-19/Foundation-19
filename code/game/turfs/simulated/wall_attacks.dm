@@ -268,9 +268,8 @@
 				dismantling = FALSE
 				return
 
-			to_chat(user, SPAN_NOTICE("You remove the outer plating."))
 			kill_health()
-			user.visible_message(SPAN_WARNING("\The [src] was torn open by [user]!"))
+			user.visible_message(SPAN_WARNING("\The [src] was torn open by [user]!"), SPAN_NOTICE("You remove the outer plating."))
 			return
 
 	//Reinforced dismantling.
@@ -286,9 +285,11 @@
 					if(!do_after(user, 8 SECONDS, src, bonus_percentage = 25, focus_sound = 'sounds/items/Welder.ogg'))
 						return
 
-					to_chat(user, SPAN_NOTICE("You tear through the wall's support system and plating!"))
 					dismantle_wall(TRUE)
-					user.visible_message(SPAN_WARNING("The wall was torn open by [user]!"))
+					user.visible_message(
+						SPAN_WARNING("The wall was torn open by [user]!"),
+						SPAN_NOTICE("You tear through the wall's support system and plating!")
+					)
 					playsound(src, 'sounds/items/Welder.ogg', 100, 1)
 
 				else if(isWirecutter(W))

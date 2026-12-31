@@ -8,9 +8,9 @@
 	icon_living = "flamingo"
 	icon_dead = "dead"
 	var/icon_resting = "sleep"
-	response_help = "strokes"
-	response_disarm = "gently pushes aside"
-	response_harm = "hits the"
+	response_help = "stroked"
+	response_disarm = "gently pushed aside"
+	response_harm = "hit"
 
 	harm_intent_damage = 3
 	holder_type = /obj/item/holder/flamingo1507

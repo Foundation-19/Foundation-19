@@ -56,7 +56,7 @@
 		return
 	flick("mirror_open", src)
 	if (prob(I.force) && user.a_intent == I_HURT)
-		user.visible_message(SPAN_WARNING("\The [user] smashes \the [src] with \the [I]!"))
+		user.visible_message(SPAN_WARNING("\The [user] smashes \the [src] with \the [I]!"), SPAN_WARNING("You smash \the [src] with \the [I]!"))
 		shatter()
 
 

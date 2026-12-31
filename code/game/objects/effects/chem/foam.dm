@@ -165,7 +165,12 @@
 	if(istype(I, /obj/item/grab))
 		var/obj/item/grab/G = I
 		G.affecting.loc = src.loc
-		visible_message(SPAN_WARNING("[G.assailant] smashes [G.affecting] through the foamed metal wall."))
+		G.assailant.visible_message(
+			SPAN_WARNING("[G.assailant] smashes [G.affecting] through the foamed metal wall."),
+			SPAN_WARNING("You smash [G.affecting] through the foamed metal wall."),
+			exclude_mobs = list(G.affecting)
+		)
+		G.affecting.show_message(SPAN_WARNING("[G.assailant] smashes you through the foamed metal wall."), VISIBLE_MESSAGE)
 		qdel(I)
 		qdel(src)
 		return

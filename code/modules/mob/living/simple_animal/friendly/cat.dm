@@ -9,9 +9,9 @@
 	speak_emote = list("purrs", "meows")
 	turns_per_move = 5
 	see_in_dark = 6
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "kicks"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "kicked"
 	minbodytemp = 223		//Below -50 Degrees Celsius
 	maxbodytemp = 323	//Above 50 Degrees Celsius
 	holder_type = /obj/item/holder/cat

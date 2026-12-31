@@ -3,9 +3,9 @@
 	mob_class = MOB_CLASS_ABERRATION
 	see_in_dark = 8
 	taser_kill = FALSE
-	response_help = "inspects"
-	response_disarm = "shoves"
-	response_harm = "strikes"
+	response_help = "inspected"
+	response_disarm = "shoved"
+	response_harm = "struck"
 	loot_list = list(/obj/item/anomaly_core = 1)
 	min_gas = null
 	max_gas = null

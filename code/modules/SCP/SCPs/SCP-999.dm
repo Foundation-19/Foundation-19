@@ -86,14 +86,24 @@
 			continue
 		if(ismob(M) && M.SCP.research && M.SCP.research.containment_status == SCP_BREACHED)
 			if(prob(10))
-				visible_message(SPAN_NOTICE("[src] nuzzles against [M] soothingly!"))
+				visible_message(
+					SPAN_NOTICE("[src] nuzzles against [M] soothingly!"),
+					SPAN_NOTICE("You nuzzle against [M] soothingly!"),
+					exclude_mobs = list(M)
+				)
+				M.show_message(SPAN_NOTICE("[src] nuzzles against you soothingly!"), VISIBLE_MESSAGE)
 				if(iscarbon(M))
 					var/mob/living/carbon/LM = M
 					LM.adjust_hallucination(-10, 0)
 				if(isliving(M))
 					var/mob/living/LL = M
 					LL.Weaken(3)
-					LL.visible_message(SPAN_NOTICE("[M] seems to calm down momentarily near [src]."))
+					LL.visible_message(
+						SPAN_NOTICE("[M] seems to calm down momentarily near [src]."),
+						SPAN_NOTICE("You calm down momentarily near [src]."),
+						exclude_mobs = list(src)
+					)
+					show_message(SPAN_NOTICE("[M] seems to calm down momentarily near you."), VISIBLE_MESSAGE)
 				if(M.SCP.designation == "049" && ishuman(M))
 					to_chat(M, SPAN_NOTICE("The Pestilence... it feels less pressing near this creature."))
 				if(M.SCP.designation == "082")
@@ -127,7 +137,12 @@
 		return
 	if(QDELETED(S))
 		return
-	user.visible_message(SPAN_NOTICE("[user] offers \the [S] to [src]..."))
+	user.visible_message(
+		SPAN_NOTICE("[user] offers \the [S] to [src]..."),
+		SPAN_NOTICE("You offer \the [S] to [src]..."),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_NOTICE("[user] offers \the [S] to you..."), VISIBLE_MESSAGE)
 	if(!do_after(user, 1 SECONDS, src, bonus_percentage = 50))
 		return
 	if(QDELETED(S) || QDELETED(src) || stat == DEAD)
@@ -137,7 +152,10 @@
 
 	if(S.eat_sound)
 		playsound(loc, pick(S.eat_sound), 50, TRUE)
-	visible_message(SPAN_NOTICE("[src] gobbles up \the [S][sugary ? " - it wobbles with delight!" : " happily!"]"))
+	visible_message(
+		SPAN_NOTICE("[src] gobbles up \the [S][sugary ? " - it wobbles with delight!" : " happily!"]"),
+		SPAN_NOTICE("You gobble up \the [S][sugary ? " - it wobbles with delight!" : " happily!"]")
+	)
 	qdel(S)
 
 	adjustBruteLoss(-10)
@@ -153,7 +171,10 @@
 		adjustToxLoss(-15)
 		adjustOxyLoss(-10)
 		last_morale_buff = 0 // pulse the morale aura right away
-		src.visible_message(SPAN_NOTICE("[src] jiggles excitedly - the whole room seems a little brighter!"))
+		visible_message(
+			SPAN_NOTICE("[src] jiggles excitedly - the whole room seems a little brighter!"),
+			SPAN_NOTICE("You jiggle excitedly - the whole room seems a little brighter!")
+		)
 		animate(src, pixel_x = 6, time = 3, easing = SINE_EASING)
 		animate(pixel_x = -6, time = 3, easing = SINE_EASING)
 		animate(pixel_x = 0, time = 3, easing = SINE_EASING)
@@ -171,9 +192,12 @@
 /mob/living/scp999/attack_hand(mob/living/L)
 	if(ishuman(L) && L.a_intent == I_HELP && stat != DEAD)
 		var/mob/living/carbon/human/H = L
-		H.visible_message(\
-			SPAN_NOTICE("[H] pats [src], which ripples happily around their hand!"),\
-			SPAN_NOTICE("You pat [src]. It feels like touching a warm, wobbly pillow."))
+		H.visible_message(
+			SPAN_NOTICE("[H] pats [src], which ripples happily around their hand!"),
+			SPAN_NOTICE("You pat [src]. It feels like touching a warm, wobbly pillow."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_NOTICE("[H] pats you, and you ripple happily around their hand!"), VISIBLE_MESSAGE)
 		H.make_reagent(3, /datum/reagent/medicine/antidepressant/anomalous_happiness)
 		H.adjust_sanity(2, "scp999")
 		playsound(loc, 'sounds/effects/refill.ogg', 25, TRUE)
@@ -213,21 +237,41 @@
 		var/mob/living/carbon/human/H = a
 		switch(a_intent)
 			if(I_HELP)
-				H.visible_message(SPAN_NOTICE("[src] gives [a] a big hug!"), SPAN_NOTICE("[src] hugs you, filling you with happiness!"))
+				visible_message(
+					SPAN_NOTICE("[src] gives [a] a big hug!"),
+					SPAN_NOTICE("You give [a] a big hug!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_NOTICE("[src] hugs you, filling you with happiness!"), VISIBLE_MESSAGE)
 				H.make_reagent(6, /datum/reagent/medicine/antidepressant/anomalous_happiness)
 				H.adjust_sanity(5, "scp999")
 				H.emote(pick("laugh","giggle"))
 			if(I_DISARM)
-				H.visible_message(SPAN_WARNING("[src] begins to wrap around [a]'s legs!"), SPAN_WARNING("[src] begins wrapping around your legs!"))
+				visible_message(
+					SPAN_WARNING("[src] begins to wrap around [a]'s legs!"),
+					SPAN_WARNING("You begin to wrap around [a]'s legs!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_WARNING("[src] begins wrapping around your legs!"), VISIBLE_MESSAGE)
 				H.make_reagent(2, /datum/reagent/medicine/antidepressant/anomalous_happiness)
 				H.emote(pick("laugh","giggle"))
 				if(do_after(src, 1.5 SECONDS, H, bonus_percentage = 100))
 					playsound(loc, 'sounds/misc/slip.ogg', 50, 1, -3)
 					H.Weaken(6)
 					H.Stun(3)
-					visible_message(SPAN_WARNING("[src] wraps around [H]'s legs, tripping them!"))
+					visible_message(
+						SPAN_WARNING("[src] wraps around [H]'s legs, tripping them!"),
+						SPAN_WARNING("You wrap around [H]'s legs, tripping them!"),
+						exclude_mobs = list(H)
+					)
+					H.show_message(SPAN_WARNING("[src] wraps around your legs, tripping you!"), VISIBLE_MESSAGE)
 			if(I_HURT)
-				H.visible_message(SPAN_WARNING("[src] gives [a] a tickle attack!"), SPAN_WARNING("[src] gives you a tickle attack, filling you with happiness!"))
+				visible_message(
+					SPAN_WARNING("[src] gives [a] a tickle attack!"),
+					SPAN_WARNING("You give [a] a tickle attack!"),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_WARNING("[src] gives you a tickle attack, filling you with happiness!"), VISIBLE_MESSAGE)
 				H.make_reagent(10, /datum/reagent/medicine/antidepressant/anomalous_happiness)
 				H.adjust_sanity(8, "scp999")
 				H.emote("laugh")

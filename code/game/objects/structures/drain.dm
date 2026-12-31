@@ -70,7 +70,7 @@
 	. = ..()
 	if(!welded)
 		closed = !closed
-		user.visible_message(SPAN_NOTICE("\The [user] has [closed ? "closed" : "opened"] the drain."))
+		user.visible_message(SPAN_NOTICE("\The [user] has [closed ? "closed" : "opened"] the drain."), SPAN_NOTICE("You [closed ? "close" : "open"] the drain."))
 	update_icon()
 
 /obj/structure/hygiene/drain/bath/on_update_icon()

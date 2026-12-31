@@ -84,7 +84,7 @@
 		return 1
 	return 0
 
-/obj/structure/closet/body_bag/proc/fold(user)
+/obj/structure/closet/body_bag/proc/fold(mob/user)
 	if(!(ishuman(user) || isrobot(user)))
 		to_chat(user, SPAN_NOTICE("You lack the dexterity to close \the [name]."))
 		return FALSE
@@ -97,7 +97,7 @@
 		to_chat(user, SPAN_NOTICE("You can't fold \the [name] while it has something inside it."))
 		return FALSE
 
-	visible_message("[user] folds up the [name]")
+	user.visible_message("[user] folds up the [name].", "You fold up the [name].")
 	. = new item_path(get_turf(src))
 	qdel(src)
 

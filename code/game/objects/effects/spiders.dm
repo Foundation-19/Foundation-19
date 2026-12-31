@@ -24,7 +24,7 @@
 /obj/effect/spider/spiderling/attack_hand(mob/living/carbon/human/user)
 	user.setClickCooldown(CLICK_CD_ATTACK)
 	if(user.a_intent == I_HURT)
-		user.visible_message(SPAN_WARNING("\the [user] attacked \the [src]"))
+		user.visible_message(SPAN_WARNING("\The [user] attacks \the [src]."), SPAN_WARNING("You attack \the [src]."))
 		disturbed()
 		health -= 1
 		healthcheck()
@@ -34,9 +34,9 @@
 	user.setClickCooldown(CLICK_CD_ATTACK)
 
 	if(W.attack_verb.len)
-		visible_message(SPAN_WARNING("\The [src] have been [pick(W.attack_verb)] with \the [W][(user ? " by [user]." : ".")]"))
+		user.visible_message(SPAN_WARNING("\The [src] have been [pick(W.attack_verb)] with \the [W] by [user]."), SPAN_WARNING("You attack \the [src] with \the [W]."))
 	else
-		visible_message(SPAN_WARNING("\The [src] have been attacked with \the [W][(user ? " by [user]." : ".")]"))
+		user.visible_message(SPAN_WARNING("\The [src] have been attacked with \the [W] by [user]."), SPAN_WARNING("You attack \the [src] with \the [W]."))
 
 	var/damage = W.force / 4.0
 
@@ -304,7 +304,11 @@
 			amount_grown = 20 //reset amount_grown so that people have some time to react to spiderlings before they grow big
 			O.implants -= src
 			forceMove(O.owner ? O.owner.loc : O.loc)
-			src.visible_message(SPAN_WARNING("\A [src] emerges from inside [O.owner ? "[O.owner]'s [O.name]" : "\the [O]"]!"))
+			visible_message(
+				SPAN_WARNING("\A [src] emerges from inside [O.owner ? "[O.owner]'s [O.name]" : "\the [O]"]!"),
+				exclude_mobs = list(O.owner)
+			)
+			O.owner?.show_message(SPAN_WARNING("\A [src] emerges from inside your [O.name]!"), VISIBLE_MESSAGE)
 			if(O.owner)
 				O.owner.apply_damage(5, BRUTE, O.organ_tag)
 				O.owner.apply_damage(3, TOX, O.organ_tag)

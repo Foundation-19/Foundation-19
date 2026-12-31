@@ -46,7 +46,18 @@
 	if (!istype(M, /mob/living/carbon))
 		return
 	if (user && src.imp)
-		M.visible_message(SPAN_WARNING("[user] is attemping to implant [M]."))
+		if(user == M)
+			user.visible_message(
+				SPAN_WARNING("[user] is attempting to implant [user.p_themself()]."),
+				SPAN_WARNING("You are attempting to implant yourself.")
+			)
+		else
+			user.visible_message(
+				SPAN_WARNING("[user] is attempting to implant [M]."),
+				SPAN_WARNING("You are attempting to implant [M]."),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_WARNING("[user] is attempting to implant you."), VISIBLE_MESSAGE)
 
 		user.setClickCooldown(CLICK_CD_QUICK)
 		user.do_attack_animation(M)
@@ -56,7 +67,15 @@
 			var/imp_name = imp.name // kept now; implanting can rename the implant~
 
 			if(do_after(user, 7 SECONDS, M, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25) && src.imp?.implant_in_mob(M, user, target_zone))
-				M.visible_message(SPAN_WARNING("[M] has been implanted by [user]."))
+				if(user == M)
+					user.visible_message(SPAN_WARNING("[user] has implanted [user.p_themself()]."), SPAN_WARNING("You have implanted yourself."))
+				else
+					user.visible_message(
+						SPAN_WARNING("[M] has been implanted by [user]."),
+						SPAN_WARNING("You have implanted [M]."),
+						exclude_mobs = list(M)
+					)
+					M.show_message(SPAN_WARNING("You have been implanted by [user]."), VISIBLE_MESSAGE)
 				admin_attack_log(user, M, "Implanted using \the [src] ([imp_name])", "Implanted with \the [src] ([imp_name])", "used an implanter, \the [src] ([imp_name]), on")
 
 				src.imp = null

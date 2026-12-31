@@ -30,7 +30,7 @@
 
 /turf/simulated/floor/exoplanet/attackby(obj/item/C, mob/user)
 	if(diggable && istype(C,/obj/item/shovel))
-		visible_message(SPAN_NOTICE("\The [user] starts digging \the [src]"))
+		user.visible_message(SPAN_NOTICE("\The [user] starts digging \the [src]."), SPAN_NOTICE("You start digging \the [src]."))
 		if(do_after(user, 6 SECONDS, bonus_percentage = 25))
 			to_chat(user,SPAN_NOTICE("You dig a deep pit."))
 			new /obj/structure/pit(src)

@@ -242,9 +242,14 @@
 		return
 
 	if(M == user)
-		visible_message("\The [user] starts climbing into \the [src].")
+		user.visible_message("\The [user] starts climbing into \the [src].", "You start climbing into \the [src].")
 	else
-		visible_message("\The [user] starts putting [M] into \the [src].")
+		user.visible_message(
+			"\The [user] starts putting [M] into \the [src].",
+			"You start putting [M] into \the [src].",
+			exclude_mobs = list(M)
+		)
+		M.show_message("\The [user] starts putting you into \the [src].", VISIBLE_MESSAGE)
 
 	if(do_after(user, 2.5 SECONDS, src, bonus_percentage = 25))
 		if(occupant)

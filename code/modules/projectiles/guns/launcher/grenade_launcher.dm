@@ -40,9 +40,9 @@
 	if(next)
 		grenades -= next //Remove grenade from loaded list.
 		chambered = next
-		to_chat(M, SPAN_WARNING("You pump [src], loading \a [next] into the chamber."))
+		M.visible_message(SPAN_WARNING("\The [M] pumps \the [src]!"), SPAN_WARNING("You pump [src], loading \a [next] into the chamber."))
 	else
-		to_chat(M, SPAN_WARNING("You pump [src], but the magazine is empty."))
+		M.visible_message(SPAN_WARNING("\The [M] pumps \the [src]!"), SPAN_WARNING("You pump [src], but the magazine is empty."))
 	update_icon()
 
 /obj/item/gun/launcher/grenade/examine(mob/user, distance)
@@ -148,12 +148,12 @@
 	if(!user.unEquip(G, src))
 		return
 	chambered = G
-	user.visible_message("\The [user] load \a [G] into \the [src].", SPAN_NOTICE("You load \a [G] into \the [src]."))
+	user.visible_message("\The [user] loads \a [G] into \the [src].", SPAN_NOTICE("You load \a [G] into \the [src]."))
 
 /obj/item/gun/launcher/grenade/underslung/unload(mob/user)
 	if(chambered)
 		user.put_in_hands(chambered)
-		user.visible_message("\The [user] removes \a [chambered] from \the[src].", SPAN_NOTICE("You remove \a [chambered] from \the [src]."))
+		user.visible_message("\The [user] removes \a [chambered] from \the [src].", SPAN_NOTICE("You remove \a [chambered] from \the [src]."))
 		chambered = null
 	else
 		to_chat(user, SPAN_WARNING("\The [src] is empty."))
@@ -182,12 +182,12 @@
 	if(!user.unEquip(G, src))
 		return
 	chambered = G
-	user.visible_message("\The [user] load \a [G] into \the [src].", SPAN_NOTICE("You load \a [G] into \the [src]."))
+	user.visible_message("\The [user] loads \a [G] into \the [src].", SPAN_NOTICE("You load \a [G] into \the [src]."))
 
 /obj/item/gun/launcher/grenade/thumper/unload(mob/user)
 	if(chambered)
 		user.put_in_hands(chambered)
-		user.visible_message("\The [user] removes \a [chambered] from \the[src].", SPAN_NOTICE("You remove \a [chambered] from \the [src]."))
+		user.visible_message("\The [user] removes \a [chambered] from \the [src].", SPAN_NOTICE("You remove \a [chambered] from \the [src]."))
 		chambered = null
 	else
 		to_chat(user, SPAN_WARNING("\The [src] is empty."))

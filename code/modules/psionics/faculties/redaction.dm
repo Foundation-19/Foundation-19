@@ -33,7 +33,13 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_NOTICE("\The [user] rests a hand on \the [target]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] rests a hand on \the [target]."),
+			SPAN_NOTICE("You rest a hand on \the [target]."),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_NOTICE("\The [user] rests a hand on you."), VISIBLE_MESSAGE)
 		to_chat(user, medical_scan_results(target, TRUE, SKILL_MAX))
 		return TRUE
 
@@ -60,7 +66,13 @@
 			to_chat(user, SPAN_WARNING("That limb is prosthetic."))
 			return TRUE
 
-		user.visible_message(SPAN_NOTICE("<i>\The [user] rests a hand on \the [target]'s [E.name]...</i>"))
+		user.visible_message(
+			SPAN_NOTICE("<i>\The [user] rests a hand on \the [target]'s [E.name]...</i>"),
+			SPAN_NOTICE("<i>You rest a hand on \the [target]'s [E.name]...</i>"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_NOTICE("<i>\The [user] rests a hand on your [E.name]...</i>"), VISIBLE_MESSAGE)
 		to_chat(target, SPAN_NOTICE("A healing warmth suffuses you."))
 
 		var/redaction_rank = user.psi.get_rank(PSI_REDACTION)
@@ -176,7 +188,12 @@
 			to_chat(user, SPAN_WARNING("\The [target] has been dead for too long to revive."))
 			return TRUE
 
-		user.visible_message(SPAN_NOTICE("<i>\The [user] splays out their hands over \the [target]'s body...</i>"))
+		user.visible_message(
+			SPAN_NOTICE("<i>\The [user] splays out their hands over \the [target]'s body...</i>"),
+			SPAN_NOTICE("<i>You splay out your hands over \the [target]'s body...</i>"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_NOTICE("<i>\The [user] splays out their hands over your body...</i>"), VISIBLE_MESSAGE)
 		if(!do_after(user, 12 SECONDS, target, bonus_percentage = 25))
 			user.psi.backblast(rand(10,25))
 			return TRUE
@@ -186,7 +203,7 @@
 				to_chat(G, SPAN_NOTICE("<font size = 3><b>Your body has been revived, <b>Re-Enter Corpse</b> to return to it.</b></font>"))
 				break
 		to_chat(target, SPAN_NOTICE("<font size = 3><b>Life floods back into your body!</b></font>"))
-		target.visible_message(SPAN_NOTICE("\The [target] shudders violently!"))
+		target.visible_message(SPAN_NOTICE("\The [target] shudders violently!"), SPAN_NOTICE("You shudder violently!"))
 		target.adjustOxyLoss(-rand(15,20))
 		target.basic_revival()
 		return TRUE

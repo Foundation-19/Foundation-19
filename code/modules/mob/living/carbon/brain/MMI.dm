@@ -54,7 +54,7 @@
 			return
 		if(!user.unEquip(O, src))
 			return
-		user.visible_message(SPAN_NOTICE("\The [user] sticks \a [O] into \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] sticks \a [O] into \the [src]."), SPAN_NOTICE("You stick \a [O] into \the [src]."))
 
 		brainmob = B.brainmob
 		B.brainmob = null

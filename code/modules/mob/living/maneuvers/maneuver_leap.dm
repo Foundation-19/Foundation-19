@@ -8,7 +8,7 @@
 	if(.)
 		var/old_pass_flags = user.pass_flags
 		user.pass_flags |= PASS_FLAG_TABLE
-		user.visible_message(SPAN_DANGER("\The [user] takes a flying leap!"))
+		user.visible_message(SPAN_DANGER("\The [user] takes a flying leap!"), SPAN_DANGER("You take a flying leap!"))
 
 		strength = max(2, strength * user.get_jump_distance())
 		if(reflexively)
@@ -27,7 +27,7 @@
 	user.post_maneuver()
 
 /decl/maneuver/leap/show_initial_message(mob/living/user, atom/target)
-	user.visible_message(SPAN_WARNING("\The [user] crouches, preparing for a leap!"))
+	user.visible_message(SPAN_WARNING("\The [user] crouches, preparing for a leap!"), SPAN_WARNING("You crouch, preparing for a leap!"))
 
 /decl/maneuver/leap/can_be_used_by(mob/living/user, atom/target, silent = FALSE)
 	. = ..()
@@ -51,7 +51,13 @@
 	stamina_cost = 0
 
 /decl/maneuver/leap/spider/show_initial_message(mob/living/user, atom/target)
-	user.visible_message(SPAN_WARNING("\The [user] reels back and prepares to launch itself at \the [target]!"))
+	var/mob/target_mob = ismob(target) && target != user ? target : null // null unless it is another mob~
+	user.visible_message(
+		SPAN_WARNING("\The [user] reels back and prepares to launch itself at \the [target]!"),
+		SPAN_WARNING("You reel back and prepare to launch yourself at \the [target]!"),
+		exclude_mobs = list(target_mob)
+	)
+	target_mob?.show_message(SPAN_WARNING("\The [user] reels back and prepares to launch itself at you!"), VISIBLE_MESSAGE)
 
 /decl/maneuver/leap/grab/end_leap(mob/living/user, atom/target)
 	. = ..()

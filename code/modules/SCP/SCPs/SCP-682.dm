@@ -227,7 +227,12 @@
 		inhibitor.uses_left--
 		inhibitor.suppress_duration = 45 SECONDS
 		regen_suppressed_until = max(regen_suppressed_until, world.time + inhibitor.suppress_duration)
-		user.visible_message(SPAN_DANGER("[user] jabs \the [inhibitor] into [src] - its regeneration visibly slows!"))
+		user.visible_message(
+			SPAN_DANGER("[user] jabs \the [inhibitor] into [src] - its regeneration visibly slows!"),
+			SPAN_DANGER("You jab \the [inhibitor] into [src] - its regeneration visibly slows!"),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_DANGER("[user] jabs \the [inhibitor] into you - your regeneration visibly slows!"), VISIBLE_MESSAGE)
 		playsound(get_turf(src), 'sounds/effects/meatsizzle.ogg', 40, TRUE)
 		if(inhibitor.uses_left <= 0)
 			qdel(inhibitor)
@@ -247,7 +252,13 @@
 				H.apply_damage(damage, BRUTE, E.organ_tag, damage_flags = DAM_SHARP|DAM_EDGE, used_weapon = src)
 			else
 				apply_damage_type(H, damage, DAMAGE_ABSTRACT_ANOMALOUS)
-			visible_message(SPAN_DANGER("[src] [pick("rips into", "tears at", "mauls")] [H] with devastating force!"))
+			var/list/attack_verbs = pick(list(list("rips into", "rip into"), list("tears at", "tear at"), list("mauls", "maul")))
+			visible_message(
+				SPAN_DANGER("[src] [attack_verbs[1]] [H] with devastating force!"),
+				SPAN_DANGER("You [attack_verbs[2]] [H] with devastating force!"),
+				exclude_mobs = list(H)
+			)
+			H.show_message(SPAN_DANGER("[src] [attack_verbs[1]] you with devastating force!"), VISIBLE_MESSAGE)
 			playsound(src, 'sounds/weapons/punch1.ogg', 50, TRUE)
 			if(threat_system)
 				threat_system.remember_threat(H, "brute", damage)
@@ -295,7 +306,7 @@
 		to_chat(S, SPAN_WARNING("You are not ready to rampage again yet."))
 		return
 	S.rampage_cooldown = world.time + 30 SECONDS
-	S.visible_message(SPAN_DANGER("[S] goes on a rampage, lashing out at everything!"))
+	S.visible_message(SPAN_DANGER("[S] goes on a rampage, lashing out at everything!"), SPAN_DANGER("You go on a rampage, lashing out at everything!"))
 	playsound(S, 'sounds/weapons/punch1.ogg', 80, TRUE)
 	for(var/mob/living/L in range(2, S))
 		if(L != S)
@@ -309,7 +320,12 @@
 			else
 				apply_damage_type(L, 40, DAMAGE_ABSTRACT_ANOMALOUS)
 			apply_damage_type(L, 20, DAMAGE_ABSTRACT_BURN)
-			L.visible_message(SPAN_DANGER("[S] savages [L]!"), SPAN_USERDANGER("[S] tears into you!"))
+			L.visible_message(
+				SPAN_DANGER("[S] savages [L]!"),
+				SPAN_USERDANGER("[S] tears into you!"),
+				exclude_mobs = list(S)
+			)
+			S.show_message(SPAN_DANGER("You savage [L]!"), VISIBLE_MESSAGE)
 	for(var/obj/machinery/door/D in range(2, S))
 		if(D.density)
 			D.open()

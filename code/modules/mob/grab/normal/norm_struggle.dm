@@ -29,7 +29,12 @@
 	var/mob/living/carbon/human/assailant = G.assailant
 
 	if(affecting.incapacitated(INCAPACITATION_UNRESISTING) || affecting.a_intent == I_HELP)
-		affecting.visible_message(SPAN_WARNING("[affecting] isn't prepared to fight back as [assailant] tightens \his grip!"))
+		affecting.visible_message(
+			SPAN_WARNING("[affecting] isn't prepared to fight back as [assailant] tightens \his grip!"),
+			SPAN_WARNING("You aren't prepared to fight back as [assailant] tightens [assailant.p_their()] grip!"),
+			exclude_mobs = list(assailant)
+		)
+		assailant.show_message(SPAN_WARNING("[affecting] isn't prepared to fight back as you tighten your grip!"), VISIBLE_MESSAGE)
 		G.done_struggle = TRUE
 		G.upgrade(TRUE)
 
@@ -43,11 +48,21 @@
 		return
 
 	if(affecting.incapacitated(INCAPACITATION_UNRESISTING) || affecting.a_intent == I_HELP)
-		affecting.visible_message(SPAN_WARNING("[affecting] isn't prepared to fight back as [assailant] tightens \his grip!"))
+		affecting.visible_message(
+			SPAN_WARNING("[affecting] isn't prepared to fight back as [assailant] tightens \his grip!"),
+			SPAN_WARNING("You aren't prepared to fight back as [assailant] tightens [assailant.p_their()] grip!"),
+			exclude_mobs = list(assailant)
+		)
+		assailant.show_message(SPAN_WARNING("[affecting] isn't prepared to fight back as you tighten your grip!"), VISIBLE_MESSAGE)
 		G.done_struggle = TRUE
 		G.upgrade(TRUE)
 	else
-		affecting.visible_message(SPAN_WARNING("[affecting] struggles against [assailant]!"))
+		affecting.visible_message(
+			SPAN_WARNING("[affecting] struggles against [assailant]!"),
+			SPAN_WARNING("You struggle against [assailant]!"),
+			exclude_mobs = list(assailant)
+		)
+		assailant.show_message(SPAN_WARNING("[affecting] struggles against you!"), VISIBLE_MESSAGE)
 		G.done_struggle = FALSE
 		addtimer(CALLBACK(G, PROC_REF(handle_resist)), 1 SECOND)
 		resolve_struggle(G)

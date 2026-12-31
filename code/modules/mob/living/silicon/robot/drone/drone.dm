@@ -212,7 +212,12 @@ var/list/mob_hat_cache = list()
 			to_chat(user, SPAN_WARNING("\The [src] is already wearing \the [hat]."))
 		else if(user.unEquip(W))
 			wear_hat(W)
-			user.visible_message(SPAN_NOTICE("\The [user] puts \the [W] on \the [src]."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] puts \the [W] on \the [src]."),
+				SPAN_NOTICE("You put \the [W] on \the [src]."),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_NOTICE("\The [user] puts \the [W] on you."), VISIBLE_MESSAGE)
 		return
 	else if(istype(W, /obj/item/borg/upgrade/))
 		to_chat(user, SPAN_DANGER("\The [src] is not compatible with \the [W]."))
@@ -236,13 +241,20 @@ var/list/mob_hat_cache = list()
 
 			user.visible_message(
 				SPAN_DANGER("\The [user] swipes \his ID card through \the [src], attempting to reboot it."),
-				SPAN_DANGER("You swipe your ID card through \the [src], attempting to reboot it.")
+				SPAN_DANGER("You swipe your ID card through \the [src], attempting to reboot it."),
+				exclude_mobs = list(src)
 			)
+			show_message(SPAN_DANGER("\The [user] swipes \his ID card through you, attempting to reboot you."), VISIBLE_MESSAGE)
 			request_player()
 			return
 
 		else
-			user.visible_message(SPAN_DANGER("\The [user] swipes \his ID card through \the [src], attempting to shut it down."), SPAN_DANGER("You swipe your ID card through \the [src], attempting to shut it down."))
+			user.visible_message(
+				SPAN_DANGER("\The [user] swipes \his ID card through \the [src], attempting to shut it down."),
+				SPAN_DANGER("You swipe your ID card through \the [src], attempting to shut it down."),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_DANGER("\The [user] swipes \his ID card through you, attempting to shut you down."), VISIBLE_MESSAGE)
 
 			if(emagged)
 				return

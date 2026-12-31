@@ -240,7 +240,12 @@
 		if(5)
 			offer_text = "I can give you knowledge... for a price."
 			duration = 55 SECONDS
-	visible_message(SPAN_NOTICE("[src] leans in toward [target]."), SPAN_NOTICE("You offer a deal to [target]."))
+	visible_message(
+		SPAN_NOTICE("[src] leans in toward [target]."),
+		SPAN_NOTICE("You offer a deal to [target]."),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_NOTICE("[src] leans in toward you."), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_DANGER("[src] whispers: \"[offer_text]\""))
 	to_chat(target, SPAN_WARNING("You can accept the deal by shaking [src]'s hand. Use the 'Accept SCP-2343 Deal' verb in the SCP-2343 tab."))
 	var/victim_key = target.ckey || target.real_name
@@ -284,7 +289,12 @@
 		to_chat(target, SPAN_WARNING("You need to be closer to shake hands."))
 		return FALSE
 	deal["accepted"] = TRUE
-	visible_message(SPAN_NOTICE("[target] shakes [src]'s hand!"), SPAN_NOTICE("[target] accepts your deal!"))
+	visible_message(
+		SPAN_NOTICE("[target] shakes [src]'s hand!"),
+		SPAN_NOTICE("[target] accepts your deal!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_NOTICE("You shake [src]'s hand!"), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_NOTICE("The deal is struck. You feel a surge of power..."))
 	switch(deal["type"])
 		if(1)
@@ -348,7 +358,12 @@
 			victim.adjustBrainLoss(30)
 			victim.set_jitter_if_lower(30 SECONDS)
 			to_chat(victim, SPAN_DANGER("The knowledge burns! Your mind rebels against what it learned!"))
-	visible_message(SPAN_WARNING("[src] watches [victim] with a knowing smile."), SPAN_NOTICE("The deal comes due."))
+	visible_message(
+		SPAN_WARNING("[src] watches [victim] with a knowing smile."),
+		SPAN_NOTICE("The deal comes due."),
+		exclude_mobs = list(victim)
+	)
+	victim.show_message(SPAN_WARNING("[src] watches you with a knowing smile."), VISIBLE_MESSAGE)
 	hook_scp_combat(victim, "2343", 30, 20)
 
 /mob/living/carbon/human/scp343/scp2343/proc/disappear_ability()
@@ -361,7 +376,7 @@
 		to_chat(src, SPAN_WARNING("You need to wait before disappearing again."))
 		return
 	disappear_cooldown = world.time + disappear_cooldown_time
-	visible_message(SPAN_WARNING("[src] snaps their fingers and vanishes!"))
+	visible_message(SPAN_WARNING("[src] snaps their fingers and vanishes!"), SPAN_WARNING("You snap your fingers and vanish!"))
 	playsound(src, 'sounds/effects/ghost.ogg', 50, TRUE)
 	invisibility = INVISIBILITY_OBSERVER
 	alpha = 0
@@ -374,7 +389,7 @@
 	invisibility = 0
 	alpha = 255
 	density = initial(density)
-	visible_message(SPAN_WARNING("[src] reappears with a grin!"))
+	visible_message(SPAN_WARNING("[src] reappears with a grin!"), SPAN_WARNING("You reappear with a grin!"))
 	playsound(src, 'sounds/effects/smoke.ogg', 50, TRUE)
 
 /mob/living/carbon/human/scp343/scp2343/proc/reset_item_identity(obj/item/I, old_name, old_desc)

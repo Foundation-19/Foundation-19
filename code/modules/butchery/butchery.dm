@@ -87,7 +87,12 @@
 		return ..()
 
 	if(occupant_state == CARCASS_FRESH)
-		visible_message(SPAN_NOTICE("\The [user] removes \the [occupant] from \the [src]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] removes \the [occupant] from \the [src]."),
+			SPAN_NOTICE("You remove \the [occupant] from \the [src]."),
+			exclude_mobs = list(occupant)
+		)
+		occupant.show_message(SPAN_NOTICE("\The [user] removes you from \the [src]."), VISIBLE_MESSAGE)
 		occupant.forceMove(get_turf(src))
 		occupant = null
 		occupant_state = CARCASS_EMPTY
@@ -114,15 +119,30 @@
 
 	if(suitable_for_butchery(target))
 
-		user.visible_message(SPAN_WARNING("\The [user] begins wrestling \the [target] onto \the [src]."))
+		user.visible_message(
+			SPAN_WARNING("\The [user] begins wrestling \the [target] onto \the [src]."),
+			SPAN_WARNING("You begin wrestling \the [target] onto \the [src]."),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_WARNING("\The [user] begins wrestling you onto \the [src]."), VISIBLE_MESSAGE)
 		if(!do_after(user, 5 SECONDS, target, do_flags = DO_DEFAULT | DO_SHOW_TARGET, bonus_percentage = 25) || occupant || !target || QDELETED(target) || target.stat == CONSCIOUS || !target.Adjacent(user))
 			return
 
 		if(secures_occupant)
-			user.visible_message(SPAN_DANGER("\The [user] impales \the [target] on \the [src]!"))
+			user.visible_message(
+				SPAN_DANGER("\The [user] impales \the [target] on \the [src]!"),
+				SPAN_DANGER("You impale \the [target] on \the [src]!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_DANGER("\The [user] impales you on \the [src]!"), VISIBLE_MESSAGE)
 			target.adjustBruteLoss(rand(30, 45))
 		else
-			user.visible_message(SPAN_DANGER("\The [user] hangs \the [target] from \the [src]!"))
+			user.visible_message(
+				SPAN_DANGER("\The [user] hangs \the [target] from \the [src]!"),
+				SPAN_DANGER("You hang \the [target] from \the [src]!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_DANGER("\The [user] hangs you from \the [src]!"), VISIBLE_MESSAGE)
 
 		target.forceMove(src)
 		occupant = target
@@ -148,10 +168,13 @@
 /obj/structure/kitchenspike/mob_breakout(mob/living/escapee)
 	. = ..()
 	if(secures_occupant)
-		escapee.visible_message(SPAN_WARNING("\The [escapee] begins writhing free of \the [src]!"))
+		escapee.visible_message(
+			SPAN_WARNING("\The [escapee] begins writhing free of \the [src]!"),
+			SPAN_WARNING("You begin writhing free of \the [src]!")
+		)
 		if(!do_after(escapee, 7 SECONDS, src, bonus_percentage = 25))
 			return FALSE
-	escapee.visible_message(SPAN_DANGER("\The [escapee] escapes from \the [src]!"))
+	escapee.visible_message(SPAN_DANGER("\The [escapee] escapes from \the [src]!"), SPAN_DANGER("You escape from \the [src]!"))
 	escapee.dropInto(loc)
 	if(escapee == occupant)
 		occupant = null
@@ -182,12 +205,22 @@
 	var/last_state = occupant_state
 	var/mob/living/last_occupant = occupant
 
-	user.visible_message(SPAN_NOTICE("\The [user] begins [butchery_string] \the [occupant]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] begins [butchery_string] \the [occupant]."),
+		SPAN_NOTICE("You begin [butchery_string] \the [occupant]."),
+		exclude_mobs = list(occupant)
+	)
+	occupant.show_message(SPAN_NOTICE("\The [user] begins [butchery_string] you."), VISIBLE_MESSAGE)
 	occupant.adjustBruteLoss(rand(50,60))
 	update_icon()
 
 	if(do_after(user, 5 SECONDS, src, bonus_percentage = 25) && !QDELETED(user) && !QDELETED(last_occupant) && occupant == last_occupant && occupant_state == last_state)
-		user.visible_message(SPAN_NOTICE("\The [user] finishes [butchery_string] \the [occupant]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] finishes [butchery_string] \the [occupant]."),
+			SPAN_NOTICE("You finish [butchery_string] \the [occupant]."),
+			exclude_mobs = list(occupant)
+		)
+		occupant.show_message(SPAN_NOTICE("\The [user] finishes [butchery_string] you."), VISIBLE_MESSAGE)
 		switch(next_state)
 			if(CARCASS_SKINNED)
 				occupant.harvest_skin()

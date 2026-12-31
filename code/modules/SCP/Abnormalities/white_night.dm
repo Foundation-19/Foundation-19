@@ -6,7 +6,7 @@
 	icon_living = "white_night"
 	icon_dead = "white_night"
 	speak_emote = list("proclaims")
-	response_harm = "strikes"
+	response_harm = "struck"
 	faction = "apostle"
 
 	default_pixel_x = -16
@@ -156,7 +156,7 @@
 		return
 
 	apostle_cooldown = world.time + 10 SECONDS
-	H.visible_message(SPAN_WARNING("Holy light envelopes \the [H]..."))
+	H.visible_message(SPAN_WARNING("Holy light envelopes \the [H]..."), SPAN_WARNING("Holy light envelopes you..."))
 	playsound(src, 'sounds/scp/abnormality/white_night/apostle_convert.ogg', 50, FALSE, 4)
 	cancel_conversion_effect = FALSE
 	addtimer(CALLBACK(src, PROC_REF(ConversionVisualEffect), H))
@@ -304,7 +304,7 @@
 	for(var/turf/b in range(1, T))
 		new /obj/effect/temp_visual/sparkle(b)
 	SLEEP_CHECK_DEATH(5)
-	visible_message(SPAN_DANGER("[src] blinks away!"))
+	visible_message(SPAN_DANGER("[src] blinks away!"), SPAN_DANGER("You blink away!"))
 	for(var/turf/b in range(1, T))
 		new /obj/effect/temp_visual/smoke(b)
 		for(var/mob/living/H in b)

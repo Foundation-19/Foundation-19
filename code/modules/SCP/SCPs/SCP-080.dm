@@ -89,7 +89,7 @@
 	if(lum >= light_damage_threshold)
 		adjust_scp_health(-light_damage_rate)
 		if(prob(15))
-			visible_message(SPAN_WARNING("[src] writhes as the light burns its form!"))
+			visible_message(SPAN_WARNING("[src] writhes as the light burns its form!"), SPAN_WARNING("You writhe as the light burns your form!"))
 	else
 		if(scp_health < max_scp_health)
 			adjust_scp_health(dark_heal_rate)
@@ -210,7 +210,7 @@
 			break
 	if(length(exit_turfs))
 		var/turf/exit = exit_turfs[length(exit_turfs)]
-		src.visible_message(SPAN_WARNING("[src] sinks through the wall!"))
+		src.visible_message(SPAN_WARNING("[src] sinks through the wall!"), SPAN_WARNING("You sink through the wall!"))
 		forceMove(exit)
 		return TRUE
 	return FALSE
@@ -229,7 +229,12 @@
 	if(ishuman(L))
 		var/mob/living/carbon/human/H = L
 		H.adjust_sanity(-3, "scp080_strike")
-	visible_message(SPAN_DANGER("[src]'s shadowy grasp rakes [L], searing them with numbing cold!"), SPAN_DANGER("Freezing darkness claws at you!"))
+	visible_message(
+		SPAN_DANGER("[src]'s shadowy grasp rakes [L], searing them with numbing cold!"),
+		SPAN_DANGER("Your shadowy grasp rakes [L], searing them with numbing cold!"),
+		exclude_mobs = list(L)
+	)
+	L.show_message(SPAN_DANGER("Freezing darkness claws at you!"), VISIBLE_MESSAGE)
 
 /mob/living/scp/scp080/proc/shadow_engulf_target(mob/living/target)
 	if(!target || QDELETED(target) || engulfing || target == src || target.SCP || target.stat == DEAD)
@@ -238,18 +243,33 @@
 		return
 	engulfing = target
 	engulf_cooldown = world.time + engulf_cooldown_time
-	src.visible_message(SPAN_DANGER("[src]'s form bleeds over [target], swallowing them in freezing darkness!"), SPAN_DANGER("The shadow wraps around you like freezing ink!"))
+	visible_message(
+		SPAN_DANGER("[src]'s form bleeds over [target], swallowing them in freezing darkness!"),
+		SPAN_DANGER("Your form bleeds over [target], swallowing them in freezing darkness!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("The shadow wraps around you like freezing ink!"), VISIBLE_MESSAGE)
 	for(var/i in 1 to 6)
 		if(!engulfing || !target || QDELETED(target))
 			break
 		if(target.stat == DEAD)
 			break
 		if(get_dist(src, target) > 1)
-			src.visible_message(SPAN_WARNING("[target] tears free of the darkness!"), SPAN_WARNING("You wrench free of the shadow's grip!"))
+			visible_message(
+				SPAN_WARNING("[target] tears free of the darkness!"),
+				SPAN_WARNING("[target] tears free of your darkness!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_WARNING("You wrench free of the shadow's grip!"), VISIBLE_MESSAGE)
 			break
 		var/turf/T = get_turf(target)
 		if(T && T.get_lumcount() >= light_damage_threshold)
-			src.visible_message(SPAN_WARNING("Light floods the area and [src] recoils, releasing [target]!"))
+			src.visible_message(
+				SPAN_WARNING("Light floods the area and [src] recoils, releasing [target]!"),
+				SPAN_WARNING("Light floods the area and you recoil, releasing [target]!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_WARNING("Light floods the area and [src] recoils, releasing you!"), VISIBLE_MESSAGE)
 			break
 		apply_damage_type(target, 4 + (i * 3), DAMAGE_ABSTRACT_ANOMALOUS)
 		target.bodytemperature = max(0, target.bodytemperature - 20)
@@ -264,7 +284,12 @@
 	engulfing = null
 
 /mob/living/scp/scp080/proc/consume_to_ash(mob/living/target)
-	target.visible_message(SPAN_USERDANGER("[target] is swallowed whole by [src], consumed into the dark!"), SPAN_USERDANGER("The shadow consumes you utterly!"))
+	target.visible_message(
+		SPAN_USERDANGER("[target] is swallowed whole by [src], consumed into the dark!"),
+		SPAN_USERDANGER("The shadow consumes you utterly!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_USERDANGER("You swallow [target] whole, consuming them into the dark!"), VISIBLE_MESSAGE)
 	absorption_count++
 	hook_scp_combat(target, "080", 100, 0)
 	hook_scp_interaction("080", target, "engulf")
@@ -281,7 +306,7 @@
 		qdel(target)
 
 /mob/living/scp/scp080/scp_death()
-	visible_message(SPAN_DANGER("[src] dissolves into wisps of shadow!"))
+	visible_message(SPAN_DANGER("[src] dissolves into wisps of shadow!"), SPAN_DANGER("You dissolve into wisps of shadow!"))
 	hook_scp_recontainment("080", list("method" = "neutralization"))
 	..()
 

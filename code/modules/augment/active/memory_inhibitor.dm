@@ -13,18 +13,27 @@
 
 	if(!ready_to_erase)
 		ready_to_erase = TRUE
-		owner.visible_message(SPAN_WARNING("[owner]'s eyes grow dim."))
+		owner.visible_message(
+			SPAN_WARNING("[owner]'s eyes grow dim."),
+			exclude_mobs = list(owner)
+		)
 		to_chat(owner, "<font size='5' color='red'>It feels like a haze falls in your head... You can remember everything just fine, but you'll forget what happens later on.</font>")
 		ready_to_erase = TRUE
 	else
 		ready_to_erase = FALSE
-		owner.visible_message(SPAN_WARNING("[owner]'s eyes regain their focus."))
+		owner.visible_message(
+			SPAN_WARNING("[owner]'s eyes regain their focus."),
+			exclude_mobs = list(owner)
+		)
 		to_chat(owner, "<font size='5' color='red'>Your mind feels a lot clearer, but... You can't recall the events since the last time you activated your memory inhibitor!</font>")
 
 /obj/item/organ/internal/augment/active/memory_inhibitor/emp_act(severity)
 	. = ..()
 	if(severity)
-		owner.visible_message(SPAN_WARNING("[owner] looks confused"))
+		owner.visible_message(
+			SPAN_WARNING("[owner] looks confused"),
+			exclude_mobs = list(owner)
+		)
 		to_chat(owner, "<font size='5' color='red'>You forgot everything that happened today!</font>")
 
 

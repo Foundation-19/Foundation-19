@@ -30,8 +30,10 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_DANGER("\The [user] suddenly throws back their head, as though screaming silently!"))
-		to_chat(user, SPAN_DANGER("You strike at all around you with a deafening psionic scream!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] suddenly throws back their head, as though screaming silently!"),
+			SPAN_DANGER("You strike at all around you with a deafening psionic scream!")
+		)
 		for(var/mob/living/M in orange(user, user.psi.get_rank(PSI_COERCION)))
 			if(M == user)
 				continue
@@ -69,7 +71,13 @@
 		to_chat(user, SPAN_WARNING("\The [target] is in no state for a mind-ream."))
 		return TRUE
 
-	user.visible_message(SPAN_WARNING("\The [user] touches \the [target]'s temple..."))
+	user.visible_message(
+		SPAN_WARNING("\The [user] touches \the [target]'s temple..."),
+		SPAN_WARNING("You touch \the [target]'s temple..."),
+		exclude_mobs = target == user ? null : list(target)
+	)
+	if(target != user)
+		target.show_message(SPAN_WARNING("\The [user] touches your temple..."), VISIBLE_MESSAGE)
 	var/question =  input(user, "Say something?", "Read Mind", "Penny for your thoughts?") as null|text
 	if(!question || user.incapacitated() || !do_after(user, 2 SECONDS, bonus_percentage = 25))
 		return TRUE
@@ -101,7 +109,13 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_DANGER("\The [target] has been struck by \the [user]!"))
+		user.visible_message(
+			SPAN_DANGER("\The [target] has been struck by \the [user]!"),
+			SPAN_DANGER("You strike \the [target]!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_DANGER("You have been struck by \the [user]!"), VISIBLE_MESSAGE)
 		playsound(user.loc, 'sounds/weapons/Egloves.ogg', 50, 1, -1)
 		target.stun_effect_act(0, 60, user.zone_sel.selecting)
 		return TRUE
@@ -130,9 +144,15 @@
 		if(prob(75))
 			target.emote("scream")
 		if(prob(75) && target.l_hand && target.l_hand.simulated && target.unEquip(target.l_hand))
-			target.visible_message(SPAN_DANGER("\The [target] drops what they were holding as their left hand spasms!"))
+			target.visible_message(
+				SPAN_DANGER("\The [target] drops what they were holding as their left hand spasms!"),
+				SPAN_DANGER("You drop what you were holding as your left hand spasms!")
+			)
 		if(prob(75) && target.r_hand && target.r_hand.simulated && target.unEquip(target.r_hand))
-			target.visible_message(SPAN_DANGER("\The [target] drops what they were holding as their right hand spasms!"))
+			target.visible_message(
+				SPAN_DANGER("\The [target] drops what they were holding as their right hand spasms!"),
+				SPAN_DANGER("You drop what you were holding as your right hand spasms!")
+			)
 		return TRUE
 
 /decl/psionic_power/coercion/mindslave
@@ -157,8 +177,11 @@
 		if(GLOB.thralls.is_antagonist(target.mind))
 			to_chat(user, SPAN_WARNING("\The [target] is already in thrall to someone!"))
 			return TRUE
-		user.visible_message(SPAN_DANGER("<i>\The [user] seizes the head of \the [target] in both hands...</i>"))
-		to_chat(user, SPAN_WARNING("You plunge your mentality into that of \the [target]..."))
+		user.visible_message(
+			SPAN_DANGER("<i>\The [user] seizes the head of \the [target] in both hands...</i>"),
+			SPAN_WARNING("You seize the head of \the [target] in both hands, plunging your mentality into theirs..."),
+			exclude_mobs = list(target)
+		)
 		to_chat(target, SPAN_DANGER("Your mind is invaded by the presence of \the [user]! They are trying to make you a slave!"))
 		if(!do_after(user, target.stat == CONSCIOUS ? 12 SECONDS : 6 SECONDS, target, bonus_percentage = 25))
 			user.psi.backblast(rand(10,25))
@@ -181,8 +204,11 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_WARNING("\The [user] holds the head of \the [target] in both hands..."))
-		to_chat(user, SPAN_NOTICE("You insinuate your mentality into that of \the [target]..."))
+		user.visible_message(
+			SPAN_WARNING("\The [user] holds the head of \the [target] in both hands..."),
+			SPAN_NOTICE("You hold the head of \the [target] in both hands, insinuating your mentality into theirs..."),
+			exclude_mobs = list(target)
+		)
 		to_chat(target, SPAN_WARNING("Your persona is being probed by the psychic lens of \the [user]."))
 		if(!do_after(user, (target.stat == CONSCIOUS ? 7 SECONDS : 3 SECONDS), target, bonus_percentage = 25))
 			user.psi.backblast(rand(5,10))
@@ -205,8 +231,11 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_WARNING("\The [user] holds the head of \the [target] in both hands..."))
-		to_chat(user, SPAN_NOTICE("You probe \the [target]'s mind for various ailments.."))
+		user.visible_message(
+			SPAN_WARNING("\The [user] holds the head of \the [target] in both hands..."),
+			SPAN_NOTICE("You hold the head of \the [target] in both hands, probing their mind for various ailments..."),
+			exclude_mobs = list(target)
+		)
 		to_chat(target, SPAN_WARNING("Your mind is being cleansed of ailments by \the [user]."))
 		if(!do_after(user, (target.stat == CONSCIOUS ? 7 SECONDS : 3 SECONDS), target, bonus_percentage = 25))
 			user.psi.backblast(rand(5,10))
@@ -240,8 +269,11 @@
 			to_chat(user, SPAN_WARNING("\The [target] is in no state to be held in stasis."))
 			return TRUE
 		var/stasis_duration = rand(2, 4) SECONDS
-		user.visible_message(SPAN_DANGER("\The [user] locks eyes with \the [target], and \the [target] goes rigid!"))
-		to_chat(user, SPAN_DANGER("You clamp down on \the [target]'s motor functions, holding them in place."))
+		user.visible_message(
+			SPAN_DANGER("\The [user] locks eyes with \the [target], and \the [target] goes rigid!"),
+			SPAN_DANGER("You clamp down on \the [target]'s motor functions, holding them in place."),
+			exclude_mobs = list(target)
+		)
 		to_chat(target, SPAN_DANGER("Your body seizes up, locked in place by \the [user]'s will!"))
 		target.AdjustParalysis(stasis_duration)
 		target.AdjustStunned(stasis_duration)

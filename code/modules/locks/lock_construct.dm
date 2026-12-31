@@ -30,5 +30,5 @@
 
 /obj/item/material/lock_construct/proc/create_lock(atom/target, mob/user)
 	. = new /datum/lock(target,lock_data)
-	user.visible_message("\The [user] attaches \the [src] to \the [target]")
+	user.visible_message("\The [user] attaches \the [src] to \the [target]", "You attach \the [src] to \the [target]")
 	qdel(src)

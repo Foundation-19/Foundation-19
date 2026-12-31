@@ -76,7 +76,7 @@
 			playsound(loc, 'sounds/effects/Glasshit.ogg', 75)
 			set_full(SOULSTONE_CRACKED)
 		else
-			user.visible_message(SPAN_DANGER("\The [user] shatters \the [src] with \the [I]!"))
+			user.visible_message(SPAN_DANGER("\The [user] shatters \the [src] with \the [I]!"), SPAN_DANGER("You shatter \the [src] with \the [I]!"))
 			shatter()
 
 /obj/item/device/soulstone/attack(mob/living/simple_animal/M, mob/user)

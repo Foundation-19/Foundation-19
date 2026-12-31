@@ -64,7 +64,10 @@
 	var/unlock_power = I.lock_picking_level
 	if(!unlock_power)
 		return 0
-	user.visible_message("\The [user] takes out \the [I], picking \the [holder]'s lock.")
+	user.visible_message(
+		"\The [user] takes out \the [I], picking \the [holder]'s lock.",
+		"You take out \the [I], picking \the [holder]'s lock."
+	)
 	if(!do_after(user, 5 SECONDS, holder, bonus_percentage = 50 + 5 * (unlock_power - getComplexity())))
 		return 0
 	if(prob(20*(unlock_power/getComplexity())))

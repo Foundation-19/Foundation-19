@@ -24,9 +24,9 @@ var/global/list/protected_objects = list(/obj/machinery,
 	icon_living = "base"
 
 	meat_type = /obj/item/reagent_containers/food/snacks/fish
-	response_help = "touches"
-	response_disarm = "pushes"
-	response_harm = "hits"
+	response_help = "touched"
+	response_disarm = "pushed"
+	response_harm = "hit"
 	movement_cooldown = 5
 	maxHealth = 100
 	health = 100
@@ -136,7 +136,7 @@ var/global/list/protected_objects = list(/obj/machinery,
 		if(istype(L))
 			if(prob(15))
 				L.Weaken(1)
-				L.visible_message(SPAN_DANGER("\the [src] knocks down \the [L]!"))
+				L.visible_message(SPAN_DANGER("\The [src] knocks down \the [L]!"), SPAN_DANGER("\The [src] knocks you down!"))
 
 /mob/living/simple_animal/hostile/mimic/Destroy()
 	copy_of = null

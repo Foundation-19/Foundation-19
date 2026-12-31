@@ -3,7 +3,7 @@
 	real_name = "Construct"
 	desc = ""
 	speak_emote = list("hisses")
-	response_help  = "thinks better of touching"
+	response_help  = "thought better of touching"
 	response_disarm = "flailed at"
 	response_harm   = "punched"
 	icon_dead = "shade_dead"
@@ -90,7 +90,7 @@
 	maxHealth = 250
 	health = 250
 	speak_emote = list("rumbles")
-	response_harm   = "harmlessly punches"
+	response_harm   = "harmlessly punched"
 	harm_intent_damage = 0
 	natural_weapon = /obj/item/natural_weapon/juggernaut
 	mob_size = MOB_LARGE
@@ -119,7 +119,7 @@
 		if(prob(reflectchance))
 			adjustBruteLoss(P.damage * 0.5)
 			visible_message(SPAN_DANGER("The [P.name] gets reflected by [src]'s shell!"), \
-							SPAN_USERDANGER("The [P.name] gets reflected by [src]'s shell!"))
+							SPAN_USERDANGER("The [P.name] gets reflected by your shell!"))
 
 			// Find a turf near or on the original location to bounce to
 			if(P.starting)
@@ -183,7 +183,7 @@
 	icon_living = "artificer"
 	maxHealth = 50
 	health = 50
-	response_harm = "viciously beaten"
+	response_harm = "viciously beat"
 	harm_intent_damage = 5
 	natural_weapon = /obj/item/natural_weapon/cult_builder
 	movement_cooldown = 4
@@ -204,7 +204,13 @@
 	if(istype(M, /mob/living/simple_animal/construct))
 		if(M.health < M.maxHealth)
 			M.adjustBruteLoss(-5)
-			user.visible_message(SPAN_NOTICE("\The [user] mends some of \the [M]'s wounds."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] mends some of \the [M]'s wounds."),
+				SPAN_NOTICE("You mend some of \the [M]'s wounds."),
+				exclude_mobs = M == user ? null : list(M)
+			)
+			if(M != user)
+				M.show_message(SPAN_NOTICE("\The [user] mends some of your wounds."), VISIBLE_MESSAGE)
 		else
 			to_chat(user, SPAN_NOTICE("\The [M] is undamaged."))
 		return

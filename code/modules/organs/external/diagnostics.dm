@@ -114,7 +114,18 @@
 		to_chat(user, SPAN_NOTICE("[owner] is missing that bodypart."))
 		return
 
-	user.visible_message(SPAN_NOTICE("[user] starts inspecting [owner]'s [name] carefully."))
+	if(user == owner)
+		user.visible_message(
+			SPAN_NOTICE("[user] starts inspecting [user.p_their()] [name] carefully."),
+			SPAN_NOTICE("You start inspecting your [name] carefully.")
+		)
+	else
+		user.visible_message(
+			SPAN_NOTICE("[user] starts inspecting [owner]'s [name] carefully."),
+			SPAN_NOTICE("You start inspecting [owner]'s [name] carefully."),
+			exclude_mobs = list(owner)
+		)
+		owner.show_message(SPAN_NOTICE("[user] starts inspecting your [name] carefully."), VISIBLE_MESSAGE)
 	if(LAZYLEN(wounds))
 		to_chat(user, SPAN_WARNING("You find [get_wounds_desc()]"))
 		var/list/stuff = list()

@@ -77,7 +77,10 @@
 		if(!user.unEquip(W, src))
 			return
 		var/obj/item/spacecash/S = W
-		user.visible_message(SPAN_NOTICE("[user] puts [S.worth] [S.worth > 1 ? GLOB.using_map.local_currency_name : GLOB.using_map.local_currency_name_singular] into \the [src]."))
+		user.visible_message(
+			SPAN_NOTICE("[user] puts [S.worth] [S.worth > 1 ? GLOB.using_map.local_currency_name : GLOB.using_map.local_currency_name_singular] into \the [src]."),
+			SPAN_NOTICE("You put [S.worth] [S.worth > 1 ? GLOB.using_map.local_currency_name : GLOB.using_map.local_currency_name_singular] into \the [src].")
+		)
 		update_icon()
 
 /obj/item/glass_jar/on_update_icon() // Also updates name and desc

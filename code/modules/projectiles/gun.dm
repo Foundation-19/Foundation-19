@@ -412,11 +412,15 @@
 		if (silenced)
 			to_chat(user, SPAN_WARNING("You fire \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!"))
 		else
+			// the one being shot at reads "at you", if they can see the shooter at all~
+			var/mob/shot_at = ismob(target) && target != user && (target in viewers(world.view, user)) ? target : null
 			user.visible_message(
 				SPAN_DANGER("\The [user] fires \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!"),
 				SPAN_WARNING("You fire \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!"),
-				SPAN_DANGER("You hear a [fire_sound_text]!")
+				SPAN_DANGER("You hear a [fire_sound_text]!"),
+				exclude_mobs = list(shot_at)
 			)
+			shot_at?.show_message(SPAN_DANGER("\The [user] fires \the [src][pointblank ? " point blank":""] at you[reflex ? " by reflex" : ""]!"), VISIBLE_MESSAGE, SPAN_DANGER("You hear a [fire_sound_text]!"), AUDIBLE_MESSAGE)
 
 		if (pointblank && ismob(target))
 			admin_attack_log(user, target,
@@ -579,15 +583,15 @@
 
 	mouthshoot = 1
 	admin_attacker_log(user, "is attempting to suicide with \a [src]")
-	M.visible_message(SPAN_DANGER("[user] sticks their gun in their mouth, ready to pull the trigger..."))
+	M.visible_message(SPAN_DANGER("[user] sticks their gun in their mouth, ready to pull the trigger..."), SPAN_DANGER("You stick \the [src] in your mouth, ready to pull the trigger..."))
 	// the gun has to still be in the active hand after the wait; it could have been dropped or swapped~
 	if(!do_after(user, 4 SECONDS) || user.get_active_hand() != src)
-		M.visible_message(SPAN_NOTICE("[user] decided life was worth living"))
+		M.visible_message(SPAN_NOTICE("[user] decided life was worth living"), SPAN_NOTICE("You decide life is worth living."))
 		mouthshoot = 0
 		return
 	var/obj/item/projectile/in_chamber = consume_next_projectile()
 	if (istype(in_chamber))
-		user.visible_message("<span class = 'warning'>[user] pulls the trigger.</span>")
+		user.visible_message(SPAN_WARNING("[user] pulls the trigger."), SPAN_WARNING("You pull the trigger."))
 		var/shot_sound = in_chamber.fire_sound? in_chamber.fire_sound : fire_sound
 		if(silenced)
 			playsound(user, shot_sound, 10, 1)
@@ -759,10 +763,10 @@
 /obj/item/gun/proc/can_autofire()
 	return (autofire_enabled && world.time >= next_fire_time)
 
-/obj/item/gun/proc/check_accidents(mob/living/user, message = "[user] fumbles with the [src] and it goes off!",skill_path = SKILL_WEAPONS, fail_chance = 20, no_more_fail = SKILL_EXPERIENCED, factor = 2)
+/obj/item/gun/proc/check_accidents(mob/living/user, message = "[user] fumbles with the [src] and it goes off!",skill_path = SKILL_WEAPONS, fail_chance = 20, no_more_fail = SKILL_EXPERIENCED, factor = 2, self_message = "You fumble with \the [src] and it goes off!")
 	if(istype(user))
 		if(!safety() && user.skill_fail_prob(skill_path, fail_chance, no_more_fail, factor) && special_check(user))
-			user.visible_message(SPAN_WARNING(message))
+			user.visible_message(SPAN_WARNING(message), SPAN_WARNING(self_message))
 			var/list/targets = list(user)
 			targets += trange(2, get_turf(src))
 			var/picked = pick(targets)

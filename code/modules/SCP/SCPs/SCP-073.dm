@@ -206,7 +206,11 @@
 /mob/living/carbon/human/scp073/UnarmedAttack(atom/target)
 	// Organic matter rots at his touch.
 	if(istype(target, /obj/item/reagent_containers/food) || istype(target, /obj/item/seeds) || istype(target, /obj/item/reagent_containers/food/snacks/grown))
-		target.visible_message(SPAN_DANGER("[target] rapidly decays at [src]'s touch!"))
+		target.visible_message(
+			SPAN_DANGER("[target] rapidly decays at [src]'s touch!"),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_DANGER("[target] rapidly decays at your touch!"), VISIBLE_MESSAGE)
 		var/obj/effect/decal/cleanable/ash/rot = new(get_turf(target))
 		rot.name = "decayed organic matter"
 		qdel(target)
@@ -224,7 +228,12 @@
 			to_chat(src, SPAN_WARNING("Your touch has scrambled someone's memory too recently."))
 			return
 		memory_wipe_cooldown = world.time + memory_wipe_duration
-		H.visible_message(SPAN_NOTICE("[src] touches [H] gently."), SPAN_USERDANGER("Your mind goes blank -- you can't remember who you are or why you're here."))
+		H.visible_message(
+			SPAN_NOTICE("[src] touches [H] gently."),
+			SPAN_USERDANGER("Your mind goes blank -- you can't remember who you are or why you're here."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_NOTICE("You touch [H] gently."), VISIBLE_MESSAGE)
 		H.adjust_confusion(memory_wipe_duration)
 		if(H.sanity)
 			H.sanity.add_trauma(TRAUMA_PSYCHOLOGICAL, 5)
@@ -279,7 +288,10 @@
 	S.reflect_burst_cooldown = world.time + 60 SECONDS
 	S.reflect_burst_active = TRUE
 	S.damage_reflection_ratio = 2.0
-	S.visible_message(SPAN_DANGER("[S]'s cybernetic limbs hum with an ominous resonance!"))
+	S.visible_message(
+		SPAN_DANGER("[S]'s cybernetic limbs hum with an ominous resonance!"),
+		SPAN_DANGER("Your cybernetic limbs hum with an ominous resonance!")
+	)
 	to_chat(S, SPAN_NOTICE("Your reflective field surges! Double reflection for 8 seconds."))
 	playsound(S, 'sounds/weapons/punch1.ogg', 50, TRUE)
 	addtimer(CALLBACK(S, TYPE_PROC_REF(/mob/living/carbon/human/scp073, end_reflect_burst)), 8 SECONDS)
@@ -329,7 +341,12 @@
 
 	if(istype(chosen, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = chosen
-		S.visible_message(SPAN_DANGER("[S] reaches out toward [H], and [H.p_their()] equipment crumbles!"))
+		S.visible_message(
+			SPAN_DANGER("[S] reaches out toward [H], and [H.p_their()] equipment crumbles!"),
+			SPAN_DANGER("You reach out toward [H], and [H.p_their()] equipment crumbles!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("[S] reaches out toward you, and your equipment crumbles!"), VISIBLE_MESSAGE)
 		var/decayed = 0
 		for(var/obj/item/I in H.contents)
 			if(istype(I, /obj/item/clothing) || istype(I, /obj/item/reagent_containers/food))
@@ -344,7 +361,11 @@
 		else
 			to_chat(S, SPAN_WARNING("[H] has nothing organic to decay."))
 	else
-		chosen.visible_message(SPAN_DANGER("[chosen] rapidly decays at [S]'s touch!"))
+		chosen.visible_message(
+			SPAN_DANGER("[chosen] rapidly decays at [S]'s touch!"),
+			exclude_mobs = list(S)
+		)
+		S.show_message(SPAN_DANGER("[chosen] rapidly decays at your touch!"), VISIBLE_MESSAGE)
 		var/obj/effect/decal/cleanable/ash/rot = new(get_turf(chosen))
 		rot.name = "decayed organic matter"
 		qdel(chosen)
@@ -377,7 +398,12 @@
 	if(!target || QDELETED(target))
 		S.memory_wipe_cooldown = 0
 		return
-	S.visible_message(SPAN_WARNING("[S] focuses on [target], and [target.p_their()] eyes go blank!"))
+	S.visible_message(
+		SPAN_WARNING("[S] focuses on [target], and [target.p_their()] eyes go blank!"),
+		SPAN_WARNING("You focus on [target], and [target.p_their()] eyes go blank!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_WARNING("[S] focuses on you, and your eyes go blank!"), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_USERDANGER("Your mind goes completely blank -- you can't remember who you are!"))
 	target.adjust_confusion(45 SECONDS)
 	if(target.sanity)
@@ -403,7 +429,7 @@
 /datum/action/scp073_decay_pulse/Activate()
 	var/mob/living/carbon/human/scp073/S = owner
 	S.decay_pulse_cooldown = world.time + 45 SECONDS
-	S.visible_message(SPAN_DANGER("[S] emits a wave of unnatural decay!"))
+	S.visible_message(SPAN_DANGER("[S] emits a wave of unnatural decay!"), SPAN_DANGER("You emit a wave of unnatural decay!"))
 	playsound(S, 'sounds/effects/ghost.ogg', 40, TRUE)
 	var/decayed_count = 0
 	for(var/obj/structure/flora/F in range(S.decay_radius, S))

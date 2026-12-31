@@ -78,8 +78,7 @@
 	switching_user = user
 	switch_cancelled = FALSE
 	COOLDOWN_START(src, cancel_delay, cancel_delay_time)
-	for(var/mob/O in viewers(user))
-		O.show_message(text(SPAN_WARNING("\The [user] started reprogramming \the [src]!")), 1)
+	user.visible_message(SPAN_WARNING("\The [user] started reprogramming \the [src]!"), SPAN_WARNING("You start reprogramming \the [src]!"))
 
 	if(do_after(user, 6 SECONDS, src, extra_checks = CALLBACK(src, PROC_REF(can_keep_switching)), bonus_percentage = 25))
 		set_state(!on)

@@ -34,7 +34,10 @@
 	if(!user || QDELETED(src) || !istype(T) || T.density)
 		return
 	var/obj/machinery/M = new machine_type(T)
-	T.visible_message(SPAN_NOTICE("[user] deploys \a [M.name] from \the [src]."))
+	user.visible_message(
+		SPAN_NOTICE("[user] deploys \a [M.name] from \the [src]."),
+		SPAN_NOTICE("You deploy \a [M.name] from \the [src].")
+	)
 	playsound(T, 'sounds/items/rped.ogg', 50, TRUE)
 	qdel(src)
 

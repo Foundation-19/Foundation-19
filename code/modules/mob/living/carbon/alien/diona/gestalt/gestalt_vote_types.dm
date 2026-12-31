@@ -61,7 +61,10 @@
 		vote_caller.mind.transfer_to(humanoid_gestalt)
 	else
 		humanoid_gestalt.key = vote_caller.key
-	owner.visible_message(SPAN_NOTICE("\The [owner] curls in on itself and bunches up, forming a humanoid shape."))
+	owner.visible_message(
+		SPAN_NOTICE("\The [owner] curls in on itself and bunches up, forming a humanoid shape."),
+		SPAN_NOTICE("You curl in on yourself and bunch up, forming a humanoid shape.")
+	)
 	for(var/thing in owner.nymphs)
 		var/mob/living/carbon/alien/diona/D = thing
 		D.forceMove(humanoid_gestalt)

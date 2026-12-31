@@ -67,7 +67,10 @@
 		return
 
 	containment_breached = TRUE
-	visible_message(SPAN_DANGER("[user] breaks the seal on [src]! A horrible organic stench fills the air."))
+	user.visible_message(
+		SPAN_DANGER("[user] breaks the seal on [src]! A horrible organic stench fills the air."),
+		SPAN_DANGER("You break the seal on [src]! A horrible organic stench fills the air.")
+	)
 
 	var/turf/T = get_turf(src)
 	spread_system.begin_spread(T)
@@ -145,7 +148,12 @@
 		return ..()
 
 	infection_system?.attempt_infection(target, 80)
-	visible_message(SPAN_DANGER("[user] splashes the contents of [src] onto [target]!"))
+	user.visible_message(
+		SPAN_DANGER("[user] splashes the contents of [src] onto [target]!"),
+		SPAN_DANGER("You splash the contents of [src] onto [target]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("[user] splashes the contents of [src] onto you!"), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_USERDANGER("You feel a burning sensation as the flesh touches your skin!"))
 	return ..()
 
@@ -199,7 +207,7 @@
 	owner?.total_infections++
 
 	to_chat(target, SPAN_USERDANGER("Your skin begins to itch and burn terribly! Something is growing inside you..."))
-	target.visible_message(SPAN_WARNING("[target] scratches at their skin frantically!"))
+	target.visible_message(SPAN_WARNING("[target] scratches at their skin frantically!"), SPAN_WARNING("You scratch at your skin frantically!"))
 
 	target.adjustToxLoss(5)
 
@@ -218,7 +226,10 @@
 			to_chat(target, SPAN_USERDANGER("Your flesh is swelling and shifting! Horrible lumps are forming under your skin!"))
 			target.adjustToxLoss(10)
 			target.adjustToxLoss(15)
-			target.visible_message(SPAN_DANGER("[target]'s skin is covered in hideous boils and lumps!"))
+			target.visible_message(
+				SPAN_DANGER("[target]'s skin is covered in hideous boils and lumps!"),
+				SPAN_DANGER("Your skin is covered in hideous boils and lumps!")
+			)
 
 			addtimer(CALLBACK(src, PROC_REF(progress_infection), target, "stage_2"), infection_stages["stage_2"])
 
@@ -230,7 +241,10 @@
 			var/mob/living/simple_animal/hostile/scp610_half_infested/half = new(get_turf(target))
 			half.name = "[target.name] (Half-Infested)"
 
-			target.visible_message(SPAN_DANGER("[target]'s body is being consumed by pulsating flesh!"))
+			target.visible_message(
+				SPAN_DANGER("[target]'s body is being consumed by pulsating flesh!"),
+				SPAN_DANGER("Your body is being consumed by pulsating flesh!")
+			)
 
 			addtimer(CALLBACK(src, PROC_REF(progress_infection), target, "stage_3"), infection_stages["stage_3"])
 
@@ -264,7 +278,10 @@
 
 	owner?.spread_system?.spread_flesh_turf(T)
 
-	target.visible_message(SPAN_DANGER("[target] is consumed entirely by the flesh, transforming into a hideous creature!"))
+	target.visible_message(
+		SPAN_DANGER("[target] is consumed entirely by the flesh, transforming into a hideous creature!"),
+		SPAN_DANGER("You are consumed entirely by the flesh, transforming into a hideous creature!")
+	)
 	to_chat(target, SPAN_USERDANGER("Your mind dissolves into the flesh..."))
 
 	target.ghostize()
@@ -384,7 +401,12 @@
 		if(H.SCP)
 			continue
 		if(prob(infection_chance))
-			visible_message(SPAN_DANGER("[src] grabs [H] with its fleshy appendages!"))
+			visible_message(
+				SPAN_DANGER("[src] grabs [H] with its fleshy appendages!"),
+				SPAN_DANGER("You grab [H] with its fleshy appendages!"),
+				exclude_mobs = list(H)
+			)
+			H.show_message(SPAN_DANGER("[src] grabs you with its fleshy appendages!"), VISIBLE_MESSAGE)
 			scp610_infect(H, 60)
 			break
 
@@ -449,7 +471,12 @@
 		if(H.SCP)
 			continue
 		if(prob(infection_chance))
-			visible_message(SPAN_DANGER("[src] impales [H] with a spiky protrusion!"))
+			visible_message(
+				SPAN_DANGER("[src] impales [H] with a spiky protrusion!"),
+				SPAN_DANGER("You impale [H] with a spiky protrusion!"),
+				exclude_mobs = list(H)
+			)
+			H.show_message(SPAN_DANGER("[src] impales you with a spiky protrusion!"), VISIBLE_MESSAGE)
 			scp610_infect(H, 70)
 			break
 
@@ -524,7 +551,10 @@
 		if(core)
 			core.register_flesh_mob(flesh_mob)
 
-	visible_message(SPAN_DANGER("[src] is fully consumed by the flesh, transforming into [flesh_mob]!"))
+	visible_message(
+		SPAN_DANGER("[src] is fully consumed by the flesh, transforming into [flesh_mob]!"),
+		SPAN_DANGER("You are fully consumed by the flesh, transforming into [flesh_mob]!")
+	)
 	qdel(src)
 
 /mob/living/simple_animal/hostile/scp610_half_infested/UnarmedAttack(atom/A)
@@ -559,7 +589,10 @@
 		return FALSE
 
 	to_chat(target, SPAN_USERDANGER("SCP-610 is infecting you! Your skin burns and crawls!"))
-	target.visible_message(SPAN_WARNING("[target] begins scratching at their skin frantically!"))
+	target.visible_message(
+		SPAN_WARNING("[target] begins scratching at their skin frantically!"),
+		SPAN_WARNING("You begin scratching at your skin frantically!")
+	)
 
 	var/datum/status_effect/scp610_infection/effect = target.apply_status_effect(/datum/status_effect/scp610_infection)
 	if(effect)
@@ -617,7 +650,7 @@
 			if(stage < 2)
 				stage = 2
 				to_chat(H, SPAN_USERDANGER("Your flesh is swelling and shifting!"))
-				H.visible_message(SPAN_WARNING("[H]'s skin begins to bubble and distort!"))
+				H.visible_message(SPAN_WARNING("[H]'s skin begins to bubble and distort!"), SPAN_WARNING("Your skin begins to bubble and distort!"))
 			if(prob(15))
 				H.adjustToxLoss(3)
 				H.adjustToxLoss(3)
@@ -626,7 +659,7 @@
 			if(stage < 3)
 				stage = 3
 				to_chat(H, SPAN_USERDANGER("The flesh is taking over your body!"))
-				H.visible_message(SPAN_DANGER("[H] is being consumed by pulsating flesh!"))
+				H.visible_message(SPAN_DANGER("[H] is being consumed by pulsating flesh!"), SPAN_DANGER("You are being consumed by pulsating flesh!"))
 			if(prob(20))
 				H.adjustToxLoss(5)
 				H.adjustToxLoss(5)
@@ -670,7 +703,10 @@
 		if(flesh_mob)
 			core.register_flesh_mob(flesh_mob)
 
-	H.visible_message(SPAN_DANGER("[H] is consumed entirely by the flesh, transforming into a hideous creature!"))
+	H.visible_message(
+		SPAN_DANGER("[H] is consumed entirely by the flesh, transforming into a hideous creature!"),
+		SPAN_DANGER("You are consumed entirely by the flesh, transforming into a hideous creature!")
+	)
 	to_chat(H, SPAN_USERDANGER("Your mind dissolves into the flesh..."))
 
 	H.ghostize()
@@ -728,7 +764,7 @@
 		scp610_infect(L, 8)
 
 /turf/open/flesh/attackby(obj/item/I, mob/user, params)
-	user.visible_message(SPAN_NOTICE("[user] scorches [src] with [I]!"))
+	user.visible_message(SPAN_NOTICE("[user] scorches [src] with [I]!"), SPAN_NOTICE("You scorch [src] with [I]!"))
 	ChangeTurf(/turf/simulated/floor/tiled)
 	return
 
@@ -843,7 +879,10 @@
 	if(infection.infection_progress < 50)
 		target.remove_status_effect(/datum/status_effect/scp610_infection)
 		to_chat(target, SPAN_NOTICE("The burning in your flesh subsides. The infection has been purged!"))
-		visible_message(SPAN_NOTICE("[target]'s flesh stops writhing as the treatment takes effect."))
+		visible_message(
+			SPAN_NOTICE("[target]'s flesh stops writhing as the treatment takes effect."),
+			exclude_mobs = list(target)
+		)
 		return TRUE
 	else
 		to_chat(target, SPAN_WARNING("The infection has progressed too far for standard treatment!"))

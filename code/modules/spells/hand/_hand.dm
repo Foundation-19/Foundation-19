@@ -7,6 +7,7 @@
 	var/hand_state = "spell"
 	var/obj/item/magic_hand/current_hand
 	var/show_message
+	var/self_show_message // what the caster reads, after "You"~
 	/// If TRUE - will prevent itself from being cast when on help intent
 	var/harmful = TRUE
 	/// Mana cost for each use of hand

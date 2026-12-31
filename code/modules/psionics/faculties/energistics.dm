@@ -22,7 +22,13 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_DANGER("\The [user] releases a gout of crackling static and arcing lightning over \the [target]!"))
+		var/mob/target_mob = ismob(target) && target != user ? target : null // null unless it is another mob~
+		user.visible_message(
+			SPAN_DANGER("\The [user] releases a gout of crackling static and arcing lightning over \the [target]!"),
+			SPAN_DANGER("You release a gout of crackling static and arcing lightning over \the [target]!"),
+			exclude_mobs = list(target_mob)
+		)
+		target_mob?.show_message(SPAN_DANGER("\The [user] releases a gout of crackling static and arcing lightning over you!"), VISIBLE_MESSAGE)
 		empulse(target, 0, 1)
 		return TRUE
 
@@ -41,7 +47,13 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_DANGER("\The [user] sends a jolt of electricity arcing into \the [target]!"))
+		var/mob/target_mob = ismob(target) && target != user ? target : null // null unless it is another mob~
+		user.visible_message(
+			SPAN_DANGER("\The [user] sends a jolt of electricity arcing into \the [target]!"),
+			SPAN_DANGER("You send a jolt of electricity arcing into \the [target]!"),
+			exclude_mobs = list(target_mob)
+		)
+		target_mob?.show_message(SPAN_DANGER("\The [user] sends a jolt of electricity arcing into you!"), VISIBLE_MESSAGE)
 		if(istype(target))
 			target.electrocute_act(rand(15,45), user, 1, user.zone_sel.selecting)
 			return TRUE
@@ -66,7 +78,7 @@
 		return
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_DANGER("\The [user]'s eyes flare with light!"))
+		user.visible_message(SPAN_DANGER("\The [user]'s eyes flare with light!"), SPAN_DANGER("Your eyes flare with light!"))
 
 		var/user_rank = user.psi.get_rank(faculty)
 		var/obj/item/projectile/pew
@@ -135,8 +147,10 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_DANGER("\The [user] erupts with a halo of arcing electricity!"))
-		to_chat(user, SPAN_DANGER("You release a violent burst of static into the air around you!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] erupts with a halo of arcing electricity!"),
+			SPAN_DANGER("You release a violent burst of static into the air around you!")
+		)
 		empulse(get_turf(user), 1, 3)
 		for(var/mob/living/M in orange(user, 2))
 			if(M == user)

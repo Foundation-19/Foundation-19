@@ -9,9 +9,9 @@
 	see_in_dark = 7
 	movement_cooldown = 6
 
-	response_help = "tries to reach inside"
-	response_disarm = "tries to push away"
-	response_harm = "tries to punch"
+	response_help = "tried to reach inside"
+	response_disarm = "tried to push away"
+	response_harm = "tried to punch"
 
 	can_escape = TRUE
 	pass_flags = PASS_FLAG_TABLE
@@ -61,7 +61,7 @@
 	if(!is_dark(our_turf))
 		adjustBruteLoss(10 * lumcount)
 		if((world.time - damage_message_cooldown) > 2 SECONDS)
-			visible_message(SPAN_WARNING("[src] is singed by the light!"))
+			visible_message(SPAN_WARNING("[src] is singed by the light!"), SPAN_WARNING("You are singed by the light!"))
 			damage_message_cooldown = world.time
 
 	check_containment_status()

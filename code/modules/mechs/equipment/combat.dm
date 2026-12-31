@@ -258,7 +258,7 @@
 		return ..()
 
 	if (user.a_intent == I_HURT)
-		user.visible_message(SPAN_DANGER("\The [user] swings \the [src] at \the [A]!"))
+		user.visible_message(SPAN_DANGER("\The [user] swings \the [src] at \the [A]!"), SPAN_DANGER("You swing \the [src] at \the [A]!"))
 		playsound(user, 'sounds/mecha/mechmove03.ogg', 35, 1)
 		return ..()
 
@@ -425,7 +425,7 @@
 	. = ..()
 	if (shield)
 		if (prob(shield.block_chance(P.damage, P.armor_penetration, source = P)))
-			user.visible_message(SPAN_WARNING("\The [P] is blocked by \the [user]'s [shield]."))
+			user.visible_message(SPAN_WARNING("\The [P] is blocked by \the [user]'s [shield]."), SPAN_WARNING("\The [P] is blocked by your [shield]."))
 			user.bullet_impact_visuals(P, def_zone, 0)
 			return AURA_FALSE|AURA_CANCEL
 
@@ -438,7 +438,7 @@
 			throw_damage = O.throwforce*(TT.speed/THROWFORCE_SPEED_DIVISOR)
 
 		if (prob(shield.block_chance(throw_damage, 0, source = M, attacker = TT.thrower)))
-			user.visible_message(SPAN_WARNING("\The [M] bounces off \the [user]'s [shield]."))
+			user.visible_message(SPAN_WARNING("\The [M] bounces off \the [user]'s [shield]."), SPAN_WARNING("\The [M] bounces off your [shield]."))
 			playsound(user.loc, 'sounds/weapons/Genhit.ogg', 50, 1)
 			return AURA_FALSE|AURA_CANCEL
 
@@ -446,7 +446,7 @@
 	. = ..()
 	if (shield)
 		if (prob(shield.block_chance(I.force, I.armor_penetration, source = I, attacker = user)))
-			user.visible_message(SPAN_WARNING("\The [I] is blocked by \the [user]'s [shield]."))
+			user.visible_message(SPAN_WARNING("\The [I] is blocked by \the [user]'s [shield]."), SPAN_WARNING("\The [I] is blocked by your [shield]."))
 			playsound(user.loc, 'sounds/weapons/Genhit.ogg', 50, 1)
 			return AURA_FALSE|AURA_CANCEL
 
@@ -580,7 +580,10 @@
 	if(istype(FM))
 		if(isCrowbar(W) && FM.beaker)
 			if(FM.beaker)
-				user.visible_message(SPAN_NOTICE("\The [user] pries out \the [FM.beaker] using \the [W]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] pries out \the [FM.beaker] using \the [W]."),
+					SPAN_NOTICE("You pry out \the [FM.beaker] using \the [W].")
+				)
 				FM.beaker.dropInto(get_turf(user))
 				FM.beaker = null
 			return
@@ -590,7 +593,7 @@
 				to_chat(user, SPAN_NOTICE("There is already a tank inserted!"))
 				return
 			if(user.unEquip(W, FM))
-				user.visible_message(SPAN_NOTICE("\The [user] inserts \the [W] inside \the [src]."))
+				user.visible_message(SPAN_NOTICE("\The [user] inserts \the [W] inside \the [src]."), SPAN_NOTICE("You insert \the [W] inside \the [src]."))
 				FM.beaker = W
 			return
 	..()

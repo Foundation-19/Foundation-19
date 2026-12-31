@@ -139,6 +139,10 @@
 /mob/living/simple_animal/basic/controller_demo_follower/attack_hand(mob/living/carbon/human/M)
 	if(M && M.a_intent == I_HELP && ai_controller)
 		ai_controller.set_blackboard_key(AI_BB_LEADER, M)
-		visible_message(SPAN_NOTICE("[src] fixes its gaze on [M] and trots after them!"))
+		visible_message(
+			SPAN_NOTICE("[src] fixes its gaze on [M] and trots after them!"),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_NOTICE("[src] fixes its gaze on you and trots after you!"), VISIBLE_MESSAGE)
 		return
 	return ..()

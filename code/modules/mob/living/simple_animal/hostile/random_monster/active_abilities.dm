@@ -48,7 +48,7 @@
 
 	if(victim)
 		victim.Weaken(2)
-		victim.visible_message(SPAN_DANGER("\The [user] knocks down \the [victim]!"))
+		victim.visible_message(SPAN_DANGER("\The [user] knocks down \the [victim]!"), SPAN_DANGER("\The [user] knocks you down!"))
 		to_chat(victim, "<span class='critical'>\The [user] jumps on you!</span>")
 
 /datum/random_ability/active/leap/CanUse(mob/living/user)

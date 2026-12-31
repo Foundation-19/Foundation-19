@@ -287,8 +287,10 @@ LEGACY_RECORD_STRUCTURE(all_waypoints, waypoint)
 	else
 		old_operator.visible_message(
 			SPAN_WARNING("\The [new_operator] takes \the [src]'s controls from \the [old_operator]."),
-			SPAN_DANGER("\The [new_operator] takes \the [src]'s controls from you!")
+			SPAN_DANGER("\The [new_operator] takes \the [src]'s controls from you!"),
+			exclude_mobs = list(new_operator)
 		)
+		new_operator.show_message(SPAN_WARNING("You take \the [src]'s controls from \the [old_operator]."), VISIBLE_MESSAGE)
 
 
 /obj/machinery/computer/ship/navigation

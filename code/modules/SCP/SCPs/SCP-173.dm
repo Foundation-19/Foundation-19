@@ -179,7 +179,12 @@
 			to_chat(src, SPAN_WARNING("<I>[H] is already dead!</I>"))
 			return
 		snap_cooldown = world.time + snap_cooldown_time
-		visible_message(SPAN_DANGER("[src] snaps [H]'s neck!"))
+		visible_message(
+			SPAN_DANGER("[src] snaps [H]'s neck!"),
+			SPAN_DANGER("You snap [H]'s neck!"),
+			exclude_mobs = list(H)
+		)
+		H.show_message(SPAN_DANGER("[src] snaps your neck!"), VISIBLE_MESSAGE)
 		playsound(loc, pick('sounds/scp/spook/NeckSnap1.ogg', 'sounds/scp/spook/NeckSnap3.ogg'), 50, 1)
 		show_sound_effect(loc, src)
 		H.death()
@@ -401,7 +406,7 @@
 		if(AR.secured_wires)
 			open_time += 3 SECONDS
 
-	A.visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"))
+	visible_message(SPAN_WARNING("\The [src] begins to pry open \the [A]!"), SPAN_WARNING("You begin to pry open \the [A]!"))
 	playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 	door_cooldown = world.time + open_time // To avoid sound spam
 	if(!do_after(src, open_time, A, bonus_percentage = 25))
@@ -409,7 +414,7 @@
 
 	if(istype(A, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/DB = A
-		DB.visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"))
+		visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"), SPAN_DANGER("You forcefully open \the [DB]!"))
 		DB.force_open()
 		return
 
@@ -419,7 +424,10 @@
 		AR.welded = FALSE
 	A.set_broken(TRUE)
 	var/check = A.open(1)
-	src.visible_message("\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]")
+	visible_message(
+		"\The [src] slices \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]",
+		"You slice \the [A]'s controls[check ? ", ripping it open!" : ", breaking it!"]"
+	)
 
 /mob/living/scp173/proc/Defecate()
 	if(!client && !scp_can_run_autonomous_ai(src))
@@ -672,12 +680,23 @@
 		to_chat(user, SPAN_WARNING("\The [src] is too damaged to operate!"))
 		return FALSE
 	if(isscp173(dropping))
-		visible_message(SPAN_WARNING("[user] starts to put [dropping] into the cage."))
+		var/mob/living/scp173/captive = dropping
+		user.visible_message(
+			SPAN_WARNING("[user] starts to put [captive] into the cage."),
+			SPAN_WARNING("You start to put [captive] into the cage."),
+			exclude_mobs = list(captive)
+		)
+		captive.show_message(SPAN_WARNING("[user] starts to put you into the cage."), VISIBLE_MESSAGE)
 		var/oloc = loc
 		if(do_after(user, 13 SECONDS, dropping, bonus_percentage = 25) && loc == oloc)
 			dropping.forceMove(src)
 			update_icon()
-			visible_message(SPAN_NOTICE("[user] puts [dropping] in the cage."))
+			user.visible_message(
+				SPAN_NOTICE("[user] puts [captive] in the cage."),
+				SPAN_NOTICE("You put [captive] in the cage."),
+				exclude_mobs = list(captive)
+			)
+			captive.show_message(SPAN_NOTICE("[user] puts you in the cage."), VISIBLE_MESSAGE)
 			playsound(loc, 'sounds/machines/bolts_down.ogg', 50, 1)
 			return TRUE
 		return FALSE
@@ -688,9 +707,9 @@
 /obj/structure/scp173_cage/attack_hand(mob/living/L)
 	if(!LAZYLEN(contents))
 		return ..()
-	visible_message(SPAN_WARNING("[L] attempts to open \the [src]."))
+	L.visible_message(SPAN_WARNING("[L] attempts to open \the [src]."), SPAN_WARNING("You attempt to open \the [src]."))
 	if(do_after(L, 7 SECONDS, src, bonus_percentage = 25))
-		visible_message(SPAN_DANGER("[L] opens \the [src]!"))
+		L.visible_message(SPAN_DANGER("[L] opens \the [src]!"), SPAN_DANGER("You open \the [src]!"))
 		ReleaseContents()
 
 /obj/structure/scp173_cage/relaymove(mob/living/scp173/user, direction)
@@ -708,10 +727,13 @@
 	damage_state += 1
 	update_icon()
 	if(damage_state < damage_state_max)
-		visible_message(SPAN_WARNING("[user] damages \the [src]!"))
+		user.visible_message(SPAN_WARNING("[user] damages \the [src]!"), SPAN_WARNING("You damage \the [src]!"))
 		playsound(src, 'sounds/effects/grillehit.ogg', 35, TRUE)
 		return
-	visible_message(SPAN_DANGER("[user] opens \the [src] from the inside!"))
+	user.visible_message(
+		SPAN_DANGER("[user] opens \the [src] from the inside!"),
+		SPAN_DANGER("You open \the [src] from the inside!")
+	)
 	ReleaseContents()
 
 /obj/structure/scp173_cage/examine(mob/user, distance, infix = "", suffix = "")
@@ -766,12 +788,18 @@
 		to_chat(user, SPAN_WARNING("You will need more fuel to repair [src]."))
 		return
 	playsound(src, 'sounds/items/Welder2.ogg', 30, TRUE)
-	user.visible_message(SPAN_NOTICE("\The [user] starts repairing sections of \the [src]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] starts repairing sections of \the [src]."),
+		SPAN_NOTICE("You start repairing sections of \the [src].")
+	)
 	if(!do_after(user, (6 SECONDS + damage_state SECONDS), src, bonus_percentage = 25))
 		return FALSE
 	if(!WT.remove_fuel(damage_state, user))
 		return
-	user.visible_message(SPAN_NOTICE("\The [user] successfuly repairs a section of \the [src]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] successfully repairs a section of \the [src]."),
+		SPAN_NOTICE("You successfully repair a section of \the [src].")
+	)
 	damage_state -= 1
 	update_icon()
 	if(damage_state <= 0)

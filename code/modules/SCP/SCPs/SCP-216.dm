@@ -197,7 +197,11 @@
 			if(open && (num2text(current_code, 7) in all_codes))
 				for(var/mob/living/L in all_codes[num2text(current_code, 7)])
 					L.forceMove(get_turf(src))
-					visible_message(SPAN_DANGER("[L] falls out of \the [src]!"))
+					visible_message(
+						SPAN_DANGER("[L] falls out of \the [src]!"),
+						exclude_mobs = list(L)
+					)
+					L.show_message(SPAN_DANGER("You fall out of \the [src]!"), VISIBLE_MESSAGE)
 			if(open && SSscp_cross_interactions && SSscp_cross_interactions.setup_complete)
 				var/atom/panacea = find_scp_atom("500")
 				if(panacea)

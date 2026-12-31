@@ -48,7 +48,7 @@
 	if(burn_power > 5)
 		user.fire_stacks += 15
 		user.IgniteMob()
-		user.visible_message(SPAN_DANGER("\The [user] bursts into flames!"))
+		user.visible_message(SPAN_DANGER("\The [user] bursts into flames!"), SPAN_DANGER("You burst into flames!"))
 		user.drop_from_inventory(src)
 	else
 		if(burn_power == 5)

@@ -18,9 +18,7 @@
 
 /obj/item/device/robotanalyzer/attack(mob/living/M as mob, mob/living/user as mob)
 	if(((MUTATION_CLUMSY in user.mutations) || (HAS_TRAIT(user, TRAIT_CLUMSY))) && prob(50))
-		to_chat(user, text(SPAN_WARNING("You try to analyze the floor's vitals!")))
-		for(var/mob/O in viewers(M, null))
-			O.show_message(text(SPAN_WARNING("[user] has analyzed the floor's vitals!")), 1)
+		user.visible_message(SPAN_WARNING("[user] has analyzed the floor's vitals!"), SPAN_WARNING("You try to analyze the floor's vitals!"))
 		user.show_message(text(SPAN_NOTICE("Analyzing Results for The floor:\n\t Overall Status: Healthy")), 1)
 		user.show_message(text(SPAN_NOTICE("\t Damage Specifics: [0]-[0]-[0]-[0]")), 1)
 		user.show_message(SPAN_NOTICE("Key: Suffocation/Toxin/Burns/Brute"), 1)
@@ -36,7 +34,13 @@
 		to_chat(user, SPAN_WARNING("You can't analyze non-robotic things!"))
 		return
 
-	user.visible_message(SPAN_NOTICE("\The [user] has analyzed [M]'s components."),SPAN_NOTICE("You have analyzed [M]'s components."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] has analyzed [M]'s components."),
+		SPAN_NOTICE("You have analyzed [M]'s components."),
+		exclude_mobs = M == user ? null : list(M)
+	)
+	if(M != user)
+		M.show_message(SPAN_NOTICE("\The [user] has analyzed your components."), VISIBLE_MESSAGE)
 	switch(scan_type)
 		if("robot")
 			var/BU = M.getFireLoss() > 50 	? 	"<b>[M.getFireLoss()]</b>" 		: M.getFireLoss()

@@ -26,13 +26,13 @@
 
 	see_in_dark = 10
 
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
 
 	max_gas = list(GAS_PHORON = 1, GAS_CO2 = 5, GAS_METHYL_BROMIDE = 1)
 	bleed_colour = "#0d5a71"
 
-	response_harm   = "punches"
+	response_harm   = "punched"
 
 	pry_time = 8 SECONDS
 	pry_desc = "clawing"

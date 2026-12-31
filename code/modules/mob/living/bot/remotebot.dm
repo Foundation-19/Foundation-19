@@ -43,8 +43,7 @@
 
 /mob/living/bot/remotebot/attackby(obj/item/I, mob/living/user)
 	if(istype(I, /obj/item/device/bot_controller) && !controller)
-		user.visible_message("\The [user] waves \the [I] over \the [src].")
-		to_chat(user, SPAN_NOTICE("You link \the [src] to \the [I]."))
+		user.visible_message("\The [user] waves \the [I] over \the [src].", SPAN_NOTICE("You link \the [src] to \the [I]."))
 		var/obj/item/device/bot_controller/B = I
 		B.bot = src
 		controller = B
@@ -132,10 +131,10 @@
 	if(href_list["look"])
 		if(href_list["look"] == "1")
 			usr.reset_view(usr)
-			usr.visible_message("\The [usr] looks up from \the [src]'s screen.")
+			usr.visible_message("\The [usr] looks up from \the [src]'s screen.", "You look up from \the [src]'s screen.")
 		else
 			usr.reset_view(bot)
-			usr.visible_message("\The [usr] looks intently on \the [src]'s screen.")
+			usr.visible_message("\The [usr] looks intently on \the [src]'s screen.", "You look intently on \the [src]'s screen.")
 
 	src.interact(usr)
 

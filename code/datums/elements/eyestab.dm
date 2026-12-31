@@ -39,7 +39,13 @@
 		return
 
 	var/damage_actual = min(eyes.damage + damage, 30)
-	user.visible_message(SPAN_DANGER("[user] stabs \the [source] into [H]'s eyes!"))
+	user.visible_message(
+		SPAN_DANGER("[user] stabs \the [source] into [H]'s eyes!"),
+		SPAN_DANGER("You stab \the [source] into [H]'s eyes!"),
+		exclude_mobs = H == user ? null : list(H)
+	)
+	if(H != user)
+		H.show_message(SPAN_DANGER("[user] stabs \the [source] into your eyes!"), VISIBLE_MESSAGE)
 	INVOKE_ASYNC(src, PROC_REF(apply_eyestab_damage), H, head_organ, eyes, damage, damage_actual)
 
 /datum/element/eyestab/proc/apply_eyestab_damage(mob/living/carbon/human/H, obj/item/organ/external/head/head_organ, obj/item/organ/internal/eyes/eyes, damage, damage_actual)

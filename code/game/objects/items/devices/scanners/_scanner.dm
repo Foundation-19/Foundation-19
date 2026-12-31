@@ -86,7 +86,14 @@
 	if(!can_use(user))
 		return
 	if(is_valid_scan_target(A) && A.simulated)
-		user.visible_message(SPAN_NOTICE("[user] runs \the [src] over \the [A]."), range = 2)
+		var/mob/scanned = ismob(A) && A != user && get_dist(user, A) <= 2 ? A : null // long range scans stay unnoticed~
+		user.visible_message(
+			SPAN_NOTICE("[user] runs \the [src] over [A == user ? user.p_themself() : "\the [A]"]."),
+			SPAN_NOTICE("You run \the [src] over [A == user ? "yourself" : "\the [A]"]."),
+			range = 2,
+			exclude_mobs = list(scanned)
+		)
+		scanned?.show_message(SPAN_NOTICE("[user] runs \the [src] over you."), VISIBLE_MESSAGE)
 		if(scan_sound)
 			playsound(src, scan_sound, 30)
 		if(scan_flick_state)

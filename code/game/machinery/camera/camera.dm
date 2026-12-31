@@ -167,7 +167,7 @@ var/global/list/camera_ctag_usage = list()
 	if(user.species.can_shred(user))
 		set_status(0)
 		user.do_attack_animation(src)
-		visible_message(SPAN_WARNING("\The [user] slashes at [src]!"))
+		user.visible_message(SPAN_WARNING("\The [user] slashes at [src]!"), SPAN_WARNING("You slash at [src]!"))
 		playsound(src.loc, 'sounds/weapons/slash.ogg', 100, 1)
 		add_hiddenprint(user)
 		destroy()
@@ -226,7 +226,7 @@ var/global/list/camera_ctag_usage = list()
 		user.setClickCooldown(CLICK_CD_ATTACK)
 		if (W.force >= src.toughness)
 			user.do_attack_animation(src)
-			visible_message(SPAN_WARNING("<b>[src] has been [pick(W.attack_verb)] with [W] by [user]!</b>"))
+			user.visible_message(SPAN_WARNING("<b>[src] has been [pick(W.attack_verb)] with [W] by [user]!</b>"), SPAN_WARNING("<b>You hit [src] with [W]!</b>"))
 			if (istype(W, /obj/item)) //is it even possible to get into attackby() with non-items?
 				var/obj/item/I = W
 				if (I.hitsound)
@@ -237,7 +237,7 @@ var/global/list/camera_ctag_usage = list()
 	else
 		..()
 
-/obj/machinery/camera/proc/deactivate(user as mob, choice = 1)
+/obj/machinery/camera/proc/deactivate(mob/user, choice = 1)
 	// The only way for AI to reactivate cameras are malf abilities, this gives them different messages.
 	if(istype(user, /mob/living/silicon/ai))
 		user = null
@@ -248,7 +248,7 @@ var/global/list/camera_ctag_usage = list()
 	set_status(!src.status)
 	if (!(src.status))
 		if(user)
-			visible_message(SPAN_NOTICE(" [user] has deactivated [src]!"))
+			user.visible_message(SPAN_NOTICE("[user] has deactivated [src]!"), SPAN_NOTICE("You deactivate [src]!"))
 		else
 			visible_message(SPAN_NOTICE(" [src] clicks and shuts down. "))
 		playsound(src.loc, 'sounds/items/Wirecutter.ogg', 100, 1)
@@ -256,7 +256,7 @@ var/global/list/camera_ctag_usage = list()
 		add_hiddenprint(user)
 	else
 		if(user)
-			visible_message(SPAN_NOTICE(" [user] has reactivated [src]!"))
+			user.visible_message(SPAN_NOTICE("[user] has reactivated [src]!"), SPAN_NOTICE("You reactivate [src]!"))
 		else
 			visible_message(SPAN_NOTICE(" [src] clicks and reactivates itself. "))
 		playsound(src.loc, 'sounds/items/Wirecutter.ogg', 100, 1)

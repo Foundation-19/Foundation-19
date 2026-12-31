@@ -6,9 +6,9 @@
 	icon_dead = "bluecrab_dead"
 	mob_size = MOB_LARGE
 	turns_per_move = 5
-	response_help  = "pats"
-	response_disarm = "gently nudges"
-	response_harm   = "strikes"
+	response_help  = "patted"
+	response_disarm = "gently nudged"
+	response_harm   = "struck"
 	meat_amount = 12
 	can_escape = TRUE //snip snip
 	break_stuff_probability = 15
@@ -87,7 +87,11 @@
 
 /mob/living/simple_animal/hostile/retaliate/giant_crab/proc/release_grab()
 	if(victim)
-		visible_message(SPAN_NOTICE("\The [src] releases its grip on \the [victim]!"))
+		visible_message(
+			SPAN_NOTICE("\The [src] releases its grip on \the [victim]!"),
+			exclude_mobs = list(victim)
+		)
+		victim.show_message(SPAN_NOTICE("\The [src] releases its grip on you!"), VISIBLE_MESSAGE)
 		UnregisterSignal(victim, COMSIG_PARENT_QDELETING)
 		victim = null
 	// cooldown_ability(ability_cooldown)

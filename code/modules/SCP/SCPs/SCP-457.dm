@@ -447,7 +447,7 @@
 			L.ExtinguishMob()
 			absorbed++
 	if(absorbed)
-		visible_message(SPAN_DANGER("[src] absorbs nearby flames into itself!"))
+		visible_message(SPAN_DANGER("[src] absorbs nearby flames into itself!"), SPAN_DANGER("You absorb nearby flames into yourself!"))
 
 // ---------------------------------------------------------------------------
 // The breach path: fires escaping containment == breach, escalation by type
@@ -582,8 +582,13 @@
 		consume_time = 3 SECONDS
 	if(istype(target, /mob/living))
 		consume_time = 4 SECONDS // bodies take longer to render down
-	visible_message(SPAN_DANGER("[src] reaches toward [target], flames licking hungrily!"))
-	to_chat(src, SPAN_NOTICE("You begin consuming [target]..."))
+	var/mob/prey = ismob(target) ? target : null
+	visible_message(
+		SPAN_DANGER("[src] reaches toward [target], flames licking hungrily!"),
+		SPAN_NOTICE("You begin consuming [target]..."),
+		exclude_mobs = list(prey)
+	)
+	prey?.show_message(SPAN_DANGER("[src] reaches toward you, flames licking hungrily!"), VISIBLE_MESSAGE)
 	if(!do_after(src, consume_time, target))
 		return FALSE
 	if(QDELETED(target))
@@ -592,7 +597,10 @@
 	// Phoron/fuel tanks explode when eaten.
 	if(istype(target, /obj/item/tank))
 		var/turf/T = get_turf(src)
-		visible_message(SPAN_DANGER("[src] devours [consumed_name] -- the pressurized fuel detonates!"))
+		visible_message(
+			SPAN_DANGER("[src] devours [consumed_name] -- the pressurized fuel detonates!"),
+			SPAN_DANGER("You devour [consumed_name] -- the pressurized fuel detonates!")
+		)
 		explosion(T, -1, 1, 2)
 		AddHeat(30)
 		qdel(target)
@@ -600,7 +608,12 @@
 	// Corpse consumption: gib to ash, log the feeding, reward heat + heal.
 	if(istype(target, /mob/living))
 		var/mob/living/M = target
-		M.visible_message(SPAN_DANGER("[src] renders [M] down to scorched ash!"))
+		visible_message(
+			SPAN_DANGER("[src] renders [M] down to scorched ash!"),
+			SPAN_DANGER("You render [M] down to scorched ash!"),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_DANGER("[src] renders you down to scorched ash!"), VISIBLE_MESSAGE)
 		new /obj/effect/decal/cleanable/ash(get_turf(M))
 		M.gib()
 		AddHeat(fuel_value)
@@ -618,8 +631,10 @@
 	AddHeat(fuel_value)
 	adjustBruteLoss(-fuel_value * 1.5) // eating heals
 	qdel(target)
-	visible_message(SPAN_DANGER("[src] devours [consumed_name] in a burst of intensified flame!"))
-	to_chat(src, SPAN_NOTICE("Consumed [consumed_name]. Heat: [current_heat]/[max_heat]"))
+	visible_message(
+		SPAN_DANGER("[src] devours [consumed_name] in a burst of intensified flame!"),
+		SPAN_NOTICE("You devour [consumed_name] in a burst of intensified flame! Heat: [current_heat]/[max_heat]")
+	)
 	return TRUE
 
 // ===========================================================================
@@ -651,9 +666,19 @@
 			target.apply_damage(damage_amount, BURN)
 			adjustBruteLoss(-damage_amount)
 			AddHeat(5)
-			visible_message(SPAN_DANGER("[src] sets [A] alight!"))
+			visible_message(
+				SPAN_DANGER("[src] sets [A] alight!"),
+				SPAN_DANGER("You set [A] alight!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_DANGER("[src] sets you alight!"), VISIBLE_MESSAGE)
 		else
-			visible_message(SPAN_DANGER("[src] burns [A]!"))
+			visible_message(
+				SPAN_DANGER("[src] burns [A]!"),
+				SPAN_DANGER("You burn [A]!"),
+				exclude_mobs = list(target)
+			)
+			target.show_message(SPAN_DANGER("[src] burns you!"), VISIBLE_MESSAGE)
 			target.Weaken(2)
 			target.apply_damage(15, BURN)
 			if(CanIgnite(target))
@@ -740,14 +765,17 @@
 		open_time *= 0.6
 	if(escalation_stage >= SCP457_ESCALATION_MAX_STAGE)
 		open_time *= 0.7
-	A.visible_message(SPAN_WARNING("\The [src] begins to melt the control mechanisms on \the [A]!"))
+	visible_message(
+		SPAN_WARNING("\The [src] begins to melt the control mechanisms on \the [A]!"),
+		SPAN_WARNING("You begin to melt the control mechanisms on \the [A]!")
+	)
 	playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 	door_cooldow_track = world.time + open_time
 	if(!do_after(src, open_time, A, bonus_percentage = 25))
 		return
 	if(istype(A, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/DB = A
-		DB.visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"))
+		visible_message(SPAN_DANGER("\The [src] forcefully opens \the [DB]!"), SPAN_DANGER("You forcefully open \the [DB]!"))
 		DB.force_open()
 		return
 	if(istype(A, /obj/machinery/door/airlock))
@@ -756,7 +784,10 @@
 		AR.welded = FALSE
 	A.set_broken(TRUE)
 	var/check = A.open(1)
-	visible_message("\The [src] melts \the [A]'s controls[check ? ", and rips it open!" : ", and breaks it!"]")
+	visible_message(
+		"\The [src] melts \the [A]'s controls[check ? ", and rips it open!" : ", and breaks it!"]",
+		"You melt \the [A]'s controls[check ? ", and rip it open!" : ", and break it!"]"
+	)
 	AddHeat(2)
 
 // Every door click reports the escalation level, so the player always knows
@@ -1008,7 +1039,12 @@
 	fireball_cooldown = world.time + 20 SECONDS
 	ConsumeHeat(10)
 	var/damage = 5 + (current_heat / 4)
-	target.visible_message(SPAN_DANGER("A fireball from [src] strikes [target]!"), SPAN_USERDANGER("A fireball hits you!"))
+	target.visible_message(
+		SPAN_DANGER("A fireball from [src] strikes [target]!"),
+		SPAN_USERDANGER("A fireball hits you!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_DANGER("Your fireball strikes [target]!"), VISIBLE_MESSAGE)
 	target.apply_damage(damage, BURN)
 	if(CanIgnite(target))
 		target.adjust_fire_stacks(3)

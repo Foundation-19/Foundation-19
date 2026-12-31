@@ -38,4 +38,4 @@
 		newcards += P
 		cards -= P
 	cards = newcards
-	user.visible_message("\The [user] shuffles [src].")
+	user.visible_message("\The [user] shuffles [src].", "You shuffle [src].")

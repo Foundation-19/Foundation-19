@@ -34,14 +34,20 @@
 
 /obj/item/flame/lighter/proc/light_effects(mob/living/carbon/user)
 	if(prob(95))
-		user.visible_message(SPAN_NOTICE("After a few attempts, [user] manages to light \the [src]."))
+		user.visible_message(
+			SPAN_NOTICE("After a few attempts, [user] manages to light \the [src]."),
+			SPAN_NOTICE("After a few attempts, you manage to light \the [src].")
+		)
 	else
 		to_chat(user, SPAN_WARNING("You burn yourself while lighting the lighter."))
 		if (user.l_hand == src)
 			user.apply_damage(2,BURN,BP_L_HAND)
 		else
 			user.apply_damage(2,BURN,BP_R_HAND)
-		user.visible_message(SPAN_NOTICE("After a few attempts, [user] manages to light \the [src], burning their finger in the process."))
+		user.visible_message(
+			SPAN_NOTICE("After a few attempts, [user] manages to light \the [src], burning their finger in the process."),
+			SPAN_NOTICE("After a few attempts, you manage to light \the [src], burning your finger in the process.")
+		)
 	playsound(src.loc, SFX_LIGHTER, 100, 1, -4)
 	show_sound_effect(src.loc, soundicon = SFX_ICON_SMALL)
 
@@ -55,7 +61,7 @@
 	set_light(0)
 
 /obj/item/flame/lighter/proc/shutoff_effects(mob/user)
-	user.visible_message(SPAN_NOTICE("[user] quietly shuts off the [src]."))
+	user.visible_message(SPAN_NOTICE("[user] quietly shuts off the [src]."), SPAN_NOTICE("You quietly shut off the [src]."))
 
 /obj/item/flame/lighter/attack_self(mob/living/user)
 	if(!lit)
@@ -153,12 +159,18 @@
 		item_state = "[bis.base_icon_state]"
 
 /obj/item/flame/lighter/zippo/light_effects(mob/user)
-	user.visible_message(SPAN_CLASS("rose","Without even breaking stride, [user] flips open and lights [src] in one smooth movement."))
+	user.visible_message(
+		SPAN_CLASS("rose","Without even breaking stride, [user] flips open and lights [src] in one smooth movement."),
+		SPAN_CLASS("rose","Without even breaking stride, you flip open and light [src] in one smooth movement.")
+	)
 	playsound(src.loc, 'sounds/items/zippo_open.ogg', 100, 1, -4)
 	show_sound_effect(src.loc, soundicon = SFX_ICON_SMALL)
 
 /obj/item/flame/lighter/zippo/shutoff_effects(mob/user)
-	user.visible_message(SPAN_CLASS("rose","You hear a quiet click, as [user] shuts off [src] without even looking at what they're doing."))
+	user.visible_message(
+		SPAN_CLASS("rose","You hear a quiet click, as [user] shuts off [src] without even looking at what they're doing."),
+		SPAN_CLASS("rose","You hear a quiet click, as you shut off [src] without even looking at what you're doing.")
+	)
 	playsound(src.loc, 'sounds/items/zippo_close.ogg', 100, 1, -4)
 
 /obj/item/flame/lighter/zippo/afterattack(obj/O, mob/user, proximity)

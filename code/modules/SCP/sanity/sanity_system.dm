@@ -574,7 +574,7 @@
 /datum/sanity/proc/apply_behavioral_effects()
 	if(INSANITY_AGGRESSION in active_insanity_effects)
 		if(prob(1) && owner.stat == CONSCIOUS)
-			owner.visible_message(SPAN_WARNING("[owner] lashes out at nothing!"))
+			owner.visible_message(SPAN_WARNING("[owner] lashes out at nothing!"), SPAN_WARNING("You lash out at nothing!"))
 	if(INSANITY_DISSOCIATION in active_insanity_effects)
 		if(prob(0.5))
 			owner.adjust_dizzy(10 SECONDS)

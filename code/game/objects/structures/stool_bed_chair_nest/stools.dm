@@ -84,7 +84,13 @@ var/global/list/stool_cache = list() //haha stool
 
 /obj/item/stool/apply_hit_effect(mob/living/target, mob/living/user, hit_zone)
 	if (prob(5))
-		user.visible_message(SPAN_DANGER("[user] breaks [src] over [target]'s back!"))
+		user.visible_message(
+			SPAN_DANGER("[user] breaks [src] over [target]'s back!"),
+			SPAN_DANGER("You break [src] over [target]'s back!"),
+			exclude_mobs = target == user ? null : list(target)
+		)
+		if(target != user)
+			target.show_message(SPAN_DANGER("[user] breaks [src] over your back!"), VISIBLE_MESSAGE)
 		user.setClickCooldown(CLICK_CD_ATTACK)
 		user.do_attack_animation(target)
 		dismantle() //This deletes self.

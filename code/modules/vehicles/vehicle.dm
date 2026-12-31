@@ -360,7 +360,7 @@
 /obj/vehicle/attack_generic(mob/user, damage, attack_message)
 	if(!damage)
 		return
-	visible_message(SPAN_DANGER("\The [user] [attack_message] the \the [src]!"))
+	user.visible_message(SPAN_DANGER("\The [user] [attack_message] \the [src]!"), SPAN_DANGER("You attack \the [src]!"))
 	if(istype(user))
 		admin_attacker_log(user, "attacked \the [src]")
 		user.do_attack_animation(src)

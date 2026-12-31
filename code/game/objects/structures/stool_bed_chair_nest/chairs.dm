@@ -249,7 +249,7 @@
 			victim.apply_effect(6, WEAKEN, blocked)
 			victim.adjust_stutter(6 SECONDS * ((100 - blocked) / 100))
 			victim.apply_damage(10, BRUTE, def_zone)
-		occupant.visible_message(SPAN_DANGER("[occupant] crashed into \the [A]!"))
+		occupant.visible_message(SPAN_DANGER("[occupant] crashed into \the [A]!"), SPAN_DANGER("You crash into \the [A]!"))
 
 /obj/structure/bed/chair/office/light/New(newloc, newmaterial = DEFAULT_FURNITURE_MATERIAL)
 	..(newloc, newmaterial, MATERIAL_CLOTH)

@@ -43,7 +43,7 @@
 
 	if(!QDELETED(alt_clone)) //catch any stragglers
 		sparks(5, FALSE, alt_clone)
-		owner.visible_message("[owner] is snapped across to a different alternative reality!")
+		owner.visible_message("[owner] is snapped across to a different alternative reality!", "You are snapped across to a different alternative reality!")
 		QDEL_NULL(alt_clone)
 
 	if(block_effects)
@@ -100,7 +100,7 @@
 					alt_clone.appearance = owner.appearance
 					alt_clone.real_name = owner.real_name
 					RegisterSignal(alt_clone, COMSIG_PARENT_QDELETING, PROC_REF(remove_clone_from_var))
-					owner.visible_message("[owner] splits into seemingly two versions of themselves!")
+					owner.visible_message("[owner] splits into seemingly two versions of themselves!", "You split into seemingly two versions of yourself!")
 					do_teleport(alt_clone, get_turf(alt_clone), 2, /decl/teleport) //teleports clone so it's hard to find the real one!
 					sparks(5, FALSE, alt_clone)
 					alt_clone.emote("spin")
@@ -147,7 +147,10 @@
 /datum/status_effect/eigenstasium/on_remove()
 	if(!QDELETED(alt_clone))//catch any stragilers
 		sparks(5, FALSE, alt_clone)
-		owner.visible_message("One of the [owner]s suddenly phases out of reality in front of you!")
+		owner.visible_message(
+			"One of the [owner]s suddenly phases out of reality in front of you!",
+			"One of your copies suddenly phases out of reality in front of you!"
+		)
 		QDEL_NULL(alt_clone)
 	return ..()
 

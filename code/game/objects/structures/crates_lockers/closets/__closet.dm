@@ -309,7 +309,7 @@
 				return
 		src.welded = !src.welded
 		src.update_icon()
-		user.visible_message(SPAN_WARNING("\The [src] has been [welded?"welded shut":"unwelded"] by \the [user]."), blind_message = "You hear welding.", range = 3)
+		user.visible_message(SPAN_WARNING("\The [src] has been [welded?"welded shut":"unwelded"] by \the [user]."), SPAN_WARNING("You [welded ? "weld \the [src] shut" : "unweld \the [src]"]."), blind_message = "You hear welding.", range = 3)
 	else if(setup & CLOSET_HAS_LOCK)
 		src.togglelock(user, W)
 	else
@@ -404,7 +404,7 @@
 	if(!damage || !wallbreaker)
 		return
 	attack_animation(user)
-	visible_message(SPAN_DANGER("[user] [attack_message] the [src]!"))
+	user.visible_message(SPAN_DANGER("[user] [attack_message] the [src]!"), SPAN_DANGER("You destroy \the [src]!"))
 	dump_contents()
 	spawn(1) qdel(src)
 	return 1
@@ -450,8 +450,10 @@
 
 	//Well then break it!
 	breakout = 0
-	to_chat(escapee, SPAN_WARNING("You successfully break out!"))
-	visible_message(SPAN_DANGER("\The [escapee] successfully broke out of \the [src]!"))
+	escapee.visible_message(
+		SPAN_DANGER("\The [escapee] successfully broke out of \the [src]!"),
+		SPAN_WARNING("You successfully break out!")
+	)
 	playsound(src.loc, 'sounds/effects/grillehit.ogg', 100, 1)
 	break_open()
 	animate_shake()
@@ -475,7 +477,11 @@
 		return FALSE
 	breakout = TRUE
 	escapee.setClickCooldown(100)
-	visible_message(SPAN_DANGER("\The [src] bursts open as \the [escapee] forces their way out!"))
+	visible_message(
+		SPAN_DANGER("\The [src] bursts open as \the [escapee] forces their way out!"),
+		exclude_mobs = list(escapee)
+	)
+	escapee.show_message(SPAN_DANGER("\The [src] bursts open as you force your way out!"), VISIBLE_MESSAGE)
 	playsound(loc, 'sounds/weapons/smash.ogg', 50, TRUE)
 	playsound(loc, 'sounds/effects/grillehit.ogg', 100, TRUE)
 	animate_shake()
@@ -528,7 +534,7 @@
 
 	if(CanToggleLock(user, id_card))
 		locked = !locked
-		visible_message(SPAN_NOTICE("\The [src] has been [locked ? null : "un"]locked by \the [user]."), range = 3)
+		user.visible_message(SPAN_NOTICE("\The [src] has been [locked ? null : "un"]locked by \the [user]."), SPAN_NOTICE("You [locked ? null : "un"]lock \the [src]."), range = 3)
 		update_icon()
 		return TRUE
 	else
@@ -568,7 +574,7 @@
 		if(visual_feedback)
 			visible_message(visual_feedback, audible_feedback)
 		else if(user && emag_source)
-			visible_message(SPAN_WARNING("\The [src] has been broken by \the [user] with \an [emag_source]!"), "You hear a faint electrical spark.")
+			user.visible_message(SPAN_WARNING("\The [src] has been broken by \the [user] with \an [emag_source]!"), SPAN_WARNING("You break \the [src] open with \the [emag_source]!"), "You hear a faint electrical spark.")
 		else
 			visible_message(SPAN_WARNING("\The [src] sparks and breaks open!"), "You hear a faint electrical spark.")
 		return 1

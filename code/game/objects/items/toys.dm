@@ -188,8 +188,7 @@
 				for(var/mob/living/M in D.loc)
 					if(!istype(M,/mob/living)) continue
 					if(M == user) continue
-					for(var/mob/O in viewers(world.view, D))
-						O.show_message(text("<span class='warning'>\The [] was hit by the foam dart!</span>", M), 1)
+					M.visible_message(SPAN_WARNING("\The [M] was hit by the foam dart!"), SPAN_WARNING("You were hit by the foam dart!"))
 					new /obj/item/toy/ammo/crossbow(M.loc)
 					qdel(D)
 					return
@@ -210,8 +209,10 @@
 		return
 	else if (bullets == 0)
 		user.Weaken(5)
-		for(var/mob/O in viewers(world.view, user))
-			O.show_message(text("<span class='warning'>\The [] realized they were out of ammo and starting scrounging for some!</span>", user), 1)
+		user.visible_message(
+			SPAN_WARNING("\The [user] realized they were out of ammo and started scrounging for some!"),
+			SPAN_WARNING("You realize you're out of ammo and start scrounging for some!")
+		)
 
 
 /obj/item/toy/crossbow/attack(mob/M as mob, mob/user as mob)
@@ -221,17 +222,28 @@
 
 	if (src.bullets > 0 && M.lying)
 
-		for(var/mob/O in viewers(M, null))
-			if(O.client)
-				O.show_message(text("<span class='danger'>\The [] casually lines up a shot with []'s head and pulls the trigger!</span>", user, M), 1, SPAN_WARNING("You hear the sound of foam against skull"), 2)
-				O.show_message(text("<span class='warning'>\The [] was hit in the head by the foam dart!</span>", M), 1)
+		user.visible_message(
+			SPAN_DANGER("\The [user] casually lines up a shot with [M]'s head and pulls the trigger!"),
+			SPAN_DANGER("You casually line up a shot with [M]'s head and pull the trigger!"),
+			SPAN_WARNING("You hear the sound of foam against skull"),
+			exclude_mobs = M == user ? null : list(M)
+		)
+		if(M != user)
+			M.show_message(SPAN_DANGER("\The [user] casually lines up a shot with your head and pulls the trigger!"), VISIBLE_MESSAGE, SPAN_WARNING("You hear the sound of foam against skull"), AUDIBLE_MESSAGE)
+		M.visible_message(SPAN_WARNING("\The [M] was hit in the head by the foam dart!"), SPAN_WARNING("You were hit in the head by the foam dart!"))
 
 		playsound(user.loc, 'sounds/items/syringeproj.ogg', 50, 1)
 		new /obj/item/toy/ammo/crossbow(M.loc)
 		src.bullets--
 	else if (M.lying && src.bullets == 0)
-		for(var/mob/O in viewers(M, null))
-			if (O.client)	O.show_message(text("<span class='danger'>\The [] casually lines up a shot with []'s head, pulls the trigger, then realizes they are out of ammo and drops to the floor in search of some!</span>", user, M), 1, SPAN_WARNING("You hear someone fall"), 2)
+		user.visible_message(
+			SPAN_DANGER("\The [user] casually lines up a shot with [M]'s head, pulls the trigger, then realizes they are out of ammo and drops to the floor in search of some!"),
+			SPAN_DANGER("You casually line up a shot with [M]'s head, pull the trigger, then realize you are out of ammo and drop to the floor in search of some!"),
+			SPAN_WARNING("You hear someone fall"),
+			exclude_mobs = M == user ? null : list(M)
+		)
+		if(M != user)
+			M.show_message(SPAN_DANGER("\The [user] casually lines up a shot with your head, pulls the trigger, then realizes they are out of ammo and drops to the floor in search of some!"), VISIBLE_MESSAGE, SPAN_WARNING("You hear someone fall"), AUDIBLE_MESSAGE)
 		user.Weaken(5)
 	return
 
@@ -850,13 +862,22 @@
 
 /obj/item/toy/ringbell/attack_hand(mob/user as mob)
 	if (user.a_intent == I_HELP)
-		user.visible_message(SPAN_NOTICE("[user] rings \the [src], signalling the beginning of the contest."))
+		user.visible_message(
+			SPAN_NOTICE("[user] rings \the [src], signalling the beginning of the contest."),
+			SPAN_NOTICE("You ring \the [src], signalling the beginning of the contest.")
+		)
 		playsound(user.loc, 'sounds/items/oneding.ogg', 60)
 	else if (user.a_intent == I_DISARM)
-		user.visible_message(SPAN_NOTICE("[user] rings \the [src] three times, signalling the end of the contest!"))
+		user.visible_message(
+			SPAN_NOTICE("[user] rings \the [src] three times, signalling the end of the contest!"),
+			SPAN_NOTICE("You ring \the [src] three times, signalling the end of the contest!")
+		)
 		playsound(user.loc, 'sounds/items/threedings.ogg', 60)
 	else if (user.a_intent == I_HURT)
-		user.visible_message(SPAN_WARNING("[user] rings \the [src] repeatedly, signalling a disqualification!"))
+		user.visible_message(
+			SPAN_WARNING("[user] rings \the [src] repeatedly, signalling a disqualification!"),
+			SPAN_WARNING("You ring \the [src] repeatedly, signalling a disqualification!")
+		)
 		playsound(user.loc, 'sounds/items/manydings.ogg', 60)
 
 //Office Desk Toys
@@ -932,7 +953,11 @@
 		"Very doubtful")
 
 /obj/item/toy/eightball/attack_self(mob/user)
-	user.visible_message(SPAN_NOTICE("\The [user] shakes \the [src] for a moment, and it says, \"[pick(possible_answers) ].\""))
+	var/answer = pick(possible_answers)
+	user.visible_message(
+		SPAN_NOTICE("\The [user] shakes \the [src] for a moment, and it says, \"[answer].\""),
+		SPAN_NOTICE("You shake \the [src] for a moment, and it says, \"[answer].\"")
+	)
 
 /obj/item/toy/eightball/afterattack(obj/O, mob/user, proximity)
 	. = ..()

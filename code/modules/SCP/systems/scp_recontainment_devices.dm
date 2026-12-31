@@ -77,7 +77,10 @@
 	patient.adjustToxLoss(20)
 	apply_damage_type(patient, 20, DAMAGE_CORE_BURN)
 	to_chat(patient, SPAN_NOTICE("A soothing wave washes over you. Your cells feel stable again."))
-	visible_message(SPAN_NOTICE("[src] stabilizes [patient]'s cellular structure."))
+	visible_message(
+		SPAN_NOTICE("[src] stabilizes [patient]'s cellular structure."),
+		exclude_mobs = list(patient)
+	)
 	hook_scp_recontainment("427", list(user, patient))
 
 /obj/machinery/scp3199_cryo_unit
@@ -89,7 +92,7 @@
 /obj/machinery/scp3199_cryo_unit/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/scp3199_egg))
 		I.forceMove(src)
-		visible_message(SPAN_NOTICE("[user] places the egg into the cryogenic storage unit."))
+		user.visible_message(SPAN_NOTICE("[user] places the egg into the cryogenic storage unit."), SPAN_NOTICE("You place the egg into the cryogenic storage unit."))
 		var/obj/item/scp3199_egg/egg = I
 		egg.hatching_cooldown = -1
 		hook_scp_recontainment("3199", list(user))
@@ -122,7 +125,10 @@
 	cooldown = world.time + cooldown_time
 	target.adjustBrainLoss(15)
 	to_chat(target, SPAN_WARNING("A sharp pain lances through your skull! Your memories of... something... fade away."))
-	visible_message(SPAN_NOTICE("[src] activates, cleansing [target]'s memetic contamination."))
+	visible_message(
+		SPAN_NOTICE("[src] activates, cleansing [target]'s memetic contamination."),
+		exclude_mobs = list(target)
+	)
 	for(var/obj/item/device/scp1471/phone in target)
 		phone.manifestation_level = max(0, phone.manifestation_level - 50)
 		phone.view_count = max(0, phone.view_count - 5)
@@ -320,7 +326,7 @@
 		step_towards(S, T)
 		if(get_dist(S, T) <= 1)
 			S.Stun(40)
-			S.visible_message(SPAN_WARNING("[S] staggers, disoriented by the sonic frequency!"))
+			S.visible_message(SPAN_WARNING("[S] staggers, disoriented by the sonic frequency!"), SPAN_WARNING("You stagger, disoriented by the sonic frequency!"))
 			if(S.SCP && S.SCP.research && S.SCP.research.containment_status == SCP_BREACHED)
 				S.SCP.research.set_containment_status(SCP_CONTAINED)
 				hook_scp_recontained("939", S)

@@ -6,9 +6,9 @@
 	icon_dead = "russianmelee_dead"
 	icon_gib = "syndicate_gib"
 	turns_per_move = 5
-	response_help = "pokes"
-	response_disarm = "shoves"
-	response_harm = "hits"
+	response_help = "poked"
+	response_disarm = "shoved"
+	response_harm = "hit"
 	movement_cooldown = 4
 	maxHealth = 100
 	health = 100

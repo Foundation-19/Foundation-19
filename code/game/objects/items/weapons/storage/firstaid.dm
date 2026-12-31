@@ -195,7 +195,7 @@
 		return 1
 	var/zone = user.zone_sel.selecting
 	if(zone == BP_MOUTH && target.can_eat())
-		user.visible_message(SPAN_NOTICE("[user] pops a pill from \the [src]."))
+		user.visible_message(SPAN_NOTICE("[user] pops a pill from \the [src]."), SPAN_NOTICE("You pop a pill from \the [src]."))
 		playsound(get_turf(src), 'sounds/effects/peelz.ogg', 50)
 		var/list/peelz = filter_list(contents,/obj/item/reagent_containers/pill)
 		if(peelz.len)

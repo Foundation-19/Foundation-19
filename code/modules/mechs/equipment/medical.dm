@@ -124,7 +124,11 @@
 			else
 				if(!LAZYLEN(affecting.wounds))
 					return
-				owner.visible_message(SPAN_NOTICE("\The [owner] extends \the [src] towards \the [H]'s [affecting.name]."))
+				owner.visible_message(
+					SPAN_NOTICE("\The [owner] extends \the [src] towards \the [H]'s [affecting.name]."),
+					exclude_mobs = list(H)
+				)
+				H.show_message(SPAN_NOTICE("\The [owner] extends \the [src] towards your [affecting.name]."), VISIBLE_MESSAGE)
 				var/large_wound = FALSE
 				for (var/datum/wound/W as anything in affecting.wounds)
 					if (W.bandaged && W.disinfected && W.salved)
@@ -141,12 +145,24 @@
 						return //Early out, cell is gone
 
 					if (W.current_stage <= W.max_bleeding_stage)
-						owner.visible_message(SPAN_NOTICE("\The [owner] covers \a [W.desc] on \the [H]'s [affecting.name] with large globs of medigel."))
+						owner.visible_message(
+							SPAN_NOTICE("\The [owner] covers \a [W.desc] on \the [H]'s [affecting.name] with large globs of medigel."),
+							exclude_mobs = list(H)
+						)
+						H.show_message(SPAN_NOTICE("\The [owner] covers \a [W.desc] on your [affecting.name] with large globs of medigel."), VISIBLE_MESSAGE)
 						large_wound = TRUE
 					else if (W.damage_type == BRUISE)
-						owner.visible_message(SPAN_NOTICE("\The [owner] sprays \a [W.desc] on \the [H]'s [affecting.name] with a fine layer of medigel."))
+						owner.visible_message(
+							SPAN_NOTICE("\The [owner] sprays \a [W.desc] on \the [H]'s [affecting.name] with a fine layer of medigel."),
+							exclude_mobs = list(H)
+						)
+						H.show_message(SPAN_NOTICE("\The [owner] sprays \a [W.desc] on your [affecting.name] with a fine layer of medigel."), VISIBLE_MESSAGE)
 					else
-						owner.visible_message(SPAN_NOTICE("\The [owner] drizzles some medigel over \a [W.desc] on \the [H]'s [affecting.name]."))
+						owner.visible_message(
+							SPAN_NOTICE("\The [owner] drizzles some medigel over \a [W.desc] on \the [H]'s [affecting.name]."),
+							exclude_mobs = list(H)
+						)
+						H.show_message(SPAN_NOTICE("\The [owner] drizzles some medigel over \a [W.desc] on your [affecting.name]."), VISIBLE_MESSAGE)
 					playsound(owner, pick(apply_sounds), 20)
 					W.bandage()
 					W.disinfect()

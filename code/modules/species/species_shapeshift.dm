@@ -101,7 +101,7 @@ var/list/wrapped_species_by_ref = list()
 
 	last_special = world.time + 10
 
-	visible_message(SPAN_NOTICE("\The [src]'s form contorts subtly."))
+	visible_message(SPAN_NOTICE("\The [src]'s form contorts subtly."), SPAN_NOTICE("Your form contorts subtly."))
 	if(species.get_hair_styles())
 		var/new_hair = input("Select a hairstyle.", "Shapeshifter Hair") as null|anything in species.get_hair_styles()
 		change_hair(new_hair ? new_hair : "Bald")
@@ -123,7 +123,7 @@ var/list/wrapped_species_by_ref = list()
 	if(!new_gender)
 		return
 
-	visible_message(SPAN_NOTICE("\The [src]'s form contorts subtly."))
+	visible_message(SPAN_NOTICE("\The [src]'s form contorts subtly."), SPAN_NOTICE("Your form contorts subtly."))
 	change_gender(new_gender)
 
 /mob/living/carbon/human/proc/shapeshifter_select_shape()
@@ -141,7 +141,10 @@ var/list/wrapped_species_by_ref = list()
 		return
 
 	wrapped_species_by_ref["\ref[src]"] = new_species
-	visible_message(SPAN_NOTICE("\The [src] shifts and contorts, taking the form of \a ["\improper [new_species]"]!"))
+	visible_message(
+		SPAN_NOTICE("\The [src] shifts and contorts, taking the form of \a ["\improper [new_species]"]!"),
+		SPAN_NOTICE("You shift and contort, taking the form of \a ["\improper [new_species]"]!")
+	)
 	regenerate_icons()
 
 /mob/living/carbon/human/proc/shapeshifter_select_colour()

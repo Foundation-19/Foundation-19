@@ -31,7 +31,7 @@
 		else if(prob(50))
 			escape(src, buckled)
 		else if(prob(50))
-			visible_message(SPAN_WARNING("\The [src] struggles against \the [buckled]!"))
+			visible_message(SPAN_WARNING("\The [src] struggles against \the [buckled]!"), SPAN_WARNING("You struggle against \the [buckled]!"))
 
 	return TRUE
 
@@ -76,7 +76,7 @@
 
 /mob/living/simple_animal/proc/escape(mob/living/M, obj/O)
 	O.unbuckle_mob(M)
-	visible_message(SPAN_DANGER("\The [M] escapes from \the [O]!"))
+	M.visible_message(SPAN_DANGER("\The [M] escapes from \the [O]!"), SPAN_DANGER("You escape from \the [O]!"))
 
 /mob/living/simple_animal/proc/handle_supernatural()
 	if(purge)

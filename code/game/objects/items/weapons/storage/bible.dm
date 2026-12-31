@@ -69,9 +69,31 @@
 	if(user == M || !ishuman(user) || !ishuman(M))
 		return
 	if(user.mind && istype(user.mind.assigned_job, /datum/job/chaplain))
-		user.visible_message(SPAN_NOTICE("\The [user] places \the [src] on \the [M]'s forehead, reciting a prayer..."))
+		if(user == M)
+			user.visible_message(
+				SPAN_NOTICE("\The [user] places \the [src] on [user.p_their()] forehead, reciting a prayer..."),
+				SPAN_NOTICE("You place \the [src] on your forehead, reciting a prayer...")
+			)
+		else
+			user.visible_message(
+				SPAN_NOTICE("\The [user] places \the [src] on \the [M]'s forehead, reciting a prayer..."),
+				SPAN_NOTICE("You place \the [src] on \the [M]'s forehead, reciting a prayer..."),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_NOTICE("\The [user] places \the [src] on your forehead, reciting a prayer..."), VISIBLE_MESSAGE)
 		if(do_after(user, 5 SECONDS, do_flags = DO_DEFAULT | DO_SHOW_TARGET) && user.Adjacent(M))
-			user.visible_message("\The [user] finishes reciting \his prayer, removing \the [src] from \the [M]'s forehead.", "You finish reciting your prayer, removing \the [src] from \the [M]'s forehead.")
+			if(user == M)
+				user.visible_message(
+					"\The [user] finishes reciting \his prayer, removing \the [src] from [user.p_their()] forehead.",
+					"You finish reciting your prayer, removing \the [src] from your forehead."
+				)
+			else
+				user.visible_message(
+					"\The [user] finishes reciting \his prayer, removing \the [src] from \the [M]'s forehead.",
+					"You finish reciting your prayer, removing \the [src] from \the [M]'s forehead.",
+					exclude_mobs = list(M)
+				)
+				M.show_message("\The [user] finishes reciting \his prayer, removing \the [src] from your forehead.", VISIBLE_MESSAGE)
 			if(user.get_cultural_value(TAG_RELIGION) == M.get_cultural_value(TAG_RELIGION))
 				to_chat(M, SPAN_NOTICE("You feel calm and relaxed, at one with the universe."))
 			else

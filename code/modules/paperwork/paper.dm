@@ -304,7 +304,7 @@
 			return
 		//crumple dat paper
 		info = stars(info,85)
-		user.visible_message("\The [user] crumples \the [src] into a ball!")
+		user.visible_message("\The [user] crumples \the [src] into a ball!", "You crumple \the [src] into a ball!")
 		icon_state = "scrap"
 		return
 	user.examinate(src)
@@ -314,10 +314,18 @@
 
 /obj/item/paper/attack(mob/living/carbon/M, mob/living/carbon/user)
 	if (user.zone_sel.selecting == BP_EYES)
-		user.visible_message(
-			SPAN_NOTICE("You show \the [src] to \the [M]. "), \
-			SPAN_NOTICE("\The [user] holds up \the [src] and shows it to \the [M].")
-		)
+		if(user == M)
+			user.visible_message(
+				SPAN_NOTICE("\The [user] holds up \the [src] and looks it over."),
+				SPAN_NOTICE("You hold up \the [src] and look it over.")
+			)
+		else
+			user.visible_message(
+				SPAN_NOTICE("\The [user] holds up \the [src] and shows it to \the [M]."),
+				SPAN_NOTICE("You show \the [src] to \the [M]."),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_NOTICE("\The [user] holds up \the [src] and shows it to you."), VISIBLE_MESSAGE)
 		M.examinate(src)
 
 	else if (ishuman(M)) // check human-specific interactions
@@ -333,14 +341,18 @@
 				H.update_body()
 			else
 				user.visible_message(
-					SPAN_WARNING("\The [user] begins to wipe \the [H]'s lipstick off with \the [src]."), \
-					SPAN_NOTICE("You begin to wipe off \the [H]'s lipstick.")
+					SPAN_WARNING("\The [user] begins to wipe \the [H]'s lipstick off with \the [src]."),
+					SPAN_NOTICE("You begin to wipe off \the [H]'s lipstick."),
+					exclude_mobs = list(H)
 				)
+				H.show_message(SPAN_WARNING("\The [user] begins to wipe your lipstick off with \the [src]."), VISIBLE_MESSAGE)
 				if (do_after(user, 2 SECONDS, H, do_flags = DO_DEFAULT & ~DO_BOTH_CAN_TURN))
 					user.visible_message(
-						SPAN_NOTICE("\The [user] wipes \the [H]'s lipstick off with \the [src]."), \
-						SPAN_NOTICE("You wipe off \the [H]'s lipstick.")
+						SPAN_NOTICE("\The [user] wipes \the [H]'s lipstick off with \the [src]."),
+						SPAN_NOTICE("You wipe off \the [H]'s lipstick."),
+						exclude_mobs = list(H)
 					)
+					H.show_message(SPAN_NOTICE("\The [user] wipes your lipstick off with \the [src]."), VISIBLE_MESSAGE)
 					H.lip_style = null
 					H.update_body()
 
@@ -358,14 +370,18 @@
 			else
 				user.visible_message(
 					SPAN_NOTICE("\The [user] starts cleaning \the [H]'s forehead with \the [src]."),
-					SPAN_NOTICE("You start wiping the graffiti off of \the [H]'s forehead.")
+					SPAN_NOTICE("You start wiping the graffiti off of \the [H]'s forehead."),
+					exclude_mobs = list(H)
 				)
+				H.show_message(SPAN_NOTICE("\The [user] starts cleaning your forehead with \the [src]."), VISIBLE_MESSAGE)
 				if (!do_after(user, 2 SECONDS, H, do_flags = DO_DEFAULT & ~DO_BOTH_CAN_TURN) || !head?.forehead_graffiti)
 					return
 				user.visible_message(
 					SPAN_NOTICE("\The [user] wipes the graffiti off of \the [H]'s forehead."),
-					SPAN_NOTICE("You wipe the graffiti off of \the [H]'s forehead.")
+					SPAN_NOTICE("You wipe the graffiti off of \the [H]'s forehead."),
+					exclude_mobs = list(H)
 				)
+				H.show_message(SPAN_NOTICE("\The [user] wipes the graffiti off of your forehead."), VISIBLE_MESSAGE)
 				head.forehead_graffiti = null
 				head.graffiti_style = null
 
@@ -1319,7 +1335,8 @@
 	if(prob(hit_probability))
 		var/vision_tag = (H.species && H.species.vision_organ) ? H.species.vision_organ : BP_EYES
 		var/obj/item/organ/internal/eyes/eyes = H.internal_organs_by_name[vision_tag]
-		visible_message(SPAN_DANGER("\The [src] hits [H] in the eye[eyes ? "" : " socket"]!"))
+		visible_message(SPAN_DANGER("\The [src] hits [H] in the eye[eyes ? "" : " socket"]!"), exclude_mobs = list(H))
+		H.show_message(SPAN_DANGER("\The [src] hits you in the eye[eyes ? "" : " socket"]!"), VISIBLE_MESSAGE)
 		H.adjust_eye_blur(6 SECONDS)
 		if(eyes)
 			eyes.take_internal_damage(rand(6, 8))

@@ -15,11 +15,11 @@
 
 /obj/structure/attack_generic(mob/user, damage, attack_verb, wallbreaker)
 	if(wallbreaker && damage && breakable)
-		visible_message(SPAN_DANGER("\The [user] smashes \the [src] to pieces!"))
+		user.visible_message(SPAN_DANGER("\The [user] smashes \the [src] to pieces!"), SPAN_DANGER("You smash \the [src] to pieces!"))
 		attack_animation(user)
 		qdel(src)
 		return 1
-	visible_message(SPAN_DANGER("\The [user] [attack_verb] \the [src]!"))
+	user.visible_message(SPAN_DANGER("\The [user] [attack_verb] \the [src]!"), SPAN_DANGER("You attack \the [src]!"))
 	attack_animation(user)
 	damage_health(damage, BRUTE)
 	return 1
@@ -96,7 +96,12 @@
 		if (prob(30 * (1 - blocked)))
 			G.affecting.Weaken(5)
 		G.affecting.apply_damage(8, BRUTE, BP_HEAD)
-		visible_message(SPAN_DANGER("[G.assailant] slams [G.affecting]'s face against \the [src]!"))
+		G.assailant.visible_message(
+			SPAN_DANGER("[G.assailant] slams [G.affecting]'s face against \the [src]!"),
+			SPAN_DANGER("You slam [G.affecting]'s face against \the [src]!"),
+			exclude_mobs = list(G.affecting)
+		)
+		G.affecting.show_message(SPAN_DANGER("[G.assailant] slams your face against \the [src]!"), VISIBLE_MESSAGE)
 		if (material)
 			playsound(loc, material.tableslam_noise, 50, 1)
 		else
@@ -110,7 +115,12 @@
 			return TRUE
 		G.affecting.forceMove(src.loc)
 		G.affecting.Weaken(rand(2,5))
-		visible_message(SPAN_DANGER("[G.assailant] puts [G.affecting] on \the [src]."))
+		G.assailant.visible_message(
+			SPAN_DANGER("[G.assailant] puts [G.affecting] on \the [src]."),
+			SPAN_DANGER("You put [G.affecting] on \the [src]."),
+			exclude_mobs = list(G.affecting)
+		)
+		G.affecting.show_message(SPAN_DANGER("[G.assailant] puts you on \the [src]."), VISIBLE_MESSAGE)
 		qdel(G)
 		return TRUE
 

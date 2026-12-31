@@ -85,7 +85,10 @@
 		return
 
 	remove_verb(src, /mob/living/carbon/human/proc/jumpstart)
-	visible_message(SPAN_DANGER("With a hideous, rattling moan, [src] shudders back to life!"))
+	visible_message(
+		SPAN_DANGER("With a hideous, rattling moan, [src] shudders back to life!"),
+		SPAN_DANGER("With a hideous, rattling moan, you shudder back to life!")
+	)
 
 	rejuvenate()
 	restore_blood()

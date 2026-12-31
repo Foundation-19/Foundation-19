@@ -354,7 +354,7 @@
 
 	if(result == PROJECTILE_FORCE_MISS)
 		if(!silenced)
-			target_mob.visible_message(SPAN_NOTICE("\The [src] misses [target_mob] narrowly!"))
+			target_mob.visible_message(SPAN_NOTICE("\The [src] misses [target_mob] narrowly!"), SPAN_NOTICE("\The [src] misses you narrowly!"))
 			if(LAZYLEN(miss_sounds))
 				playsound(target_mob.loc, pick(miss_sounds), 60, 1)
 		return FALSE
@@ -363,7 +363,10 @@
 	if(silenced)
 		to_chat(target_mob, SPAN_DANGER("You've been hit in the [parse_zone(def_zone)] by \the [src]!"))
 	else
-		target_mob.visible_message(SPAN_DANGER("\The [target_mob] is hit by \the [src] in the [parse_zone(def_zone)]!"))//X has fired Y is now given by the guns so you cant tell who shot you if you could not see the shooter
+		target_mob.visible_message(
+			SPAN_DANGER("\The [target_mob] is hit by \the [src] in the [parse_zone(def_zone)]!"),
+			SPAN_DANGER("You are hit by \the [src] in the [parse_zone(def_zone)]!")
+		)//X has fired Y is now given by the guns so you cant tell who shot you if you could not see the shooter
 
 	//admin logs
 	if(!no_attack_log)

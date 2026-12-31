@@ -133,8 +133,10 @@
 		usr.visible_message(
 			SPAN_NOTICE("\The [usr] performs a scan of \the [connected.occupant] using \the [initial(connected.name)]."),
 			SPAN_NOTICE("You run a full-body diagnostic of \the [connected.occupant] using \the [initial(connected.name)]."),
-			SPAN_ITALIC("You hear a series of beeps, followed by a deep humming sound.")
+			SPAN_ITALIC("You hear a series of beeps, followed by a deep humming sound."),
+			exclude_mobs = list(connected.occupant)
 		)
+		connected.occupant.show_message(SPAN_NOTICE("\The [usr] performs a scan of you using \the [initial(connected.name)]."), VISIBLE_MESSAGE, SPAN_ITALIC("You hear a series of beeps, followed by a deep humming sound."), AUDIBLE_MESSAGE)
 		playsound(connected.loc, 'sounds/machines/medbayscanner.ogg', 50)
 		SStgui.update_uis(src)
 		return TRUE

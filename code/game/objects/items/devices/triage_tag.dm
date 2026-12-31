@@ -57,4 +57,10 @@ GLOBAL_LIST_INIT(triage_tag_levels, list(
 	tag.pixel_y = rand(-6, 6)
 	H.triage_tag_image = tag
 	H.add_overlay(tag)
-	user.visible_message(SPAN_NOTICE("\The [user] attaches a [level_name] triage tag to \the [M]."), SPAN_NOTICE("You attach a [level_name] triage tag to \the [M]."))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] attaches a [level_name] triage tag to \the [M]."),
+		SPAN_NOTICE("You attach a [level_name] triage tag to \the [M]."),
+		exclude_mobs = M == user ? null : list(M)
+	)
+	if(M != user)
+		M.show_message(SPAN_NOTICE("\The [user] attaches a [level_name] triage tag to you."), VISIBLE_MESSAGE)

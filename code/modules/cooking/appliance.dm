@@ -223,7 +223,7 @@
 		I.forceMove(src)
 		cooking_objs.Add(CI)
 		if (CC.check_contents() == CONTAINER_EMPTY)//If we're just putting an empty container in here, then dont start any processing.
-			user.visible_message("<b>[user]</b> puts [I] [place_verb] [src].")
+			user.visible_message("<b>[user]</b> puts [I] [place_verb] [src].", "You put [I] [place_verb] [src].")
 			playsound(src, 'sounds/items/drop/metal_pot.ogg', 50, 1)
 			return
 	else
@@ -239,7 +239,7 @@
 	CI.cook_skill_level = user.get_skill_value(SKILL_COOKING)
 
 	// We can actually start cooking now.
-	user.visible_message("<b>[user]</b> puts [I] [place_verb] [src].")
+	user.visible_message("<b>[user]</b> puts [I] [place_verb] [src].", "You put [I] [place_verb] [src].")
 	playsound(src, 'sounds/items/drop/metal_pot.ogg', 50, 1)
 	if (selected_option || length(CI.container.contents) || select_cooking_recipe(CI.container, appliance = CI.container.appliancetype)) // we're doing combo cooking, we're not just heating reagents, OR we have a valid reagent-only recipe
 		// this is to stop reagents from burning when you're heating stuff
@@ -618,7 +618,7 @@
 	I.forceMove(get_turf(src))
 	if (!user || !user.put_in_hands(I))
 		I.forceMove(get_turf(src))
-	user.visible_message("<b>[user]</b> takes [I] out of [src].")
+	user.visible_message("<b>[user]</b> takes [I] out of [src].", "You take [I] out of [src].")
 	var/old_max = CI.max_cookwork
 	var/old_work = CI.cookwork
 	var/old_combine = CI.combine_target

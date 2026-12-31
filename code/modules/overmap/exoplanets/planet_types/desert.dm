@@ -96,8 +96,10 @@
 			user.visible_message(
 				SPAN_NOTICE("\The [user] begins pulling \the [buckled_mob] out of \the [src]."),
 				SPAN_NOTICE("You begin to pull \the [buckled_mob] out of \the [src]."),
-				SPAN_NOTICE("You hear water sloshing.")
-				)
+				SPAN_NOTICE("You hear water sloshing."),
+				exclude_mobs = list(buckled_mob)
+			)
+			buckled_mob.show_message(SPAN_NOTICE("\The [user] begins pulling you out of \the [src]."), VISIBLE_MESSAGE)
 		busy = TRUE
 		if(do_after(user, delay, src, bonus_percentage = 25))
 			busy = FALSE
@@ -105,9 +107,17 @@
 				if(prob(80))
 					to_chat(user, SPAN_WARNING("You slip and fail to get out!"))
 					return
-				user.visible_message(SPAN_NOTICE("\The [buckled_mob] pulls himself out of \the [src]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] pulls themself out of \the [src]."),
+					SPAN_NOTICE("You pull yourself out of \the [src].")
+				)
 			else
-				user.visible_message(SPAN_NOTICE("\The [buckled_mob] has been freed from \the [src] by \the [user]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [buckled_mob] has been freed from \the [src] by \the [user]."),
+					SPAN_NOTICE("You have freed \the [buckled_mob] from \the [src]."),
+					exclude_mobs = list(buckled_mob)
+				)
+				buckled_mob.show_message(SPAN_NOTICE("You have been freed from \the [src] by \the [user]."), VISIBLE_MESSAGE)
 			unbuckle_mob()
 		else
 			busy = FALSE

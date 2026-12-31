@@ -35,7 +35,12 @@
 		if(!M.can_force_feed(user, src))
 			return
 
-		user.visible_message(SPAN_WARNING("[user] attempts to force [M] to swallow \the [src]."))
+		user.visible_message(
+			SPAN_WARNING("[user] attempts to force [M] to swallow \the [src]."),
+			SPAN_WARNING("You attempt to force [M] to swallow \the [src]."),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_WARNING("[user] attempts to force you to swallow \the [src]."), VISIBLE_MESSAGE)
 
 		user.setClickCooldown(CLICK_CD_ATTACK)
 
@@ -45,7 +50,12 @@
 		if (user.get_active_hand() != src)
 			return
 
-		user.visible_message(SPAN_WARNING("[user] forces [M] to swallow \the [src]."))
+		user.visible_message(
+			SPAN_WARNING("[user] forces [M] to swallow \the [src]."),
+			SPAN_WARNING("You force [M] to swallow \the [src]."),
+			exclude_mobs = list(M)
+		)
+		M.show_message(SPAN_WARNING("[user] forces you to swallow \the [src]."), VISIBLE_MESSAGE)
 		var/contained = reagentlist()
 		if (reagents.should_admin_log())
 			admin_attack_log(user, M, "Fed the victim with [name] (Reagents: [contained])", "Was fed [src] (Reagents: [contained])", "used [src] (Reagents: [contained]) to feed")
@@ -63,13 +73,11 @@
 		if(!target.reagents.total_volume)
 			to_chat(user, SPAN_NOTICE("[target] is empty. Can't dissolve \the [src]."))
 			return
-		to_chat(user, SPAN_NOTICE("You dissolve \the [src] in [target]."))
 
 		if (reagents.should_admin_log())
 			admin_attacker_log(user, "spiked \a [target] with a pill. Reagents: [reagentlist()]")
 		reagents.trans_to(target, reagents.total_volume)
-		for(var/mob/O in viewers(2, user))
-			O.show_message(SPAN_WARNING("[user] puts something in \the [target]."), 1)
+		user.visible_message(SPAN_WARNING("[user] puts something in \the [target]."), SPAN_NOTICE("You dissolve \the [src] in \the [target]."), range = 2)
 		qdel(src)
 	return
 

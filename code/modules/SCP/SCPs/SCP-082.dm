@@ -210,7 +210,7 @@
 
 	prying_door = door
 	COOLDOWN_START(src, door_cooldown_track, max(door_cooldown, open_time + 2 SECONDS))
-	door.visible_message(SPAN_WARNING("[src] begins to pry open [door]!"))
+	visible_message(SPAN_WARNING("[src] begins to pry open [door]!"), SPAN_WARNING("You begin to pry open [door]!"))
 	playsound(get_turf(door), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 
 	var/pry_success = do_after(src, open_time, door) && !QDELETED(door) && door.Adjacent(src)
@@ -221,7 +221,7 @@
 
 	if(istype(door, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/blastdoor = door
-		blastdoor.visible_message(SPAN_DANGER("[src] forcefully opens [blastdoor]!"))
+		visible_message(SPAN_DANGER("[src] forcefully opens [blastdoor]!"), SPAN_DANGER("You forcefully open [blastdoor]!"))
 		blastdoor.force_open()
 		return
 
@@ -232,7 +232,8 @@
 
 	door.set_broken(TRUE)
 	door.do_animate("spark")
-	visible_message("[src] slices [door]'s controls, [door.open(TRUE) ? "ripping it open!" : "breaking it!"]")
+	var/pry_result = door.open(TRUE) ? "ripping it open!" : "breaking it!"
+	visible_message("[src] slices [door]'s controls, [pry_result]", "You slice [door]'s controls, [pry_result]")
 
 /mob/living/carbon/human/scp082/proc/start_hunger()
 	set waitfor = FALSE
@@ -307,7 +308,12 @@
 	last_interaction_time = world.time
 
 	var/phrase = pick(get_offer_phrases())
-	visible_message(SPAN_NOTICE("<b>[src]</b> says to [target], \"[phrase]\""))
+	visible_message(
+		SPAN_NOTICE("<b>[src]</b> says to [target], \"[phrase]\""),
+		SPAN_NOTICE("You say to [target], \"[phrase]\""),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_NOTICE("<b>[src]</b> says to you, \"[phrase]\""), VISIBLE_MESSAGE)
 	to_chat(target, SPAN_NOTICE("[src] seems genuinely pleased to see you."))
 
 	// A hungry Fernand eyeing a lone, isolated guest has... plans.
@@ -465,7 +471,12 @@
 			return
 
 		var/mob/living/carbon/human/grabbed = grab.affecting
-		visible_message(SPAN_WARNING("[src] consumes the rest of [grab.affecting], eating [grabbed.p_them()] whole!"), SPAN_WARNING("You consume the rest of [grabbed]!"))
+		visible_message(
+			SPAN_WARNING("[src] consumes the rest of [grabbed], eating [grabbed.p_them()] whole!"),
+			SPAN_WARNING("You consume the rest of [grabbed]!"),
+			exclude_mobs = list(grabbed)
+		)
+		grabbed.show_message(SPAN_WARNING("[src] consumes the rest of you, eating you whole!"), VISIBLE_MESSAGE)
 		playsound(src, pick('sounds/weapons/alien_bite1.ogg', 'sounds/weapons/alien_bite2.ogg'), 70, TRUE)
 		grabbed.blood_squirt(1, get_turf(grabbed))
 		stop_hunger()
@@ -479,7 +490,12 @@
 			to_chat(src, SPAN_WARNING("[grab.affecting] is already missing that limb!"))
 			return
 		var/mob/living/carbon/human/grabbed = grab.affecting
-		visible_message(SPAN_WARNING("[src] messily bites off [grab.affecting]'s [grab.affecting.organs_by_name[limb_to_tear]], eating it whole!"), SPAN_WARNING("You bite off [grab.affecting]'s [grab.affecting.organs_by_name[limb_to_tear]], satiating your hunger."))
+		visible_message(
+			SPAN_WARNING("[src] messily bites off [grabbed]'s [grabbed.organs_by_name[limb_to_tear]], eating it whole!"),
+			SPAN_WARNING("You bite off [grabbed]'s [grabbed.organs_by_name[limb_to_tear]], satiating your hunger."),
+			exclude_mobs = list(grabbed)
+		)
+		grabbed.show_message(SPAN_WARNING("[src] messily bites off your [grabbed.organs_by_name[limb_to_tear]], eating it whole!"), VISIBLE_MESSAGE)
 		grab.affecting.organs_by_name[limb_to_tear]:droplimb(FALSE, DROPLIMB_BLUNT) // It may not be actually blunt, but the gib effect is what we're after
 		if(grabbed.stat != DEAD)
 			grabbed.emote("scream", AUDIBLE_MESSAGE)

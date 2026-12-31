@@ -170,7 +170,7 @@
 	say(pick(dramatic_speeches_list))
 	dramatic_speeches++
 	plot_developments++
-	visible_message(SPAN_NOTICE("[src] gestures dramatically!"))
+	visible_message(SPAN_NOTICE("[src] gestures dramatically!"), SPAN_NOTICE("You gesture dramatically!"))
 
 /mob/living/carbon/human/scp2020/proc/narrate_events()
 	set name = "Narrate Events"

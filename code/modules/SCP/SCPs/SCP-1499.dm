@@ -167,7 +167,7 @@
 	if(!wearer)
 		return
 	if(prob(5))
-		wearer.visible_message(SPAN_NOTICE("[wearer] stares blankly into nothing."))
+		wearer.visible_message(SPAN_NOTICE("[wearer] stares blankly into nothing."), SPAN_NOTICE("You stare blankly into nothing."))
 	if(duration > 1800)
 		wearer.Sleeping(10)
 		hook_scp_combat(wearer, "1499", 0, 1)

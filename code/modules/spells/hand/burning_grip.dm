@@ -5,6 +5,7 @@
 	spell_flags = 0
 	invocation_type = INVOKE_NONE
 	show_message = " throws sparks from their hands"
+	self_show_message = " throw sparks from your hands"
 	spell_delay = 120
 	hud_state = "wiz_burn"
 	cast_sound = 'sounds/magic/fireball.ogg'

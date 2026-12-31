@@ -29,7 +29,7 @@
 	var/mob/living/carbon/human/H = user
 	H.AddMovementHandler(/datum/movement_handler/mob/incorporeal)
 	if(H.add_cloaking_source(src))
-		H.visible_message(SPAN_WARNING("\The [H] shrinks from view!"))
+		H.visible_message(SPAN_WARNING("\The [H] shrinks from view!"), SPAN_WARNING("You shrink from view!"))
 	RegisterSignal(H, COMSIG_MOVED, PROC_REF(check_light))
 	timer_id = addtimer(CALLBACK(src, PROC_REF(cancel_veil)), duration, TIMER_STOPPABLE)
 
@@ -53,7 +53,7 @@
 	if(!istype(H))
 		return
 	if(H.remove_cloaking_source(src))
-		H.visible_message(SPAN_NOTICE("\The [H] appears from nowhere!"))
+		H.visible_message(SPAN_NOTICE("\The [H] appears from nowhere!"), SPAN_NOTICE("You appear from nowhere!"))
 	UnregisterSignal(H, COMSIG_MOVED)
 
 /datum/spell/veil_of_shadows/proc/check_light()

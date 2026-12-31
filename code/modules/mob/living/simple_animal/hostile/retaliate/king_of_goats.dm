@@ -12,8 +12,8 @@
 	icon_dead = "goat_dead"
 	speak_emote = list("brays in a booming voice")
 	meat_amount = 12
-	response_help  = "placates"
-	response_harm   = "assaults"
+	response_help  = "placated"
+	response_harm   = "assaulted"
 	health = 500
 	maxHealth = 500
 	mob_size = MOB_LARGE
@@ -46,7 +46,11 @@
 		if(prob(G.stun_chance))
 			L.Weaken(0.5)
 			L.adjust_confusion(2 SECONDS)
-			G.visible_message(SPAN_WARNING("\The [L] is bowled over by the impact of [G]'s attack!"))
+			G.visible_message(
+				SPAN_WARNING("\The [L] is bowled over by the impact of [G]'s attack!"),
+				exclude_mobs = list(L)
+			)
+			L.show_message(SPAN_WARNING("You are bowled over by the impact of [G]'s attack!"), VISIBLE_MESSAGE)
 
 /datum/ai_holder/simple_animal/goat/king/react_to_attack(atom/movable/attacker)
 	. = ..()

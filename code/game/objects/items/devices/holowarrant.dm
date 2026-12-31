@@ -58,8 +58,8 @@
 			var/choice = alert(user, "Would you like to authorize this warrant?","Warrant authorization","Yes","No")
 			if(choice == "Yes")
 				active.fields["auth"] = "[I.registered_name] - [I.assignment ? I.assignment : "(Unknown)"]"
-			user.visible_message(SPAN_NOTICE("You swipe \the [I] through the [src]."), \
-					SPAN_NOTICE("[user] swipes \the [I] through the [src]."))
+			user.visible_message(SPAN_NOTICE("[user] swipes \the [I] through the [src]."), \
+					SPAN_NOTICE("You swipe \the [I] through the [src]."))
 			broadcast_security_hud_message("\A [active.fields["arrestsearch"]] warrant for <b>[active.fields["namewarrant"]]</b> has been authorized by [I.assignment ? I.assignment+" " : ""][I.registered_name].", src)
 		else
 			to_chat(user, SPAN_NOTICE("A red \"Access Denied\" light blinks on \the [src]"))
@@ -68,8 +68,13 @@
 
 //hit other people with it
 /obj/item/device/holowarrant/attack(mob/living/carbon/M as mob, mob/living/carbon/user as mob)
-	user.visible_message(SPAN_NOTICE("[user] holds up a warrant projector and shows the contents to [M]."), \
-			SPAN_NOTICE("You show the warrant to [M]."))
+	user.visible_message(
+		SPAN_NOTICE("[user] holds up a warrant projector and shows the contents to [M]."),
+		SPAN_NOTICE("You show the warrant to [M]."),
+		exclude_mobs = M == user ? null : list(M)
+	)
+	if(M != user)
+		M.show_message(SPAN_NOTICE("[user] holds up a warrant projector and shows the contents to you."), VISIBLE_MESSAGE)
 	M.examinate(src)
 
 /obj/item/device/holowarrant/on_update_icon()

@@ -401,10 +401,13 @@
 	. = ..()
 	for(var/obj/item/integrated_circuit/input/S in assembly_components)
 		if(S.sense(target,user,proximity))
+			var/mob/target_mob = ismob(target) && target != user ? target : null // null unless it is another mob~
 			if(proximity)
-				visible_message(SPAN_NOTICE("\The [user] waves \the [src] around \the [target]."))
+				user.visible_message(SPAN_NOTICE("\The [user] waves \the [src] around \the [target]."), SPAN_NOTICE("You wave \the [src] around \the [target]."), exclude_mobs = list(target_mob))
+				target_mob?.show_message(SPAN_NOTICE("\The [user] waves \the [src] around you."), VISIBLE_MESSAGE)
 			else
-				visible_message(SPAN_NOTICE("\The [user] points \the [src] towards \the [target]."))
+				user.visible_message(SPAN_NOTICE("\The [user] points \the [src] towards \the [target]."), SPAN_NOTICE("You point \the [src] towards \the [target]."), exclude_mobs = list(target_mob))
+				target_mob?.show_message(SPAN_NOTICE("\The [user] points \the [src] towards you."), VISIBLE_MESSAGE)
 
 
 /obj/item/device/electronic_assembly/attackby(obj/item/I, mob/living/user)
@@ -414,7 +417,10 @@
 
 	if(istype(I, /obj/item/wrench))
 		if(istype(loc, /turf) && (IC_FLAG_ANCHORABLE & circuit_flags))
-			user.visible_message("\The [user] wrenches \the [src]'s anchoring bolts [anchored ? "back" : "into position"].")
+			user.visible_message(
+				"\The [user] wrenches \the [src]'s anchoring bolts [anchored ? "back" : "into position"].",
+				"You wrench \the [src]'s anchoring bolts [anchored ? "back" : "into position"]."
+			)
 			playsound(get_turf(user), 'sounds/items/Ratchet.ogg',50)
 			if(user.do_skilled(5 SECONDS, SKILL_CONSTRUCTION, src))
 				anchored = !anchored
@@ -488,7 +494,7 @@
 	if(isCoil(I))
 		var/obj/item/stack/cable_coil/C = I
 		if(health_damaged() && do_after(user, 1 SECOND, src, bonus_percentage = 100) && C.use(1))
-			user.visible_message("\The [user] patches up \the [src]")
+			user.visible_message("\The [user] patches up \the [src].", "You patch up \the [src].")
 			restore_health(5)
 		return
 

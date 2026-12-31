@@ -106,7 +106,9 @@
 		SPAN_NOTICE("The hug [hugger] gave [owner] seems to help [owner.p_them()] relax."),
 		SPAN_GOOD("You feel [hugger] calm you down with a reassuring hug."),
 		"You hear shuffling and a sigh of relief.",
+		exclude_mobs = list(hugger)
 	)
+	hugger.show_message(SPAN_NOTICE("The hug you gave [owner] seems to help [owner.p_them()] relax."), VISIBLE_MESSAGE)
 
 /**
  * Checks the surroundings of our victim and returns TRUE if the user is surrounded by enough darkness

@@ -13,9 +13,9 @@
 	see_in_dark = 6
 	maxHealth = 50
 	health = 50
-	response_help = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm = "stamps on"
+	response_help = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm = "stamped on"
 	density = FALSE
 	minbodytemp = 223
 	maxbodytemp = 323

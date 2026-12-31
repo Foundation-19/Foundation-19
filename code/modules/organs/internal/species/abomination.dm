@@ -71,7 +71,7 @@
 			splat.color = COLOR_MAROON
 			if(stomach.ingested.total_volume)
 				stomach.ingested.trans_to_obj(splat, min(15, stomach.ingested.total_volume))
-			visible_message(SPAN_DANGER("\The [owner] throws up, as something crawls out!"),
+			owner.visible_message(SPAN_DANGER("\The [owner] throws up, as something crawls out!"),
 							SPAN_DANGER("You throw up, leading \the [L] outside."))
 			larva_cooldown = larva_cooldown_time
 			owner.adjust_nutrition(-100)

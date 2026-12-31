@@ -375,11 +375,15 @@
 	if(silenced)
 		to_chat(user, user_message)
 	else
+		// the one being shot at reads "at you", if they can see the shooter at all~
+		var/mob/shot_at = ismob(target) && target != user && (target in viewers(world.view, user)) ? target : null
 		user.visible_message(
 			SPAN_DANGER("\The [user] fires \the [src][pointblank ? " point blank":""] at \the [target][reflex ? " by reflex" : ""]!"),
 			user_message,
-			SPAN_DANGER("You hear a [fire_sound_text]!")
+			SPAN_DANGER("You hear a [fire_sound_text]!"),
+			exclude_mobs = list(shot_at)
 		)
+		shot_at?.show_message(SPAN_DANGER("\The [user] fires \the [src][pointblank ? " point blank":""] at you[reflex ? " by reflex" : ""]!"), VISIBLE_MESSAGE, SPAN_DANGER("You hear a [fire_sound_text]!"), AUDIBLE_MESSAGE)
 
 	if(pointblank && ismob(target))
 		admin_attack_log(user, target,

@@ -161,7 +161,10 @@
 			return
 	if(src.dat)
 		show_browser(user, dat, "window=book;size=1000x550")
-		user.visible_message("[user] opens a book titled \"[src.title]\" and begins reading intently.")
+		user.visible_message(
+			"[user] opens a book titled \"[src.title]\" and begins reading intently.",
+			"You open a book titled \"[src.title]\" and begin reading intently."
+		)
 		onclose(user, "book")
 	else
 		to_chat(user, "This book is completely blank!")
@@ -226,8 +229,13 @@
 
 /obj/item/book/attack(mob/living/carbon/M as mob, mob/living/carbon/user as mob)
 	if(user.zone_sel.selecting == BP_EYES)
-		user.visible_message(SPAN_NOTICE("You open up the book and show it to [M]. "), \
-			SPAN_NOTICE(" [user] opens up a book and shows it to [M]. "))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] opens up a book and shows it to \the [M]."),
+			SPAN_NOTICE("You open up the book and show it to \the [M]."),
+			exclude_mobs = M == user ? null : list(M)
+		)
+		if(M != user)
+			M.show_message(SPAN_NOTICE("\The [user] opens up a book and shows it to you."), VISIBLE_MESSAGE)
 		show_browser(M, "<i>Author: [author].</i><br><br>" + "[dat]", "window=book;size=1000x550")
 		user.setClickCooldown(CLICK_CD_QUICK) //to prevent spam
 
@@ -673,20 +681,26 @@ GLOBAL_LIST_INIT(random_book_templates, list(
 		M.visible_message(
 			SPAN_DANGER("[user] smacks \the [M]'s lifeless corpse with \the [src]."),
 			SPAN_DANGER("[user] smacks your lifeless corpse with \the [src]."),
-			SPAN_NOTICE("You hear smacking.")
+			SPAN_NOTICE("You hear smacking."),
+			exclude_mobs = list(user)
 		)
+		user.show_message(SPAN_DANGER("You smack \the [M]'s lifeless corpse with \the [src]."), VISIBLE_MESSAGE, SPAN_NOTICE("You hear smacking."), AUDIBLE_MESSAGE)
 	else if(L in M.languages)
 		M.visible_message(
 			SPAN_DANGER("[user] beats \the [M] over the head with \the [src]!"),
 			SPAN_DANGER("[user] beats you over the head with \the [src]!"),
-			SPAN_NOTICE("You hear smacking.")
+			SPAN_NOTICE("You hear smacking."),
+			exclude_mobs = list(user)
 		)
+		user.show_message(SPAN_DANGER("You beat \the [M] over the head with \the [src]!"), VISIBLE_MESSAGE, SPAN_NOTICE("You hear smacking."), AUDIBLE_MESSAGE)
 	else
 		M.visible_message(
 			SPAN_NOTICE("[user] teaches \the [M] by beating \the [M] over the head with \the [src]!"),
 			SPAN_NOTICE("As [user] hits you with \the [src], [flavour_text]."),
-			SPAN_NOTICE("You hear smacking.")
+			SPAN_NOTICE("You hear smacking."),
+			exclude_mobs = list(user)
 		)
+		user.show_message(SPAN_NOTICE("You teach \the [M] by beating \the [M] over the head with \the [src]!"), VISIBLE_MESSAGE, SPAN_NOTICE("You hear smacking."), AUDIBLE_MESSAGE)
 		M.add_language(L.name)
 		use_charge(user)
 	return TRUE

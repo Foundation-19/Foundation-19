@@ -47,7 +47,10 @@
 	user.visible_message(
 		SPAN_DANGER("[user] places their hand on [H], as magic particles begin to float all around them."),
 		SPAN_NOTICE("<b>You begin draining magic power out of [H]...</b>"),
-		)
+		exclude_mobs = H == user ? null : list(H)
+	)
+	if(H != user)
+		H.show_message(SPAN_DANGER("[user] places their hand on you, as magic particles begin to float all around them."), VISIBLE_MESSAGE)
 	do_effects = TRUE
 	DoEffects(user, H)
 	current_hand.next_spell_time = world.time + spell_delay
@@ -58,7 +61,10 @@
 			user.visible_message(
 				SPAN_WARNING("[user] retracts their hand from \the [H]."),
 				SPAN_WARNING("You stop draining the power out of [H]..."),
-				)
+				exclude_mobs = H == user ? null : list(H)
+			)
+			if(H != user)
+				H.show_message(SPAN_WARNING("[user] retracts their hand from you."), VISIBLE_MESSAGE)
 			do_effects = FALSE
 			return
 		if(QDELETED(H) || QDELETED(M))
@@ -104,7 +110,10 @@
 	user.visible_message(
 		SPAN_NOTICE("[user] retracts their hand from [H]."),
 		SPAN_NOTICE("<b>You finish draining magic power out of [H]!</b>"),
-		)
+		exclude_mobs = H == user ? null : list(H)
+	)
+	if(H != user)
+		H.show_message(SPAN_NOTICE("[user] retracts their hand from you."), VISIBLE_MESSAGE)
 	to_chat(H, SPAN_USERDANGER("You lost your spell power!"))
 	do_effects = FALSE
 	qdel(current_hand)

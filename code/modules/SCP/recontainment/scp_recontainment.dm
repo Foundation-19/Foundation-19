@@ -124,7 +124,7 @@ GLOBAL_LIST_EMPTY(recontainment_devices)
 			occupied = TRUE
 			victim = usr
 			usr.forceMove(src)
-			usr.visible_message(SPAN_DANGER("[usr] enters the Femur Breaker!"))
+			usr.visible_message(SPAN_DANGER("[usr] enters the Femur Breaker!"), SPAN_DANGER("You enter the Femur Breaker!"))
 			return TRUE
 		if("activate")
 			if(!occupied || !victim || active)

@@ -22,19 +22,29 @@
 						sleep(3)
 						step_away(src,M,15)
 				playsound(loc, SFX_PUNCH, 25, 1, -1)
-				for(var/mob/O in viewers(src, null))
-					if ((O.client && O.can_see()))
-						O.show_message(SPAN_DANGER("\The [M] has punched \the [src]!"), 1)
+				M.visible_message(
+					SPAN_DANGER("\The [M] has punched \the [src]!"),
+					SPAN_DANGER("You have punched \the [src]!"),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_DANGER("\The [M] has punched you!"), VISIBLE_MESSAGE)
 				if (damage > 4.9)
 					Weaken(rand(10,15))
-					for(var/mob/O in viewers(M, null))
-						if ((O.client && O.can_see()))
-							O.show_message(SPAN_DANGER("\The [M] has weakened \the [src]!"), 1, SPAN_WARNING("You hear someone fall."), 2)
+					M.visible_message(
+						SPAN_DANGER("\The [M] has weakened \the [src]!"),
+						SPAN_DANGER("You have weakened \the [src]!"),
+						SPAN_WARNING("You hear someone fall."),
+						exclude_mobs = list(src)
+					)
+					show_message(SPAN_DANGER("\The [M] has weakened you!"), VISIBLE_MESSAGE, SPAN_WARNING("You hear someone fall."), AUDIBLE_MESSAGE)
 				adjustBruteLoss(damage)
 				updatehealth()
 			else
 				playsound(loc, 'sounds/weapons/punchmiss.ogg', 25, 1, -1)
-				for(var/mob/O in viewers(src, null))
-					if ((O.client && O.can_see()))
-						O.show_message(SPAN_DANGER("\The [M] has attempted to punch \the [src]!"), 1)
+				M.visible_message(
+					SPAN_DANGER("\The [M] has attempted to punch \the [src]!"),
+					SPAN_DANGER("You have attempted to punch \the [src]!"),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_DANGER("\The [M] has attempted to punch you!"), VISIBLE_MESSAGE)
 	return

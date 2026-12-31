@@ -232,7 +232,7 @@
 //attempts to unload src. If allow_dump is set to 0, the speedloader unloading method will be disabled
 /obj/item/gun/projectile/proc/unload_ammo(mob/user, allow_dump=1)
 	if(is_jammed)
-		user.visible_message("\The [user] begins to unjam [src].", "You clear the jam and unload [src]")
+		user.visible_message("\The [user] begins to unjam [src].", "You begin to unjam [src].")
 		if(!do_after(user, 0.6 SECONDS, src, bonus_percentage = 100))
 			return
 		is_jammed = 0

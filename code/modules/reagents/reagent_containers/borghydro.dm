@@ -65,7 +65,12 @@
 	var/allow = M.can_inject(user, target_zone)
 	if (allow)
 		if (allow == INJECTION_PORT)
-			user.visible_message(SPAN_WARNING("\The [user] begins hunting for an injection port on \the [M]'s suit!"))
+			user.visible_message(
+				SPAN_WARNING("\The [user] begins hunting for an injection port on \the [M]'s suit!"),
+				SPAN_WARNING("You begin hunting for an injection port on \the [M]'s suit!"),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_WARNING("\The [user] begins hunting for an injection port on your suit!"), VISIBLE_MESSAGE)
 			if(!user.do_skilled(INJECTION_PORT_DELAY, SKILL_MEDICAL, M))
 				return
 		to_chat(user, SPAN_NOTICE("You inject [M] with the injector."))

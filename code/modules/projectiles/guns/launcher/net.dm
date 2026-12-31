@@ -17,7 +17,6 @@
 /obj/item/net_shell/attackby(obj/item/gun/launcher/net/I, mob/user)
 	if(istype(I) && I.can_load(src, user))
 		I.load(src, user)
-		to_chat(usr, "You load \the [src] into \the [I].")
 	else
 		..()
 
@@ -94,6 +93,8 @@
 
 /obj/item/gun/launcher/net/borg/finish_loading(obj/item/net_shell/S, mob/user)
 	LAZYOR(shells, S)
+	if(user)
+		user.visible_message("\The [user] inserts \a [S] into \the [src].", SPAN_NOTICE("You insert \a [S] into \the [src]."))
 	update_chambered_shell()
 
 /obj/item/gun/launcher/net/borg/unload(mob/user)

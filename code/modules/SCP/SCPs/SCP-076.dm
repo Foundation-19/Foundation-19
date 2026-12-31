@@ -111,7 +111,10 @@
 	current_state = SCP076_STATE_DORMANT
 	dormant_timer = world.time + dormant_duration
 	SetParalysis(999999) // dormancy reads as unconscious in the body bag
-	visible_message(SPAN_NOTICE("[src] collapses back into the sarcophagus, becoming dormant."))
+	visible_message(
+		SPAN_NOTICE("[src] collapses back into the sarcophagus, becoming dormant."),
+		SPAN_NOTICE("You collapse back into the sarcophagus, becoming dormant.")
+	)
 	if(sarcophagus && !QDELETED(sarcophagus))
 		forceMove(sarcophagus)
 		sarcophagus.set_lid_open(FALSE)
@@ -129,7 +132,7 @@
 	current_state = SCP076_STATE_AWAKENING
 	awakening_timer = world.time + awakening_duration
 	SetParalysis(0)
-	visible_message(SPAN_WARNING("[src] begins to stir within the sarcophagus..."))
+	visible_message(SPAN_WARNING("[src] begins to stir within the sarcophagus..."), SPAN_WARNING("You begin to stir within the sarcophagus..."))
 	playsound(src, 'sounds/effects/ghost.ogg', 50, TRUE)
 	if(sarcophagus && !QDELETED(sarcophagus))
 		sarcophagus.stir()
@@ -153,7 +156,10 @@
 	if(health < maxHealth)
 		revive() // Abel rises whole, every time
 	rage_meter = 0
-	visible_message(SPAN_DANGER("[src] fully emerges from the sarcophagus, eyes burning with battle fury!"))
+	visible_message(
+		SPAN_DANGER("[src] fully emerges from the sarcophagus, eyes burning with battle fury!"),
+		SPAN_DANGER("You fully emerge from the sarcophagus, your eyes burning with battle fury!")
+	)
 	playsound(src, 'sounds/hallucinations/growl1.ogg', 60, TRUE)
 	emerge_from_sarcophagus()
 	if(SCP && SCP.research)
@@ -196,12 +202,12 @@
 	summoned_blade = new /obj/item/melee/scp076_blade(src)
 	put_in_hands(summoned_blade)
 	blade_summoned = TRUE
-	visible_message(SPAN_DANGER("[src] summons a blade of dark energy from thin air!"))
+	visible_message(SPAN_DANGER("[src] summons a blade of dark energy from thin air!"), SPAN_DANGER("You summon a blade of dark energy from thin air!"))
 
 /mob/living/scp076/proc/activate_speed_boost()
 	speed_boost_active = TRUE
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/scp076_rage, TRUE, -1)
-	visible_message(SPAN_DANGER("[src] moves with blinding speed!"))
+	visible_message(SPAN_DANGER("[src] moves with blinding speed!"), SPAN_DANGER("You move with blinding speed!"))
 	addtimer(CALLBACK(src, PROC_REF(deactivate_speed_boost)), 30 SECONDS)
 
 /mob/living/scp076/proc/deactivate_speed_boost()
@@ -226,7 +232,7 @@
 
 /mob/living/scp076/proc/scp076_ai_berserk()
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/scp076_rage, TRUE, -1.5)
-	visible_message(SPAN_DANGER("[src] enters a berserk frenzy!"))
+	visible_message(SPAN_DANGER("[src] enters a berserk frenzy!"), SPAN_DANGER("You enter a berserk frenzy!"))
 	addtimer(CALLBACK(src, PROC_REF(scp076_end_berserk)), 15 SECONDS)
 
 /mob/living/scp076/proc/scp076_end_berserk()
@@ -244,7 +250,12 @@
 	if(!target_turf)
 		return FALSE
 	leap_cooldown = world.time + 20 SECONDS
-	visible_message(SPAN_DANGER("[src] leaps through the air towards [target]!"))
+	visible_message(
+		SPAN_DANGER("[src] leaps through the air towards [target]!"),
+		SPAN_DANGER("You leap through the air towards [target]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("[src] leaps through the air towards you!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/effects/thud.ogg', 60, TRUE)
 	forceMove(target_turf)
 	var/damage = 25 + (rage_meter * 0.15)
@@ -260,7 +271,7 @@
 		rage_meter = 0
 		remove_movespeed_modifier(/datum/movespeed_modifier/scp076_rage)
 		speed_boost_active = FALSE
-		visible_message(SPAN_DANGER("[src] falls... but the sarcophagus begins to glow."))
+		visible_message(SPAN_DANGER("[src] falls... but the sarcophagus begins to glow."), SPAN_DANGER("You fall... but the sarcophagus begins to glow."))
 		QDEL_NULL(summoned_blade)
 		blade_summoned = FALSE
 		// The corpse is drawn back into the sarcophagus for reformation.
@@ -289,13 +300,21 @@
 	var/mob/living/L = A
 
 	if(ishuman(L) && !is_worthy_opponent(L))
-		visible_message(SPAN_NOTICE("[src] looks at [L] with contempt, but does not attack."))
+		visible_message(
+			SPAN_NOTICE("[src] looks at [L] with contempt, but does not attack."),
+			SPAN_NOTICE("You look at [L] with contempt, but do not attack."),
+			exclude_mobs = list(L)
+		)
+		L.show_message(SPAN_NOTICE("[src] looks at you with contempt, but does not attack."), VISIBLE_MESSAGE)
 		return
 
 	if(!respects_opponent && ishuman(L) && is_worthy_opponent(L))
 		respects_opponent = TRUE
 		add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/scp076_rage, TRUE, -0.5)
-		visible_message(SPAN_DANGER("[src] recognizes a worthy opponent and moves with renewed fury!"))
+		visible_message(
+			SPAN_DANGER("[src] recognizes a worthy opponent and moves with renewed fury!"),
+			SPAN_DANGER("You recognize a worthy opponent and move with renewed fury!")
+		)
 
 	var/damage = 35 + (rage_meter * 0.3) + (respects_opponent ? 10 : 0)
 
@@ -306,7 +325,12 @@
 			H.sanity.add_trauma(TRAUMA_VIOLENCE, 15)
 			H.sanity.on_violence_witnessed(5)
 
-	visible_message(SPAN_DANGER("[src] strikes [L] with devastating force!"))
+	visible_message(
+		SPAN_DANGER("[src] strikes [L] with devastating force!"),
+		SPAN_DANGER("You strike [L] with devastating force!"),
+		exclude_mobs = list(L)
+	)
+	L.show_message(SPAN_DANGER("[src] strikes you with devastating force!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/weapons/bladeslice.ogg', 50, TRUE)
 
 	rage_meter = min(rage_meter + 5, max_rage)
@@ -320,11 +344,16 @@
 		return ..()
 	var/datum/unarmed_attack/attack = user.get_unarmed_attack(src)
 	var/dealt_damage = attack ? attack.damage : 3
-	var/harm_verb = attack ? pick(attack.attack_verb) : "punches"
+	var/harm_verb = attack ? pick(attack.attack_verb) : "punched"
 	if(attack)
 		playsound(loc, attack.attack_sound, 25, 1, -1)
 	adjustBruteLoss(dealt_damage)
-	visible_message(SPAN_WARNING("[user] [harm_verb] \the [src]!"))
+	visible_message(
+		SPAN_WARNING("[user] [harm_verb] \the [src]!"),
+		SPAN_WARNING("[user] [harm_verb] you!"),
+		exclude_mobs = list(user)
+	)
+	user.show_message(SPAN_WARNING("You [harm_verb] \the [src]!"), VISIBLE_MESSAGE)
 	user.do_attack_animation(src)
 	ai_react_to_attack(user)
 	return
@@ -354,7 +383,7 @@
 /datum/action/scp076_battle_cry/Activate()
 	var/mob/living/scp076/S = owner
 	S.battle_cry_cooldown = world.time + 45 SECONDS
-	S.visible_message(SPAN_DANGER("[S] lets out a thunderous battle cry!"))
+	S.visible_message(SPAN_DANGER("[S] lets out a thunderous battle cry!"), SPAN_DANGER("You let out a thunderous battle cry!"))
 	playsound(S, 'sounds/hallucinations/growl2.ogg', 100, FALSE)
 	for(var/mob/living/carbon/human/H in view(5, S))
 		if(H == S || H.stat == DEAD)
@@ -398,7 +427,12 @@
 	if(!target || QDELETED(target))
 		S.throw_cooldown = 0
 		return
-	S.visible_message(SPAN_DANGER("[S] hurls the abyssal blade at [target]!"))
+	S.visible_message(
+		SPAN_DANGER("[S] hurls the abyssal blade at [target]!"),
+		SPAN_DANGER("You hurl the abyssal blade at [target]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("[S] hurls the abyssal blade at you!"), VISIBLE_MESSAGE)
 	playsound(S, 'sounds/weapons/bladeslice.ogg', 80, TRUE)
 	var/damage = 30 + (S.rage_meter * 0.2)
 	target.apply_damage(damage, BRUTE)
@@ -446,7 +480,12 @@
 	var/turf/target_turf = get_step(target, get_dir(target, S))
 	if(!target_turf || target_turf.density)
 		target_turf = get_turf(target)
-	S.visible_message(SPAN_DANGER("[S] leaps through the air towards [target]!"))
+	S.visible_message(
+		SPAN_DANGER("[S] leaps through the air towards [target]!"),
+		SPAN_DANGER("You leap through the air towards [target]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("[S] leaps through the air towards you!"), VISIBLE_MESSAGE)
 	playsound(S, 'sounds/effects/thud.ogg', 60, TRUE)
 	S.forceMove(target_turf)
 	var/damage = 25 + (S.rage_meter * 0.15)
@@ -471,7 +510,10 @@
 	var/mob/living/scp076/S = owner
 	S.rage_meter = max(S.rage_meter - 50, 0)
 	S.scp076_ai_berserk()
-	S.visible_message(SPAN_DANGER("[S] enters a berserk frenzy, eyes blazing with fury!"))
+	S.visible_message(
+		SPAN_DANGER("[S] enters a berserk frenzy, eyes blazing with fury!"),
+		SPAN_DANGER("You enter a berserk frenzy, your eyes blazing with fury!")
+	)
 
 /datum/action/scp076_focus
 	name = "Warrior's Focus"

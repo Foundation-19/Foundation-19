@@ -8,9 +8,9 @@
 	mob_size = MOB_SMALL
 	speak_emote = list("clicks")
 	turns_per_move = 5
-	response_help = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm = "stomps"
+	response_help = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm = "stomped"
 	friendly = "pinches"
 	possession_candidate = 1
 	can_escape = TRUE //snip snip

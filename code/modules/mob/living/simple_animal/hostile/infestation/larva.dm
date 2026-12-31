@@ -4,9 +4,9 @@
 	icon_state = "larva"
 	icon_living = "larva"
 	icon_dead = "larva_dead"
-	response_help = "pets"
-	response_disarm = "pushes aside"
-	response_harm = "stomps on"
+	response_help = "petted"
+	response_disarm = "pushed aside"
+	response_harm = "stomped on"
 	destroy_surroundings = FALSE
 	mob_size = MOB_MINISCULE
 	density = FALSE
@@ -127,7 +127,11 @@
 	if(!LAZYLEN(valid_organs))
 		return
 
-	visible_message(SPAN_DANGER("[src] bites through [H]'s clothes and skin and wriggles inside!"))
+	visible_message(
+		SPAN_DANGER("[src] bites through [H]'s clothes and skin and wriggles inside!"),
+		exclude_mobs = list(H)
+	)
+	H.show_message(SPAN_DANGER("[src] bites through your clothes and skin and wriggles inside!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/simple_mob/abominable_infestation/larva/implant.ogg', 50, TRUE)
 	var/obj/item/organ/external/target_organ = pick(valid_organs)
 	target_organ.owner.apply_damage(15, BRUTE, target_organ.organ_tag)

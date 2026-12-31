@@ -66,7 +66,12 @@
 		if(M.has_brain_worms())
 			to_chat(src, SPAN_WARNING("You cannot dominate a host who already has a passenger!"))
 		else
-			visible_message(SPAN_DANGER("\The [src] extends a writhing pseudopod towards \the [M]..."))
+			visible_message(
+				SPAN_DANGER("\The [src] extends a writhing pseudopod towards \the [M]..."),
+				SPAN_DANGER("You extend a writhing pseudopod towards \the [M]..."),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_DANGER("\The [src] extends a writhing pseudopod towards you..."), VISIBLE_MESSAGE)
 
 			if(M.deflect_psionic_attack())
 				return TRUE

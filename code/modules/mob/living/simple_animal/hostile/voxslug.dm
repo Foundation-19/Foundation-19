@@ -9,9 +9,9 @@ Small, little HP, poisonous.
 	icon_living = "voxslug"
 	item_state = "voxslug"
 	icon_dead = "voxslug_dead"
-	response_help  = "pets"
-	response_disarm = "gently pushes aside"
-	response_harm   = "stamps on"
+	response_help  = "petted"
+	response_disarm = "gently pushed aside"
+	response_harm   = "stamped on"
 	destroy_surroundings = 0
 	health = 15
 	maxHealth = 15

@@ -266,8 +266,11 @@
 	set category = "Object"
 	set src in usr
 
-	visible_message(SPAN_WARNING("\The [usr] spins the cylinder of \the [src]!"), \
-	SPAN_NOTICE("You hear something metallic spin and click."))
+	usr.visible_message(
+		SPAN_WARNING("\The [usr] spins the cylinder of \the [src]!"),
+		SPAN_WARNING("You spin the cylinder of \the [src]!"),
+		SPAN_NOTICE("You hear something metallic spin and click.")
+	)
 	playsound(src.loc, 'sounds/weapons/revolver_spin.ogg', 100, 1)
 	show_sound_effect(src.loc, src)
 	spin_cylinder()

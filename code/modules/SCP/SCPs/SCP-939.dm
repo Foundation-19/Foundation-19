@@ -308,7 +308,12 @@
 	nutrition = min(nutrition_max, nutrition + nutrition_gain)
 	if(ishuman(target))
 		learn_voice(target)
-	target.visible_message(SPAN_DANGER("[src] devours [target]'s body!"), SPAN_USERDANGER("[src] devours your body!"))
+	target.visible_message(
+		SPAN_DANGER("[src] devours [target]'s body!"),
+		SPAN_USERDANGER("[src] devours your body!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_DANGER("You devour [target]'s body!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/effects/splat.ogg', 50, TRUE)
 	// A meal is the one thing that settles a hungry 939. Feeding resets
 	// the neglect clock: attention is what keeps it contained.
@@ -401,7 +406,10 @@
 		if(AR.secured_wires)
 			open_time += 3 SECONDS
 
-	A.visible_message(SPAN_WARNING("\The [src] rakes its claws under \the [A], searching for the mechanism!"))
+	visible_message(
+		SPAN_WARNING("\The [src] rakes its claws under \the [A], searching for the mechanism!"),
+		SPAN_WARNING("You rake your claws under \the [A], searching for the mechanism!")
+	)
 	playsound(get_turf(A), 'sounds/machines/airlock_creaking.ogg', 35, 1)
 	door_pry_cooldown = world.time + open_time
 
@@ -410,7 +418,7 @@
 
 	if(istype(A, /obj/machinery/door/blast))
 		var/obj/machinery/door/blast/DB = A
-		DB.visible_message(SPAN_DANGER("\The [src] forces \the [DB] open!"))
+		visible_message(SPAN_DANGER("\The [src] forces \the [DB] open!"), SPAN_DANGER("You force \the [DB] open!"))
 		DB.force_open()
 	else if(istype(A, /obj/machinery/door/airlock))
 		var/obj/machinery/door/airlock/AR = A
@@ -418,7 +426,10 @@
 		AR.welded = FALSE
 		A.set_broken(TRUE)
 		var/check = A.open(TRUE)
-		visible_message("\The [src] tears \the [A]'s controls apart[check ? ", and slips through!" : ", breaking it!"]")
+		visible_message(
+			"\The [src] tears \the [A]'s controls apart[check ? ", and slips through!" : ", breaking it!"]",
+			"You tear \the [A]'s controls apart[check ? ", and slip through!" : ", breaking it!"]"
+		)
 	nutrition = max(0, nutrition - 20)	// exertion
 	return TRUE
 
@@ -477,7 +488,12 @@
 		target = input(src, "Choose a sound to pounce on:", "Pounce") as null|anything in candidates
 	if(!target || QDELETED(target))
 		return
-	visible_message(SPAN_DANGER("[src] leaps at [target] with terrifying speed!"))
+	visible_message(
+		SPAN_DANGER("[src] leaps at [target] with terrifying speed!"),
+		SPAN_DANGER("You leap at [target] with terrifying speed!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("[src] leaps at you with terrifying speed!"), VISIBLE_MESSAGE)
 	playsound(src, 'sounds/weapons/bite.ogg', 60, TRUE)
 	// Land at the target's near side.
 	var/turf/landing = get_step(target, get_dir(target, src))
@@ -490,7 +506,12 @@
 		var/mob/living/carbon/human/H = target
 		H.reagents?.add_reagent(/datum/reagent/medicine/amnestics/classh, 2)
 		learn_voice(H)
-	target.visible_message(SPAN_DANGER("[src] pounces on [target]!"), SPAN_USERDANGER("[src] pounces on you!"))
+	target.visible_message(
+		SPAN_DANGER("[src] pounces on [target]!"),
+		SPAN_USERDANGER("[src] pounces on you!"),
+		exclude_mobs = list(src)
+	)
+	show_message(SPAN_DANGER("You pounce on [target]!"), VISIBLE_MESSAGE)
 	// The pounce reveals the target at point-blank: smell supersedes sound.
 	add_perceived(target, "touch")
 
@@ -516,8 +537,7 @@
 /mob/living/simple_animal/hostile/scp939/proc/adrenaline_burst()
 	add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/scp939_adrenaline, TRUE, -1.5)
 	nutrition = max(0, nutrition - 100)
-	visible_message(SPAN_DANGER("[src] surges with predatory speed!"))
-	to_chat(src, SPAN_NOTICE("Adrenaline surges! Speed boost for 10 seconds."))
+	visible_message(SPAN_DANGER("[src] surges with predatory speed!"), SPAN_NOTICE("Adrenaline surges! Speed boost for 10 seconds."))
 	playsound(src, 'sounds/weapons/thudswoosh.ogg', 40, TRUE)
 	addtimer(CALLBACK(src, PROC_REF(end_adrenaline)), 10 SECONDS)
 

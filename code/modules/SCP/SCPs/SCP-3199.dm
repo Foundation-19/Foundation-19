@@ -53,7 +53,7 @@
 		return
 	if(prob(2))
 		egg_cooldown = egg_time
-		visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"))
+		visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"), SPAN_DANGER("You convulse violently, producing a screech!"))
 		playsound(src, 'sounds/effects/Explosion1.ogg', 100, TRUE, 10)
 		var/turf/T = get_turf(src)
 		if(T)
@@ -108,7 +108,12 @@
 			return
 		apply_damage_type(L, 25, DAMAGE_ABSTRACT_ANOMALOUS)
 		apply_damage_type(L, 15, DAMAGE_ABSTRACT_TOXIC)
-		visible_message(SPAN_DANGER("[src] liquefies [L]'s internal structure!"))
+		visible_message(
+			SPAN_DANGER("[src] liquefies [L]'s internal structure!"),
+			SPAN_DANGER("You liquefy [L]'s internal structure!"),
+			exclude_mobs = list(L)
+		)
+		L.show_message(SPAN_DANGER("[src] liquefies your internal structure!"), VISIBLE_MESSAGE)
 		hook_scp_interaction("3199", L, "liquefaction_attack")
 		scp_award_research("3199", 25, "combat")
 		if(ishuman(L))
@@ -142,7 +147,10 @@
 		return TRUE
 	next_protect_heal = world.time + 5 SECONDS
 	hurt_hatchling.adjust_scp_health(10)
-	visible_message(SPAN_DANGER("[src] lets out a protective screech, defending its young!"))
+	visible_message(
+		SPAN_DANGER("[src] lets out a protective screech, defending its young!"),
+		SPAN_DANGER("You let out a protective screech, defending your young!")
+	)
 	playsound(src, 'sounds/effects/Explosion1.ogg', 80, TRUE, 5)
 	return TRUE
 
@@ -178,7 +186,7 @@
 	if(!T || egg_cooldown > 0)
 		return
 	egg_cooldown = egg_time
-	visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"))
+	visible_message(SPAN_DANGER("[src] convulses violently, producing a screech!"), SPAN_DANGER("You convulse violently, producing a screech!"))
 	playsound(src, 'sounds/effects/Explosion1.ogg', 100, TRUE, 10)
 	var/obj/item/scp3199_egg/egg = new /obj/item/scp3199_egg(T)
 	egg.parent_entity = src
@@ -217,7 +225,10 @@
 		egg.hatching_cooldown = egg.hatching_time
 		eggs_produced++
 		on_egg_laid(egg)
-		visible_message(SPAN_WARNING("[src] collapses, but a fresh egg bursts from its remains!"))
+		visible_message(
+			SPAN_WARNING("[src] collapses, but a fresh egg bursts from its remains!"),
+			SPAN_WARNING("You collapse, but a fresh egg bursts from your remains!")
+		)
 
 /obj/item/scp3199_egg
 	name = "SCP-3199 egg"

@@ -68,7 +68,7 @@
 
 	if(holding)
 		user.put_in_hands(holding)
-		user.visible_message(SPAN_NOTICE("\The [user] removes \the [holding] from \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] removes \the [holding] from \the [src]."), SPAN_NOTICE("You remove \the [holding] from \the [src]."))
 		holding = null
 		verbs -= /obj/machinery/portable_atmospherics/reagent_sublimator/proc/remove_tank
 		update_icon()
@@ -87,7 +87,7 @@
 
 	if(container)
 		user.put_in_hands(container)
-		user.visible_message(SPAN_NOTICE("\The [user] removes \the [container] from \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] removes \the [container] from \the [src]."), SPAN_NOTICE("You remove \the [container] from \the [src]."))
 		container = null
 		verbs -= /obj/machinery/portable_atmospherics/reagent_sublimator/proc/remove_container
 		if(use_power >= POWER_USE_ACTIVE)
@@ -98,7 +98,7 @@
 
 /obj/machinery/portable_atmospherics/reagent_sublimator/physical_attack_hand(mob/user)
 	update_use_power(use_power == POWER_USE_ACTIVE ? POWER_USE_IDLE : POWER_USE_ACTIVE)
-	user.visible_message(SPAN_NOTICE("\The [user] switches \the [src] [use_power == 2 ? "on" : "off"]."))
+	user.visible_message(SPAN_NOTICE("\The [user] switches \the [src] [use_power == 2 ? "on" : "off"]."), SPAN_NOTICE("You switch \the [src] [use_power == 2 ? "on" : "off"]."))
 	update_icon()
 	return TRUE
 
@@ -110,7 +110,7 @@
 			to_chat(user, SPAN_WARNING("\The [src] is already loaded with \the [container]."))
 		else if(user.unEquip(thing, src))
 			container = thing
-			user.visible_message(SPAN_NOTICE("\The [user] loads \the [thing] into \the [src]."))
+			user.visible_message(SPAN_NOTICE("\The [user] loads \the [thing] into \the [src]."), SPAN_NOTICE("You load \the [thing] into \the [src]."))
 			verbs |= /obj/machinery/portable_atmospherics/reagent_sublimator/proc/remove_container
 		update_icon()
 	else

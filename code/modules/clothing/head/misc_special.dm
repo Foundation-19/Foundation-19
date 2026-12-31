@@ -54,7 +54,11 @@
 			tint = initial(tint)
 			icon_state = base_state
 			item_state = base_state
-			to_chat(usr, is_worn_by(usr) ? "You flip \the [src] down to protect your eyes." : "You flip the visor of \the [src] down.")
+			usr.visible_message(
+				is_worn_by(usr) ? "\The [usr] flips \the [src] down over [usr.p_their()] face." : "\The [usr] flips the visor of \the [src] down.",
+				is_worn_by(usr) ? "You flip \the [src] down to protect your eyes." : "You flip the visor of \the [src] down.",
+				range = 3
+			)
 		else
 			src.up = !src.up
 			body_parts_covered &= ~(EYES|FACE)
@@ -63,7 +67,11 @@
 			flags_inv &= ~(HIDEMASK|HIDEEARS|HIDEEYES|HIDEFACE)
 			icon_state = "[base_state]up"
 			item_state = "[base_state]up"
-			to_chat(usr, is_worn_by(usr) ? "You push \the [src] up out of your face." : "You flip the visor of \the [src] up.")
+			usr.visible_message(
+				is_worn_by(usr) ? "\The [usr] pushes \the [src] up out of [usr.p_their()] face." : "\The [usr] flips the visor of \the [src] up.",
+				is_worn_by(usr) ? "You push \the [src] up out of your face." : "You flip the visor of \the [src] up.",
+				range = 3
+			)
 		update_clothing_icon()	//so our mob-overlays
 		update_vision()
 		usr.update_action_buttons()

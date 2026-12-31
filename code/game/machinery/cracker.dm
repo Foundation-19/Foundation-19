@@ -26,7 +26,7 @@
 		update_use_power(POWER_USE_ACTIVE)
 	else
 		update_use_power(POWER_USE_IDLE)
-	user.visible_message(SPAN_NOTICE("\The [user] [use_power == POWER_USE_ACTIVE ? "engages" : "disengages"] \the [src]."))
+	user.visible_message(SPAN_NOTICE("\The [user] [use_power == POWER_USE_ACTIVE ? "engages" : "disengages"] \the [src]."), SPAN_NOTICE("You [use_power == POWER_USE_ACTIVE ? "engage" : "disengage"] \the [src]."))
 	update_icon()
 	return TRUE
 
@@ -40,7 +40,7 @@
 		thing.reagents.add_reagent(MATERIAL_DEUTERIUM, transfer_amt)
 		thing.update_icon()
 		reagent_buffer[MATERIAL_DEUTERIUM] -= transfer_amt
-		user.visible_message(SPAN_NOTICE("\The [user] siphons [transfer_amt] unit\s of deuterium from \the [src] into \the [thing]."))
+		user.visible_message(SPAN_NOTICE("\The [user] siphons [transfer_amt] unit\s of deuterium from \the [src] into \the [thing]."), SPAN_NOTICE("You siphon [transfer_amt] unit\s of deuterium from \the [src] into \the [thing]."))
 		return
 	. = ..()
 

@@ -9,9 +9,9 @@
 	ranged = 1
 	rapid = 0
 	turns_per_move = 3
-	response_help = "pokes"
-	response_disarm = "gently pushes aside"
-	response_harm = "hits"
+	response_help = "poked"
+	response_disarm = "gently pushed aside"
+	response_harm = "hit"
 	a_intent = I_HURT
 	health = 300
 	maxHealth = 300

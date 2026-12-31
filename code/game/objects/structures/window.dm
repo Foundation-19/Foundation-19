@@ -292,7 +292,7 @@
 	user.setClickCooldown(CLICK_CD_ATTACK)
 	if(MUTATION_HULK in user.mutations)
 		user.say(pick(";RAAAAAAAARGH!", ";HNNNNNNNNNGGGGGGH!", ";GWAAAAAAAARRRHHH!", "NNNNNNNNGGGGGGGGHH!", ";AAAAAAARRRGH!"))
-		user.visible_message(SPAN_DANGER("[user] smashes through [src]!"))
+		user.visible_message(SPAN_DANGER("[user] smashes through [src]!"), SPAN_DANGER("You smash through \the [src]!"))
 		user.do_attack_animation(src)
 		shatter()
 	else if(MUTATION_FERAL in user.mutations)
@@ -331,12 +331,12 @@
 	if(!damage)
 		return
 	if(can_damage_health(damage, BRUTE))
-		visible_message(SPAN_DANGER("[user] [attack_verb] into [src]!"))
+		user.visible_message(SPAN_DANGER("[user] [attack_verb] into [src]!"), SPAN_DANGER("You attack \the [src]!"))
 		playsound(loc, 'sounds/effects/Glasshit.ogg', 100, 1)
 		show_sound_effect(get_turf(src))
 		damage_health(damage, BRUTE)
 	else
-		visible_message(SPAN_NOTICE("\The [user] bonks \the [src] harmlessly."))
+		user.visible_message(SPAN_NOTICE("\The [user] bonks \the [src] harmlessly."), SPAN_NOTICE("You bonk \the [src] harmlessly."))
 	return 1
 
 /obj/structure/window/do_simple_ranged_interaction(mob/user)
@@ -393,7 +393,7 @@
 			to_chat(user, SPAN_NOTICE("You're not sure how to dismantle \the [src] properly."))
 		else
 			playsound(src.loc, 'sounds/items/Ratchet.ogg', 75, 1)
-			visible_message(SPAN_NOTICE("[user] dismantles \the [src]."))
+			user.visible_message(SPAN_NOTICE("[user] dismantles \the [src]."), SPAN_NOTICE("You dismantle \the [src]."))
 			var/obj/item/stack/material/S = material.place_sheet(loc, is_fulltile() ? 4 : 1)
 			if(S && reinf_material)
 				S.reinf_material = reinf_material
@@ -424,9 +424,15 @@
 		if(!cutter.slice(user))
 			return
 		playsound(src, 'sounds/items/Welder.ogg', 80, 1)
-		visible_message(SPAN_NOTICE("[user] has started slicing through the window's frame!"))
+		user.visible_message(
+			SPAN_NOTICE("[user] has started slicing through the window's frame!"),
+			SPAN_NOTICE("You have started slicing through the window's frame!")
+		)
 		if(do_after(user, 2.5 SECONDS, src, bonus_percentage = 25))
-			visible_message(SPAN_WARNING("[user] has sliced through the window's frame!"))
+			user.visible_message(
+				SPAN_WARNING("[user] has sliced through the window's frame!"),
+				SPAN_WARNING("You have sliced through the window's frame!")
+			)
 			playsound(src, 'sounds/items/Welder.ogg', 80, 1)
 			construction_state = 0
 			set_anchored(0)
@@ -497,13 +503,23 @@
 		return TRUE
 	var/def_zone = ran_zone(BP_HEAD, 20)
 	if(G.damage_stage() < 2)
-		G.affecting.visible_message(SPAN_DANGER("[G.assailant] bashes [G.affecting] against \the [src]!"))
+		G.affecting.visible_message(
+			SPAN_DANGER("[G.assailant] bashes [G.affecting] against \the [src]!"),
+			SPAN_DANGER("[G.assailant] bashes you against \the [src]!"),
+			exclude_mobs = list(G.assailant)
+		)
+		G.assailant.show_message(SPAN_DANGER("You bash [G.affecting] against \the [src]!"), VISIBLE_MESSAGE)
 		if (prob(50))
 			G.affecting.Weaken(1)
 		G.affecting.apply_damage(10, BRUTE, def_zone, used_weapon = src)
 		hit(25, G.assailant, G.affecting)
 	else
-		G.affecting.visible_message(SPAN_DANGER("[G.assailant] crushes [G.affecting] against \the [src]!"))
+		G.affecting.visible_message(
+			SPAN_DANGER("[G.assailant] crushes [G.affecting] against \the [src]!"),
+			SPAN_DANGER("[G.assailant] crushes you against \the [src]!"),
+			exclude_mobs = list(G.assailant)
+		)
+		G.assailant.show_message(SPAN_DANGER("You crush [G.affecting] against \the [src]!"), VISIBLE_MESSAGE)
 		G.affecting.Weaken(5)
 		G.affecting.apply_damage(20, BRUTE, def_zone, used_weapon = src)
 		hit(50, G.assailant, G.affecting)

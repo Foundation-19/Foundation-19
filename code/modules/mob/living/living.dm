@@ -57,7 +57,9 @@
 	if(!..())
 		return 0
 
-	usr.visible_message("<b>[src]</b> points to [A]")
+	var/mob/A_mob = ismob(A) && A != src ? A : null // null unless it is another mob~
+	visible_message("<b>[src]</b> points to [A == src ? p_themself() : A]", "You point to [A == src ? "yourself" : A]", exclude_mobs = list(A_mob))
+	A_mob?.show_message("<b>[src]</b> points to you", VISIBLE_MESSAGE)
 	return 1
 
 /*one proc, four uses
@@ -642,7 +644,13 @@ default behaviour is:
 			if (prob(75))
 				var/obj/item/grab/G = pick(M.grabbed_by)
 				if(istype(G))
-					M.visible_message(SPAN_WARNING("[G.affecting] has been pulled from [G.assailant]'s grip by [src]!"), SPAN_WARNING("[G.affecting] has been pulled from your grip by [src]!"))
+					visible_message(
+						SPAN_WARNING("[M] has been pulled from [G.assailant]'s grip by [src]!"),
+						SPAN_WARNING("You have pulled [M] from [G.assailant]'s grip!"),
+						exclude_mobs = list(M, G.assailant)
+					)
+					M.show_message(SPAN_WARNING("You have been pulled from [G.assailant]'s grip by [src]!"), VISIBLE_MESSAGE)
+					G.assailant?.show_message(SPAN_WARNING("[M] has been pulled from your grip by [src]!"), VISIBLE_MESSAGE)
 					qdel(G)
 		if (!M.grabbed_by.len)
 			M.handle_pull_damage(src)
@@ -692,12 +700,18 @@ default behaviour is:
 		location.add_blood(src)
 		if(prob(25))
 			src.adjustBruteLoss(1)
-			visible_message(SPAN_DANGER("\The [src]'s [src.isSynthetic() ? "state worsens": "wounds open more"] from being dragged!"))
+			visible_message(
+				SPAN_DANGER("\The [src]'s [src.isSynthetic() ? "state worsens": "wounds open more"] from being dragged!"),
+				SPAN_DANGER("Your [src.isSynthetic() ? "state worsens": "wounds open more"] from being dragged!")
+			)
 			. = TRUE
 	if(src.pull_damage())
 		if(prob(25))
 			src.adjustBruteLoss(2)
-			visible_message(SPAN_DANGER("\The [src]'s [src.isSynthetic() ? "state" : "wounds"] worsen terribly from being dragged!"))
+			visible_message(
+				SPAN_DANGER("\The [src]'s [src.isSynthetic() ? "state" : "wounds"] worsen terribly from being dragged!"),
+				SPAN_DANGER("Your [src.isSynthetic() ? "state" : "wounds"] worsen terribly from being dragged!")
+			)
 			location.add_blood(src)
 			. = TRUE
 
@@ -779,7 +793,7 @@ default behaviour is:
 		resisting++
 		G.handle_resist()
 	if(resisting)
-		visible_message(SPAN_DANGER("[src] resists!"))
+		visible_message(SPAN_DANGER("[src] resists!"), SPAN_DANGER("You resist!"))
 
 /mob/living/verb/lay_down()
 	set name = "Rest"
@@ -1005,7 +1019,7 @@ default behaviour is:
 	set waitfor = 0
 	sleep(rand(5,10))
 	if(!paralysis && stat == CONSCIOUS)
-		visible_message(SPAN_DANGER("\The [src] starts having a seizure!"))
+		visible_message(SPAN_DANGER("\The [src] starts having a seizure!"), SPAN_DANGER("You start having a seizure!"))
 		Paralyse(rand(8,16))
 		adjust_jitter(rand(15 SECONDS, 20 SECONDS))
 		adjustHalLoss(rand(50,60))

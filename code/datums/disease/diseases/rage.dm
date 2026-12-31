@@ -26,9 +26,9 @@
 			else if(prob(2))
 				affected_mob.emote("cry")
 			else if(prob(1))
-				affected_mob.visible_message(SPAN_WARNING("[affected_mob] trembles violently!"))
+				affected_mob.visible_message(SPAN_WARNING("[affected_mob] trembles violently!"), SPAN_WARNING("You tremble violently!"))
 			else if(prob(1))
-				affected_mob.visible_message(SPAN_WARNING("[affected_mob] breathes heavily!"))
+				affected_mob.visible_message(SPAN_WARNING("[affected_mob] breathes heavily!"), SPAN_WARNING("You breathe heavily!"))
 
 		if(3)
 			if(prob(25))
@@ -52,7 +52,12 @@
 					if(!affected_mob.Adjacent(target))
 						return
 					affected_mob.do_attack_animation(target)
-					affected_mob.visible_message(SPAN_DANGER("[affected_mob] violently bites [target]!"))
+					affected_mob.visible_message(
+						SPAN_DANGER("[affected_mob] violently bites [target]!"),
+						SPAN_DANGER("You violently bite [target]!"),
+						exclude_mobs = list(target)
+					)
+					target.show_message(SPAN_DANGER("[affected_mob] violently bites you!"), VISIBLE_MESSAGE)
 					playsound(affected_mob, 'sounds/weapons/bite.ogg', 50, TRUE)
 					target.adjustBruteLoss(rand(8, 16))
 					if(prob(50))
@@ -60,6 +65,6 @@
 
 			if(prob(5))
 				to_chat(affected_mob, SPAN_DANGER("You feel uncontrollable rage filling you! You want to hurt and destroy!"))
-				affected_mob.visible_message(SPAN_WARNING("[affected_mob] is completely filled with rage!"))
+				affected_mob.visible_message(SPAN_WARNING("[affected_mob] is completely filled with rage!"), SPAN_WARNING("You are completely filled with rage!"))
 				if(affected_mob.reagents.get_reagent_amount(/datum/reagent/medicine/stimulant/hyperzine) < 1)
 					affected_mob.reagents.add_reagent(/datum/reagent/medicine/stimulant/hyperzine, 4)

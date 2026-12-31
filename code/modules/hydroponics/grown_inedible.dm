@@ -29,6 +29,7 @@
 	if (result_type && is_type_in_list(W, allow_tool_types))
 		user.visible_message(
 			SPAN_ITALIC("\The [user] starts to carve \the [src] with \a [W]."),
+			SPAN_ITALIC("You start to carve \the [src] with \a [W]."),
 			blind_message = SPAN_ITALIC("You can hear quiet scraping."),
 			range = 5
 		)
@@ -39,6 +40,7 @@
 		user.put_in_hands(result)
 		user.visible_message(
 			SPAN_ITALIC("\The [user] finishes carving \a [result]."),
+			SPAN_ITALIC("You finish carving \a [result]."),
 			range = 5
 		)
 		qdel(src)

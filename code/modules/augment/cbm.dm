@@ -306,8 +306,11 @@
 		return TRUE
 	user.visible_message(
 		SPAN_NOTICE("[user] prepares to use \the [src] on \the [target]."),
-		SPAN_NOTICE("You begin preparing to use \the [src] on \the [target].")
+		SPAN_NOTICE("You begin preparing to use \the [src] on \the [target]."),
+		exclude_mobs = target == user ? null : list(target)
 	)
+	if(target != user)
+		target.show_message(SPAN_NOTICE("[user] prepares to use \the [src] on you."), VISIBLE_MESSAGE)
 	if(!do_after(user, 8 SECONDS * surgery_speed, target, bonus_percentage = 25))
 		return TRUE
 	if(!use_on_target(user, target))

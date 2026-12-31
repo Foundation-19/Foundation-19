@@ -45,7 +45,7 @@
 		to_chat(user, "There's no tank in [src].")
 		return
 
-	to_chat(user, "You twist the valve and pop the tank out of [src].")
+	user.visible_message("\The [user] twists the valve and pops the tank out of [src].", "You twist the valve and pop the tank out of [src].")
 	user.put_in_hands(tank)
 	tank = null
 	update_icon()
@@ -55,7 +55,7 @@
 		var/obj/item/removing = item_storage.contents[item_storage.contents.len]
 		item_storage.remove_from_storage(removing, src.loc)
 		user.put_in_hands(removing)
-		to_chat(user, "You remove [removing] from the hopper.")
+		user.visible_message("\The [user] removes [removing] from the hopper of [src].", "You remove [removing] from the hopper.")
 	else
 		to_chat(user, "There is nothing to remove in \the [src].")
 

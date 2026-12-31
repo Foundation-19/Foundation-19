@@ -51,12 +51,12 @@
 	bolt_open = !bolt_open
 	if(bolt_open)
 		if(chambered)
-			to_chat(user, SPAN_NOTICE("You work the bolt open, ejecting [chambered]!"))
+			user.visible_message(SPAN_NOTICE("\The [user] works the bolt of \the [src] open, ejecting [chambered]!"), SPAN_NOTICE("You work the bolt open, ejecting [chambered]!"), range = 3)
 			unload_shell()
 		else
-			to_chat(user, SPAN_NOTICE("You work the bolt open."))
+			user.visible_message(SPAN_NOTICE("\The [user] works the bolt of \the [src] open."), SPAN_NOTICE("You work the bolt open."), range = 3)
 	else
-		to_chat(user, SPAN_NOTICE("You work the bolt closed."))
+		user.visible_message(SPAN_NOTICE("\The [user] works the bolt of \the [src] closed."), SPAN_NOTICE("You work the bolt closed."), range = 3)
 		playsound(src.loc, 'sounds/weapons/guns/interaction/rifle_boltforward.ogg', 50, 1)
 		bolt_open = 0
 	add_fingerprint(user)

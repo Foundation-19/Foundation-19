@@ -4,9 +4,9 @@
 	icon = 'icons/SCP/scp-017.dmi'
 
 	icon_state = "scp-017"
-	response_help = "tries to reach inside"
-	response_disarm = "tries to push away"
-	response_harm = "tries to punch"
+	response_help = "tried to reach inside"
+	response_disarm = "tried to push away"
+	response_harm = "tried to punch"
 
 	can_escape = TRUE
 	pass_flags = PASS_FLAG_TABLE

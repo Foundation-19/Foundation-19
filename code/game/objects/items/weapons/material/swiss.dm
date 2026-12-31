@@ -43,14 +43,14 @@
 		return
 	if(choice == SWISSKNF_CLOSED)
 		open = FALSE
-		user.visible_message(SPAN_NOTICE("\The [user] closes the [name]."))
+		user.visible_message(SPAN_NOTICE("\The [user] closes the [name]."), SPAN_NOTICE("You close the [name]."))
 	else
 		open = TRUE
 		if(choice == SWISSKNF_LBLADE || choice == SWISSKNF_SBLADE)
-			user.visible_message(SPAN_WARNING("\The [user] opens the [lowertext(choice)]."))
+			user.visible_message(SPAN_WARNING("\The [user] opens the [lowertext(choice)]."), SPAN_WARNING("You open the [lowertext(choice)]."))
 			playsound(user, 'sounds/weapons/flipblade.ogg', 15, 1)
 		else
-			user.visible_message(SPAN_NOTICE("\The [user] opens the [lowertext(choice)]."))
+			user.visible_message(SPAN_NOTICE("\The [user] opens the [lowertext(choice)]."), SPAN_NOTICE("You open the [lowertext(choice)]."))
 
 	active_tool = choice
 	update_force()

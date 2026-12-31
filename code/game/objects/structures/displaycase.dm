@@ -67,6 +67,5 @@
 /obj/structure/displaycase/attack_hand(mob/user as mob)
 	add_fingerprint(user)
 	if(is_alive())
-		to_chat(usr, text(SPAN_WARNING("You kick the display case.")))
-		visible_message(SPAN_WARNING("[usr] kicks the display case."))
+		user.visible_message(SPAN_WARNING("[user] kicks the display case."), SPAN_WARNING("You kick the display case."))
 		damage_health(2, BRUTE)

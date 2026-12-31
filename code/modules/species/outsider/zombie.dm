@@ -337,7 +337,12 @@ GLOBAL_LIST_INIT(zombie_species, list(\
 
 	last_special = world.time + 5 SECONDS
 
-	src.visible_message(SPAN_DANGER("\The [src] hunkers down over \the [target], tearing into their flesh."))
+	visible_message(
+		SPAN_DANGER("\The [src] hunkers down over \the [target], tearing into their flesh."),
+		SPAN_DANGER("You hunker down over \the [target], tearing into their flesh."),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_DANGER("\The [src] hunkers down over you, tearing into your flesh."), VISIBLE_MESSAGE)
 	playsound(loc, 'sounds/effects/wounds/bonebreak3.ogg', 20, 1)
 
 	target.adjustHalLoss(50)
@@ -380,9 +385,14 @@ GLOBAL_LIST_INIT(zombie_species, list(\
 		if (target.getBruteLoss() > target.maxHealth*0.75)
 			if (prob(50))
 				gibs(get_turf(src), target.dna)
-				src.visible_message(SPAN_DANGER("\The [src] tears out \the [target]'s insides!"))
+				visible_message(
+					SPAN_DANGER("\The [src] tears out \the [target]'s insides!"),
+					SPAN_DANGER("You tear out \the [target]'s insides!"),
+					exclude_mobs = list(target)
+				)
+				target.show_message(SPAN_DANGER("\The [src] tears out your insides!"), VISIBLE_MESSAGE)
 	else
-		src.visible_message(SPAN_WARNING("\The [src] leaves their meal for later."))
+		visible_message(SPAN_WARNING("\The [src] leaves their meal for later."), SPAN_WARNING("You leave your meal for later."))
 
 
 //// Zombie Atoms

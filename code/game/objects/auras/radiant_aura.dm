@@ -15,6 +15,6 @@
 
 /obj/aura/radiant_aura/bullet_act(obj/item/projectile/P, def_zone)
 	if(P.damage_flags() & DAM_LASER)
-		user.visible_message(SPAN_WARNING("\The [P] refracts, bending into \the [user]'s aura."))
+		user.visible_message(SPAN_WARNING("\The [P] refracts, bending into \the [user]'s aura."), SPAN_WARNING("\The [P] refracts, bending into your aura."))
 		return AURA_FALSE
 	return 0

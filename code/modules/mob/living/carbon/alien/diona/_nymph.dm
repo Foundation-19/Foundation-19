@@ -147,6 +147,9 @@
 	for(var/obj/item/W in donor)
 		donor.drop_from_inventory(W)
 
-	donor.visible_message(SPAN_WARNING("\The [donor] quivers slightly, then splits apart with a wet slithering noise."))
+	donor.visible_message(
+		SPAN_WARNING("\The [donor] quivers slightly, then splits apart with a wet slithering noise."),
+		SPAN_WARNING("You quiver slightly, then split apart with a wet slithering noise.")
+	)
 	if (!dying)
 		qdel(donor)

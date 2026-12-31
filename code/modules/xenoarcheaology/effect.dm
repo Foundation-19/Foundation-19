@@ -186,7 +186,11 @@
 	var/turf/T = get_step_away(O, user)
 	if(target && istype(T) && istype(O.loc, /turf))
 		O.Move(T)
-		O.visible_message(SPAN_CLASS("alien", "\The [O] lurches away from [user]."))
+		O.visible_message(
+			SPAN_CLASS("alien", "\The [O] lurches away from [user]."),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_CLASS("alien", "\The [O] lurches away from you."), VISIBLE_MESSAGE)
 
 /datum/artifact_effect/animate_anomaly/DoEffectAura()
 	var/obj/O = holder
@@ -198,7 +202,11 @@
 	O.dir = get_dir(O, target)
 	if(istype(O.loc, /turf) && get_dist(O.loc, target.loc) > 1)
 		O.Move(get_step_to(O, target))
-		O.visible_message(SPAN_CLASS("alien", "\The [O] lurches toward [target]."))
+		O.visible_message(
+			SPAN_CLASS("alien", "\The [O] lurches toward [target]."),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_CLASS("alien", "\The [O] lurches toward you."), VISIBLE_MESSAGE)
 
 /datum/artifact_effect/animate_anomaly/DoEffectPulse()
 	DoEffectAura()
@@ -760,7 +768,11 @@
 				break
 		if(beamtarget_exists)
 			continue
-		carrier.visible_message(SPAN_DANGER("A sickly beam lashes out from \the [holder] at \the [L]!"))
+		carrier.visible_message(
+			SPAN_DANGER("A sickly beam lashes out from \the [holder] at \the [L]!"),
+			exclude_mobs = list(L)
+		)
+		L.show_message(SPAN_DANGER("A sickly beam lashes out from \the [holder] at you!"), VISIBLE_MESSAGE)
 		var/datum/beam/drain_beam = carrier.Beam(L, icon_state = "drain_life", time = 10 SECONDS)
 		active_beams |= drain_beam
 		addtimer(CALLBACK(src, PROC_REF(finish_drain), weakref(carrier), weakref(L), drain_beam), 9 SECONDS)
@@ -770,7 +782,11 @@
 	var/mob/living/L = victim_ref?.resolve()
 	if(!holder || !carrier || !L)
 		return
-	carrier.visible_message(SPAN_CLASS("alien", "\The [holder] siphons energy from \the [L]."))
+	carrier.visible_message(
+		SPAN_CLASS("alien", "\The [holder] siphons energy from \the [L]."),
+		exclude_mobs = list(L)
+	)
+	L.show_message(SPAN_CLASS("alien", "\The [holder] siphons energy from you."), VISIBLE_MESSAGE)
 	var/total_heal = 0
 	if(carrier.getBruteLoss())
 		carrier.adjustBruteLoss(-5)
@@ -840,7 +856,11 @@
 					break
 			if(beamtarget_exists)
 				continue
-			holder.visible_message(SPAN_DANGER("A bright beam lashes out from \the [holder] at \the [L]!"))
+			holder.visible_message(
+				SPAN_DANGER("A bright beam lashes out from \the [holder] at \the [L]!"),
+				exclude_mobs = list(L)
+			)
+			L.show_message(SPAN_DANGER("A bright beam lashes out from \the [holder] at you!"), VISIBLE_MESSAGE)
 			var/datum/beam/drain_beam = holder.Beam(L, icon_state = "medbeam", time = 3 SECONDS * length(nearby_mobs))
 			active_beams |= drain_beam
 		if(!merging)
@@ -985,7 +1005,11 @@
 			valid_targets |= O
 	if(length(valid_targets))
 		var/obj/obj_to_throw = pick(valid_targets)
-		obj_to_throw.visible_message(SPAN_CLASS("alien", "\The [obj_to_throw] levitates, before hurtling toward [target]!"))
+		obj_to_throw.visible_message(
+			SPAN_CLASS("alien", "\The [obj_to_throw] levitates, before hurtling toward [target]!"),
+			exclude_mobs = list(target)
+		)
+		target.show_message(SPAN_CLASS("alien", "\The [obj_to_throw] levitates, before hurtling toward you!"), VISIBLE_MESSAGE)
 		obj_to_throw.throw_at(target, world.view, min(40, max(1, damage * GetAnomalySusceptibility(target))))
 
 /datum/artifact_effect/radiate
@@ -1079,7 +1103,11 @@
 		SM.adjustBruteLoss(-40)
 		SM.adjustFireLoss(-40)
 		SM.revive()
-		holder.visible_message(SPAN_CLASS("alien", "\The [SM]'s eyes open in a flash of light!"))
+		holder.visible_message(
+			SPAN_CLASS("alien", "\The [SM]'s eyes open in a flash of light!"),
+			exclude_mobs = list(SM)
+		)
+		SM.show_message(SPAN_CLASS("alien", "Your eyes open in a flash of light!"), VISIBLE_MESSAGE)
 	else if(ishuman(L))
 		var/mob/living/carbon/human/H = L
 		if(!H.client && H.mind)
@@ -1091,7 +1119,11 @@
 		H.adjustFireLoss(-40)
 		if(H.client)
 			H.revive()
-			holder.visible_message(SPAN_CLASS("alien", "\The [H]'s eyes open in a flash of light!"))
+			holder.visible_message(
+				SPAN_CLASS("alien", "\The [H]'s eyes open in a flash of light!"),
+				exclude_mobs = list(H)
+			)
+			H.show_message(SPAN_CLASS("alien", "Your eyes open in a flash of light!"), VISIBLE_MESSAGE)
 
 /datum/artifact_effect/sprinting
 	name = "sprinting"
@@ -1141,7 +1173,10 @@
 		return
 	user.bloody_hands()
 	if(chargelevel >= 40 && prob(20))
-		user.visible_message(SPAN_CLASS("alium", "\The [holder] shudders at \the [user]'s touch, before spraying a disgusting ooze everywhere."))
+		user.visible_message(
+			SPAN_CLASS("alium", "\The [holder] shudders at \the [user]'s touch, before spraying a disgusting ooze everywhere."),
+			SPAN_CLASS("alium", "\The [holder] shudders at your touch, before spraying a disgusting ooze everywhere.")
+		)
 		user.bloody_body()
 		disgorge(get_turf(user), 0)
 

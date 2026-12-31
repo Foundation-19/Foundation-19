@@ -62,14 +62,27 @@
 			to_chat(penman, SPAN_NOTICE("[head_name] is covered up."))
 			return
 
-		penman.visible_message(SPAN_WARNING("[penman] begins writing something on [head_name]!"), "You begin writing something on [head_name].")
+		// the head's owner reads their own line; writing on yourself or a loose head has nobody else to tell~
+		var/mob/written_on = owner == penman ? null : owner
+		var/self_name = owner == penman ? "your [name]" : head_name
+		penman.visible_message(
+			SPAN_WARNING("[penman] begins writing something on [head_name]!"),
+			"You begin writing something on [self_name].",
+			exclude_mobs = list(written_on)
+		)
+		written_on?.show_message(SPAN_WARNING("[penman] begins writing something on your [name]!"), VISIBLE_MESSAGE)
 
 		if(do_after(penman, 4 SECONDS, target, bonus_percentage = 25))
 			if(owner && owner.check_head_coverage())
 				to_chat(penman, SPAN_NOTICE("[head_name] is covered up."))
 				return
 
-			penman.visible_message(SPAN_WARNING("[penman] writes something on [head_name]!"), "You write something on [head_name].")
+			penman.visible_message(
+				SPAN_WARNING("[penman] writes something on [head_name]!"),
+				"You write something on [self_name].",
+				exclude_mobs = list(written_on)
+			)
+			written_on?.show_message(SPAN_WARNING("[penman] writes something on your [name]!"), VISIBLE_MESSAGE)
 			forehead_graffiti = graffiti
 			graffiti_style = style
 

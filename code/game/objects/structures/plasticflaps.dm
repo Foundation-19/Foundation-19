@@ -51,7 +51,10 @@
 	if(isScrewdriver(W) && anchored)
 		airtight = !airtight
 		airtight ? become_airtight() : clear_airtight()
-		user.visible_message(SPAN_WARNING("\The [user] adjusts \the [src], [airtight ? "preventing" : "allowing"] air flow."))
+		user.visible_message(
+			SPAN_WARNING("\The [user] adjusts \the [src], [airtight ? "preventing" : "allowing"] air flow."),
+			SPAN_WARNING("You adjust \the [src], [airtight ? "preventing" : "allowing"] air flow.")
+		)
 	else ..()
 
 /obj/structure/plasticflaps/ex_act(severity)

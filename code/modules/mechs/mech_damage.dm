@@ -30,7 +30,10 @@
 
 /mob/living/exosuit/resolve_item_attack(obj/item/I, mob/living/user, def_zone)
 	if(!I.force)
-		user.visible_message(SPAN_NOTICE("\The [user] bonks \the [src] harmlessly with \the [I]."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] bonks \the [src] harmlessly with \the [I]."),
+			SPAN_NOTICE("You bonk \the [src] harmlessly with \the [I].")
+		)
 		return
 
 	switch(def_zone)

@@ -136,7 +136,12 @@
 /datum/grab/proc/process(obj/item/grab/G)
 	// a stunned or knocked out or dead grabber can't keep a hold; sitting buckled is fine so wheelchair users keep theirs~
 	if(G.assailant.incapacitated(INCAPACITATION_DISABLED|INCAPACITATION_WEAKENED|INCAPACITATION_RESTRAINED))
-		G.affecting.visible_message(SPAN_WARNING("[G.assailant] loses [G.assailant.p_their()] grip on [G.affecting]!"))
+		G.affecting.visible_message(
+			SPAN_WARNING("[G.assailant] loses [G.assailant.p_their()] grip on [G.affecting]!"),
+			SPAN_WARNING("[G.assailant] loses [G.assailant.p_their()] grip on you!"),
+			exclude_mobs = list(G.assailant)
+		)
+		G.assailant.show_message(SPAN_WARNING("You lose your grip on [G.affecting]!"), VISIBLE_MESSAGE)
 		let_go(G)
 		return
 	special_target_effect(G)
@@ -315,7 +320,12 @@
 
 	// the grabber is down; the hold breaks without a roll instead of waiting for their next Life() tick~
 	if(assailant.incapacitated(INCAPACITATION_DISABLED|INCAPACITATION_WEAKENED|INCAPACITATION_RESTRAINED))
-		affecting.visible_message(SPAN_WARNING("[affecting] slips out of [assailant]'s slack grip!"))
+		affecting.visible_message(
+			SPAN_WARNING("[affecting] slips out of [assailant]'s slack grip!"),
+			SPAN_WARNING("You slip out of [assailant]'s slack grip!"),
+			exclude_mobs = list(assailant)
+		)
+		assailant.show_message(SPAN_WARNING("[affecting] slips out of your slack grip!"), VISIBLE_MESSAGE)
 		let_go(G)
 		return
 
@@ -363,11 +373,21 @@
 	var/break_chance = break_chance_table[Clamp(break_strength, 1, break_chance_table.len)]
 	if(prob(break_chance))
 		if(can_downgrade_on_resist && !prob((break_chance+100)/2))
-			affecting.visible_message(SPAN_WARNING("[affecting] has loosened [assailant]'s grip!"))
+			affecting.visible_message(
+				SPAN_WARNING("[affecting] has loosened [assailant]'s grip!"),
+				SPAN_WARNING("You have loosened [assailant]'s grip!"),
+				exclude_mobs = list(assailant)
+			)
+			assailant.show_message(SPAN_WARNING("[affecting] has loosened your grip!"), VISIBLE_MESSAGE)
 			G.downgrade()
 			return
 		else
-			affecting.visible_message(SPAN_WARNING("[affecting] has broken free of [assailant]'s grip!"))
+			affecting.visible_message(
+				SPAN_WARNING("[affecting] has broken free of [assailant]'s grip!"),
+				SPAN_WARNING("You have broken free of [assailant]'s grip!"),
+				exclude_mobs = list(assailant)
+			)
+			assailant.show_message(SPAN_WARNING("[affecting] has broken free of your grip!"), VISIBLE_MESSAGE)
 			let_go(G)
 
 /datum/grab/proc/size_difference(mob/A, mob/B)

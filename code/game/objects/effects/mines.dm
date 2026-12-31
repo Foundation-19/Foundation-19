@@ -20,8 +20,7 @@
 	if(triggered) return
 
 	if(istype(M, /mob/living/carbon/human))
-		for(var/mob/O in viewers(world.view, src.loc))
-			to_chat(O, SPAN_WARNING("\The [M] triggered the [icon2html(src, O)] [src]"))
+		M.visible_message(SPAN_WARNING("\The [M] triggered the [icon2html(src, viewers(M))] [src]"), SPAN_WARNING("You triggered the [icon2html(src, M)] [src]"))
 		triggered = 1
 		call(src,triggerproc)(M)
 

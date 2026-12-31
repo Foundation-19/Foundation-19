@@ -58,10 +58,13 @@
 	else
 
 		M.heal_organ_damage((src.heal_brute/2), (src.heal_burn/2))
-		user.visible_message( \
-			SPAN_NOTICE("[M] has been applied with [src] by [user]."), \
-			SPAN_NOTICE("You apply \the [src] to [M].") \
+		user.visible_message(
+			SPAN_NOTICE("\The [user] applies \the [src] to \the [M]."),
+			SPAN_NOTICE("You apply \the [src] to [M]."),
+			exclude_mobs = M == user ? null : list(M)
 		)
+		if(M != user)
+			M.show_message(SPAN_NOTICE("\The [user] applies \the [src] to you."), VISIBLE_MESSAGE)
 		use(1)
 
 	M.updatehealth()
@@ -82,13 +85,20 @@
 	if (istype(M, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = M
 		var/obj/item/organ/external/affecting = H.get_organ(user.zone_sel.selecting) //nullchecked by ..()
+		var/mob/patient = M == user ? null : M // null when treating yourself~
+		var/their_limb = patient ? "[M]'s [affecting.name]" : "[user.p_their()] [affecting.name]"
+		var/your_limb = patient ? "[M]'s [affecting.name]" : "your [affecting.name]"
 
 		if(affecting.is_bandaged())
 			to_chat(user, SPAN_WARNING("The wounds on [M]'s [affecting.name] have already been bandaged."))
 			return 1
 		else
-			user.visible_message(SPAN_NOTICE("\The [user] starts treating [M]'s [affecting.name]."), \
-					             SPAN_NOTICE("You start treating [M]'s [affecting.name]."))
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts treating [their_limb]."),
+				SPAN_NOTICE("You start treating [your_limb]."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("\The [user] starts treating your [affecting.name]."), VISIBLE_MESSAGE)
 			var/used = 0
 			for (var/datum/wound/W in affecting.wounds)
 				if(W.bandaged)
@@ -99,15 +109,27 @@
 					break
 
 				if (W.current_stage <= W.max_bleeding_stage)
-					user.visible_message(SPAN_NOTICE("\The [user] bandages \a [W.desc] on [M]'s [affecting.name]."), \
-					                              SPAN_NOTICE("You bandage \a [W.desc] on [M]'s [affecting.name]."))
+					user.visible_message(
+						SPAN_NOTICE("\The [user] bandages \a [W.desc] on [their_limb]."),
+						SPAN_NOTICE("You bandage \a [W.desc] on [your_limb]."),
+						exclude_mobs = list(patient)
+					)
+					patient?.show_message(SPAN_NOTICE("\The [user] bandages \a [W.desc] on your [affecting.name]."), VISIBLE_MESSAGE)
 					//H.add_side_effect("Itch")
 				else if (W.damage_type == BRUISE)
-					user.visible_message(SPAN_NOTICE("\The [user] places a bruise patch over \a [W.desc] on [M]'s [affecting.name]."), \
-					                              SPAN_NOTICE("You place a bruise patch over \a [W.desc] on [M]'s [affecting.name].") )
+					user.visible_message(
+						SPAN_NOTICE("\The [user] places a bruise patch over \a [W.desc] on [their_limb]."),
+						SPAN_NOTICE("You place a bruise patch over \a [W.desc] on [your_limb]."),
+						exclude_mobs = list(patient)
+					)
+					patient?.show_message(SPAN_NOTICE("\The [user] places a bruise patch over \a [W.desc] on your [affecting.name]."), VISIBLE_MESSAGE)
 				else
-					user.visible_message(SPAN_NOTICE("\The [user] places a bandaid over \a [W.desc] on [M]'s [affecting.name]."), \
-					                              SPAN_NOTICE("You place a bandaid over \a [W.desc] on [M]'s [affecting.name].") )
+					user.visible_message(
+						SPAN_NOTICE("\The [user] places a bandaid over \a [W.desc] on [their_limb]."),
+						SPAN_NOTICE("You place a bandaid over \a [W.desc] on [your_limb]."),
+						exclude_mobs = list(patient)
+					)
+					patient?.show_message(SPAN_NOTICE("\The [user] places a bandaid over \a [W.desc] on your [affecting.name]."), VISIBLE_MESSAGE)
 				W.bandage()
 				if (M.stat == UNCONSCIOUS && prob(25))
 					to_chat(M, SPAN_NOTICE(SPAN_BOLD("... [pick("feels a little better", "hurts a little less")] ...")))
@@ -140,18 +162,29 @@
 	if (istype(M, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = M
 		var/obj/item/organ/external/affecting = H.get_organ(user.zone_sel.selecting) //nullchecked by ..()
+		var/mob/patient = M == user ? null : M // null when treating yourself~
+		var/their_limb = patient ? "[M]'s [affecting.name]" : "[user.p_their()] [affecting.name]"
+		var/your_limb = patient ? "[M]'s [affecting.name]" : "your [affecting.name]"
 
 		if(affecting.is_salved())
 			to_chat(user, SPAN_WARNING("The wounds on [M]'s [affecting.name] have already been salved."))
 			return 1
 		else
-			user.visible_message(SPAN_NOTICE("\The [user] starts salving wounds on [M]'s [affecting.name]."), \
-					             SPAN_NOTICE("You start salving the wounds on [M]'s [affecting.name].") )
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts salving wounds on [their_limb]."),
+				SPAN_NOTICE("You start salving the wounds on [your_limb]."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("\The [user] starts salving wounds on your [affecting.name]."), VISIBLE_MESSAGE)
 			playsound(src, pick(apply_sounds), 25)
 			if(!do_after(user, 1 SECOND, M, bonus_percentage = 25))
 				return 1
-			user.visible_message(SPAN_NOTICE("[user] salved wounds on [M]'s [affecting.name]."), \
-			                         SPAN_NOTICE("You salved wounds on [M]'s [affecting.name].") )
+			user.visible_message(
+				SPAN_NOTICE("[user] salved wounds on [their_limb]."),
+				SPAN_NOTICE("You salved wounds on [your_limb]."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("[user] salved wounds on your [affecting.name]."), VISIBLE_MESSAGE)
 			use(1)
 			affecting.salve()
 			affecting.disinfect()
@@ -174,12 +207,19 @@
 	if (istype(M, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = M
 		var/obj/item/organ/external/affecting = H.get_organ(user.zone_sel.selecting) //nullchecked by ..()
+		var/mob/patient = M == user ? null : M // null when treating yourself~
+		var/their_limb = patient ? "[M]'s [affecting.name]" : "[user.p_their()] [affecting.name]"
+		var/your_limb = patient ? "[M]'s [affecting.name]" : "your [affecting.name]"
 		if(affecting.is_bandaged() && affecting.is_disinfected())
 			to_chat(user, SPAN_WARNING("The wounds on [M]'s [affecting.name] have already been treated."))
 			return 1
 		else
-			user.visible_message(SPAN_NOTICE("\The [user] starts treating [M]'s [affecting.name]."), \
-					             SPAN_NOTICE("You start treating [M]'s [affecting.name].") )
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts treating [their_limb]."),
+				SPAN_NOTICE("You start treating [your_limb]."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("\The [user] starts treating your [affecting.name]."), VISIBLE_MESSAGE)
 			var/used = 0
 			for (var/datum/wound/W in affecting.wounds)
 				if (W.bandaged && W.disinfected)
@@ -189,14 +229,26 @@
 				if(!do_after(user, W.damage / 5, M, bonus_percentage = 25))
 					break
 				if (W.current_stage <= W.max_bleeding_stage)
-					user.visible_message(SPAN_NOTICE("\The [user] cleans \a [W.desc] on [M]'s [affecting.name] and seals the edges with bioglue."), \
-					                     SPAN_NOTICE("You clean and seal \a [W.desc] on [M]'s [affecting.name].") )
+					user.visible_message(
+						SPAN_NOTICE("\The [user] cleans \a [W.desc] on [their_limb] and seals the edges with bioglue."),
+						SPAN_NOTICE("You clean and seal \a [W.desc] on [your_limb]."),
+						exclude_mobs = list(patient)
+					)
+					patient?.show_message(SPAN_NOTICE("\The [user] cleans \a [W.desc] on your [affecting.name] and seals the edges with bioglue."), VISIBLE_MESSAGE)
 				else if (W.damage_type == BRUISE)
-					user.visible_message(SPAN_NOTICE("\The [user] places a medical patch over \a [W.desc] on [M]'s [affecting.name]."), \
-					                              SPAN_NOTICE("You place a medical patch over \a [W.desc] on [M]'s [affecting.name].") )
+					user.visible_message(
+						SPAN_NOTICE("\The [user] places a medical patch over \a [W.desc] on [their_limb]."),
+						SPAN_NOTICE("You place a medical patch over \a [W.desc] on [your_limb]."),
+						exclude_mobs = list(patient)
+					)
+					patient?.show_message(SPAN_NOTICE("\The [user] places a medical patch over \a [W.desc] on your [affecting.name]."), VISIBLE_MESSAGE)
 				else
-					user.visible_message(SPAN_NOTICE("\The [user] smears some bioglue over \a [W.desc] on [M]'s [affecting.name]."), \
-					                              SPAN_NOTICE("You smear some bioglue over \a [W.desc] on [M]'s [affecting.name].") )
+					user.visible_message(
+						SPAN_NOTICE("\The [user] smears some bioglue over \a [W.desc] on [their_limb]."),
+						SPAN_NOTICE("You smear some bioglue over \a [W.desc] on [your_limb]."),
+						exclude_mobs = list(patient)
+					)
+					patient?.show_message(SPAN_NOTICE("\The [user] smears some bioglue over \a [W.desc] on your [affecting.name]."), VISIBLE_MESSAGE)
 				playsound(src, pick(apply_sounds), 25)
 				W.bandage()
 				W.disinfect()
@@ -231,18 +283,29 @@
 	if (istype(M, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = M
 		var/obj/item/organ/external/affecting = H.get_organ(user.zone_sel.selecting) //nullchecked by ..()
+		var/mob/patient = M == user ? null : M // null when treating yourself~
+		var/their_limb = patient ? "[M]'s [affecting.name]" : "[user.p_their()] [affecting.name]"
+		var/your_limb = patient ? "[M]'s [affecting.name]" : "your [affecting.name]"
 
 		if(affecting.is_salved())
 			to_chat(user, SPAN_WARNING("The wounds on [M]'s [affecting.name] have already been salved."))
 			return 1
 		else
-			user.visible_message(SPAN_NOTICE("\The [user] starts salving wounds on [M]'s [affecting.name]."), \
-					             SPAN_NOTICE("You start salving the wounds on [M]'s [affecting.name].") )
+			user.visible_message(
+				SPAN_NOTICE("\The [user] starts salving wounds on [their_limb]."),
+				SPAN_NOTICE("You start salving the wounds on [your_limb]."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("\The [user] starts salving wounds on your [affecting.name]."), VISIBLE_MESSAGE)
 			playsound(src, pick(apply_sounds), 25)
 			if(!do_after(user, 1 SECOND, M, bonus_percentage = 25))
 				return 1
-			user.visible_message( 	SPAN_NOTICE("[user] covers wounds on [M]'s [affecting.name] with regenerative membrane."), \
-									SPAN_NOTICE("You cover wounds on [M]'s [affecting.name] with regenerative membrane.") )
+			user.visible_message(
+				SPAN_NOTICE("[user] covers wounds on [their_limb] with regenerative membrane."),
+				SPAN_NOTICE("You cover wounds on [your_limb] with regenerative membrane."),
+				exclude_mobs = list(patient)
+			)
+			patient?.show_message(SPAN_NOTICE("[user] covers wounds on your [affecting.name] with regenerative membrane."), VISIBLE_MESSAGE)
 			affecting.heal_damage(0,heal_burn)
 			use(1)
 			affecting.salve()
@@ -281,7 +344,13 @@
 			to_chat(user, SPAN_DANGER("[M]'s [limb] is already splinted!"))
 			return
 		if (M != user)
-			user.visible_message(SPAN_DANGER("[user] starts to apply \the [src] to [M]'s [limb]."), SPAN_DANGER("You start to apply \the [src] to [M]'s [limb]."), SPAN_DANGER("You hear something being wrapped."))
+			user.visible_message(
+				SPAN_DANGER("[user] starts to apply \the [src] to [M]'s [limb]."),
+				SPAN_DANGER("You start to apply \the [src] to [M]'s [limb]."),
+				SPAN_DANGER("You hear something being wrapped."),
+				exclude_mobs = list(M)
+			)
+			M.show_message(SPAN_DANGER("[user] starts to apply \the [src] to your [limb]."), VISIBLE_MESSAGE)
 		else
 			if(( !user.hand && (affecting.organ_tag in list(BP_R_ARM, BP_R_HAND)) || \
 				user.hand && (affecting.organ_tag in list(BP_L_ARM, BP_L_HAND)) ))
@@ -298,7 +367,13 @@
 					add_verb(M, /mob/living/carbon/human/proc/remove_splints)
 					S.forceMove(affecting)
 					if (M != user)
-						user.visible_message(SPAN_DANGER("\The [user] finishes applying [src] to [M]'s [limb]."), SPAN_DANGER("You finish applying \the [src] to [M]'s [limb]."), SPAN_DANGER("You hear something being wrapped."))
+						user.visible_message(
+							SPAN_DANGER("\The [user] finishes applying [src] to [M]'s [limb]."),
+							SPAN_DANGER("You finish applying \the [src] to [M]'s [limb]."),
+							SPAN_DANGER("You hear something being wrapped."),
+							exclude_mobs = list(M)
+						)
+						M.show_message(SPAN_DANGER("\The [user] finishes applying [src] to your [limb]."), VISIBLE_MESSAGE)
 					else
 						user.visible_message(SPAN_DANGER("\The [user] successfully applies [src] to their [limb]."), SPAN_DANGER("You successfully apply \the [src] to your [limb]."), SPAN_DANGER("You hear something being wrapped."))
 					return
@@ -346,18 +421,27 @@
 	if(!. && ishuman(M))
 		var/mob/living/carbon/human/H = M
 		var/obj/item/organ/external/affecting = H.get_organ(user.zone_sel.selecting)
+		var/mob/patient = M == user ? null : M // null when treating yourself~
+		var/their_limb = patient ? "[M]'s [affecting.name]" : "[user.p_their()] [affecting.name]"
+		var/your_limb = patient ? "[M]'s [affecting.name]" : "your [affecting.name]"
 		if((affecting.brute_dam + affecting.burn_dam) <= 0)
 			to_chat(user, SPAN_WARNING("\The [M]'s [affecting.name] is undamaged."))
 			return 1
 		user.visible_message(
-			SPAN_NOTICE("\The [user] starts patching fractures on \the [M]'s [affecting.name]."), \
-			SPAN_NOTICE("You start patching fractures on \the [M]'s [affecting.name].") )
+			SPAN_NOTICE("\The [user] starts patching fractures on [their_limb]."),
+			SPAN_NOTICE("You start patching fractures on [your_limb]."),
+			exclude_mobs = list(patient)
+		)
+		patient?.show_message(SPAN_NOTICE("\The [user] starts patching fractures on your [affecting.name]."), VISIBLE_MESSAGE)
 		playsound(src, pick(apply_sounds), 25)
 		if(!do_after(user, 1 SECOND, M, bonus_percentage = 25))
 			to_chat(user, SPAN_NOTICE("You must stand still to patch fractures."))
 			return 1
-		user.visible_message( \
-			SPAN_NOTICE("\The [user] patches the fractures on \the [M]'s [affecting.name] with resin."), \
-			SPAN_NOTICE("You patch fractures on \the [M]'s [affecting.name] with resin."))
+		user.visible_message(
+			SPAN_NOTICE("\The [user] patches the fractures on [their_limb] with resin."),
+			SPAN_NOTICE("You patch fractures on [your_limb] with resin."),
+			exclude_mobs = list(patient)
+		)
+		patient?.show_message(SPAN_NOTICE("\The [user] patches the fractures on your [affecting.name] with resin."), VISIBLE_MESSAGE)
 		affecting.heal_damage(heal_brute, heal_burn, robo_repair = TRUE)
 		use(1)

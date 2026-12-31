@@ -9,9 +9,9 @@
 	health = 45
 	maxHealth = 45
 	natural_weapon = /obj/item/natural_weapon/bite
-	response_help  = "pets"
-	response_disarm = "swats away"
-	response_harm   = "stomps on"
+	response_help  = "petted"
+	response_disarm = "swatted away"
+	response_harm   = "stomped on"
 	gender = NEUTER
 	holder_type = /obj/item/holder/snake
 	mob_size = MOB_MINISCULE

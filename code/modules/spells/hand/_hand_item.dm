@@ -44,7 +44,7 @@ Basically: I can use it to target things where I click. I can then pass these ta
 		return
 
 	if(hand_spell.show_message)
-		user.visible_message("\The [user][hand_spell.show_message]")
+		user.visible_message("\The [user][hand_spell.show_message]", "You[hand_spell.self_show_message]")
 	if(hand_spell.cast_hand(A,user))
 		next_spell_time = world.time + hand_spell.spell_delay
 		SEND_SIGNAL(user, COMSIG_SPELL_CAST_HAND, hand_spell, A)

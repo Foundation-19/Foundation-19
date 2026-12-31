@@ -136,8 +136,12 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	to_chat(src, "<font color=green><b>Communication circuit overload. Shutting down and reloading communication circuits - speech and messaging functionality will be unavailable until the reboot is complete.</b></font>")
 	if(prob(20))
 		var/turf/T = get_turf_or_move(loc)
-		for (var/mob/M in viewers(T))
-			M.show_message(SPAN_WARNING("A shower of sparks spray from [src]'s inner workings."), 3, SPAN_WARNING("You hear and smell the ozone hiss of electrical sparks being expelled violently."), 2)
+		T.visible_message(
+			SPAN_WARNING("A shower of sparks spray from [src]'s inner workings."),
+			SPAN_WARNING("You hear and smell the ozone hiss of electrical sparks being expelled violently."),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_WARNING("A shower of sparks spray from your inner workings."), VISIBLE_MESSAGE)
 		return death(0)
 
 	switch(pick(1,2,3))
@@ -188,7 +192,12 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 				if(card in affecting.implants)
 					affecting.take_external_damage(rand(30,50))
 					affecting.implants -= card
-					H.visible_message(SPAN_DANGER("\The [src] explodes out of \the [H]'s [affecting.name] in a shower of gore!"))
+					H.visible_message(
+						SPAN_DANGER("\The [src] explodes out of \the [H]'s [affecting.name] in a shower of gore!"),
+						SPAN_DANGER("\The [src] explodes out of your [affecting.name] in a shower of gore!"),
+						exclude_mobs = list(src)
+					)
+					show_message(SPAN_DANGER("You explode out of \the [H]'s [affecting.name] in a shower of gore!"), VISIBLE_MESSAGE)
 					break
 		holder.drop_from_inventory(card)
 
@@ -199,8 +208,10 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	card.forceMove(src)
 	card.screen_loc = null
 	is_in_card = FALSE
-	var/turf/T = get_turf(src)
-	if(istype(T)) T.visible_message("<b>[src]</b> folds outwards, expanding into a mobile form.")
+	visible_message(
+		"<b>[src]</b> folds outwards, expanding into a mobile form.",
+		"You fold outwards, expanding into a mobile form."
+	)
 
 /mob/living/silicon/pai/verb/fold_up()
 	set category = "pAI Commands"
@@ -240,7 +251,11 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	is_in_card = TRUE
 	var/turf/T = get_turf(src)
 	if(istype(T))
-		T.visible_message("<b>[src]</b> neatly folds inwards, compacting down to a rectangular card.")
+		T.visible_message(
+			"<b>[src]</b> neatly folds inwards, compacting down to a rectangular card.",
+			exclude_mobs = list(src)
+		)
+		show_message("You neatly fold inwards, compacting down to a rectangular card.", VISIBLE_MESSAGE)
 
 /mob/living/silicon/pai/lay_down()
 	// Pass lying down or getting up to our pet human, if we're in a rig.
@@ -260,22 +275,42 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 	if(card && user.a_intent == I_HELP)
 		var/list/new_access = card.GetAccess()
 		idcard.access = new_access
-		visible_message(SPAN_NOTICE("[user] slides [W] across [src]."))
+		visible_message(
+			SPAN_NOTICE("[user] slides [W] across [src]."),
+			SPAN_NOTICE("[user] slides [W] across you."),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_NOTICE("You slide [W] across [src]."), VISIBLE_MESSAGE)
 		to_chat(src, SPAN_NOTICE("Your access has been updated!"))
 		return FALSE // don't continue processing click callstack.
 	if(W.force)
-		visible_message(SPAN_DANGER("[user] attacks [src] with [W]!"))
+		visible_message(
+			SPAN_DANGER("[user] attacks [src] with [W]!"),
+			SPAN_DANGER("[user] attacks you with [W]!"),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_DANGER("You attack [src] with [W]!"), VISIBLE_MESSAGE)
 		adjustBruteLoss(W.force)
 		updatehealth()
 	else
-		visible_message(SPAN_WARNING("[user] bonks [src] harmlessly with [W]."))
+		visible_message(
+			SPAN_WARNING("[user] bonks [src] harmlessly with [W]."),
+			SPAN_WARNING("[user] bonks you harmlessly with [W]."),
+			exclude_mobs = list(user)
+		)
+		user.show_message(SPAN_WARNING("You bonk [src] harmlessly with [W]."), VISIBLE_MESSAGE)
 
 	spawn(1)
 		if(stat != 2) fold()
 	return
 
 /mob/living/silicon/pai/attack_hand(mob/user as mob)
-	visible_message(SPAN_DANGER("[user] boops [src] on the head."))
+	visible_message(
+		SPAN_DANGER("[user] boops [src] on the head."),
+		SPAN_DANGER("[user] boops you on the head."),
+		exclude_mobs = list(user)
+	)
+	user.show_message(SPAN_DANGER("You boop [src] on the head."), VISIBLE_MESSAGE)
 	fold()
 
 // No binary for pAIs.
@@ -303,7 +338,7 @@ GLOBAL_LIST_INIT(possible_say_verbs, list(
 		return
 
 	fold()
-	visible_message("<b>[src]</b> fades away from the screen, the pAI device goes silent.")
+	visible_message("<b>[src]</b> fades away from the screen, the pAI device goes silent.", "You fade away from the screen, the pAI device going silent.")
 	card.removePersonality()
 	clear_client()
 

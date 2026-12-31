@@ -14,7 +14,7 @@
 /obj/structure/fireaxecabinet/attack_generic(mob/user, damage, attack_verb, wallbreaker)
 	attack_animation(user)
 	playsound(user, 'sounds/effects/Glasshit.ogg', 50, 1)
-	visible_message(SPAN_DANGER("[user] [attack_verb] \the [src]!"))
+	user.visible_message(SPAN_DANGER("[user] [attack_verb] \the [src]!"), SPAN_DANGER("You attack \the [src]!"))
 	if(damage_threshold > damage)
 		to_chat(user, SPAN_DANGER("Your strike is deflected by the reinforced glass!"))
 		return

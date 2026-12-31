@@ -279,4 +279,4 @@
 	playsound(target, 'sounds/magic/staff_healing.ogg', 50, FALSE, 14)
 	target.revive()
 	target.adjust_confusion(30)
-	target.visible_message(SPAN_WARNING("\The [target] rises once more!"))
+	target.visible_message(SPAN_WARNING("\The [target] rises once more!"), SPAN_WARNING("You rise once more!"))

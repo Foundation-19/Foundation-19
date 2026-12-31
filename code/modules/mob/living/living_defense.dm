@@ -49,7 +49,7 @@
 	var/obj/item/device/assembly/signaller/signaler = get_active_hand()
 	if(istype(signaler) && signaler.deadman)
 		log_and_message_staff("has triggered a signaler deadman's switch")
-		visible_message(SPAN_WARNING("[src] triggers their deadman's switch!"))
+		visible_message(SPAN_WARNING("[src] triggers their deadman's switch!"), SPAN_WARNING("You trigger your deadman's switch!"))
 		signaler.signal()
 
 	//Armor
@@ -147,7 +147,14 @@
 	var/weapon_mention
 	if(I.attack_message_name())
 		weapon_mention = " with [I.attack_message_name()]"
-	visible_message(SPAN_DANGER("\The [src] has been [I.attack_verb.len? pick(I.attack_verb) : "attacked"][weapon_mention] by \the [user]!"))
+	var/used_verb = I.attack_verb.len ? pick(I.attack_verb) : "attacked"
+	visible_message(
+		SPAN_DANGER("\The [src] has been [used_verb][weapon_mention] by \the [user]!"),
+		SPAN_DANGER("You have been [used_verb][weapon_mention] by [user == src ? "yourself" : "\the [user]"]!"),
+		exclude_mobs = user == src ? null : list(user)
+	)
+	if(user != src)
+		user.show_message(SPAN_DANGER("You have [used_verb] \the [src][weapon_mention]!"), VISIBLE_MESSAGE)
 
 	. = standard_weapon_hit_effects(I, user, effective_force, hit_zone)
 	hit_twitch(src)
@@ -180,7 +187,12 @@
 				Weaken(rand(2, 4))
 			if(M.skill_fail_prob(SKILL_HAULING, 100))
 				M.Weaken(rand(3, 6))
-		M.visible_message(SPAN_DANGER("\The [M] collides with \the [src]!"))
+		M.visible_message(
+			SPAN_DANGER("\The [M] collides with \the [src]!"),
+			SPAN_DANGER("You collide with \the [src]!"),
+			exclude_mobs = list(src)
+		)
+		show_message(SPAN_DANGER("\The [M] collides with you!"), VISIBLE_MESSAGE)
 
 	if (!aura_check(AURA_TYPE_THROWN, AM, TT))
 		return
@@ -193,10 +205,10 @@
 		var/miss_chance = max(15*(TT.dist_travelled-2),0)
 
 		if (prob(miss_chance))
-			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"))
+			visible_message(SPAN_NOTICE("\The [O] misses [src] narrowly!"), SPAN_NOTICE("\The [O] misses you narrowly!"))
 			return
 
-		visible_message(SPAN_WARNING("\The [src] has been hit by \the [O]."))
+		visible_message(SPAN_WARNING("\The [src] has been hit by \the [O]."), SPAN_WARNING("You have been hit by \the [O]."))
 		if(isitem(O))
 			var/obj/item/thrown_item = O
 			thrown_item.PlayThrownHitSound(src)
@@ -243,7 +255,7 @@
 
 //This is called when the mob is thrown into a dense turf
 /mob/living/proc/turf_collision(turf/T, speed)
-	visible_message(SPAN_DANGER("[src] slams into \the [T]"))
+	visible_message(SPAN_DANGER("[src] slams into \the [T]"), SPAN_DANGER("You slam into \the [T]"))
 	playsound(T, 'sounds/effects/bangtaper.ogg', 50, 1, 1)//so it plays sounds on the turf instead, makes for awesome carps to hull collision and such
 	apply_damage(speed*2, BRUTE)
 
@@ -271,7 +283,13 @@
 	adjustBruteLoss(damage)
 	admin_attack_log(user, src, "Attacked", "Was attacked", "attacked")
 
-	visible_message(SPAN_DANGER("\The [user] has [attack_message] \the [src]"))
+	visible_message(
+		SPAN_DANGER("\The [user] has [attack_message] \the [src]"),
+		SPAN_DANGER("\The [user] has [attack_message] you"),
+		exclude_mobs = user == src ? null : list(user)
+	)
+	if(user != src)
+		user.show_message(SPAN_DANGER("You have [attack_message] \the [src]"), VISIBLE_MESSAGE)
 	user.do_attack_animation(src)
 	spawn(1) updatehealth()
 

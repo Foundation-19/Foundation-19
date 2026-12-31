@@ -133,7 +133,7 @@
 	if(accepting_refs && proximity)
 		var/datum/integrated_io/O = outputs[1]
 		O.data = weakref(target)
-		visible_message(SPAN_NOTICE("[user] slides \a [src]'s over \the [target]."))
+		user.visible_message(SPAN_NOTICE("[user] slides \a [src]'s over \the [target]."), SPAN_NOTICE("You slide \a [src]'s over \the [target]."))
 		to_chat(user, "<span class='notice'>You set \the [src]'s memory to a reference to [O.display_data(O.data)].  The ref scanner is \
 		now off.</span>")
 		accepting_refs = FALSE

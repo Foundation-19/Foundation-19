@@ -391,7 +391,11 @@
 		return 0
 	spawn(0)
 		throw_item.throw_at(target,16,3)
-	src.visible_message(SPAN_WARNING("[src] launches [throw_item.name] at [target.name]!"))
+	visible_message(
+		SPAN_WARNING("[src] launches [throw_item.name] at [target.name]!"),
+		exclude_mobs = list(target)
+	)
+	target.show_message(SPAN_WARNING("[src] launches [throw_item.name] at you!"), VISIBLE_MESSAGE)
 	update_icon()
 	return 1
 

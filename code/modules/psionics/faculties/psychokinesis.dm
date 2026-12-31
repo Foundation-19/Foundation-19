@@ -78,7 +78,7 @@
 			var/obj/item/psychic_power/telekinesis/tk = new(user)
 			if(tk.set_focus(target))
 				tk.sparkle()
-				user.visible_message(SPAN_NOTICE("\The [user] reaches out."))
+				user.visible_message(SPAN_NOTICE("\The [user] reaches out."), SPAN_NOTICE("You reach out."))
 				return tk
 	return FALSE
 
@@ -95,8 +95,10 @@
 		return FALSE
 	. = ..()
 	if(.)
-		user.visible_message(SPAN_DANGER("\The [user] thrusts outward, and the air shrieks with concussive force!"))
-		to_chat(user, SPAN_DANGER("You release a shockwave of raw force all around you!"))
+		user.visible_message(
+			SPAN_DANGER("\The [user] thrusts outward, and the air shrieks with concussive force!"),
+			SPAN_DANGER("You release a shockwave of raw force all around you!")
+		)
 		for(var/atom/movable/AM in orange(user, 2))
 			if(AM == user)
 				continue

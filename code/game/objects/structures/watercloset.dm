@@ -34,7 +34,10 @@
 		user.visible_message(SPAN_WARNING("\The [src] is already being unclogged."))
 		return
 	being_unclogged = TRUE
-	user.visible_message(SPAN_NOTICE("\The [user] strives valiantly to unclog \the [src] with \the [thing]!"))
+	user.visible_message(
+		SPAN_NOTICE("\The [user] strives valiantly to unclog \the [src] with \the [thing]!"),
+		SPAN_NOTICE("You strive valiantly to unclog \the [src] with \the [thing]!")
+	)
 	if(do_after(user, 6 SECONDS, src, bonus_percentage = 25, focus_sound = 'sounds/effects/plunger.ogg') && clogged > 0)
 		visible_message(SPAN_NOTICE("With a loud gurgle, \the [src] begins flowing more freely."))
 		playsound(loc, pick(SSfluids.gurgles), 100, 1)
@@ -118,7 +121,11 @@
 
 /obj/structure/hygiene/toilet/attack_hand(mob/living/user)
 	if(swirlie)
-		usr.visible_message(SPAN_DANGER("[user] slams the toilet seat onto [swirlie.name]'s head!"), SPAN_NOTICE("You slam the toilet seat onto [swirlie.name]'s head!"), "You hear reverberating porcelain.")
+		if(user == swirlie) // a grab can be on yourself~
+			user.visible_message(SPAN_DANGER("\The [user] slams the toilet seat onto their own head!"), SPAN_DANGER("You slam the toilet seat onto your own head!"))
+		else
+			user.visible_message(SPAN_DANGER("\The [user] slams the toilet seat onto \the [swirlie]'s head!"), SPAN_DANGER("You slam the toilet seat onto \the [swirlie]'s head!"), blind_message = "You hear reverberating porcelain.", exclude_mobs = list(swirlie))
+			swirlie.show_message(SPAN_DANGER("\The [user] slams the toilet seat onto your head!"), VISIBLE_MESSAGE, "You hear reverberating porcelain.", AUDIBLE_MESSAGE)
 		swirlie.adjustBruteLoss(8)
 		return
 
@@ -161,14 +168,29 @@
 				to_chat(user, SPAN_WARNING("\The [GM] needs to be on the toilet."))
 				return
 			if(open && !swirlie)
-				user.visible_message(SPAN_DANGER("\The [user] starts jamming \the [GM]'s face into \the [src]!"))
+				user.visible_message(
+					SPAN_DANGER("\The [user] starts jamming \the [GM]'s face into \the [src]!"),
+					SPAN_DANGER("You start jamming \the [GM]'s face into \the [src]!"),
+					exclude_mobs = list(GM)
+				)
+				GM.show_message(SPAN_DANGER("\The [user] starts jamming your face into \the [src]!"), VISIBLE_MESSAGE)
 				swirlie = GM
 				if(do_after(user, 3 SECONDS, src))
-					user.visible_message(SPAN_DANGER("\The [user] gives [GM.name] a swirlie!"))
+					user.visible_message(
+						SPAN_DANGER("\The [user] gives [GM.name] a swirlie!"),
+						SPAN_DANGER("You give [GM.name] a swirlie!"),
+						exclude_mobs = list(GM)
+					)
+					GM.show_message(SPAN_DANGER("\The [user] gives you a swirlie!"), VISIBLE_MESSAGE)
 					GM.adjustOxyLoss(5)
 				swirlie = null
 			else
-				user.visible_message(SPAN_DANGER("\The [user] slams [GM.name] into the [src]!"), SPAN_NOTICE("You slam [GM.name] into the [src]!"))
+				user.visible_message(
+					SPAN_DANGER("\The [user] slams [GM.name] into \the [src]!"),
+					SPAN_NOTICE("You slam [GM.name] into \the [src]!"),
+					exclude_mobs = list(GM)
+				)
+				GM.show_message(SPAN_DANGER("\The [user] slams you into \the [src]!"), VISIBLE_MESSAGE)
 				GM.adjustBruteLoss(8)
 
 	if(cistern && !istype(user,/mob/living/silicon/robot)) //STOP PUTTING YOUR MODULES IN THE TOILET.
@@ -202,7 +224,11 @@
 			if(!GM.loc == get_turf(src))
 				to_chat(user, SPAN_WARNING("[GM.name] needs to be on the urinal."))
 				return
-			user.visible_message(SPAN_DANGER("[user] slams [GM.name] into the [src]!"))
+			if(user == GM) // a grab can be on yourself~
+				user.visible_message(SPAN_DANGER("\The [user] slams into \the [src]!"), SPAN_DANGER("You slam yourself into \the [src]!"))
+			else
+				user.visible_message(SPAN_DANGER("\The [user] slams \the [GM] into \the [src]!"), SPAN_DANGER("You slam \the [GM] into \the [src]!"), exclude_mobs = list(GM))
+				GM.show_message(SPAN_DANGER("\The [user] slams you into \the [src]!"), VISIBLE_MESSAGE)
 			GM.adjustBruteLoss(8)
 	. = ..()
 
@@ -365,7 +391,7 @@
 		to_chat(usr, SPAN_WARNING("\The [thing] is empty."))
 		return
 	// Clear the vessel.
-	visible_message(SPAN_NOTICE("\The [usr] tips the contents of \the [thing] into \the [src]."))
+	usr.visible_message(SPAN_NOTICE("\The [usr] tips the contents of \the [thing] into \the [src]."), SPAN_NOTICE("You tip the contents of \the [thing] into \the [src]."))
 	thing.reagents.clear_reagents()
 	thing.update_icon()
 
@@ -433,9 +459,7 @@
 					R.cell.charge -= 20
 				else
 					B.deductcharge(B.hitcost)
-				user.visible_message( \
-					SPAN_DANGER("[user] was stunned by \his wet [O]!"), \
-					SPAN_USERDANGER("[user] was stunned by \his wet [O]!"))
+				user.visible_message(SPAN_DANGER("[user] was stunned by \his wet [O]!"), SPAN_DANGER("You are stunned by your wet [O]!"))
 				return 1
 	else if(istype(O, /obj/item/mop))
 		O.reagents.add_reagent(/datum/reagent/water, 5)
@@ -530,7 +554,7 @@
 	if (usr.incapacitated())
 		return
 	if(sheets > 0)
-		visible_message("\The [usr] tears a sheet from \the [src].", "You tear a sheet from \the [src].")
+		usr.visible_message("\The [usr] tears a sheet from \the [src].", "You tear a sheet from \the [src].")
 		var/obj/item/paper/crumpled/bog/C =  new(loc)
 		usr.put_in_hands(C)
 		sheets--
@@ -563,7 +587,7 @@
 	else
 		playsound(src.loc, 'sounds/effects/closet_close.ogg', 20, 1)
 
-	user.visible_message(SPAN_NOTICE("\The [user] has [open ? "opened" : "closed"] the faucet."))
+	user.visible_message(SPAN_NOTICE("\The [user] has [open ? "opened" : "closed"] the faucet."), SPAN_NOTICE("You [open ? "open" : "close"] the faucet."))
 	update_icon()
 
 /obj/structure/hygiene/faucet/on_update_icon()
@@ -1145,7 +1169,7 @@
 	if(istype(I, /obj/item/fish_feed))
 		for(var/obj/item/fish/F in contents)
 			F.on_feeding()
-		visible_message(SPAN_NOTICE("\The [user] feeds the fish in \the [src]."))
+		user.visible_message(SPAN_NOTICE("\The [user] feeds the fish in \the [src]."), SPAN_NOTICE("You feed the fish in \the [src]."))
 		return TRUE
 	return ..()
 
@@ -1165,7 +1189,7 @@
 			var/new_fluid = tgui_input_list(user, "Choose the aquarium fluid.", "Aquarium Fluid", fluid_types, fluid_type)
 			if(new_fluid in fluid_types)
 				fluid_type = new_fluid
-				visible_message(SPAN_NOTICE("\The [user] fills \the [src] with [fluid_type]."))
+				user.visible_message(SPAN_NOTICE("\The [user] fills \the [src] with [fluid_type]."), SPAN_NOTICE("You fill \the [src] with [fluid_type]."))
 				update_icon()
 		if("Set temperature")
 			var/input = tgui_input_text(user, "Set temperature in Kelvin ([min_fluid_temp] - [max_fluid_temp] K).", "Aquarium Temperature", "[fluid_temp]", 6)

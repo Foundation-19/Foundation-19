@@ -512,8 +512,12 @@ GLOBAL_LIST_EMPTY(available_ai_shells)
 			adjustBruteLoss(-30)
 			updatehealth()
 			add_fingerprint(user)
-			for(var/mob/O in viewers(user, null))
-				O.show_message(text(SPAN_WARNING("[user] has fixed some of the dents on [src]!")), 1)
+			user.visible_message(
+				SPAN_WARNING("[user] has fixed some of the dents on [src]!"),
+				SPAN_WARNING("You have fixed some of the dents on [src]!"),
+				exclude_mobs = list(src)
+			)
+			show_message(SPAN_WARNING("[user] has fixed some of the dents on you!"), VISIBLE_MESSAGE)
 		else
 			to_chat(user, "Need more welding fuel!")
 			return
@@ -527,13 +531,23 @@ GLOBAL_LIST_EMPTY(available_ai_shells)
 			user.setClickCooldown(CLICK_CD_ATTACK)
 			adjustFireLoss(-30)
 			updatehealth()
-			for(var/mob/O in viewers(user, null))
-				O.show_message(text(SPAN_WARNING("[user] has fixed some of the burnt wires on [src]!")), 1)
+			user.visible_message(
+				SPAN_WARNING("[user] has fixed some of the burnt wires on [src]!"),
+				SPAN_WARNING("You have fixed some of the burnt wires on [src]!"),
+				exclude_mobs = src == user ? null : list(src)
+			)
+			if(src != user)
+				show_message(SPAN_WARNING("[user] has fixed some of your burnt wires!"), VISIBLE_MESSAGE)
 
 	else if(isCrowbar(W) && user.a_intent != I_HURT)	// crowbar means open or close the cover - we all know what a crowbar is by now
 		if(opened)
 			if(cell)
-				user.visible_message(SPAN_NOTICE("\The [user] begins clasping shut \the [src]'s maintenance hatch."), SPAN_NOTICE("You begin closing up \the [src]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] begins clasping shut \the [src]'s maintenance hatch."),
+					SPAN_NOTICE("You begin closing up \the [src]."),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_NOTICE("\The [user] begins clasping shut your maintenance hatch."), VISIBLE_MESSAGE)
 				if(do_after(user, 6 SECONDS, src, bonus_percentage = 25))
 					to_chat(user, SPAN_NOTICE("You close \the [src]'s maintenance hatch."))
 					opened = FALSE
@@ -545,7 +559,12 @@ GLOBAL_LIST_EMPTY(available_ai_shells)
 					to_chat(user, "\The [src] has no brain to remove.")
 					return
 
-				user.visible_message(SPAN_NOTICE("\The [user] begins ripping [mmi] from [src]."), SPAN_NOTICE("You jam the crowbar into the robot and begin levering [mmi]."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] begins ripping [mmi] from [src]."),
+					SPAN_NOTICE("You jam the crowbar into the robot and begin levering [mmi]."),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_NOTICE("\The [user] begins ripping [mmi] from you."), VISIBLE_MESSAGE)
 				if(do_after(user, 6 SECONDS, src, bonus_percentage = 25))
 					dismantle(user)
 
@@ -578,7 +597,12 @@ GLOBAL_LIST_EMPTY(available_ai_shells)
 			if(locked)
 				to_chat(user, "The cover is locked and cannot be opened.")
 			else
-				user.visible_message(SPAN_NOTICE("\The [user] begins prying open \the [src]'s maintenance hatch."), SPAN_NOTICE("You start opening \the [src]'s maintenance hatch."))
+				user.visible_message(
+					SPAN_NOTICE("\The [user] begins prying open \the [src]'s maintenance hatch."),
+					SPAN_NOTICE("You start opening \the [src]'s maintenance hatch."),
+					exclude_mobs = list(src)
+				)
+				show_message(SPAN_NOTICE("\The [user] begins prying open your maintenance hatch."), VISIBLE_MESSAGE)
 				if(do_after(user, 6 SECONDS, src, bonus_percentage = 25))
 					to_chat(user, SPAN_NOTICE("You open \the [src]'s maintenance hatch."))
 					opened = TRUE
