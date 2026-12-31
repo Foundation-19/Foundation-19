@@ -351,8 +351,13 @@
 	scan_time = 0.5 SECONDS
 	exact = TRUE
 
+/obj/item/mining_scanner/advanced/get_click_hints(mob/user)
+	. = ..()
+	LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Set range")
+
 /obj/item/mining_scanner/advanced/AltClick(mob/user)
-	change_size()
+	if(Adjacent(user))
+		change_size()
 
 /obj/item/mining_scanner/advanced/verb/change_size()
 	set name = "Set Scanner Range"

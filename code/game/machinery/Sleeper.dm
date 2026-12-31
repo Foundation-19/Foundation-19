@@ -267,6 +267,11 @@
 		O.dropInto(loc)
 	toggle_filter()
 
+/obj/machinery/sleeper/get_click_hints(mob/user)
+	. = ..()
+	if(occupant)
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, "Eject the occupant")
+
 /obj/machinery/sleeper/AltClick(mob/user)
 	if(CanDefaultInteract(user))
 		go_out()

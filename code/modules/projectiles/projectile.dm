@@ -292,13 +292,18 @@
 
 //Used to change the direction of the projectile in flight.
 /obj/item/projectile/proc/redirect(new_x, new_y, atom/starting_loc, mob/new_firer=null, is_ricochet = FALSE)
-	var/turf/starting_turf = get_turf(src)
-	var/turf/new_target = locate(new_x, new_y, src.z)
+	var/turf/starting_turf = get_turf(starting_loc) || get_turf(src)
+	var/turf/new_target = locate(clamp(new_x, 1, world.maxx), clamp(new_y, 1, world.maxy), z)
+	if(!starting_turf || !new_target)
+		return
 
+	starting = starting_turf // range, accuracy and shield arcs count from the bounce
 	original = new_target
 	if(new_firer)
-		firer = src
-	var/new_Angle = Atan2(starting_turf, new_target)
+		firer = new_firer
+	if(hitscan && trajectory)
+		store_hitscan_collision(trajectory.copy_to()) // the drawn beam bends here
+	var/new_Angle = get_projectile_angle(starting_turf, new_target)
 	if(is_ricochet) // Add some dispersion.
 		new_Angle += (rand(-5,5) * 5)
 	setAngle(new_Angle)
@@ -357,6 +362,11 @@
 			target_mob.visible_message(SPAN_NOTICE("\The [src] misses [target_mob] narrowly!"))
 			if(LAZYLEN(miss_sounds))
 				playsound(target_mob.loc, pick(miss_sounds), 60, 1)
+			if(!nodamage && target_mob.client && target_mob.stat == CONSCIOUS)
+				// its own category; clearing it can't wipe the real oxygen overlay
+				target_mob.overlay_fullscreen("near_miss", /atom/movable/screen/fullscreen/oxy, 5)
+				addtimer(CALLBACK(target_mob, TYPE_PROC_REF(/mob, clear_fullscreen), "near_miss", 0.5 SECONDS), 0.5 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE)
+				shake_camera(target_mob, 3, 1)
 		return FALSE
 
 	//hit messages
@@ -406,7 +416,7 @@
 		if(istype(A, /mob/living))
 			//if they have a neck grab on someone, that person gets hit instead
 			var/obj/item/grab/G = locate() in M
-			if(G?.shield_assailant())
+			if(G?.shield_assailant() && (get_dir(M, starting) & M.dir)) // the hostage is held in front; shots from the side or behind reach the holder
 				visible_message(SPAN_DANGER("\The [M] uses [G.affecting] as a shield!"))
 				if(Bump(G.affecting, forced=1))
 					return //If Bump() returns 0 (keep going) then we continue on to attack M.

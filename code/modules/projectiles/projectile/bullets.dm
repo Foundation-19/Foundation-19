@@ -30,7 +30,7 @@
 
 /obj/item/projectile/bullet/attack_mob(mob/living/target_mob, distance, miss_modifier)
 	last_blocked = 0
-	if(penetrating > 0 && damage > 20 && prob(damage))
+	if(penetrating > 0 && damage > 20 && prob(damage * 0.25 + max(armor_penetration, 0))) // armor penetration carries a round through a body, damage only helps
 		mob_passthrough_check = 1
 	else
 		mob_passthrough_check = 0

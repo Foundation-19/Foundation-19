@@ -44,7 +44,7 @@ Bonus
 		unsafe = TRUE
 	if(A.properties["resistance"] >= 10)
 		power = 3
-	if(A.properties["stage_speed"] >= 8)
+	if(A.properties["stage_rate"] >= 8)
 		dehydrate = TRUE
 
 /datum/symptom/fever/Activate(datum/disease/advance/A)
@@ -71,5 +71,5 @@ Bonus
 /datum/symptom/fever/proc/SetBodyTemp(mob/living/carbon/human/H, datum/disease/advance/A)
 	var/change_limit = H.species.heat_level_2
 	if(unsafe) // when unsafe the fever can go to the heat_level_3
-		change_limit += H.species.heat_level_3
+		change_limit = H.species.heat_level_3
 	H.bodytemperature = min(H.bodytemperature + 5 * power * A.stage, change_limit)

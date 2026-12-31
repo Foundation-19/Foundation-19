@@ -119,6 +119,11 @@
 
 	return TRUE
 
+/obj/structure/table/get_click_hints(mob/user)
+	. = ..()
+	if(flipped > 0 || (!flipped && !reinforced))
+		LAZYSET(., SCREENTIP_CONTEXT_CTRL_LMB, flipped ? "Set upright" : "Flip over")
+
 /obj/structure/table/CtrlClick()
 	if(usr && usr.Adjacent(src))
 		if(!flipped)

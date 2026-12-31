@@ -112,6 +112,8 @@
 
 	var/atom/movable/machine_visual //machine that is currently applying visual effects to this mob.
 	var/shock_stage
+	/// Highest shock_stage whose one-time effects already played. Follows shock_stage down 10 behind, so pain hovering at a limit can't repeat them.
+	var/shock_stage_shown = 0
 
 	var/obj/item/grab/current_grab_type 	// What type of grab they use when they grab someone.
 

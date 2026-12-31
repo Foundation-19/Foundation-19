@@ -854,7 +854,7 @@
 	desc = "A modification that modulates the beam into a lethal electrical arc."
 	projectile = /obj/item/projectile/beam/stun/shock
 	icon_state = "tesla"
-	firing_sound = 'sounds/magic/LightningShock.ogg'
+	firing_sound = 'sounds/magic/lightningshock.ogg'
 
 /obj/item/laser_components/modulator/pulse
 	name = "pulse modulator"

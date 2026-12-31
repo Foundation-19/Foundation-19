@@ -29,6 +29,9 @@
 			to_chat(H, SPAN_WARNING("You can't use your hand."))
 			return
 
+	if(M.a_intent == I_HURT && M.refuses_self_harm(src))
+		return TRUE
+
 	..()
 	remove_cloaking_source(species)
 

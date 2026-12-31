@@ -16,6 +16,25 @@
 	C.toggle_throw_mode()
 	return TRUE
 
+/datum/keybinding/carbon/hold_throw_mode
+	hotkey_keys = list("Unbound")
+	classic_keys = list("Unbound")
+	name = "hold_throw_mode"
+	full_name = "Hold Throw Mode"
+	description = "Throw mode is on while you hold this and off when you let go"
+
+// slimes can't throw.
+/datum/keybinding/carbon/hold_throw_mode/can_use(client/user)
+	return ..() && !isslime(user.mob)
+
+/datum/keybinding/carbon/hold_throw_mode/down(client/user)
+	user.mob.throw_mode_on()
+	return TRUE
+
+/datum/keybinding/carbon/hold_throw_mode/up(client/user)
+	user.mob.throw_mode_off()
+	return TRUE
+
 /datum/keybinding/carbon/select_help_intent
 	hotkey_keys = list("1")
 	classic_keys = list("Unbound")

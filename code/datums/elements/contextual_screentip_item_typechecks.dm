@@ -29,7 +29,7 @@
 
 	for(var/item_path in item_paths_to_contexts)
 		if(istype(held_item, item_path))
-			context += item_paths_to_contexts[item_path]
+			context[SCREENTIP_CONTEXT_LMB] = item_paths_to_contexts[item_path]
 			return CONTEXTUAL_SCREENTIP_SET
 
 	return 0

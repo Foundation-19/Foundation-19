@@ -198,7 +198,12 @@
 /obj/item/storage/secure/safe/attack_hand(mob/user as mob)
 	return attack_self(user)
 
-/obj/item/storage/secure/AltClick(/mob/user)
+/obj/item/storage/secure/get_click_hints(mob/user)
+	. = ..()
+	if(locked && .)
+		. -= SCREENTIP_CONTEXT_ALT_LMB
+
+/obj/item/storage/secure/AltClick(mob/user)
 	if (locked)
 		return
 	return ..()

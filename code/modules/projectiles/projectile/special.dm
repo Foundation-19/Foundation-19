@@ -175,13 +175,15 @@
 	icon_state = "venom"
 	damage = 5 //most damage is in the reagent
 	damage_type = TOX
-	damage_flags = 0
+	damage_flags = DAM_BIO
+	armor_penetration = ARMOR_BIO_MINOR // soaks through a uniform, it takes real protection to stop it
 
 /obj/item/projectile/venom/on_hit(atom/target, blocked, def_zone)
 	. = ..()
+	if(!.)
+		return
 	var/mob/living/L = target
-	if(L.reagents)
-		L.reagents.add_reagent(/datum/reagent/toxin/venom, 5)
+	L.reagents?.add_reagent(/datum/reagent/toxin/venom, 5 * blocked_mult(blocked)) // only what gets past the suit or shield
 
 /obj/item/projectile/hotgas
 	name = "gas vent"

@@ -119,17 +119,27 @@
 		last_reason = "high temperature detected"
 		return last_reason
 
+	for(var/obj/effect/scp457_fire/flame as anything in GLOB.scp457_fires)
+		if(flame.z == T.z && get_dist(T, flame) <= coverage_radius)
+			last_reason = "open flame in coverage area"
+			return last_reason
+
 	var/hot_threshold = trigger_temperature + 100
+	// Tiles in one zone share the same air; each zone only needs one check
+	var/list/checked_zones = list()
 	var/low_x = max(T.x - coverage_radius, 1)
 	var/high_x = min(T.x + coverage_radius, world.maxx)
 	var/low_y = max(T.y - coverage_radius, 1)
 	var/high_y = min(T.y + coverage_radius, world.maxy)
 	for(var/turf/NT in block(locate(low_x, low_y, T.z), locate(high_x, high_y, T.z)))
-		if(locate(/obj/effect/scp457_fire) in NT)
-			last_reason = "open flame in coverage area"
-			return last_reason
 		if(!istype(NT, /turf/simulated) || NT.blocks_air)
 			continue
+		var/turf/simulated/simulated_turf = NT
+		var/zone/turf_zone = simulated_turf.zone
+		if(turf_zone && !turf_zone.invalid)
+			if(turf_zone in checked_zones)
+				continue
+			checked_zones += turf_zone
 		var/datum/gas_mixture/NT_env = NT.return_air()
 		if(NT_env && NT_env.temperature >= hot_threshold)
 			last_reason = "adjacent fire conditions"

@@ -978,6 +978,7 @@
 	if(status_flags & GODMODE)	return 0	//godmode
 	if(!can_feel_pain())
 		shock_stage = 0
+		shock_stage_shown = 0
 		if(mood_datum)
 			mood_datum.clear_mood_event(MOOD_CATEGORY_PAIN)
 		return
@@ -1011,22 +1012,27 @@
 		if(traumatic_shock < 0.25 * shock_stage)
 			recovery++
 		shock_stage = max(shock_stage - recovery, 0)
+		shock_stage_shown = min(shock_stage_shown, shock_stage + 10)
 		return
+
+	// Lost limbs and overkill hits jump the stage by any amount; compare with the last one shown instead of waiting for an exact number.
+	var/shown = shock_stage_shown
+	shock_stage_shown = max(shown, shock_stage)
 	if(stat) return 0
 
-	if(shock_stage == 10)
+	if(shown < 10 && shock_stage >= 10)
 		// Please be very careful when calling custom_pain() from within code that relies on pain/trauma values. There's the
 		// possibility of a feedback loop from custom_pain() being called with a positive power, incrementing pain on a limb,
 		// which triggers this proc, which calls custom_pain(), etc. Make sure you call it with nohalloss = TRUE in these cases!
 		custom_pain("[pick("It hurts so much", "You really need some painkillers", "Dear god, the pain")]!", 10, nohalloss = TRUE)
 
 	if(shock_stage >= 30)
-		if(shock_stage == 30) visible_message("<b>[src]</b> is having trouble keeping \his eyes open.")
+		if(shown < 30) visible_message("<b>[src]</b> is having trouble keeping \his eyes open.")
 		if(prob(30))
 			set_eye_blur_if_lower(3 SECONDS)
 			set_stutter_if_lower(5 SECONDS)
 
-	if(shock_stage == 40)
+	if(shown < 40 && shock_stage >= 40)
 		custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", 40, nohalloss = TRUE)
 
 	// Pain alone wears someone down and can drop them for a few seconds now and then; a stopped heart makes the falls,
@@ -1036,7 +1042,9 @@
 	if(should_have_organ(BP_HEART) && heart)
 		heart_stopped = !heart.pulse
 	if (shock_stage >= 60)
-		if(heart_stopped && shock_stage == 60) visible_message("<b>[src]</b>'s body becomes limp.")
+		if(shown < 60)
+			visible_message("<b>[src]</b>'s body becomes limp.")
+			Weaken(4)
 		if (prob(2))
 			custom_pain("[pick("The pain is excruciating", "Please, just end the pain", "Your whole body is going numb")]!", shock_stage, nohalloss = TRUE)
 			Weaken(heart_stopped ? 10 : 4)
@@ -1051,7 +1059,7 @@
 			custom_pain("[pick("You black out", "You feel like you could die any moment now", "You're about to lose consciousness")]!", shock_stage, nohalloss = TRUE)
 			Paralyse(heart_stopped ? 5 : 3)
 
-	if(shock_stage == 150)
+	if(shown < 150 && shock_stage >= 150)
 		visible_message("<b>[src]</b> can no longer stand, collapsing!")
 		Weaken(heart_stopped ? 20 : 10)
 

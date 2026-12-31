@@ -1,5 +1,16 @@
 #define SCREENTIP_LAYER 9999
 
+// What to call each click in a hint; also the order hints are listed in.
+GLOBAL_LIST_INIT(click_hint_labels, list(
+	SCREENTIP_CONTEXT_LMB = "LMB",
+	SCREENTIP_CONTEXT_RMB = "RMB",
+	SCREENTIP_CONTEXT_ALT_LMB = "Alt-click",
+	SCREENTIP_CONTEXT_CTRL_LMB = "Ctrl-click",
+	SCREENTIP_CONTEXT_SHIFT_LMB = "Shift-click",
+	SCREENTIP_CONTEXT_CTRL_SHIFT_LMB = "Ctrl-Shift-click",
+	SCREENTIP_CONTEXT_CTRL_ALT_LMB = "Ctrl-Alt-click"
+))
+
 /atom/movable/screen/screentip
 	icon = null
 	icon_state = null

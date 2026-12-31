@@ -18,6 +18,11 @@
 	interact_sounds = list(SFX_KEYBOARD, SFX_KEYSTROKE)
 	interact_sound_volume = 20
 
+/obj/item/modular_computer/laptop/get_click_hints(mob/user)
+	. = ..()
+	if(isturf(loc))
+		LAZYSET(., SCREENTIP_CONTEXT_ALT_LMB, anchored ? "Close the lid" : "Open the lid")
+
 /obj/item/modular_computer/laptop/AltClick(mob/living/carbon/user)
 	// We need to be close to it to open it
 	if((!in_range(src, user)) || user.stat || user.restrained())

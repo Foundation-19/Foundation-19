@@ -73,9 +73,10 @@
 		return 0
 	if(M == buckled_mob)
 		return 0
-	if (M.grabbed_by.len)
-		to_chat(user, SPAN_WARNING("\The [M] is being grabbed and cannot be buckled."))
-		return FALSE
+	for(var/obj/item/grab/G in M.grabbed_by)
+		if(G.assailant != user || M == user)
+			to_chat(user, SPAN_WARNING("\The [M] is being grabbed and cannot be buckled."))
+			return FALSE
 	if (!M.can_be_buckled)
 		to_chat(user, SPAN_WARNING("\The [M] cannot be buckled."))
 		return FALSE
@@ -89,6 +90,9 @@
 
 	. = buckle_mob(M)
 	if(.)
+		// only the user's own holds get past the check above; the straps take over from here
+		for(var/obj/item/grab/G in M.grabbed_by)
+			qdel(G)
 		if(M == user)
 			M.visible_message(\
 				SPAN_NOTICE("\The [M.name] buckles themselves to \the [src]."),\
