@@ -1,26 +1,48 @@
 //Commonly used
+/turf/simulated/wall/prepainted
+	paint_color = COLOR_GUNMETAL
+
+/turf/simulated/wall/prepainted/Initialize(mapload)
+	. = ..(mapload, MATERIAL_STEEL)
+
+/turf/simulated/wall/r_wall/prepainted
+	paint_color = COLOR_GUNMETAL
+
 /turf/simulated/wall/r_wall
 	icon = 'icons/turf/walls/solid_wall_reinforced.dmi'
 	explosion_block = 4
 
 /turf/simulated/wall/r_wall/Initialize(mapload)
-	. = ..(mapload, wall_plating_material, wall_reinforcement_material)
-	SetName(initial(name))
-	desc = initial(desc)
+	. = ..(mapload, MATERIAL_PLASTEEL, MATERIAL_PLASTEEL) //3strong
 
-/turf/simulated/wall/r_wall/syndicate
+/turf/simulated/wall/r_wall/hull
 	name = "hull"
-	desc = "The armored hull of an ominous looking ship."
-	icon = 'icons/turf/walls/metal_wall.dmi'
-	explosion_block = 20
-	color = "#3a313a"
-	wall_plating_material = MATERIAL_OSMIUM_CARBIDE_PLASTEEL
-	wall_reinforcement_material = MATERIAL_IRON
-	rcd_deconstructible = FALSE
+	color = COLOR_SOL
 
-/turf/simulated/wall/r_wall/syndicate/Initialize(mapload)
-	. = ..()
-	icon = 'icons/turf/walls/metal_wall.dmi'
+/turf/simulated/wall/r_wall/hull/vox
+	initial_gas = list("nitrogen" = 101.38)
+	color = COLOR_GREEN_GRAY
+
+/turf/simulated/wall/prepainted
+	paint_color = COLOR_WALL_GUNMETAL
+/turf/simulated/wall/r_wall/prepainted
+	paint_color = COLOR_WALL_GUNMETAL
+
+/turf/simulated/wall/r_wall/hull/Initialize(mapload)
+	. = ..(mapload, )
+	paint_color = color
+	color = null //color is just for mapping
+	if(prob(40))
+		var/spacefacing = FALSE
+		for(var/direction in GLOB.cardinal)
+			var/turf/T = get_step(src, direction)
+			var/area/A = get_area(T)
+			if(A && (A.area_flags & AREA_FLAG_EXTERNAL))
+				spacefacing = TRUE
+				break
+		if(spacefacing)
+			var/bleach_factor = rand(10,50)
+			paint_color = adjust_brightness(paint_color, bleach_factor)
 	update_icon()
 
 /turf/simulated/wall/titanium
@@ -43,13 +65,29 @@
 /turf/simulated/wall/r_wall/rglass_wall/Initialize(mapload)
 	. = ..(mapload, MATERIAL_GLASS, MATERIAL_STEEL)
 
-/turf/simulated/wall/r_wall/indestructible/Initialize(mapload)
-	. = ..()
-	color = manual_wall_color
+/turf/simulated/wall/iron/Initialize(mapload)
+	. = ..(mapload, MATERIAL_IRON)
 
-/turf/simulated/wall/indestructible/Initialize(mapload, materialtype, rmaterialtype)
-	. = ..(mapload, MATERIAL_STEEL)
-	set_max_health(INFINITY)
+/turf/simulated/wall/uranium/Initialize(mapload)
+	. = ..(mapload, MATERIAL_URANIUM)
+
+/turf/simulated/wall/diamond/Initialize(mapload)
+	. = ..(mapload, MATERIAL_DIAMOND)
+
+/turf/simulated/wall/gold/Initialize(mapload)
+	. = ..(mapload, MATERIAL_GOLD)
+
+/turf/simulated/wall/silver/Initialize(mapload)
+	. = ..(mapload, MATERIAL_SILVER)
+
+/turf/simulated/wall/phoron/Initialize(mapload)
+	. = ..(mapload, MATERIAL_PHORON)
+
+/turf/simulated/wall/sandstone/Initialize(mapload)
+	. = ..(mapload, MATERIAL_SANDSTONE)
+
+/turf/simulated/wall/rutile/Initialize(mapload)
+	. = ..(mapload, MATERIAL_RUTILE)
 
 /turf/simulated/wall/wood
 
@@ -79,10 +117,22 @@
 /turf/simulated/wall/ironphoron/Initialize(mapload)
 	. = ..(mapload, MATERIAL_IRON,MATERIAL_PHORON)
 
-/turf/simulated/wall/indestructible/handle_death_change(new_death_state)
-	return
+/turf/simulated/wall/golddiamond/Initialize(mapload)
+	. = ..(mapload, MATERIAL_GOLD,MATERIAL_DIAMOND)
 
-/turf/simulated/wall/indestructible/dismantle_wall(devastated, explode, no_product)
+/turf/simulated/wall/silvergold/Initialize(mapload)
+	. = ..(mapload, MATERIAL_SILVER,MATERIAL_GOLD)
+
+/turf/simulated/wall/sandstonediamond/Initialize(mapload)
+	. = ..(mapload, MATERIAL_SANDSTONE,MATERIAL_DIAMOND)
+
+/turf/simulated/wall/crystal/Initialize(mapload)
+	. = ..(mapload, MATERIAL_CRYSTAL)
+
+/turf/simulated/wall/voxshuttle/Initialize(mapload)
+	. = ..(mapload, MATERIAL_VOX)
+
+/turf/simulated/wall/voxshuttle/attackby()
 	return
 
 /turf/simulated/wall/growth/Initialize(mapload)
@@ -110,4 +160,52 @@
 /turf/simulated/wall/cult/dismantle_wall()
 	GLOB.cult.remove_cultiness(CULTINESS_PER_TURF)
 	..()
+//Indestructible walls
 
+/turf/simulated/wall/r_wall/indestructible
+	name = "hyper-reinforced wall"
+	desc = "An extremely durable wall that cannot be damaged or dismantled."
+	explosion_block = 20
+	color = "#424242"
+	rcd_deconstructible = FALSE
+
+/turf/simulated/wall/r_wall/indestructible/Initialize(mapload)
+	. = ..()
+	. = ..(mapload, MATERIAL_STEEL)
+	set_max_health(INFINITY)
+
+/turf/simulated/wall/indestructible/can_damage_health(damage, damage_type)
+	SHOULD_CALL_PARENT(FALSE)
+	return FALSE
+
+/turf/simulated/wall/indestructible/burn(temperature)
+	return
+
+/turf/simulated/wall/indestructible/can_melt()
+	return FALSE
+
+/turf/simulated/wall/indestructible/melt()
+	return
+
+/turf/simulated/wall/indestructible/thermitemelt(mob/user)
+	return
+
+/turf/simulated/wall/indestructible/handle_death_change(new_death_state)
+	return
+
+/turf/simulated/wall/indestructible/dismantle_wall(devastated, explode, no_product)
+	return
+
+/turf/simulated/wall/indestructible/ChangeTurf(newtype)
+	if(newtype != type)
+		return
+	return ..()
+
+/turf/simulated/wall/r_wall/indestructible/central
+	stripe_color = "#486091"
+
+/turf/simulated/wall/r_wall/indestructible/train
+	name = "train hull"
+	desc = "The heavily armored hull of a industrial civilian train with SCP Foundation emblems and branding."
+	color = "#252525"
+	stripe_color = "#48914e"

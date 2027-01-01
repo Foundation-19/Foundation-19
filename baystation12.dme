@@ -3771,8 +3771,6 @@
 #include "code\modules\synthesized_instruments\real_instruments\Synthesizer\synthesizer.dm"
 #include "code\modules\synthesized_instruments\real_instruments\Trumpet\trumpet.dm"
 #include "code\modules\synthesized_instruments\real_instruments\Violin\violin.dm"
-#include "code\modules\tables\flipping.dm"
-#include "code\modules\tables\interactions.dm"
 #include "code\modules\tables\rack.dm"
 #include "code\modules\tables\table_frames.dm"
 #include "code\modules\tables\tables.dm"

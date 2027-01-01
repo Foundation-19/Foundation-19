@@ -290,6 +290,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/button/blast_door, 23)
 
 /obj/machinery/door/blast/regular/open
 	begins_closed = FALSE
+	icon_state = "pdoor0"
 
 // SUBTYPE: Shutters
 // Nicer looking, and also weaker, shutters. Found in kitchen and similar areas.
@@ -320,6 +321,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/button/blast_door, 23)
 
 /obj/machinery/door/blast/shutters/open
 	begins_closed = FALSE
+	icon_state = "shutter0"
 
 /obj/machinery/door/blast/shutters/attack_generic(mob/user, damage)
 	if(stat & BROKEN)

@@ -1003,7 +1003,7 @@
 	icon_state = "siding_thinplating_end"
 
 /obj/effect/floor_decal/siding/thinplating/light
-	color = COLOR_WHITE
+	color = "#e2e2e2"
 
 /obj/effect/floor_decal/siding/thinplating/light/corner
 	icon_state = "siding_thinplating_corner"
@@ -1052,7 +1052,7 @@
 	icon_state = "siding_wideplating_end"
 
 /obj/effect/floor_decal/siding/wideplating/light
-	color = COLOR_WHITE
+	color = "#e2e2e2"
 
 /obj/effect/floor_decal/siding/wideplating/light/corner
 	icon_state = "siding_wideplating_corner"

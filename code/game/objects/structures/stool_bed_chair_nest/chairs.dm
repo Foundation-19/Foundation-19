@@ -1,12 +1,3 @@
-/mob/proc/debug_buckle_state()
-	world.log << "========== BUCKLE DEBUG =========="
-	world.log << "MOVING: [moving]"
-	world.log << "BUCKLED: [buckled]"
-	world.log << "ANCHORED: [anchored]"
-	world.log << "BUCKLED OBJECT: [buckled ? buckled.type : "null"]"
-	world.log << "LOCATION: [loc]"
-	world.log << "=================================="
-
 /obj/structure/chair
 	name = "chair"
 	desc = "You sit in this, either by will or force."
@@ -35,6 +26,8 @@
 	if(!istype(material))
 		qdel(src)
 		return
+	if(prob(0.2))
+		SetName("tactical [name]")
 	update_icon()
 
 /obj/structure/chair/get_material()
@@ -43,6 +36,32 @@
 /obj/structure/chair/examine(mob/user)
 	. = ..()
 	. += SPAN_NOTICE("It's held together by a handful of bolts.")
+	if(!buckled_mob && can_buckle)
+		. += SPAN_NOTICE("While standing on \the [src], drag and drop yourself onto it to buckle in.")
+
+/obj/structure/chair/buckle_feedback(mob/living/M, mob/user)
+	if(M.restrained())
+		return ..()
+	if(M == user)
+		M.visible_message(\
+			SPAN_NOTICE("\The [M.name] sits down on \the [src]."),\
+			SPAN_NOTICE("You sit down on \the [src]."))
+	else
+		M.visible_message(\
+			SPAN_NOTICE("\The [user.name] sits \the [M.name] down on \the [src]."),\
+			SPAN_NOTICE("\The [user.name] sits you down on \the [src]."))
+
+/obj/structure/chair/unbuckle_feedback(mob/living/M, mob/user)
+	if(M.restrained())
+		return ..()
+	if(M == user)
+		M.visible_message(\
+			SPAN_NOTICE("\The [M.name] stands up from \the [src]."),\
+			SPAN_NOTICE("You stand up from \the [src]."))
+	else
+		M.visible_message(\
+			SPAN_NOTICE("\The [user.name] stands \the [M.name] up from \the [src]."),\
+			SPAN_NOTICE("\The [user.name] stands you up from \the [src]."))
 
 /obj/structure/chair/CanPass(atom/movable/mover, turf/target, height = 0, air_group = 0)
 	if(istype(mover) && mover.checkpass(PASS_FLAG_TABLE))
@@ -68,8 +87,7 @@
 		var/mob/living/affecting = G.affecting
 		user.visible_message(SPAN_NOTICE("[user] attempts to buckle [affecting] into \the [src]!"))
 		if(do_after(user, 3 SECONDS, src, bonus_percentage = 25))
-			if(user_buckle_mob(affecting, user))
-				qdel(G)
+			user_buckle_mob(affecting, user, TRUE) //we've already waited; this also releases the grab
 		return
 
 	if(istype(W, /obj/item/assembly/shock_kit))
@@ -137,53 +155,39 @@
 	if(!use_atom_color)
 		color = null
 
-	var/frame_cache_key = "[frame_state]-[material.name]-[frame_tint]-chair-[show_above_occupant]"
-
 	// Main frame sprite.
-	if(isnull(stool_cache[frame_cache_key]))
-		var/image/frame_image = image(icon, frame_state)
-		if(frame_tint)
-			frame_image.color = frame_tint
-		if(show_above_occupant)
-			frame_image.plane = MOB_PLANE
-			frame_image.layer = ABOVE_HUMAN_LAYER
-		stool_cache[frame_cache_key] = frame_image
-
-	add_overlay(stool_cache[frame_cache_key])
+	var/image/frame_image = image(icon, frame_state)
+	if(frame_tint)
+		frame_image.color = frame_tint
+	if(show_above_occupant)
+		frame_image.plane = MOB_PLANE
+		frame_image.layer = ABOVE_HUMAN_LAYER
+	add_overlay(frame_image)
 
 	// Independently colored padding.
 	if(padding_color)
-		var/padding_cache_key = "[base_icon]-padding-[padding_color]-chair-[show_above_occupant]"
-		if(isnull(stool_cache[padding_cache_key]))
-			var/image/padding_image = image(icon, "[base_icon]_padding")
-			padding_image.color = padding_color
-			if(show_above_occupant)
-				padding_image.plane = MOB_PLANE
-				padding_image.layer = ABOVE_HUMAN_LAYER
-			stool_cache[padding_cache_key] = padding_image
-		add_overlay(stool_cache[padding_cache_key])
+		var/image/padding_image = image(icon, "[base_icon]_padding")
+		padding_image.color = padding_color
+		if(show_above_occupant)
+			padding_image.plane = MOB_PLANE
+			padding_image.layer = ABOVE_HUMAN_LAYER
+		add_overlay(padding_image)
 
 	// Armrests.
 	if(buckled_mob)
-		var/armrest_cache_key = "[base_icon]-armrest-[material.name]-[frame_tint]"
-		if(isnull(stool_cache[armrest_cache_key]))
-			var/image/armrest_image = image(icon, "[base_icon]_armrest")
-			armrest_image.plane = MOB_PLANE
-			armrest_image.layer = ABOVE_HUMAN_LAYER
-			if(frame_tint)
-				armrest_image.color = frame_tint
-			stool_cache[armrest_cache_key] = armrest_image
-		add_overlay(stool_cache[armrest_cache_key])
+		var/image/armrest_image = image(icon, "[base_icon]_armrest")
+		armrest_image.plane = MOB_PLANE
+		armrest_image.layer = ABOVE_HUMAN_LAYER
+		if(frame_tint)
+			armrest_image.color = frame_tint
+		add_overlay(armrest_image)
 
 		if(padding_color)
-			var/padding_armrest_key = "[base_icon]-padding-armrest-[padding_color]"
-			if(isnull(stool_cache[padding_armrest_key]))
-				var/image/padding_armrest_image = image(icon, "[base_icon]_padding_armrest")
-				padding_armrest_image.plane = MOB_PLANE
-				padding_armrest_image.layer = ABOVE_HUMAN_LAYER
-				padding_armrest_image.color = padding_color
-				stool_cache[padding_armrest_key] = padding_armrest_image
-			add_overlay(stool_cache[padding_armrest_key])
+			var/image/padding_armrest_image = image(icon, "[base_icon]_padding_armrest")
+			padding_armrest_image.plane = MOB_PLANE
+			padding_armrest_image.layer = ABOVE_HUMAN_LAYER
+			padding_armrest_image.color = padding_color
+			add_overlay(padding_armrest_image)
 
 	if(material_alteration & MATERIAL_ALTERATION_NAME)
 		SetName("[material.adjective_name] [initial(name)]")
@@ -296,6 +300,26 @@
 /obj/structure/chair/comfy/shuttle/tactical
 	name = "tactical chair"
 
+/obj/structure/chair/comfy/shuttle/buckle_feedback(mob/living/M, mob/user)
+	if(M == user)
+		M.visible_message(\
+			SPAN_NOTICE("\The [M.name] sits down on \the [src] and pulls the overhead restraint down."),\
+			SPAN_NOTICE("You sit down on \the [src] and pull the overhead restraint down."))
+	else
+		M.visible_message(\
+			SPAN_NOTICE("\The [user.name] sits \the [M.name] down on \the [src] and pulls the overhead restraint down."),\
+			SPAN_NOTICE("\The [user.name] sits you down on \the [src] and pulls the overhead restraint down."))
+
+/obj/structure/chair/comfy/shuttle/unbuckle_feedback(mob/living/M, mob/user)
+	if(M == user)
+		M.visible_message(\
+			SPAN_NOTICE("\The [M.name] flips the overhead restraint up and stands up from \the [src]."),\
+			SPAN_NOTICE("You flip the overhead restraint up and stand up from \the [src]."))
+	else
+		M.visible_message(\
+			SPAN_NOTICE("\The [user.name] flips the overhead restraint up and stands \the [M.name] up from \the [src]."),\
+			SPAN_NOTICE("\The [user.name] flips the overhead restraint up and stands you up from \the [src]."))
+
 /obj/structure/chair/comfy/carp
 	name = "carpskin chair"
 	desc = "A luxurious chair covered in shimmering purple scales."
@@ -396,7 +420,7 @@
 	desc = "Apply butt."
 	icon_state = "stool"
 	base_icon = "stool"
-	can_buckle = FALSE
+	buckle_pixel_shift = "x=0;y=0;z=4"
 	buildstackamount = 1
 	item_chair = /obj/item/chair/stool
 
@@ -408,8 +432,28 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool, 0)
 	icon_state = "bar"
 	base_icon = "bar"
 	item_chair = /obj/item/chair/stool/bar
+	buckle_pixel_shift = "x=0;y=0;z=7"
 
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
+
+/obj/structure/chair/stool/bamboo
+	name = "bamboo stool"
+	desc = "A makeshift bamboo stool with a rustic look."
+	icon_state = "bamboo_stool"
+	base_icon = "bamboo_stool"
+	buildstacktype = /obj/item/stack/material/wood/bamboo
+	buildstackamount = 2
+	item_chair = /obj/item/chair/stool/bamboo
+
+/obj/structure/chair/stool/bamboo/New(newloc)
+	..(newloc, MATERIAL_BAMBOO)
+
+/obj/structure/chair/old
+	name = "strange chair"
+	desc = "You sit in this, either by will or force. It looks really uncomfortable."
+	icon_state = "chairold"
+	base_icon = "chairold"
+	item_chair = null
 
 /obj/structure/chair/wood
 	name = "oak wood chair"
@@ -525,13 +569,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	buildstacktype = /obj/item/stack/material/plastic
 	buildstackamount = 2
 	item_chair = /obj/item/chair/plastic
-
-/obj/structure/chair/plastic/post_buckle_mob(mob/living/M)
-	if(M == buckled_mob)
-		M.pixel_y += 2
-	else
-		M.pixel_y -= 2
-	..()
+	buckle_pixel_shift = "x=0;y=0;z=2"
 
 /obj/structure/chair/musical
 	name = "musical chair"
@@ -604,8 +642,15 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 
 /obj/item/chair/stool/bar
 	name = "bar stool"
-	icon_state = "bar_stool_toppled"
+	icon_state = "bar_toppled"
 	origin_type = /obj/structure/chair/stool/bar
+
+/obj/item/chair/stool/bamboo
+	name = "bamboo stool"
+	icon_state = "bamboo_stool"
+	origin_type = /obj/structure/chair/stool/bamboo
+	buildstacktype = /obj/item/stack/material/wood/bamboo
+	buildstackamount = 2
 
 /obj/item/chair/wood
 	name = "wooden chair"
@@ -632,5 +677,3 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	desc = "A musical chair you can pick up and place wherever you like."
 	origin_type = /obj/structure/chair/musical
 	icon_state = "musical_chair"
-	origin_type = /obj/structure/chair/plastic
-	buildstacktype = /obj/item/stack/material/plastic

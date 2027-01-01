@@ -122,12 +122,12 @@
 #define COMMS_COLOR_ECZ        "#545c68"
 
 #define WOOD_COLOR_GENERIC     "#824D27"
-#define WOOD_COLOR_RICH        "#792f27"
-#define WOOD_COLOR_PALE        "#d2bc9d"
-#define WOOD_COLOR_PALE2       "#e6d2ba"
-#define WOOD_COLOR_BLACK       "#332521"
-#define WOOD_COLOR_CHOCOLATE   "#543c30"
-#define WOOD_COLOR_YELLOW      "#e3994e"
+#define WOOD_COLOR_RICH        "#6A2625"
+#define WOOD_COLOR_PALE        "#E49552"
+#define WOOD_COLOR_PALE2       "#F3D28D"
+#define WOOD_COLOR_BLACK       "#272624"
+#define WOOD_COLOR_CHOCOLATE   "#553123"
+#define WOOD_COLOR_YELLOW      "#BC7F46"
 
 #define GLASS_COLOR            "#aaccff"
 #define GLASS_COLOR_PHORON     "#7c3a9a"

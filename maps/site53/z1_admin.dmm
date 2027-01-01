@@ -302,6 +302,13 @@
 	dir = 4
 	},
 /obj/machinery/vending/wallmed2/directional/east,
+/obj/structure/bed{
+	dir = 1
+	},
+/obj/structure/iv_drip,
+/obj/item/bedsheet/medical{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "bl" = (
@@ -919,7 +926,10 @@
 /obj/structure/iv_drip,
 /obj/item/reagent_containers/ivbag/blood/OMinus,
 /obj/machinery/light/directional/north,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "dk" = (
 /obj/effect/floor_decal/siding/wood/walnut{
@@ -1396,6 +1406,9 @@
 "eH" = (
 /obj/structure/iv_drip,
 /obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/effect/floor_decal/tile/blue/anticorner/contrasted{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/white,
 /area/centcom)
 "eI" = (
@@ -2836,7 +2849,10 @@
 	pixel_x = -7;
 	pixel_y = 3
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "jW" = (
 /obj/effect/floor_decal/tile/blue/opposingcorners,
@@ -3534,7 +3550,8 @@
 /obj/machinery/body_scanconsole{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/diagonal_centre,
+/turf/simulated/floor/tiled/white/diagonal,
 /area/centcom)
 "mp" = (
 /obj/machinery/papershredder,
@@ -3609,7 +3626,10 @@
 	max_stored_matter = 9000;
 	stored_matter = 9000
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "mE" = (
 /obj/machinery/light/directional/north,
@@ -4167,7 +4187,10 @@
 /obj/item/stack/material/steel/fifty,
 /obj/item/stack/material/steel/fifty,
 /obj/machinery/light/directional/north,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "ov" = (
 /obj/machinery/door/airlock/command{
@@ -4847,6 +4870,7 @@
 /obj/effect/floor_decal/siding/thinplating/dark{
 	dir = 8
 	},
+/obj/machinery/recharger/wallcharger/directional/north,
 /turf/simulated/floor/tiled/dark/smooth_large,
 /area/site53/tram/maintrain)
 "qq" = (
@@ -5265,9 +5289,6 @@
 "ry" = (
 /obj/structure/railing/mapped{
 	dir = 8
-	},
-/obj/structure/sign/warning/moving_parts{
-	pixel_y = 32
 	},
 /obj/effect/floor_decal/siding/wideplating/dark{
 	dir = 8
@@ -6159,6 +6180,19 @@
 	dir = 4
 	},
 /obj/machinery/light/small/directional/west,
+/obj/structure/closet/crate/med_crate,
+/obj/item/stack/medical/advanced/ointment,
+/obj/item/stack/medical/advanced/ointment,
+/obj/item/stack/medical/advanced/ointment,
+/obj/item/stack/medical/advanced/ointment,
+/obj/item/stack/medical/advanced/bruise_pack,
+/obj/item/stack/medical/advanced/bruise_pack,
+/obj/item/stack/medical/advanced/bruise_pack,
+/obj/item/stack/medical/advanced/bruise_pack,
+/obj/item/stack/medical/splint,
+/obj/item/stack/medical/splint,
+/obj/item/storage/pill_bottle/paracetamol,
+/obj/item/storage/pill_bottle/paracetamol,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "tW" = (
@@ -6288,6 +6322,20 @@
 /obj/machinery/light/small/directional/west,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
+"un" = (
+/obj/effect/floor_decal/siding/wideplating/dark,
+/obj/structure/closet/secure_closet/guard/ntf,
+/obj/item/material/knife/combat,
+/obj/item/clothing/shoes/swat,
+/obj/item/clothing/gloves/thick/swat,
+/obj/item/clothing/under/mtf/nu7,
+/obj/item/clothing/mask/balaclava,
+/obj/item/storage/belt/holster/security/tactical,
+/obj/item/clothing/suit/armor/mtfheavy,
+/obj/item/clothing/head/helmet/mtfheavy,
+/obj/machinery/light/directional/north,
+/turf/simulated/floor/tiled/dark/small,
+/area/centcom)
 "uo" = (
 /obj/effect/floor_decal/tile/purple,
 /obj/effect/floor_decal/tile/dark_blue{
@@ -6661,7 +6709,6 @@
 	dir = 8;
 	color = "#3d3c38"
 	},
-/obj/machinery/light/directional/east,
 /turf/simulated/floor/carpet/blue,
 /area/centcom)
 "vA" = (
@@ -7094,6 +7141,15 @@
 /obj/effect/floor_decal/tile/neon_red/half,
 /turf/simulated/floor/tiled/dark/smooth_edge,
 /area/centcom)
+"wF" = (
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 8
+	},
+/obj/effect/floor_decal/siding/thinplating/light/corner,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 4
+	},
+/area/centcom)
 "wJ" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 6
@@ -7395,6 +7451,7 @@
 /obj/item/storage/box/bloodpacks,
 /obj/item/storage/box/bloodpacks,
 /obj/item/storage/box/bloodpacks,
+/obj/effect/floor_decal/tile/blue/anticorner/contrasted,
 /turf/simulated/floor/tiled/white,
 /area/centcom)
 "xG" = (
@@ -7453,7 +7510,10 @@
 	dir = 1;
 	req_access = list()
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 1
+	},
 /area/centcom)
 "xX" = (
 /obj/structure/closet/crate/secure/loot,
@@ -7555,6 +7615,17 @@
 	pixel_y = 6
 	},
 /turf/simulated/floor/tiled/dark/herringbone,
+/area/centcom)
+"yk" = (
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 4
+	},
+/obj/effect/floor_decal/siding/thinplating/light{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 8
+	},
 /area/centcom)
 "yl" = (
 /obj/effect/floor_decal/siding/thinplating/corner{
@@ -7671,32 +7742,14 @@
 /area/centcom)
 "yF" = (
 /obj/machinery/light/directional/south,
-/obj/structure/closet/crate,
-/obj/item/device/flashlight/flare,
-/obj/item/device/flashlight/flare,
-/obj/item/device/flashlight/flare,
-/obj/item/device/flashlight/flare,
-/obj/item/device/flashlight/flare,
-/obj/item/device/flashlight,
-/obj/item/device/flashlight,
-/obj/item/device/flashlight,
-/obj/item/device/flashlight,
-/obj/item/device/flashlight,
-/obj/random/powercell,
-/obj/random/powercell,
-/obj/random/powercell,
-/obj/item/bedsheet,
-/obj/item/bedsheet,
-/obj/item/bedsheet,
-/obj/item/bedsheet,
-/obj/item/book{
-	name = "Crisis Management 101";
-	desc = "Overall pretty uninformative, the back cover summed it up pretty well with Step 1: Don't panic."
-	},
 /obj/effect/floor_decal/siding/wideplating/dark{
 	dir = 8
 	},
 /obj/machinery/light/small/directional/east,
+/obj/machinery/vending/medical{
+	req_access = list("ACCESS_MEDICAL_LEVEL1");
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "yG" = (
@@ -8111,7 +8164,10 @@
 /obj/item/storage/box/masks{
 	pixel_y = 8
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 1
+	},
 /area/centcom)
 "zN" = (
 /obj/effect/floor_decal/corner/brown/mono,
@@ -8161,7 +8217,8 @@
 /obj/machinery/bodyscanner{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/diagonal_centre,
+/turf/simulated/floor/tiled/white/diagonal,
 /area/centcom)
 "zZ" = (
 /obj/effect/floor_decal/corner/paleblue/border{
@@ -8206,6 +8263,22 @@
 /obj/item/storage/firstaid/combat,
 /turf/simulated/floor/tiled/dark/herringbone,
 /area/centcom)
+"Ah" = (
+/obj/effect/floor_decal/siding/wideplating/dark{
+	dir = 8
+	},
+/obj/structure/chair/sofa/bench/left{
+	dir = 8;
+	padding_color = "#9FED58"
+	},
+/obj/machinery/light/small/directional/east,
+/obj/machinery/button/blast_door/directional/south{
+	name = "Train Shutters Control";
+	req_access = list("ACCESS_SECURITY_LVL1");
+	id_tag = "Train_Cabin"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/tram/maintrain)
 "Aj" = (
 /turf/simulated/mineral,
 /area/centcom/chaos)
@@ -8226,6 +8299,17 @@
 /obj/structure/table/wood/ebony,
 /obj/random/clipboard,
 /turf/simulated/floor/carpet/red,
+/area/centcom)
+"Ap" = (
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 8
+	},
+/obj/effect/floor_decal/siding/thinplating/light/corner{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 4
+	},
 /area/centcom)
 "Aq" = (
 /obj/structure/table/reinforced,
@@ -8254,7 +8338,8 @@
 /obj/machinery/sleeper{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/diagonal_centre,
+/turf/simulated/floor/tiled/white/diagonal,
 /area/centcom)
 "Ax" = (
 /obj/effect/floor_decal/tile/dark_red{
@@ -8365,7 +8450,10 @@
 /obj/item/stack/material/phoron/fifty,
 /obj/item/stack/material/phoron/fifty,
 /obj/item/stack/material/phoron/fifty,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "AF" = (
 /obj/effect/floor_decal/siding/wideplating/dark{
@@ -8865,6 +8953,13 @@
 	},
 /turf/simulated/floor/wood/parquet/walnut,
 /area/centcom)
+"BZ" = (
+/obj/effect/floor_decal/tile/neutral/half/contrasted,
+/obj/machinery/light/directional/south,
+/turf/simulated/floor/tiled/edge{
+	dir = 1
+	},
+/area/centcom)
 "Ca" = (
 /obj/effect/floor_decal/corner/paleblue/border{
 	dir = 1
@@ -9330,7 +9425,6 @@
 /area/site53/tram/goc1)
 "DI" = (
 /obj/machinery/vending/boozeomat,
-/obj/machinery/light/directional/east,
 /turf/simulated/floor/tiled/cafeteria,
 /area/centcom)
 "DJ" = (
@@ -9850,6 +9944,10 @@
 /obj/effect/floor_decal/siding/thinplating/dark{
 	dir = 4
 	},
+/obj/structure/sign/warning/moving_parts{
+	pixel_y = -32;
+	dir = 1
+	},
 /turf/simulated/floor/tiled/dark/smooth_large,
 /area/site53/tram/maintrain)
 "Fr" = (
@@ -9949,6 +10047,7 @@
 /obj/effect/floor_decal/tile/brown{
 	dir = 8
 	},
+/obj/machinery/light/directional/south,
 /turf/simulated/floor/tiled/edge{
 	dir = 1
 	},
@@ -10448,6 +10547,17 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/centcom)
+"Hk" = (
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 4
+	},
+/obj/effect/floor_decal/siding/thinplating/light/corner{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 8
+	},
+/area/centcom)
 "Hl" = (
 /obj/machinery/light/directional/east,
 /obj/effect/floor_decal/borderfloorblack{
@@ -10527,6 +10637,7 @@
 	dir = 4;
 	color = "#3d3c38"
 	},
+/obj/machinery/light/directional/north,
 /turf/simulated/floor/carpet/blue,
 /area/centcom)
 "HB" = (
@@ -11132,6 +11243,9 @@
 /obj/effect/floor_decal/siding/wideplating/dark{
 	dir = 8
 	},
+/obj/machinery/sleeper{
+	dir = 8
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "Jk" = (
@@ -11191,6 +11305,17 @@
 	dir = 4
 	},
 /obj/machinery/light/small/directional/west,
+/obj/structure/closet/crate/freezer,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/item/reagent_containers/ivbag/blood,
+/obj/item/reagent_containers/ivbag/blood,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "Ju" = (
@@ -11444,7 +11569,10 @@
 /obj/machinery/optable,
 /obj/item/clothing/suit/surgicalapron,
 /obj/machinery/light/directional/south,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 1
+	},
 /area/centcom)
 "Kj" = (
 /obj/structure/table/reinforced/rglass,
@@ -11476,7 +11604,10 @@
 /area/centcom)
 "Kn" = (
 /obj/structure/closet/secure_closet/medical2,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 1
+	},
 /area/centcom)
 "Kr" = (
 /obj/structure/hygiene/toilet{
@@ -11666,6 +11797,14 @@
 /turf/simulated/floor/tiled/dark/smooth_edge{
 	dir = 8
 	},
+/area/centcom)
+"KU" = (
+/obj/structure/iv_drip,
+/obj/item/reagent_containers/ivbag/blood/OMinus,
+/obj/effect/floor_decal/tile/blue/anticorner/contrasted{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/white,
 /area/centcom)
 "KV" = (
 /obj/effect/floor_decal/siding/thinplating/dark,
@@ -11929,6 +12068,7 @@
 /obj/machinery/appliance/cooker/microwave{
 	pixel_y = 5
 	},
+/obj/machinery/light/directional/south,
 /turf/simulated/floor/tiled/cafeteria,
 /area/centcom)
 "LG" = (
@@ -12121,28 +12261,12 @@
 	},
 /area/centcom)
 "Mf" = (
-/obj/structure/closet/crate,
-/obj/item/device/radio,
-/obj/item/device/radio,
-/obj/item/device/radio,
-/obj/item/device/radio,
-/obj/item/device/radio,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/reagent_containers/food/drinks/cans/waterbottle,
-/obj/item/device/gps,
-/obj/item/device/gps,
-/obj/item/storage/mrebag/menu5,
-/obj/item/storage/mrebag/menu5,
-/obj/item/storage/mrebag/menu4,
-/obj/item/storage/mrebag/menu4,
-/obj/item/storage/mrebag/menu3,
-/obj/item/storage/mrebag/menu3,
-/obj/item/storage/mrebag/menu2,
-/obj/item/storage/mrebag/menu2,
 /obj/effect/floor_decal/siding/wideplating/dark{
 	dir = 8
+	},
+/obj/structure/table/reinforced/rglass,
+/obj/item/storage/chewables/candy/medicallollis{
+	pixel_y = 7
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
@@ -12251,11 +12375,17 @@
 /obj/item/defibrillator/loaded,
 /obj/item/auto_cpr,
 /obj/machinery/light/directional/south,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 1
+	},
 /area/centcom)
 "My" = (
 /obj/machinery/vitals_monitor,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 1
+	},
 /area/centcom)
 "Mz" = (
 /obj/effect/floor_decal/tile/sunflower_yellow/half{
@@ -12480,6 +12610,21 @@
 /obj/effect/mapping_helpers/airlock/access/all/admin/mtf,
 /turf/simulated/floor/tiled/dark/textured_half,
 /area/centcom)
+"Nf" = (
+/obj/effect/floor_decal/siding/wideplating/dark{
+	dir = 8
+	},
+/obj/structure/chair/sofa/bench/right{
+	dir = 8;
+	padding_color = "#9FED58"
+	},
+/obj/machinery/light/small/directional/east,
+/obj/machinery/button/blast_door/directional/north{
+	name = "Train Shutters Control";
+	id_tag = "Train_Cabin"
+	},
+/turf/simulated/floor/tiled/dark/small,
+/area/site53/tram/maintrain)
 "Ng" = (
 /obj/structure/chair/sofa/corp/left{
 	color = "#B11111";
@@ -12613,7 +12758,15 @@
 /turf/unsimulated/mineral,
 /area/centcom)
 "Nz" = (
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 4
+	},
+/obj/effect/floor_decal/siding/thinplating/light/corner{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 8
+	},
 /area/centcom)
 "NA" = (
 /obj/effect/floor_decal/siding/wood/walnut{
@@ -12647,6 +12800,13 @@
 "NL" = (
 /obj/effect/floor_decal/siding/wideplating/dark{
 	dir = 4
+	},
+/obj/structure/bed{
+	dir = 1
+	},
+/obj/structure/iv_drip,
+/obj/item/bedsheet/medical{
+	dir = 1
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
@@ -13452,6 +13612,13 @@
 	dir = 8
 	},
 /obj/machinery/light/small/directional/east,
+/obj/structure/table/reinforced/rglass,
+/obj/machinery/cell_charger{
+	pixel_y = 5
+	},
+/obj/item/screwdriver{
+	pixel_y = 5
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "PW" = (
@@ -13586,7 +13753,8 @@
 /obj/machinery/sleeper{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/diagonal_centre,
+/turf/simulated/floor/tiled/white/diagonal,
 /area/centcom)
 "Qr" = (
 /obj/structure/table,
@@ -14049,7 +14217,10 @@
 /obj/item/reagent_containers/glass/bottle/inaprovaline,
 /obj/item/reagent_containers/glass/bottle/inaprovaline,
 /obj/item/reagent_containers/glass/bottle/inaprovaline,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "RK" = (
 /obj/effect/floor_decal/corner/purple/border,
@@ -14218,13 +14389,15 @@
 /obj/machinery/bodyscanner{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/diagonal_centre,
+/turf/simulated/floor/tiled/white/diagonal,
 /area/centcom)
 "Sh" = (
 /obj/machinery/body_scanconsole{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/diagonal_centre,
+/turf/simulated/floor/tiled/white/diagonal,
 /area/centcom)
 "Sj" = (
 /obj/effect/floor_decal/corner/lime/mono,
@@ -14358,6 +14531,19 @@
 /obj/structure/table/reinforced,
 /obj/item/modular_computer/laptop/preset/custom_loadout/advanced,
 /area/centcom/goc)
+"SA" = (
+/obj/structure/railing/mapped{
+	dir = 4
+	},
+/obj/effect/floor_decal/siding/wideplating/dark{
+	dir = 4
+	},
+/obj/effect/floor_decal/siding/thinplating/dark{
+	dir = 8
+	},
+/obj/machinery/recharger/wallcharger/directional/south,
+/turf/simulated/floor/tiled/dark/smooth_large,
+/area/site53/tram/maintrain)
 "SC" = (
 /obj/effect/floor_decal/siding/thinplating{
 	dir = 8
@@ -14479,6 +14665,21 @@
 	dir = 1
 	},
 /area/site53/tram/maintrain)
+"SV" = (
+/obj/effect/floor_decal/tile/blue/diagonal_centre,
+/turf/simulated/floor/tiled/white/diagonal,
+/area/centcom)
+"SY" = (
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 8
+	},
+/obj/effect/floor_decal/siding/thinplating/light{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 4
+	},
+/area/centcom)
 "SZ" = (
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/unsimulated/floor/grass{
@@ -14554,7 +14755,10 @@
 /area/centcom)
 "Tk" = (
 /obj/machinery/chem_master,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "Tl" = (
 /obj/effect/floor_decal/corner/lime/border,
@@ -14855,7 +15059,10 @@
 /obj/structure/closet/crate/secure/biohazard{
 	req_access = null
 	},
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted,
+/turf/simulated/floor/tiled/white/smooth_edge{
+	dir = 1
+	},
 /area/centcom)
 "Um" = (
 /obj/structure/grille{
@@ -15015,7 +15222,10 @@
 /obj/item/reagent_containers/glass/beaker/large,
 /obj/item/reagent_containers/glass/beaker/large,
 /obj/item/reagent_containers/glass/beaker/large,
-/turf/simulated/floor/tiled/white,
+/obj/effect/floor_decal/tile/blue/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/white/smooth_edge,
 /area/centcom)
 "UN" = (
 /obj/item/storage/firstaid/burn,
@@ -15545,6 +15755,9 @@
 /obj/structure/table/reinforced,
 /obj/item/storage/firstaid/surgery,
 /obj/item/reagent_containers/spray/cleaner,
+/obj/effect/floor_decal/tile/blue/anticorner/contrasted{
+	dir = 1
+	},
 /turf/simulated/floor/tiled/white,
 /area/centcom)
 "Wo" = (
@@ -15700,22 +15913,16 @@
 /turf/simulated/floor/tiled/white/smooth_large,
 /area/site53/tram/maintrain)
 "WX" = (
-/obj/structure/closet/crate/med_crate,
-/obj/item/stack/medical/advanced/ointment,
-/obj/item/stack/medical/advanced/ointment,
-/obj/item/stack/medical/advanced/ointment,
-/obj/item/stack/medical/advanced/ointment,
-/obj/item/stack/medical/advanced/bruise_pack,
-/obj/item/stack/medical/advanced/bruise_pack,
-/obj/item/stack/medical/advanced/bruise_pack,
-/obj/item/stack/medical/advanced/bruise_pack,
-/obj/item/stack/medical/splint,
-/obj/item/stack/medical/splint,
-/obj/item/storage/pill_bottle/paracetamol,
-/obj/item/storage/pill_bottle/paracetamol,
 /obj/effect/floor_decal/siding/wideplating/dark{
 	dir = 4
 	},
+/obj/structure/bed{
+	dir = 1
+	},
+/obj/item/bedsheet/medical{
+	dir = 1
+	},
+/obj/structure/iv_drip,
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "WZ" = (
@@ -16726,6 +16933,10 @@
 /obj/effect/floor_decal/siding/wideplating/dark{
 	dir = 8
 	},
+/obj/structure/table/reinforced/rglass,
+/obj/item/defibrillator/loaded{
+	pixel_y = 8
+	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/tram/maintrain)
 "ZX" = (
@@ -16751,6 +16962,7 @@
 	dir = 8
 	},
 /obj/effect/floor_decal/tile/brown,
+/obj/machinery/light/directional/south,
 /turf/simulated/floor/tiled/edge{
 	dir = 1
 	},
@@ -23360,7 +23572,7 @@ Rr
 xM
 Ys
 oQ
-Ma
+BZ
 uW
 Rr
 kB
@@ -23921,12 +24133,12 @@ Rr
 rQ
 uW
 Wn
-Nz
-Nz
-Nz
-Nz
-Nz
-eH
+wF
+SY
+SY
+SY
+Ap
+KU
 uW
 uW
 kL
@@ -24123,11 +24335,11 @@ Rr
 Rr
 uW
 ot
-Nz
+rl
 mo
-Nz
+SV
 mo
-Nz
+Tm
 Kh
 uW
 Qb
@@ -24325,11 +24537,11 @@ Rr
 Rr
 uW
 mC
-Nz
+rl
 Sg
-Nz
+SV
 Sg
-Nz
+Tm
 My
 uW
 Mc
@@ -24527,11 +24739,11 @@ Rr
 Rr
 uW
 UM
-Nz
-Nz
-Nz
-Nz
-Nz
+rl
+SV
+SV
+SV
+Tm
 Ul
 uW
 VM
@@ -24729,11 +24941,11 @@ Rr
 Rr
 uW
 Tk
-Nz
+rl
 zY
-Nz
+SV
 zY
-Nz
+Tm
 Kn
 uW
 qW
@@ -24931,11 +25143,11 @@ Rr
 rQ
 uW
 AE
-Nz
+rl
 Sh
-Nz
+SV
 Sh
-Nz
+Tm
 zM
 uW
 mt
@@ -25133,11 +25345,11 @@ Rr
 Rr
 uW
 jV
-Nz
-Nz
-Nz
-Nz
-Nz
+rl
+SV
+SV
+SV
+Tm
 xW
 uW
 FP
@@ -25335,11 +25547,11 @@ Rr
 Rr
 uW
 RJ
-Nz
+rl
 Av
-Nz
+SV
 Av
-Nz
+Tm
 xW
 uW
 uW
@@ -25537,11 +25749,11 @@ Rr
 Rr
 uW
 dj
-Nz
+rl
 Qq
-Nz
+SV
 Qq
-Nz
+Tm
 Mx
 uW
 qE
@@ -25739,10 +25951,10 @@ Rr
 Kv
 uW
 eH
-Nz
-Nz
-Nz
-Nz
+Hk
+yk
+yk
+yk
 Nz
 xF
 uW
@@ -26794,7 +27006,7 @@ Rn
 wa
 Lz
 oQ
-Ma
+BZ
 uW
 JM
 Np
@@ -28208,7 +28420,7 @@ cz
 xM
 ki
 oQ
-Ma
+BZ
 uW
 Jd
 rl
@@ -30635,7 +30847,7 @@ pB
 wZ
 Bo
 wZ
-LC
+Ah
 XS
 PU
 ZV
@@ -30643,13 +30855,13 @@ Jj
 Mf
 yF
 XS
-pB
+Nf
 wZ
 Bo
 wZ
 LC
 XS
-qp
+SA
 TI
 XS
 Fb
@@ -31604,7 +31816,7 @@ ab
 ab
 Nx
 uW
-kP
+un
 Iu
 hG
 hG
@@ -32816,7 +33028,7 @@ ab
 ab
 Nx
 uW
-kP
+un
 MU
 LD
 LD

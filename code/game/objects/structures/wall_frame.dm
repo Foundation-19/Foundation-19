@@ -35,8 +35,7 @@
 	QUEUE_SMOOTH_NEIGHBORS(src)
 	update_icon()
 	for(var/turf/simulated/wall/W in RANGE_TURFS(src, 1))
-		W.update_connections()
-		W.queue_icon_update()
+		QUEUE_SMOOTH(W)
 
 /obj/structure/wall_frame/Destroy()
 	var/turf/location = loc
@@ -49,8 +48,7 @@
 		W.update_connections()
 		W.queue_icon_update()
 	for(var/turf/simulated/wall/W in RANGE_TURFS(location, 1))
-		W.update_connections()
-		W.queue_icon_update()
+		QUEUE_SMOOTH(W)
 
 /obj/structure/wall_frame/can_visually_connect_to(obj/structure/S)
 	return istype(S, src) || istype(S, /obj/structure/low_wall)

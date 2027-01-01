@@ -26,18 +26,10 @@
 		construction_stage = null
 	if(!material)
 		material = SSmaterials.get_material_by_name(DEFAULT_WALL_MATERIAL)
-	material_color = material.wall_color || material.icon_colour
 	if(material)
 		explosion_resistance = material.explosion_resistance
 	if(reinf_material && reinf_material.explosion_resistance > explosion_resistance)
 		explosion_resistance = reinf_material.explosion_resistance
-
-	if(reinf_material)
-		icon = material.reinforced_wall_icon
-		stripe_icon = material.reinforced_wall_stripe_icon
-	else
-		icon = material.wall_icon
-		stripe_icon = material.wall_stripe_icon
 
 	if(reinf_material)
 		SetName("reinforced [material.display_name] [material.wall_name]")
@@ -59,13 +51,11 @@
 	update_material()
 
 /turf/simulated/wall/on_update_icon()
-	if(!material)
-		return ..()
 
-	if(density)
-		icon_state = "[base_icon_state]-[wall_icon_junction]"
-	else if("fwall_open" in icon_states(icon))
-		icon_state = "fwall_open"
+	..()
+
+	if(!material)
+		return
 
 	if(!damage_overlays[1])
 		generate_overlays()

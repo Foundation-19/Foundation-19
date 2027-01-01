@@ -134,7 +134,7 @@
 				stance_damage -= 1
 
 	var/list/objects_to_sit_on = list(
-			/obj/item/stool,
+			/obj/item/chair/stool,
 			/obj/structure/bed,
 		)
 

@@ -35,7 +35,6 @@
 
 /material/wood/holographic
 	name = "holo" + MATERIAL_WOOD
-	icon_colour = WOOD_COLOR_CHOCOLATE //the very concept of wood should be brown
 	display_name = "wood"
 	stack_type = null
 	shard_type = SHARD_NONE

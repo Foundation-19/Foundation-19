@@ -98,11 +98,11 @@ COMFY_CHAIR(teal)
 
 /datum/stack_recipe/furniture/stool
 	title = "stool"
-	result_type = /obj/item/stool
+	result_type = /obj/item/chair/stool
 
 /datum/stack_recipe/furniture/bar_stool
 	title = "bar stool"
-	result_type = /obj/item/stool/bar
+	result_type = /obj/item/chair/stool/bar
 
 /datum/stack_recipe/furniture/bed
 	title = "bed"

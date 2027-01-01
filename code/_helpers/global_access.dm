@@ -723,8 +723,6 @@
 			return global.sqlport;
 		if("station_account")
 			return global.station_account;
-		if("stool_cache")
-			return global.stool_cache;
 		if("stored_shock_by_ref")
 			return global.stored_shock_by_ref;
 		if("string_part_flags")
@@ -1550,8 +1548,6 @@
 			global.sqlport=newval;
 		if("station_account")
 			global.station_account=newval;
-		if("stool_cache")
-			global.stool_cache=newval;
 		if("stored_shock_by_ref")
 			global.stored_shock_by_ref=newval;
 		if("string_part_flags")

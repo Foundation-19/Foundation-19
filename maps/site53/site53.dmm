@@ -15749,7 +15749,7 @@
 /obj/effect/floor_decal/corner/b_green/diagonal,
 /area/site53/lowertrams/restaurantkitchenarea)
 "dEK" = (
-/obj/item/stool,
+/obj/item/chair/stool,
 /obj/effect/floor_decal/corner/research/border,
 /obj/machinery/atmospherics/unary/vent_scrubber/on{
 	dir = 8
@@ -47211,7 +47211,7 @@
 	},
 /area/site53/llcz/scp066)
 "kOj" = (
-/obj/item/stool,
+/obj/item/chair/stool,
 /area/site53/logistics/logistics)
 "kOq" = (
 /obj/structure/backup_server{
@@ -50266,7 +50266,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 5
 	},
-/obj/item/stool/padded,
+/obj/item/chair/stool,
 /obj/effect/floor_decal/corner/b_green/diagonal,
 /area/site53/lowertrams/restaurantkitchenarea)
 "lzf" = (
@@ -54907,7 +54907,7 @@
 /obj/machinery/rotating_alarm/security_alarm,
 /area/site53/lowertrams/redline)
 "mFe" = (
-/obj/item/stool,
+/obj/item/chair/stool,
 /obj/effect/landmark/start{
 	name = "Communications Technician";
 	icon = 'icons/effects/landmarks.dmi';
@@ -62501,7 +62501,7 @@
 /obj/machinery/atmospherics/pipe/simple/hidden/supply{
 	dir = 4
 	},
-/obj/item/stool/padded,
+/obj/item/chair/stool,
 /obj/effect/floor_decal/corner/b_green/diagonal,
 /area/site53/lowertrams/restaurantkitchenarea)
 "oxH" = (
@@ -63773,7 +63773,7 @@
 	},
 /area/site53/uhcz/securitypost)
 "oOM" = (
-/obj/item/stool/padded,
+/obj/item/chair/stool,
 /turf/simulated/floor/tiled/white,
 /area/site53/surface/bunker)
 "oOR" = (
@@ -64232,7 +64232,7 @@
 /turf/simulated/floor,
 /area/site53/uez/repoffice/internaltribunal)
 "oUg" = (
-/obj/item/stool/padded,
+/obj/item/chair/stool,
 /obj/machinery/camera/network/entrance{
 	dir = 1
 	},
@@ -68208,7 +68208,7 @@
 	},
 /area/site53/llcz/checkequip)
 "pNk" = (
-/obj/item/stool/padded,
+/obj/item/chair/stool,
 /obj/effect/floor_decal/corner/b_green/diagonal,
 /area/site53/lowertrams/restaurantkitchenarea)
 "pNl" = (
@@ -92738,7 +92738,7 @@
 /turf/space,
 /area/site53/lhcz/scp049containment)
 "vqB" = (
-/obj/item/stool/bar/padded,
+/obj/item/chair/stool/bar,
 /area/site53/uez/commandpanicbunker)
 "vqP" = (
 /obj/effect/floor_decal/corner/euclid/border{

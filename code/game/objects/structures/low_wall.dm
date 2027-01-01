@@ -51,8 +51,7 @@
 	update_icon()
 
 	for(var/turf/simulated/wall/W in RANGE_TURFS(src, 1))
-		W.update_connections()
-		W.queue_icon_update()
+		QUEUE_SMOOTH(W)
 
 /obj/structure/low_wall/wood/Initialize(mapload)
 	. = ..(mapload, MATERIAL_WOOD)
@@ -73,8 +72,7 @@
 		W.queue_icon_update()
 
 	for(var/turf/simulated/wall/W in orange(1, location))
-		W.update_connections()
-		W.queue_icon_update()
+		QUEUE_SMOOTH(W)
 
 	for(var/obj/structure/window/W in orange(1, location))
 		W.update_connections()
