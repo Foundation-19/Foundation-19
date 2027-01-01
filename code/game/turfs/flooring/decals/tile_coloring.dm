@@ -202,6 +202,38 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/dirty_orange)
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/cyan)
 
+/*
+/// SCP-SPECIFIC TILE COLORS BEYOND THIS POINT.
+*/
+
+/// LCZ SCP tiles
+/obj/effect/floor_decal/tile/lcz_tan
+	name = "lcz tile decal"
+	color = "#E0C276"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/lcz_tan)
+
+/// EZ SCP tiles
+/obj/effect/floor_decal/tile/ez_orange
+	name = "ez tile decal"
+	color = "#ce8245"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/ez_orange)
+
+/// CDCZ SCP tiles
+/obj/effect/floor_decal/tile/cdcz_orange
+	name = "cdcz tile decal"
+	color = "#ce620a"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/cdcz_orange)
+
+/// ScD SCP tiles
+/obj/effect/floor_decal/tile/science_blue
+	name = "science tile decal"
+	color = "#0545B5"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/science_blue)
+
 /// MTF tiles
 
 /obj/effect/floor_decal/tile/mtf
@@ -241,6 +273,13 @@ TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/euclid_yellow)
 	color = COLOR_KETER_RED
 
 TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/keter_red)
+
+/// Thaumiel SCP trimlines
+/obj/effect/floor_decal/tile/thaumiel
+	name = "thaumiel tile decal"
+	color = "#2A3856"
+
+TILE_DECAL_SUBTYPE_HELPER(/obj/effect/floor_decal/tile/thaumiel)
 
 #undef TILE_DECAL_SUBTYPE_HELPER
 
@@ -422,6 +461,34 @@ TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/dirty_orange)
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/cyan)
 
+/*
+/// SCP-SPECIFIC TILE COLORS BEYOND THIS POINT.
+*/
+
+/// LCZ SCP trimlines
+/obj/effect/floor_decal/trimline/lcz_tan
+	color = "#E0C276"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/lcz_tan)
+
+/// EZ SCP trimlines
+/obj/effect/floor_decal/trimline/ez_orange
+	color = "#ce8245"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/ez_orange)
+
+/// CDCZ SCP trimlines
+/obj/effect/floor_decal/trimline/cdcz_orange
+	color = "#ce620a"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/cdcz_orange)
+
+/// ScD SCP trimlines
+/obj/effect/floor_decal/trimline/science_blue
+	color = "#0545B5"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/science_blue)
+
 /// MTF trimlines
 /obj/effect/floor_decal/trimline/mtf
 	color = "#272B5B"
@@ -434,21 +501,27 @@ TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/mtf)
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/eid)
 
-/// Safe Green trimlines
-/obj/effect/floor_decal/trimline/safe_green
-	color = COLOR_SAFE_GREEN
+/// Safe SCP trimlines
+/obj/effect/floor_decal/trimline/safe
+	color = "#365034"
 
-TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/safe_green)
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/safe)
 
-/// Euclid Yellow trimlines
-/obj/effect/floor_decal/trimline/euclid_yellow
-	color = COLOR_EUCLID_YELLOW
+/// Euclid SCP trimlines
+/obj/effect/floor_decal/trimline/euclid
+	color = "#635424"
 
-TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/euclid_yellow)
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/euclid)
 
-/// Keter Red trimlines
-/obj/effect/floor_decal/trimline/keter_red
-	color = COLOR_KETER_RED
+/// Keter SCP trimlines
+/obj/effect/floor_decal/trimline/keter
+	color = "#65261E"
+
+TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/keter)
+
+/// Thaumiel SCP trimlines
+/obj/effect/floor_decal/trimline/thaumiel
+	color = "#2A3856"
 
 TRIMLINE_SUBTYPE_HELPER(/obj/effect/floor_decal/trimline/keter_red)
 

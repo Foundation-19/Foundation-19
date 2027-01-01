@@ -2,12 +2,31 @@
 "a" = (
 /turf/space,
 /area/space)
+"d" = (
+/obj/effect/floor_decal/tile/ez_orange{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 1
+	},
+/area/space)
+"g" = (
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/edge{
+	dir = 8
+	},
+/area/space)
 "i" = (
 /obj/effect/floor_decal/siding/thinplating{
 	dir = 8
 	},
-/turf/simulated/floor/tiled/half{
-	dir = 1
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/edge{
+	dir = 4
 	},
 /area/space)
 "j" = (
@@ -15,14 +34,47 @@
 	initial_gas = list("oxygen"=21.8366,"nitrogen"=82.1472)
 	},
 /area/space)
+"k" = (
+/obj/effect/floor_decal/tile/ez_orange{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 8
+	},
+/area/space)
+"m" = (
+/turf/simulated/wall/prepainted/ez,
+/area/space)
+"n" = (
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted,
+/turf/simulated/floor/tiled/edge{
+	dir = 1
+	},
+/area/space)
+"t" = (
+/obj/effect/floor_decal/tile/ez_orange,
+/turf/simulated/floor/tiled/corner,
+/area/space)
+"x" = (
+/obj/effect/floor_decal/tile/ez_orange/anticorner/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled,
+/area/space)
 "y" = (
 /obj/effect/floor_decal/siding/thinplating{
 	dir = 1
 	},
-/turf/simulated/floor/tiled/half,
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/edge,
 /area/space)
 "B" = (
 /obj/effect/floor_decal/siding/thinplating/corner{
+	dir = 8
+	},
+/obj/effect/floor_decal/tile/ez_orange{
 	dir = 8
 	},
 /turf/simulated/floor/tiled/corner{
@@ -33,15 +85,51 @@
 /obj/effect/floor_decal/siding/thinplating/corner{
 	dir = 4
 	},
+/obj/effect/floor_decal/tile/ez_orange{
+	dir = 4
+	},
 /turf/simulated/floor/tiled/corner{
 	dir = 4
 	},
 /area/space)
+"E" = (
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted{
+	dir = 1
+	},
+/turf/simulated/floor/tiled/edge,
+/area/space)
 "F" = (
-/turf/simulated/floor/tiled/dark/small,
+/turf/simulated/floor/tiled/dark,
+/area/space)
+"G" = (
+/obj/effect/floor_decal/tile/ez_orange{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/corner{
+	dir = 4
+	},
+/area/space)
+"H" = (
+/obj/effect/floor_decal/tile/ez_orange/anticorner/contrasted{
+	dir = 8
+	},
+/turf/simulated/floor/tiled,
+/area/space)
+"L" = (
+/obj/effect/floor_decal/tile/ez_orange/anticorner/contrasted{
+	dir = 4
+	},
+/turf/simulated/floor/tiled,
+/area/space)
+"M" = (
+/obj/effect/floor_decal/tile/ez_orange/anticorner/contrasted,
+/turf/simulated/floor/tiled,
 /area/space)
 "O" = (
 /obj/effect/floor_decal/siding/thinplating/corner{
+	dir = 1
+	},
+/obj/effect/floor_decal/tile/ez_orange{
 	dir = 1
 	},
 /turf/simulated/floor/tiled/corner{
@@ -50,18 +138,36 @@
 /area/space)
 "Q" = (
 /obj/effect/floor_decal/siding/thinplating/corner,
+/obj/effect/floor_decal/tile/ez_orange,
 /turf/simulated/floor/tiled/corner,
+/area/space)
+"R" = (
+/turf/simulated/floor/tiled/large,
+/area/space)
+"S" = (
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted{
+	dir = 8
+	},
+/turf/simulated/floor/tiled/edge{
+	dir = 4
+	},
 /area/space)
 "Y" = (
 /obj/effect/floor_decal/siding/thinplating,
-/turf/simulated/floor/tiled/half,
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted,
+/turf/simulated/floor/tiled/edge{
+	dir = 1
+	},
 /area/space)
 "Z" = (
 /obj/effect/floor_decal/siding/thinplating{
 	dir = 4
 	},
-/turf/simulated/floor/tiled/half{
-	dir = 1
+/obj/effect/floor_decal/tile/ez_orange/half/contrasted{
+	dir = 4
+	},
+/turf/simulated/floor/tiled/edge{
+	dir = 8
 	},
 /area/space)
 
@@ -91682,19 +91788,19 @@ a
 a
 a
 a
+m
+m
+m
+m
+m
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+m
+m
+m
+m
 a
 a
 a
@@ -91938,21 +92044,21 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+m
+x
+S
+S
+S
+S
+S
+S
+S
+S
+S
+H
+m
+m
 a
 a
 a
@@ -92194,23 +92300,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+m
+x
+d
+R
+R
+R
+R
+R
+R
+R
+R
+R
+k
+H
+m
+m
 a
 a
 a
@@ -92451,23 +92557,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+x
+d
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+k
+H
+m
 a
 a
 a
@@ -92708,23 +92814,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -92965,23 +93071,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -93222,23 +93328,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -93479,23 +93585,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -93736,23 +93842,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -93993,23 +94099,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
 Q
 Z
 Z
 Z
 D
-a
-a
-a
-a
-a
-a
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -94251,21 +94357,21 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
+E
+R
+R
+R
+R
 Y
 F
 F
 F
 y
-a
-a
-a
-a
-a
+R
+R
+R
+R
+n
 a
 a
 a
@@ -94508,21 +94614,21 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
+E
+R
+R
+R
+R
 Y
 F
 F
 F
 y
-a
-a
-a
-a
-a
+R
+R
+R
+R
+n
 a
 a
 a
@@ -94765,21 +94871,21 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
+E
+R
+R
+R
+R
 Y
 F
 F
 F
 y
-a
-a
-a
-a
-a
+R
+R
+R
+R
+n
 a
 a
 a
@@ -95021,23 +95127,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
 B
 i
 i
 i
 O
-a
-a
-a
-a
-a
-a
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -95278,23 +95384,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -95535,23 +95641,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -95792,23 +95898,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -96049,23 +96155,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -96306,23 +96412,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+E
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+n
+m
 a
 a
 a
@@ -96563,23 +96669,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+L
+G
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+t
+M
+m
 a
 a
 a
@@ -96820,23 +96926,23 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+m
+L
+G
+R
+R
+R
+R
+R
+R
+R
+R
+R
+t
+M
+m
+m
 a
 a
 a
@@ -97078,21 +97184,21 @@ a
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+m
+L
+g
+g
+g
+g
+g
+g
+g
+g
+g
+M
+m
+m
 a
 a
 a
@@ -97336,19 +97442,19 @@ a
 a
 a
 a
+m
+m
+m
+m
+m
 a
 a
 a
-a
-a
-a
-a
-a
-a
-a
-a
-a
-a
+m
+m
+m
+m
+m
 a
 a
 a

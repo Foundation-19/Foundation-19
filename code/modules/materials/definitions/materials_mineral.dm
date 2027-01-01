@@ -204,7 +204,7 @@
 
 /material/sand
 	name = MATERIAL_SAND
-	stack_type = null
+	stack_type = /obj/item/stack/material/sandblock
 	icon_colour = "#e2dbb5"
 	ore_smelts_to = MATERIAL_GLASS
 	ore_compresses_to = MATERIAL_SANDSTONE

@@ -51,7 +51,8 @@
 
 /material/gold/bronze //placeholder for ashtrays
 	name = MATERIAL_BRONZE
-	icon_colour = "#edd12f"
+	stack_type = /obj/item/stack/material/bronze
+	icon_colour = "#92661a"
 	construction_difficulty = MATERIAL_HARD_DIY
 	ore_smelts_to = null
 	ore_compresses_to = null

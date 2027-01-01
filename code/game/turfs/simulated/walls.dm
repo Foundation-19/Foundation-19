@@ -14,7 +14,7 @@
 	heat_capacity = 312500 //a little over 5 cm thick , 312500 for 1 m by 2.5 m by 0.25 m plasteel wall
 	atom_flags = ATOM_FLAG_CAN_BE_PAINTED
 	explosion_block = 1
-	color = "#57575c"
+	color = COLOR_STEEL
 
 	var/damage_overlay = 0
 	var/static/damage_overlays[16]

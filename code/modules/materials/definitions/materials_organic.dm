@@ -240,7 +240,7 @@
 	sheet_singular_name = "length"
 	sheet_plural_name = "lengths"
 	icon_colour = "#f0edc7"
-	stack_type = /obj/item/stack/material/generic/bone
+	stack_type = /obj/item/stack/material/bone
 	ignition_point = T0C+1100
 	melting_point = T0C+1800
 	conductive = 0

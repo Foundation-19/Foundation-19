@@ -78,6 +78,14 @@
 				return /obj/structure/table/reinforced/plastitaniumglass
 			return /obj/structure/table/reinforced/borosilicaterglass
 		return /obj/structure/table/glass/borosilicateglass
+	if(material.name == MATERIAL_PLASMAGLASS)
+		if(reinf_material)
+			return /obj/structure/table/reinforced/borosilicaterglass
+		return /obj/structure/table/glass/borosilicateglass
+	if(material.name == MATERIAL_TITANIUM_GLASS)
+		return /obj/structure/table/reinforced/titaniumglass
+	if(material.name == MATERIAL_PLASTITANIUM_GLASS)
+		return /obj/structure/table/reinforced/plastitaniumglass
 	if(reinf_material)
 		return /obj/structure/table/reinforced
 	return /obj/structure/table
@@ -281,6 +289,16 @@
 
 /obj/item/stack/material/platinum/ten
 	amount = 10
+
+/obj/item/stack/material/bronze
+	name = "bronze"
+	icon_state = "ingot"
+	plural_icon_state = "ingot-mult"
+	max_icon_state = "ingot-max"
+	default_type = MATERIAL_BRONZE
+
+/obj/item/stack/material/bronze/thirty
+	amount = 30
 
 //Extremely valuable to Research.
 /obj/item/stack/material/mhydrogen
@@ -579,6 +597,13 @@
 	icon_state = "bone"
 	plural_icon_state = "bone-mult"
 	max_icon_state = "bone-max"
+
+/obj/item/stack/material/bone
+	name = "bone"
+	icon_state = "bone"
+	plural_icon_state = "bone-mult"
+	max_icon_state = "bone-max"
+	default_type = MATERIAL_BONE_GENERIC
 
 /obj/item/stack/material/generic/brick
 	icon_state = "brick"
