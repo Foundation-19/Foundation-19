@@ -269,7 +269,7 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	department = "Command"
 	department_flag = REP|BUR
 	selection_color = "#2f2f7f"
-	supervisors = "Your respective Group of Interest leaders"
+	supervisors = "High Command, PSYCHE division"
 	total_positions = 1
 	spawn_positions = 1
 	economic_power = 5
@@ -303,7 +303,7 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
-	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
+	duties = "Communicate with High Command and maintain diplomatic relations with the Foundation while also pursuing the GOC's interests."
 
 /datum/job/goirep/get_roundstart_spawnpoint()
 	. = ..()
@@ -327,7 +327,7 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	department = "Command"
 	department_flag = REP|BUR
 	selection_color = "#2f2f7f"
-	supervisors = "Your respective Group of Interest leaders"
+	supervisors = "Deputy Director Brad Atwater, FBI, US Department of Justice"
 	total_positions = 1
 	spawn_positions = 1
 	economic_power = 5
@@ -361,14 +361,14 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
-	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
+	duties = "Communicate with the UIU, FBI, and maintain diplomatic relations with the Foundation while also pursuing the UIU's interests."
 
 /datum/job/goirep/mcd
 	title = "Marshall, Carter, and Dark Liaison"
 	department = "Command"
 	department_flag = REP|BUR
 	selection_color = "#2f2f7f"
-	supervisors = "Your respective Group of Interest leaders"
+	supervisors = "Senior Partners, junior partners"
 	total_positions = 1
 	spawn_positions = 1
 	economic_power = 5
@@ -376,7 +376,7 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 	alt_titles = list(
 		"Marshall, Carter, and Dark Corporate Liaison",
 		"MC&D Sales Representative",
-		"Marshall, Carter, and Dark Envoy"
+		"Marshall, Carter, and Dark Broker"
 	)
 	outfit_type = /decl/hierarchy/outfit/job/civ/MCDRep
 	class = CLASS_A
@@ -402,14 +402,14 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
-	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
+	duties = "Communicate with MD&C and maintain diplomatic relations with the Foundation while also pursuing the MC&D's interests."
 
 /datum/job/goirep/gr
 	title = "Goldbaker-Reinz Liaison"
 	department = "Command"
 	department_flag = REP|BUR
 	selection_color = "#2f2f7f"
-	supervisors = "Your respective Group of Interest leaders"
+	supervisors = "Goldbaker, Werner Reinz, Board of Directors"
 	total_positions = 1
 	spawn_positions = 1
 	economic_power = 5
@@ -443,7 +443,7 @@ var/global/datum/announcement/minor/captain_announcement = new(do_newscast = 1)
 
 	roleplay_difficulty = "Hard"
 	mechanical_difficulty = "Easy"
-	duties = "Communicate with your respective Group of Interest and maintain diplomatic relations with the Foundation while also pursuing your group's interests."
+	duties = "Communicate with Goldbaker-Reinz and maintain diplomatic relations with the Foundation while also pursuing the Goldbaker-Reinz's interests."
 
 
 /datum/job/commeng

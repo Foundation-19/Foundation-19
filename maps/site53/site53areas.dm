@@ -161,6 +161,20 @@
 		dynamic_lighting = 1
 		area_flags = AREA_FLAG_RAD_SHIELDED
 
+/area/centcom/gbr
+		name = "GBR Office"
+		icon_state = "Sleep"
+		requires_power = 0
+		dynamic_lighting = 1
+		area_flags = AREA_FLAG_RAD_SHIELDED
+
+/area/centcom/gbroutside
+		name = "GBR outside"
+		icon_state = "Sleep"
+		requires_power = 0
+		dynamic_lighting = 10
+		area_flags = AREA_FLAG_RAD_SHIELDED
+
 /area/site53/tram/uiu2
 		name = "UIU Helicopter"
 		icon_state = "Sleep"
