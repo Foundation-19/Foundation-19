@@ -22153,7 +22153,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess2";
 	pixel_y = -25;
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uez/reppanicbunker)
@@ -30362,7 +30362,7 @@
 "fGw" = (
 /obj/machinery/door/airlock/command{
 	name = "UIU Inner Office";
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -41236,7 +41236,7 @@
 "hDP" = (
 /obj/machinery/door/airlock/command{
 	name = "UIU Inner Office";
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/machinery/door/blast/regular{
 	name = "UIU Rep Bunker Access";
@@ -43692,12 +43692,6 @@
 	d1 = 1;
 	d2 = 4;
 	icon_state = "1-4"
-	},
-/obj/machinery/button/blast_door{
-	id_tag = "MC&DVault";
-	name = "Vault Access";
-	pixel_x = 25;
-	req_access = list("ACCESS_ADMIN_LEVEL1","ACCESS_MCD_INNEROFFICE","ACCESS_MCD")
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
@@ -49894,13 +49888,13 @@
 	name = "Office Door Shutter";
 	id_tag = "rep2li";
 	pixel_y = -4;
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/machinery/button/blast_door{
 	name = "Lobby Door Shutter";
 	id_tag = "rep2lo";
 	pixel_y = 5;
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/uiurepoffice)
@@ -50364,7 +50358,7 @@
 "jqs" = (
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /obj/machinery/door/window/westright{
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/reppanicbunker)
@@ -66006,7 +66000,7 @@
 "mkk" = (
 /obj/machinery/photocopier/faxmachine{
 	department = "UIU Rep's Office";
-	send_access = list"ACCESS_UIU_INNEROFFICE")
+	send_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /turf/simulated/floor/carpet/blue,
@@ -72530,7 +72524,7 @@
 "ntX" = (
 /obj/machinery/door/airlock/glass/command{
 	name = "Unusual Incidents Unit Representative's Office";
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
@@ -89989,7 +89983,7 @@
 "qKs" = (
 /obj/machinery/door/airlock/command{
 	name = "UIU Quarters";
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/uiurepoffice)
@@ -92365,7 +92359,7 @@
 	dir = 8
 	},
 /obj/machinery/door/window/westleft{
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/machinery/rotating_alarm/security_alarm,
 /obj/effect/floor_decal/corner/white/border{
@@ -94786,7 +94780,7 @@
 /area/site53/llcz/hallways)
 "rAU" = (
 /obj/machinery/door/window/brigdoor/northleft{
-	req_access = list"ACCESS_UIU_INNEROFFICE");
+	req_access = list"(ACCESS_UIU_INNEROFFICE");
 	name = "Desk Access"
 	},
 /turf/simulated/floor/carpet/blue,
@@ -101569,13 +101563,13 @@
 	id_tag = "rep2i";
 	name = "Inner Window Shutters";
 	pixel_y = -4;
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/machinery/button/blast_door{
 	name = "Outer Window Shutters";
 	id_tag = "rep2o";
 	pixel_y = 5;
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/uiurepoffice)
@@ -107883,7 +107877,7 @@
 /obj/structure/table/woodentable_reinforced/ebony/walnut,
 /obj/machinery/photocopier/faxmachine{
 	department = "Representitive Bunker, UIU";
-	send_access = list"ACCESS_UIU_INNEROFFICE")
+	send_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/carpet/blue,
 /area/site53/uez/reppanicbunker)
@@ -108233,7 +108227,7 @@
 	name = "Bunker Access";
 	id_tag = "bunkeraccess2";
 	pixel_y = -25;
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /turf/simulated/floor/wood/walnut,
 /area/site53/uez/uiurepoffice)
@@ -111094,7 +111088,7 @@
 /obj/structure/table/woodentable_reinforced/walnut/maple,
 /obj/machinery/door/window/brigdoor/northleft{
 	name = "Desk Window";
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/structure/cable/green{
 	d1 = 1;
@@ -113288,7 +113282,7 @@
 "uSP" = (
 /obj/structure/closet/secure_closet/personal/empty{
 	name = "UIU Representative's Locker";
-	req_access = list"ACCESS_UIU_INNEROFFICE")
+	req_access = list"(ACCESS_UIU_INNEROFFICE")
 	},
 /obj/item/clothing/under/rank/civilian/uiu/formal,
 /obj/item/clothing/suit/uiucoat,
