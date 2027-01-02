@@ -4501,10 +4501,6 @@
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 8
 	},
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Observation";
-	dir = 4
-	},
 /turf/simulated/floor/tiled/techmaint,
 /area/site53/engineering/sm_observation)
 "aRB" = (
@@ -9080,15 +9076,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/reppanicbunker)
-"bJa" = (
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
-	dir = 10
-	},
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Chamber"
-	},
-/turf/simulated/floor/beach/water,
-/area/site53/engineering/sm)
 "bJb" = (
 /obj/machinery/portable_atmospherics/hydroponics,
 /obj/effect/floor_decal/corner/research/border{
@@ -20102,13 +20089,6 @@
 "dIW" = (
 /turf/simulated/floor/carpet/blue2,
 /area/site53/uez/gocrepoffice)
-"dJc" = (
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Chamber";
-	dir = 4
-	},
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/engineering/sm)
 "dJe" = (
 /obj/structure/table/standard,
 /obj/item/storage/box/donkpockets,
@@ -26848,6 +26828,12 @@
 /obj/item/pen,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/scp247observation)
+"eVC" = (
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Chamber"
+	},
+/turf/simulated/floor/reinforced/airless,
+/area/site53/engineering/sm)
 "eVF" = (
 /turf/simulated/floor/beach/sand,
 /area/site53/uhcz/scp1507containment)
@@ -29547,11 +29533,6 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/checkpoint)
-"fys" = (
-/obj/structure/catwalk,
-/obj/machinery/camera/network/engineering,
-/turf/simulated/floor/plating,
-/area/site53/engineering/primaryhallway)
 "fyt" = (
 /obj/machinery/door/blast/regular{
 	id_tag = "ULCZ North Gate";
@@ -30803,6 +30784,10 @@
 /obj/machinery/door/firedoor,
 /turf/simulated/floor/plating,
 /area/site53/engineering/primaryhallway)
+"fIX" = (
+/obj/structure/table/standard,
+/turf/simulated/floor/tiled/techfloor,
+/area/site53/engineering/sm_observation)
 "fIZ" = (
 /obj/structure/table/rack,
 /obj/item/storage/firstaid/burn,
@@ -35519,10 +35504,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/uhcz/securitypost)
-"gBj" = (
-/obj/structure/catwalk,
-/turf/simulated/floor/plating,
-/area/site53/engineering/sm)
 "gBp" = (
 /obj/structure/flora/pottedplant/minitree,
 /obj/structure/railing/mapped{
@@ -35921,6 +35902,16 @@
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/simulated/floor/exoplanet/desert,
 /area/site53/llcz/mine/unexplored)
+"gFq" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 8
+	},
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Observation";
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/engineering/sm_observation)
 "gFx" = (
 /obj/structure/cable{
 	d1 = 1;
@@ -36282,17 +36273,6 @@
 	},
 /turf/simulated/floor/tiled/white,
 /area/site53/reswing/researchanddevelopment)
-"gIt" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/black,
-/obj/machinery/vending/wallmed1{
-	dir = 8;
-	pixel_x = 22
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/site53/engineering/sm_observation)
 "gIx" = (
 /obj/effect/wallframe_spawn/reinforced/titanium,
 /obj/machinery/door/blast/shutters{
@@ -36447,6 +36427,19 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/uez/equipmentroom)
+"gKw" = (
+/obj/machinery/door/airlock/hatch{
+	name = "Supermatter Core Access";
+	req_access = list("ACCESS_ENGINEERING_LEVEL4")
+	},
+/obj/machinery/door/blast/regular/open{
+	icon_state = "pdoor0";
+	id_tag = "smco";
+	name = "Supermatter Containment Blast Doors";
+	begins_closed = 1
+	},
+/turf/simulated/floor/tiled/techfloor,
+/area/site53/engineering/sm)
 "gKy" = (
 /obj/effect/landmark/start{
 	name = "Chaplain"
@@ -36675,16 +36668,6 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/llcz/entrance_checkpoint)
-"gMi" = (
-/obj/structure/cable{
-	d1 = 4;
-	d2 = 8;
-	icon_state = "4-8"
-	},
-/obj/structure/table/standard,
-/obj/item/paper/supermatter,
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/engineering/controlroom)
 "gMk" = (
 /obj/machinery/light{
 	dir = 8
@@ -43983,12 +43966,6 @@
 	},
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/uhcz/scp8containment)
-"ibu" = (
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Chamber"
-	},
-/turf/simulated/floor/reinforced/airless,
-/area/site53/engineering/sm)
 "ibw" = (
 /turf/simulated/floor/wood/yew,
 /area/site53/llcz/dclass/luxuryhall)
@@ -44120,11 +44097,6 @@
 "idc" = (
 /turf/simulated/floor/tiled/dark,
 /area/site53/lhcz/hczguardgear)
-"idg" = (
-/obj/effect/paint_stripe/yellow,
-/obj/structure/sign/radiation,
-/turf/simulated/wall/r_wall/prepainted,
-/area/site53/engineering/sm)
 "idj" = (
 /obj/effect/floor_decal/industrial/outline/orange,
 /turf/simulated/floor/tiled/monotile/white,
@@ -47072,6 +47044,16 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/medical/morgue)
+"iIA" = (
+/obj/structure/cable{
+	d1 = 4;
+	d2 = 8;
+	icon_state = "4-8"
+	},
+/obj/structure/table/standard,
+/obj/item/paper/supermatter,
+/turf/simulated/floor/tiled/techfloor,
+/area/site53/engineering/controlroom)
 "iIC" = (
 /turf/simulated/wall/wood,
 /area/site53/surface/surface/east)
@@ -49658,6 +49640,14 @@
 /obj/structure/bookcase/manuals/medical,
 /turf/simulated/floor/lino,
 /area/site53/lhcz/scp049containment)
+"jfS" = (
+/obj/machinery/atmospherics/pipe/simple/visible/cyan,
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Chamber";
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techfloor,
+/area/site53/engineering/sm)
 "jfW" = (
 /obj/effect/floor_decal/corner/yellow/mono,
 /obj/structure/reagent_dispensers/watertank,
@@ -52114,12 +52104,16 @@
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uez/bridge)
 "jDK" = (
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Chamber";
-	dir = 1
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 4
 	},
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/engineering/sm)
+/obj/machinery/atmospherics/pipe/simple/hidden/black,
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Observation";
+	dir = 8
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/engineering/sm_observation)
 "jDO" = (
 /turf/simulated/floor/tiled,
 /area/site53/logistics/Lowercommstower)
@@ -59386,12 +59380,6 @@
 /obj/structure/bookcase,
 /turf/simulated/floor/wood/walnut,
 /area/site53/ulcz/scp082/recreation)
-"kSA" = (
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Chamber"
-	},
-/turf/simulated/floor/beach/water,
-/area/site53/engineering/sm)
 "kSD" = (
 /obj/effect/wallframe_spawn/reinforced/titanium,
 /obj/machinery/door/blast/regular/open{
@@ -67885,6 +67873,13 @@
 /obj/effect/floor_decal/corner/red/border,
 /turf/simulated/floor/tiled/dark/horizontal,
 /area/site53/uhcz/securitypost)
+"mwB" = (
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Chamber";
+	dir = 1
+	},
+/turf/simulated/floor/tiled/techfloor,
+/area/site53/engineering/sm)
 "mwP" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -76388,6 +76383,14 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/llcz/dclass/primaryhallway)
+"ocG" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/engineering{
+	name = "Supermatter Engine Observation";
+	req_access = list("ACCESS_ENGINEERING_LEVEL1")
+	},
+/turf/simulated/floor/plating,
+/area/site53/engineering/sm_observation)
 "ocI" = (
 /obj/effect/floor_decal/corner/yellow{
 	dir = 10
@@ -80782,16 +80785,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/uhcz/securitypost)
-"oUQ" = (
-/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
-	dir = 1
-	},
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Chamber";
-	dir = 8
-	},
-/turf/simulated/floor/beach/water,
-/area/site53/engineering/sm)
 "oUR" = (
 /obj/effect/floor_decal/industrial/warning{
 	dir = 5
@@ -88782,7 +88775,7 @@
 /area/site53/ulcz/scp914)
 "qpH" = (
 /obj/machinery/atmospherics/pipe/simple/visible/yellow,
-/turf/simulated/floor/tiled/techfloor/grid,
+/turf/simulated/floor/tiled/techfloor,
 /area/site53/engineering/sm)
 "qpO" = (
 /obj/effect/floor_decal/corner/red/border{
@@ -96370,17 +96363,6 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/site53/entrancezone/hallway)
-"rGO" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/simple/hidden/black,
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Observation";
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/site53/engineering/sm_observation)
 "rGQ" = (
 /obj/structure/flora/pottedplant/fern,
 /obj/effect/floor_decal/corner/research/border{
@@ -97855,10 +97837,6 @@
 	},
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/ulcz/scp914)
-"rUh" = (
-/obj/structure/table/standard,
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/engineering/sm_observation)
 "rUq" = (
 /obj/structure/cable/green{
 	d1 = 1;
@@ -102020,6 +101998,11 @@
 	},
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/science/seniorresearcherc)
+"sHr" = (
+/obj/effect/paint_stripe/yellow,
+/obj/structure/sign/radiation,
+/turf/simulated/wall/r_wall/prepainted,
+/area/site53/engineering/sm)
 "sHt" = (
 /obj/item/modular_computer/console/preset/medical{
 	dir = 8
@@ -107877,12 +107860,6 @@
 /obj/effect/floor_decal/corner/euclid/border,
 /turf/simulated/floor/tiled/monotile,
 /area/site53/ulcz/scp082)
-"tJx" = (
-/obj/effect/floor_decal/corner/yellow/border{
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techmaint,
-/area/site53/engineering/sm_observation)
 "tJA" = (
 /obj/effect/floor_decal/corner/yellow/border{
 	dir = 6
@@ -108749,14 +108726,6 @@
 	},
 /turf/simulated/floor/tiled/monotile,
 /area/site53/llcz/mining/miningops)
-"tRn" = (
-/obj/machinery/atmospherics/pipe/simple/visible/cyan,
-/obj/machinery/camera/network/engineering{
-	c_tag = "Supermatter Chamber";
-	dir = 8
-	},
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/engineering/sm)
 "tRB" = (
 /obj/machinery/atmospherics/pipe/simple/hidden/scrubbers{
 	dir = 9
@@ -108975,6 +108944,16 @@
 /obj/structure/stairs/north,
 /turf/simulated/floor/tiled/white/monotile,
 /area/site53/reswing/researchwing)
+"tUb" = (
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+	dir = 1
+	},
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Chamber";
+	dir = 8
+	},
+/turf/simulated/floor/beach/water,
+/area/site53/engineering/sm)
 "tUe" = (
 /obj/machinery/light,
 /obj/effect/floor_decal/corner/beige/border{
@@ -114304,19 +114283,6 @@
 	},
 /turf/simulated/floor/tiled/dark/small,
 /area/site53/ulcz/hallways)
-"uSx" = (
-/obj/machinery/door/airlock/hatch{
-	name = "Supermatter Core Access";
-	req_access = list("ACCESS_ENGINEERING_LEVEL4")
-	},
-/obj/machinery/door/blast/regular/open{
-	icon_state = "pdoor0";
-	id_tag = "smco";
-	name = "Supermatter Containment Blast Doors";
-	begins_closed = 1
-	},
-/turf/simulated/floor/tiled/techfloor,
-/area/site53/engineering/sm)
 "uSz" = (
 /obj/machinery/door/airlock/glass/research{
 	name = "Hallway"
@@ -117387,6 +117353,17 @@
 /obj/effect/floor_decal/corner/euclid/border,
 /turf/simulated/floor/tiled/white/horizontal,
 /area/site53/lhcz/scp049containment)
+"vwo" = (
+/obj/effect/floor_decal/corner/yellow/border{
+	dir = 4
+	},
+/obj/machinery/atmospherics/pipe/simple/hidden/black,
+/obj/machinery/vending/wallmed1{
+	dir = 8;
+	pixel_x = 22
+	},
+/turf/simulated/floor/tiled/techmaint,
+/area/site53/engineering/sm_observation)
 "vwz" = (
 /obj/effect/floor_decal/corner/paleblue/mono,
 /obj/structure/cable/green{
@@ -124011,6 +123988,11 @@
 /turf/simulated/floor/tiled/steel_grid,
 /turf/simulated/floor/tiled/steel_grid,
 /area/site53/uhcz/scp939)
+"wKY" = (
+/obj/structure/catwalk,
+/obj/machinery/camera/network/engineering,
+/turf/simulated/floor/plating,
+/area/site53/engineering/primaryhallway)
 "wKZ" = (
 /obj/effect/floor_decal/corner/safe/border{
 	dir = 10
@@ -124187,13 +124169,11 @@
 /turf/simulated/floor/tiled/dark/monotile,
 /area/site53/upper_surface/breachshelter)
 "wMY" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/engineering{
-	name = "Supermatter Engine Observation";
-	req_access = list("ACCESS_ENGINEERING_LEVEL1")
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Chamber"
 	},
-/turf/simulated/floor/plating,
-/area/site53/engineering/sm_observation)
+/turf/simulated/floor/beach/water,
+/area/site53/engineering/sm)
 "wMZ" = (
 /obj/machinery/atmospherics/pipe/simple/visible/cyan{
 	dir = 4
@@ -124379,7 +124359,7 @@
 	},
 /obj/machinery/camera/network/engineering{
 	c_tag = "Supermatter Chamber";
-	dir = 4
+	dir = 8
 	},
 /turf/simulated/floor/tiled/techfloor/grid,
 /area/site53/engineering/sm)
@@ -125594,6 +125574,10 @@
 /obj/machinery/fire_retardant_sprinkler,
 /turf/simulated/floor/tiled/white/vertical,
 /area/site53/ulcz/hallways)
+"wZE" = (
+/obj/structure/catwalk,
+/turf/simulated/floor/plating,
+/area/site53/engineering/sm)
 "wZF" = (
 /obj/effect/floor_decal/corner/grey/border{
 	dir = 8
@@ -126315,6 +126299,13 @@
 	},
 /turf/simulated/floor,
 /area/site53/lowertrams/hczmaint)
+"xgN" = (
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Chamber";
+	dir = 4
+	},
+/turf/simulated/floor/tiled/techfloor,
+/area/site53/engineering/sm)
 "xgO" = (
 /obj/effect/floor_decal/corner/euclid/border{
 	dir = 10
@@ -126866,6 +126857,15 @@
 	},
 /turf/simulated/floor/tiled/horizontal,
 /area/site53/logistics/logistics)
+"xlc" = (
+/obj/machinery/atmospherics/pipe/simple/heat_exchanging{
+	dir = 10
+	},
+/obj/machinery/camera/network/engineering{
+	c_tag = "Supermatter Chamber"
+	},
+/turf/simulated/floor/beach/water,
+/area/site53/engineering/sm)
 "xlg" = (
 /obj/structure/cable{
 	d1 = 2;
@@ -209973,14 +209973,14 @@ gDg
 hko
 hko
 bxx
-dJc
+xgN
 jAI
 vuE
 qfb
 qfb
 qfb
 tjI
-dJc
+xgN
 pmX
 tAx
 gHN
@@ -210241,7 +210241,7 @@ jAI
 jAI
 jAI
 gHN
-fys
+wKY
 rCJ
 cAV
 cAV
@@ -210736,7 +210736,7 @@ mpg
 mpg
 mpg
 lRT
-kSA
+wMY
 hko
 hko
 hko
@@ -211270,7 +211270,7 @@ xMq
 jAI
 vZI
 qiS
-gBj
+wZE
 sPv
 lEz
 wLW
@@ -212278,7 +212278,7 @@ mpg
 mpg
 mpg
 lRT
-kSA
+wMY
 hko
 hko
 hko
@@ -213068,9 +213068,9 @@ cXn
 mdE
 siX
 lRT
-idg
+sHr
 xtm
-idg
+sHr
 lEz
 pYT
 vLP
@@ -213572,7 +213572,7 @@ mpg
 mpg
 lRT
 uZk
-uSx
+gKw
 uZk
 lRT
 dIr
@@ -213587,9 +213587,9 @@ eBO
 djC
 tDI
 rJA
-tJx
-cbv
 aRx
+cbv
+gFq
 lAQ
 wPn
 plc
@@ -213828,7 +213828,7 @@ mpg
 mpg
 mpg
 lRT
-ibu
+eVC
 sRz
 kXF
 uSt
@@ -214342,7 +214342,7 @@ mpg
 mpg
 mpg
 lRT
-ibu
+eVC
 sRz
 vbA
 pfM
@@ -214616,10 +214616,10 @@ nQu
 uFp
 mji
 pyG
-rUh
+fIX
 sYx
 myE
-wMY
+ocG
 bMb
 wvQ
 fkQ
@@ -214882,7 +214882,7 @@ eFX
 fkQ
 hBe
 jsF
-gMi
+iIA
 ubU
 ubU
 sLB
@@ -215127,10 +215127,10 @@ vXR
 onU
 vBt
 ryw
-rGO
+jDK
 hFr
 sEd
-gIt
+vwo
 sEd
 aOf
 wPn
@@ -215636,7 +215636,7 @@ jAI
 aAz
 gJR
 xMq
-jDK
+mwB
 dhg
 lXe
 qoU
@@ -215876,7 +215876,7 @@ mpg
 mpg
 mpg
 lRT
-kSA
+wMY
 hko
 hko
 hko
@@ -216403,7 +216403,7 @@ otP
 ykL
 rtV
 wmv
-tRn
+jfS
 bpO
 fNC
 tYr
@@ -217418,7 +217418,7 @@ mpg
 mpg
 mpg
 lRT
-bJa
+xlc
 kKN
 kKN
 kKN
@@ -217940,7 +217940,7 @@ inh
 jtl
 jtl
 jtl
-oUQ
+tUb
 hBK
 lRT
 mpg
