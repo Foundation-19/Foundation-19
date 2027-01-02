@@ -1216,7 +1216,7 @@
 	icon_state = "engine"
 
 /area/site53/engineering/sm
-	name = "\improper Supermtter Engine Room"
+	name = "\improper Supermatter Engine Room"
 	icon_state = "engine"
 
 
