@@ -1211,6 +1211,19 @@
 	icon_state = "janitor"
 	area_flags = AREA_FLAG_RAD_SHIELDED
 
+/area/site53/engineering/sm_observation
+	name = "\improper Supermatter Engine Observation Room"
+	icon_state = "engine"
+
+/area/site53/engineering/sm
+	name = "\improper Supermtter Engine Room"
+	icon_state = "engine"
+
+
+/area/site53/engineering/waste
+	name = "\improper Waste Tank"
+	icon_state = "atmos_storage"
+
 /area/site53/engineering/locker_room
 	name = "\improper Engineering Locker Room"
 	icon_state = "engineering_locker"

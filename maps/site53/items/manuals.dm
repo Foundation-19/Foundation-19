@@ -132,6 +132,34 @@
 
 /obj/item/folder/nt/rd
 
+/obj/item/paper/supermatter
+	name = "Supermatter Engine Proceadures"
+	info = {"<center><englogo></center>
+<center><b>SUPERMATTER (SM) ENGINE OPERATION CHECKLIST</b></center>
+
+<b>Normal Operation</b>
+<list>
+<*>1. Verify that the blue (cold loop), yellow (output loop), and green (input loop) lines are intact and connected.
+<*>2. Activate both high-powered pumps on the blue line and set both pumps to maximum pressure.
+<*>3. Connect and fully drain two hydrogen tanks into the cold loop and two hydrogen tanks into the input loop. For each tank inlet, verify that the adjacent pump is fully active and set to maximum pressure.
+<*>4. Open the SM core containment shutters and activate the emitter. Monitor the meter on the yellow pipe closely to determine the SM temperature.
+</list>
+
+<b>Operating Limits</b>
+The SM operating temperature is 2000 K to 3500 K.
+
+Delamination begins above 4000 K.
+
+<center><b>EMERGENCY PROCEDURES</b></center>
+If the SM temperature exceeds 4000 K or delamination is observed:
+<list>
+<*>1. Disable the emitter.
+<*>2. Open the valve labeled "<b>EMERGENCY COOLING VALVE</b>" in the upper-right area of the room.
+<*>3. If needed, add more hydrogen gas to the cold loop or input loop.
+</list>
+
+If you cannot stabilize the SM before delamination, <b>EVACUATE ENGINEERING IMMEDIATELY</b>."}
+
 /obj/item/paper/reactor
 	name = "Reactor Startup Procedure"
 	info = {"
